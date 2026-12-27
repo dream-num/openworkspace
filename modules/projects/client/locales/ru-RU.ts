@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Закрепить {tab}",
+  "projects.nav.unpin": "Открепить {tab}",
   "projects.pulse.split": "Добавить ещё задачу",
   "projects.pulse.triage": "Личная проверка",
   "projects.pulse.later": "Проверить завтра",

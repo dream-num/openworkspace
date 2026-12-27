@@ -1,5 +1,7 @@
 // Project messages in English, their source (ICU MessageFormat).
 export default {
+  "projects.nav.pin": "Pin {tab}",
+  "projects.nav.unpin": "Unpin {tab}",
   "projects.pulse.split": "Add another task",
   "projects.pulse.triage": "Personal review",
   "projects.pulse.later": "Review tomorrow",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -47,4 +47,13 @@ export function useProjectPreferences(scope: string) {
     } finally { setBusy(false); }
   }
   return { value: current?.value, version: current?.version, busy, save, error };
+}
+
+// Navigation, personal views and intake edit the same versioned snapshot.
+export const CurrentProjectPreferences = createContext<ReturnType<typeof useProjectPreferences> | null>(null);
+
+export function useCurrentProjectPreferences() {
+  const preferences = useContext(CurrentProjectPreferences);
+  if (!preferences) throw new Error("Project preferences require a dashboard.");
+  return preferences;
 }

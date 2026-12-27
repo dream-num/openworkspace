@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Épingler {tab}",
+  "projects.nav.unpin": "Désépingler {tab}",
   "projects.pulse.split": "Ajouter une autre tâche",
   "projects.pulse.triage": "Revue personnelle",
   "projects.pulse.later": "Examiner demain",

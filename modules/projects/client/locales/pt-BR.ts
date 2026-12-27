@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Fixar {tab}",
+  "projects.nav.unpin": "Desafixar {tab}",
   "projects.pulse.split": "Adicionar outra tarefa",
   "projects.pulse.triage": "Revisão pessoal",
   "projects.pulse.later": "Revisar amanhã",

@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "{tab} 고정",
+  "projects.nav.unpin": "{tab} 고정 해제",
   "projects.pulse.split": "다른 작업 추가",
   "projects.pulse.triage": "개인 검토",
   "projects.pulse.later": "내일 검토",

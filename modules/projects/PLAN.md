@@ -32,6 +32,8 @@
 
 ## Project updates and coordination checks
 
+[Personal navigation](../../tests/project-pins.spec.ts) checks the three permanent entries, pin order, keyboard access, persistence, independent projects and unpinning the current page on a phone. [Project API tests](../../apps/api/src/projects.test.ts) cover private tabs and reject duplicate, unknown and permanent entries.
+
 - Exercise member-only preference versions, restricted approvals and signed-in task comments through [HTTP and MCP](../../apps/api/src/projects.test.ts).
 - Exercise cross-device layouts, handoffs, personal portfolios, confirmed tasks, intake workflows and weekly drafts through [project work](../../tests/project-work.spec.ts) and [project updates](../../tests/project-delivery.spec.ts).
 - Verify model citations against [known excerpts](server/project-actions.test.ts).

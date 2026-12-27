@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Ghim {tab}",
+  "projects.nav.unpin": "Bỏ ghim {tab}",
   "projects.pulse.split": "Thêm tác vụ khác",
   "projects.pulse.triage": "Xem xét cá nhân",
   "projects.pulse.later": "Xem xét ngày mai",

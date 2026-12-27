@@ -229,8 +229,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(await http(caps.preferences, { scope: "home" }), { value, version: 1 });
     assert.deepEqual(await http(caps.preferences, { scope: "home" }, participant), { version: 0, value: {} });
     assert.equal((await api.capability(caps.savePreferences, preferences, owner)).status, 412);
-    await http(caps.savePreferences, { scope: review.id, version: 0, value: { views: [] } });
-    assert.deepEqual(await tool(caps.preferences, { scope: review.id }), { value: { views: [] }, version: 1 });
+    const personal = { views: [], pinnedTabs: ["delivery", "people"] };
+    await http(caps.savePreferences, { scope: review.id, version: 0, value: personal });
+    assert.deepEqual(await tool(caps.preferences, { scope: review.id }), { value: personal, version: 1 });
+    assert.deepEqual(await http(caps.preferences, { scope: review.id }, participant), { value: {}, version: 0 });
+    for (const pinnedTabs of [["overview"], ["people", "people"], ["unknown"]]) {
+      assert.equal((await api.capability(caps.savePreferences, { scope: review.id, version: 1, value: { pinnedTabs } }, owner)).status, 400);
+    }
+    assert.equal((await api.capability(caps.savePreferences, { scope: "home", version: 1, value: personal }, owner)).status, 400);
 
     const reviewTask = await http<{ id: string }>("todos.item.create", { list: review.scheduleId, title: "Ready to sign" });
     const currentReview = () => http<ProjectRecord>(caps.goalGet, { projectId: review.id });

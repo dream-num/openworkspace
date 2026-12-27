@@ -12,7 +12,7 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { AppWindow, Archive, ArrowLeft, Check, ChevronDown, ChevronRight, Clock3, Copy, FactCheck, FolderKanban, Link as LinkIcon, Pencil, Plus, RefreshCw, Share2, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
+import { AppWindow, Archive, ArrowLeft, ChevronDown, ChevronRight, Clock3, Copy, FactCheck, FolderKanban, Link as LinkIcon, Pencil, Plus, RefreshCw, Share2, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import { PROJECT_CAPABILITIES, PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, type ProjectRecord, type GoalAdvisorFinding, type GoalReportArtifact, type GoalShareGrantView, type GoalWatch } from "@open-workspace/core/projects";
@@ -30,8 +30,9 @@ import { ProjectDelivery } from "./ProjectDelivery";
 import { ProjectApprovals } from "./ProjectApprovals";
 import { ProjectSections } from "./ProjectSections";
 import { Stakeholders } from "./Stakeholders";
+import { ProjectTabs, projectTabs } from "./ProjectTabs";
+import { CurrentProjectPreferences, useProjectPreferences } from "./use-project-preferences";
 
-const tabs = ["overview", "progress", "communication", "people", "approvals", "delivery", "graph", "related", "reference", "review", "automation"] as const;
 function formatWhen(value: string | number | undefined, locale: string): string {
   if (value === undefined || value === "") return "";
   const ms = typeof value === "number" ? value : Date.parse(value);
@@ -133,7 +134,7 @@ export function ProjectDashboard({
   const identity = useProjectIdentity();
   // Keep unfinished review notes while moving between tabs of this project.
   const [reviewNotes, setReviewNotes] = useState("");
-  const [moreOpen, setMoreOpen] = useState(false);
+  const preferences = useProjectPreferences(projectId);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 680px)").matches);
   useEffect(() => {
@@ -142,9 +143,8 @@ export function ProjectDashboard({
     query.addEventListener("change", change);
     return () => query.removeEventListener("change", change);
   }, []);
-  const section = tabs.find(tab => tab === view) ?? "overview";
-  function setSection(tab: typeof tabs[number]) {
-    setMoreOpen(false);
+  const section = projectTabs.find(tab => tab === view) ?? "overview";
+  function setSection(tab: typeof projectTabs[number]) {
     const path = "#/projects/p/" + encodeURIComponent(projectId);
     location.hash = tab === "overview" ? path : path + "?section=" + tab;
   }
@@ -271,12 +271,6 @@ export function ProjectDashboard({
   }, [workspaceId, projectId, section]);
 
   const myParticipant = goal?.participants.find(person => person.userId === currentUserId);
-  const mainTabs = tabs.filter(tab => ["overview", "progress", "communication"].includes(tab) || !compact && (
-    tab === "people" && (goal?.participants.length ?? 0) > 1 ||
-    tab === "approvals" && goal?.bindings.some(b => b.resource.type === "approvals.request") ||
-    tab === "delivery" && !!goal?.plan?.posts?.some(post => post.health)));
-  const moreTabs = tabs.filter(tab => !mainTabs.includes(tab));
-  const extraTab = moreTabs.find(tab => tab === view);
   const isOwner = goal?.ownerId === currentUserId;
   const canManage = goal?.canManage ?? isOwner;
   const canCollect = goal?.state === "active" && (goal.canEdit ?? canManage);
@@ -497,17 +491,8 @@ export function ProjectDashboard({
         <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}><X size={16}/></button>
       </p>}
       {error && <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>{error}</p>}
-      <nav className="prj-tabs" aria-label={goal.title}>
-        {mainTabs.map(tab => <button key={tab} type="button" className="prj-tab" aria-current={section === tab ? "page" : undefined}
-          onClick={() => setSection(tab)}>{t(`projects.nav.${tab}`)}</button>)}
-        <Popover open={moreOpen} onOpenChange={setMoreOpen} triggerClassName={extraTab ? "prj-overflow selected" : "prj-overflow"}
-          trigger={<>{extraTab ? t(`projects.nav.${extraTab}`) : t("projects.nav.more")}<ChevronDown size={16} aria-hidden/></>}>
-          <div className="prj-menu">
-            {moreTabs.map(tab => <button key={tab} type="button" aria-current={section === tab ? "page" : undefined}
-              onClick={() => setSection(tab)}>{t(`projects.nav.${tab}`)}{tab === section && <Check size={16} aria-hidden/>}</button>)}
-          </div>
-        </Popover>
-      </nav>
+      <CurrentProjectPreferences.Provider value={preferences}>
+      <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection}/>
       <div className="prj-body" key={section} role="region" aria-label={goal.title + " · " + t(`projects.nav.${section}`)} tabIndex={0}>
       {section === "related" && <div className="prj-actions">
         <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>{t("projects.pulse.link")}<ChevronRight size={16}/></a>
@@ -713,6 +698,7 @@ export function ProjectDashboard({
       ) : <ProjectSections editProject={() => setEditing(true)} section={section} goal={goal} canEdit={canCollect}
         reviewNotes={reviewNotes} setReviewNotes={setReviewNotes} reload={loadAll}/>}
       </div>
+      </CurrentProjectPreferences.Provider>
       {editing && <ProjectForm workspaceId={goal.workspaceId} project={goal} close={() => setEditing(false)}
         saved={() => { setEditing(false); void loadAll(); }}/>}
       {removing && <Dialog title={t("projects.delete")} className="prj-dialog" onClose={() => setRemoving(false)}>

@@ -106,15 +106,19 @@
   color: var(--ow-color-primary); background: var(--ow-color-primary-container); border-radius: var(--ow-radius-md);
 }
 .prj-tabs {
-  display: flex; align-items: stretch; gap: 8px; overflow-x: auto; flex: none;
+  display: flex; align-items: stretch; gap: 8px; min-width: 0; flex: none;
   border-bottom: 1px solid var(--ow-color-outline-variant);
 }
+.prj-tab-strip { display: flex; flex: 1; min-width: 0; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .prj-main .prj-tabs button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0;
   height: 44px; min-height: 44px; padding: 0 10px; margin: 0; box-sizing: border-box;
   line-height: 20px; font-size: 14px; border: none; border-bottom: 3px solid transparent; border-radius: 0;
   color: var(--ow-color-on-surface-variant);
 }
+.prj-main .prj-tabs .prj-overflow { max-width: 42%; min-width: 0; flex: none; }
+.prj-overflow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prj-overflow svg { flex: none; }
 .prj-main .prj-tabs button:is([aria-current], .selected) { color: var(--ow-color-primary); border-color: currentColor; font-weight: 600; }
 .prj-main .prj-tabs button:focus-visible, .prj-main .prj-body:focus-visible,
 .prj-main .dg-hero button:focus-visible { outline-offset: -3px; }
@@ -127,6 +131,23 @@
   border-radius: var(--ow-radius-sm); color: var(--ow-color-on-surface); cursor: pointer; font: inherit; background: none; border: none;
 }
 .prj-menu button:is(:hover, :focus-visible, [aria-current]) { color: var(--ow-color-primary); background: var(--ow-color-surface-tonal); }
+
+.prj-tab-menu { width: min(264px, calc(100vw - 24px)); }
+.prj-tab-option { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; }
+.prj-tab-option button { min-height: 44px; text-align: start; gap: 6px; overflow-wrap: anywhere; }
+.prj-tab-option svg { flex: none; }
+.prj-tab-option .prj-pin {
+  justify-content: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%;
+  color: var(--ow-color-on-surface-variant);
+}
+.prj-tab-option .prj-pin[aria-pressed=true] { color: var(--ow-color-primary); background: var(--ow-color-surface-tonal); }
+.prj-tab-option .prj-pin[aria-pressed=false] svg { transform: rotate(35deg); }
+.prj-tab-option .prj-pin:is(:disabled, [aria-disabled=true]) { cursor: default; }
+.prj-tab-option .prj-pin:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: -2px; }
+@media (pointer: coarse) {
+  .prj-tab-option { grid-template-columns: minmax(0, 1fr) 44px; }
+  .prj-tab-option .prj-pin { width: 44px; height: 44px; }
+}
 
 .po-summary {
   --po-line: var(--ow-color-outline-variant);
@@ -275,13 +296,13 @@
 @media (max-width: 860px) {
   .po-layout { grid-template-columns: minmax(0, 1fr); }
   .po-tasks { grid-row: 1; }
-  .prj-tabs { flex-wrap: wrap; gap: 4px; }
+  .prj-tabs, .prj-tab-strip { gap: 4px; }
   .prj-main .prj-tabs button { padding-inline: 7px; }
 }
 @media (max-width: 560px) {
   .prj-page .ow-goal-indicator .popover-trigger > span { width: clamp(40px, calc(100vw - 267px), 165px); box-sizing: border-box; }
   .prj-page .ow-goal-indicator .popover-trigger > span > span + span { display: none; }
-  .prj-main .prj-tabs button { flex: 1 0 auto; min-width: 20%; padding-inline: 2px; font-size: 13px; }
+  .prj-main .prj-tabs button { flex: 1 0 auto; padding-inline: 4px; font-size: 13px; }
   .po-layout :is(.po-card, .dg-card, .prj-materials) { padding: 14px; }
   .po-main .po-files { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
   .prj-main:has(.prj-tabs) { padding-top: 8px; }
@@ -317,5 +338,4 @@
 @media (max-height: 540px), (max-width: 359px) {
   .prj-main:has(.prj-tabs) { padding-top: 4px; }
   .prj-main .dg-hero { max-height: 28dvh; gap: 4px; }
-  .prj-tabs { flex-wrap: nowrap; }
 }

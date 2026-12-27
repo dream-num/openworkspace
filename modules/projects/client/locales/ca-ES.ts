@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Fixa {tab}",
+  "projects.nav.unpin": "Desfixa {tab}",
   "projects.pulse.split": "Afegeix una altra tasca",
   "projects.pulse.triage": "Revisió personal",
   "projects.pulse.later": "Revisa demà",

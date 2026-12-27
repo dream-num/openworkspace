@@ -70,7 +70,7 @@ test("a project starts with one owner and only offers people who have not been p
     ]));
 
     await ada.locator(".prj-overflow").click();
-    await ada.locator(".prj-menu").getByRole("button", { name: "Stakeholders" }).click();
+    await ada.locator(".prj-menu").getByRole("button", { name: "Stakeholders", exact: true }).click();
     await ada.getByRole("button", { name: "Add stakeholder", exact: true }).click();
     const team = ada.locator(".prj-team-dialog");
     await team.getByRole("combobox", { name: "Search by name or email" }).click();

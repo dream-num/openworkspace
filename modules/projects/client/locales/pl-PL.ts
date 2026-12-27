@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Przypnij {tab}",
+  "projects.nav.unpin": "Odepnij {tab}",
   "projects.pulse.split": "Dodaj kolejne zadanie",
   "projects.pulse.triage": "Przegląd osobisty",
   "projects.pulse.later": "Przejrzyj jutro",

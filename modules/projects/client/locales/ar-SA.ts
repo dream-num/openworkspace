@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "تثبيت {tab}",
+  "projects.nav.unpin": "إلغاء تثبيت {tab}",
   "projects.pulse.split": "إضافة مهمة أخرى",
   "projects.pulse.triage": "مراجعة شخصية",
   "projects.pulse.later": "المراجعة غدًا",

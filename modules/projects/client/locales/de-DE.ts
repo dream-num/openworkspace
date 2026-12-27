@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "{tab} anheften",
+  "projects.nav.unpin": "{tab} lösen",
   "projects.pulse.split": "Weitere Aufgabe hinzufügen",
   "projects.pulse.triage": "Persönliche Prüfung",
   "projects.pulse.later": "Morgen prüfen",

@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Sematkan {tab}",
+  "projects.nav.unpin": "Lepas sematan {tab}",
   "projects.pulse.split": "Tambah tugas lain",
   "projects.pulse.triage": "Tinjauan pribadi",
   "projects.pulse.later": "Tinjau besok",

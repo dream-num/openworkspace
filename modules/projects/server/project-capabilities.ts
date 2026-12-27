@@ -319,7 +319,7 @@ export function createProjectCapabilities(options: {
     define<{ scope: string }>({
       ...base, id: PROJECT_CAPABILITIES.preferences, kind: "query", effect: "none", idempotent: true,
       channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE }],
-      description: "Read your own private project views by project ID or your collections and follows under home.",
+      description: "Read your own private views and pinned tabs by project ID or your collections and follows under home.",
       input: eventObj({ scope: idProp }, ["scope"]),
       output: eventObj({ value: projectPreferencesSchema, version: { type: "integer", minimum: 0 } }, ["version", "value"]),
     }, ({ scope }, context) => goalsService.preferences(context, scope)),
@@ -327,7 +327,7 @@ export function createProjectCapabilities(options: {
     define<{ scope: string; value: ProjectPreferences; version: number }>({
       ...base, id: PROJECT_CAPABILITIES.savePreferences, kind: "command", effect: "write", idempotent: true, audited: true,
       channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE }],
-      description: "Save private project views or home collections and follows with the last read version. Does not grant access.",
+      description: "Save private views and pinned tabs for one project or home collections and follows with the last read version. Does not grant access.",
       input: eventObj({ scope: idProp, value: projectPreferencesSchema, version: { type: "integer", minimum: 0 } }, ["scope", "value", "version"]),
       output: eventObj({ value: projectPreferencesSchema, version: { type: "integer", minimum: 1 } }, ["version", "value"]),
     }, ({ scope, value, version }, context) => goalsService.preferences(context, scope, { version, value })),

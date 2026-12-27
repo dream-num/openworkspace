@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Fissa {tab}",
+  "projects.nav.unpin": "Rimuovi {tab} dai fissati",
   "projects.pulse.split": "Aggiungi un'altra attività",
   "projects.pulse.triage": "Revisione personale",
   "projects.pulse.later": "Rivedi domani",

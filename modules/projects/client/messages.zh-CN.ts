@@ -1,5 +1,7 @@
 // Project messages in Simplified Chinese.
 export default {
+  "projects.nav.pin": "固定{tab}",
+  "projects.nav.unpin": "取消固定{tab}",
   "projects.pulse.split": "拆分为新任务",
   "projects.pulse.triage": "个人处理状态",
   "projects.pulse.later": "明天再看",

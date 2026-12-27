@@ -7,7 +7,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { defaultProjectWork, isWorkNumber, PROJECT_CAPABILITIES, type ProjectCellChange } from "@open-workspace/core/projects";
 import type { ProjectRecord, ProjectWork, WorkLayout, WorkView } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
-import { useProjectPreferences } from "./use-project-preferences";
+import { useCurrentProjectPreferences } from "./use-project-preferences";
 import { projectApi } from "./project-api";
 import { createProjectTask, task, type ProjectItem, type Task } from "./project-sources";
 import { changeRows, emptyView, workModel, withoutField } from "./work-model";
@@ -35,10 +35,10 @@ export function useWork(goal: ProjectRecord, tasks: ProjectItem[], initial: Work
   const scope = sessionScope(session);
   const me = session?.principal?.user.id;
   const key = "projects.work.v1:" + scope + "." + goal.id;
-  const remote = useProjectPreferences(goal.id);
-  const local = useMemo<Preferences>(() => remote.version
-    ? { views: remote.value?.views ?? [], defaultView: remote.value?.defaultView }
-    : scope ? preferences(key) : { views: [] }, [key, scope, remote.version, remote.value]);
+  const remote = useCurrentProjectPreferences();
+  const local = useMemo<Preferences>(() => remote.value?.views
+    ? { views: remote.value.views, defaultView: remote.value.defaultView }
+    : scope ? preferences(key) : { views: [] }, [key, scope, remote.value]);
   const [latest, setLatest] = useState<ProjectRecord>();
   const current = latest && latest.version > goal.version ? latest : goal;
   const work = useMemo(() => current.plan?.work ?? initialWork(t), [current, t]);

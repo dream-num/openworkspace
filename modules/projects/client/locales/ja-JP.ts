@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "{tab}をピン留め",
+  "projects.nav.unpin": "{tab}のピン留めを解除",
   "projects.pulse.split": "別のタスクを追加",
   "projects.pulse.triage": "個人レビュー",
   "projects.pulse.later": "明日レビュー",

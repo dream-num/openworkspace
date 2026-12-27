@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "釘選 {tab}",
+  "projects.nav.unpin": "取消釘選 {tab}",
   "projects.pulse.split": "新增另一項任務",
   "projects.pulse.triage": "個人審核",
   "projects.pulse.later": "明天再審核",

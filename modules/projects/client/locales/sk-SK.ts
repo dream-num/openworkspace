@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "Pripnúť {tab}",
+  "projects.nav.unpin": "Odopnúť {tab}",
   "projects.pulse.split": "Pridať ďalšiu úlohu",
   "projects.pulse.triage": "Osobná kontrola",
   "projects.pulse.later": "Skontrolovať zajtra",

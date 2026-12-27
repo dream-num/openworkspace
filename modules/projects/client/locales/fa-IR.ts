@@ -1,4 +1,6 @@
 export default {
+  "projects.nav.pin": "سنجاق کردن {tab}",
+  "projects.nav.unpin": "برداشتن سنجاق {tab}",
   "projects.pulse.split": "افزودن وظیفه دیگر",
   "projects.pulse.triage": "بررسی شخصی",
   "projects.pulse.later": "بررسی فردا",

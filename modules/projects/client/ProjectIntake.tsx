@@ -3,7 +3,7 @@ import { appById } from "@open-workspace/client-core/apps";
 import { useFeatureSuite } from "@open-workspace/client-core/account";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
-import { useProjectPreferences } from "./use-project-preferences";
+import { useCurrentProjectPreferences } from "./use-project-preferences";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useState } from "react";
@@ -211,7 +211,7 @@ export function Intake({ goal, reload }: Props) {
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState("");
   const form = forms?.find(f => f.id === id);
-  const prefs = useProjectPreferences(goal.id);
+  const prefs = useCurrentProjectPreferences();
   const today = calendarDays(displayTimeZone()).today;
   useEffect(() => {
     const controller = new AbortController();

@@ -1235,6 +1235,9 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       return { version: saved?.version ?? 0, value: saved ? JSON.parse(saved.payload) as ProjectPreferences : {} };
     }
     const { version, value } = update;
+    if (value.pinnedTabs && (scope === "home" || new Set(value.pinnedTabs).size !== value.pinnedTabs.length)) {
+      throw new WorkspaceError("invalid_input", "Pin each tab once within a project.");
+    }
     const payload = JSON.stringify(value);
     if (payload.length > 500000 || value.defaultView && !value.views?.some(v => v.id === value.defaultView)) {
       throw new WorkspaceError("invalid_input", "Check the size and default of the saved views.");
