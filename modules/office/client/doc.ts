@@ -3,14 +3,15 @@ import { Fragment, createElement } from "react";
 import {
   BaselineOffset, BooleanNumber, BuildTextUtils, DataStreamTreeTokenType, DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING,
   DEFAULT_DOCUMENT_PARAGRAPH_SPACE_ABOVE, DEFAULT_DOCUMENT_PARAGRAPH_SPACE_BELOW, DocumentFlavor, DrawingTypeEnum,
-  getDocsEmptySnapshot, HorizontalAlign, ICommandService, IPermissionService, IUniverInstanceService, mergeLocales, NamedStyleType,
-  resolveDocumentParagraphBullet, SpacingRule,
-  type DocumentDataModel, type IDocumentData, type Injector,
+  FOCUSING_SHAPE_TEXT_EDITOR, getDocsEmptySnapshot, ICommandService, IContextService, IPermissionService,
+  IUniverInstanceService, mergeLocales, NamedStyleType, resolveDocumentParagraphBullet, SpacingRule,
+  type DocumentDataModel, type IDocumentData, type Injector, type ITableCell,
 } from "@univerjs/core";
+import { DocsTableSelectionService } from "@univerjs-pro/docs-table";
 import { DocSelectionManagerService, DocSkeletonManagerService, DocStateChangeManagerService, setDocumentPermissionValue } from "@univerjs/docs";
 import { UnitAction } from "@univerjs/protocol";
 import {
-  ChangeListNestingLevelCommand, getStyleInTextRange, SetDocZoomRatioCommand, SetDocZoomRatioOperation, SetInlineFormatFontSizeCommand,
+  ChangeListNestingLevelCommand, DocFloatMenuService, SetDocZoomRatioCommand, SetDocZoomRatioOperation, SetInlineFormatFontSizeCommand,
 } from "@univerjs/docs-ui";
 import { DocumentEditArea, IRenderManagerService } from "@univerjs/engine-render";
 import { ExchangeDocType } from "@univerjs-pro/exchange-client";
@@ -28,8 +29,9 @@ import { editorTheme, syncEditorTheme } from "./theme";
 import { registerDocListCommands } from "./doc-list";
 import { pickFormatParagraph } from "./doc-list-plan";
 import { documentSurface } from "./doc-surface";
-import { selectionTools, type SelectionTools } from "./SelectionMenu";
-import type { EditorSession, MountEditor } from "./session";
+import { inlineTextFormat, paragraphAlignment, selectionTextStyle, selectionTools, shapeFormatTabs, type SelectionTools } from "./SelectionMenu";
+import { focusedObject, focusedShape, formatShapeText, releaseShapeToolbarHover } from "./shapes";
+import type { EditorSession, MountEditor, SelectionFormat } from "./session";
 import { findHeadingOffset } from "./link-target";
 import { IDrawingManagerService } from "@univerjs/drawing";
 import { focusMentionShape, shapeTexts } from "./mention-shapes";
@@ -53,6 +55,7 @@ export interface DocSession extends EditorSession, SelectionTools {
   pageless: () => boolean;
   /** Whether the active cursor or selection is inside a table. */
   inTable: () => boolean;
+  tableCell: () => ITableCell | undefined;
   /** Opens the header or footer edit area (defaulting to footer when in the body) and inserts a live PAGE number field. */
   insertPageNumber: (editArea?: DocumentEditArea.HEADER | DocumentEditArea.FOOTER) => Promise<boolean>;
   /** Word count modal and live typing pill controls. */
@@ -92,6 +95,38 @@ async function applyStarter(doc: IDocumentData, template: string, kind: "doc" | 
     ]);
     return startDocument(docLayout(doc, false, rtl), template, texts);
   });
+}
+
+/** Auto-fit updates the host drawing, then rebuilds the inline editor with a caret at the end of its selection. */
+function preserveShapeSelection(session: DocSession, unitId: string) {
+  const selections = session.injector.get(DocSelectionManagerService);
+  let pending: AbortController | undefined;
+  const resize = session.injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
+    if (id !== "doc.command.update-drawing-doc-transform" || !params || !("unitId" in params) || params.unitId !== unitId) return;
+    const target = session.selectedShape?.();
+    const range = selections.getActiveTextRange();
+    if (!target?.editing || !range || range.collapsed) return;
+    const { startOffset, endOffset, direction } = range;
+    const shapeId = target.shape.getId();
+    pending?.abort();
+    const controller = new AbortController();
+    pending = controller;
+    const cancel = () => controller.abort();
+    window.addEventListener("pointerdown", cancel, { capture: true, signal: controller.signal });
+    window.addEventListener("keydown", cancel, { capture: true, signal: controller.signal });
+    // Queue after the SDK's layout frame. Never replace a new selection or switch editors.
+    queueMicrotask(() => requestAnimationFrame(() => {
+      if (controller.signal.aborted) return;
+      cancel();
+      const active = session.selectedShape?.();
+      const caret = selections.getActiveTextRange();
+      if (active?.editing && active.shape.getId() === shapeId && caret?.collapsed && caret.endOffset === endOffset) {
+        // This is still a formatting edit, not a fresh selection that should open a text popup.
+        selections.replaceDocRanges([{ startOffset, endOffset, direction }], undefined, true);
+      }
+    }));
+  });
+  return () => { pending?.abort(); resize.dispose(); };
 }
 
 export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.MODERN): MountEditor<DocSession> => async (container, file, data, options) => {
@@ -149,9 +184,29 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
 
     const pageless = () => model?.getDocumentStyle().documentFlavor !== DocumentFlavor.TRADITIONAL;
     const injector = univer.__getInjector();
+    const tools = selectionTools(injector, container);
     registerDocListCommands(injector);
     const selections = injector.get(DocSelectionManagerService);
+    const tableSelections = injector.get(DocsTableSelectionService);
     const renderManager = injector.get(IRenderManagerService);
+    if (!phone && !options.readOnly && !options.view && !options.presentation) {
+      releaseShapeToolbarHover(univer, file.id);
+      // Above a page header the document's selection popup covers the main font controls.
+      if (!pageless()) {
+        const headerSelection = selections.textSelection$.subscribe(({ unitId, textRanges }) => {
+          if (unitId !== file.id) return;
+          const segmentId = textRanges.find(range => !range.collapsed)?.segmentId;
+          if (segmentId && model?.getSnapshot().headers?.[segmentId]) {
+            // The SDK can create the popup later in the same selection notification.
+            const popup = renderManager.getRenderUnitById(unitId)?.with(DocFloatMenuService);
+            queueMicrotask(() => {
+              if (popup?.floatMenu?.segmentId === segmentId) popup.hideFloatMenu();
+            });
+          }
+        });
+        univer.onDispose(() => headerSelection.unsubscribe());
+      }
+    }
     const permissionService = injector.get(IPermissionService);
     const bridge = commandBridge(univer);
     if (options.readOnly) setDocumentPermissionValue(permissionService, file.id, file.id, UnitAction.Edit, false);
@@ -174,18 +229,16 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
       };
     };
 
-    const readSelectionFormat = () => {
+    const readSelectionFormat = (): SelectionFormat => {
+      if (injector.get(IContextService).getContextValue(FOCUSING_SHAPE_TEXT_EDITOR)) return inlineTextFormat(injector) ?? {};
       const active = selectedParagraphs();
       if (!active || !model) return {};
       const { range, body, representative } = active;
-      const text = getStyleInTextRange(body, range, { ff: "Arial", fs: 11, ...model.getDocumentStyle().textStyle });
+      const text = selectionTextStyle(body, range, { ff: "Arial", fs: 11, ...model.getDocumentStyle().textStyle });
       const paragraphStyle = representative?.paragraphStyle;
       const snapshot = model.getSnapshot();
       const bullet = representative ? resolveDocumentParagraphBullet(snapshot, representative) : undefined;
-      const align = paragraphStyle?.horizontalAlign === HorizontalAlign.CENTER ? "center" as const
-        : paragraphStyle?.horizontalAlign === HorizontalAlign.RIGHT ? "right" as const
-        : paragraphStyle?.horizontalAlign === HorizontalAlign.JUSTIFIED ? "justify" as const
-        : "left" as const;
+      const align = paragraphAlignment(paragraphStyle?.horizontalAlign) ?? "left";
       const lineSpacing = paragraphStyle?.spacingRule === SpacingRule.EXACT
         ? undefined
         : paragraphStyle?.lineSpacing ?? DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING;
@@ -262,15 +315,8 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
         return () => { liveWordCountListeners.delete(listener); };
       },
     };
-    const inTable = () => {
-      const rectRanges = selections.getRectRanges();
-      if (rectRanges && rectRanges.length > 0) return true;
-      const range = selections.getActiveTextRange();
-      if (!range) return false;
-      const body = model?.getSelfOrHeaderFooterModel(range.segmentId)?.getBody();
-      if (!body?.tables?.length) return false;
-      return body.tables.some((table) => range.startOffset >= table.startIndex && range.endOffset <= table.endIndex);
-    };
+    // A table command can replace the text cursor with a structural selection of the same cells.
+    const inTable = () => tableSelections.getStableTableSelection()?.unitId === file.id;
     const insertPageNumber = async (editArea?: DocumentEditArea.HEADER | DocumentEditArea.FOOTER) => {
       if (!model || pageless()) return false;
       if (editArea !== undefined) {
@@ -288,8 +334,16 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
       return bridge.execute("doc.command.insert-header-footer-field", { unitId: file.id, fieldType: "PAGE" });
     };
 
-    return {
-      ...selectionTools(injector),
+    const session: DocSession = {
+      ...tools,
+      watchSelection(listener) {
+        const stopTools = tools.watchSelection(listener);
+        const tables = tableSelections.selectionChange$.subscribe(listener);
+        return () => { tables.unsubscribe(); stopTools(); };
+      },
+      formatShortcut: key => formatShapeText(session, key),
+      selectedObject: () => focusedObject(injector, file.id) ?? (inTable() ? "table" : undefined),
+      selectedShape: () => tools.selectionTab(shapeFormatTabs.doc) && focusedShape(injector, file.id, id => document.getShape(id)),
       api: univerAPI, document, injector, commands: bridge,
       readOnly: (locked) => setDocumentPermissionValue(permissionService, file.id, file.id, UnitAction.Edit, !locked),
       ...(together ? { collaboration: together.collaborationState(univer, univerAPI, file.id, joined!.openHistory) } : {}),
@@ -421,6 +475,13 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
       zoom: (ratio) => univerAPI.executeCommand(SetDocZoomRatioCommand.id, { documentId: file.id, zoomRatio: ratio }),
       pageless,
       inTable,
+      tableCell: () => {
+        const selection = tableSelections.getStableTableSelection();
+        if (!selection || selection.unitId !== file.id) return;
+        const { segmentId, tableId, startRow, startColumn } = selection;
+        const source = model?.getSelfOrHeaderFooterModel(segmentId)?.getSnapshot().tableSource;
+        return source?.[tableId]?.tableRows[startRow]?.tableCells[startColumn];
+      },
       insertPageNumber,
       wordCount,
       proofread,
@@ -433,6 +494,10 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
       // A stored document may be in the other format, from the time one product offered both.
       belongsTo: pageless() === (flavor === DocumentFlavor.MODERN) ? undefined : pageless() ? "smartdoc" : "doc",
     };
+    if (!phone && !options.readOnly && !options.view && !options.presentation) {
+      univer.onDispose(preserveShapeSelection(session, file.id));
+    }
+    return session;
   } catch (error) {
     stopTheme();
     univer.dispose();

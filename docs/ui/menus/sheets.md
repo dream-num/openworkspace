@@ -36,9 +36,9 @@ Compared with Google Sheets, whose menu structure was read from the live product
 | --- | --- | --- | --- |
 | Undo, Redo | Available | Facade `undo`, `redo` | Verified |
 | Cut, Copy, Paste | Available | `CutCommand`, Facade `copy`, `paste` | ⚠ A headless browser has no clipboard permission |
-| Paste special › Values only, Format only, Column widths only, All except borders | Available | The four SDK clipboard commands | With a controlled HTML clipboard, Column widths only changed the width to 172 px without inserting a value. All except borders pasted bold text and left out the border. |
-| Delete › Values, rows, columns, Cells and shift up/left | Available | `ClearSelectionContentCommand` and four more commands | Verified |
-| Delete › Notes | Available | `sheet.command.delete-note` | Notes 1 → 0 |
+| Paste special › Values only, Format only, Column widths only, All except borders | Cell range | Disabled while editing text or selecting a drawing. | The first two shortcuts left the range behind a drawing untouched and pasted into the next selected cell. Column widths only changed the width to 172 px. All except borders pasted bold text and left out the border. |
+| Delete › Values, rows, columns, Cells and shift up/left | Cell range | `ClearSelectionContentCommand` and four more commands | Disabled while a drawing is selected. |
+| Delete › Notes | Cell range | `sheet.command.delete-note` | Notes 1 → 0 |
 | Find and replace | Available | `ui.operation.open-replace-dialog` | The dialog has the find and the replace input |
 | Move | Absent | Disabled at Google itself | |
 
@@ -73,14 +73,14 @@ Compared with Google Sheets, whose menu structure was read from the live product
 | Sparkline | Added | `sheet.operation.open-sparkline-selector`. Google uses the `SPARKLINE` function; this follows Excel's entry | The sparkline range selector appears |
 | Image › in cell, over cells | Available | `sheet.command.insert-cell-image`, `sheet.command.insert-float-image` | After a file is chosen `getImages()` is 1, and the cell's data holds the picture |
 | Drawing | Adapted | Opens Univer Pro's categorized shape gallery (`ShapePickerPanel`) via `sheet.command.menu-insert-shape` | Verified |
-| Function › SUM, AVERAGE, COUNT, MAX, MIN | Available | Writes the formula through the Facade; the argument is the run of numbers right above the active cell, judged by raw value | A column formatted as percent gets `=SUM(B2:B5)` |
+| Function › SUM, AVERAGE, COUNT, MAX, MIN | Available | A single cell uses the numbers above it by raw value. A selected range writes its result below the first column, or to the right of a single row. Occupied or merged destinations disable the action. | Selecting B1:B2 writes `=SUM(B1:B2)` in B3 and preserves both values. |
 | Function › More functions | Available | `formula-ui.operation.more-functions` | The function list panel opens |
 | Link | Available | `sheet.operation.insert-hyper-link-toolbar` | The link panel opens |
 | Checkbox | Available | `data-validation.command.insert-quick-rule` with explicit `operator: undefined, formula1: undefined, formula2: undefined` (`sheet-validation.ts`) | Verified: toggling produces no validation error |
 | Dropdown | Available | `data-validation.command.addRuleAndOpen` with explicit `operator: undefined`, localized default options and `CUSTOM` render mode (`sheet-validation.ts`) | Verified: selecting options produces no validation error |
 | Date | Added | Date and Date & time use the quick validation rules from Univer. | Reopened the workbook and checked the date rules and time flag. |
-| Comment | Available | `sheet.operation.show-comment-modal` | The comment input appears |
-| Note | Available | `sheet.operation.add-note-popup` | 1 note |
+| Comment | Cell range | `sheet.operation.show-comment-modal` | The toolbar button and shortcut follow the cell selection. |
+| Note | Cell range | `sheet.operation.add-note-popup` | The shortcut leaves the previous cell alone when a drawing is selected. |
 | Create a canvas, Emoji, Smart chips | Absent | Google's own | |
 
 ## Format
@@ -97,7 +97,7 @@ Compared with Google Sheets, whose menu structure was read from the live product
 | Conditional formatting | Available | `sheet.operation.open.conditional.formatting.panel` | The rule manager opens |
 | Data bar, Icon set | Added | The conditional formatting plugin supplies presets, custom rules and removal by rule type. | Applied both types and checked the saved rules after reopening. |
 | Alternating colors | Available | Opens Google Sheets-style non-modal right-side `AlternatingColorsPanel` (Apply to range, Header/Footer toggles, 12 visual 2×6 palettes, custom color pickers, Remove/Reset); supports both ordinary ranges (`RangeThemeStyle`) and Univer Sheet Tables (`TableManager`, `SetSheetTableCommand`, `AddTableThemeCommand`) | Verified |
-| Clear formatting | Available | `ClearSelectionFormatCommand` | Verified |
+| Clear formatting | Cell range | `ClearSelectionFormatCommand` affects entire cells. | Its shortcut preserved the cell fill and selected characters' italics while editing text. |
 | Theme | Disabled | Not in the SDK | |
 
 ## Data

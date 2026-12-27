@@ -1,0 +1,2 @@
+/* Many CJK fonts have no italic face. Let the canvas synthesize it when the document requests italics. */
+.univer-host canvas { font-synthesis: style; }
