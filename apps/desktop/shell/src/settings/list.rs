@@ -354,10 +354,10 @@ mod tests {
         // What of their work was learned from is there where the organization learns.
         let mut learns = person;
         learns.models.learn = true;
-        let entries = [entry("my-learning", &["my-learning"])];
-        let shown = ids(&groups(&entries, &[], learns));
+        let learning = [entry("my-learning", &["my-learning"])];
+        let shown = ids(&groups(&learning, &[], learns));
         assert!(shown.contains(&vec!["my-learning"]));
-        assert!(!ids(&groups(&entries, &[], person)).contains(&vec!["my-learning"]));
+        assert!(!ids(&groups(&learning, &[], person)).contains(&vec!["my-learning"]));
         // A guest has no agent of their own, and nobody has skills without a model.
         let guest = Whom {
             guest: true,
