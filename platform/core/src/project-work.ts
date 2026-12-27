@@ -52,7 +52,11 @@ export interface ProjectPost {
   help?: string;
   next?: string;
 }
+export const projectOptionalTabs = ["people", "approvals", "delivery", "graph", "related", "reference", "review", "automation"] as const;
+export type ProjectOptionalTab = typeof projectOptionalTabs[number];
+
 export interface ProjectPreferences {
+  pinnedTabs?: ProjectOptionalTab[];
   intake?: { form: string; response: string; status: "later" | "declined" | "clarify"; until?: string }[];
   views?: WorkView[];
   defaultView?: string;
@@ -87,6 +91,7 @@ const views = list(record(["id", "name", "layout", "group", "query", "scope", "a
     hidden: list(string),
   }));
 export const projectPreferencesSchema = record([], {
+  pinnedTabs: list({ type: "string", enum: [...projectOptionalTabs] }, projectOptionalTabs.length),
   intake: list(record(["form", "response", "status"], { form: id, response: id, status: { type: "string", enum: ["later", "declined", "clarify"] }, until: id }), 2000),
   views, defaultView: id,
   portfolios: list(record(["id", "name", "projects"], { id, name, projects: list(id, 500) })),
