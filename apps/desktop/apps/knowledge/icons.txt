@@ -1,4 +1,11 @@
 # Material Symbols (Outlined, weight 400) of the workspace's search.
-# The kinds of files.
 grid_view
+# The types of files that no app makes.
+audio_file
+draft
+folder-fill
+folder_zip
+image
+videocam
+# What suggests people.
 visibility_off

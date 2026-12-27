@@ -2,6 +2,7 @@
 
 use ows_api::{
     Capability,
+    drive::{FileSearch, FileSearchInput},
     knowledge::{Answer as Ask, ExpertiseMine, ExpertiseSearch, PassageGet, Search},
 };
 use ows_client::{Api, CallError};
@@ -12,6 +13,10 @@ use ows_ui::{
 };
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
+use std::collections::HashSet;
+
+/// So many pages of names are read at most. Whoever finds more types more.
+const PAGES: usize = 10;
 
 /// Calls a capability whose answer is read here, where only a part of it is drawn.
 pub fn ask<T: DeserializeOwned>(api: &Api, id: &str, input: &Value) -> Answer<T> {
@@ -30,6 +35,24 @@ pub struct Page {
 }
 pub fn search(api: &Api, input: &Value) -> Answer<Page> {
     ask(api, Search::ID, input)
+}
+/// The files whose names the words fit, by their ids. The workspace compares names by the rules of each language, as the
+/// page does.
+pub fn named(api: &Api, words: &str) -> Answer<HashSet<String>> {
+    let mut input = FileSearchInput {
+        query: Some(words.to_owned()),
+        ..Default::default()
+    };
+    let mut ids = HashSet::new();
+    for _ in 0..PAGES {
+        let page = api.call::<FileSearch>(&input)?;
+        ids.extend(page.files.into_iter().map(|file| file.id));
+        input.cursor = page.next_cursor;
+        if input.cursor.is_none() {
+            break;
+        }
+    }
+    Ok(ids)
 }
 /// An answer to the words of a search, from what it found.
 pub fn answer(api: &Api, input: &Value) -> Answer<Answered> {
