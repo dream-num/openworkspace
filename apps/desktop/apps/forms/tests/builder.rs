@@ -58,7 +58,13 @@ fn add(tour: &mut Tour, kind: &str, title: &str) {
     if kind != "multiple_choice" {
         tour.bring("kind");
         tour.click("kind");
-        tour.click(&format!("kind {kind}"));
+        let entry = format!("kind {kind}");
+        // They are more than the window has room for.
+        tour.wait("kind paragraph");
+        if !tour.sees(&entry) {
+            tour.scroll("kind paragraph", 600.);
+        }
+        tour.click(&entry);
     }
     tour.bring("duplicate");
 }
@@ -441,6 +447,9 @@ impl Walk {
         // A picture of one's own, of which a part is seen.
         tour.click("change-header");
         let art = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/tall.png");
+        tour.wait("upload");
+        // It slides to its place first.
+        tour.pass(std::time::Duration::from_millis(400));
         tour.answer([std::path::PathBuf::from(art)]);
         tour.click("upload");
         tour.wait("down");
@@ -522,16 +531,18 @@ impl Walk {
     /// Published from the form itself, for everyone here, and closed again.
     fn publish(&self, tour: &mut Tour) {
         tour.click("publish");
-        tour.wait("audience organization");
+        tour.wait("audience");
         tour.shot("publish");
         tour.click("confirm");
-        tour.wait_gone("audience organization");
+        tour.wait_gone("audience");
         saved(tour, &self.id, "the form is published", |form| {
             form["status"] == "published"
         });
         tour.shot("published");
         tour.click("publish");
         tour.wait("close-form");
+        // The form is read again before it can be closed.
+        tour.pass(std::time::Duration::from_millis(600));
         tour.click("close-form");
         saved(tour, &self.id, "the form is closed", |form| {
             form["status"] == "closed"

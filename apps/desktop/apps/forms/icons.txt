@@ -18,7 +18,6 @@ file_copy
 flip_to_front
 format_align_justify
 format_align_left
-format_clear
 grid_on
 grid_view
 insert_chart

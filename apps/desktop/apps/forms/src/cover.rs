@@ -73,12 +73,17 @@ pub struct Asked {
     scale: usize,
 }
 impl Asked {
-    pub fn of(question: &Value) -> Option<Self> {
+    /// `say` gives the words for a part of the form: a question, or a choice as `question.choice`.
+    pub fn of(question: &Value, say: impl Fn(&str, &str) -> SharedString) -> Option<Self> {
+        let id = question["id"].as_str().unwrap_or_default();
         let choices = question["options"].as_array().into_iter().flatten();
-        let choices = choices.filter_map(|one| Some(one["label"].as_str()?.to_owned().into()));
+        let choices = choices.filter_map(|one| {
+            let part = format!("{id}.{}", one["id"].as_str().unwrap_or_default());
+            Some(say(&part, one["label"].as_str()?))
+        });
         let most = |key: &str| question[key].as_u64();
         Some(Self {
-            title: question["title"].as_str()?.to_owned().into(),
+            title: say(id, question["title"].as_str()?),
             kind: question["type"].as_str().unwrap_or_default().to_owned(),
             required: question["required"] == true,
             choices: choices.take(2).collect(),
@@ -132,7 +137,7 @@ impl Cover {
                     div()
                         .min_w_0()
                         .truncate()
-                        .text_size(at(17.))
+                        .text_size(at(18.))
                         .line_height(at(24.))
                         .font_weight(FontWeight::BOLD)
                         .child(ows_ui::cut::cut(self.title.clone())),
@@ -143,11 +148,11 @@ impl Cover {
                 .h(at(asks_high))
                 .px(at(14.))
                 .justify_center()
-                .gap(at(3.))
+                .gap(at(5.5))
                 .child(
                     row()
                         .gap(at(4.))
-                        .text_size(at(13.))
+                        .text_size(at(15.))
                         .line_height(at(18.))
                         .child(
                             div()
@@ -215,13 +220,22 @@ impl Cover {
                 .border_color(line)
                 .rounded_full()
         };
+        let words = |words: &SharedString| {
+            div()
+                .min_w_0()
+                .truncate()
+                .text_size(at(13.))
+                .line_height(at(16.))
+                .child(ows_ui::cut::cut(words.clone()))
+        };
         match asked.kind.as_str() {
             "rating" => row()
-                .gap(at(4.))
+                .h(at(15.))
+                .gap(at(4.6))
                 .children((0..asked.scale).map(|_| {
                     symbol("star-fill")
                         .flex_none()
-                        .size(at(15.))
+                        .size(at(18.))
                         .text_color(self.accent)
                 }))
                 .into_any_element(),
@@ -231,28 +245,29 @@ impl Cover {
                 .children((0..asked.scale).map(|_| circle()))
                 .into_any_element(),
             "multiple_choice" | "checkboxes" => row()
-                .gap(at(10.))
+                .h(at(15.))
                 .children(asked.choices.iter().map(|choice| {
                     let mark = if asked.kind == "checkboxes" {
                         circle().rounded(at(2.))
                     } else {
                         circle()
                     };
-                    row().flex_1().min_w_0().gap(at(5.)).child(mark).child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .text_size(at(12.))
-                            .line_height(at(16.))
-                            .child(ows_ui::cut::cut(choice.clone())),
-                    )
+                    let words = words(choice).max_w(at(106.));
+                    row().w(at(128.)).gap(at(5.)).child(mark).child(words)
                 }))
                 .into_any_element(),
-            _ => div()
-                .mt(at(10.))
-                .h(px(1.))
-                .w(gpui::relative(0.55))
-                .bg(line)
+            // As a list that is shut: its first choice, and the arrow.
+            "dropdown" => row()
+                .h(at(15.))
+                .justify_between()
+                .pr(at(9.))
+                .children(asked.choices.first().map(|one| words(one).max_w(at(210.))))
+                .child(symbol("keyboard_arrow_down").size(at(18.)).text_color(line))
+                .into_any_element(),
+            _ => column()
+                .h(at(15.))
+                .pt(at(9.))
+                .child(div().h(px(1.)).w(at(148.)).bg(line))
                 .into_any_element(),
         }
     }
@@ -284,13 +299,17 @@ mod tests {
 
     #[test]
     fn a_question_brings_what_is_seen_of_it() {
-        let asked = Asked::of(&json!({
-            "title": "Overall", "type": "linear_scale", "required": true, "scaleMax": 100,
-            "options": [{ "label": "a" }, { "label": "b" }, { "label": "c" }],
-        }))
-        .expect("a question");
+        let say = |part: &str, words: &str| match part {
+            "one.b" => "B".into(),
+            _ => words.to_owned().into(),
+        };
+        let asked = json!({
+            "id": "one", "title": "Overall", "type": "linear_scale", "required": true, "scaleMax": 100,
+            "options": [{ "id": "a", "label": "a" }, { "id": "b", "label": "b" }, { "label": "c" }],
+        });
+        let asked = Asked::of(&asked, say).expect("a question");
         assert!(asked.required && asked.scale == 10);
-        assert_eq!(asked.choices.len(), 2);
-        assert!(Asked::of(&json!({ "type": "rating" })).is_none());
+        assert_eq!(asked.choices, ["a", "B"]);
+        assert!(Asked::of(&json!({ "type": "rating" }), say).is_none());
     }
 }

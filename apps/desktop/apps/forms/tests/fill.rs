@@ -13,7 +13,6 @@ use serde_json::{Value, json};
 use std::{
     env, fs,
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 const FORM: &str = include_str!("fill/form.json");
@@ -89,20 +88,13 @@ fn choose(tour: &mut Tour, field: &str, label: &str) {
     press(tour, field);
     tour.click(&format!("choose {label}"));
 }
-/// Takes a day in the third week of the month that a field shows below itself.
+/// Takes a day of this month in a field that may stand under the edge of the window.
 fn some_day(tour: &mut Tour, name: &str) {
     tour.bring(name);
     // High enough in the window for the month to have its place under the field.
     let at = f32::from(tour.wait(name).top());
     tour.scroll(name, at - 300.);
-    tour.click(name);
-    tour.pass(Duration::from_millis(400));
-    let field = tour.wait(name);
-    tour.click_at(gpui::point(
-        field.left() + gpui::px(83.),
-        field.top() + gpui::px(172.),
-    ));
-    tour.pass(Duration::from_millis(400));
+    tour.some_day(name);
 }
 /// Goes on, and looks for a question of the section that comes.
 fn on_to(tour: &mut Tour, question: &str) {

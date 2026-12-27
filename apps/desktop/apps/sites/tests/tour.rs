@@ -1,6 +1,7 @@
 //! The sites, walked through as a person: `OWS_TOUR=… OWS_TOUR_COOKIE=… cargo test -p ows-sites --test tour -- --ignored`.
 //! What the page draws is in `pages.rs`, which needs a real window.
 
+use gpui::{point, px};
 use ows_client::Api;
 use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Route, Workspace, tour::Tour};
@@ -54,18 +55,39 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.click("gallery");
     tour.wait("template type");
     tour.shot("gallery");
+    // The gallery is looked through by words and by kinds, and a template is looked at before it is taken.
+    tour.click("kind products");
+    tour.wait_gone("template folio");
+    assert!(tour.sees("template valley") && !tour.sees("template blank"));
+    tour.click("seek");
+    tour.write("zebra");
+    tour.wait("no-templates");
+    tour.shot("gallery-none");
+    tour.keys("cmd-a backspace");
+    tour.wait("template valley");
+    tour.hover("template valley");
+    tour.shot("gallery-kind");
+    tour.click("look valley");
+    dialog(&mut tour, "template-look");
+    tour.shot("template");
+    tour.click("cancel");
+    tour.wait_gone("template-look");
+    tour.click("kind all");
 
     // A site out of a template opens in its editor, which is the files' place; here it is only made.
     let ids = |answer: &Value| -> Vec<Value> {
         let sites = answer.as_array().unwrap().iter();
         sites.map(|site| site["id"].clone()).collect()
     };
-    let known = ids(&call(&mut tour, "sites.project.list", json!({})));
+    // It is a file at first, and a site once its editor began it.
+    let files = |cx: &gpui::App| -> Option<Value> {
+        let api = Workspace::of(cx).api.clone();
+        api.get("/workspace-api/files").ok()
+    };
+    let known = ids(&tour.update(|_, cx| files(cx)).unwrap());
     tour.click("template folio");
     let made = tour.until("a new site", |cx| {
-        let api = Workspace::of(cx).api.clone();
-        let sites = api.call_value("sites.project.list", &json!({})).ok()?;
-        ids(&sites).into_iter().find(|id| !known.contains(id))
+        ids(&files(cx)?).into_iter().find(|id| !known.contains(id))
     });
     let id = made.as_str().unwrap().to_owned();
     let first = call(&mut tour, "sites.project.get", json!({ "site": id }))["name"]
@@ -101,10 +123,24 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.click("view draft");
     tour.wait(&format!("site {name}"));
     tour.click("view all");
+    tour.click("sort");
+    tour.wait("sort title");
+    tour.shot("sort");
+    tour.click("sort title");
+    tour.wait_gone("sort title");
+    tour.click("sort");
+    tour.click("sort opened");
+    stands(&mut tour, &name);
+    published(
+        &mut tour,
+        &id,
+        &format!("Template {mark} {}", now.as_secs()),
+    );
     tour.click("search");
     tour.write("zebra");
     tour.wait("empty");
-    tour.keys("cmd-a backspace");
+    tour.shot("none-found");
+    tour.click("clear-search");
     tour.wait("template blank");
     tour.right_click(&format!("site {name}"));
     tour.click("trash-site");
@@ -121,6 +157,70 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.click("app all");
     tour.wait("card sites");
     assert!(!tour.sees("card company"));
+}
+
+/// Whose sites are shown, how they stand, and the templates over them.
+fn stands(tour: &mut Tour, name: &str) {
+    let site = format!("site {name}");
+    tour.click("owner");
+    tour.shot("owner");
+    tour.click("owner others");
+    tour.wait_gone(&site);
+    tour.click("owner");
+    tour.click("owner me");
+    tour.wait(&site);
+    tour.click("layout lines");
+    tour.wait("layout cards");
+    tour.wait(&site);
+    tour.shot("lines");
+    tour.click("layout cards");
+    tour.click("templates");
+    tour.click("hide-templates");
+    tour.wait_gone("template blank");
+    tour.shot("no-templates");
+    tour.click("templates");
+    tour.click("show-templates");
+    tour.wait("template blank");
+}
+
+/// The organization's templates stand beside the product's as soon as there is one, and a site is made of it.
+fn published(tour: &mut Tour, id: &str, title: &str) {
+    assert!(!tour.sees("templates organization"));
+    let input = json!({ "title": title, "category": "Tour", "kind": "site", "sourceFileId": id });
+    let made = call(tour, "office.template.org.publish", input);
+    again(tour);
+    tour.click("templates organization");
+    let card = format!("template {title}");
+    tour.wait(&card);
+    assert!(!tour.sees("template blank"));
+    tour.shot("organization");
+    tour.click("gallery");
+    tour.wait("scope");
+    tour.click("seek");
+    tour.write("zebra");
+    tour.wait("no-templates");
+    tour.keys("cmd-a backspace");
+    tour.hover(&card);
+    tour.shot("organization-gallery");
+    tour.click(&format!("look {}", made["id"].as_str().unwrap()));
+    dialog(tour, "template-look");
+    tour.shot("organization-look");
+    tour.click("cancel");
+    tour.wait_gone("template-look");
+    let input = json!({ "id": made["id"] });
+    call(tour, "office.template.org.delete", input);
+    again(tour);
+    // Without any there is no choice between two kinds of templates.
+    tour.wait_gone("templates organization");
+    tour.wait("template blank");
+    tour.click("gallery");
+}
+
+/// Leaves the sites and comes back, upon which the templates are read again.
+fn again(tour: &mut Tour) {
+    tour.click("app all");
+    tour.wait("card sites");
+    tour.click("app sites");
 }
 
 /// Opens the details of a site, which its menu has.
@@ -145,6 +245,9 @@ fn publish(tour: &mut Tour, id: &str, address: &str) {
     tour.shot("publish");
     tour.click("confirm");
     tour.wait_gone("publish-dialog");
+    tour.wait("toast-action");
+    tour.shot("publish-said");
+    tour.click("toast-action");
     let site = json!({ "site": id });
     let project = until(tour, "it is published", "sites.project.get", site, |site| {
         !site["published"].is_null()
@@ -161,11 +264,15 @@ fn share(tour: &mut Tour, id: &str) {
     let input = json!({ "site": id });
     reach(tour, "share");
     tour.click("share");
+    dialog(tour, "manage");
+    tour.shot("share-people");
+    tour.click("manage");
     dialog(tour, "add-published");
     tour.click("add-published");
     tour.write(&who);
     tour.wait(&format!("found {who}"));
     tour.click(&format!("found {who}"));
+    tour.shot("share-adding");
     tour.click("send published");
     tour.wait(&format!("role published {who}"));
     let of = |grants: &Value, kind: &str| {
@@ -175,7 +282,25 @@ fn share(tour: &mut Tour, id: &str) {
     let access = call(tour, "sites.access.get", input.clone());
     assert_eq!(of(&access, "user"), 1);
     tour.shot("share");
+    // Their face shows their card, and a press keeps it.
+    let (line, card) = (tour.wait(&format!("has {who}")), format!("card {who}"));
+    // At the end of the line the card is never over the pointer, wherever it finds room.
+    let aside = format!("role published {who}");
+    let face = point(line.left() + px(16.), line.center().y);
+    tour.hover_at(face);
+    tour.wait(&card);
+    tour.shot("share-card");
+    tour.hover(&aside);
+    tour.wait_gone(&card);
+    tour.click_at(face);
+    tour.wait(&card);
+    tour.hover(&aside);
+    tour.pass(Duration::from_millis(700));
+    assert!(tour.sees(&card), "a press keeps it");
+    tour.keys("escape");
+    tour.wait_gone(&card);
     // Everyone in the organization, by the menu's keys: the second of its lines.
+    tour.click("back-to-people");
     tour.click("general published");
     tour.keys("down down enter");
     until(
@@ -191,6 +316,7 @@ fn share(tour: &mut Tour, id: &str) {
                 == 1
         },
     );
+    tour.click("manage");
     tour.click(&format!("role published {who}"));
     tour.keys("up enter");
     until(
@@ -206,6 +332,8 @@ fn share(tour: &mut Tour, id: &str) {
                 == 0
         },
     );
+    tour.click("done");
+    tour.click("share-settings");
     tour.click("editors-publish");
     until(
         tour,

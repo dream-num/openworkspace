@@ -8,26 +8,27 @@ use super::{
 use crate::{
     model::{Block, BlockKind, Picture},
     said,
+    soft::{problem, soft},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, Focusable, IntoElement, Render,
     SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
+    Disableable, WindowExt,
+    button::ButtonVariants,
     input::{InputEvent, InputState},
 };
 use ows_client::{Api, transfer::media_type};
 use ows_ui::{
     Calls, Named, Words,
     drive::Shelf,
-    fields::{hint, problem},
     files,
-    parts::{Ask, button, column, field, input, row, waiting},
+    parts::{Ask, Waits, button, column, framed, input, row, waiting},
     picture::carry,
     route::encode,
 };
-use std::path::PathBuf;
+use std::{path::PathBuf, rc::Rc};
 
 /// The largest file that is looked at.
 const MOST: u64 = 32 * 1024 * 1024;
@@ -68,7 +69,7 @@ pub(super) fn sources<V: Takes>(
     busy: bool,
     cx: &mut Context<V>,
 ) -> [AnyElement; 2] {
-    let here = button("upload")
+    let here = soft(button("upload"), cx)
         .rounded_full()
         .label(cx.text("forms.media.upload"))
         .disabled(busy)
@@ -80,7 +81,7 @@ pub(super) fn sources<V: Takes>(
             });
         }))
         .named("upload");
-    let drive = button("from-drive")
+    let drive = soft(button("from-drive"), cx)
         .rounded_full()
         .label(cx.text("forms.media.drive"))
         .disabled(busy)
@@ -109,7 +110,7 @@ pub(super) fn sources<V: Takes>(
     [here, drive].map(|button| div().relative().child(button).into_any_element())
 }
 /// A line that runs while something is fetched.
-pub(super) fn busy_line(cx: &App) -> Div {
+pub(crate) fn busy_line(cx: &App) -> Div {
     div().h(px(3.)).w_full().child(waiting(cx))
 }
 
@@ -185,6 +186,10 @@ impl Takes for Media {
         cx.notify();
     }
 }
+/// A field under its name, which is not quiet in these dialogs.
+fn named(label: SharedString, control: impl IntoElement) -> Div {
+    column().gap(px(4.)).child(label).child(control)
+}
 impl Render for Media {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let is_image = self.block.kind != BlockKind::Video;
@@ -199,11 +204,11 @@ impl Render for Media {
         };
         let url = place(
             "media-url",
-            input(&self.url, cx)
+            soft(input(&self.url, cx), cx)
                 .aria_label(label.clone())
                 .disabled(self.busy),
         );
-        let url = field(label, url, cx);
+        let url = named(label, url);
         let wrong =
             wrong.then(|| problem(cx.text("forms.builder.invalidUrl"), cx).into_any_element());
         let from = is_image.then(|| {
@@ -211,7 +216,7 @@ impl Render for Media {
             column()
                 .gap(px(8.))
                 .child(row().flex_wrap().gap(px(8.)).children(buttons))
-                .child(hint(cx.text("forms.media.copy"), cx))
+                .child(div().text_size(px(13.)).child(cx.text("forms.media.copy")))
                 .children(self.busy.then(|| busy_line(cx)))
                 .children(
                     self.failed
@@ -220,8 +225,11 @@ impl Render for Media {
         });
         let alt = is_image.then(|| {
             let label = cx.text("forms.builder.imageAlt");
-            let alt = place("media-alt", input(&self.alt, cx).aria_label(label.clone()));
-            field(label, alt, cx)
+            let alt = place(
+                "media-alt",
+                soft(input(&self.alt, cx), cx).aria_label(label.clone()),
+            );
+            named(label, alt)
         });
         let shown = self
             .is_ready(cx)
@@ -262,20 +270,26 @@ impl Builder {
             false => "forms.builder.insert",
         };
         let media = cx.new(|cx| Media::new(block, window, cx));
-        let (shown, asked, view) = (media.clone(), media.clone(), cx.entity());
-        Ask::new(cx.text(title), cx.text(action))
-            .width(560.)
-            .ready(move |cx| asked.read(cx).is_ready(cx))
-            .open(
-                move |_, _| shown.clone().into_any_element(),
-                move |window, cx| {
-                    let block = media.read(cx).made(cx);
+        let (title, action, view) = (cx.text(title), cx.text(action), cx.entity());
+        let then = Rc::new(then);
+        window.open_dialog(cx, move |dialog, _, cx| {
+            let (taken, view, then) = (media.clone(), view.clone(), then.clone());
+            let insert = button("confirm")
+                .primary()
+                .rounded_full()
+                .px(px(16.))
+                .label(action.clone())
+                .waits(!media.read(cx).is_ready(cx), cx)
+                .on_click(move |_, window, cx| {
+                    let block = taken.read(cx).made(cx);
+                    window.close_dialog(cx);
                     view.update(cx, |this, cx| then(this, block, window, cx));
-                    true
-                },
-                window,
-                cx,
-            );
+                });
+            let insert = div().relative().child(insert).named("confirm");
+            framed(dialog, title.clone(), 520.)
+                .child(media.clone())
+                .footer(row().w_full().justify_end().child(insert))
+        });
     }
     /// Puts a picture or a video between the questions.
     pub(super) fn ask_new_block(

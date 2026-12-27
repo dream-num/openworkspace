@@ -14,7 +14,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, Route, Words,
     look::{over, pale},
     open, open_link,
-    parts::{column, lifted, row, symbol, tiny_icon_button},
+    parts::{column, large, lifted, row, symbol, tiny_icon_button},
     picture::{image, outside},
     prose::Prose,
 };
@@ -79,11 +79,18 @@ pub fn size(theme: &Theme, role: Role, usual: f32) -> f32 {
 /// Puts the font and the size of a kind of text on what it is in, with the page's height of a line.
 pub fn lettered<E: Styled>(part: E, theme: &Theme, role: Role, usual: f32) -> E {
     let size = size(theme, role, usual);
-    let high = if role == Role::Header { 1.25 } else { 1.45 };
+    let font = font(theme, role);
+    // A title has the height its font gives a line.
+    let high = match font.as_deref() {
+        _ if role == Role::Body => 1.45,
+        Some("Georgia") => 1.14,
+        Some(_) => 1.39,
+        None => 1.18,
+    };
     let part = part
         .text_size(px(size))
         .line_height(px((size * high).round()));
-    match font(theme, role) {
+    match font {
         Some(font) => part.font_family(font),
         None => part,
     }
@@ -95,6 +102,9 @@ pub fn dressed<E: Styled>(part: E, theme: &Theme) -> E {
         None => part,
     }
 }
+
+/// The page's color for a star that was given.
+pub const STAR: &str = "#f59e0b";
 
 /// `#rrggbb` or `#rgb`.
 pub fn color(text: &str) -> Option<Hsla> {
@@ -572,7 +582,7 @@ pub fn video(
                     .bg(gpui::black().opacity(0.62))
                     .text_color(gpui::white())
                     .shadow(lifted())
-                    .child(symbol("play_arrow-fill").size(px(36.))),
+                    .child(large("play_arrow-fill").size(px(36.))),
             ),
         )
         .on_click(move |_, window, cx| open_link(&to, window, cx))
@@ -677,18 +687,20 @@ pub fn attachments(
 }
 
 /// The number of a section on its card, such as "Section 2 of 3", in the form's color. The card under it has no
-/// rounded corner there.
-pub fn tab(words: impl Into<SharedString>, theme: &Theme) -> Div {
+/// rounded corner there. It has a sign while the form is built.
+pub fn tab(words: impl Into<SharedString>, sign: bool, theme: &Theme) -> Div {
     let accent = accent(theme);
-    div()
+    row()
+        .gap(px(6.))
         .px(px(14.))
         .py(px(6.))
         .rounded_t(px(8.))
         .bg(accent)
         .text_color(ink_on(accent))
         .text_size(px(12.))
-        .line_height(px(16.))
+        .line_height(px(15.))
         .font_weight(MEDIUM)
+        .children(sign.then(|| symbol("flip_to_front").size(px(14.))))
         .child(words.into())
 }
 

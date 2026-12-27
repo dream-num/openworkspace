@@ -4,18 +4,19 @@ use super::{
     look::chip,
     value::{File, Items, Named as Column, Shown, places, plain},
 };
+use crate::said::{self, STAR};
 use gpui::{
     AnyElement, App, Div, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement,
     ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, div,
     prelude::FluentBuilder, px,
 };
-use gpui_component::tooltip::Tooltip;
 use jiff::civil::{Date, DateTime};
 use ows_ui::{
     Language, Named, Paints, Route, When, Words,
     money::{money, number},
     parts::{Pressed, column, row, symbol},
     prose::Prose,
+    tip::Tip,
 };
 use std::collections::HashMap;
 
@@ -109,14 +110,11 @@ pub fn draw(
             wrapped().children(line(shown, names, cx).map(|text| chip(text, accent, cx)))
         }
         Shown::Rating { value, most, icon } => {
+            let star = said::color(STAR).unwrap_or(paint.warning);
             let said = format!("{} / {most}", plain(*value));
             let signs = (1..=*most).map(|step| {
                 let filled = f64::from(step) <= *value;
-                let ink = if filled {
-                    paint.warning
-                } else {
-                    paint.outline_variant
-                };
+                let ink = if filled { star } else { paint.outline_variant };
                 symbol(icon.symbol(filled))
                     .size(px(16.))
                     .flex_none()
@@ -193,7 +191,6 @@ pub fn files(all: &[File], accent: Hsla, cx: &App) -> Div {
             .border_color(paint.outline_variant)
             .bg(paint.surface_container_low)
             .text_size(px(13.))
-            .line_height(px(18.))
             .child(icon("attach_file"))
             // A name in the middle of a row has no width of its own as `cut` has it: its letters ask for the room.
             .child(div().min_w_0().truncate().child(label.clone()))
@@ -213,7 +210,7 @@ pub fn files(all: &[File], accent: Hsla, cx: &App) -> Div {
                 chip.role(Role::Link)
                     .pressed(paint.focus_ring)
                     .hover(|chip| chip.border_color(accent).bg(paint.surface_container))
-                    .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+                    .tip(hint)
                     .on_click(move |_, window, cx| ows_ui::open(to.clone(), window, cx))
                     .named(format!("file {label}"))
             }
@@ -257,7 +254,6 @@ pub fn table(
         .w_full()
         .min_w(least)
         .text_size(px(13.))
-        .line_height(px(18.))
         .child(head)
         .children(rows.collect::<Vec<_>>());
     let place = div().id("table").w_full().min_w_0();

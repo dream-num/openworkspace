@@ -8,7 +8,7 @@ use gpui::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, icon_button, lifted, row, symbol},
+    parts::{column, icon_button, large, lifted, row, symbol},
 };
 
 pub(super) const WIDE: Pixels = px(50.);
@@ -91,7 +91,7 @@ impl Builder {
             let write = icon_button("write", "drive_file_rename_outline", label)
                 .size(px(48.))
                 .text_color(paint.on_primary_container)
-                .icon(symbol("drive_file_rename_outline").min_size(px(24.)))
+                .icon(large("drive_file_rename_outline").min_size(px(24.)))
                 .on_click(cx.listener(|this, _, window, cx| this.turn_assistant(window, cx)))
                 .named("write-questions");
             tile(paint.primary_container)
@@ -103,6 +103,7 @@ impl Builder {
                         .absolute()
                         .left(px(11.))
                         .top(px(11.))
+                        .text_color(paint.on_primary_container)
                         .child(symbol("auto_awesome").size(px(14.))),
                 )
         });
@@ -154,7 +155,7 @@ impl Builder {
                 .size(px(36.))
                 .rounded_full()
                 .text_color(paint.on_surface_variant)
-                .icon(symbol(icon).min_size(px(if is_first { 16. } else { 24. })))
+                .icon(large(icon).min_size(px(24.)))
                 .on_click(cx.listener(move |this, _, window, cx| add(this, window, cx)));
             // The first has a ring around its sign.
             let ring = is_first.then(|| {

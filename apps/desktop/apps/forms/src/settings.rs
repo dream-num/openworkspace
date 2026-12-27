@@ -4,12 +4,13 @@
 use crate::{
     model::{self, Definition, Identity, PostSubmit, Publishing, QuizConfig},
     one::Held,
-    responses::look::{self, accented, beside, card},
+    responses::look::{self, accented, beside, card, paler},
     said,
+    soft::{Strip, choice as pick, soft, strip},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Pixels, Render,
-    Styled, Subscription, Window, div, prelude::FluentBuilder, px,
+    SharedString, Styled, Subscription, Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
     Disableable,
@@ -22,10 +23,8 @@ use gpui_component::{
 use jiff::{civil::DateTime, tz::TimeZone};
 use ows_ui::{
     Calls, Language, Named, Paints, When, Words,
-    parts::{
-        area, button, column, glyph, input, measured, quiet, row, switch, toast, toast_problem,
-    },
-    pick::{Day, choice_button},
+    parts::{area, button, column, glyph, input, measured, quiet, row, switch},
+    pick::Day,
 };
 use serde_json::{Value, json};
 use std::mem;
@@ -152,6 +151,8 @@ pub struct Settings {
     closing: Entity<DatePickerState>,
     message: Entity<TextareaState>,
     busy: bool,
+    /// Whether it was saved, or why it was not.
+    said: Option<(Strip, SharedString)>,
     wide: Pixels,
     _heard: Vec<Subscription>,
 }
@@ -218,6 +219,7 @@ impl Settings {
             closing,
             message,
             busy: false,
+            said: None,
             wide: px(0.),
             _heard: heard,
         };
@@ -244,9 +246,9 @@ impl Settings {
 
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let input = self.draft.input(&self.held.read(cx).form);
-        self.busy = true;
+        (self.busy, self.said) = (true, None);
         cx.notify();
-        cx.call_in::<model::Update>(window, input, |this, answer, window, cx| {
+        cx.call_in::<model::Update>(window, input, |this, answer, _, cx| {
             this.busy = false;
             match answer {
                 Ok(form) => {
@@ -254,9 +256,9 @@ impl Settings {
                         held.form = form;
                         cx.notify();
                     });
-                    toast(cx.text("forms.settings.savedNotice"), window, cx);
+                    this.said = Some((Strip::Good, cx.text("forms.settings.savedNotice")));
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.said = Some((Strip::Bad, cx.problem(&error))),
             }
             cx.notify();
         });
@@ -270,6 +272,7 @@ impl Settings {
         row()
             .w_full()
             .min_w_0()
+            .min_h(px(if last { 42. } else { 53. }))
             .gap(px(16.))
             .py(px(10.))
             .justify_between()
@@ -321,13 +324,13 @@ impl Settings {
     ) -> Div {
         let offered = offered.iter().map(|(one, id)| (one.clone(), cx.text(id)));
         let view = cx.weak_entity();
-        let button = choice_button(name, value, offered.collect(), move |one, _, cx| {
+        let button = pick(name, value, offered.collect(), cx, move |one, _, cx| {
             let _ = view.update(cx, |this, cx| {
                 set(&mut this.draft, one);
                 cx.notify();
             });
         });
-        self.line(false, text, None, button.max_w(px(280.)), cx)
+        self.line(false, text, None, button.w(px(280.)), cx)
     }
 
     fn part(&self, title: &str, content: Vec<Div>, cx: &App) -> Div {
@@ -395,7 +398,8 @@ impl Settings {
             cx,
         )];
         lines.extend(OF_ANSWERS.iter().map(|one| self.turn(one, false, cx)));
-        let most = input(&self.most, cx).aria_label(cx.text("forms.settings.maxResponses"));
+        let most =
+            soft(input(&self.most, cx), cx).aria_label(cx.text("forms.settings.maxResponses"));
         let most = div().relative().w_full().child(most).named("most");
         let closing = Day::new(&self.closing)
             .cleanable(true)
@@ -415,7 +419,7 @@ impl Settings {
         self.part("forms.settings.responsesHeading", lines, cx)
     }
     fn draw_after(&self, cx: &mut Context<Self>) -> Div {
-        let message = area(&self.message, cx);
+        let message = soft(area(&self.message, cx), cx);
         let message = div().relative().w_full().child(message).named("message");
         let message = self.field("forms.settings.confirmationMessage", message, cx);
         let once = self.draft.publishing.limit_one_response;
@@ -438,14 +442,19 @@ impl Render for Settings {
         let save = button("save-settings")
             .icon(glyph("check"))
             .label(cx.text("forms.action.save"));
-        let save = accented(save, said::accent(&theme), cx)
+        let accent = said::accent(&theme);
+        let save = paler(accented(save, accent, cx), self.busy, accent)
             .rounded(px(18.))
-            .disabled(self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
         let save = row()
             .relative()
             .justify_end()
             .child(save.named("save-settings"));
+        let said = self
+            .said
+            .clone()
+            .map(|(kind, words)| strip(kind, None, words, cx).relative().named("said"));
+        let save = column().gap(px(12.)).children(said).child(save);
         let parts: [AnyElement; 4] = [
             self.draw_quiz(cx).into_any_element(),
             self.draw_answers(cx).into_any_element(),

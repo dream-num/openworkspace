@@ -9,6 +9,7 @@ use super::{
 use crate::{
     model::{Cell, Choice, Picture, Question, Sort},
     said::{self, Role},
+    soft::{field, soft},
 };
 use gpui::{
     AnyElement, App, Context, Div, Hsla, IntoElement, SharedString, Window, div, prelude::*, px,
@@ -18,7 +19,7 @@ use gpui_component::{
 };
 use ows_ui::{
     MEDIUM, Named, Off, Paints, Words,
-    parts::{Worded, column, field, input, row, small_button, switch, symbol},
+    parts::{Worded, column, input, row, sized, small_button, switch, symbol},
 };
 
 /// A round or square place to tick, as an answer has one. It is only looked at here.
@@ -49,7 +50,7 @@ fn rating_ink(icon: &str, accent: Hsla) -> Hsla {
     match icon {
         "heart" => said::color("#d93025"),
         "thumb" => Some(accent),
-        _ => said::color("#f59e0b"),
+        _ => said::color(said::STAR),
     }
     .unwrap_or(accent)
 }
@@ -72,9 +73,10 @@ impl Builder {
                 .border_b_1()
                 .border_color(paint.outline_variant)
                 .text_size(px(13.))
+                .line_height(px(16.))
                 .text_color(paint.on_surface_variant)
                 .child(cx.text(&format!("forms.builder.{text}")))
-                .children(icon.map(|(icon, size)| symbol(icon).size(px(size))));
+                .children(icon.map(|(icon, size)| sized(icon, size)));
             match (icon, wide) {
                 // Where nothing but words is asked for the line is dotted, as on paper.
                 (None, _) => line.border_dashed(),
@@ -138,7 +140,7 @@ impl Builder {
         let state = self.plain(&spot, window, cx);
         let label = cx.text(label);
         let name = self.name(name, spot.card().unwrap_or_default());
-        let control = input(&state, cx)
+        let control = soft(input(&state, cx), cx)
             .bg(cx.paint().surface)
             .aria_label(label.clone())
             .off(!self.can_edit, cx);
@@ -203,8 +205,8 @@ impl Builder {
             .flex_1()
             .min_w_0()
             .px(px(2.))
-            .pt(px(6.))
-            .pb(px(7. - line))
+            .pt(px(7.))
+            .pb(px(9. - line))
             .border_b(px(line))
             .border_color(if writes {
                 accent
@@ -303,7 +305,7 @@ impl Builder {
             let (of, own) = (id.to_owned(), option.id.clone());
             let cross = (writes && options.len() > 1).then(|| {
                 let label = cx.text("forms.builder.removeOption");
-                tool(format!("remove {id} {}", option.id), "close", label)
+                tool(format!("remove {id} {}", option.id), "close", label, cx)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.change_question(&of, window, cx, |question| {
                             let options = question.options.iter_mut();
@@ -331,7 +333,7 @@ impl Builder {
             let of = id.to_owned();
             let cross = self.can_edit.then(|| {
                 let label = cx.text("forms.builder.removeOther");
-                tool(format!("remove-other {id}"), "close", label)
+                tool(format!("remove-other {id}"), "close", label, cx)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.change_question(&of, window, cx, |one| one.allow_other = Some(false));
                     }))
@@ -360,6 +362,7 @@ impl Builder {
                 format!("option {id}"),
                 "add",
                 cx.text("forms.builder.addOption"),
+                cx,
             )
             .on_click(cx.listener(move |this, _, window, cx| {
                 let label = Self::says(cx)("forms.builder.optionDefault", number);
@@ -430,7 +433,7 @@ impl Builder {
             None => "forms.media.insertImage",
         });
         let (of, choice, now) = (id.to_owned(), own.clone(), picture.cloned());
-        let add = tool(format!("image {id} {key}"), "image", label)
+        let add = tool(format!("image {id} {key}"), "image", label, cx)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.ask_picture(of.clone(), choice.clone(), now.clone(), window, cx);
             }))
@@ -438,7 +441,7 @@ impl Builder {
         let of = id.to_owned();
         let cross = picture.map(|_| {
             let label = cx.text("forms.media.removeImage");
-            tool(format!("no-image {id} {key}"), "close", label)
+            tool(format!("no-image {id} {key}"), "close", label, cx)
                 .icon(symbol("close").min_size(px(16.)))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.set_picture(&of, own.as_deref(), None, window, cx);
@@ -446,13 +449,7 @@ impl Builder {
                 .named(self.name(&part("remove-image"), id))
         });
         let buttons = row().flex_none().min_h(px(44.)).child(add).children(cross);
-        Some(
-            match option {
-                None => buttons,
-                Some(_) => buttons.min_h_0(),
-            }
-            .into_any_element(),
-        )
+        Some(buttons.into_any_element())
     }
 
     // ------------------------------------------------------------------------------------------------ grids
@@ -500,18 +497,23 @@ impl Builder {
                 let (of, own) = (id.to_owned(), cell.id.clone());
                 let cross = (self.can_edit && cells.len() > 1).then(|| {
                     let label = cx.text(&format!("forms.builder.{gone}"));
-                    tool(format!("remove {part} {id} {}", cell.id), "close", label)
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            this.change_question(&of, window, cx, |question| {
-                                let cells = edit::cells_mut(question, is_row);
-                                cells.retain(|cell| cell.id != own);
-                            });
-                        }))
-                        .named(self.name(&format!("remove-{part} {number}"), id))
+                    tool(
+                        format!("remove {part} {id} {}", cell.id),
+                        "close",
+                        label,
+                        cx,
+                    )
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.change_question(&of, window, cx, |question| {
+                            let cells = edit::cells_mut(question, is_row);
+                            cells.retain(|cell| cell.id != own);
+                        });
+                    }))
+                    .named(self.name(&format!("remove-{part} {number}"), id))
                 });
                 lines.push(
                     row()
-                        .gap(px(8.))
+                        .gap(px(6.))
                         .child(mark(sign, number, cx))
                         .child(words)
                         .children(cross),
@@ -520,7 +522,7 @@ impl Builder {
             let (of, number) = (id.to_owned(), cells.len() + 1);
             let more = self.can_edit.then(|| {
                 let words = cx.text(&format!("forms.builder.{add}"));
-                let more = quiet_button(format!("{part} {id}"), "add", words)
+                let more = quiet_button(format!("{part} {id}"), "add", words, cx)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let label = Self::says(cx)(&format!("forms.builder.{usual}"), number);
                         this.change_question(&of, window, cx, |question| {

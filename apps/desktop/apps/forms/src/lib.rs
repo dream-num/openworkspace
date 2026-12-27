@@ -14,6 +14,7 @@ mod publish;
 mod responses;
 mod said;
 mod settings;
+mod soft;
 mod start;
 mod table;
 
@@ -27,11 +28,12 @@ use gpui_component::{
 };
 use one::One;
 use ows_api::{
+    Capability,
     forms::{
-        FormDelete, FormDeleteInput, FormList, FormListInput, FormUpdate, FormUpdateInput,
+        AiDraft, FormDelete, FormDeleteInput, FormList, FormListInput, FormUpdate, FormUpdateInput,
         form_list::Form,
     },
-    office::{TemplateBuiltinGallery, TemplateBuiltinGalleryInput},
+    office::{TemplateBuiltinGallery, TemplateBuiltinGalleryInput, TemplateBuiltinGalleryOutput},
 };
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Route, Words, Workspace,
@@ -80,8 +82,14 @@ pub fn entry() -> Entry {
 pub struct Forms {
     forms: Loaded<Vec<Form>>,
     templates: Vec<Template>,
-    /// The templates administrators took out of the gallery.
-    hidden: Vec<String>,
+    /// Which templates administrators took out of the gallery, and the groups they made.
+    gallery: TemplateBuiltinGalleryOutput,
+    /// What is looked for in the gallery, and the kind that is shown.
+    seek: Entity<InputState>,
+    kind: Option<String>,
+    /// What a model is asked to draft, and whether as a quiz.
+    describe: Entity<InputState>,
+    quiz: bool,
     /// Whether a model can draft a form here.
     drafts: bool,
     view: &'static str,
@@ -103,9 +111,23 @@ impl Forms {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let placeholder = cx.text("forms.search");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
-        let typed = cx.subscribe(&search, |_, _, event, cx| {
-            if let InputEvent::Change = event {
-                cx.notify();
+        let field = |hint: &str, window: &mut Window, cx: &mut Context<Self>| {
+            let hint = cx.text(hint);
+            cx.new(|cx| InputState::new(window, cx).placeholder(hint))
+        };
+        let seek = field("forms.templates.search", window, cx);
+        let describe = field("forms.home.aiPromptPlaceholder", window, cx);
+        let typed = |field: &Entity<InputState>, cx: &mut Context<Self>| {
+            cx.subscribe(field, |_, _, event, cx| {
+                if let InputEvent::Change = event {
+                    cx.notify();
+                }
+            })
+        };
+        let (typed, sought) = (typed(&search, cx), typed(&seek, cx));
+        let described = cx.subscribe_in(&describe, window, |this, _, event, window, cx| {
+            if let InputEvent::PressEnter { .. } = event {
+                this.draft(window, cx);
             }
         });
         let changed = cx.follow(
@@ -121,7 +143,11 @@ impl Forms {
         let mut this = Self {
             forms: Loaded::Waiting,
             templates: vec![],
-            hidden: vec![],
+            gallery: Default::default(),
+            seek,
+            kind: None,
+            describe,
+            quiz: false,
             drafts: false,
             view: "all",
             search,
@@ -135,7 +161,7 @@ impl Forms {
             lists: Lists::kept("forms", CONTENT, cx),
             open: None,
             making: false,
-            _subscriptions: vec![typed, changed, offered],
+            _subscriptions: vec![typed, sought, described, changed, offered],
         };
         this.read(cx);
         this.read_templates(cx);
@@ -161,26 +187,17 @@ impl Forms {
         };
         cx.read::<TemplateBuiltinGallery>("form", input, |this, answer, cx| {
             if let Ok(gallery) = answer {
-                this.hidden = gallery.hidden;
+                this.gallery = gallery;
                 cx.notify();
             }
         });
     }
 
     fn ask_for_drafts(&mut self, cx: &mut Context<Self>) {
-        cx.work(
-            |api| {
-                api.get::<serde_json::Value>(
-                    "/workspace-api/capabilities?availability=forms.ai.draft",
-                )
-            },
-            |this: &mut Self, answer, cx| {
-                this.drafts = answer.is_ok_and(|answer| {
-                    answer.pointer("/0/availability/state") == Some(&"ready".into())
-                });
-                cx.notify();
-            },
-        );
+        cx.usable(AiDraft::ID, |this, is_there, cx| {
+            this.drafts = is_there;
+            cx.notify();
+        });
     }
 
     fn open(&mut self, form: &Form, window: &mut Window, cx: &mut Context<Self>) {
@@ -388,6 +405,7 @@ mod tests {
                 include_str!("responses/value.rs"),
                 include_str!("said.rs"),
                 include_str!("settings.rs"),
+                include_str!("soft.rs"),
                 include_str!("start.rs"),
                 include_str!("table.rs"),
             ],

@@ -3,6 +3,7 @@
 
 use super::{Builder, Line, cards::tool, dialogs::preview, edit};
 use crate::model::{self, Question};
+use crate::soft::{pill, problem, soft};
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, SharedString, Subscription,
     Window, div, prelude::*, px,
@@ -15,8 +16,9 @@ use gpui_component::{
 };
 use ows_ui::{
     Calls, Named, Paints, Words,
-    fields::problem,
-    parts::{Worded, button, column, icon_button, quiet, resting, row, small_button, symbol},
+    parts::{
+        Waits, Worded, button, column, icon_button, quiet, resting, row, small_button, symbol,
+    },
     pieces::star,
 };
 use serde_json::json;
@@ -107,6 +109,55 @@ impl Assistant {
             .as_ref()
             .is_some_and(|(_, goal)| *goal == self.asked(cx))
     }
+}
+
+/// The field for a request, with the button that sends it. It `waits`, it `can` be sent, or it is sent `again`.
+pub(crate) fn prompt(
+    goal: &Entity<TextareaState>,
+    (waits, can, again): (bool, bool, bool),
+    more: Option<AnyElement>,
+    send: impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Div {
+    let paint = cx.paint();
+    let (label, icon) = match again {
+        true => ("forms.ai.regenerate", "refresh"),
+        false => ("forms.builder.generate", "arrow_upward"),
+    };
+    let field = Textarea::new(goal)
+        .xsmall()
+        .appearance(false)
+        .bordered(false)
+        .readonly(waits)
+        .text_size(px(16.))
+        .line_height(px(24.));
+    let (ground, ink) = match can {
+        true => (paint.primary, paint.on_primary),
+        false => (paint.surface_container_high, paint.on_surface_variant),
+    };
+    let send = icon_button("generate", icon, cx.text(label))
+        .size(px(32.))
+        .rounded_full()
+        .icon(symbol(icon).min_size(px(20.)))
+        .disabled(!can)
+        .bg(ground)
+        .text_color(ink)
+        .on_click(send);
+    row()
+        .flex_1()
+        .min_w_0()
+        .gap(px(10.))
+        .child(star(20.))
+        .child(
+            div()
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .child(field)
+                .named("goal"),
+        )
+        .children(more)
+        .child(div().relative().child(send).named("generate"))
 }
 
 impl Builder {
@@ -244,54 +295,15 @@ impl Builder {
         cx.notify();
     }
 
-    /// The field for the request, with the button that sends it.
     fn draw_prompt(&self, one: &Assistant, retry: bool, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
         let can = !one.loading && (retry || !one.asked(cx).is_empty());
-        let (label, icon) = match retry {
-            true => ("forms.ai.regenerate", "refresh"),
-            false => ("forms.builder.generate", "arrow_upward"),
-        };
-        let field = Textarea::new(&one.goal)
-            .xsmall()
-            .appearance(false)
-            .bordered(false)
-            .readonly(one.loading)
-            .text_size(px(16.))
-            .line_height(px(24.));
-        let send = icon_button("generate", icon, cx.text(label))
-            .size(px(32.))
-            .rounded_full()
-            .icon(symbol(icon).min_size(px(20.)))
-            .disabled(!can)
-            .bg(if can {
-                paint.primary
-            } else {
-                paint.surface_container_high
-            })
-            .text_color(if can {
-                paint.on_primary
-            } else {
-                paint.on_surface_variant
-            })
-            .on_click(cx.listener(|this, _, window, cx| this.ask_agent(false, window, cx)));
-        row()
-            .flex_1()
-            .min_w_0()
-            .gap(px(10.))
-            .child(star(20.))
-            .child(
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_w_0()
-                    .child(field)
-                    .named("goal"),
-            )
-            .child(div().relative().child(send).named("generate"))
+        let send = cx.listener(|this, _: &gpui::ClickEvent, window, cx| {
+            this.ask_agent(false, window, cx);
+        });
+        prompt(&one.goal, (one.loading, can, retry), None, send, cx)
     }
     fn dismiss(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let close = tool("dismiss", "close", cx.text("forms.ai.discard"))
+        let close = tool("dismiss", "close", cx.text("forms.ai.discard"), cx)
             .on_click(cx.listener(|this, _, window, cx| this.close_assistant(window, cx)));
         div().relative().child(close).named("dismiss")
     }
@@ -380,10 +392,9 @@ impl Builder {
         });
         let actions = count.map(|count| {
             let words = &[("count", count.to_string().into())];
-            let insert = button("insert-proposed")
-                .primary()
+            let insert = pill(button("insert-proposed").primary())
                 .label(cx.text_with("forms.ai.insert", words))
-                .disabled(one.loading || !current || count == 0)
+                .waits(one.loading || !current || count == 0, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.take_questions(window, cx)));
             let discard = button("discard-proposed")
                 .ghost()
@@ -486,7 +497,7 @@ impl Builder {
             .enumerate()
             .map(|(at, label)| {
                 let own = label.clone();
-                let chip = small_button(SharedString::from(format!("choice {at}")))
+                let chip = soft(small_button(SharedString::from(format!("choice {at}"))), cx)
                     .rounded_full()
                     .child(symbol("add").size(px(16.)))
                     .worded(label.clone())
@@ -510,12 +521,13 @@ impl Builder {
                 }));
             div().relative().child(every).named("propose-all")
         });
-        let again = tool("again", "refresh", cx.text("forms.ai.regenerate"))
+        let again = tool("again", "refresh", cx.text("forms.ai.regenerate"), cx)
             .on_click(cx.listener(|this, _, window, cx| this.ask_agent(false, window, cx)));
         let write = tool(
             "write-goal",
             "drive_file_rename_outline",
             cx.text("forms.builder.optionPrompt"),
+            cx,
         )
         .on_click(cx.listener(|this, _, window, cx| {
             if let Some(one) = &mut this.assistant {

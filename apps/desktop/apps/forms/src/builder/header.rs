@@ -9,6 +9,8 @@ use crate::{
     cover::{self, Asked, Cover},
     model::{Definition, Position, Theme},
     said,
+    soft::{heading, pill, problem, soft},
+    start::called,
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, Focusable, ImageSource, IntoElement,
@@ -24,10 +26,13 @@ use gpui_component::{
 use ows_api::forms::TemplatesList;
 use ows_client::Api;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words,
-    fields::{hint, problem},
+    Calls, Named, Paints, Words,
+    fields::hint,
     look::over,
-    parts::{button, column, framed, icon_button, input, menu_item, row, small_button, symbol},
+    parts::{
+        Waits, button, column, framed, icon_button, input, large, menu_item, row, small_button,
+        symbol,
+    },
 };
 
 /// A template of the page, as far as the header and the colors go.
@@ -217,7 +222,7 @@ impl Header {
     fn draw_previews(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let theme = &self.form.theme;
-        let heading = |text: &str| div().mb(px(8.)).font_weight(MEDIUM).child(cx.text(text));
+        let heading = |text: &str| heading(cx.text(text), 14.).mb(px(8.));
         let empty = || {
             div()
                 .flex()
@@ -227,10 +232,8 @@ impl Header {
                 .aspect_ratio(3.)
                 .rounded(px(12.))
                 .bg(paint.surface)
-                .border_1()
-                .border_color(paint.outline_variant)
                 .text_color(paint.on_surface_variant)
-                .child(symbol("image").size(px(24.)))
+                .child(large("image").size(px(24.)))
                 .into_any_element()
         };
         let respondent = heading("forms.header.respondent");
@@ -242,7 +245,10 @@ impl Header {
             .and_then(|data| said::fetched(Some(data), None, window, cx))
             .or_else(|| built.and_then(cover::picture));
         let asks = self.form.questions.iter().take(2);
-        let asks = asks.filter_map(|one| Asked::of(&serde_json::to_value(one).ok()?));
+        let asks = asks.filter_map(|one| {
+            let one = serde_json::to_value(one).ok()?;
+            Asked::of(&one, |_, words| words.to_owned().into())
+        });
         let cover = Cover {
             title: self.form.title.clone().into(),
             accent,
@@ -260,9 +266,10 @@ impl Header {
             .child(
                 column().w(px(WIDE * 4. / 13.)).child(thumbnail).child(
                     div()
+                        .h(px(WIDE * 3. / 13.))
                         .rounded(px(12.))
                         .overflow_hidden()
-                        .child(cover.draw(WIDE * 4. / 13.)),
+                        .child(cover.draw(WIDE * 4. / 13.).rounded(px(12.))),
                 ),
             )
     }
@@ -319,7 +326,7 @@ impl Header {
         let address = self.address(cx);
         let wrong = !address.is_empty() && !said::safe(&address);
         let label = cx.text("forms.builder.headerImageLabel");
-        let shows = button("preview")
+        let shows = soft(button("preview"), cx)
             .rounded_full()
             .label(cx.text("forms.action.preview"))
             .disabled(self.busy || wrong || address.is_empty())
@@ -337,7 +344,11 @@ impl Header {
                 div()
                     .relative()
                     .flex_1()
-                    .child(input(field, cx).aria_label(label).disabled(self.busy))
+                    .child(
+                        soft(input(field, cx), cx)
+                            .aria_label(label)
+                            .disabled(self.busy),
+                    )
                     .named("header-url"),
             )
             .child(div().relative().child(shows).named("header-preview"))
@@ -355,7 +366,7 @@ impl Header {
         let known = self
             .looks
             .iter()
-            .map(|look| (look.id.clone(), look.name.clone()));
+            .map(|look| (look.id.clone(), called(&look.id, &look.name, cx)));
         let mut all: Vec<_> = known.collect();
         if all.is_empty() {
             all.extend(cover::names().map(|name| (name.to_owned(), SharedString::default())));
@@ -400,6 +411,8 @@ impl Header {
                 .child(
                     img(ImageSource::Image(picture))
                         .size_full()
+                        // What a box cuts off is square, so the picture has corners of its own.
+                        .rounded(px(6.))
                         .object_fit(ObjectFit::Cover),
                 )
                 .children(check)
@@ -463,7 +476,7 @@ impl Render for Header {
             })
         });
         column()
-            .gap(px(12.))
+            .gap(px(10.))
             .child(self.draw_previews(window, cx))
             .children(self.draw_place(window, cx))
             .child(hint(cx.text(about), cx))
@@ -477,11 +490,7 @@ impl Render for Header {
             .children(self.draw_url(cx))
             .children(self.busy.then(|| busy_line(cx)))
             .children(failed.map(|words| problem(words, cx)))
-            .child(
-                div()
-                    .font_weight(MEDIUM)
-                    .child(cx.text("forms.header.gallery")),
-            )
+            .child(heading(cx.text("forms.header.gallery"), 14.))
             .child(self.draw_gallery(window, cx))
     }
 }
@@ -511,13 +520,13 @@ impl Builder {
                     .named("remove-header")
             });
             let cancel = button("cancel")
+                .ghost()
                 .label(cx.text("forms.fields.cancel"))
                 .on_click(|_, window, cx| window.close_dialog(cx))
                 .named("cancel");
-            let apply = button("confirm")
-                .primary()
+            let apply = pill(button("confirm").primary())
                 .label(cx.text("forms.header.apply"))
-                .disabled(!ready)
+                .waits(!ready, cx)
                 .on_click(move |_, window, cx| {
                     let theme = header_of.read(cx).form.theme.clone();
                     window.close_dialog(cx);

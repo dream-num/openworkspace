@@ -5,20 +5,21 @@ use super::{
     look::{accented, apart, badge, beside, card, note},
     value::{self, plain},
 };
+use crate::soft::{soft, strip};
 use gpui::{
     AnyElement, App, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
+    SharedString, Styled, Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
-    tooltip::Tooltip,
 };
 use ows_ui::{
     Named, Paints, Route, Words,
     marks::star,
     parts::{Worded, column, glyph, row, small_button, switch},
     prose::Prose,
+    tip::Tip,
 };
 
 /// A button that says why it cannot be pressed. One that is off hears no pointer itself.
@@ -27,9 +28,7 @@ pub(super) fn hinted(name: &'static str, button: Button, hint: Option<SharedStri
         .id(SharedString::from(format!("{name}-hint")))
         .relative()
         .flex_none()
-        .when_some(hint, |held, hint| {
-            held.tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
-        })
+        .when_some(hint, |held, hint| held.tip(hint))
         .child(button.named(name))
         .into_any_element()
 }
@@ -45,6 +44,11 @@ impl Responses {
                 cx.text("forms.responses.smartTableOneWayHint"),
                 cx,
             ))
+            .children(
+                self.said
+                    .clone()
+                    .map(|(kind, words)| strip(kind, None, words, cx).relative().named("said")),
+            )
             .into_any_element()
     }
 
@@ -63,13 +67,13 @@ impl Responses {
         let heading = div()
             .relative()
             .text_size(px(22.))
-            .line_height(px(30.))
+            .line_height(px(26.))
             .font_weight(ows_ui::MEDIUM)
             .child(cx.text_with("forms.responses.countHeading", &[("count", count.into())]))
             .named("answers-count");
         let to = |name: &'static str, icon: &str, words: &str, file: &str| {
             let to = Route::of(["file", file]);
-            small_button(name)
+            soft(small_button(name), cx)
                 .icon(glyph(icon))
                 .worded(cx.text(words))
                 .on_click(move |_, window, cx| ows_ui::open(to.clone(), window, cx))
@@ -91,11 +95,11 @@ impl Responses {
                 sheet,
             )),
             None if self.held.read(cx).can_edit => {
-                let link = small_button("link-sheet")
+                let link = soft(small_button("link-sheet"), cx)
                     .icon(glyph("table"))
                     .worded(cx.text("forms.responses.linkSheet"))
                     .disabled(self.busy)
-                    .on_click(cx.listener(|this, _, window, cx| this.link_sheet(window, cx)));
+                    .on_click(cx.listener(|this, _, _, cx| this.link_sheet(cx)));
                 actions.push(link.named("link-sheet").into_any_element());
             }
             None => {}
@@ -106,12 +110,12 @@ impl Responses {
                 true => "forms.builder.generating",
                 false => "forms.responses.aiSummarize",
             };
-            let button = small_button("sum-up")
+            let button = soft(small_button("sum-up"), cx)
                 .child(star(16.))
                 .worded(cx.text(words))
                 .loading(self.summing)
                 .disabled(self.busy || !has)
-                .on_click(cx.listener(|this, _, window, cx| this.sum_up(window, cx)));
+                .on_click(cx.listener(|this, _, _, cx| this.sum_up(cx)));
             let hint = (!has).then(|| cx.text("forms.responses.aiNeedsText"));
             actions.push(hinted("sum-up", button, hint));
         }
@@ -131,7 +135,7 @@ impl Responses {
                 .worded(cx.text(words));
             let button = match self.view == view {
                 true => accented(button, accent, cx),
-                false => button.ghost(),
+                false => button.ghost().text_color(cx.paint().on_surface_variant),
             };
             let look = cx.listener(move |this, _, _: &mut Window, cx| this.look(view, cx));
             button.on_click(look).named(format!("view {name}"))
@@ -139,11 +143,11 @@ impl Responses {
         let held = self.held.read(cx);
         let (can_edit, form) = (held.can_edit, &held.form);
         let release = (self.grades(cx) && !self.answers().is_empty()).then(|| {
-            small_button("release-all")
+            soft(small_button("release-all"), cx)
                 .icon(glyph("check"))
                 .worded(cx.text("forms.quiz.releaseAll"))
                 .disabled(self.busy)
-                .on_click(cx.listener(|this, _, window, cx| this.release_all(window, cx)))
+                .on_click(cx.listener(|this, _, _, cx| this.release_all(cx)))
                 .named("release-all")
         });
         let accepting = can_edit.then(|| {
@@ -152,20 +156,20 @@ impl Responses {
                 .accessibility_label(label.clone())
                 .checked(form.publishing.accepting_responses)
                 .disabled(self.busy)
-                .on_click(cx.listener(|this, on, window, cx| this.accept(*on, window, cx)));
+                .on_click(cx.listener(|this, on, _, cx| this.accept(*on, cx)));
             let switch = div().relative().child(switch).named("accepting");
             row()
-                .gap(px(8.))
+                .gap(px(10.))
                 .text_size(px(13.))
                 .child(label)
                 .child(switch)
         });
         apart()
             .w_full()
-            .pt(px(10.))
+            .pt(px(6.))
             .border_t_1()
             .border_color(cx.paint().divider_soft)
-            .child(beside().relative().gap(px(6.)).children(views))
+            .child(beside().relative().children(views))
             .child(beside().relative().children(release).children(accepting))
     }
 
@@ -184,7 +188,6 @@ impl Responses {
                         .flex_1()
                         .min_w_0()
                         .text_size(px(13.))
-                        .line_height(px(18.))
                         .font_weight(ows_ui::MEDIUM)
                         .child(theme.theme.clone()),
                 )
@@ -193,7 +196,6 @@ impl Responses {
                 div()
                     .min_w_0()
                     .text_size(px(12.))
-                    .line_height(px(17.))
                     .text_color(paint.on_surface_variant)
                     .child(format!("\u{201c}{text}\u{201d}"))
             });
@@ -216,7 +218,6 @@ impl Responses {
         let heading = row()
             .gap(px(6.))
             .text_size(px(16.))
-            .line_height(px(24.))
             .font_weight(FontWeight::BOLD)
             .child(star(16.))
             .child(cx.text("forms.responses.aiSummaryHeading"));

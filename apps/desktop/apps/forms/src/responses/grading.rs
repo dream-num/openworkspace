@@ -2,13 +2,16 @@
 
 use super::{
     Responses, View,
-    look::{accented, beside, card},
+    look::{accented, beside, card, paler},
     value::{self, plain},
 };
-use crate::model::{self, Question};
+use crate::{
+    model::{self, Question},
+    soft::{field, soft},
+};
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Styled,
-    Subscription, Window, div, px,
+    Subscription, Window, px,
 };
 use gpui_component::{
     Disableable,
@@ -16,7 +19,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Calls, Named, Off, Paints, Words,
-    parts::{button, column, glyph, input, toast, toast_problem},
+    parts::{button, glyph, input},
 };
 use serde_json::{Map, json};
 use std::collections::HashMap;
@@ -102,22 +105,14 @@ impl Responses {
         let grading = self.gradings.get(&self.current()?.id)?;
         let [points, words] = grading.fields.get(&question.id)?;
         let most = value::points(question);
-        let named = |id: &str, field: AnyElement| {
-            let name = div()
-                .text_size(px(12.))
-                .line_height(px(18.))
-                .font_weight(ows_ui::MEDIUM)
-                .text_color(cx.paint().on_surface_variant)
-                .child(cx.text(id));
-            column().min_w_0().gap(px(4.)).child(name).child(field)
-        };
+        let named = |id: &str, held: AnyElement| field(cx.text(id), held, cx).min_w_0();
         let label = cx.text("forms.quiz.pointsAwarded");
         // The server takes no points for a question that is worth none.
-        let count = input(points, cx)
+        let count = soft(input(points, cx), cx)
             .aria_label(label)
             .off(most <= 0., cx)
             .into_any_element();
-        let said = input(words, cx)
+        let said = soft(input(words, cx), cx)
             .aria_label(cx.text("forms.quiz.feedbackLabel"))
             .into_any_element();
         let line = beside()
@@ -139,16 +134,16 @@ impl Responses {
     }
 
     pub(super) fn draw_save(&self, cx: &mut Context<Self>) -> AnyElement {
-        let save = button("save-grades")
+        let save = soft(button("save-grades"), cx)
             .label(cx.text("forms.quiz.saveGrades"))
             .disabled(self.busy)
-            .on_click(cx.listener(|this, _, window, cx| this.save_grades(false, window, cx)));
+            .on_click(cx.listener(|this, _, _, cx| this.save_grades(false, cx)));
         let release = button("release-grades")
             .icon(glyph("check"))
             .label(cx.text("forms.quiz.gradeAndRelease"));
-        let release = accented(release, self.accent(cx), cx)
-            .disabled(self.busy)
-            .on_click(cx.listener(|this, _, window, cx| this.save_grades(true, window, cx)));
+        let accent = self.accent(cx);
+        let release = paler(accented(release, accent, cx), self.busy, accent)
+            .on_click(cx.listener(|this, _, _, cx| this.save_grades(true, cx)));
         card(self.small(), cx)
             .child(
                 beside()
@@ -159,7 +154,7 @@ impl Responses {
             )
             .into_any_element()
     }
-    fn save_grades(&mut self, release: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn save_grades(&mut self, release: bool, cx: &mut Context<Self>) {
         let Some(response) = self.current() else {
             return;
         };
@@ -173,9 +168,9 @@ impl Responses {
         });
         let grades: Map<_, _> = grades.collect();
         let input = json!({ "responseId": id, "grades": grades, "releaseNow": release });
-        self.busy = true;
+        (self.busy, self.said) = (true, None);
         cx.notify();
-        cx.call_in::<model::Grade>(window, input, move |this, answer, window, cx| {
+        cx.call::<model::Grade>(input, move |this, answer, cx| {
             this.busy = false;
             match answer {
                 Ok(graded) => {
@@ -189,11 +184,11 @@ impl Responses {
                         true => "forms.quiz.releasedNotice",
                         false => "forms.quiz.gradedNotice",
                     };
-                    toast(cx.text(said), window, cx);
+                    this.say(cx.text(said), cx);
                     this.read(cx);
                     this.changed(cx);
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.refuse(&error, cx),
             }
             cx.notify();
         });

@@ -14,7 +14,6 @@ use gpui_component::{
     button::ButtonVariants,
     menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMenuItem},
     scroll::ScrollableElement,
-    tooltip::Tooltip,
     v_virtual_list,
 };
 use ows_api::forms::form_list::Form;
@@ -25,11 +24,12 @@ use ows_ui::{
     look::over,
     parts::{
         Worded, chip, column, count, empty, failed, heading, icon_button, lifted, main_head,
-        measured, menu_item, quiet, row, side, side_head, side_row, side_section, small_button,
-        symbol, waiting_rows,
+        measured, menu_danger, menu_item, quiet, row, side, side_head, side_row, side_section,
+        small_button, symbol, waiting_rows,
     },
     picture::picture,
     pieces::{finder, segment, segments, soft_tile},
+    tip::Tip,
     workspace::open_in_browser,
 };
 use std::{ops::Range, rc::Rc};
@@ -175,7 +175,7 @@ impl Forms {
                 .px(px(6.))
                 .aria_label(text.clone())
                 .child(symbol(icon).size(px(18.)))
-                .tooltip(move |window, cx| Tooltip::new(text.clone()).build(window, cx))
+                .tip(text)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.in_lines = in_lines;
                     Workspace::of(cx).store.choose(IN_LINES, &in_lines);
@@ -229,9 +229,6 @@ impl Forms {
     fn draw_page(&self, width: f32, cx: &mut Context<Self>) -> AnyElement {
         let searches = !self.search.read(cx).value().trim().is_empty();
         let starts = self.view == "all" && !searches;
-        if starts && self.whole_gallery {
-            return self.draw_gallery(width, cx);
-        }
         let forms = self.listed(cx);
         if let Some(state) = self.state(&forms, cx) {
             let start = starts.then(|| self.draw_start(width, cx));
@@ -243,11 +240,12 @@ impl Forms {
         }
         let grid = Grid::of(width);
         let rows = self.rows(forms.len(), starts, grid.cards);
+        let start = self.start_height(width, cx);
         let heights: Rc<Vec<Size<Pixels>>> = Rc::new(
             rows.iter()
                 .map(|row| {
                     let height = match row {
-                        Row::Start => grid.strip(),
+                        Row::Start => start,
                         Row::Title => TITLE,
                         Row::Cards(_) => high(grid.card) + FOOT + GAP,
                         Row::Line(_) => LINE,
@@ -324,11 +322,14 @@ impl Forms {
             }
             Loaded::Ready(_) if forms.is_empty() => {
                 let (title, lead) = if searches {
-                    ("forms.noneFound", "forms.noneFoundLead")
+                    ("forms.noneFound", Some("forms.noneFoundLead"))
+                } else if self.view == "all" {
+                    ("forms.home.emptyList", None)
                 } else {
-                    ("forms.none", "forms.noneLead")
+                    ("forms.none", Some("forms.noneLead"))
                 };
-                let empty = empty("app-forms", cx.text(title), Some(cx.text(lead)), cx);
+                let lead = lead.map(|lead| cx.text(lead));
+                let empty = empty("app-forms", cx.text(title), lead, cx);
                 Some(empty.named("empty").into_any_element())
             }
             Loaded::Ready(_) => None,
@@ -533,6 +534,7 @@ fn accent_of(form: &Form, cx: &App) -> Hsla {
 fn state_of(form: &Form, cx: &App) -> Div {
     let tone = match form.status.as_str() {
         "published" => Tone::Good,
+        "closed" => Tone::Bad,
         _ => Tone::Plain,
     };
     state(cx.text(&format!("forms.status.{}", form.status)), tone, cx)
@@ -610,7 +612,7 @@ fn menu_of_form(
     );
     if edits {
         menu = menu.separator().item(act(
-            menu_item("delete-form", "delete", cx.text("forms.delete")),
+            menu_danger("delete-form", "delete", cx.text("forms.delete"), cx),
             Forms::delete,
         ));
     }

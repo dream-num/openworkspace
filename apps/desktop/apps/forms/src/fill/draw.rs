@@ -5,14 +5,15 @@ use super::{CHALLENGE, Control, Fill};
 use crate::{
     engine::{self, Step},
     model::{Asked, Block, GradeStatus, Question, Section, Submitted, Theme},
+    responses::look::paler,
     said::{self, Item, Role},
+    soft::{lines, soft},
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, Hsla, IntoElement, Pixels, Render, Role as Aria,
-    SharedString, Stateful, Window, div, prelude::*, px, relative,
+    AnyElement, App, ClickEvent, Context, Div, FontWeight, Hsla, IntoElement, Pixels, Render,
+    Role as Aria, SharedString, Stateful, Window, div, prelude::*, px, relative,
 };
 use gpui_component::{
-    Disableable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     scroll::ScrollableElement,
 };
@@ -35,6 +36,8 @@ const NARROW: f32 = 720.;
 /// How round a card is, and what is inside of its line.
 const ROUND: f32 = 12.;
 const INSIDE: f32 = 11.;
+/// The space under what is said of a title.
+const UNDER: f32 = 12.;
 
 /// The cards of a section with the place of each that something leads to.
 #[derive(Default)]
@@ -210,6 +213,7 @@ impl Fill {
             ));
         let lead = (!form.description.is_empty()).then(|| {
             said::lettered(div(), theme, Role::Body, 14.)
+                .pb(px(UNDER))
                 .text_color(paint.on_surface_variant)
                 .child(said::text(
                     "form-lead",
@@ -222,6 +226,7 @@ impl Fill {
         let legend = needs.then(|| {
             div()
                 .text_size(px(12.))
+                .line_height(px(15.))
                 .text_color(paint.error)
                 .child(cx.text("forms.runner.requiredLegend"))
         });
@@ -275,11 +280,11 @@ impl Fill {
                 ("total", count.to_string().into()),
             ];
             let words = cx.text_with("forms.builder.sectionIndex", &given);
-            row().child(said::tab(words, theme))
+            row().child(said::tab(words, false, theme))
         });
         let content = self.draw_words(
             &format!("section {}", section.id),
-            (Role::Header, 19.),
+            (19., ows_ui::MEDIUM),
             Some(&section.title),
             section.title_format.as_deref(),
             section.description.as_deref(),
@@ -296,7 +301,7 @@ impl Fill {
     fn draw_words(
         &self,
         id: &str,
-        (role, size): (Role, f32),
+        (size, weight): (f32, FontWeight),
         title: Option<&str>,
         title_format: Option<&[crate::model::Line]>,
         lead: Option<&str>,
@@ -305,16 +310,18 @@ impl Fill {
         cx: &App,
     ) -> Div {
         let title = title.filter(|title| !title.is_empty()).map(|title| {
-            said::lettered(div(), theme, role, size)
-                .font_weight(ows_ui::MEDIUM)
+            said::lettered(div(), theme, Role::Header, size)
+                .pb(px(4.))
+                .font_weight(weight)
                 .child(said::text(format!("{id} title"), title, title_format, cx))
         });
         let lead = lead.filter(|lead| !lead.is_empty()).map(|lead| {
             said::lettered(div(), theme, Role::Body, 14.)
+                .pb(px(UNDER))
                 .text_color(cx.paint().on_surface_variant)
                 .child(said::text(format!("{id} lead"), lead, lead_format, cx))
         });
-        column().gap(px(6.)).children(title).children(lead)
+        column().children(title).children(lead)
     }
     fn draw_block(
         &self,
@@ -326,7 +333,7 @@ impl Fill {
         let id = format!("block {}", block.id);
         let words = self.draw_words(
             &id,
-            (Role::Header, 17.),
+            (17., FontWeight::BOLD),
             block.title.as_deref(),
             block.title_format.as_deref(),
             block.description.as_deref(),
@@ -378,11 +385,15 @@ impl Fill {
         let wrong = self.draw_issues(id, &question.title, cx);
         let is_wrong = wrong.is_some();
         let answer = self.draw_answer(question, form, window, cx);
+        // Only a lead has the higher lines of a text.
+        let answer = said::lettered(div(), theme, Role::Body, 14.)
+            .line_height(lines(cx))
+            .child(answer);
         let content = column()
             .gap(px(if lead.is_some() { 12. } else { 10. }))
             .child(
                 column()
-                    .gap(px(8.))
+                    .gap(px(10.))
                     .child(
                         row()
                             .items_start()
@@ -394,7 +405,7 @@ impl Fill {
             )
             .children(said::attachments(question.attachments.as_deref(), None, cx))
             .children(picture)
-            .child(said::lettered(div(), theme, Role::Body, 14.).child(answer))
+            .child(answer)
             .children(wrong);
         let focus = self.focus_of(id, cx).tab_index(0).tab_stop(false);
         let here = focus.contains_focused(window, cx);
@@ -467,14 +478,14 @@ impl Fill {
                 .text_size(px(14.))
                 .child(
                     div()
-                        .font_weight(gpui::FontWeight::BOLD)
+                        .font_weight(FontWeight::BOLD)
                         .child(cx.text("forms.runner.challengeHeading")),
                 )
                 .child(asked.prompt.clone())
                 .child(
                     div()
                         .relative()
-                        .child(input(state, cx).aria_label(name.clone()))
+                        .child(soft(input(state, cx), cx).aria_label(name.clone()))
                         .named("challenge"),
                 )
                 .children(self.draw_issues(CHALLENGE, &name, cx)),
@@ -486,7 +497,7 @@ impl Fill {
         let theme = &form.theme;
         let at = self.stack.last().copied().unwrap_or_default();
         let back = (self.stack.len() > 1).then(|| {
-            button("section-back")
+            soft(button("section-back"), cx)
                 .icon(glyph("chevron_left"))
                 .worded(cx.text("forms.runner.previousSection"))
                 .on_click(cx.listener(|this, _, window, cx| this.go_back(window, cx)))
@@ -507,9 +518,9 @@ impl Fill {
             let send = button("submit")
                 .child(symbol("send").size(px(16.)))
                 .worded(cx.text(words))
-                .disabled(self.sending || !form.accepting_responses || !self.going.is_empty())
                 .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
-            main_button(send, theme, cx).named("submit")
+            let waits = self.sending || !form.accepting_responses || !self.going.is_empty();
+            paler(main_button(send, theme, cx), waits, said::accent(theme)).named("submit")
         };
         let passed = (count > 1).then(|| {
             let share = (at + 1) as f32 / count as f32;
@@ -569,7 +580,7 @@ impl Fill {
         let theme = &form.theme;
         let copy = theme.header.clone().unwrap_or_default();
         let title = said::lettered(div(), theme, Role::Header, 24.)
-            .font_weight(ows_ui::MEDIUM)
+            .font_weight(FontWeight::BOLD)
             .child(said::text(
                 "form-title",
                 &form.title,
@@ -616,7 +627,7 @@ impl Fill {
                 .bg(paint.surface_tonal)
                 .child(
                     div()
-                        .font_weight(gpui::FontWeight::BOLD)
+                        .font_weight(FontWeight::BOLD)
                         .child(cx.text_with("forms.runner.scoreSummary", &given)),
                 )
                 .children(each)
@@ -625,7 +636,9 @@ impl Fill {
         let waits = (form.quiz_enabled && !released).then(|| {
             div()
                 .relative()
+                .pb(px(UNDER))
                 .text_size(px(14.))
+                .line_height(px(20.))
                 .text_color(paint.on_surface_variant)
                 .child(cx.text("forms.runner.gradePending"))
                 .named("grade-pending")
@@ -637,7 +650,7 @@ impl Fill {
             main_button(another, theme, cx).named("another")
         });
         let edit = (sent.allow_edit_after_submit && self.token.is_none()).then(|| {
-            button("edit-answers")
+            soft(button("edit-answers"), cx)
                 .worded(cx.text("forms.runner.editResponse"))
                 .on_click(cx.listener(|this, _, window, cx| this.edit_again(window, cx)))
                 .named("edit-answers")
@@ -769,6 +782,7 @@ impl Render for Fill {
         div()
             .relative()
             .size_full()
+            .line_height(lines(cx))
             .child(measured(wide, cx))
             .child(content)
     }

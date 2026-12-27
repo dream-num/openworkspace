@@ -7,6 +7,7 @@ use super::{
 use crate::{
     model::{Letters, Typography},
     said::{self, Role},
+    soft::{choice, field, heading, soft},
 };
 use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
@@ -14,8 +15,7 @@ use ows_api::forms::TemplatesList;
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Words,
     fields::hint,
-    parts::{button, column, field, icon_button, row, symbol},
-    pick,
+    parts::{button, column, icon_button, row, symbol},
 };
 
 /// The page's colors, each with the ground that goes with it.
@@ -134,34 +134,26 @@ impl Builder {
                 div()
                     .id(SharedString::from(format!("color {at}")))
                     .relative()
-                    .size(px(34.))
+                    // The chosen one is a tenth larger, and the others stay where they are.
+                    .map(|swatch| match is_now {
+                        true => swatch.size(px(31.)).m(px(-1.5)),
+                        false => swatch.size(px(28.)),
+                    })
                     .flex()
                     .flex_none()
                     .items_center()
                     .justify_center()
                     .rounded_full()
                     .border_2()
-                    .border_color(if is_now {
-                        paint.on_surface
-                    } else {
-                        gpui::transparent_black()
-                    })
+                    .border_color(if is_now { paint.on_surface } else { color })
+                    .bg(color)
+                    .text_color(ink)
                     .cursor_pointer()
                     .role(gpui::Role::Button)
                     .aria_label(accent.clone())
                     .tab_index(0)
                     .focus_visible(|swatch| swatch.border_color(paint.focus_ring))
-                    .child(
-                        div()
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded_full()
-                            .bg(color)
-                            .text_color(ink)
-                            .children(is_now.then(|| symbol("check").size(px(16.)))),
-                    )
+                    .children(is_now.then(|| symbol("check").size(px(18.))))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.change(window, cx, |draft| {
                             draft.theme.accent_color = accent.clone();
@@ -174,12 +166,8 @@ impl Builder {
         let swatches: Vec<_> = swatches.collect();
         column()
             .gap(px(8.))
-            .child(
-                div()
-                    .font_weight(MEDIUM)
-                    .child(cx.text("forms.builder.themeColor")),
-            )
-            .child(row().flex_wrap().gap(px(4.)).ml(px(-3.)).children(swatches))
+            .child(heading(cx.text("forms.builder.themeColor"), 13.))
+            .child(row().flex_wrap().gap(px(5.)).children(swatches))
     }
     fn draw_header_setting(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let theme = &self.draft.theme;
@@ -189,7 +177,7 @@ impl Builder {
             .as_ref()
             .is_some_and(|url| !url.is_empty());
         let art = said::header(theme, window, cx);
-        let edit = button("header-setting")
+        let edit = soft(button("header-setting"), cx)
             .rounded_full()
             .label(cx.text(match has {
                 true => "forms.builder.changeArt",
@@ -206,12 +194,8 @@ impl Builder {
                 .named("header-remove")
         });
         column()
-            .gap(px(8.))
-            .child(
-                div()
-                    .font_weight(MEDIUM)
-                    .child(cx.text("forms.header.title")),
-            )
+            .gap(px(10.))
+            .child(heading(cx.text("forms.header.title"), 14.))
             .children(art)
             .child(hint(
                 cx.text(match outside {
@@ -259,10 +243,10 @@ impl Builder {
             let sizes = SIZES.map(|size| (size.to_string(), size.to_string().into()));
             let set_font = set(|letters, font| letters.font = Some(font));
             let set_size = set(|letters, size| letters.size = size.parse().ok());
-            let font = pick::choice_field(format!("font {word}"), &font, fonts.into(), set_font);
+            let font = choice(format!("font {word}"), &font, fonts.into(), cx, set_font);
             let read = cx.text_with("forms.style.size", &[("role", label.clone().into())]);
             let size = size.to_string();
-            let size = pick::choice_field(format!("size {word}"), &size, sizes.into(), set_size);
+            let size = choice(format!("size {word}"), &size, sizes.into(), cx, set_size);
             let size = div()
                 .id(SharedString::from(format!("size of {word}")))
                 .aria_label(read)
@@ -274,12 +258,8 @@ impl Builder {
             field(label, both, cx)
         });
         column()
-            .gap(px(8.))
-            .child(
-                div()
-                    .font_weight(MEDIUM)
-                    .child(cx.text("forms.builder.fontStyle")),
-            )
+            .gap(px(10.))
+            .child(heading(cx.text("forms.builder.fontStyle"), 16.))
             .children(lines)
     }
 }

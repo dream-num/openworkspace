@@ -9,6 +9,7 @@ use super::{
 use crate::{
     model::{Attachment, BlockKind, Question, Sort},
     said::{self, Removes},
+    soft::{choice as pick, soft},
 };
 use gpui::{
     Anchor, AnyElement, App, Context, Div, Entity, Hsla, IntoElement, SharedString, Stateful,
@@ -17,16 +18,13 @@ use gpui::{
 use gpui_component::{
     Disableable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
-    menu::DropdownMenu,
+    menu::{DropdownMenu, PopupMenuItem},
     popover::Popover,
 };
 use ows_ui::{
     Named, Paints, Words,
     look::over,
-    parts::{
-        Worded, button, column, icon_button, menu_item, resting, row, small_button, switch, symbol,
-    },
-    pick,
+    parts::{Worded, button, column, icon_button, resting, row, small_button, switch, symbol},
 };
 use std::rc::Rc;
 
@@ -80,19 +78,68 @@ pub(super) fn accented(button: Button, accent: Hsla, cx: &App) -> Button {
     button.custom(look).bg(accent)
 }
 /// An icon in the page's size, on a button of a card.
-pub(super) fn tool(id: impl Into<SharedString>, icon: &str, label: SharedString) -> Button {
+pub(super) fn tool(
+    id: impl Into<SharedString>,
+    icon: &str,
+    label: SharedString,
+    cx: &App,
+) -> Button {
     icon_button(id.into(), icon, label)
         .rounded(px(14.))
+        .text_color(cx.paint().on_surface_variant)
         .icon(symbol(icon).min_size(px(20.)))
 }
+/// The same for what takes something away: red under the pointer.
+fn rid(id: impl Into<SharedString>, label: SharedString, cx: &App) -> Button {
+    let paint = cx.paint();
+    let look = ButtonCustomVariant::new(cx)
+        .color(gpui::transparent_black())
+        .foreground(paint.on_surface_variant)
+        .hover(paint.error_container)
+        .active(paint.error_container);
+    tool(id, "delete", label, cx).custom(look)
+}
 /// A line of words with a sign before them, as "+ Add option".
-pub(super) fn quiet_button(id: impl Into<SharedString>, icon: &str, words: SharedString) -> Button {
+pub(super) fn quiet_button(
+    id: impl Into<SharedString>,
+    icon: &str,
+    words: SharedString,
+    cx: &App,
+) -> Button {
     small_button(id.into())
         .ghost()
+        .text_color(cx.paint().on_surface_variant)
         .child(symbol(icon).size(px(16.)))
         .worded(words)
 }
 
+/// A kind of question in the menu of them all, which are as high as on the page: the present one has a ground.
+fn kind_entry(name: &str, icon: &'static str, label: SharedString, is_own: bool) -> PopupMenuItem {
+    let (name, said) = (format!("kind {name}"), label.clone());
+    PopupMenuItem::element(move |_, cx| {
+        let paint = cx.paint();
+        row()
+            .relative()
+            .flex_1()
+            .min_h(px(48.))
+            .mx(px(-8.))
+            .px(px(14.))
+            .gap(px(12.))
+            .rounded(px(4.))
+            .when(is_own, |line| {
+                line.bg(over(paint.primary_container, 0.42, paint.surface))
+            })
+            .child(
+                symbol(icon)
+                    .size(px(20.))
+                    .flex_none()
+                    .text_color(paint.on_surface_variant),
+            )
+            .child(label.clone())
+            .named(name.clone())
+    })
+    .accessibility_label(said)
+}
 /// Something that a menu of a card does.
 fn menu_line(name: &'static str, icon: &str, words: SharedString, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
@@ -139,7 +186,7 @@ impl Builder {
         let art = said::header(&self.draft.theme, window, cx);
         let has_art = art.is_some();
         let art = art.map(|art| {
-            let change = button("change-header")
+            let change = soft(button("change-header"), cx)
                 .child(symbol("drive_file_rename_outline").size(px(16.)))
                 .worded(cx.text("forms.builder.changeArt"))
                 .rounded_full()
@@ -179,7 +226,7 @@ impl Builder {
         );
         let add = (self.can_edit && !has_art).then(|| {
             let words = cx.text("forms.builder.chooseArt");
-            let add = quiet_button("add-header", "image", words)
+            let add = quiet_button("add-header", "image", words, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.ask_header(window, cx)))
                 .named("add-header");
             row().child(add)
@@ -254,7 +301,7 @@ impl Builder {
                     ("total", count.to_string().into()),
                 ],
             );
-            row().items_end().child(said::tab(words, &self.look))
+            row().items_end().child(said::tab(words, true, &self.look))
         });
         let group = SharedString::from(format!("card {id}"));
         let title = self.title(
@@ -282,7 +329,7 @@ impl Builder {
         let gone = id.to_owned();
         let delete = (self.can_edit && count > 1).then(|| {
             let label = cx.text("forms.builder.deleteSection");
-            tool(format!("delete {id}"), "delete", label)
+            rid(format!("delete {id}"), label, cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.remove_section(&gone, window, cx);
                 }))
@@ -471,16 +518,21 @@ impl Builder {
         let of = block.clone();
         let change = (self.can_edit && has_media).then(|| {
             let label = cx.text("forms.builder.editMedia");
-            tool(format!("media {id}"), "drive_file_rename_outline", label)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.ask_block(of.clone(), window, cx);
-                }))
-                .named(self.name("edit-media", id))
+            tool(
+                format!("media {id}"),
+                "drive_file_rename_outline",
+                label,
+                cx,
+            )
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.ask_block(of.clone(), window, cx);
+            }))
+            .named(self.name("edit-media", id))
         });
         let gone = id.to_owned();
         let delete = self.can_edit.then(|| {
             let label = cx.text("forms.builder.deleteBlock");
-            tool(format!("delete {id}"), "delete", label)
+            rid(format!("delete {id}"), label, cx)
                 .on_click(cx.listener(move |this, _, window, cx| this.remove(&gone, window, cx)))
                 .named(self.name("delete", id))
         });
@@ -606,8 +658,13 @@ impl Builder {
                     .text_color(paint.on_surface_variant),
             )
             .child(div().flex_1().min_w_0().child(ows_ui::cut::cut(label)))
-            .child(symbol("arrow_drop_down").size(px(20.)).flex_none());
-        let field = button(SharedString::from(format!("kind {id}")))
+            .child(
+                symbol("arrow_drop_down")
+                    .size(px(16.))
+                    .flex_none()
+                    .text_color(paint.on_surface_variant),
+            );
+        let field = soft(button(SharedString::from(format!("kind {id}"))), cx)
             .w_full()
             .h(px(50.))
             .pl(px(14.))
@@ -617,15 +674,16 @@ impl Builder {
             .accessibility_label(read)
             .disabled(alone)
             .child(shown);
-        let menu = field.dropdown_menu(move |menu, _, cx| {
-            let menu = menu.min_w(px(224.)).max_h(px(560.)).scrollable(true);
+        let menu = field.dropdown_menu(move |menu, window, cx| {
+            let most = (window.viewport_size().height * 0.8).min(px(720.));
+            let menu = menu.min_w(px(224.)).max_h(most).scrollable(true);
             kinds.iter().fold(menu, |menu, (kind, begins)| {
                 let (word, icon) = edit::look(kind);
                 let menu = if *begins { menu.separator() } else { menu };
                 let (view, id, into) = (view.clone(), id.clone(), kind.clone());
                 let label = cx.text(&format!("forms.qtype.{word}"));
-                let item = menu_item(format!("kind {}", kind.word()), icon, label);
-                menu.item(item.checked(*kind == own).on_click(move |_, window, cx| {
+                let item = kind_entry(kind.word(), icon, label, *kind == own);
+                menu.item(item.on_click(move |_, window, cx| {
                     view.update(cx, |this, cx| this.turn_kind(&id, into.clone(), window, cx));
                 }))
             })
@@ -667,7 +725,7 @@ impl Builder {
         cx: &App,
     ) -> AnyElement {
         if self.can_edit {
-            let field = pick::choice_field(format!("{part} of {id}"), value, choices, chosen);
+            let field = pick(format!("{part} of {id}"), value, choices, cx, chosen);
             let field = div().relative().w_full().child(field);
             return field.named(self.name(part, id)).into_any_element();
         }
@@ -678,7 +736,7 @@ impl Builder {
             .px(px(12.))
             .rounded(px(8.))
             .border_1()
-            .border_color(paint.line())
+            .border_color(paint.outline_variant)
             .bg(paint.surface_container)
             .child(
                 div()
@@ -718,7 +776,7 @@ impl Builder {
         let id = card.unwrap_or("form");
         let attach = self.can_edit.then(|| {
             let label = cx.text("forms.media.attach");
-            tool(format!("attach {id}"), "attach_file", label)
+            tool(format!("attach {id}"), "attach_file", label, cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask_attachments(of.clone(), window, cx);
                 }))
@@ -760,7 +818,7 @@ impl Builder {
             let words = cx.text("forms.builder.answerKeyToggle");
             let words = format!("{words} ({})", edit::number(points));
             let of = of();
-            quiet_button(format!("key {id}"), "key", words.into())
+            quiet_button(format!("key {id}"), "key", words.into(), cx)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let unfolds = this.unfolds.entry(of.clone()).or_default();
                     unfolds.key = !unfolds.key;
@@ -770,12 +828,12 @@ impl Builder {
         });
         let copied = of();
         let label = cx.text("forms.builder.duplicateQuestion");
-        let copy = tool(format!("copy {id}"), "file_copy", label)
+        let copy = tool(format!("copy {id}"), "file_copy", label, cx)
             .on_click(cx.listener(move |this, _, window, cx| this.duplicate(&copied, window, cx)))
             .named(self.name("duplicate", &id));
         let gone = of();
         let label = cx.text("forms.builder.deleteQuestion");
-        let delete = tool(format!("delete {id}"), "delete", label)
+        let delete = rid(format!("delete {id}"), label, cx)
             .on_click(cx.listener(move |this, _, window, cx| this.remove(&gone, window, cx)))
             .named(self.name("delete", &id));
         let (must, pressed, is_required) = (of(), of(), question.required);
@@ -812,8 +870,7 @@ impl Builder {
                     .child(copy)
                     .child(delete)
                     .child(div().w(px(1.)).h(px(22.)).mx(px(6.)).bg(paint.divider_soft))
-                    .child(words)
-                    .child(required)
+                    .child(row().gap(px(10.)).child(words).child(required))
                     .child(self.more_button(&id, cx)),
             )
     }
@@ -831,7 +888,7 @@ impl Builder {
             .open(self.menu.as_deref() == Some(id))
             .on_open_change(turn)
             .p_0()
-            .trigger(tool(format!("more-button {id}"), "more_vert", label))
+            .trigger(tool(format!("more-button {id}"), "more_vert", label, cx))
             .content(move |_, _, cx| {
                 let of = of.clone();
                 view.update(cx, |this, cx| this.draw_more(&of, cx))
@@ -973,12 +1030,12 @@ impl Builder {
         let Some(at) = self.draft.section_at(id) else {
             return div().into_any_element();
         };
-        let question = small_button(SharedString::from(format!("add {id}")))
+        let question = soft(small_button(SharedString::from(format!("add {id}"))), cx)
             .child(symbol("add").size(px(16.)))
             .worded(cx.text("forms.builder.addQuestion"))
             .on_click(cx.listener(move |this, _, window, cx| this.add_question(at, window, cx)))
             .named(format!("add-question {}", at + 1));
-        let fields = small_button(SharedString::from(format!("fields {id}")))
+        let fields = soft(small_button(SharedString::from(format!("fields {id}"))), cx)
             .child(symbol("table").size(px(16.)))
             .worded(cx.text("forms.fields.add"))
             .on_click(cx.listener(move |this, _, window, cx| this.ask_fields(at, window, cx)))
@@ -994,7 +1051,7 @@ impl Builder {
         if !self.can_edit {
             return div().into_any_element();
         }
-        let section = button("add-section-end")
+        let section = soft(button("add-section-end"), cx)
             .child(symbol("flip_to_front").size(px(16.)))
             .worded(cx.text("forms.builder.addSection"))
             .on_click(cx.listener(|this, _, window, cx| this.add_section(window, cx)))
@@ -1004,7 +1061,7 @@ impl Builder {
             && !self.draft.title.trim().is_empty()
             && self.assistant.is_none();
         let suggest = suggests.then(|| {
-            button("suggest-questions")
+            soft(button("suggest-questions"), cx)
                 .rounded_full()
                 .child(symbol("auto_awesome").size(px(16.)))
                 .worded(cx.text("forms.builder.aiSuggest"))

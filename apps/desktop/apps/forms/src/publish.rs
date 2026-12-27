@@ -1,17 +1,17 @@
 //! Publishing a form: who may fill it in, its address, and closing it again.
 
-use crate::{Forms, engine, link_of, link_to, model, model::Definition, place};
+use crate::{
+    Forms, engine, link_of, link_to, model,
+    model::Definition,
+    place,
+    soft::{Strip, choice_of, field, panel, soft, strip},
+};
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Entity, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, px,
+    App, AppContext, ClipboardItem, Context, Entity, FontWeight, IntoElement, Render, SharedString,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
-    button::ButtonVariants,
-    input::{InputEvent, InputState},
-    menu::DropdownMenu,
-    radio::Radio,
-    scroll::ScrollableElement,
+    Disableable, WindowExt, button::ButtonVariants, input::InputState, menu::DropdownMenu,
 };
 use ows_api::{
     Capability,
@@ -23,16 +23,21 @@ use ows_api::{
     organization::{DepartmentList, DepartmentListInput, RoleList, RoleListInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, fields,
+    Calls, Loaded, Named, Paints, Route, Words, fields,
     parts::{
-        self, Ask, Worded, banner, column, failed, field, menu_item, row, small_button, switch,
-        symbol, tiny_icon_button, toast, toast_problem, waiting,
+        self, Waits, Worded, button, column, failed, framed, menu_item, row, small_button, switch,
+        symbol, tiny_icon_button, toast, toast_with, waiting,
     },
     pick::People,
     route::encode,
 };
 use serde_json::{Value, json};
-use std::rc::Rc;
+use std::{rc::Rc, time::Duration};
+
+/// So many questions can be answered beforehand here, as on the page.
+const BEFOREHAND: usize = 6;
+/// For so long a button says that it copied.
+const COPIED: Duration = Duration::from_millis(1800);
 
 /// Whom a form can be for, in the page's order, with their texts.
 const KINDS: [(&str, &str); 6] = [
@@ -75,7 +80,7 @@ const ROLES: Which = Which {
 };
 const DEPARTMENTS: Which = Which {
     name: "pick-department",
-    label: "forms.audience.departments",
+    label: "forms.publish.pickDepartments",
     add: "forms.publish.selectDepartment",
     icon: "corporate_fare",
     of: |publish| &mut publish.departments,
@@ -87,6 +92,8 @@ pub(crate) struct Subject {
     pub published: bool,
     /// The address that is given to those who fill it in.
     pub link: String,
+    /// The table of its answers, whose people are the ones who work on the form.
+    pub base: Option<String>,
 }
 /// What the dialog did.
 pub(crate) enum Came {
@@ -108,14 +115,21 @@ pub struct Publish {
     departments: Units,
     /// Whether the people of the departments under the chosen ones may fill it in too.
     those_under: bool,
-    /// Whether the organization allows forms anyone on the internet may fill in.
-    public: bool,
+    /// Whether the organization allows forms anyone on the internet may fill in, once that is known.
+    public: Option<bool>,
     accepting: bool,
     /// Whether it was to be published for people, and none was chosen.
     nobody: bool,
+    busy: bool,
+    /// What was done, and what went wrong.
+    message: Option<&'static str>,
+    problem: Option<SharedString>,
     /// What a link answers beforehand, by the question, while that is unfolded.
     beforehand: Option<Vec<(SharedString, String, Entity<InputState>)>>,
-    _typing: Vec<Subscription>,
+    /// The link with those answers, once it was asked for.
+    answered: Option<String>,
+    /// Which of the two links was copied a moment ago.
+    copied: Option<&'static str>,
 }
 
 impl Forms {
@@ -125,6 +139,7 @@ impl Forms {
             id: form.id.clone(),
             published: form.status == "published",
             link: link_of(form, cx),
+            base: form.base_file_id.clone(),
         };
         let told = move |came, window: &mut Window, cx: &mut App| {
             forms.update(cx, |this, cx| {
@@ -136,11 +151,9 @@ impl Forms {
                 }
                 match came {
                     Came::Published(form) => {
-                        let link = ClipboardItem::new_string(link_to(&form, cx));
-                        cx.write_to_clipboard(link);
-                        toast(cx.text("forms.published"), window, cx);
+                        say_published(link_to(&form, cx), window, cx);
                     }
-                    Came::Closed(_) => toast(cx.text("forms.closed"), window, cx),
+                    Came::Closed(_) => toast(cx.text("forms.publish.closedNotice"), window, cx),
                     Came::Changed(_) => {}
                 }
                 this.read(cx);
@@ -150,30 +163,67 @@ impl Forms {
     }
 }
 
+/// Says that a form can be filled in now, with its address to be copied.
+pub(crate) fn say_published(link: String, window: &mut Window, cx: &mut App) {
+    let copies = move |window: &mut Window, cx: &mut App| {
+        cx.write_to_clipboard(ClipboardItem::new_string(link.clone()));
+        toast(cx.text("forms.action.copied"), window, cx);
+    };
+    let (said, copy) = ("forms.publish.publishedNotice", "forms.publish.copyLink");
+    toast_with(cx.text(said), cx.text(copy), copies, window, cx);
+}
+
 /// Asks who may fill the form in, and tells what was done.
 pub(crate) fn ask(form: Subject, told: Told, window: &mut Window, cx: &mut App) {
     let published = form.published;
-    let dialog = cx.new(|cx| Publish::new(form, told, window, cx));
-    let shown = dialog.clone();
-    let action = if published {
-        "forms.save"
-    } else {
-        "forms.publish"
-    };
-    Ask::new(cx.text("forms.publishAndShare"), cx.text(action))
-        .icon(if published { "check" } else { "send" })
-        .width(520.)
-        .open(
-            move |_, _| shown.clone().into_any_element(),
-            move |window, cx| dialog.update(cx, |dialog, cx| dialog.publish(window, cx)),
-            window,
-            cx,
-        );
+    let publish = cx.new(|cx| Publish::new(form, told, window, cx));
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let of = publish.read(cx);
+        let (busy, ready) = (of.busy, of.read.ready().is_some());
+        let (closes, publishes) = (publish.clone(), publish.clone());
+        let paint = cx.paint();
+        let close = published.then(|| {
+            soft(button("close-form"), cx)
+                .text_color(paint.error)
+                .label(cx.text("forms.publish.closeForm"))
+                .disabled(busy || !ready)
+                .on_click(move |_, window, cx| {
+                    closes.update(cx, |this, cx| this.close_form(window, cx));
+                })
+                .named("close-form")
+        });
+        let cancel = button("cancel")
+            .ghost()
+            .label(cx.text("forms.action.close"))
+            .disabled(busy)
+            .on_click(|_, window, cx| window.close_dialog(cx))
+            .named("cancel");
+        let publish_it = button("confirm")
+            .primary()
+            .label(cx.text("forms.publish.publishButton"))
+            .waits(busy || !ready, cx)
+            .on_click(move |_, window, cx| {
+                publishes.update(cx, |this, cx| this.publish(window, cx));
+            })
+            .named("confirm");
+        framed(dialog, cx.text("forms.publish.title"), 580.)
+            .child(publish.clone())
+            .footer(
+                row()
+                    .w_full()
+                    .gap(px(8.))
+                    .children(close)
+                    .child(div().flex_1())
+                    .child(cancel)
+                    .child(publish_it),
+            )
+    });
 }
 
 impl Publish {
     fn new(form: Subject, told: Told, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let (say_people, say_groups) = (cx.text("forms.findPeople"), cx.text("forms.findGroups"));
+        let say_people = cx.text("forms.publish.pickUsersPlaceholder");
+        let say_groups = cx.text("forms.publish.pickGroupsPlaceholder");
         let people = cx.new(|cx| People::new(say_people, window, cx));
         let groups = cx.new(|cx| People::new(say_groups, window, cx).finds(&["group"], &["group"]));
         for field in [&people, &groups] {
@@ -186,7 +236,8 @@ impl Publish {
             .detach();
         }
         cx.read::<PolicyGet>("", PolicyGetInput {}, |this: &mut Self, answer, cx| {
-            this.public = answer.is_ok_and(|policy| policy.public_allowed["value"] == true);
+            let policy = answer.ok();
+            this.public = policy.map(|policy| policy.public_allowed["value"] == true);
             cx.notify();
         });
         let mut this = Self {
@@ -199,11 +250,15 @@ impl Publish {
             roles: Units::default(),
             departments: Units::default(),
             those_under: true,
-            public: false,
+            public: None,
             accepting: true,
             nobody: false,
+            busy: false,
+            message: None,
+            problem: None,
             beforehand: None,
-            _typing: vec![],
+            answered: None,
+            copied: None,
         };
         this.read(cx);
         this.read_units(cx);
@@ -245,7 +300,10 @@ impl Publish {
         cx.read::<model::Get>("", input, |this, answer, cx| {
             this.read.take(answer);
             let read = this.read.ready().and_then(|read| read.form.as_ref());
-            if let Some(publishing) = read.map(|form| form.publishing.clone()) {
+            let known = read.map(|form| (form.publishing.clone(), link_to(form, cx)));
+            if let Some((publishing, link)) = known {
+                // The list does not know whom the form is for: it can keep the address of a time when it was public.
+                this.form.link = link;
                 this.accepting = publishing.accepting_responses;
                 this.take(publishing.audience, cx);
             }
@@ -293,23 +351,17 @@ impl Publish {
         audience
     }
 
-    /// Answers whether the dialog may close: it stays when nobody was chosen, or while the form is read.
-    fn publish(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.read.ready().is_none() {
-            return false;
-        }
+    fn publish(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let audience = self.audience(cx);
         self.nobody = is_for_nobody(&audience);
         if self.nobody {
-            cx.notify();
-            return false;
+            return cx.notify();
         }
         let input = json!({ "id": self.form.id, "audience": audience });
         self.act::<model::Publish>(input, |answer| Came::Published(answer.form), window, cx);
-        true
     }
 
-    /// Does it and tells what came of it. The dialog closes meanwhile, and is kept until the answer is there.
+    /// Does it, tells what came of it, and closes the dialog. What went wrong is said where it was asked for.
     fn act<C: Capability<Input = Value>>(
         &mut self,
         input: Value,
@@ -317,42 +369,51 @@ impl Publish {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let kept = cx.entity();
+        (self.busy, self.message, self.problem) = (true, None, None);
         cx.call_in::<C>(window, input, move |this, answer, window, cx| {
+            this.busy = false;
             match answer {
                 Ok(answer) => {
                     let told = this.told.clone();
+                    window.close_dialog(cx);
                     window.defer(cx, move |window, cx| told(came(answer), window, cx));
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.problem = Some(cx.problem(&error)),
             }
-            drop(kept);
+            cx.notify();
         });
+        cx.notify();
     }
 
     fn accept(&mut self, accepting: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.accepting = accepting;
+        (self.busy, self.message, self.problem) = (true, None, None);
         let input =
             json!({ "id": self.form.id, "publishing": { "acceptingResponses": accepting } });
         cx.call_in::<model::Update>(window, input, move |this, answer, window, cx| {
+            this.busy = false;
             match answer {
                 Ok(form) => {
+                    this.message = Some(match accepting {
+                        true => "forms.responses.acceptingOn",
+                        false => "forms.responses.acceptingOff",
+                    });
                     let told = this.told.clone();
                     window.defer(cx, move |window, cx| told(Came::Changed(form), window, cx));
                 }
                 Err(error) => {
                     this.accepting = !accepting;
-                    toast_problem(&error, window, cx);
+                    this.problem = Some(cx.problem(&error));
                 }
             }
             cx.notify();
         });
+        cx.notify();
     }
 
     fn close_form(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let input = json!({ "id": self.form.id, "status": "closed", "lockRecords": true });
         self.act::<model::Unpublish>(input, |answer| Came::Closed(answer.form), window, cx);
-        window.close_dialog(cx);
     }
 
     /// Those chosen, each with a way to take it out again, and a menu of the others.
@@ -407,7 +468,7 @@ impl Publish {
         let others = offered.iter().filter(|one| !units.chosen.contains(&one.0));
         let others: Vec<_> = others.cloned().collect();
         let this = cx.entity();
-        let add = small_button(which.name)
+        let add = soft(small_button(which.name), cx)
             .icon(symbol("add").size(px(16.)))
             .worded(cx.text(which.add))
             .disabled(others.is_empty())
@@ -430,42 +491,67 @@ impl Publish {
         body.child(field(cx.text(which.label), all, cx))
     }
 
-    fn draw_link(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// Whether it takes answers, and its address.
+    fn draw_link(&self, cx: &mut Context<Self>) -> gpui::Div {
         let accepts = row()
             .justify_between()
-            .child(cx.text("forms.accepting"))
+            .py(px(6.))
+            .child(
+                div()
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(cx.text("forms.responses.acceptingLabel")),
+            )
             .child(place(
                 "accepting",
                 switch("accepting", cx)
                     .checked(self.accepting)
+                    .disabled(self.busy)
                     .on_click(cx.listener(|this, on: &bool, window, cx| {
                         this.accept(*on, window, cx);
                     })),
             ));
-        let paint = cx.paint();
-        let address = draw_address("copy", self.form.link.clone(), cx);
-        let close = small_button("close-form")
-            .text_color(cx.paint().error)
-            .icon(symbol("lock").size(px(16.)))
-            .worded(cx.text("forms.close"))
-            .on_click(cx.listener(|this, _, window, cx| this.close_form(window, cx)))
-            .named("close-form");
-        column()
-            .gap(px(16.))
-            .pt(px(16.))
-            .border_t_1()
-            .border_color(paint.divider_soft)
-            .child(field(cx.text("forms.link"), address, cx))
-            .child(self.draw_beforehand(cx))
-            .child(accepts)
-            .child(row().child(close))
-            .into_any_element()
+        let address = self.draw_address("copy", self.form.link.clone(), cx);
+        column().gap(px(16.)).child(accepts).child(field(
+            cx.text("forms.publish.linkLabel"),
+            address,
+            cx,
+        ))
+    }
+
+    /// Who else may change the form: that is said of the file its answers go to.
+    fn draw_others(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let base = self.form.base.clone()?;
+        let to = Route::of(["drive", "share", &base]);
+        let share = soft(small_button("share-form"), cx)
+            .bg(cx.paint().surface)
+            .icon(symbol("person_add").size(px(16.)))
+            .worded(cx.text("forms.action.shareCollaborators"))
+            .disabled(self.busy)
+            .on_click(move |_, window, cx| {
+                window.close_dialog(cx);
+                let to = to.clone();
+                window.defer(cx, move |window, cx| ows_ui::open(to, window, cx));
+            })
+            .named("share-form");
+        let words = column()
+            .flex_1()
+            .min_w_0()
+            .gap(px(2.))
+            .child(
+                div()
+                    .text_size(px(13.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(cx.text("forms.publish.manageCollaborators")),
+            )
+            .child(fields::hint(cx.text("forms.publish.collaboratorsHint"), cx));
+        let line = row().gap(px(12.)).child(words).child(share);
+        Some(panel(cx).child(line))
     }
 
     /// Unfolds the questions that a link may answer beforehand, or folds them again.
     fn unfold(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         cx.notify();
-        self._typing.clear();
+        self.answered = None;
         if self.beforehand.take().is_some() {
             return;
         }
@@ -473,87 +559,110 @@ impl Publish {
             return;
         };
         let named = form.publishing.prefillable_question_ids.as_deref();
-        let asked = engine::prefillable(&form.questions, named).map(|question| {
+        let asked = engine::prefillable(&form.questions, named).take(BEFOREHAND);
+        let asked = asked.map(|question| {
             let field = cx.new(|cx| InputState::new(window, cx));
-            let typed = cx.subscribe(&field, |_, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    cx.notify();
-                }
-            });
-            self._typing.push(typed);
             (question.title.clone().into(), question.id.clone(), field)
         });
         self.beforehand = Some(asked.collect());
     }
+    /// Writes the link with what it answers.
+    fn answer_beforehand(&mut self, cx: &mut Context<Self>) {
+        let asked = self.beforehand.iter().flatten();
+        let given = asked.map(|(_, id, state)| {
+            let value = state.read(cx).value();
+            (id.as_str(), value.trim().to_owned())
+        });
+        let given = given.filter(|(_, value)| !value.is_empty());
+        let link = answered(&self.form.link, given);
+        self.answered = Some(link.unwrap_or_else(|| self.form.link.clone()));
+        cx.notify();
+    }
 
     /// The link with what it answers beforehand.
     fn draw_beforehand(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let is_open = self.beforehand.is_some();
-        let icon = if is_open {
-            "keyboard_arrow_down"
-        } else {
-            "chevron_right"
+        let icon = match &self.beforehand {
+            Some(_) => "keyboard_arrow_down",
+            None => "chevron_right",
         };
-        let head = small_button("beforehand")
-            .ghost()
-            .icon(symbol(icon).size(px(16.)))
-            .worded(cx.text("forms.publish.prefillHeading"))
+        let hover = cx.paint().state_hover;
+        let head = row()
+            .id("beforehand")
+            .role(gpui::Role::Button)
+            .tab_index(0)
+            .cursor_pointer()
+            .gap(px(4.))
+            .text_size(px(13.))
+            .font_weight(ows_ui::MEDIUM)
+            .rounded(px(4.))
+            .focus_visible(move |head| head.bg(hover))
+            .child(symbol(icon).size(px(16.)))
+            .child(cx.text("forms.publish.prefillHeading"))
             .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
             .named("beforehand");
         let body = self.beforehand.as_ref().map(|asked| {
             let fields = asked.iter().map(|(title, id, state)| {
-                let given = parts::input(state, cx).aria_label(title.clone());
+                let given = soft(parts::input(state, cx), cx).aria_label(title.clone());
                 field(title.clone(), given, cx).named(format!("beforehand {id}"))
             });
-            let fields = column().gap(px(10.)).children(fields.collect::<Vec<_>>());
-            let given = asked.iter().map(|(_, id, state)| {
-                let value = state.read(cx).value();
-                (id.as_str(), value.trim().to_owned())
-            });
-            let given = given.filter(|(_, value)| !value.is_empty());
-            let link = answered(&self.form.link, given);
-            // The link stands over the fields: what it takes in is seen at once, and nothing moves under the pointer.
-            let link = link.unwrap_or_else(|| self.form.link.clone());
+            let fields: Vec<_> = fields.collect();
+            let write = soft(small_button("write-link"), cx)
+                .bg(cx.paint().surface)
+                .icon(symbol("link").size(px(16.)))
+                .worded(cx.text("forms.publish.generatePrefill"))
+                .on_click(cx.listener(|this, _, _, cx| this.answer_beforehand(cx)))
+                .named("write-link");
+            let link = self.answered.clone();
             column()
-                .gap(px(12.))
-                .child(draw_address("copy-beforehand", link, cx))
-                .child(div().max_h(px(220.)).overflow_y_scrollbar().child(fields))
+                .gap(px(10.))
+                .children(fields)
+                .child(row().child(write))
+                .children(link.map(|link| self.draw_address("copy-beforehand", link, cx)))
         });
-        column()
-            .gap(px(8.))
-            .child(row().ml(px(-8.)).child(head))
-            .children(body)
+        panel(cx).child(head).children(body)
     }
-}
 
-/// An address on one line, with the button that copies it.
-fn draw_address(name: &'static str, link: String, cx: &App) -> gpui::Div {
-    let copied = link.clone();
-    row()
-        .h(px(36.))
-        .pl(px(12.))
-        .pr(px(4.))
-        .gap(px(8.))
-        .rounded(px(6.))
-        .bg(cx.paint().surface_container)
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .truncate()
-                .child(ows_ui::cut::cut(link)),
-        )
-        .child(
-            small_button(name)
-                .ghost()
-                .icon(symbol("content_copy").size(px(16.)))
-                .worded(cx.text("forms.copyLink"))
-                .on_click(move |_, window, cx| {
-                    cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
-                    toast(cx.text("forms.linkCopied"), window, cx);
+    /// An address on one line, with the button that copies it.
+    fn draw_address(&self, name: &'static str, link: String, cx: &mut Context<Self>) -> gpui::Div {
+        let paint = cx.paint();
+        let (icon, label) = match self.copied == Some(name) {
+            true => ("check", "forms.action.copied"),
+            false => ("content_copy", "forms.action.copy"),
+        };
+        let shown = div()
+            .flex_1()
+            .min_w_0()
+            .h(px(36.))
+            .px(px(12.))
+            .flex()
+            .items_center()
+            .rounded(px(8.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface)
+            .child(div().min_w_0().child(ows_ui::cut::cut(link.clone())));
+        let copy = soft(button(name), cx)
+            .bg(paint.surface)
+            .icon(symbol(icon).size(px(16.)))
+            .worded(cx.text(label))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(link.clone()));
+                this.copied = Some(name);
+                cx.notify();
+                cx.spawn(async move |this, cx| {
+                    cx.background_executor().timer(COPIED).await;
+                    let _ = this.update(cx, |this, cx| {
+                        if this.copied == Some(name) {
+                            this.copied = None;
+                            cx.notify();
+                        }
+                    });
                 })
-                .named(name),
-        )
+                .detach();
+            }))
+            .named(name);
+        row().gap(px(8.)).child(shown).child(copy)
+    }
 }
 
 /// The link that answers questions beforehand, as the page writes it. None while there is nothing to answer.
@@ -562,6 +671,21 @@ fn answered<'a>(link: &str, given: impl Iterator<Item = (&'a str, String)>) -> O
         given.map(|(id, value)| format!("{}={}", encode(&format!("q.{id}")), encode(&value)));
     let given: Vec<_> = given.collect();
     (!given.is_empty()).then(|| format!("{link}?{}", given.join("&")))
+}
+
+/// Whether nobody can fill the form in without being signed in, by what it asks and how it takes answers.
+fn needs_sign_in(form: &Definition) -> bool {
+    let how = &form.publishing;
+    how.limit_one_response
+        || how.allow_edit_after_submit
+        || how.anonymous_internal
+        || how.collect_identity == model::Identity::Verified
+        || form.questions.iter().any(|question| {
+            matches!(
+                question.sort,
+                model::Sort::FileUpload | model::Sort::Person | model::Sort::Department
+            )
+        })
 }
 
 /// Whether somebody is still to be chosen: it was to be for some, and none of them is named.
@@ -589,63 +713,71 @@ impl Render for Publish {
             }
             Loaded::Ready(_) => {}
         }
-        let choices = column().gap(px(8.)).children(KINDS.map(|(kind, text)| {
-            Radio::new(kind)
-                .label(cx.text(text))
-                .checked(self.kind == kind)
-                .disabled(kind == "public" && !self.public && self.kind != "public")
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.kind = kind.into();
+        let kinds = KINDS.map(|(kind, text)| (kind.to_owned(), cx.text(text)));
+        let (this, public) = (cx.entity(), self.public);
+        let kind = choice_of(
+            "audience",
+            &self.kind,
+            kinds.into(),
+            move |kind| kind != "public" || public != Some(false),
+            cx,
+            move |kind, _, cx| {
+                this.update(cx, |this, cx| {
+                    this.kind = kind;
                     this.nobody = false;
                     cx.notify();
-                }))
-                .named(format!("audience {kind}"))
-        }));
+                });
+            },
+        );
         let whom = match self.kind.as_str() {
-            "users" => Some(place("people", self.people.clone())),
-            "groups" => Some(place("groups", self.groups.clone())),
+            "users" => {
+                let people = place("people", self.people.clone());
+                Some(field(cx.text("forms.publish.pickUsers"), people, cx))
+            }
+            "groups" => {
+                let groups = place("groups", self.groups.clone());
+                Some(field(cx.text("forms.publish.pickGroups"), groups, cx))
+            }
             "org_roles" => Some(self.draw_units(&self.roles, ROLES, cx)),
             "departments" => {
-                let this = cx.entity();
-                let under = fields::tick(
-                    "those-under",
-                    cx.text("forms.publish.includeDescendants"),
-                    self.those_under,
-                    false,
-                    move |on, _, cx| {
-                        this.update(cx, |this, cx| {
-                            this.those_under = on;
-                            cx.notify();
-                        });
-                    },
-                );
-                Some(
-                    self.draw_units(&self.departments, DEPARTMENTS, cx)
-                        .child(under),
-                )
+                let under = switch("those-under", cx)
+                    .checked(self.those_under)
+                    .label(cx.text("forms.publish.includeDescendants"))
+                    .on_click(cx.listener(|this, on: &bool, _, cx| {
+                        this.those_under = *on;
+                        cx.notify();
+                    }));
+                let units = self.draw_units(&self.departments, DEPARTMENTS, cx);
+                Some(units.child(row().child(place("those-under", under))))
             }
             _ => None,
         };
-        let refused = (!self.public).then(|| {
-            row()
-                .items_start()
-                .gap(px(8.))
-                .mt(px(-6.))
-                .text_color(cx.paint().on_surface_variant)
-                .child(symbol("info").flex_none().size(px(16.)))
-                .child(fields::hint(cx.text("forms.noPublic"), cx).min_w_0())
+        let refused = (self.public == Some(false)).then(|| {
+            let words = cx.text("forms.publish.publicPolicyDisabledHint");
+            strip(Strip::Quiet, Some("info"), words, cx)
         });
-        body.child(field(
-            cx.text("forms.whoFills"),
-            choices.pt(px(4.)).children(refused),
-            cx,
-        ))
-        .children(whom)
-        .children(
-            self.nobody
-                .then(|| banner("error", cx.text("forms.chooseSomeone"), cx).named("nobody")),
-        )
-        .children(self.form.published.then(|| self.draw_link(cx)))
+        let form = self.read.ready().and_then(|read| read.form.as_ref());
+        let asks_who = self.kind == "public" && form.is_some_and(needs_sign_in);
+        let says = |text: Option<SharedString>, kind, icon, name: &'static str, cx: &App| {
+            text.map(|text| strip(kind, icon, text, cx).relative().named(name))
+        };
+        let asks_who = asks_who.then(|| cx.text("forms.publish.signInRequiredWarning"));
+        let asks_who = says(asks_who, Strip::Bad, Some("lock"), "needs-sign-in", cx);
+        let nobody = self.nobody.then(|| cx.text("forms.chooseSomeone"));
+        let nobody = says(nobody, Strip::Bad, None, "nobody", cx);
+        let said = self.message.map(|text| cx.text(text));
+        let said = says(said, Strip::Good, None, "said", cx);
+        let problem = says(self.problem.clone(), Strip::Bad, None, "problem", cx);
+        body.child(field(cx.text("forms.publish.audienceLabel"), kind, cx))
+            .children(refused)
+            .children(whom)
+            .children(nobody)
+            .children(asks_who)
+            .children(self.form.published.then(|| self.draw_link(cx)))
+            .children(self.draw_others(cx))
+            .child(self.draw_beforehand(cx))
+            .children(said)
+            .children(problem)
     }
 }
 

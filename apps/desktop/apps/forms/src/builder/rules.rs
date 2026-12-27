@@ -4,12 +4,15 @@ use super::{
     Builder,
     edit::{Rule, Spot},
 };
-use crate::model::{Question, Quiz, Sort};
+use crate::{
+    model::{Question, Quiz, Sort},
+    soft::field,
+};
 use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::Disableable;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, field, row, switch},
+    parts::{column, row, switch},
 };
 
 fn panel(cx: &App) -> Div {

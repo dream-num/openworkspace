@@ -8,6 +8,7 @@ use crate::{
     home::{cover_of, preview_of},
     published_at,
     start::high,
+    with,
 };
 use gpui::{
     AnyElement, App, Context, Div, FontWeight, IntoElement, ObjectFit, ParentElement, Pixels,
@@ -24,7 +25,7 @@ use ows_api::sites::{
     proposal_list::Proposal,
 };
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, Words,
+    Answer, Calls, Language, Loaded, Named, Paints, Route, When, Words,
     cards::{Tone, state},
     parts::{
         HEAD, Worded, column, confirm, failed, heading, icon_button, measured, quiet, row,
@@ -135,6 +136,10 @@ impl Detail {
             Ok(()) => toast(cx.text(said), window, cx),
             Err(error) => toast_problem(&error, window, cx),
         }
+        self.changed(cx);
+    }
+    /// Reads the site and the list again, after something was done with it.
+    pub(crate) fn changed(&mut self, cx: &mut Context<Self>) {
         self.read(cx);
         let _ = self.sites.update(cx, |sites, cx| sites.read(cx));
     }
@@ -203,7 +208,12 @@ impl Detail {
                     .rounded(px(7.))
                     .object_fit(ObjectFit::Fill),
             ),
-            None => cover::drawn(&project.id, &project.name, wide - 2.),
+            None => {
+                let sites = self.sites.upgrade();
+                let file = sites.and_then(|sites| sites.read(cx).files.get(&project.id).cloned());
+                let template = file.and_then(|file| file.template);
+                cover::drawn(template.as_deref(), wide - 2., (7., 7.))
+            }
         };
         let sheet = div()
             .flex_none()
@@ -386,40 +396,43 @@ impl Detail {
         }
         let may = whole.project.access.can_edit && !self.busy;
         let lines = whole.proposals.iter().map(|proposal| {
-            let head = column()
-                .flex_1()
-                .min_w_0()
-                .child(div().truncate().child(ows_ui::cut::cut(
-                    cx.text(&format!("sites.proposal.{}", proposal.kind)),
-                )))
-                .children(described(proposal).map(|said| quiet(said, cx).truncate()))
-                .child(quiet(
-                    by(proposal.created_at, &proposal.proposed_by.name, cx),
-                    cx,
-                ));
-            let line = row().gap(px(8.)).child(head);
+            let kind = cx.text(&format!("sites.proposalKind.{}", proposal.kind));
+            let said = by(
+                proposal.created_at,
+                (&proposal.proposed_by.name, proposal.via.as_deref()),
+                cx,
+            );
+            let note = proposal.note.iter().filter(|note| !note.trim().is_empty());
+            let said = note.fold(said, |said, note| format!("{said} \u{b7} {note}").into());
+            let words = column()
+                .child(strong(match described(proposal, cx.language()) {
+                    Some(what) => format!("{kind}: {what}").into(),
+                    None => kind,
+                }))
+                .child(quiet(said, cx).whitespace_normal());
             if proposal.state != "open" {
-                return line.child(quiet(
-                    cx.text(&format!("sites.proposalState.{}", proposal.state)),
-                    cx,
-                ));
+                let state = cx.text(&format!("sites.proposalState.{}", proposal.state));
+                return row()
+                    .gap(px(8.))
+                    .child(words.flex_1().min_w_0())
+                    .child(quiet(state, cx));
             }
-            let (accepted, rejected) = (proposal.id.clone(), proposal.id.clone());
-            line.child(
-                icon_button("accept", "check", cx.text("sites.accept"))
+            let decides = |name: &'static str, text: &str, accept: bool| {
+                let id = proposal.id.clone();
+                small_button(name)
+                    .worded(cx.text(text))
                     .disabled(!may)
                     .on_click(cx.listener(move |this, _, window, cx| {
-                        this.decide(accepted.clone(), true, window, cx);
+                        this.decide(id.clone(), accept, window, cx);
                     }))
-                    .named(format!("accept {}", proposal.kind)),
-            )
-            .child(
-                icon_button("reject", "close", cx.text("sites.reject"))
-                    .disabled(!may)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.decide(rejected.clone(), false, window, cx);
-                    }))
-                    .named(format!("reject {}", proposal.kind)),
+            };
+            let reject = decides("reject", "sites.reject", false).ghost();
+            let accept = decides("accept", "sites.accept", true).primary();
+            column().gap(px(6.)).child(words).child(
+                row()
+                    .gap(px(4.))
+                    .child(accept.named(format!("accept {}", proposal.kind)))
+                    .child(reject.named(format!("reject {}", proposal.kind))),
             )
         });
         let lines: Vec<_> = lines.collect();
@@ -443,18 +456,24 @@ impl Detail {
                     ("number", release.number.into()),
                     ("version", release.version.into()),
                 ];
+                let said = by(
+                    release.published_at,
+                    (&release.published_by.name, release.via.as_deref()),
+                    cx,
+                );
+                let again = release.restored_from.as_ref().map(|from| {
+                    let of = whole.releases.iter().find(|one| one.id == *from);
+                    let number = of.map_or("?".into(), |one| one.number.to_string());
+                    cx.text_with("sites.restoredFrom", &[("number", number.into())])
+                });
+                let said = again
+                    .into_iter()
+                    .fold(said, |said, again| format!("{said} \u{b7} {again}").into());
                 let head = column()
                     .flex_1()
                     .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .child(ows_ui::cut::cut(cx.text_with("sites.release", of))),
-                    )
-                    .child(quiet(
-                        by(release.published_at, &release.published_by.name, cx),
-                        cx,
-                    ));
+                    .child(strong(cx.text_with("sites.release", of)))
+                    .child(quiet(said, cx).whitespace_normal());
                 let id = release.id.clone();
                 let end = if live == Some(&release.id) {
                     state(cx.text("sites.live"), Tone::Good, cx).into_any_element()
@@ -483,19 +502,23 @@ impl Detail {
             .iter()
             .map(|version| {
                 let route = preview_of(&whole.project.id, version.version);
-                let of = &[("version", version.version.into())];
+                let of = &[("count", version.files.into())];
+                let who = with(&version.created_by.name, version.via.as_deref(), cx);
+                let made = cx.clock().short(version.created_at as i64);
+                let number = row()
+                    .flex_none()
+                    .justify_center()
+                    .size(px(28.))
+                    .rounded_full()
+                    .bg(cx.paint().surface_container)
+                    .child(version.version.to_string());
                 row()
                     .gap(px(8.))
-                    .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .child(cx.text_with("sites.version", of))
-                            .child(quiet(
-                                by(version.created_at, &version.created_by.name, cx),
-                                cx,
-                            )),
-                    )
+                    .child(number)
+                    .child(column().flex_1().min_w_0().child(strong(who)).child(quiet(
+                        format!("{made} \u{b7} {}", cx.text_with("sites.files", of)),
+                        cx,
+                    )))
                     .child(
                         icon_button("preview", "visibility", cx.text("sites.preview"))
                             .on_click(move |_, window, cx| {
@@ -538,15 +561,39 @@ impl Detail {
 }
 
 /// What a proposal would change, where its content says it in words.
-fn described(proposal: &Proposal) -> Option<String> {
-    if let Some(note) = proposal.note.clone().filter(|note| !note.trim().is_empty()) {
-        return Some(note);
-    }
-    let labels = proposal.content["items"].as_array()?;
-    let labels = labels.iter().filter_map(|item| item["label"].as_str());
-    Some(labels.collect::<Vec<_>>().join(" \u{b7} "))
+fn described(proposal: &Proposal, language: Language) -> Option<String> {
+    let content = &proposal.content;
+    let text = |value: &serde_json::Value| value.as_str().map(str::to_owned);
+    let parts: Vec<String> = match proposal.kind.as_str() {
+        "navigation" => {
+            let items = content["items"].as_array().into_iter().flatten();
+            items.filter_map(|item| text(&item["label"])).collect()
+        }
+        "branding" => {
+            let theme = text(&content["theme"]["name"]).map(|name| {
+                let theme = language.text_with("sites.proposalTheme", &[("name", name.into())]);
+                theme.to_string()
+            });
+            let logo = !content["logo"].is_null();
+            let logo = logo.then(|| language.text("sites.proposalLogo").to_string());
+            theme.into_iter().chain(logo).collect()
+        }
+        // Which cell of which sheet it is.
+        _ => [&content["sheet"], &content["target"]["cell"]]
+            .into_iter()
+            .filter_map(text)
+            .collect(),
+    };
+    (!parts.is_empty()).then(|| parts.join(" \u{b7} "))
 }
 
+/// The first line of an entry.
+fn strong(words: gpui::SharedString) -> Div {
+    div()
+        .truncate()
+        .font_weight(FontWeight::BOLD)
+        .child(ows_ui::cut::cut(words))
+}
 fn section(title: impl Into<gpui::SharedString>) -> Div {
     column().gap(px(8.)).child(
         div()
@@ -624,15 +671,21 @@ mod tests {
 
     #[test]
     fn a_proposal_says_what_it_changes() {
+        crate::add_texts();
+        let said = |proposal: &Proposal| described(proposal, Language::English);
         let mut proposal = Proposal {
+            kind: "navigation".into(),
             content: json!({ "items": [{ "label": "Home" }, { "label": "Team" }] }),
             ..Default::default()
         };
-        assert_eq!(described(&proposal).as_deref(), Some("Home \u{b7} Team"));
-        proposal.note = Some("Shorter".into());
-        assert_eq!(described(&proposal).as_deref(), Some("Shorter"));
-        proposal.note = None;
-        proposal.content = json!({ "theme": {} });
-        assert_eq!(described(&proposal), None);
+        assert_eq!(said(&proposal).as_deref(), Some("Home \u{b7} Team"));
+        proposal.kind = "branding".into();
+        proposal.content = json!({ "theme": { "name": "Dawn" }, "logo": "f1" });
+        assert_eq!(
+            said(&proposal).as_deref(),
+            Some("the theme Dawn \u{b7} a logo")
+        );
+        proposal.content = json!({});
+        assert_eq!(said(&proposal), None);
     }
 }

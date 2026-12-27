@@ -6,7 +6,10 @@ use gpui::{
     AnyElement, App, Div, FontWeight, Hsla, IntoElement, ParentElement, SharedString, Styled, div,
     px,
 };
-use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
+use gpui_component::{
+    Disableable,
+    button::{Button, ButtonCustomVariant, ButtonVariants},
+};
 use ows_ui::{
     Paints,
     look::over,
@@ -17,12 +20,6 @@ use ows_ui::{
 pub const WIDE: f32 = 770.;
 /// From here down there is no room beside anything.
 pub const SMALL: f32 = 600.;
-
-/// The form's color where it has to be told from the content without words in it, such as a bar. On a dark ground a
-/// deep one is lifted.
-pub fn mark(accent: Hsla, cx: &App) -> Hsla {
-    ows_ui::pieces::ink_of(accent, cx)
-}
 
 /// One of the cards, in the middle and with room under it. `small` is for a narrow place.
 pub fn card(small: bool, cx: &App) -> Div {
@@ -70,7 +67,6 @@ pub fn title(text: impl Into<SharedString>) -> Div {
     div()
         .min_w_0()
         .text_size(px(15.))
-        .line_height(px(22.))
         .font_weight(FontWeight::BOLD)
         .child(text.into())
 }
@@ -86,7 +82,6 @@ pub fn badge(icon: Option<&str>, text: impl Into<SharedString>, cx: &App) -> Div
         .bg(paint.primary_container)
         .text_color(paint.on_primary_container)
         .text_size(px(11.))
-        .line_height(px(16.))
         .font_weight(ows_ui::MEDIUM)
         .children(icon.map(|icon| symbol(icon).size(px(14.)).flex_none()))
         .child(text.into())
@@ -105,7 +100,6 @@ pub fn chip(text: impl Into<SharedString>, accent: Hsla, cx: &App) -> Div {
         .border_color(over(accent, 0.22, ground))
         .bg(ground)
         .text_size(px(13.))
-        .line_height(px(18.))
         .child(div().min_w_0().child(text.into()))
 }
 /// A quiet strip that explains something.
@@ -122,7 +116,6 @@ pub fn note(icon: &str, text: impl Into<SharedString>, cx: &App) -> Div {
         .bg(paint.surface_container_low)
         .text_color(paint.on_surface_variant)
         .text_size(px(12.))
-        .line_height(px(18.))
         .child(symbol(icon).size(px(16.)).flex_none())
         .child(div().flex_1().min_w_0().child(text.into()))
 }
@@ -137,4 +130,14 @@ pub fn accented(button: Button, accent: Hsla, cx: &App) -> Button {
         .active(over(ink, 0.14, accent));
     // The component draws a fifth of a variant's color while the pointer is elsewhere: it is named again.
     button.custom(own).bg(accent)
+}
+/// The same while it waits for something: it keeps its color and is paler, as on the page.
+pub fn paler(button: Button, waits: bool, accent: Hsla) -> Button {
+    let button = button.disabled(waits);
+    match waits {
+        true => button
+            .bg(accent.opacity(0.46))
+            .text_color(ink_on(accent).opacity(0.8)),
+        false => button,
+    }
 }

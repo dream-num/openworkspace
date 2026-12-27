@@ -14,6 +14,7 @@ use crate::{
     model::{self, AiSummary, Definition, Linked, Released, Response, Sort, Summary},
     one::Held,
     said,
+    soft::{Strip, lines},
 };
 use answer::Names;
 use gpui::{
@@ -27,8 +28,8 @@ use ows_api::{
     organization::{DepartmentList, DepartmentListInput, MemberList, MemberListInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Words,
-    parts::{confirm, failed, measured, toast, toast_problem, waiting_rows},
+    CallError, Calls, Loaded, Named, Words,
+    parts::{confirm, failed, measured, quiet, waiting_rows},
 };
 use serde_json::json;
 use std::{collections::HashMap, collections::HashSet, mem};
@@ -98,6 +99,8 @@ pub struct Responses {
     summing: bool,
     themes: Option<(AiSummary, usize)>,
     busy: bool,
+    /// What was done last, or why it was not.
+    said: Option<(Strip, SharedString)>,
     list: ListState,
     blocks: Vec<Block>,
     wide: Pixels,
@@ -136,6 +139,7 @@ impl Responses {
             summing: false,
             themes: None,
             busy: false,
+            said: None,
             list: ListState::new(0, ListAlignment::Top, px(400.)),
             blocks: vec![],
             wide: px(0.),
@@ -310,15 +314,15 @@ impl Responses {
     }
 
     /// Whether answers are taken now. The switch says at once what the server said last.
-    fn accept(&mut self, accepting: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn accept(&mut self, accepting: bool, cx: &mut Context<Self>) {
         let form = self.form(cx);
         let input = json!({
             "id": form.id,
             "expectedVersion": form.version,
             "publishing": { "acceptingResponses": accepting },
         });
-        self.busy = true;
-        cx.call_in::<model::Update>(window, input, |this, answer, window, cx| {
+        (self.busy, self.said) = (true, None);
+        cx.call::<model::Update>(input, |this, answer, cx| {
             this.busy = false;
             match answer {
                 Ok(form) => {
@@ -327,12 +331,21 @@ impl Responses {
                         false => "forms.responses.acceptingOff",
                     };
                     this.take_form(form, cx);
-                    toast(cx.text(id), window, cx);
+                    this.say(cx.text(id), cx);
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.refuse(&error, cx),
             }
             cx.notify();
         });
+    }
+    /// Says in the head what was done, or why it was not, until something else is asked for.
+    fn say(&mut self, words: SharedString, cx: &mut Context<Self>) {
+        self.said = Some((Strip::Good, words));
+        self.changed(cx);
+    }
+    fn refuse(&mut self, error: &CallError, cx: &mut Context<Self>) {
+        self.said = Some((Strip::Bad, cx.problem(error)));
+        self.changed(cx);
     }
     /// Keeps the form as the server has it now, for all of its pages.
     fn take_form(&mut self, form: Definition, cx: &mut Context<Self>) {
@@ -341,10 +354,10 @@ impl Responses {
             cx.notify();
         });
     }
-    fn link_sheet(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn link_sheet(&mut self, cx: &mut Context<Self>) {
         let input = json!({ "id": self.form(cx).id });
-        self.busy = true;
-        cx.call_in::<model::LinkSheet>(window, input, |this, answer, window, cx| {
+        (self.busy, self.said) = (true, None);
+        cx.call::<model::LinkSheet>(input, |this, answer, cx| {
             this.busy = false;
             match answer {
                 Ok(Linked {
@@ -354,41 +367,42 @@ impl Responses {
                     let count = value::plain(synced_count);
                     let said =
                         cx.text_with("forms.responses.sheetLinked", &[("count", count.into())]);
-                    toast(said, window, cx);
+                    this.say(said, cx);
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.refuse(&error, cx),
             }
             cx.notify();
         });
     }
-    fn sum_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn sum_up(&mut self, cx: &mut Context<Self>) {
         let input = json!({ "formId": self.form(cx).id });
         (self.summing, self.busy, self.themes) = (true, true, None);
-        cx.call_in::<model::SummarizeInWords>(window, input, |this, answer, window, cx| {
+        self.said = None;
+        cx.call::<model::SummarizeInWords>(input, |this, answer, cx| {
             (this.summing, this.busy) = (false, false);
             match answer {
                 Ok(said) => {
                     let of = this.summary.ready().map_or(0., |all| all.total_responses);
                     this.themes = Some((said, of as usize));
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.refuse(&error, cx),
             }
             this.changed(cx);
         });
     }
-    fn release_all(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn release_all(&mut self, cx: &mut Context<Self>) {
         let input = json!({ "formId": self.form(cx).id });
-        self.busy = true;
-        cx.call_in::<model::Release>(window, input, |this, answer, window, cx| {
+        (self.busy, self.said) = (true, None);
+        cx.call::<model::Release>(input, |this, answer, cx| {
             this.busy = false;
             match answer {
                 Ok(Released { released_count, .. }) => {
                     let count = value::plain(released_count);
                     let said = cx.text_with("forms.quiz.releasedCount", &[("count", count.into())]);
-                    toast(said, window, cx);
+                    this.say(said, cx);
                     this.read(cx);
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.refuse(&error, cx),
             }
             cx.notify();
         });
@@ -404,18 +418,18 @@ impl Responses {
             cx.text("forms.responses.deleteLead"),
             cx.text("forms.action.delete"),
             true,
-            move |window, cx| {
+            move |_, cx| {
                 let input = json!({ "id": id });
                 this.update(cx, |this, cx| {
-                    this.busy = true;
-                    cx.call_in::<model::Remove>(window, input, |this, answer, window, cx| {
+                    (this.busy, this.said) = (true, None);
+                    cx.call::<model::Remove>(input, |this, answer, cx| {
                         this.busy = false;
                         match answer {
                             Ok(_) => {
-                                toast(cx.text("forms.responses.deleted"), window, cx);
+                                this.say(cx.text("forms.responses.deleted"), cx);
                                 this.read(cx);
                             }
-                            Err(error) => toast_problem(&error, window, cx),
+                            Err(error) => this.refuse(&error, cx),
                         }
                         cx.notify();
                     });
@@ -518,13 +532,11 @@ impl Responses {
                 }
             }
             Block::Empty => {
-                let words = cx.text("forms.responses.empty");
-                card(
-                    280.,
-                    ows_ui::parts::empty("insert_chart", words, None, cx).relative(),
-                )
-                .named("no-answers")
-                .into_any_element()
+                let words = quiet(cx.text("forms.responses.empty"), cx);
+                look::card(self.small(), cx)
+                    .child(words.text_size(px(14.)))
+                    .named("no-answers")
+                    .into_any_element()
             }
             Block::Stats(question) => self.draw_stats(question, cx),
             Block::Chooser => self.draw_chooser(cx),
@@ -564,6 +576,7 @@ impl Render for Responses {
             .relative()
             .size_full()
             .bg(said::ground(theme, cx))
+            .line_height(lines(cx))
             .text_color(ows_ui::Paints::paint(&**cx).on_surface);
         said::dressed(page, theme)
             .child(measured(wide, cx))

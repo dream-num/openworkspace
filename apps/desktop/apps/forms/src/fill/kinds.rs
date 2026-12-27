@@ -6,6 +6,7 @@ use crate::{
     engine,
     model::{Asked, Choice, Question, Sort, Theme},
     said,
+    soft::{choice, soft},
 };
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, KeyDownEvent, Role, SharedString, Stateful, Window,
@@ -21,7 +22,7 @@ use ows_ui::{
         Pressed, Worded, area, button, column, glyph, input, row, small_button, symbol,
         tiny_icon_button,
     },
-    pick::{Day, choice_field},
+    pick::Day,
 };
 use serde_json::Value;
 
@@ -47,7 +48,6 @@ pub(super) fn badge(words: impl Into<SharedString>, cx: &App) -> Div {
         .bg(paint.primary_container)
         .text_color(paint.on_primary_container)
         .text_size(px(11.))
-        .line_height(px(16.))
         .font_weight(ows_ui::MEDIUM)
         .child(words.into())
 }
@@ -61,11 +61,9 @@ fn mark(on: bool, round: bool, cx: &App) -> Div {
         .items_center()
         .justify_center()
         .size(px(MARK))
-        .border_2()
-        .border_color(if on {
-            paint.primary
-        } else {
-            paint.on_surface_variant
+        .map(|mark| match on {
+            true => mark.border_2().border_color(paint.primary),
+            false => mark.border_1().border_color(paint.outline),
         });
     match (round, on) {
         (true, true) => mark
@@ -73,10 +71,10 @@ fn mark(on: bool, round: bool, cx: &App) -> Div {
             .child(div().size(px(9.)).rounded_full().bg(paint.primary)),
         (true, false) => mark.rounded_full(),
         (false, true) => mark
-            .rounded(px(2.))
+            .rounded(px(4.))
             .bg(paint.primary)
             .child(symbol("check").size(px(14.)).text_color(paint.on_primary)),
-        (false, false) => mark.rounded(px(2.)),
+        (false, false) => mark.rounded(px(4.)),
     }
 }
 
@@ -164,7 +162,7 @@ impl Fill {
                 self.draw_departments(question, cx)
             }
             (sort, Some(Control::Line(state))) => {
-                let field = input(state, cx).aria_label(question.title.clone());
+                let field = soft(input(state, cx), cx).aria_label(question.title.clone());
                 let field = place(field.into_any_element());
                 match sort {
                     Sort::Currency => {
@@ -182,10 +180,10 @@ impl Fill {
                 }
             }
             (_, Some(Control::Text(state))) => {
-                let field = area(state, cx).aria_label(question.title.clone());
-                place(field.into_any_element())
-                    .named(name)
-                    .into_any_element()
+                let field = soft(area(state, cx), cx).aria_label(question.title.clone());
+                let field = place(field.into_any_element()).named(name);
+                // The page's stands on a line of text, which goes on below it.
+                div().w_full().pb(px(4.)).child(field).into_any_element()
             }
             (_, Some(Control::Day(day, time))) => {
                 let day = Day::new(day)
@@ -195,7 +193,7 @@ impl Fill {
                 let day = place(day.into_any_element()).max_w(px(220.)).named(name);
                 let time = time.as_ref().map(|time| {
                     let label = cx.text("forms.builder.timePreview");
-                    let field = input(time, cx).aria_label(label);
+                    let field = soft(input(time, cx), cx).aria_label(label);
                     place(field.into_any_element())
                         .max_w(px(110.))
                         .named(format!("time {}", question.title))
@@ -232,7 +230,7 @@ impl Fill {
                 .flex_1()
                 .min_w(px(140.))
                 .on_mouse_down(gpui::MouseButton::Left, chooses)
-                .child(input(state, cx).aria_label(label))
+                .child(soft(input(state, cx), cx).aria_label(label))
                 .named(format!("other {}", question.title)),
         )
     }
@@ -368,10 +366,11 @@ impl Fill {
             choices.push((Held::Own, cx.text("forms.runner.otherOption")));
         }
         let (this, of) = (cx.entity(), question.clone());
-        let list = choice_field(
+        let list = choice(
             format!("answer {}", question.title),
             &held,
             choices,
+            cx,
             move |held, window, cx| {
                 this.update(cx, |this, cx| match held {
                     Held::Nothing => {
@@ -398,10 +397,11 @@ impl Fill {
         let mut choices = vec![(String::new(), cx.text("forms.runner.selectDepartment"))];
         choices.extend(self.departments.iter().cloned());
         let (this, id) = (cx.entity(), question.id.clone());
-        let list = choice_field(
+        let list = choice(
             format!("answer {}", question.title),
             &answered,
             choices,
+            cx,
             move |chosen, _, cx| this.update(cx, |this, cx| this.set(&id, chosen.into(), cx)),
         );
         list.into_any_element()
@@ -715,7 +715,7 @@ impl Fill {
         let drawn = rows.iter().enumerate().map(|(at, of)| {
             let sum = answered["rows"][at][amount].as_f64().unwrap_or_default();
             let cells = columns.iter().zip(&of.cells).map(|(column, cell)| {
-                let field = input(cell, cx).aria_label(column.label.clone());
+                let field = soft(input(cell, cx), cx).aria_label(column.label.clone());
                 let field = div().relative().child(field.px(px(8.)));
                 let name = format!("{} {}: {}", question.title, at + 1, column.label);
                 part(wide(&column.sort), least(&column.sort)).child(field.named(name))
@@ -741,11 +741,14 @@ impl Fill {
         let total = answered["total"].as_f64().unwrap_or_default();
         let given = [("total", money(total, currency, cx).into())];
         let id = question.id.clone();
-        let add = small_button(SharedString::from(format!("{} add", question.id)))
-            .icon(glyph("add"))
-            .worded(cx.text("forms.lineItems.addRow"))
-            .on_click(cx.listener(move |this, _, window, cx| this.add_row(&id, window, cx)))
-            .named(format!("{}: add", question.title));
+        let add = soft(
+            small_button(SharedString::from(format!("{} add", question.id))),
+            cx,
+        )
+        .icon(glyph("add"))
+        .worded(cx.text("forms.lineItems.addRow"))
+        .on_click(cx.listener(move |this, _, window, cx| this.add_row(&id, window, cx)))
+        .named(format!("{}: add", question.title));
         // Where there is less room, the table moves sideways, and what is written stays readable.
         let least: f32 = columns.iter().map(|column| least(&column.sort)).sum();
         let table = div()
@@ -770,6 +773,7 @@ impl Fill {
                     .child(add)
                     .child(
                         div()
+                            .text_size(px(16.))
                             .font_weight(gpui::FontWeight::BOLD)
                             .child(cx.text_with("forms.lineItems.total", &given)),
                     ),
@@ -814,14 +818,15 @@ impl Fill {
             None => "forms.runner.uploadFile",
         };
         let id = question.id.clone();
-        let add = button(SharedString::from(format!("{} upload", question.id)))
-            .icon(glyph("upload"))
-            .worded(cx.text(words))
-            .disabled(going.is_some() || files.len() >= most)
-            .on_click(
-                cx.listener(move |this, _, window, cx| this.ask_files(id.clone(), window, cx)),
-            )
-            .named(format!("answer {}", question.title));
+        let add = soft(
+            button(SharedString::from(format!("{} upload", question.id))),
+            cx,
+        )
+        .icon(glyph("upload"))
+        .worded(cx.text(words))
+        .disabled(going.is_some() || files.len() >= most)
+        .on_click(cx.listener(move |this, _, window, cx| this.ask_files(id.clone(), window, cx)))
+        .named(format!("answer {}", question.title));
         let line = |name: String, media: &str| {
             row()
                 .relative()

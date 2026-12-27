@@ -5,6 +5,7 @@ use super::rich::{List, Look, Rich, safe_link};
 use crate::{
     model::{Line, Theme},
     said::{self, Role},
+    soft::{field, soft},
 };
 use gpui::{
     App, AppContext, Context, Entity, EventEmitter, FocusHandle, FontStyle, FontWeight,
@@ -20,7 +21,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, Words,
     look::{over, pale},
     main_key,
-    parts::{Ask, column, field, icon_button, input, row, symbol},
+    parts::{Ask, column, icon_button, input, row, symbol},
 };
 use std::{
     ops::Range,
@@ -337,7 +338,7 @@ impl Written {
                 let wrong = !typed.is_empty() && safe_link(&typed).is_none();
                 let link = row()
                     .relative()
-                    .child(input(&shown, cx))
+                    .child(soft(input(&shown, cx), cx))
                     .named("link-address");
                 column()
                     .gap(px(12.))

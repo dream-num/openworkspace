@@ -1,39 +1,33 @@
-//! A form that asks for the fields of a table: which table, and which of its fields. The answers go to its columns.
+//! The fields of a smart table as questions: of a form that is made for them, or more of one that is there. The answers
+//! go to its columns. `TableFieldsDialog.tsx` of the page.
 
-use crate::{Forms, place};
+use crate::{
+    Forms,
+    builder::{busy_line, look},
+    model::Sort,
+    soft::{choice, field, pill, problem, soft},
+};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px, relative,
 };
 use gpui_component::{
-    Disableable,
+    Disableable, WindowExt,
+    button::ButtonVariants,
     checkbox::Checkbox,
     input::{InputEvent, InputState},
-    menu::{DropdownMenu, PopupMenuItem},
-    scroll::ScrollableElement,
 };
-use ows_api::{
-    drive::{FileSearch, FileSearchInput, FileSearchOutput},
-    forms::{
-        FormCreateInput, FormFields, FormFieldsInput, FormFieldsOutput, form_create::Question,
-        form_fields::Field,
-    },
+use ows_api::forms::{
+    FormCreate, FormCreateInput, FormFields, FormFieldsInput, FormFieldsOutput,
+    form_create::Question, form_fields::Field,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Words, kind,
-    parts::{
-        Ask, column, empty, failed, field, icon_button, input, quiet, row, side_row, symbol,
-        waiting_rows,
-    },
-    pieces::soft_tile,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    cut::cut,
+    drive::Shelf,
+    parts::{Ask, Waits, button, column, framed, input, quiet, row, small_button, symbol},
 };
 use serde_json::json;
-
-/// A smart table's sign, in the color Drive gives it.
-fn sign(cx: &App) -> gpui::Div {
-    let (icon, color) = kind::look("base", cx);
-    soft_tile(icon, color, 28., cx)
-}
 
 /// The longest title a form takes.
 const TITLE: usize = 160;
@@ -54,12 +48,15 @@ pub(crate) fn question_type(field: &Field) -> Option<&'static str> {
         _ => return None,
     })
 }
-/// Why a field cannot be asked for.
-fn refusal(field: &Field) -> &'static str {
-    match field.r#type.as_deref() {
-        Some("singleSelect" | "multiSelect") => "forms.fieldWithoutChoices",
-        _ => "forms.fieldWithoutQuestion",
+/// Why no question fits a field.
+fn refusal(field: &Field) -> Option<&'static str> {
+    if question_type(field).is_some() {
+        return None;
     }
+    Some(match field.r#type.as_deref() {
+        Some("singleSelect" | "multiSelect") => "forms.fields.noChoices",
+        _ => "forms.fields.unsupported",
+    })
 }
 
 /// `Sign-ups (Responses)` is the table of the form `Sign-ups`.
@@ -104,19 +101,27 @@ fn questions(fields: &[Field], chosen: &[String]) -> Vec<Question> {
     questions
 }
 
-struct FromTable {
-    bases: Loaded<FileSearchOutput>,
-    base: Option<String>,
+/// A list of the fields of a table, out of which a person takes some.
+pub(crate) struct Fields {
+    base: String,
+    /// The table of the file that is looked at: its first one where none is named.
     table: Option<String>,
+    /// The fields that are asked for already.
+    have: Vec<String>,
     read: Loaded<FormFieldsOutput>,
     chosen: Vec<String>,
-    title: Entity<InputState>,
     search: Entity<InputState>,
+    /// What the form is called that is made. None where the questions go into one that is there.
+    title: Option<Entity<InputState>>,
+    /// The form is being made.
+    busy: bool,
+    problem: Option<SharedString>,
     turn: usize,
     _typed: Subscription,
 }
 
 impl Forms {
+    /// Asks for the smart table first where none is named, and then for its fields.
     pub(crate) fn ask_for_table(
         &mut self,
         base: Option<String>,
@@ -124,17 +129,22 @@ impl Forms {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let dialog = cx.new(|cx| FromTable::new(base, table, window, cx));
-        let (shown, this) = (dialog.clone(), cx.entity());
-        Ask::new(cx.text("forms.fromTableTitle"), cx.text("forms.create"))
+        if let Some(base) = base {
+            return ask_for_fields(base, table, window, cx);
+        }
+        let shelf = cx.new(|cx| Shelf::new(false, &["base"], vec![], window, cx));
+        let (shown, asked) = (shelf.clone(), shelf.clone());
+        Ask::new(cx.text("forms.fields.chooseFile"), cx.text("ui.choose"))
             .width(560.)
+            .ready(move |cx| !asked.read(cx).chosen().is_empty())
             .open(
                 move |_, _| shown.clone().into_any_element(),
                 move |window, cx| {
-                    let Some(input) = dialog.read(cx).form(cx) else {
-                        return false;
-                    };
-                    this.update(cx, |this, cx| this.make(input, window, cx));
+                    let chosen = shelf.read(cx).chosen().first().map(|file| file.id.clone());
+                    if let Some(id) = chosen {
+                        // The dialog that asked gives the focus back as it closes.
+                        window.defer(cx, move |window, cx| ask_for_fields(id, None, window, cx));
+                    }
                     true
                 },
                 window,
@@ -142,312 +152,363 @@ impl Forms {
             );
     }
 }
+/// Makes a form of the fields that are chosen.
+fn ask_for_fields(base: String, table: Option<String>, window: &mut Window, cx: &mut App) {
+    let fields = cx.new(|cx| {
+        let title = cx.new(|cx| InputState::new(window, cx));
+        Fields::new((base, table), vec![], Some(title), window, cx)
+    });
+    let title = cx.text("forms.fields.create");
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let of = fields.read(cx);
+        let ready = of.form(cx).is_some();
+        let words = cx.text(match of.busy {
+            true => "forms.home.creating",
+            false => "forms.create",
+        });
+        let make = fields.clone();
+        let cancel = button("cancel")
+            .ghost()
+            .label(cx.text("forms.fields.cancel"))
+            .disabled(of.busy)
+            .on_click(|_, window, cx| window.close_dialog(cx));
+        let make = pill(button("confirm").primary())
+            .label(words)
+            .waits(!ready || of.busy, cx)
+            .on_click(move |_, window, cx| {
+                make.update(cx, |this, cx| this.make(window, cx));
+            });
+        framed(dialog, title.clone(), 520.)
+            .child(
+                div()
+                    .relative()
+                    .child(fields.clone())
+                    .named("from-table-dialog"),
+            )
+            .footer(
+                row()
+                    .w_full()
+                    .gap(px(8.))
+                    .justify_end()
+                    .child(div().relative().child(cancel).named("cancel"))
+                    .child(div().relative().child(make).named("confirm")),
+            )
+    });
+}
 
-impl FromTable {
-    fn new(
-        base: Option<String>,
-        table: Option<String>,
+impl Fields {
+    pub(crate) fn new(
+        (base, table): (String, Option<String>),
+        have: Vec<String>,
+        title: Option<Entity<InputState>>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let placeholder = cx.text("forms.search.tables");
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
-        let title = cx.new(|cx| InputState::new(window, cx));
-        let typed = cx.subscribe(&search, |this: &mut Self, _, event, cx| {
+        let hint = cx.text("forms.fields.search");
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        let typed = cx.subscribe(&search, |_, _, event, cx| {
             if let InputEvent::Change = event {
-                if this.base.is_none() {
-                    this.read_bases(cx);
-                }
                 cx.notify();
             }
         });
         let mut this = Self {
-            bases: Loaded::Waiting,
             base,
             table,
+            have,
             read: Loaded::Waiting,
             chosen: vec![],
-            title,
             search,
+            title,
+            busy: false,
+            problem: None,
             turn: 0,
             _typed: typed,
         };
-        if this.base.is_some() {
-            this.read_fields(window, cx);
-        } else {
-            this.read_bases(cx);
-        }
+        this.look(window, cx);
         this
     }
-
-    fn read_bases(&mut self, cx: &mut Context<Self>) {
-        let words = self.search.read(cx).value().trim().to_owned();
-        let input = FileSearchInput {
-            r#type: Some("base".into()),
-            query: (!words.is_empty()).then_some(words),
-            limit: Some(50),
-            ..Default::default()
-        };
-        cx.read::<FileSearch>("bases", input, |this, answer, cx| {
-            // A form writes into the table, so only one that may be edited can take it.
-            this.bases.take(answer.map(|mut answer| {
-                let files = &mut answer.files;
-                files.retain(|file| file.role != "viewer" && file.role != "commenter");
-                answer
-            }));
-            cx.notify();
-        });
-    }
-
-    fn read_fields(&mut self, window: &Window, cx: &mut Context<Self>) {
-        let Some(base) = self.base.clone() else {
-            return;
-        };
-        self.read = Loaded::Waiting;
+    fn look(&mut self, window: &Window, cx: &mut Context<Self>) {
+        (self.read, self.problem) = (Loaded::Waiting, None);
         self.turn += 1;
         let turn = self.turn;
         let input = FormFieldsInput {
-            base_file_id: base,
+            base_file_id: self.base.clone(),
             table_id: self.table.clone(),
         };
         cx.call_in::<FormFields>(window, input, move |this, answer, window, cx| {
             if this.turn != turn {
                 return;
             }
-            if let Ok(answer) = &answer
-                && this.title.read(cx).value().is_empty()
+            if let (Ok(answer), Some(title)) = (&answer, &this.title)
+                && title.read(cx).value().is_empty()
             {
-                let title = title_from(&answer.name);
-                this.title
-                    .update(cx, |input, cx| input.set_value(title, window, cx));
+                let name = match title_from(&answer.name) {
+                    none if none.is_empty() => cx.text("forms.untitled").to_string(),
+                    name => name,
+                };
+                title.update(cx, |title, cx| title.set_value(name, window, cx));
             }
             this.read.take(answer);
+            let fields = this.read.ready().map(|read| read.fields.as_slice());
+            let usable = |id: &String| {
+                let mut fields = fields.unwrap_or_default().iter();
+                fields.any(|one| one.id.as_ref() == Some(id) && question_type(one).is_some())
+            };
+            this.chosen.retain(usable);
             cx.notify();
         });
         cx.notify();
     }
-
-    fn choose_base(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
-        self.base = Some(id);
-        self.table = None;
-        let placeholder = cx.text("forms.search.fields");
-        self.search.update(cx, |search, cx| {
-            search.set_value("", window, cx);
-            search.set_placeholder(placeholder, window, cx);
-        });
-        self.read_fields(window, cx);
+    /// How many are chosen, where they can be taken.
+    pub(crate) fn count(&self) -> usize {
+        self.read.ready().map_or(0, |_| self.chosen.len())
     }
-
+    /// The chosen ones in the order of the table.
+    pub(crate) fn taken(&self) -> Vec<Field> {
+        let fields = self.read.ready().map(|read| read.fields.as_slice());
+        let fields = fields.unwrap_or_default().iter();
+        let chosen = fields.filter(|field| {
+            let id = field.id.as_ref();
+            id.is_some_and(|id| self.chosen.contains(id)) && self.refusal(field).is_none()
+        });
+        chosen.cloned().collect()
+    }
     /// The form that would be made, once a table, a field and a title are there.
     fn form(&self, cx: &App) -> Option<FormCreateInput> {
         let read = self.read.ready()?;
-        let title = self.title.read(cx).value().trim().to_owned();
+        let title = self.title.as_ref()?.read(cx).value().trim().to_owned();
         let questions = questions(&read.fields, &self.chosen);
         (!title.is_empty() && !questions.is_empty()).then(|| FormCreateInput {
-            title,
-            base_file_id: self.base.clone(),
+            title: title.chars().take(TITLE).collect(),
+            base_file_id: Some(self.base.clone()),
             table_id: Some(read.table_id.clone()),
             questions: Some(questions),
             ..Default::default()
         })
     }
-
-    fn draw_bases(&self, cx: &mut Context<Self>) -> AnyElement {
-        let bases = match &self.bases {
-            Loaded::Waiting => return waiting_rows(5).into_any_element(),
-            Loaded::Failed(error) => {
-                let retry = cx.listener(|this, _, _, cx| {
-                    this.bases = Loaded::Waiting;
-                    this.read_bases(cx);
-                });
-                return failed(error, retry, cx).into_any_element();
-            }
-            Loaded::Ready(bases) => &bases.files,
+    fn make(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(input) = self.form(cx).filter(|_| !self.busy) else {
+            return;
         };
-        if bases.is_empty() {
-            return empty(
-                "app-tables",
-                cx.text("forms.noTables"),
-                Some(cx.text("forms.noTablesLead")),
-                cx,
-            )
-            .named("no-tables")
-            .into_any_element();
-        }
-        column()
-            .children(bases.iter().map(|base| {
-                let id = base.id.clone();
-                side_row(SharedString::from(id.clone()), false, cx)
-                    .h(px(40.))
-                    .mx(px(0.))
-                    .gap(px(10.))
-                    .child(sign(cx))
-                    .child(
-                        div()
-                            .flex_1()
-                            .truncate()
-                            .child(ows_ui::cut::cut(base.name.clone())),
-                    )
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.choose_base(id.clone(), window, cx);
-                    }))
-                    .named(format!("base {}", base.name))
-            }))
-            .into_any_element()
-    }
-
-    fn draw_table(&self, read: &FormFieldsOutput, cx: &mut Context<Self>) -> AnyElement {
-        let this = cx.entity();
-        let tables = read.tables.clone();
-        let choice = (tables.len() > 1).then(|| {
-            icon_button("table", "keyboard_arrow_down", cx.text("forms.dataTable")).dropdown_menu(
-                move |mut menu, _, _| {
-                    for table in &tables {
-                        let (Some(id), Some(name)) = (table.id.clone(), table.name.clone()) else {
-                            continue;
-                        };
-                        let this = this.clone();
-                        let item = PopupMenuItem::new(name);
-                        menu = menu.item(item.on_click(move |_, window, cx| {
-                            this.update(cx, |this, cx| {
-                                this.table = Some(id.clone());
-                                this.chosen.clear();
-                                this.read_fields(window, cx);
-                            });
-                        }));
-                    }
-                    menu
-                },
-            )
+        (self.busy, self.problem) = (true, None);
+        cx.call_in::<FormCreate>(window, input, |this, answer, window, cx| {
+            this.busy = false;
+            match answer {
+                Ok(form) => {
+                    window.close_dialog(cx);
+                    ows_ui::open(Route::of(["forms", &form.id]), window, cx);
+                }
+                Err(error) => this.problem = Some(cx.problem(&error)),
+            }
+            cx.notify();
         });
-        row()
-            .gap(px(8.))
-            .child(sign(cx))
-            .child(
-                div()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(read.name.clone())),
-            )
-            .child(quiet(read.table_name.clone(), cx))
-            .children(choice.map(|choice| div().named("tables").child(choice)))
-            .into_any_element()
+        cx.notify();
+    }
+    /// Why a field cannot be chosen.
+    fn refusal(&self, field: &Field) -> Option<&'static str> {
+        if field.id.as_ref().is_some_and(|id| self.have.contains(id)) {
+            return Some("forms.fields.added");
+        }
+        refusal(field)
     }
 
-    fn draw_fields(&self, read: &FormFieldsOutput, cx: &mut Context<Self>) -> AnyElement {
-        let words = self.search.read(cx).value().trim().to_lowercase();
-        let shown: Vec<_> = read
-            .fields
-            .iter()
-            .filter(|field| {
-                let name = field.name.as_deref().unwrap_or_default();
-                name.to_lowercase().contains(&words)
-            })
-            .collect();
-        if shown.is_empty() {
-            return quiet(cx.text("forms.noFields"), cx).into_any_element();
-        }
-        let askable: Vec<String> = shown
-            .iter()
-            .filter(|field| question_type(field).is_some())
-            .filter_map(|field| field.id.clone())
-            .collect();
-        let all = !askable.is_empty() && askable.iter().all(|id| self.chosen.contains(id));
-        let every = row()
-            .justify_between()
-            .child(
-                Checkbox::new("every")
-                    .label(cx.text("forms.allFields"))
-                    .checked(all)
-                    .disabled(askable.is_empty())
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.chosen.retain(|id| !askable.contains(id));
-                        if !all {
-                            this.chosen.extend(askable.iter().cloned());
-                        }
-                        cx.notify();
-                    }))
-                    .named("every"),
-            )
-            .child(quiet(
-                cx.text_with("forms.chosenFields", &[("count", self.chosen.len().into())]),
-                cx,
-            ));
-        let lines = shown.into_iter().map(|field| {
-            let id = field.id.clone().unwrap_or_default();
-            let name = field.name.clone().unwrap_or_default();
-            let can = question_type(field).is_some();
-            let (toggled, ticked) = (id.clone(), self.chosen.contains(&id));
-            row()
-                .gap(px(8.))
-                .h(px(34.))
-                .child(
-                    Checkbox::new(SharedString::from(id))
-                        .label(name.clone())
-                        .checked(ticked)
-                        .disabled(!can)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if ticked {
-                                this.chosen.retain(|id| *id != toggled);
-                            } else {
-                                this.chosen.push(toggled.clone());
-                            }
-                            cx.notify();
-                        }))
-                        .named(format!("field {name}")),
+    /// The file, and which of its tables is asked.
+    fn draw_source(&self, read: &FormFieldsOutput, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
+        let table = match self.title {
+            None => div()
+                .font_weight(MEDIUM)
+                .child(cut(read.table_name.clone()))
+                .into_any_element(),
+            Some(_) => {
+                let tables = read.tables.iter();
+                let tables = tables
+                    .filter_map(|one| Some((one.id.clone()?, one.name.clone()?.into())))
+                    .collect();
+                let view = cx.entity();
+                choice(
+                    "tables-field",
+                    &read.table_id,
+                    tables,
+                    cx,
+                    move |id, window, cx| {
+                        view.update(cx, |this, cx| {
+                            this.table = Some(id);
+                            this.chosen.clear();
+                            let search = this.search.clone();
+                            search.update(cx, |search, cx| search.set_value("", window, cx));
+                            this.look(window, cx);
+                        });
+                    },
                 )
-                .children((!can).then(|| quiet(cx.text(refusal(field)), cx)))
-        });
-        column()
-            .gap(px(4.))
-            .child(every)
+                .into_any_element()
+            }
+        };
+        row()
+            .gap(px(10.))
+            .child(
+                symbol("table")
+                    .size(px(18.))
+                    .flex_none()
+                    .text_color(paint.on_surface_variant),
+            )
+            .child(div().flex_1().min_w_0().child(cut(read.name.clone())))
             .child(
                 div()
-                    .h(px(220.))
-                    .child(column().size_full().overflow_y_scrollbar().children(lines)),
+                    .relative()
+                    .flex_none()
+                    .w(relative(0.45))
+                    .child(table)
+                    .named("tables"),
             )
-            .child(quiet(cx.text("forms.fieldsLead"), cx))
             .into_any_element()
+    }
+    fn draw_field(
+        &self,
+        (at, field): (usize, &Field),
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let paint = cx.paint();
+        let id = field.id.clone().unwrap_or_default();
+        let name = field.name.clone().unwrap_or_default();
+        let refusal = self.refusal(field);
+        let on = self.have.contains(&id) || self.chosen.contains(&id);
+        let about = match refusal {
+            Some(refusal) => cx.text(refusal),
+            None => {
+                let sort = Sort::from(question_type(field).unwrap_or_default());
+                cx.text(&format!("forms.qtype.{}", look(&sort).0))
+            }
+        };
+        let can = refusal.is_none() && !self.busy;
+        let turn = move |this: &mut Self, cx: &mut Context<Self>| {
+            match this.chosen.iter().position(|one| *one == id) {
+                Some(at) => drop(this.chosen.remove(at)),
+                None => this.chosen.push(id.clone()),
+            }
+            cx.notify();
+        };
+        let ticks = turn.clone();
+        let tick = Checkbox::new(SharedString::from(format!("tick {at}")))
+            .accessibility_label(name.clone())
+            .checked(on)
+            .disabled(!can)
+            .on_click(cx.listener(move |this, _: &bool, _, cx| ticks(this, cx)));
+        // The whole line is pressed, as on the page.
+        row()
+            .id(SharedString::from(format!("line {at}")))
+            .relative()
+            .min_h(px(48.))
+            .px(px(10.))
+            .gap(px(10.))
+            .when(at > 0, |line| {
+                line.border_t_1().border_color(paint.divider_soft)
+            })
+            .when(refusal.is_some(), |line| {
+                line.text_color(paint.on_surface_variant)
+            })
+            .when(on && refusal.is_none(), |line| {
+                line.bg(ows_ui::look::over(paint.tertiary, 0.09, paint.surface))
+            })
+            .when(can, |line| {
+                line.cursor_pointer()
+                    .when(!on, |line| {
+                        line.hover(|line| line.bg(paint.surface_container_low))
+                    })
+                    .on_click(cx.listener(move |this, _, _, cx| turn(this, cx)))
+            })
+            .child(tick)
+            .child(div().flex_1().min_w_0().child(cut(name.clone())))
+            .child(quiet(about, cx).max_w(relative(0.5)).text_right())
+            .named(format!("field {name}"))
     }
 }
 
-impl Render for FromTable {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let search = place(
-            "search-fields",
-            input(&self.search, cx).prefix(symbol("search").size(px(18.))),
-        );
-        let body = column().gap(px(12.)).named("from-table-dialog");
-        if self.base.is_none() {
-            return body
-                .child(quiet(cx.text("forms.chooseTable"), cx))
-                .child(search)
-                .child(
-                    div().h(px(300.)).child(
-                        div()
-                            .id("bases")
-                            .size_full()
-                            .overflow_y_scrollbar()
-                            .child(self.draw_bases(cx)),
-                    ),
-                );
-        }
-        match &self.read {
-            Loaded::Waiting => body.child(waiting_rows(5)),
+impl Render for Fields {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let body = column().gap(px(12.));
+        let paint = cx.paint();
+        let read = match &self.read {
+            Loaded::Waiting => return body.child(busy_line(cx)),
             Loaded::Failed(error) => {
-                let retry = cx.listener(|this, _, window, cx| this.read_fields(window, cx));
-                body.child(failed(error, retry, cx))
+                let words = cx.text(match error.code() {
+                    "forbidden" => "forms.fields.noAccess",
+                    _ => "forms.fields.loadFailure",
+                });
+                let again = soft(small_button("reload"), cx)
+                    .label(cx.text("forms.fields.reload"))
+                    .on_click(cx.listener(|this, _, window, cx| this.look(window, cx)));
+                return body.child(problem(words, cx)).child(row().child(again));
             }
-            Loaded::Ready(read) => body
-                .child(self.draw_table(read, cx))
-                .child(field(
-                    cx.text("forms.title"),
-                    place("form-title", input(&self.title, cx)),
-                    cx,
-                ))
-                .child(search)
-                .child(self.draw_fields(read, cx)),
-        }
+            Loaded::Ready(read) => read,
+        };
+        let title = self.title.as_ref().map(|title| {
+            let label = cx.text("forms.builder.formTitleLabel");
+            let line = soft(input(title, cx), cx)
+                .aria_label(label.clone())
+                .disabled(self.busy);
+            let line = div().relative().child(line).named("form-title");
+            field(label, line, cx)
+        });
+        let label = cx.text("forms.fields.search");
+        let search = soft(input(&self.search, cx), cx).aria_label(label).prefix(
+            symbol("search")
+                .size(px(18.))
+                .text_color(paint.on_surface_variant),
+        );
+        let search = div().relative().child(search).named("search-fields");
+        let words = self.search.read(cx).value().trim().to_lowercase();
+        let shown = read.fields.iter().filter(|field| {
+            let name = field.name.as_deref().unwrap_or_default();
+            name.to_lowercase().contains(&words)
+        });
+        let shown: Vec<_> = shown.collect();
+        let open = shown.iter().filter(|field| self.refusal(field).is_none());
+        let open: Vec<_> = open.filter_map(|field| field.id.clone()).collect();
+        let all = !open.is_empty() && open.iter().all(|id| self.chosen.contains(id));
+        let every = Checkbox::new("every")
+            .label(cx.text("forms.fields.selectAll"))
+            .checked(all)
+            .disabled(self.busy || open.is_empty())
+            .on_click(cx.listener(move |this, _: &bool, _, cx| {
+                this.chosen.retain(|id| !open.contains(id));
+                if !all {
+                    this.chosen.extend(open.iter().cloned());
+                }
+                cx.notify();
+            }));
+        let count = &[("count", self.chosen.len().to_string().into())];
+        let every = row()
+            .justify_between()
+            .px(px(10.))
+            .child(div().relative().child(every).named("every"))
+            .child(quiet(cx.text_with("forms.fields.count", count), cx));
+        let high = read.fields.len().clamp(1, 7) as f32 * 48. + 2.;
+        let most = (window.viewport_size().height * 0.34).max(px(48.));
+        let none = shown.is_empty().then(|| {
+            quiet(cx.text("forms.fields.empty"), cx)
+                .p(px(14.))
+                .text_center()
+        });
+        let lines = shown.into_iter().enumerate();
+        let lines: Vec<_> = lines.map(|line| self.draw_field(line, cx)).collect();
+        body.children(self.problem.clone().map(|words| problem(words, cx)))
+            .child(self.draw_source(read, cx))
+            .children(title)
+            .child(search)
+            .child(every)
+            .child(
+                div()
+                    .id("fields")
+                    .h(px(high).min(most))
+                    .overflow_y_scroll()
+                    .border_1()
+                    .border_color(paint.outline_variant)
+                    .rounded(px(8.))
+                    .children(none)
+                    .children(lines),
+            )
+            .child(quiet(cx.text("forms.fields.hint"), cx))
     }
 }
 
@@ -488,7 +549,8 @@ mod tests {
         assert_eq!(kinds, ["multiple_choice", "date"]);
         assert_eq!(asked[0].options.as_ref().map(Vec::len), Some(2));
         assert_eq!(asked[1].order, 1);
-        assert_eq!(refusal(&fields[2]), "forms.fieldWithoutChoices");
-        assert_eq!(refusal(&fields[3]), "forms.fieldWithoutQuestion");
+        assert_eq!(refusal(&fields[2]), Some("forms.fields.noChoices"));
+        assert_eq!(refusal(&fields[3]), Some("forms.fields.unsupported"));
+        assert_eq!(refusal(&fields[4]), None);
     }
 }

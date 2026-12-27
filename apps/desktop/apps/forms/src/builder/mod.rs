@@ -19,6 +19,11 @@ use crate::{
     model::{self, Theme},
     one::Held,
 };
+pub(crate) use assistant::prompt;
+pub(crate) use dialogs::preview;
+pub(crate) use edit::look;
+pub(crate) use media::busy_line;
+
 use assistant::Assistant;
 use edit::{Card, Draft, Spot};
 use futures_channel::oneshot;
@@ -243,6 +248,11 @@ impl Builder {
             "" => self.held.read(cx).form.title.clone().into(),
             title => title.replace('\n', " ").into(),
         }
+    }
+    /// The form's own color, as it is chosen here.
+    pub fn accent(&self) -> gpui::Hsla {
+        // What is drawn here was not drawn yet where the answers are looked at first.
+        crate::said::accent(&self.draft.theme)
     }
     pub fn shows_theme(&self) -> bool {
         self.shows_theme

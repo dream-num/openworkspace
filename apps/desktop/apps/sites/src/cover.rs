@@ -1,60 +1,55 @@
-//! What a site looks like while the workspace has no picture of it: its name on the head of a page, in a color of its
-//! own, with a little of what stands under one.
+//! What a site looks like while the workspace has no picture of it: the picture of the template it was made from, or a
+//! page drawn small, as `SiteMiniature` of the page draws it.
 
-use gpui::{Div, FontWeight, SharedString, div, prelude::*, px};
-use ows_ui::{
-    look::{hsla, over},
-    palette::AVATARS,
-    parts::{column, row},
-};
+use crate::start;
+use gpui::{Div, ObjectFit, Rgba, div, img, prelude::*, px, rgb};
 
-/// Drawn as wide as `width`. A site is a light page in every look, so the colors are its own.
-pub fn drawn(id: &str, name: &str, width: f32) -> Div {
-    let at = |size: f32| px(size * width / 320.);
-    let sum = id.bytes().fold(0usize, |sum, byte| sum + byte as usize);
-    let color = hsla(AVATARS[sum % AVATARS.len()]);
-    let bar = |wide: f32| {
-        div()
-            .h(at(5.))
-            .w(gpui::relative(wide))
-            .rounded_full()
-            .bg(gpui::black().opacity(0.12))
+/// The colors of sites from the first templates there were, and of all others: the banner's and the page's.
+fn look(template: Option<&str>) -> (Rgba, Rgba) {
+    let (banner, page) = match template.unwrap_or_default() {
+        "event" => (0xc5221f, 0xffffff),
+        "club" => (0x0b8043, 0xffffff),
+        "project" => (0x1a73e8, 0xffffff),
+        "team" => (0xe37400, 0xfffbf5),
+        "help-center" => (0x7b1fa2, 0xfaf5ff),
+        _ => (0x5e35b1, 0xffffff),
     };
-    let parts = [0.8, 0.6, 0.7].map(|wide| {
-        column()
-            .flex_1()
-            .min_w_0()
-            .gap(at(7.))
-            .p(at(10.))
-            .rounded(at(6.))
-            .border_1()
-            .border_color(gpui::black().opacity(0.08))
-            .border_t_2()
-            .child(bar(wide))
-            .child(bar(wide * 0.6))
-    });
-    column()
+    (rgb(banner), rgb(page))
+}
+
+/// Drawn as wide as `width` in a frame four to three, with these round corners above and below. A site is a light page
+/// in every look, so the colors are its own.
+pub fn drawn(template: Option<&str>, width: f32, (above, below): (f32, f32)) -> Div {
+    if let Some(picture) = template.and_then(start::picture_of) {
+        return div().size_full().child(
+            img(picture)
+                .size_full()
+                .rounded_t(px(above))
+                .rounded_b(px(below))
+                .object_fit(ObjectFit::Cover),
+        );
+    }
+    let at = |size: f32| px(size * width / 160.);
+    let (banner, page) = look(template);
+    let part = |(left, top): (f32, f32), (wide, high): (f32, f32), color: Rgba| {
+        div()
+            .absolute()
+            .left(at(left))
+            .top(at(top))
+            .w(at(wide))
+            .h(at(high))
+            .rounded(at(2.))
+            .bg(color)
+    };
+    let lines = [(60., 120.), (72., 120.), (84., 80.)];
+    div()
+        .relative()
         .size_full()
-        .bg(gpui::white())
-        .child(
-            column()
-                .flex_none()
-                .h(at(110.))
-                .rounded_t(px(7.))
-                .justify_center()
-                .px(at(26.))
-                .gap(at(8.))
-                .bg(over(color, 0.16, gpui::white()))
-                .text_color(over(gpui::black(), 0.35, color))
-                .child(
-                    div()
-                        .truncate()
-                        .text_size(at(22.))
-                        .line_height(at(30.))
-                        .font_weight(FontWeight::BOLD)
-                        .child(ows_ui::cut::cut(SharedString::from(name.to_owned()))),
-                )
-                .child(bar(0.55)),
-        )
-        .child(row().items_start().p(at(20.)).gap(at(12.)).children(parts))
+        .rounded_t(px(above))
+        .rounded_b(px(below))
+        .bg(page)
+        .child(div().w_full().h(at(46.)).rounded_t(px(above)).bg(banner))
+        .child(part((14., 20.), (70., 8.), rgb(0xffffff)).opacity(0.9))
+        .children(lines.map(|(top, wide)| part((14., top), (wide, 5.), rgb(0xdadce0))))
+        .child(part((14., 98.), (36., 10.), banner))
 }

@@ -8,30 +8,22 @@ use super::{
 };
 use crate::{
     model::{self, Question, Sort},
-    table::question_type,
+    soft::{choice, pill, problem, soft},
+    table::{Fields, question_type},
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px, relative,
+    App, AppContext, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt,
-    button::ButtonVariants,
-    checkbox::Checkbox,
-    input::{InputEvent, InputState},
-};
-use ows_api::forms::{FormFields, FormFieldsInput, FormFieldsOutput, FormList, form_fields::Field};
+use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox};
+use ows_api::forms::{FormList, form_fields::Field};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Words,
-    cut::cut,
-    fields::problem,
-    parts::{button, column, framed, input, quiet, row, symbol},
-    pick,
+    parts::{Waits, button, column, framed, quiet, row},
 };
 use serde_json::{Value, json};
 
 /// A question of another form, or one the agent proposes: what it asks for, and how.
-pub(super) fn preview(question: &Question, cx: &App) -> Div {
+pub(crate) fn preview(question: &Question, cx: &App) -> Div {
     let (word, _) = edit::look(&question.sort);
     let kind = match question.sort {
         Sort::Other(_) => String::new(),
@@ -196,12 +188,7 @@ impl Render for Import {
                 view.update(cx, |this, cx| this.choose(form, cx));
             }
         };
-        let body = body.child(pick::choice_field(
-            "source-form",
-            &self.source,
-            choices,
-            set,
-        ));
+        let body = body.child(choice("source-form", &self.source, choices, cx, set));
         let questions = match &self.read {
             None => return body,
             Some(Loaded::Waiting) => return body.child(busy_line(cx)),
@@ -257,17 +244,6 @@ impl Render for Import {
     }
 }
 
-/// Fields of the form's own table that become questions.
-struct Fields {
-    base: String,
-    table: String,
-    currency: String,
-    have: Vec<String>,
-    read: Loaded<FormFieldsOutput>,
-    chosen: Vec<String>,
-    search: Entity<InputState>,
-    _typed: Subscription,
-}
 /// The question for a field, with the name and the choices of its column.
 fn question_of(field: &Field, currency: &str) -> Option<Question> {
     let options = field.options.iter().flatten();
@@ -284,204 +260,6 @@ fn question_of(field: &Field, currency: &str) -> Option<Question> {
         ..Question::default()
     })
 }
-impl Fields {
-    fn new(
-        (base, table): (String, String),
-        have: Vec<String>,
-        currency: String,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        let hint = cx.text("forms.fields.search");
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
-        let typed = cx.subscribe(&search, |_, _, event, cx| {
-            if let InputEvent::Change = event {
-                cx.notify();
-            }
-        });
-        let mut this = Self {
-            base,
-            table,
-            currency,
-            have,
-            read: Loaded::Waiting,
-            chosen: vec![],
-            search,
-            _typed: typed,
-        };
-        this.look(cx);
-        this
-    }
-    fn look(&mut self, cx: &mut Context<Self>) {
-        self.read = Loaded::Waiting;
-        let input = FormFieldsInput {
-            base_file_id: self.base.clone(),
-            table_id: Some(self.table.clone()),
-        };
-        cx.call::<FormFields>(input, |this, answer, cx| {
-            this.read.take(answer);
-            let fields = this.read.ready().map(|read| read.fields.as_slice());
-            let usable = |id: &String| {
-                let mut fields = fields.unwrap_or_default().iter();
-                fields.any(|one| one.id.as_ref() == Some(id) && question_type(one).is_some())
-            };
-            this.chosen.retain(usable);
-            cx.notify();
-        });
-        cx.notify();
-    }
-    /// Why a field cannot be chosen.
-    fn refusal(&self, field: &Field) -> Option<&'static str> {
-        if field.id.as_ref().is_some_and(|id| self.have.contains(id)) {
-            return Some("forms.fields.added");
-        }
-        if question_type(field).is_some() {
-            return None;
-        }
-        Some(match field.r#type.as_deref() {
-            Some("singleSelect" | "multiSelect") => "forms.fields.noChoices",
-            _ => "forms.fields.unsupported",
-        })
-    }
-    fn made(&self) -> Vec<Question> {
-        let fields = self.read.ready().map(|read| read.fields.as_slice());
-        let fields = fields.unwrap_or_default().iter();
-        let chosen = fields.filter(|field| {
-            let id = field.id.as_ref();
-            id.is_some_and(|id| self.chosen.contains(id)) && self.refusal(field).is_none()
-        });
-        chosen
-            .filter_map(|field| question_of(field, &self.currency))
-            .collect()
-    }
-}
-impl Render for Fields {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let body = column().gap(px(12.));
-        let paint = cx.paint();
-        let read = match &self.read {
-            Loaded::Waiting => return body.child(busy_line(cx)),
-            Loaded::Failed(error) => {
-                let words = cx.text(match error.code() {
-                    "forbidden" => "forms.fields.noAccess",
-                    _ => "forms.fields.loadFailure",
-                });
-                let again = button("reload")
-                    .label(cx.text("forms.fields.reload"))
-                    .on_click(cx.listener(|this, _, _, cx| this.look(cx)));
-                return body.child(problem(words, cx)).child(row().child(again));
-            }
-            Loaded::Ready(read) => read,
-        };
-        let source = row()
-            .gap(px(8.))
-            .child(symbol("table").size(px(18.)).flex_none())
-            .child(div().flex_1().min_w_0().child(cut(read.name.clone())))
-            .child(
-                div()
-                    .min_w_0()
-                    .max_w(relative(0.52))
-                    .font_weight(MEDIUM)
-                    .child(cut(read.table_name.clone())),
-            );
-        let label = cx.text("forms.fields.search");
-        let search = input(&self.search, cx)
-            .aria_label(label)
-            .prefix(symbol("search").size(px(18.)));
-        let search = div().relative().child(search).named("search-fields");
-        let words = self.search.read(cx).value().trim().to_lowercase();
-        let shown = read.fields.iter().filter(|field| {
-            let name = field.name.as_deref().unwrap_or_default();
-            name.to_lowercase().contains(&words)
-        });
-        let shown: Vec<_> = shown.collect();
-        let open = shown.iter().filter(|field| self.refusal(field).is_none());
-        let open: Vec<_> = open.filter_map(|field| field.id.clone()).collect();
-        let all = !open.is_empty() && open.iter().all(|id| self.chosen.contains(id));
-        let every = Checkbox::new("every")
-            .label(cx.text("forms.fields.selectAll"))
-            .checked(all)
-            .disabled(open.is_empty())
-            .on_click(cx.listener(move |this, _: &bool, _, cx| {
-                this.chosen.retain(|id| !open.contains(id));
-                if !all {
-                    this.chosen.extend(open.iter().cloned());
-                }
-                cx.notify();
-            }));
-        let count = &[("count", self.chosen.len().to_string().into())];
-        let every = row()
-            .justify_between()
-            .child(div().relative().child(every).named("every"))
-            .child(quiet(cx.text_with("forms.fields.count", count), cx));
-        let high = read.fields.len().clamp(1, 7) as f32 * 48. + 2.;
-        let none = shown.is_empty().then(|| {
-            quiet(cx.text("forms.fields.empty"), cx)
-                .p(px(14.))
-                .text_center()
-        });
-        let lines = shown.into_iter().enumerate().map(|(at, field)| {
-            let id = field.id.clone().unwrap_or_default();
-            let name = field.name.clone().unwrap_or_default();
-            let refusal = self.refusal(field);
-            let on = self.have.contains(&id) || self.chosen.contains(&id);
-            let about = match refusal {
-                Some(refusal) => cx.text(refusal),
-                None => {
-                    let sort = Sort::from(question_type(field).unwrap_or_default());
-                    cx.text(&format!("forms.qtype.{}", edit::look(&sort).0))
-                }
-            };
-            let tick = Checkbox::new(SharedString::from(id.clone()))
-                .label(name.clone())
-                .checked(on)
-                .disabled(refusal.is_some())
-                .on_click(cx.listener(move |this, on: &bool, _, cx| {
-                    this.chosen.retain(|one| *one != id);
-                    if *on {
-                        this.chosen.push(id.clone());
-                    }
-                    cx.notify();
-                }));
-            row()
-                .min_h(px(48.))
-                .px(px(10.))
-                .gap(px(10.))
-                .justify_between()
-                .when(at > 0, |line| {
-                    line.border_t_1().border_color(paint.divider_soft)
-                })
-                .when(on && refusal.is_none(), |line| {
-                    line.bg(paint.primary_container.opacity(0.4))
-                })
-                .child(
-                    div()
-                        .relative()
-                        .min_w_0()
-                        .child(tick)
-                        .named(format!("field {name}")),
-                )
-                .child(quiet(about, cx).text_right())
-        });
-        let lines: Vec<AnyElement> = lines.map(IntoElement::into_any_element).collect();
-        body.child(source)
-            .child(search)
-            .child(every)
-            .child(
-                div()
-                    .id("fields")
-                    .h(px(high))
-                    .overflow_y_scroll()
-                    .border_1()
-                    .border_color(paint.outline_variant)
-                    .rounded(px(8.))
-                    .children(none)
-                    .children(lines),
-            )
-            .child(quiet(cx.text("forms.fields.hint"), cx))
-    }
-}
-
 impl Builder {
     pub(super) fn ask_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let own = self.held.read(cx).form.id.clone();
@@ -491,7 +269,7 @@ impl Builder {
             let of = import.read(cx);
             let count = of.chosen.len();
             let (fields, takes, import_of) = (view.clone(), view.clone(), import.clone());
-            let table = button("import-fields")
+            let table = soft(button("import-fields"), cx)
                 .w_full()
                 .label(cx.text("forms.fields.add"))
                 .on_click(move |_, window, cx| {
@@ -504,8 +282,10 @@ impl Builder {
                 let words = &[("count", count.to_string().into())];
                 button("confirm")
                     .primary()
+                    .rounded_full()
+                    .px(px(16.))
                     .label(cx.text_with("forms.builder.insertQuestions", words))
-                    .disabled(count == 0)
+                    .waits(count == 0, cx)
                     .on_click(move |_, window, cx| {
                         let of = import_of.read(cx);
                         let all = of.questions().iter();
@@ -527,7 +307,7 @@ impl Builder {
                 .relative()
                 .child(row().child(table))
                 .named("import-fields");
-            let dialog = framed(dialog, title.clone(), 560.)
+            let dialog = framed(dialog, title.clone(), 520.)
                 .child(column().gap(px(12.)).child(table).child(import.clone()));
             match insert {
                 None => dialog,
@@ -547,27 +327,28 @@ impl Builder {
         cx: &mut Context<Self>,
     ) {
         let form = &self.held.read(cx).form;
-        let table = (form.base_file_id.clone(), form.table_id.clone());
+        let table = (form.base_file_id.clone(), Some(form.table_id.clone()));
         let have = self.draft.questions.iter();
         let have = have.filter_map(|one| one.base_field_id.clone()).collect();
         let currency = self.currency.clone();
-        let fields = cx.new(|cx| Fields::new(table, have, currency, window, cx));
+        let fields = cx.new(|cx| Fields::new(table, have, None, window, cx));
         let (view, title) = (cx.entity(), cx.text("forms.fields.add"));
         window.open_dialog(cx, move |dialog, _, cx| {
             let of = fields.read(cx);
-            let count = of.chosen.len();
-            let ready = of.read.ready().is_some() && count > 0;
-            let (takes, fields_of) = (view.clone(), fields.clone());
+            let count = of.count();
+            let (takes, fields_of, currency) = (view.clone(), fields.clone(), currency.clone());
             let cancel = button("cancel")
+                .ghost()
                 .label(cx.text("forms.fields.cancel"))
                 .on_click(|_, window, cx| window.close_dialog(cx));
             let words = &[("count", count.to_string().into())];
-            let insert = button("confirm")
-                .primary()
+            let insert = pill(button("confirm").primary())
                 .label(cx.text_with("forms.builder.insertQuestions", words))
-                .disabled(!ready)
+                .waits(count == 0, cx)
                 .on_click(move |_, window, cx| {
-                    let made = fields_of.read(cx).made();
+                    let taken = fields_of.read(cx).taken();
+                    let made = taken.iter().filter_map(|one| question_of(one, &currency));
+                    let made: Vec<_> = made.collect();
                     window.close_dialog(cx);
                     let view = takes.clone();
                     window.defer(cx, move |window, cx| {

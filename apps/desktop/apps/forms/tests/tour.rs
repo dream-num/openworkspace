@@ -3,7 +3,7 @@
 
 use ows_client::Api;
 use ows_shell::testing::{colleague, tour};
-use ows_ui::{Language, Workspace, tour::Tour};
+use ows_ui::{Language, Words, Workspace, tour::Tour};
 use serde_json::{Value, json};
 
 fn call(tour: &mut Tour, id: &str, input: Value) -> Value {
@@ -15,6 +15,9 @@ fn form(tour: &mut Tour, title: &str) -> Option<Value> {
     let answer = call(tour, "forms.form.list", json!({}));
     let forms = answer["forms"].as_array().unwrap();
     forms.iter().find(|form| form["title"] == title).cloned()
+}
+fn text(tour: &mut Tour, id: &str) -> String {
+    tour.update(|_, cx| cx.text(id).to_string())
 }
 fn trash(tour: &mut Tour, file: &str) {
     call(tour, "drive.file.trash", json!({ "id": file }));
@@ -43,6 +46,22 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.click("gallery");
     tour.wait("template travel-signup");
     tour.shot("gallery");
+    // Its kinds and its words narrow it, and a template can be looked at before a form is made of it.
+    tour.click("kind events");
+    tour.wait_gone("template blank");
+    tour.click("seek");
+    tour.write("zebra");
+    tour.wait("no-templates");
+    tour.keys("cmd-a backspace");
+    tour.click("kind all");
+    tour.wait("template blank");
+    tour.hover("template travel-signup");
+    tour.shot("gallery-hover");
+    tour.click("look travel-signup");
+    tour.wait("template-look");
+    tour.shot("template");
+    tour.keys("escape");
+    tour.wait_gone("template-look");
 
     // A form out of a template opens at once, to be built; its name is given here.
     let known: Vec<_> = call(&mut tour, "forms.form.list", json!({}))["forms"]
@@ -103,13 +122,20 @@ fn publish(tour: &mut Tour, name: &str) {
     let open = |tour: &mut Tour| {
         tour.right_click(&format!("form {name}"));
         tour.click("publish-form");
-        tour.wait("audience organization");
+        tour.wait("audience");
+        // It slides to its place first.
+        tour.pass(std::time::Duration::from_millis(400));
+    };
+    let whom = |tour: &mut Tour, some: &str| {
+        let named = text(tour, &format!("forms.audience.{some}"));
+        tour.click("audience");
+        tour.click(&format!("choose {named}"));
     };
     let state = |tour: &mut Tour| form(tour, name).unwrap()["status"].clone();
     open(tour);
     tour.shot("publish");
-    for some in ["org_roles", "departments", "users"] {
-        tour.click(&format!("audience {some}"));
+    for some in ["orgRoles", "departments", "users"] {
+        whom(tour, some);
         tour.wait_gone("nobody");
         tour.click("confirm");
         tour.wait("nobody");
@@ -135,23 +161,30 @@ fn publish(tour: &mut Tour, name: &str) {
     let audience = &read["form"]["publishing"]["audience"];
     assert_eq!(audience["kind"], "users");
     assert_eq!(audience["userIds"].as_array().map(Vec::len), Some(1));
-    let copied = tour.update(|_, cx| cx.read_from_clipboard().and_then(|copied| copied.text()));
-    assert!(copied.is_some_and(|link| link.ends_with(&format!("#/forms/{at}/respond"))));
 
     open(tour);
     // Who was chosen is named, though the form keeps only an id.
     tour.wait(&format!("chosen {other}"));
+    tour.click("copy");
+    let copied = tour.update(|_, cx| cx.read_from_clipboard().and_then(|copied| copied.text()));
     tour.shot("published");
+    let link = copied.expect("the address is copied");
+    assert!(link.ends_with(&format!("#/forms/{at}/respond")), "{link}");
     // A link that answers the first question already.
     let first = read["form"]["questions"][0]["id"].as_str().unwrap();
     tour.click("beforehand");
     tour.click(&format!("beforehand {first}"));
     tour.write("Ada & Grace");
+    // The dialog is longer than the window now.
+    tour.bring("write-link");
+    tour.click("write-link");
+    tour.bring("copy-beforehand");
     tour.shot("beforehand");
     tour.click("copy-beforehand");
     let copied = tour.update(|_, cx| cx.read_from_clipboard().and_then(|copied| copied.text()));
     let link = format!("#/forms/{at}/respond?q.{first}=Ada%20%26%20Grace");
     assert!(copied.is_some_and(|copied| copied.ends_with(&link)));
+    tour.scroll("copy-beforehand", -900.);
     tour.click("beforehand");
     tour.click("accepting");
     tour.until("no more answers", |cx| {
@@ -196,12 +229,13 @@ fn from_table(tour: &mut Tour, base: &str, name: &str) -> String {
         .unwrap()
         .to_owned();
     tour.click("from-table");
-    tour.wait(&format!("base {file}"));
+    tour.wait("find-file");
     tour.shot("tables");
-    tour.click("search-fields");
+    tour.click("find-file");
     tour.write(&file);
-    tour.wait(&format!("base {file}"));
-    tour.click(&format!("base {file}"));
+    tour.wait(&format!("file {file}"));
+    tour.click(&format!("file {file}"));
+    tour.click("confirm");
     tour.wait("every");
     tour.click("every");
     tour.click("form-title");
@@ -237,13 +271,22 @@ fn drafted(look: &str, language: Language) {
         assert!(!tour.sees("draft"));
         return;
     }
-    tour.wait("draft");
-    tour.click("draft");
-    tour.wait("prompt");
-    tour.click("prompt");
+    // What is written over the forms is drafted at once.
+    tour.wait("describe");
+    tour.click("describe");
     tour.write("Five questions about a workshop");
-    tour.click("generate");
-    tour.wait("drafted");
+    tour.click("draft");
+    let mut waits = 0;
+    while !tour.sees("drafted") {
+        if tour.sees("problem") {
+            // A model that has nothing to say is one the workspace was given for its tests. The dialog says so.
+            tour.shot("not-drafted");
+            return;
+        }
+        waits += 1;
+        assert!(waits < 600, "the model neither answered nor failed");
+        tour.pass(std::time::Duration::from_millis(100));
+    }
     tour.shot("drafted");
     tour.click("confirm");
     tour.wait("form-page");

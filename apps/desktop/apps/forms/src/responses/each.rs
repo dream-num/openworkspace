@@ -6,20 +6,19 @@ use super::{
     look::{apart, badge, beside, card, title},
     value,
 };
-use crate::model::{Question, Response};
+use crate::{
+    model::{Question, Response},
+    soft::{choice, soft},
+};
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div,
     px,
 };
-use gpui_component::{
-    Disableable,
-    button::{Button, ButtonVariants},
-};
+use gpui_component::{Disableable, button::Button};
 use ows_ui::{
     Named, Paints, Words,
     cut::cut,
     parts::{Worded, glyph, small_button},
-    pick::choice_field,
     prose::Prose,
 };
 
@@ -37,7 +36,7 @@ impl Responses {
         cx: &mut Context<Self>,
     ) -> Div {
         let step = |name: &'static str, id: &str, to: Option<usize>| -> Button {
-            small_button(name)
+            soft(small_button(name), cx)
                 .worded(cx.text(id))
                 .disabled(to.is_none())
                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -84,7 +83,7 @@ impl Responses {
         let all = all.map(|(at, one)| (at, format!("{}. {}", at + 1, one.title).into()));
         let all = all.collect();
         let view = cx.weak_entity();
-        let choose = choice_field("question", &at, all, move |at, _, cx| {
+        let choose = choice("question", &at, all, cx, move |at, _, cx| {
             let _ = view.update(cx, |this, cx| this.ask(at, cx));
         });
         let said = cx.text_with(
@@ -115,7 +114,6 @@ impl Responses {
             .min_w_0()
             .truncate()
             .text_size(px(12.))
-            .line_height(px(18.))
             .text_color(cx.paint().on_surface_variant)
             .child(cut(who.clone()));
         let head = ows_ui::parts::row().w_full().gap(px(10.));
@@ -144,15 +142,18 @@ impl Responses {
         let who = div()
             .relative()
             .min_w_0()
+            .line_height(px(20.))
             .text_color(cx.paint().on_surface_variant)
             .child(Prose::new(id, who))
             .named("who");
         let delete = self.held.read(cx).can_edit.then(|| {
-            let button = small_button("delete-response")
-                .danger()
+            let ink = cx.paint().error;
+            let waits = self.busy || locked;
+            let button = soft(small_button("delete-response"), cx)
+                .text_color(if waits { ink.opacity(0.46) } else { ink })
                 .icon(glyph("delete"))
                 .worded(cx.text("forms.action.delete"))
-                .disabled(self.busy || locked)
+                .disabled(waits)
                 .on_click(cx.listener(|this, _, window, cx| this.delete(window, cx)));
             let hint = locked.then(|| cx.text("forms.responses.recordLockedDeleteHint"));
             hinted("delete-response", button, hint)

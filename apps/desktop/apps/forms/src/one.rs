@@ -4,27 +4,29 @@
 
 use crate::{
     builder::{Builder, Saving},
+    draft,
     fill::Fill,
     model::{self, Definition, Mode, Read, Status},
     publish::{self, Came, Subject},
-    responses::Responses,
+    responses::{Responses, look::accented},
     settings::Settings,
+    soft::{pill, soft},
 };
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Entity, FocusHandle, Focusable,
-    InteractiveElement, IntoElement, ParentElement, Pixels, Render, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Task, Window, div, prelude::FluentBuilder,
-    px,
+    AnyElement, App, AppContext, Context, Entity, FocusHandle, Focusable, Hsla, InteractiveElement,
+    IntoElement, ParentElement, Pixels, Render, SharedString, StatefulInteractiveElement, Styled,
+    Subscription, Task, Window, div, prelude::FluentBuilder, px,
 };
-use gpui_component::button::ButtonVariants;
+use ows_api::{Capability, forms::AiDraft};
 use ows_ui::{
     Calls, Loaded, Named, Page, Paints, Route, Words, apart,
     cards::Tone,
+    kind,
     parts::{
         Worded, column, failed, held, icon_button, icon_mark, measured, row, small_button, symbol,
-        toast, toast_with, waiting_rows,
+        toast, waiting_rows,
     },
-    pieces::{app_mark, tab},
+    pieces::{star, tab},
     place::Head,
 };
 use serde_json::json;
@@ -39,6 +41,9 @@ pub struct Held {
     pub count: Option<usize>,
 }
 
+/// From this width on the head has room for the words of its buttons.
+const LABELED: Pixels = px(840.);
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Tab {
     #[default]
@@ -52,6 +57,12 @@ impl Tab {
         (Self::Answers, "responses"),
         (Self::Settings, "settings"),
     ];
+    /// The one an address leads to, as `forms/<id>/responses`.
+    fn of(route: &Route) -> Self {
+        let name = route.part(2).or_else(|| route.get("tab"));
+        let tab = Self::ALL.iter().find(|(_, own)| Some(*own) == name);
+        tab.map_or(Self::default(), |(tab, _)| *tab)
+    }
 }
 
 /// What stands under the head.
@@ -76,6 +87,8 @@ pub struct One {
     route: Route,
     shows: Loaded<Shows>,
     tab: Tab,
+    /// Whether a model can draft a form here.
+    drafts: bool,
     wide: Pixels,
     focus: FocusHandle,
 }
@@ -84,14 +97,29 @@ pub struct One {
 fn fills(route: &Route) -> bool {
     route.part(0) == Some("public-forms") || route.part(2) == Some("respond")
 }
+/// Whether both lead to the same form as it is built, perhaps to another of its pages.
+fn is_same(one: &Route, other: &Route) -> bool {
+    let form = |route: &Route| {
+        (
+            route.part(0).map(str::to_owned),
+            route.part(1).map(str::to_owned),
+        )
+    };
+    form(one) == form(other) && !fills(one) && !fills(other)
+}
 
 impl One {
     pub fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
         crate::builder::keys(cx);
+        cx.usable(AiDraft::ID, |this, is_there, cx| {
+            this.drafts = is_there;
+            cx.notify();
+        });
         Self {
             route: Route::default(),
             shows: Loaded::Waiting,
             tab: Tab::default(),
+            drafts: false,
             wide: Pixels::ZERO,
             focus: cx.focus_handle(),
         }
@@ -152,11 +180,7 @@ impl One {
             _heard: heard,
         });
         self.count(cx);
-        let tab = self.route.get("tab").map(str::to_owned);
-        let tab = Tab::ALL
-            .iter()
-            .find(|(_, name)| Some(*name) == tab.as_deref());
-        self.turn(tab.map_or(Tab::Questions, |(tab, _)| *tab), window, cx);
+        self.stand(Tab::of(&self.route), window, cx);
     }
     /// How many answers there are, for the tab.
     fn count(&self, cx: &mut Context<Self>) {
@@ -190,6 +214,12 @@ impl One {
         );
     }
     fn stand(&mut self, to: Tab, window: &mut Window, cx: &mut Context<Self>) {
+        let edits = matches!(&self.shows, Loaded::Ready(Shows::Work { held, .. }) if held.read(cx).can_edit);
+        let to = if to == Tab::Settings && !edits {
+            Tab::Questions
+        } else {
+            to
+        };
         self.tab = to;
         if let Loaded::Ready(Shows::Work {
             held,
@@ -250,6 +280,7 @@ impl One {
                 let (status, can_edit) = (held.form.status.clone(), held.can_edit);
                 let tone = match status {
                     Status::Published => Tone::Good,
+                    Status::Closed => Tone::Bad,
                     _ => Tone::Plain,
                 };
                 let said = cx.text(&format!("forms.status.{}", status.word()));
@@ -283,6 +314,18 @@ impl One {
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
         let mut actions = vec![];
+        if can_edit && self.tab == Tab::Questions && self.drafts {
+            let draft = icon_mark("draft", star(20.), cx.text("forms.ai.newForm")).on_click(
+                cx.listener(|this, _, window, cx| {
+                    this.after_save(
+                        |_, window, cx| draft::ask("", false, |_, _, _, _| {}, window, cx),
+                        window,
+                        cx,
+                    );
+                }),
+            );
+            actions.push(draft.named("draft").into_any_element());
+        }
         if can_edit && self.tab == Tab::Questions {
             let of = builder.clone();
             let theme = icon_button(
@@ -307,23 +350,32 @@ impl One {
             }));
             actions.push(share.named("share").into_any_element());
         }
-        let table = icon_mark(
-            "table",
-            app_mark("tables", 18., cx),
-            cx.text("forms.action.smartTable"),
-        )
-        .on_click(cx.listener(|this, _, window, cx| {
+        // Their words are left out where the name of the form needs the room.
+        let labeled = self.wide >= LABELED;
+        let words = cx.text("forms.action.smartTable");
+        let mark = kind::mark("base", 16., cx);
+        let table = match labeled {
+            true => soft(small_button("table"), cx).child(mark).worded(words),
+            false => icon_mark("table", mark, words),
+        };
+        let table = table.on_click(cx.listener(|this, _, window, cx| {
             this.after_save(Self::open_table, window, cx);
         }));
         actions.push(table.named("table").into_any_element());
-        let preview = icon_button("preview", "visibility", cx.text("forms.action.preview"))
-            .on_click(
-                cx.listener(|this, _, window, cx| this.after_save(Self::preview, window, cx)),
-            );
+        let words = cx.text("forms.action.preview");
+        let preview = match labeled {
+            true => soft(small_button("preview"), cx)
+                .child(symbol("visibility").size(px(16.)))
+                .worded(words),
+            false => icon_button("preview", "visibility", words),
+        };
+        let preview = preview.on_click(
+            cx.listener(|this, _, window, cx| this.after_save(Self::preview, window, cx)),
+        );
         actions.push(preview.named("preview").into_any_element());
         if can_edit {
-            let publish = small_button("publish")
-                .primary()
+            let publish = pill(small_button("publish"));
+            let publish = accented(publish, builder.read(cx).accent(), cx)
                 .child(symbol("send").size(px(16.)))
                 .worded(cx.text("forms.action.publish"))
                 .on_click(
@@ -367,17 +419,12 @@ impl One {
             id: form.id.clone(),
             published: form.status == Status::Published,
             link: crate::link_to(form, cx),
+            base: Some(form.base_file_id.clone()),
         };
         let told = move |came, window: &mut Window, cx: &mut App| {
             let form = match came {
                 Came::Published(form) => {
-                    let link = crate::link_to(&form, cx);
-                    let (said, copy) = ("forms.publish.publishedNotice", "forms.publish.copyLink");
-                    let copies = move |window: &mut Window, cx: &mut App| {
-                        cx.write_to_clipboard(ClipboardItem::new_string(link.clone()));
-                        toast(cx.text("forms.action.copied"), window, cx);
-                    };
-                    toast_with(cx.text(said), cx.text(copy), copies, window, cx);
+                    publish::say_published(crate::link_to(&form, cx), window, cx);
                     form
                 }
                 Came::Closed(form) => {
@@ -394,7 +441,13 @@ impl One {
         publish::ask(subject, Rc::new(told), window, cx);
     }
 
-    fn draw_tabs(&self, held: &Entity<Held>, cx: &mut Context<Self>) -> impl IntoElement {
+    fn draw_tabs(
+        &self,
+        held: &Entity<Held>,
+        accent: Hsla,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let paint = cx.paint();
         let held = held.read(cx);
         let (can_edit, count) = (held.can_edit, held.count.unwrap_or(0));
         let shown = Tab::ALL
@@ -404,9 +457,23 @@ impl One {
             .map(|(to, name)| {
                 let label = cx.text(&format!("forms.tabs.{name}"));
                 tab(name, label, self.tab == to, cx)
+                    .px(px(18.))
+                    .border_b_3()
+                    .when(self.tab == to, |tab| tab.border_color(accent))
                     .on_click(cx.listener(move |this, _, window, cx| this.turn(to, window, cx)))
                     .when(to == Tab::Answers && count > 0, |tab| {
-                        tab.child(ows_ui::cards::state(count.to_string(), Tone::Plain, cx))
+                        tab.child(
+                            row()
+                                .justify_center()
+                                .min_w(px(20.))
+                                .h(px(20.))
+                                .px(px(6.))
+                                .rounded_full()
+                                .bg(paint.primary_container)
+                                .text_color(paint.on_primary_container)
+                                .text_size(px(11.))
+                                .child(count.to_string()),
+                        )
                     })
                     .named(format!("tab {name}"))
             })
@@ -415,10 +482,10 @@ impl One {
             .flex_none()
             .h(px(40.))
             .justify_center()
-            .gap(px(24.))
-            .bg(cx.paint().surface)
+            .gap(px(4.))
+            .bg(paint.surface)
             .border_b_1()
-            .border_color(cx.paint().outline_variant)
+            .border_color(paint.outline_variant)
             .children(tabs)
     }
 }
@@ -428,11 +495,12 @@ impl Page for One {
         if self.route == *route {
             return;
         }
-        let same = self.route.path == route.path && !fills(route);
+        let same = is_same(&self.route, route);
         self.route = route.clone();
         if !same {
-            self.read(window, cx);
+            return self.read(window, cx);
         }
+        self.turn(Tab::of(route), window, cx);
     }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         if shown {
@@ -490,7 +558,9 @@ impl Render for One {
                     Tab::Answers => answers.clone().map(IntoElement::into_any_element),
                     Tab::Settings => settings.clone().map(IntoElement::into_any_element),
                 };
-                let tabs = self.draw_tabs(held, cx).into_any_element();
+                let tabs = self
+                    .draw_tabs(held, builder.read(cx).accent(), cx)
+                    .into_any_element();
                 let page = div().flex_1().min_h_0().relative().children(page);
                 let all = column().size_full().child(tabs);
                 all.child(page.named("form-page")).into_any_element()
@@ -509,5 +579,22 @@ impl Render for One {
             .child(measured(wide, cx))
             .children(head)
             .child(div().flex_1().min_h_0().child(content))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_address_leads_to_one_of_the_pages() {
+        let form = Route::of(["forms", "a"]);
+        let page = |name| Route::of(["forms", "a", name]);
+        assert_eq!(Tab::of(&form), Tab::Questions);
+        assert_eq!(Tab::of(&page("responses")), Tab::Answers);
+        assert_eq!(Tab::of(&page("settings")), Tab::Settings);
+        assert!(is_same(&form, &page("responses")));
+        assert!(!is_same(&form, &Route::of(["forms", "b"])));
+        assert!(!is_same(&form, &page("respond")));
     }
 }

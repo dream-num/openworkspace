@@ -2,21 +2,21 @@
 //! its numbers. Every number stands there as a text too.
 
 use super::{
-    look::{badge, mark},
+    look::badge,
     value::{self, Slice, plain, slice_at, slices},
 };
-use crate::{model::Share, said::ink_on};
+use crate::model::Share;
 use gpui::{
     App, Bounds, Div, FontWeight, Hsla, InteractiveElement, ParentElement, PathBuilder, Pixels,
     Point, Role, SharedString, StatefulInteractiveElement, Styled, Window, canvas, div, point,
     prelude::FluentBuilder, px, relative,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Named, Paints, Words,
     cut::cut,
     look::hsla,
     parts::{column, row},
+    tip::Tip,
 };
 use std::{cell::Cell, f32::consts::TAU, rc::Rc};
 
@@ -120,7 +120,7 @@ pub fn pie(shares: &[Share], over: Option<usize>, tell: Over, cx: &App) -> Div {
                 .text_size(px(if whole { 13. } else { 11. }))
                 .line_height(px(16.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .text_color(ink_on(ink(slice.at)))
+                .text_color(gpui::white())
                 .child(format!("{}%", plain(percent)))
         })
     });
@@ -159,9 +159,7 @@ pub fn pie(shares: &[Share], over: Option<usize>, tell: Over, cx: &App) -> Div {
                 gone(over, false, cx);
             }
         })
-        .when_some(hint, |chart, hint| {
-            chart.tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
-        })
+        .when_some(hint, |chart, hint| chart.tip(hint))
         .named("pie");
     let legend = shares.iter().enumerate().map(|(at, share)| {
         let tell = legends.clone();
@@ -174,7 +172,6 @@ pub fn pie(shares: &[Share], over: Option<usize>, tell: Over, cx: &App) -> Div {
             .py(px(4.))
             .rounded(px(8.))
             .text_size(px(13.))
-            .line_height(px(18.))
             .when(over == Some(at), |line| line.bg(paint.state_hover))
             .on_hover(move |inside, _, cx| tell(at, *inside, cx))
             .child(div().size(px(12.)).flex_none().rounded_full().bg(tone(at)))
@@ -222,7 +219,6 @@ pub fn bars(shares: &[Share], accent: Hsla, small: bool, cx: &App) -> Div {
             .w_full()
             .gap(px(10.))
             .text_size(px(13.))
-            .line_height(px(18.))
             .child(
                 div()
                     .flex_none()
@@ -238,13 +234,7 @@ pub fn bars(shares: &[Share], accent: Hsla, small: bool, cx: &App) -> Div {
                     .rounded(px(8.))
                     .overflow_hidden()
                     .bg(paint.surface_container_highest)
-                    .child(
-                        div()
-                            .h_full()
-                            .w(relative(part))
-                            .rounded(px(8.))
-                            .bg(mark(accent, cx)),
-                    ),
+                    .child(div().h_full().w(relative(part)).rounded(px(8.)).bg(accent)),
             )
             .child(count(share, cx))
             .named(format!("value {}", share.label))

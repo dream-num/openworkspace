@@ -8,7 +8,9 @@ mod company;
 mod cover;
 mod detail;
 mod home;
+mod organization;
 mod publish;
+mod recent;
 mod seen;
 mod start;
 
@@ -23,8 +25,10 @@ use gpui_component::{
     VirtualListScrollHandle,
     input::{InputEvent, InputState},
 };
+use organization::Organization;
 use ows_api::{
     drive::{FileTrash, FileTrashInput, FileUpdate, FileUpdateInput},
+    office::{TemplateBuiltinGallery, TemplateBuiltinGalleryInput, TemplateBuiltinGalleryOutput},
     sites::{ProjectList, ProjectListInput, project_list::Project as Site},
 };
 use ows_ui::{
@@ -38,7 +42,9 @@ use ows_ui::{
     workspace::Neighbor,
 };
 use ows_web::Stand;
+use recent::{File, Owner, Sort};
 use seen::Seen;
+use std::collections::HashMap;
 
 fn add_texts() {
     ows_ui::texts::add(
@@ -76,6 +82,22 @@ pub struct Sites {
     view: &'static str,
     search: Entity<InputState>,
     whole_gallery: bool,
+    /// Which templates administrators took out of the gallery, and the groups they made.
+    gallery: TemplateBuiltinGalleryOutput,
+    /// What is looked for in the gallery, and the kind that is shown.
+    seek: Entity<InputState>,
+    kind: Option<String>,
+    organization: Organization,
+    /// No templates stand over the sites.
+    no_templates: bool,
+    /// How high they stand there, with the gallery when it is open.
+    start_high: Pixels,
+    /// Why nobody may make a site, where the organization forbids it.
+    refusal: Option<SharedString>,
+    /// What the catalog of files has of the sites, by their ids.
+    files: HashMap<String, File>,
+    owner: Owner,
+    sort: Sort,
     /// Whether the sites stand in lines, and not as cards with their pictures.
     in_lines: bool,
     width: Pixels,
@@ -95,10 +117,14 @@ impl Sites {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let placeholder = cx.text("sites.search");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
-        let typed = cx.subscribe(&search, |_, _, event, cx| {
-            if let InputEvent::Change = event {
-                cx.notify();
-            }
+        let placeholder = cx.text("sites.templates.search");
+        let seek = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
+        let [typed, sought] = [&search, &seek].map(|field| {
+            cx.subscribe(field, |_, _, event, cx| {
+                if let InputEvent::Change = event {
+                    cx.notify();
+                }
+            })
         });
         let changed = cx.follow(
             &["sites.", "files.file.", "authorization.access."],
@@ -109,6 +135,19 @@ impl Sites {
             view: "all",
             search,
             whole_gallery: false,
+            gallery: Default::default(),
+            seek,
+            kind: None,
+            organization: Organization::default(),
+            no_templates: Workspace::of(cx)
+                .store
+                .choice(home::NO_TEMPLATES)
+                .unwrap_or(false),
+            start_high: px(0.),
+            refusal: None,
+            files: HashMap::new(),
+            owner: Owner::default(),
+            sort: Sort::kept(cx),
             in_lines: Workspace::of(cx)
                 .store
                 .choice(home::IN_LINES)
@@ -120,29 +159,28 @@ impl Sites {
             detail: None,
             pane: Pane::kept("sites", Room::DETAILS, cx),
             making: false,
-            _subscriptions: vec![typed, changed],
+            _subscriptions: vec![typed, sought, changed],
         };
         this.read(cx);
+        this.read_templates(cx);
+        this.read_policy(cx);
+        let input = TemplateBuiltinGalleryInput {
+            kind: "site".into(),
+        };
+        cx.read::<TemplateBuiltinGallery>("site", input, |this, answer, cx| {
+            if let Ok(gallery) = answer {
+                this.gallery = gallery;
+                cx.notify();
+            }
+        });
         this
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
+        self.read_files(cx);
         cx.read::<ProjectList>("", ProjectListInput {}, |this, answer, cx| {
-            this.sites.take(answer.map(|mut sites| {
-                let changed = |site: &Site| site.updated_at.unwrap_or_default();
-                sites.sort_by(|one, other| changed(other).total_cmp(&changed(one)));
-                seen::know(&sites, cx);
-                sites
-            }));
-            // What somebody took away has no details any more.
-            let gone = this.detail.as_ref().is_some_and(|detail| {
-                let id = detail.read(cx).site();
-                let sites = this.sites.ready();
-                sites.is_some_and(|sites| !sites.iter().any(|site| site.id == id))
-            });
-            if gone {
-                this.detail = None;
-            }
+            this.sites.take(answer);
+            this.complete(cx);
             cx.notify();
         });
     }
@@ -252,10 +290,18 @@ fn place(name: impl Into<String>, control: impl IntoElement) -> Div {
     div().relative().child(control).named(name)
 }
 
-/// What is said of a time and of who did it: `Dec 23, 9:46 PM · Ada`.
-fn by(at: f64, name: &str, cx: &App) -> SharedString {
+/// Who did something, and through which program.
+fn with(name: &str, via: Option<&str>, cx: &App) -> SharedString {
+    match via {
+        Some(via) => cx.text_with("sites.byVia", &[("name", name.into()), ("via", via.into())]),
+        None => name.to_owned().into(),
+    }
+}
+/// What is said of a time and of who did it: `9:46 PM · Ada`.
+fn by(at: f64, (name, via): (&str, Option<&str>), cx: &App) -> SharedString {
     use ows_ui::When;
-    format!("{} \u{b7} {name}", cx.clock().long(at as i64)).into()
+    let who = with(name, via, cx);
+    format!("{} \u{b7} {who}", cx.clock().short(at as i64)).into()
 }
 
 impl Page for Sites {
@@ -264,6 +310,15 @@ impl Page for Sites {
             self.select(site, window, cx);
         }
         cx.notify();
+    }
+    /// Coming back from a site, it was opened just now.
+    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
+        if shown && self.sites.ready().is_some() {
+            self.read_files(cx);
+            self.read_policy(cx);
+            // Nothing tells of a template that was published meanwhile.
+            self.read_templates(cx);
+        }
     }
     fn beside(
         &mut self,
@@ -327,7 +382,9 @@ mod tests {
                 include_str!("cover.rs"),
                 include_str!("detail.rs"),
                 include_str!("home.rs"),
+                include_str!("organization.rs"),
                 include_str!("publish.rs"),
+                include_str!("recent.rs"),
                 include_str!("seen.rs"),
                 include_str!("start.rs"),
             ],

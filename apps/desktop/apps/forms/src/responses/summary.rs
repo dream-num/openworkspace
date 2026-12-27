@@ -113,7 +113,6 @@ impl Responses {
                 .rounded(px(8.))
                 .bg(paint.surface_container_low)
                 .text_size(px(13.))
-                .line_height(px(18.))
                 .child(Prose::new(id, text))
         });
         Some(
