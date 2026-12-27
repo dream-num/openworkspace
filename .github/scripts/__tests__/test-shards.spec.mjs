@@ -6,14 +6,35 @@ import { dirname, join, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { unitTestPatterns } from "../../../scripts/unit-tests.ts";
-import { discover, split } from "../test-shards.mjs";
+import { discover, shards, split } from "../test-shards.mjs";
 
 test("the unit shards and dedicated drills cover exactly the pnpm test:unit files", () => {
   const expected = globSync(unitTestPatterns, { exclude: ["**/node_modules/**"] }).map(file => file.replaceAll(sep, "/"));
   const drills = ["backup-restore-drill", "upgrade-drill", "univer-compat"].map(name => `apps/api/src/${name}.test.ts`);
   for (const count of [2, 8, 16]) {
-    const files = split(discover("unit"), count, [159, 93]).flatMap(shard => shard.files);
+    const files = shards("unit", count).flatMap(shard => shard.files);
     assert.deepEqual([...files, ...drills].sort(), expected.toSorted());
+  }
+});
+
+test("every browser test file is in exactly one shard, for each number of shards the workflow uses", () => {
+  const specs = globSync("tests/**/*.spec.ts").map(file => file.replaceAll(sep, "/"));
+  assert.ok(specs.length > 0);
+  for (const count of [6, 8, 16]) {
+    const files = shards("browser", count).flatMap(shard => shard.files);
+    assert.deepEqual(files.toSorted(), discover("browser").sort());
+    assert.equal(new Set(files).size, files.length);
+    assert.deepEqual(specs.filter(file => !files.includes(file)), []);
+  }
+});
+
+test("a shard that also runs drills, covers or calls gets fewer files", () => {
+  for (const suite of ["unit", "browser"]) {
+    const loads = shards(suite, 8).map(shard => shard.load);
+    const files = shards(suite, 8, []).map(shard => shard.load);
+    assert.ok(files[0] > 0 && files[1] > 0 && files.slice(2).every(load => load === 0));
+    // Longest first leaves the shards within a few percent of each other.
+    assert.ok(Math.max(...loads) < Math.min(...loads) * 1.1, `${suite}: ${loads}`);
   }
 });
 
