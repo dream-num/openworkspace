@@ -51,6 +51,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       await context.addCookies([{ name: "__Host-ow_session", value: admin.cookie.split("=")[1]!, url: origin, secure: true }]);
       const page = await context.newPage(), route = origin + "/#/admin/p/identity.platforms/";
       await page.goto(route + id);
+      await page.getByText("Advanced settings", { exact: true }).click();
       const opt = page.getByRole("switch", { name: /Receive messages from paired private Google Chat/ });
       await expect(opt).not.toBeChecked();
       const updated = page.waitForResponse(response => response.url().endsWith("/identity.platform.installation.update"));
