@@ -4,7 +4,7 @@
 //! content's place until they are closed, and a list gives way to what was opened.
 
 use crate::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Words, Workspace, clear,
     edge::{GRIP, Limits, Moved, Side, edge},
     parts::{measured, row},
 };
@@ -141,7 +141,7 @@ impl Pane {
             match limits {
                 Some((wide, _)) => match side {
                     Side::Before => place.border_r_1(),
-                    Side::After => place.border_l_1(),
+                    Side::After => place.relative().border_l_1().child(clear::side()),
                 }
                 .flex_none()
                 .w(wide)

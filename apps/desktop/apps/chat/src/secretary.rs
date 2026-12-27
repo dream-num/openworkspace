@@ -374,6 +374,7 @@ impl Timeline {
                         .child(discard.named("draft-discard"))
                         .child(send.named("draft-send")),
                 )
+                .child(ows_ui::clear::foot())
                 .named("draft-review")
                 .into_any_element(),
         )

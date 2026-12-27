@@ -32,7 +32,7 @@ use ows_api::{
 use ows_ui::{
     Calls, Language, Named, Paints, When, Words, Workspace,
     announce::{Comes, Teller},
-    open_link,
+    clear, open_link,
     parts::{
         Worded, column, glyph, icon_button, lifted, quiet as small, row, small_button, symbol,
         toast, toast_problem, tonal,
@@ -659,10 +659,9 @@ impl Card {
             .aria_label(title(cx.language(), item))
             .track_focus(&self.focus)
             .occlude()
-            .absolute()
-            .bottom(px(16.))
-            .right(px(16.))
-            .w(px(384.))
+            .relative()
+            .w_full()
+            .max_h_full()
             .gap(px(8.))
             .px(px(16.))
             .pt(px(12.))
@@ -670,7 +669,13 @@ impl Card {
             .rounded(px(12.))
             .bg(paint.surface)
             .text_color(paint.on_surface)
-            .border_1()
+            .map(|card| {
+                if urgent {
+                    card.border_2()
+                } else {
+                    card.border_1()
+                }
+            })
             .border_color(if urgent {
                 paint.error
             } else {
@@ -742,11 +747,12 @@ impl Render for Card {
         let detail = self.detail.as_ref().map(|(detail, _)| detail.clone());
         let by_system = self.teller.read(cx).by_system;
         let card = item.filter(|_| detail.is_none() && !by_system);
+        let card = card.map(|item| self.draw(&item, cx));
         // Its places are counted from the edges of the window.
         div()
             .absolute()
             .inset_0()
-            .children(card.map(|item| self.draw(&item, cx)))
+            .children(clear::over(card, window, cx))
             .children(detail.map(|detail| {
                 div()
                     .id("over-details")
