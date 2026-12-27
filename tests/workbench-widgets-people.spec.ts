@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
-import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
+import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
 
 // What other people send a person, answered in the widgets of the Workbench desk: messages and mail.
 async function arrange(page: Page, ...widgets: [string, string][]) {
@@ -56,6 +56,59 @@ test("a message is answered and marked as read in the chat tile, and both can be
     await expect(ada).toHaveURL(new RegExp(`#/chat/.*${conversation.replace(/[^\w-]/g, ".")}|#/chat/`));
   } finally {
     await everyones(ada).catch(() => {});
+    await closeAccounts(accounts);
+  }
+});
+
+test("inspecting a person in the chat tile keeps the conversation and draft until a chat is chosen", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [hedy, ada, grace] = accounts;
+  try {
+    await workTogetherInNewOrganization(hedy, [ada, grace], "Desk profiles " + Date.now());
+    const userId = await sessionUserId(grace), managerId = await sessionUserId(hedy);
+    const department = await call<{ id: string }>(hedy, "organization.department.create", { name: "Engineering" });
+    await call(hedy, "organization.member.departments.set", { userId, primaryDepartmentId: department.id });
+    await call(hedy, "organization.member.profile.update", { userId, managerId, title: "Platform Engineer" });
+    const direct = await call<{ id: string }>(ada, "chat.conversation.create", { kind: "direct", people: [userId] });
+    const space = await call<{ id: string }>(ada, "chat.conversation.create", { kind: "space", name: "Launch", people: [userId, managerId] });
+    await call(grace, "chat.message.send", { conversation: direct.id, text: "Ready to ship" });
+    await call(hedy, "chat.message.send", { conversation: space.id, text: "Launch schedule" });
+
+    await arrange(ada, ["chat.messages", "medium"]);
+    const chat = tile(ada, "chat.messages");
+    const profile = chat.getByRole("dialog", { name: "Grace Hopper", exact: true });
+    const face = chat.getByRole("button", { name: "Grace Hopper", exact: true });
+    await face.click();
+    await profile.getByRole("button", { name: "Engineering" }).click();
+    const details = profile.getByRole("dialog", { name: "Engineering" });
+    await expect(details).toBeVisible();
+    await details.getByRole("button", { name: "Back" }).click();
+    await profile.getByRole("button", { name: "Hedy Lamarr" }).click();
+    await expect(profile.getByRole("dialog", { name: "Hedy Lamarr" })).toBeVisible();
+    await expect(ada).toHaveURL(/#\/workbench/);
+
+    for (const size of ["large", "xlarge"]) {
+      await arrange(ada, ["chat.messages", size]);
+      const draft = chat.getByRole("textbox", { name: "Reply to Launch" });
+      await draft.fill("Checking dates");
+      const shortcut = chat.getByRole("button", { name: /messages with Grace Hopper/i });
+      await (size === "large" ? shortcut : face).hover();
+      // The widget's list reset must leave space on both sides of the profile divider.
+      const facts = profile.locator(".pc-facts");
+      await expect(facts).toHaveCSS("margin-top", /^[1-9]\d*px$/);
+      await expect(facts).toHaveCSS("padding-top", /^[1-9]\d*px$/);
+      await profile.getByRole("button", { name: "View chats" }).click();
+      const shared = profile.getByRole("dialog", { name: "Shared chats" });
+      await expect(shared.getByRole("link", { name: "Launch" })).toBeVisible();
+      await expect(draft).toHaveValue("Checking dates");
+      await shared.getByRole("button", { name: "Back" }).click();
+      await (size === "large" ? shortcut : chat.getByRole("button", { name: /Ready to ship/ })).click();
+      await expect(chat.getByRole("textbox", { name: "Reply to Grace Hopper" })).toBeVisible();
+    }
+    await chat.getByRole("link", { name: /Grace Hopper/ }).click();
+    await expect(ada).toHaveURL(new RegExp(`#/chat/c/${direct.id}$`));
+  } finally {
     await closeAccounts(accounts);
   }
 });
