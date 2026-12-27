@@ -19,8 +19,11 @@ pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &Ap
     let head = StyleRefinement::default().text_color(paint.on_surface_variant);
     let mut table = StyleRefinement::default();
     table.overflow.x = Some(Overflow::Scroll);
+    // The points and numbers of a list are as dark as its words.
+    let marks = StyleRefinement::default().text_color(paint.on_surface);
     TextView::markdown(id, text)
         .selectable(true)
+        .list_style(marks)
         .style(TextViewStyle::default().table(table).table_head(head))
         .image_source(|_| ImageSource::Resource(Resource::Embedded("symbols/image.svg".into())))
         .on_link_click(|link, _, window, cx| open_link(link, window, cx))

@@ -12,7 +12,7 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, Selectable,
+    Disableable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     menu::{DropdownMenu, PopupMenuItem},
 };
@@ -214,10 +214,13 @@ impl Editor {
         let shows = self.side == Side::Checks && self.adding.is_none();
         // What is wrong stays red while its list is shown.
         let status = match (wrong, shows) {
-            (true, true) => status
-                .selected(true)
-                .bg(paint.error_container)
-                .text_color(paint.on_error_container),
+            (true, true) => status.custom(
+                ButtonCustomVariant::new(cx)
+                    .color(paint.error_container)
+                    .foreground(paint.on_error_container)
+                    .hover(paint.error_container)
+                    .active(paint.error_container),
+            ),
             (true, false) => status.custom(
                 ButtonCustomVariant::new(cx)
                     .foreground(paint.error)
