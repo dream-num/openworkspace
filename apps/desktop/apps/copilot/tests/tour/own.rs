@@ -42,7 +42,7 @@ fn knows(look: &str, language: Language) {
 
     // How it answers, by the form and by a file.
     let own = || call("copilot.profile.read", json!({}))["profile"]["person"].clone();
-    tour.click("part instructions");
+    go(&mut tour, "agent/instructions");
     tour.wait("instructions");
     tour.shot("instructions");
     tour.click("instructions");
@@ -77,7 +77,7 @@ fn knows(look: &str, language: Language) {
     // What it keeps.
     let notes = || call("copilot.memory.list", json!({})).to_string();
     let note = format!("My weekly report goes out on Fridays {mark}");
-    tour.click("part memory");
+    go(&mut tour, "agent/memory");
     tour.wait("note");
     tour.click("note");
     tour.write(&note);
@@ -123,7 +123,7 @@ fn works(look: &str, language: Language) {
     });
     tour.pass(SOON);
 
-    tour.click("part permissions");
+    go(&mut tour, "agent/permissions");
     tour.wait("answers *");
     tour.shot("permissions");
     let flows = || call("copilot.approvals.get", json!({}))["flows"].to_string();
@@ -136,7 +136,7 @@ fn works(look: &str, language: Language) {
     until("the rule is back", || flows().contains('*') == every);
     tour.pass(SOON);
 
-    tour.click("part voice");
+    go(&mut tour, "agent/voice");
     tour.wait("language");
     tour.shot("voice");
     let aloud = || call("copilot.speech.get", json!({}))["readAloud"] == true;
@@ -147,10 +147,10 @@ fn works(look: &str, language: Language) {
     tour.click("read-aloud");
     until("the setting is back", || aloud() == before);
 
-    tour.click("part apps");
+    go(&mut tour, "agent/apps");
     tour.pass(SOON);
     tour.shot("apps");
-    tour.click("part models");
+    go(&mut tour, "agent/models");
     tour.wait("model");
     tour.shot("models");
 }
@@ -279,9 +279,7 @@ fn talks(look: &str, language: Language) {
         return;
     };
     let mark = stamp();
-    go(&mut tour, "agent/profile");
-    tour.wait("agent-head");
-    tour.click("part talk");
+    go(&mut tour, "agent/talk");
     tour.wait("highlights");
     tour.pass(SOON);
     tour.shot("notices");
@@ -365,9 +363,7 @@ fn follows(look: &str, language: Language) {
         let read = call("copilot.agent.conversation.get", json!({}));
         read["notices"].to_string().contains(&title)
     });
-    go(&mut tour, "agent/profile");
-    tour.wait("agent-head");
-    tour.click("part talk");
+    go(&mut tour, "agent/talk");
     // The model behind the agent says which steps come next; all of them are behind the dots.
     let steps = format!("steps {title}");
     tour.bring(&steps);

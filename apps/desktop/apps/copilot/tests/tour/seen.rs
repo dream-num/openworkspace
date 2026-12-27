@@ -139,7 +139,7 @@ fn begins(look: &str, language: Language) {
     // What the agent does is a part of Copilot, and how it works a page of its own.
     go(&mut tour, "agent");
     tour.click("agent-settings");
-    tour.wait("agent-head");
+    tour.wait("save-agent");
     tour.pass(SOON);
     tour.shot("agent");
     go(&mut tour, "copilot/skills/new");

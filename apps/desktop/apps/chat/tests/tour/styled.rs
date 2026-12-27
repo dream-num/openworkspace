@@ -35,6 +35,9 @@ fn styled(look: &str, language: Language, mark: &str) {
         ask(&sample.me, "chat.style.update", json!({ "reset": true }));
     };
     unset();
+    // Where nobody chose, the workspace's own look says how messages stand. The walk begins with bubbles.
+    let begins = json!({ "preset": "google" });
+    ask(&sample.me, "chat.style.policy.update", begins);
     let plan = "The launch plan is ready for review. It has the dates of all three teams, the open questions, and \
                 who answers which of them until Friday.";
     sample.say(&sample.other, plan);

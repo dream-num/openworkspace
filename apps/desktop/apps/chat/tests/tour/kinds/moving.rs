@@ -50,6 +50,9 @@ fn moving(look: &str, language: Language, mark: &str) {
         return;
     };
     let grace = &sample.other;
+    // The words stand in bubbles, whatever look the workspace has.
+    let bubbles = json!({ "preset": "google" });
+    ask(&sample.me, "chat.style.update", bubbles);
     for alone in ["\u{1f389}", "\u{1f44b}", "\u{1f622}"] {
         sample.say(grace, alone);
     }
@@ -99,4 +102,5 @@ fn moving(look: &str, language: Language, mark: &str) {
     tour.write(":rocket");
     tour.wait("offer \u{1f680}");
     tour.picture("moving-offers");
+    ask(&sample.me, "chat.style.update", json!({ "reset": true }));
 }
