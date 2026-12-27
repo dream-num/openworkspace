@@ -415,9 +415,9 @@ test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Ren
   await page.keyboard.press("Escape");
 
   await page.getByRole("menubar").getByRole("menuitem", { name: "工具", exact: true }).click();
-  const pdfTools = page.locator(".ow-menu:not(.nested)");
-  const pdfToolCount = await pdfTools.locator(".ow-menu-item").count();
-  await expect(pdfTools.locator(".ow-menu-item .ow-menu-mark svg")).toHaveCount(pdfToolCount);
+  const pdfTools = page.getByRole("menu", { name: "工具", exact: true }).locator(".ow-menu-item");
+  await expect(pdfTools.first()).toBeVisible();
+  for (const item of await pdfTools.all()) await expect(item.locator(".ow-menu-mark svg")).toHaveCount(1);
   await shot(page, info, "07-pdf-tools-icons-zh");
   await page.keyboard.press("Escape");
 
