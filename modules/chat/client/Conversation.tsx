@@ -50,6 +50,7 @@ import { ForwardDialog } from "./ForwardDialog";
 import { SpaceQuestion } from "./SpaceQuestion";
 import { PanelEdge } from "./PanelEdge";
 import { GroupSecretarySetting, SecretaryReviews, SecretaryShortcut } from "./Secretary";
+import { SecretaryWorks, useSecretaryWork } from "./SecretaryWork";
 import { SpaceAgentDialog, SpaceAgentEntry } from "./SpaceAgent";
 import { PersonalTaskPanel, SpaceTasksPanel } from "./SpaceTasks";
 import { ArrangeMeetingDialog } from "./SpaceMeeting";
@@ -320,6 +321,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
   const scroller = useRef<HTMLDivElement>(null);
   const timelineContent = useRef<HTMLDivElement>(null);
   const threadScroller = useRef<HTMLDivElement>(null);
+  const secretaryWork = useSecretaryWork(view, [scroller, threadScroller]);
   const readFrom = useRef<number>(undefined);
   const { outbox } = storage;
   const [voiceMode, setVoiceMode] = useState(storage.voiceMode.get);
@@ -1007,6 +1009,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       applyMessage(sent, true);
       // Whoever it names is told after the organization's delay: the platform's notice offers Undo until then (MN1).
       if (rest.mentions?.length || rest.everyone) mentionMade();
+      if (rest.mentions?.some(mention => mention.secretary)) void secretaryWork.look();
     } catch (failure) {
       if (retryable(failure) || (failure instanceof CapabilityRefusal && failure.code === "precondition_failed")) outbox.failed(pending.id);
       else { outbox.remove(pending.id); throw failure; }
@@ -1294,7 +1297,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
     location.hash = conversationHref({ conversation }, inHome);
   }
 
-  return <SecretaryReviews view={view} onSend={followSend}><VisibleReceipts conversation={view} me={me} onFound={openReaderChat}><section data-wide={wide && !!side && !openThread} className={`ch-panel ch-conversation ${openThread && !compact ? "with-thread" : ""}`} aria-label={name}>
+  return <SecretaryReviews view={view} onSend={followSend}><SecretaryWorks value={secretaryWork}><VisibleReceipts conversation={view} me={me} onFound={openReaderChat}><section data-wide={wide && !!side && !openThread} className={`ch-panel ch-conversation ${openThread && !compact ? "with-thread" : ""}`} aria-label={name}>
     {!(threadOnly && openThread) && <header className="ch-conversation-head" data-kind={view.kind}>
       {!popup && <a className="ch-icon-button ch-back" href="#/chat" aria-label={t("chat.backHome")} title={t("chat.backHome")}><ArrowLeft size={20}/></a>}
       <span className="ch-conversation-avatar">
@@ -1605,7 +1608,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       onSaved={(updated) => { setView(updated); mainArrivals.current?.changed(); onChanged(); }}/>}
     {dialog === "endEphemeral" && <ConfirmDialog title={t("chat.ephemeral.endTitle")} text={t("chat.ephemeral.endText", { name })} action={t("chat.ephemeral.endAction")} onClose={() => setDialog(undefined)}
       onConfirm={async () => { await chatApi.endEphemeral(id); setMessages([]); await refreshView(); onChanged(); }}/>}
-  </section></VisibleReceipts></SecretaryReviews>;
+  </section></VisibleReceipts></SecretaryWorks></SecretaryReviews>;
 }
 
 /** The threads of the conversation, filtered as Google Chat's, or the files sent in it (CHAT-022, CHAT-045). */

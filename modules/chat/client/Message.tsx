@@ -17,6 +17,7 @@ import { firstFace, type AgentFace, type AgentOwnerBadge, type FaceState } from 
 import type { DirectoryCard } from "@open-workspace/core/people";
 import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
 import { SecretaryResponses, SecretaryReview } from "./Secretary";
+import { SecretaryWork } from "./SecretaryWork";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
@@ -1212,7 +1213,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
             title={names(reaction.people)} aria-label={t("chat.reaction", { emoji: reaction.emoji, count: reaction.count })}
             onClick={() => actions.react(message, reaction.emoji, !reaction.mine)}><EmojiGlyph value={reaction.emoji}/> <span>{reaction.count}</span></button>)}
         </div>}
-        {mine && personal && conversation.secretary?.id === personal.ref.id && <SecretaryReview message={message.id}/>}
+        {mine && personal && conversation.secretary?.id === personal.ref.id && <><SecretaryWork message={message.id}/><SecretaryReview message={message.id}/></>}
       </>}
       {children}
     </div>

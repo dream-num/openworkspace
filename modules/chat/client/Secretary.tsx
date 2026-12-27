@@ -1,6 +1,6 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { MESSAGE, SECRETARY_TASK, type ChatMessage, type ChatPost, type ConversationView, type Mention } from "@open-workspace/chat-contracts";
+import { MESSAGE, SECRETARY_TASK, type ChatMessage, type ChatPerson, type ChatPost, type ConversationView, type Mention } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -13,8 +13,11 @@ import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/r
 import type { ParsedPollRequest } from "@open-workspace/core/space-async";
 import { chatApi } from "./api";
 import { conversationHref, useHomePane } from "./home-pane";
+import { MessageText } from "./Text";
 
 const SecretaryResources = lazy(() => import("./SecretaryResources"));
+/** A draft names no one: its mentions are made when it is sent. */
+const nobody = new Map<string, ChatPerson>();
 
 export function GroupSecretarySetting({ conversation, changed }: { conversation: ConversationView; changed(view: ConversationView): void }) {
   const t = useT();
@@ -203,7 +206,9 @@ export function SecretaryReview({ message }: { message: string }) {
       setError(errorText(failure));
     } finally { setPending(false); }
   }
-  const body = <div dir="auto" className="ch-secretary-content">{review.text}</div>;
+  // A reply is shown as it will stand in the conversation, with its marks drawn.
+  const body = <div dir="auto" className="ch-secretary-content">{review.poll || review.survey ? review.text
+    : <MessageText text={review.text} mentions={[]} everyone={false} people={nobody} me=""/>}</div>;
   const destination = t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", { destination: review.destination });
   return <section ref={section} tabIndex={-1} data-secretary-review={review.id} className="ch-secretary-review" aria-label={t("chat.secretary.onlyYou")}>
     <div className="ch-secretary-caption">

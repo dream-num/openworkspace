@@ -53,6 +53,7 @@ import { conversationSummary } from "./summary.ts";
 import { DECISION_TASK, decisionEvents, decisionLog, type DecisionTask } from "./decision-log.ts";
 import { managementEvents, spaceManagement, WELCOME_TASK, type WelcomeTask } from "./management.ts";
 import { DOCUMENT_REVIEW } from "@open-workspace/server-core/document-review";
+import { OWN_PROGRAMS } from "@open-workspace/server-core/own-programs";
 import { REQUESTS } from "@open-workspace/server-core/requests";
 import { DIGEST_TASK, QUIET_TASK, spaceSummaries, summaryEvents, type DigestTask, type QuietTask } from "./summaries.ts";
 import {
@@ -162,7 +163,7 @@ export const chat: ServerModule = {
     provides: [CHAT_ANNOUNCEMENTS, CHAT_POSTS, DEPARTMENT_CHAT_SPACES, PERSONAL_REPORT_CHAT, MEETING_CONVERSATION_POSTS, CHAT_FORWARD_DISPATCH, CHAT_PRIVATE_INBOX, SPACE_MEMORY_POLICY, APPROVAL_CHAT_CARDS, MENTION_ALERTS, EMOJI_CATALOG], requires: [CHAT_REPOSITORY, CONFIGURATION, AUDIT_LOG], optional: [BUS, ORGANIZATION_GOALS, SERVICE_ACCOUNTS, { ...FORWARD_RULE_FLOWS, lookup: "on-use" }, BLOB_STORAGE, DATA_EXPORTERS, STORAGE_QUOTA_PORT, CAPABILITIES, TASKS, MENTION_TASKS, { ...MENTIONABLE, lookup: "on-use" }, MEMBERSHIPS, ADMIN_PRIVILEGES, TRUSTED_DOMAINS, DOCUMENTS, { ...EDITOR_SNAPSHOTS, lookup: "on-use" }, AUTHORIZATION, AUDIENCES, EVENTS, NOTIFICATIONS, CALLS, PASSAGE_SOURCES, SHARED_FILE_ANSWERS, MODELS, SERVER_SKILLS, CHAT_TARGETS, REGION_POLICY, RESOURCE_LINKS,
       SEARCH_REPLICAS,
       // The agents of spaces (CA1): whoever keeps appointments, people's agents and their runs starts after Chat, so each is looked up when used.
-      { ...AGENT_DELEGATIONS, lookup: "on-use" }, { ...DELEGATION_POLICY, lookup: "on-use" }, { ...HOST_ACTS, lookup: "on-use" }, { ...AGENT_ACCOUNTS, lookup: "on-use" }, INSIDE_AGENT_FEED, { ...MENTION_DELAY, lookup: "on-use" }, SPACE_AGENT_RUNS, { ...SKILLS, lookup: "on-use" }, { ...SPACE_MEETING_PLANNER, lookup: "on-use" }, { ...MEETING_MINUTES_SOURCE, lookup: "on-use" }, { ...LOCALIZATION, lookup: "on-use" }, TIME, { ...RETENTION_PORT, lookup: "on-use" }, { ...DOCUMENT_REVIEW, lookup: "on-use" }, SPACE_TODOS, { ...INBOX_FORWARD, lookup: "on-use" }, { ...REQUESTS, lookup: "on-use" }, PLACE_MEMORY, { ...APPROVAL_CARD_ACTIONS, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, RESOURCE_LINKS, { ...LINK_PREVIEW_FETCHER, lookup: "on-use" }],
+      { ...AGENT_DELEGATIONS, lookup: "on-use" }, { ...DELEGATION_POLICY, lookup: "on-use" }, { ...HOST_ACTS, lookup: "on-use" }, { ...AGENT_ACCOUNTS, lookup: "on-use" }, INSIDE_AGENT_FEED, { ...MENTION_DELAY, lookup: "on-use" }, SPACE_AGENT_RUNS, OWN_PROGRAMS, { ...SKILLS, lookup: "on-use" }, { ...SPACE_MEETING_PLANNER, lookup: "on-use" }, { ...MEETING_MINUTES_SOURCE, lookup: "on-use" }, { ...LOCALIZATION, lookup: "on-use" }, TIME, { ...RETENTION_PORT, lookup: "on-use" }, { ...DOCUMENT_REVIEW, lookup: "on-use" }, SPACE_TODOS, { ...INBOX_FORWARD, lookup: "on-use" }, { ...REQUESTS, lookup: "on-use" }, PLACE_MEMORY, { ...APPROVAL_CARD_ACTIONS, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, RESOURCE_LINKS, { ...LINK_PREVIEW_FETCHER, lookup: "on-use" }],
     configuration: translateSettings(chatSettings, settingsTranslations), events: [...chatEvents, ...spaceAgentEvents, ...summaryEvents, ...decisionEvents, ...spaceTodoEvents, ...meetingEvents, ...managementEvents, ...pollEvents, ...surveyEvents, ...standupEvents, mentionCreatedEvent("chat", CONVERSATION), mentionRemovedEvent("chat", CONVERSATION), mentionAlertRequested],
     resourceLinks: [chatResourceLinks],
     privileges: [
@@ -792,7 +793,7 @@ export const chat: ServerModule = {
         },
         localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
         accounts: () => services.find(AGENT_ACCOUNTS), feed: () => services.find(INSIDE_AGENT_FEED),
-        requests: () => services.find(REQUESTS), audiences: () => services.find(AUDIENCES),
+        requests: () => services.find(REQUESTS), audiences: () => services.find(AUDIENCES), programs: () => services.find(OWN_PROGRAMS),
         async enqueue(context, task) {
           await queue.enqueue(SECRETARY_TASK, task, context, { idempotencyKey: SECRETARY_TASK + ":" + task.message });
         },
@@ -827,6 +828,10 @@ export const chat: ServerModule = {
         },
       });
       events.subscribe({ name: "chat.secretary.approved", types: ["workspace.request.approved"], handle: personal.approved });
+      events.subscribe({ name: "chat.secretary.answered", types: ["copilot.run.ended"], async handle(event) {
+        // The mention may be gone, or its owner no longer in the conversation: the answer stays with their assistant.
+        await personal.answered(event).catch(error => { if (!(error instanceof WorkspaceError)) throw error; });
+      } });
     }
     queue?.define({ kind: POLL_CLOSE_TASK, queue: "chat.agents", description: "Close a Chat poll at its closing time and post the result summary.", maxAttempts: 3,
       async run(input: PollCloseTask, { task, context }) {

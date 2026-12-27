@@ -532,7 +532,7 @@ a.ch-row:not([aria-current]):hover, .ch-found:hover { background: var(--ow-color
 .ch-actions { position: absolute; top: -24px; inset-inline-end: 12px; z-index: 20; display: flex; visibility: hidden; max-width: calc(100% - 16px); flex-wrap: nowrap; align-items: center; gap: 6px; }
 /* Keep the toolbar reachable across the gap above the bubble without laying out the timeline on each hover. */
 :is(.ch-message:where(:hover), :where([data-menu="beside"]) .ch-message) .ch-actions { transition: visibility 0s var(--ow-motion-duration-short); }
-.ch-message:has([data-message-content]:hover) .ch-actions, .ch-message:focus-within:not(:has(.ch-secretary-review:focus-within)) .ch-actions,
+.ch-message:has([data-message-content]:hover) .ch-actions, .ch-message:focus-within:not(:has(:is(.ch-secretary-review, .ch-secretary-work):focus-within)) .ch-actions,
 .ch-message .ch-actions:is(:hover, :focus-within, [data-menu-open="true"]) { visibility: visible; transition: none; }
 @media (hover: hover) {
   [data-menu="row"] .ch-message:hover .ch-actions { visibility: visible; transition: none; }
@@ -613,6 +613,10 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-secretary-actions, .ch-secretary-caption { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .ch-secretary-review { box-sizing: border-box; width: min(100%, 420px); min-width: min(100%, 280px); margin-block-start: 8px; padding: 12px 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); color: var(--ow-color-on-surface); background: var(--ow-color-surface); text-align: start; overflow-wrap: anywhere; }
 .ch-message.end .ch-secretary-review { margin-inline-start: auto; }
+.ch-secretary-work { box-sizing: border-box; width: min(100%, 420px); margin-block-start: 8px; }
+.ch-message.end .ch-secretary-work { margin-inline-start: auto; }
+/* The same width whether its words are few or many, so that it does not jump while it works. */
+.ch-message.end > .ch-body:has(> .ch-secretary-work) { min-width: min(100%, 420px); }
 .ch-secretary-review[data-visible] { anchor-name: --ow-attention-review; }
 .ch-secretary-caption, .ch-secretary-destination { color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); }
 .ch-secretary-caption strong { color: var(--ow-color-on-surface); }

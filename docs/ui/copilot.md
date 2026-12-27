@@ -447,6 +447,7 @@ When a program such as Codex or Claude Code on a person's computer is set as the
 | Its popover | 300px wide, 16px inline padding: Model, Effort and Speed, then a 12px line with the program, its computer and a link to Settings. Effort and speed are 30px pills, shown for a model that offers them | The choice is kept with the connection and holds on every device. The line also says when the program cannot answer here |
 | A program that cannot answer | A line over the composer with the reason and "Use the organization's model for this message". Send stays off and the words stay in the field | The page never changes the source by itself. Without an organization model the line says so, and the composer stays as long as the organization allows the program |
 | What it wants to do there | The usual approval card, titled "Codex wants to run a command", with the command in the monospace font on its own ground and the name of the computer | What it did shows among the steps of the answer. A command outside the program's sandbox says in a line of the warning color that it runs with the network and the person's sign-ins there |
+| Work asked for in Chat | A small window under the question, described in [Chat](chat.md#watching-a-program-work-for-the-secretary) | `ProgramWork` of this app's manifest, with the same question. All of it is a conversation in the assistant |
 
 Shortcuts of an app, such as a rewrite in Docs, use the organization's model. Covered by [local-agents.spec.ts](../../tests/local-agents.spec.ts).
 

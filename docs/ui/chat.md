@@ -630,6 +630,23 @@ Shared cards, secretary replies and saved outputs use the same round **Copy link
 
 See [the browser checks](../../tests/chat-secretary.spec.ts) and [the delivery rules](../../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031).
 
+### Watching a program work for the secretary
+
+When the question names an agent program on the asker's own computer, as in "@Nova let Codex file this as an issue", that program does the work ([decision 0149](../decisions/0149-agents-on-own-computers.md)). A window under the question shows it to the asker alone. Everyone else sees the question and, once it is sent, the reply.
+
+| Part | Here |
+| --- | --- |
+| Window | Up to 420px wide and at the end of the message, the same width whatever its words, and the full column on a phone. A 1px outline, 12px corners, 10px 12px padding |
+| Head | A 32px sign of a computer, "Codex · Studio Mac", the state with the time worked, then 32px buttons for **Stop**, while it goes on, and **Open in assistant**, which opens the conversation in the side panel |
+| Steps | The newest two while it works, one line each. "5 steps" opens the last six in full and says how many earlier ones are in the assistant. Commands and file names stand in code letters |
+| Question | The command or the change in code letters on its own ground, up to 180px high and then scrolling, with a shade while there is more below. **Don't allow** and **Allow** stand under it. A command outside the sandbox has a line in the warning color: it runs with the network and the person's sign-ins on that computer |
+| Question about the workspace | What it would change here, as a message it would send, has the assistant's title, the action, the text on a ground of its own in ordinary letters and a link to the request. Nothing is said of the computer |
+| Over | Done or stopped is one quiet line that still opens the steps. The draft to review follows it. Failed, or could not start, keeps the window and says why |
+
+The window grows without moving what the reader looks at. At the end of the conversation or thread the end stays in sight. Answering or stopping from the keyboard keeps the focus on the window. A screen reader hears its state and neither the steps nor the clock. It is read again when the program reports something, and every two seconds only while it works and the page is visible.
+
+`ProgramWork` in the Copilot manifest draws the window, so the question is the same component as in the assistant. Chat keeps only its place. See [the browser checks](../../tests/chat-program-work.spec.ts).
+
 ## Group & space collage avatars and custom covers
 
 Extends Google Chat's rounded-square space tile (`border-radius = 25%`, `--ow-color-surface-tonal` `#f0f4f9`, measured on 2026-11-23 above) uniformly to both group conversations (`group`) and spaces (`space`) with a WeChat-style balanced member collage by default and optional custom uploaded cover override. Verified in real Chrome at `1440 × 900` (desktop) and `390 × 844` (phone) with zero horizontal overflow in [chat-group-avatars.spec.ts](../../tests/chat-group-avatars.spec.ts):
