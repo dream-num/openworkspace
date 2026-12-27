@@ -4,7 +4,8 @@ import { useWidgetAction, useWidgetData, useWidgetReport, WidgetWaiting } from "
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import { formatWhen } from "@open-workspace/client-core/model";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { Avatar } from "@open-workspace/client-core/PersonAvatar";
+import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { canPreviewResource, ResourceCardThumbnail } from "@open-workspace/client-core/ResourceCard";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
@@ -130,11 +131,12 @@ const sampleLines = (t: T): Line[] => ["them1", "them2", "me1", "them3", "maya"]
 }));
 
 /** Whom a conversation is with. Beside something said in a group, with `speaker`, it is the one who said it. */
-function Face({ talk, size, speaker, still, children }: { talk: Talk; size: number; speaker?: boolean; still?: boolean; children?: ReactNode }) {
+function Face({ talk, size, speaker, still, plain, children }: { talk: Talk; size: number; speaker?: boolean; still?: boolean; plain?: boolean; children?: ReactNode }) {
   const one = talk.group ? speaker ? talk.by : undefined : talk.person;
-  // The card of the person comes on hover and focus. Pressed, a face does what the link or the button around it does.
-  return <span className="cm-face" data-square={!one || undefined} onClickCapture={event => event.stopPropagation()} style={{ "--size": size + "px" } as CSSProperties}>
-    {one ? <PersonChip id={one.id} name={one.name} picture={one.picture} size={size} avatarOnly embedded defer={still}/> : <ConversationAvatar conversation={talk.group ?? { id: talk.id, name: talk.name }} size={size}/>}
+  return <span className="cm-face" data-square={!one || undefined} style={{ "--size": size + "px" } as CSSProperties}>
+    {!one ? <ConversationAvatar conversation={talk.group ?? { id: talk.id, name: talk.name }} size={size}/>
+      : plain ? <Avatar user={one} size={size}/>
+      : <PersonChip id={one.id} name={one.name} picture={one.picture} size={size} avatarOnly defer={still}/>}
     {one && talk.group && <i><Users size={14} aria-hidden/></i>}
     {children}
   </span>;
@@ -320,12 +322,22 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
 
   if (size === "icon") {
     const faces = (count ? talks.filter(({ waiting }) => waiting) : talks).slice(0, compact || !count ? 1 : 3);
+    const label = t("chat.desk.latest", { name: talk.name, text: talk.text, count });
+    const sender = compact && (faces[0].person ?? faces[0].by);
+    const heap = <span className="cm-heap">{faces.map(each => <Face key={each.id} talk={each} size={compact ? 48 : 46} speaker still={preview} plain={compact}/>)}{compact && count > 0 && <b>{displayNumber(count)}</b>}</span>;
+    // On a phone the picture is the whole shortcut, even when it shows the sender in a group.
+    if (sender) return <Widget compact={compact} className="cm">
+      <PersonName id={sender.id} entry={sender} label={label} defer={preview} className="cm-icon" onActivate={() => { window.location.hash = href(talk.id); }}>
+        {heap}
+      </PersonName>
+    </Widget>;
     return <Widget compact={compact} className="cm">
-      <a className="cm-icon" {...open(talk)} aria-label={t("chat.desk.latest", { name: talk.name, text: talk.text, count })}>
-        <span className="cm-heap">{faces.map(each => <Face key={each.id} talk={each} size={compact ? 48 : 46} speaker still={preview}/>)}{compact && count > 0 && <b>{displayNumber(count)}</b>}</span>
+      <div className="cm-icon">
+        {heap}
         {!compact && (count ? <span className="cm-count"><Figure>{displayNumber(count)}</Figure><small>{t("chat.desk.unread")}</small></span>
           : <span className="cm-count"><strong><UserText>{talk.name}</UserText></strong><small>{time(talk.at)}</small></span>)}
-      </a>
+        <a {...open(talk)} aria-label={label}/>
+      </div>
     </Widget>;
   }
   if (size === "small") {
@@ -338,14 +350,15 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
           : !compact && talk.waiting && <span className="cm-quick">{acts(talk)}</span>}
       </div>
       <div className="cm-foot">
-        {!writing && <a className="cm-who" {...open(talk)}><Face talk={talk} size={compact ? 36 : 44} speaker still={preview}/>
-          <span><b className="wk-head"><UserText>{talk.name}</UserText></b>{!compact && <small className="wk-note">{time(talk.at)}</small>}</span></a>}
+        {!writing && <div className="cm-who"><Face talk={talk} size={compact ? 36 : 44} speaker still={preview}/>
+          <a {...open(talk)}><b className="wk-head"><UserText>{talk.name}</UserText></b>{!compact && <small className="wk-note">{time(talk.at)}</small>}</a></div>}
         {talk.answerable && (compact ? writing ? field(talk, true, () => leave(talk)) : !own && <Button variant="tonal" size="sm" data-talk={talk.id} onClick={() => hold(talk)}>{t("chat.desk.reply")}</Button> : field(talk))}
       </div>
     </div></Widget>;
   }
   if (size === "medium" && held) return <Widget compact={compact} className="cm"><div ref={board} className="cm-answer">
-    <a className="cm-with" {...open(held)}><Face talk={held} size={compact ? 40 : 64} speaker still={preview}/><b><UserText>{held.name}</UserText></b><small className="wk-note">{time(held.at)}</small></a>
+    <div className="cm-with"><Face talk={held} size={compact ? 40 : 64} speaker still={preview}/>
+      <a {...open(held)}><b><UserText>{held.name}</UserText></b><small className="wk-note">{time(held.at)}</small></a></div>
     <div className="cm-top" data-answered={own?.text ? "" : undefined}>
       <a className="cm-bubble" {...open(held)}><span>{words(held)}</span>{own && !own.text && <i className="cm-liked" aria-hidden>{LIKE}</i>}</a>
       {own?.text && <p className="cm-bubble cm-own"><span><UserText>{own.text}</UserText></span></p>}
@@ -361,7 +374,8 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
       {row.map(each => <li key={each.id} data-tone={each.waiting ? "loud" : "quiet"}>
         {each.answerable ? <button type="button" className="cm-bubble" data-talk={each.id} title={t("chat.desk.replyTo", { name: each.name })} onClick={() => hold(each)}><span>{words(each)}</span></button>
           : <a className="cm-bubble" {...open(each)}><span>{words(each)}</span></a>}
-        <a className="cm-under" {...open(each)}><Face talk={each} size={compact ? 38 : 46} speaker still={preview}>{each.waiting && <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")}/>}</Face><b><UserText>{each.name}</UserText></b></a>
+        <div className="cm-under"><Face talk={each} size={compact ? 38 : 46} speaker still={preview}>{each.waiting && <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")}/>}</Face>
+          <a {...open(each)}><b><UserText>{each.name}</UserText></b></a></div>
         {each.waiting && !compact && <IconButton icon={MarkChatRead} label={t("chat.desk.markOne", { name: each.name })} title={t("chat.markAsRead")} size="sm" className="cm-tick" disabled={!!busy} onClick={() => mark(each)}/>}
       </li>)}
     </ul></div></Widget>;
@@ -372,13 +386,17 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
   const across = size === "xlarge" && !beside;
   const others = across ? talks.slice(0, compact ? 6 : 9) : talks.filter(each => each !== talk).slice(0, compact ? 3 : 6);
   return <Widget compact={compact} className="cm"><div ref={board} className="cm-room" onPointerEnter={() => setFront(now => now ?? talk.id)} onFocusCapture={() => setFront(now => now ?? talk.id)} data-beside={beside || undefined} data-across={across || undefined}>
-    {beside && <ul className="cm-list">{talks.slice(0, 6).map(each => <li key={each.id}><button type="button" aria-pressed={each === talk} onClickCapture={() => hold(each)}>
-      <Face talk={each} size={40} still={preview}/><span><b><UserText>{each.name}</UserText></b><small>{words(each)}</small></span>
-      {each.waiting ? <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")}/> : <time>{time(each.at)}</time>}
-    </button></li>)}</ul>}
+    {beside && <ul className="cm-list">{talks.slice(0, 6).map(each => <li key={each.id}>
+      <Face talk={each} size={40} still={preview}/>
+      <button type="button" aria-pressed={each === talk} onClick={() => hold(each)}>
+        <span><b><UserText>{each.name}</UserText></b><small>{words(each)}</small></span>
+        {each.waiting ? <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")}/> : <time>{time(each.at)}</time>}
+      </button>
+    </li>)}</ul>}
     {across && <div className="cm-others">{others.map(each => <Other key={each.id} talk={each} size={compact ? 42 : 48} on={each === talk} pick={hold} still={preview}/>)}</div>}
     <header className="cm-head">
-      <a className="cm-who" {...open(talk)}>{!across && <Face talk={talk} size={compact ? 40 : 44} still={preview}/>}<span><b className="wk-head"><UserText>{talk.name}</UserText></b><small className="wk-note">{time(talk.at)}</small></span></a>
+      <div className="cm-who">{!across && <Face talk={talk} size={compact ? 40 : 44} still={preview}/>}
+        <a {...open(talk)}><b className="wk-head"><UserText>{talk.name}</UserText></b><small className="wk-note">{time(talk.at)}</small></a></div>
       {size === "large" && <div className="cm-others">{others.map(each => <Other key={each.id} talk={each} size={36} pick={hold} still={preview}/>)}</div>}
     </header>
     <Exchange talk={talk} me={me} said={own} wide={size === "xlarge" && !compact} preview={preview}/>
@@ -389,7 +407,13 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
 /** Another conversation, as a face to turn to. */
 function Other({ talk, size, on, pick, still }: { talk: Talk; size: number; on?: boolean; pick(talk: Talk): void; still?: boolean }) {
   const t = useT();
-  return <button type="button" className="cm-other" aria-pressed={!!on} aria-label={t(talk.waiting ? "chat.desk.showNew" : "chat.desk.show", { name: talk.name })} title={talk.name} onClickCapture={() => pick(talk)}>
-    <Face talk={talk} size={size} still={still}/>{talk.waiting && <i className="cm-dot"/>}
+  const label = t(talk.waiting ? "chat.desk.showNew" : "chat.desk.show", { name: talk.name });
+  const dot = talk.waiting && <i className="cm-dot"/>;
+  // The face is the entire shortcut. Keep its action on the trigger, outside the profile and its controls.
+  if (talk.person) return <PersonName id={talk.person.id} entry={talk.person} label={label} defer={still} onActivate={() => pick(talk)} pressed={on}>
+    <span className="cm-other"><Avatar user={talk.person} size={size}/>{dot}</span>
+  </PersonName>;
+  return <button type="button" className="cm-other" aria-pressed={!!on} aria-label={label} title={talk.name} onClick={() => pick(talk)}>
+    <Face talk={talk} size={size} still={still}/>{dot}
   </button>;
 }
