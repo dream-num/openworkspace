@@ -165,6 +165,17 @@
     };
   }
 
+  // The page and its editors have the client's main color. An organization's own, which the page writes on the root,
+  // goes before it.
+  const accent = new CSSStyleSheet();
+  const paints = (shades) => accent.replaceSync(`:root:root { ${shades} }`);
+  paints(given.accent);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, accent];
+  globalThis.openWorkspaceAccent = (shades) => {
+    paints(shades);
+    window.dispatchEvent(new Event("ow-tokens"));
+  };
+
   // What the client shows itself is not shown twice. A sheet of this kind is not the page's to allow.
   if (given.hides.length) {
     const sheet = new CSSStyleSheet();

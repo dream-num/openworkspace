@@ -8,10 +8,16 @@ pub struct Route {
 }
 
 impl Route {
+    /// What the client asks its pages for: the pack that draws an editor without the workspace's rail and bar.
+    pub const PACK: &str = "?pack=google";
+
     /// Reads `#/chat/x`, `/#/chat/x` or a whole address of this workspace. Anything else is no place here.
     pub fn parse(link: &str, address: &str) -> Option<Self> {
         let inside = link.strip_prefix(address).unwrap_or(link);
-        let hash = inside.trim_start_matches('/').strip_prefix("#/")?;
+        let inside = inside.trim_start_matches('/');
+        // A page inside the client is asked for with this, and says it in the links that it makes.
+        let inside = inside.strip_prefix(Self::PACK).unwrap_or(inside);
+        let hash = inside.strip_prefix("#/")?;
         let (path, query) = hash.split_once('?').unwrap_or((hash, ""));
         Some(Self {
             path: path
@@ -113,6 +119,9 @@ mod tests {
         assert_eq!(route.get("commentId"), Some("c&d"));
         assert_eq!(route.to_string(), "#/file/a%20b?commentId=c%26d&x=1");
         assert_eq!(Route::parse(&format!("{at}/{route}"), at), Some(route));
+        let inside = Route::parse(&format!("{at}/?pack=google#/file/a"), at);
+        assert_eq!(inside, Some(Route::of(["file", "a"])));
+        assert_eq!(Route::parse(&format!("{at}/?invite=x#/file/a"), at), None);
         assert_eq!(Route::parse("https://elsewhere.example/#/file/a", at), None);
         assert_eq!(Route::parse("https://example.com", at), None);
     }

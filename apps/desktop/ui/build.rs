@@ -93,6 +93,8 @@ const ROLES: [&str; 69] = [
     "rich-text-red",
     "rich-text-blue",
 ];
+/// The shades of a palette's main color, which the editors that the page draws are colored with.
+const SHADES: [u16; 10] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
 /// How many colors a pack has for the names of people without a picture.
 const AVATARS: usize = 8;
 
@@ -123,6 +125,7 @@ fn main() {
     println!("cargo:rerun-if-changed=tokens");
     for (id, pack, palette, own) in PALETTES {
         writeln!(out, "    Palette {{ id: {id:?},").unwrap();
+        let mut accent = vec![];
         for mode in ["light", "dark"] {
             let mut tokens = BTreeMap::new();
             let mut files = vec!["shared".to_owned(), mode.to_owned()];
@@ -154,6 +157,9 @@ fn main() {
                     .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
                 collect(&serde_json::from_str(&text).unwrap(), "", &mut tokens);
             }
+            accent = SHADES
+                .map(|shade| color(&tokens, &format!("palette.primary.{shade}")) >> 8)
+                .into();
             writeln!(out, "        {mode}: Colors {{").unwrap();
             for role in ROLES {
                 writeln!(
@@ -166,7 +172,11 @@ fn main() {
             }
             writeln!(out, "        }},").unwrap();
         }
-        writeln!(out, "    }},").unwrap();
+        writeln!(out, "        accent: &[").unwrap();
+        for (shade, color) in SHADES.iter().zip(accent) {
+            writeln!(out, "            ({shade}, {color:#08x}),").unwrap();
+        }
+        writeln!(out, "        ] }},").unwrap();
     }
     out.push_str("];\n");
     // The same in every palette of a pack, and the client has one arrangement: the first pack's.

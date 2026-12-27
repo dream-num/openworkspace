@@ -140,6 +140,8 @@ pub struct WebPage {
     /// What the page was started with.
     language: Language,
     dark: bool,
+    /// The client's main color in its shades, in the page's own words for them.
+    accent: String,
     zoom: usize,
     find: Option<(Entity<Find>, Subscription)>,
     /// Whether something was typed or clicked since the page began.
@@ -245,6 +247,7 @@ impl WebPage {
             title: SharedString::default(),
             language: cx.language(),
             dark: cx.global::<Look>().dark,
+            accent: accent(cx),
             zoom: NORMAL,
             find: None,
             touched: false,
@@ -412,10 +415,11 @@ impl WebPage {
         cx.notify();
     }
 
-    /// The page's own window, with the Google pack: that one draws an editor without the workspace's rail and bar.
+    /// The page's own window.
     fn address(&self, cx: &App) -> String {
         let home = &Workspace::of(cx).api;
-        home.address().at(&format!("/?pack=google{}", self.route))
+        home.address()
+            .at(&format!("/{}{}", Route::PACK, self.route))
     }
 
     fn script(&self, cx: &App) -> Script {
@@ -426,6 +430,7 @@ impl WebPage {
             "places": self.places,
             "language": self.language.tag(),
             "dark": self.dark,
+            "accent": self.accent,
             "webkit": !cfg!(windows),
             "still": self.part.still,
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
@@ -444,6 +449,7 @@ impl WebPage {
     fn load(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.language = cx.language();
         self.dark = cx.global::<Look>().dark;
+        self.accent = accent(cx);
         self.touched = false;
         (self.drawn, self.heads, self.turns_to) = (false, None, None);
         self.given_up = false;
@@ -712,6 +718,12 @@ impl WebPage {
                 native.set_background(cx.paint().surface, cx);
             }
         }
+        let accent = accent(cx);
+        if self.accent != accent {
+            let to = serde_json::json!(accent);
+            self.accent = accent;
+            let _ = self.run(&format!("openWorkspaceAccent({to}); 0"));
+        }
         if self.language != cx.language() && !self.leaving {
             self.language = cx.language();
             cx.defer_in(window, |this, window, cx| {
@@ -849,6 +861,13 @@ impl Render for WebPage {
     }
 }
 
+/// The main color of the client's palette, as the page names the shades of its own.
+fn accent(cx: &App) -> String {
+    let shades = cx.global::<Look>().palette.accent.iter();
+    shades
+        .map(|(shade, color)| format!("--ow-palette-primary-{shade}: #{color:06x};"))
+        .collect()
+}
 fn script(given: &serde_json::Value) -> String {
     SCRIPT.replacen("GIVEN", &given.to_string(), 1)
 }

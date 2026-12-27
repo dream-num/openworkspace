@@ -4,6 +4,8 @@ pub struct Palette {
     pub id: &'static str,
     pub light: Colors,
     pub dark: Colors,
+    /// The main color in its shades, as 0xRRGGBB, the same in light and dark.
+    pub accent: &'static [(u16, u32)],
 }
 
 include!(concat!(env!("OUT_DIR"), "/palettes.rs"));
