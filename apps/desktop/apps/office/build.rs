@@ -47,10 +47,12 @@ enum Form {
     Many,
 }
 
+/// A checkout on Windows ends its lines with two marks, and what follows looks for one.
 fn read(path: &str) -> String {
     let path = format!("{ROOT}/{path}");
     println!("cargo:rerun-if-changed={path}");
-    fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"))
+    let text = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
+    text.replace("\r\n", "\n")
 }
 fn write(name: &str, text: &str) {
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join(name);
