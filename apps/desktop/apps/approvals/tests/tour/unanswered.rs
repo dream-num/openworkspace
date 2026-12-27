@@ -32,6 +32,7 @@ fn says_that_nothing_answers() {
         let (title, _) = waiting.first().expect("a request that waits");
         let request = format!("request {title}");
 
+        reach(&mut tour, "requests", &request);
         cut(&mut tour, &relay);
         tour.click(&request);
         again(&mut tour, &relay, "request", "leave-place");
@@ -95,6 +96,15 @@ fn says_that_no_template_came() {
             };
             cut(&mut tour, &relay);
             go(&mut tour, Route::of(["approvals", place]));
+            settle(&mut tour);
+            if place == "new" && !tour.sees("retry") {
+                // The templates came before the line was cut, and only what else the dialog reads did not.
+                tour.wait("definitions-again");
+                relay.mend();
+                tour.click("definitions-again");
+                tour.wait_gone("definitions-again");
+                continue;
+            }
             again(&mut tour, &relay, place, shown);
         }
     }

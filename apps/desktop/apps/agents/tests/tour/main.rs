@@ -252,7 +252,8 @@ fn connects(look: &str, language: Language) {
     tour.bring("access");
     tour.shot("access");
     tour.click("access");
-    tour.wait("part access");
+    // The page of permissions, which the settings' list has beside it.
+    tour.wait("pending-changes");
 }
 
 /// What of one's work was used for learning. The organization learns while the tour runs.
