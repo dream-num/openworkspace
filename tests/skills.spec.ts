@@ -455,6 +455,10 @@ test("FAT-14: Ada chooses her skill in a flow's Ask step; turned off, the checks
   try {
     await page.reload();
     await expect(page.locator(".fl-card-finding").filter({ hasText: `技能“${skill.name}”已关闭或不可用` })).toContainText("请在自动化的“技能”中开启");
+    // What is wrong stands under the step. The step's menu and its grip stay in its own line, beside the sign.
+    const card = page.locator(".fl-card", { has: page.locator('[data-pointer="/do/0/summarize"]') });
+    const middle = async (part: string) => { const box = (await card.locator(part).boundingBox())!; return box.y + box.height / 2; };
+    for (const part of [".fl-step-menu .popover-trigger", ".fl-grip", ".fl-card-problem"]) expect(Math.abs(await middle(part) - await middle(".fl-card-main")), part).toBeLessThan(4);
 
     // A skill can be turned off after activation. Both the run and the step must explain how to fix it.
     const started = await capability<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live" });

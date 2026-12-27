@@ -936,6 +936,9 @@
 .fl-step-menu .popover-trigger { width: 32px; height: 32px; color: inherit; }
 .fl-step-menu .popover-items button { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .fl-editor .fl-grip { inset-inline-end: 44px; top: calc(50% - 12px); }
+/* What is wrong stands under the step, and these stay in the step's own line beside its sign. */
+.fl-editor .fl-card:has(> .fl-card-finding) > .fl-step-menu { top: 16px; }
+.fl-editor .fl-card:has(> .fl-card-finding) > .fl-grip { top: 20px; }
 @container (max-width: 400px) {
   .fl-edit-tools { margin-inline: auto; }
   .fl-edit-tools .fl-tab { padding-inline: 6px; gap: 4px; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
