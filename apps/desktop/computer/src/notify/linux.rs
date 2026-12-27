@@ -5,15 +5,12 @@
 //! The specification: <https://specifications.freedesktop.org/notification-spec/latest/>.
 
 use super::{Allowed, Answer, Done, Heard, Note, Settings, System, Told};
+use futures_util::StreamExt;
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
 };
-use zbus::{
-    blocking::{Connection, Proxy},
-    names::BusName,
-    zvariant::Value,
-};
+use zbus::{Connection, Proxy, Variant, block_on, names::BusName};
 
 /// The name of the client's entry, which says its name and its picture (`package/open-workspace.desktop`).
 const ENTRY: &str = "open-workspace";
@@ -63,28 +60,30 @@ pub struct Desktop {
 
 impl Desktop {
     fn open(name: String, heard: Heard) -> Self {
-        let bus = Connection::session().ok();
-        let service = bus.as_ref();
-        let service = service.and_then(|bus| Proxy::new(bus, SERVICE, PLACE, SERVICE).ok());
-        let mut this = Self {
-            name,
-            bus,
-            service,
-            abilities: vec![],
-            stand: Stand::default(),
-        };
+        Self::on(block_on(Connection::session()).ok(), name, heard)
+    }
+    fn on(bus: Option<Connection>, name: String, heard: Heard) -> Self {
         // Asking starts a service that waits for the first who needs it. Without an answer there is none.
-        let abilities = this.service.as_ref();
-        match abilities.map(|service| service.call("GetCapabilities", &())) {
-            Some(Ok(abilities)) => this.abilities = abilities,
-            _ => this.service = None,
-        }
-        if let Some(service) = this.service.clone() {
-            let stand = this.stand.clone();
+        let ask = async |bus| {
+            let service = Proxy::new(bus, SERVICE, PLACE, SERVICE).await?;
+            let abilities: Vec<String> = service.call("GetCapabilities", &()).await?;
+            zbus::Result::Ok((service, abilities))
+        };
+        let found = bus.as_ref().and_then(|bus| block_on(ask(bus)).ok());
+        let (service, abilities) = found.unzip();
+        let stand = Stand::default();
+        if let Some(service) = service.clone() {
+            let stand = stand.clone();
             let thread = std::thread::Builder::new().name("notifications-heard".into());
             let _ = thread.spawn(move || listen(&service, &stand, &heard));
         }
-        this
+        Self {
+            name,
+            bus,
+            service,
+            abilities: abilities.unwrap_or_default(),
+            stand,
+        }
     }
     fn can(&self, ability: &str) -> bool {
         self.abilities.iter().any(|known| known == ability)
@@ -107,22 +106,22 @@ impl Desktop {
             }
         }
         let mut hints = HashMap::from([
-            ("desktop-entry", Value::from(ENTRY)),
-            ("category", Value::from("im.received")),
+            ("desktop-entry", Variant::from(ENTRY)),
+            ("category", Variant::from("im.received")),
         ]);
         if note.sounds {
-            hints.insert("sound-name", Value::from("message-new-instant"));
+            hints.insert("sound-name", Variant::from("message-new-instant"));
         } else {
-            hints.insert("suppress-sound", Value::from(true));
+            hints.insert("suppress-sound", Variant::from(true));
         }
         if let Some(reply) = &note.reply {
             hints.insert(
                 "x-kde-reply-placeholder-text",
-                Value::from(reply.hint.as_str()),
+                Variant::from(reply.hint.as_str()),
             );
             hints.insert(
                 "x-kde-reply-submit-button-text",
-                Value::from(reply.send.as_str()),
+                Variant::from(reply.send.as_str()),
             );
         }
         // Where the body may carry marks, words that look like one are not.
@@ -141,19 +140,17 @@ impl Desktop {
             known.map_or(0, |(number, _)| *number)
         };
         // -1 leaves it to the desktop how long it stands.
-        let number: u32 = service.call(
-            "Notify",
-            &(
-                self.name.as_str(),
-                before,
-                ENTRY,
-                note.title.as_str(),
-                body.as_str(),
-                actions,
-                hints,
-                -1i32,
-            ),
-        )?;
+        let said = (
+            self.name.as_str(),
+            before,
+            ENTRY,
+            note.title.as_str(),
+            body.as_str(),
+            actions,
+            hints,
+            -1i32,
+        );
+        let number: u32 = block_on(service.call("Notify", &said))?;
         let mut stand = self.stand.lock().unwrap_or_else(|held| held.into_inner());
         stand.insert(number, note);
         Ok(())
@@ -169,7 +166,7 @@ impl Desktop {
         };
         if let Some(service) = &self.service {
             for number in numbers {
-                let _: zbus::Result<()> = service.call("CloseNotification", &number);
+                let _: zbus::Result<()> = block_on(service.call("CloseNotification", &number));
             }
         }
     }
@@ -177,10 +174,11 @@ impl Desktop {
 
 /// Hears what the person does with a note, for as long as the bus is there.
 fn listen(service: &Proxy<'_>, stand: &Stand, heard: &Heard) {
-    let Ok(signals) = service.receive_all_signals() else {
+    let Ok(mut signals) = block_on(service.receive_all_signals()) else {
         return;
     };
-    for signal in signals {
+    // Each is waited for by itself, so that what hears of it may speak to the bus.
+    while let Some(signal) = block_on(signals.next()) {
         let header = signal.header();
         let Some(member) = header.member().map(|member| member.as_str().to_owned()) else {
             continue;
@@ -248,20 +246,209 @@ impl System for Desktop {
     fn count(&mut self, count: usize) {
         let Some(bus) = &self.bus else { return };
         let told = HashMap::from([
-            ("count", Value::from(count as i64)),
-            ("count-visible", Value::from(count > 0)),
+            ("count", Variant::from(count as i64)),
+            ("count-visible", Variant::from(count > 0)),
         ]);
-        let _ = bus.emit_signal(
+        let told = (format!("application://{ENTRY}.desktop"), told);
+        let _ = block_on(bus.emit_signal(
             None::<BusName<'_>>,
             "/io/openworkspace/desktop",
             "com.canonical.Unity.LauncherEntry",
             "Update",
-            &(format!("application://{ENTRY}.desktop"), told),
-        );
+            &told,
+        ));
     }
     /// Nobody would hear a click any more. The number goes too, since a dock keeps the last one.
     fn end(&mut self) {
         self.take(|_| true);
         self.count(0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::Reply;
+    use super::*;
+    use std::{
+        os::unix::net::UnixStream,
+        sync::mpsc::{Receiver, Sender, channel},
+        time::Duration,
+    };
+    use zbus::{Guid, OwnedVariant, connection::Builder};
+
+    #[derive(Debug)]
+    enum Asked {
+        Notify {
+            before: u32,
+            title: String,
+            body: String,
+            actions: Vec<String>,
+            hints: HashMap<String, OwnedVariant>,
+        },
+        Close(u32),
+    }
+    /// The service of a desktop that can do everything, and that gives every note the number 7.
+    struct Service(Mutex<Sender<Asked>>);
+    impl Service {
+        fn asked(&self, what: Asked) {
+            self.0.lock().unwrap().send(what).unwrap();
+        }
+    }
+    #[zbus::interface(name = "org.freedesktop.Notifications")]
+    impl Service {
+        fn get_capabilities(&self) -> Vec<String> {
+            ["actions", "inline-reply", "body-markup"]
+                .map(String::from)
+                .into()
+        }
+        #[allow(clippy::too_many_arguments)]
+        fn notify(
+            &self,
+            _name: String,
+            before: u32,
+            _icon: String,
+            title: String,
+            body: String,
+            actions: Vec<String>,
+            hints: HashMap<String, OwnedVariant>,
+            _stands: i32,
+        ) -> u32 {
+            self.asked(Asked::Notify {
+                before,
+                title,
+                body,
+                actions,
+                hints,
+            });
+            7
+        }
+        fn close_notification(&self, number: u32) {
+            self.asked(Asked::Close(number));
+        }
+    }
+
+    /// The service's end of the bus, what it was asked, the client's part and what that heard.
+    fn desktop() -> (Connection, Receiver<Asked>, Desktop, Receiver<Answer>) {
+        let (ours, theirs) = UnixStream::pair().unwrap();
+        let (asks, asked) = channel();
+        let service = std::thread::spawn(move || {
+            block_on(async {
+                Builder::unix_stream(theirs)
+                    .server(Guid::generate())
+                    .p2p()
+                    .serve_at(PLACE, Service(Mutex::new(asks)))
+                    .build()
+                    .await
+                    .unwrap()
+            })
+        });
+        let bus = block_on(Builder::unix_stream(ours).p2p().build()).unwrap();
+        let service = service.join().unwrap();
+        let (hears, heard) = channel();
+        let hears = Mutex::new(hears);
+        let hears: Heard = Arc::new(move |answer| {
+            let _ = hears.lock().unwrap().send(answer);
+        });
+        let desktop = Desktop::on(Some(bus), "Open Workspace".into(), hears);
+        (service, asked, desktop, heard)
+    }
+    fn note() -> Note {
+        Note {
+            id: "one".into(),
+            title: "Ada".into(),
+            body: "2 < 3 & more".into(),
+            link: "#/chat/one".into(),
+            read: Some("Mark as read".into()),
+            reply: Some(Reply {
+                label: "Reply".into(),
+                hint: "Write a message".into(),
+                send: "Send".into(),
+            }),
+            ..Note::default()
+        }
+    }
+    const SOON: Duration = Duration::from_secs(10);
+
+    #[test]
+    fn a_note_is_put_up_changed_and_taken_down() {
+        let (_service, asked, mut desktop, _heard) = desktop();
+        desktop.show(note());
+        desktop.show(note());
+        for place in [0, 7] {
+            let Ok(Asked::Notify {
+                before,
+                title,
+                body,
+                actions,
+                hints,
+            }) = asked.recv_timeout(SOON)
+            else {
+                panic!("the service was not asked for a note");
+            };
+            assert_eq!(before, place, "the second takes the first one's place");
+            assert_eq!(
+                (title.as_str(), body.as_str()),
+                ("Ada", "2 &lt; 3 &amp; more")
+            );
+            let buttons = [
+                "default",
+                "",
+                "inline-reply",
+                "Reply",
+                "read",
+                "Mark as read",
+            ];
+            assert_eq!(actions, buttons);
+            let said = |hint: &str| Variant::from(hints[hint].clone());
+            assert_eq!(said("desktop-entry"), Variant::from(ENTRY));
+            assert_eq!(said("suppress-sound"), Variant::from(true));
+            assert_eq!(
+                said("x-kde-reply-submit-button-text"),
+                Variant::from("Send")
+            );
+        }
+        desktop.keep(&["one".into()]);
+        desktop.remove(&["one".into()]);
+        assert!(matches!(asked.recv_timeout(SOON), Ok(Asked::Close(7))));
+    }
+
+    #[test]
+    fn what_a_person_does_with_a_note_is_heard() {
+        let (service, asked, mut desktop, heard) = desktop();
+        desktop.show(note());
+        asked.recv_timeout(SOON).unwrap();
+        let tell = |signal: &str, number: u32, what: &str| {
+            let told = (number, what);
+            block_on(service.emit_signal(None::<BusName<'_>>, PLACE, SERVICE, signal, &told))
+                .unwrap();
+        };
+        // The part that listens begins on a thread of its own, and nothing says when it does.
+        let first = (0..100).find_map(|_| {
+            tell("ActionInvoked", 7, "default");
+            heard.recv_timeout(Duration::from_millis(100)).ok()
+        });
+        let first = first.expect("a press is heard");
+        assert_eq!(
+            (first.link.as_str(), first.done),
+            ("#/chat/one", Done::Opened)
+        );
+        while heard.recv_timeout(Duration::from_millis(200)).is_ok() {}
+
+        tell("ActionInvoked", 8, "default");
+        tell("ActionInvoked", 7, "read");
+        tell("NotificationReplied", 7, "On my way");
+        let done = || heard.recv_timeout(SOON).unwrap().done;
+        assert_eq!(done(), Done::Read, "another program's note is not ours");
+        assert_eq!(done(), Done::Replied("On my way".into()));
+    }
+
+    #[test]
+    fn without_a_bus_there_are_no_notifications() {
+        let mut desktop = Desktop::on(None, "Open Workspace".into(), Arc::new(|_| {}));
+        let (told, allowed) = channel();
+        desktop.allowed(Box::new(move |answer| told.send(answer).unwrap()));
+        assert_eq!(allowed.recv().unwrap(), Allowed::No);
+        desktop.show(note());
+        desktop.end();
     }
 }

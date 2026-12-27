@@ -2,7 +2,8 @@
 //! the Secret Service on Linux). A computer without one keeps nothing, and the person connects again at the next start.
 
 use crate::Session;
-use keyring::{Entry, Error};
+use keyring_core::{CredentialStore, Entry, Error};
+use std::sync::{Arc, LazyLock};
 
 const SERVICE: &str = "Open Workspace";
 const ACCOUNT: &str = "session";
@@ -11,8 +12,21 @@ const ACCOUNT: &str = "session";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Unavailable;
 
+/// The system's own store, opened when it is first asked for.
+static STORE: LazyLock<Option<Arc<CredentialStore>>> = LazyLock::new(|| {
+    #[cfg(target_os = "macos")]
+    use apple_native_keyring_store::keychain::Store;
+    #[cfg(windows)]
+    use windows_native_keyring_store::Store;
+    #[cfg(target_os = "linux")]
+    use zbus_secret_service_keyring_store::Store;
+    let store: Arc<CredentialStore> = Store::new().ok()?;
+    Some(store)
+});
+
 fn entry() -> Result<Entry, Unavailable> {
-    Entry::new(SERVICE, ACCOUNT).map_err(|_| Unavailable)
+    let store = STORE.as_ref().ok_or(Unavailable)?;
+    Entry::new_in_store(store, SERVICE, ACCOUNT).map_err(|_| Unavailable)
 }
 
 /// Where a session is kept. The application asks it; a test gives it a place of its own.

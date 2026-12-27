@@ -54,7 +54,7 @@ sha2 = "0.11"
 tempfile = "3"
 base64 = "0.23"
 getrandom = "0.4"
-keyring = "4.2"
+keyring-core = "1"
 # The signature of an update, with the library TLS uses.
 ring = "0.17"
 semver = { version = "1", features = ["serde"] }

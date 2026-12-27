@@ -106,7 +106,7 @@ windows = { version = "0.62", features = [
 ] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-ashpd = { version = "0.13", default-features = false, features = ["screenshot"] }
+ashpd = { version = "0.14", default-features = false, features = ["async-io", "screenshot"] }
 x11rb = "0.13"
 
 [dev-dependencies]

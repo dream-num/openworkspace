@@ -153,7 +153,7 @@ The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/
 | `gpui-kit-assets` 1.1.0 | The icons `gpui-component`'s own controls draw | Apache-2.0, and the icons ISC |
 | `jiff` 1 | Times in the person's time zone, as `gpui-component` has them | MIT or Unlicense, used under MIT |
 | `image` 0.25, `anyhow` 1, `futures-channel`, `futures-util` 0.3 | The tour's pictures; errors of the icon source; answers on their way to the window | MIT or Apache-2.0 |
-| `keyring` 4.2 | The system's keychain | MIT or Apache-2.0 |
+| `keyring-core` 1 with `apple-native-keyring-store` 1, `windows-native-keyring-store` 1 and `zbus-secret-service-keyring-store` 2 | The system's keychain | MIT or Apache-2.0 |
 | `objc2-web-kit` 0.3 | The system's web view on macOS ([decision 0146](decisions/0146-web-views-in-the-desktop-client.md)) | Zlib, Apache-2.0 or MIT |
 | `gpui-webview` 1.1.0, `wry` 0.57, `webview2-com` 0.39, `webkit2gtk` 2.0, `gtk` 0.18, `gdkx11` 0.18, `x11` 2.21 | The system's web view on Windows and Linux, and the windows it stands in | Apache-2.0; Apache-2.0 or MIT; MIT for the rest |
 | `html5ever` 0.27, `markup5ever_rcdom` 0.3, `tempfile` 3 | Reads the HTML of a mail so that the client can draw it itself; attachments on their way to another program | MIT or Apache-2.0 |
@@ -164,8 +164,8 @@ The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/
 | `libwebrtc` 0.5.2 and `webrtc-sys` 0.4.2, with Google's WebRTC as LiveKit builds it | Calls: connections, formats, echo cancellation, the sound devices and the capture of screens. On Linux its libvpx and Opus write and read recordings as well | Apache-2.0; WebRTC BSD-3-Clause, with parts under BSD, MIT, ISC, Apache-2.0 and zlib licenses |
 | `objc2-av-foundation` 0.3, `nokhwa` 0.10 with `v4l` 0.14 | The camera, on a Mac and on Windows and Linux | MIT, Apache-2.0 or Zlib; Apache-2.0; MIT |
 | `cpal` 0.18 with `coreaudio-rs` 0.14 and `alsa` 0.11 | The microphone and the speaker for a voice message, by the system's own library. On Linux it is linked to the system's `libasound` | Apache-2.0; MIT or Apache-2.0 |
-| `objc2-screen-capture-kit` 0.3 with `objc2-avf-audio`, `objc2-core-audio-types` and the frameworks' crates, `windows` 0.62, `x11rb` 0.13, `ashpd` 0.13 | Pictures of the screen, and recordings with the system's own encoders and decoders, on macOS, Windows, X11 and Wayland | Zlib, Apache-2.0 or MIT; MIT or Apache-2.0; MIT or Apache-2.0; MIT |
-| `objc2-user-notifications`, `objc2-app-kit`, `objc2-foundation` 0.3, `block2` 0.6, `windows` 0.62, `zbus` 5 | The system's notifications with their buttons, and the number on the client's icon, on macOS, Windows and Linux. GPUI brings all of them | Zlib, Apache-2.0 or MIT; MIT; MIT or Apache-2.0; MIT |
+| `objc2-screen-capture-kit` 0.3 with `objc2-avf-audio`, `objc2-core-audio-types` and the frameworks' crates, `windows` 0.62, `x11rb` 0.13, `ashpd` 0.14 | Pictures of the screen, and recordings with the system's own encoders and decoders, on macOS, Windows, X11 and Wayland | Zlib, Apache-2.0 or MIT; MIT or Apache-2.0; MIT or Apache-2.0; MIT |
+| `objc2-user-notifications`, `objc2-app-kit`, `objc2-foundation` 0.3, `block2` 0.6, `windows` 0.62, `zbus` 6 | The system's notifications with their buttons, and the number on the client's icon, on macOS, Windows and Linux. GPUI brings all of them | Zlib, Apache-2.0 or MIT; MIT; MIT or Apache-2.0; MIT |
 | `usvg` 0.49 | Tells where a part of an emoji's drawing lies, to move it. GPUI draws with the same version | Apache-2.0 or MIT |
 | `nanomp3` 0.2 | Reads the MP3 a model's voice answers. minimp3 in Rust, without a library in another language | MIT or Apache-2.0 |
 | `regex` 1 | The expression that an answer to a form has to fit, checked before it is sent as on the page. GPUI brings the same version | MIT or Apache-2.0 |
