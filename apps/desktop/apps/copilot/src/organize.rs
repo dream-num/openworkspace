@@ -18,7 +18,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, line, lines, note},
     markdown::markdown,
-    parts::{Parts, column, quiet, row},
+    parts::{Parts, bare, column, quiet, row},
     texts::Given,
 };
 use serde::Deserialize;
@@ -256,7 +256,7 @@ fn proposed(
         .loading(board.busy)
         .disabled(board.busy || board.sheet.chosen.is_empty())
         .on_click(cx.listener(|board, _, window, cx| apply(board, window, cx)));
-    let no = press("drop-order", "copilot.driveOrganize.cancel", cx)
+    let no = bare(press("drop-order", "copilot.driveOrganize.cancel", cx), cx)
         .disabled(board.busy)
         .on_click(cx.listener(|board, _, _, cx| {
             board.sheet.plan = None;

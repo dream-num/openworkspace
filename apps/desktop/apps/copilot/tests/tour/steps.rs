@@ -1,6 +1,7 @@
 //! A walk that is written down in a file, for pictures beside the page's: `OWS_TOUR_STEPS` names it. Each step is an
 //! array of what is done and with what.
 
+use gpui::{PlatformInput, ScrollDelta, ScrollEvent, point, px};
 use ows_ui::Language;
 use serde_json::Value;
 use std::time::Duration;
@@ -37,6 +38,22 @@ fn steps() {
                 "hover" => tour.hover(&text(1)),
                 "bring" => tour.bring(&text(1)),
                 "scroll" => tour.scroll(&text(1), number(2)),
+                // Over a place of the window, where nothing has a name.
+                "wheel" => {
+                    let turned = ScrollEvent {
+                        position: point(px(number(1)), px(number(2))),
+                        delta: ScrollDelta::Pixels(point(px(0.), px(-number(3)))),
+                        ..Default::default()
+                    };
+                    tour.update(|window, cx| {
+                        window.dispatch_event(PlatformInput::Scroll(turned), cx);
+                    });
+                }
+                "carry" => {
+                    tour.take_up(&text(1));
+                    tour.carry_by(number(2), 0.);
+                    tour.let_go();
+                }
                 "write" => tour.write(&text(1)),
                 "keys" => tour.keys(&text(1)),
                 "pass" => tour.pass(Duration::from_millis(number(1) as u64)),

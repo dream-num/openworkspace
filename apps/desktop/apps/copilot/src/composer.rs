@@ -3,23 +3,22 @@
 
 use crate::{
     attach::{Attached, File},
-    bounds::sign,
     dictate::Dictates,
+    mention::Offers,
     mode::Mode,
     on_screen::OnScreen,
+    plus::Adds,
     sources::{self, Kept, Source},
 };
 use gpui::{
     AnyElement, AppContext, BoxShadow, ClipboardEntry, ClipboardItem, Context, Entity,
-    EventEmitter, ExternalPaths, FocusHandle, Focusable, Hsla, IntoElement, MouseButton,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, deferred, div, prelude::*,
-    px, relative,
+    EventEmitter, ExternalPaths, FocusHandle, Focusable, IntoElement, ParentElement, Render,
+    SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
-    button::{Button, ButtonVariants},
+    Disableable, Sizable,
+    button::{Button, ButtonCustomVariant, ButtonVariants},
     input::{Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Textarea, TextareaState},
-    menu::DropdownMenu,
 };
 use ows_api::{
     copilot::{SkillList, SkillListInput, UploadPrepareOutput, skill_get::Skill as Skill2},
@@ -29,13 +28,16 @@ use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Named, Paints, Route, Words, Workspace,
     beside::{self, Now},
-    parts::{column, glyph, icon_button, lifted, menu_item, quiet, resting, row},
+    look::over,
+    palette::Paint,
+    parts::{column, glyph, row, shade, symbol},
+    tip::Tip,
     voice::{Clip, Recorded, Recorder},
 };
-use std::{
-    sync::{Arc, Mutex},
-    time::Duration,
-};
+use std::sync::{Arc, Mutex};
+
+/// How large the round buttons are.
+const ROUND: f32 = 32.;
 
 /// What the composer asks of the conversation around it.
 pub enum Wish {
@@ -66,25 +68,6 @@ pub struct Message {
     pub input: Option<String>,
     /// The conversation it goes to, once there is one.
     pub session: Option<String>,
-}
-
-enum Offer {
-    Skill(Box<Skill2>),
-    Source(Source),
-}
-impl Offer {
-    fn name(&self) -> &str {
-        match self {
-            Self::Skill(skill) => &skill.name,
-            Self::Source(source) => &source.name,
-        }
-    }
-}
-struct Offers {
-    /// Where the `@` stands.
-    start: usize,
-    list: Vec<Offer>,
-    chosen: usize,
 }
 
 pub struct Composer {
@@ -121,10 +104,15 @@ pub struct Composer {
     pub beside: Option<Entity<Now>>,
     skills: Vec<Skill2>,
     known: Vec<Source>,
-    projects: Vec<Source>,
-    offers: Option<Offers>,
-    /// Raised by each letter after `@`: an answer to an older one is out of date.
-    turn: usize,
+    /// What `@` offers where it was written.
+    pub offers: Offers,
+    /// The menu of what can be added, while it is open, and what of its lists is read: false while they are waited for,
+    /// true where they could not be, the skills first.
+    pub adds: Option<Adds>,
+    pub unread: (Option<bool>, Option<bool>),
+    /// Whether the press that is on its way closed that menu, and whether it is on the button that opens it.
+    pub just_closed: bool,
+    pub closes: bool,
     _subscriptions: Vec<Subscription>,
 }
 impl EventEmitter<Wish> for Composer {}
@@ -134,20 +122,9 @@ impl Focusable for Composer {
     }
 }
 
-/// The word after the last `@`, where one is being written: where the sign stands, and the letters after it.
-fn asked(before: &str) -> Option<(usize, &str)> {
-    let start = before.rfind('@')?;
-    let query = &before[start + 1..];
-    let begins = before[..start]
-        .chars()
-        .next_back()
-        .is_none_or(|letter| !letter.is_ascii_alphanumeric());
-    let fits = query.chars().count() <= 40 && !query.contains(char::is_whitespace);
-    (begins && fits).then_some((start, query))
-}
-
 impl Composer {
     pub fn new(mode: &Mode, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        crate::plus::keys(cx);
         let field = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .auto_grow(1, 10)
@@ -183,9 +160,11 @@ impl Composer {
             beside: None,
             skills: vec![],
             known: vec![],
-            projects: vec![],
-            offers: None,
-            turn: 0,
+            offers: Offers::default(),
+            adds: None,
+            unread: (Some(false), Some(false)),
+            just_closed: false,
+            closes: false,
             _subscriptions: vec![typed],
         };
         if *mode == Mode::Private {
@@ -263,7 +242,13 @@ impl Composer {
         cx.notify();
     }
 
-    fn read(&mut self, cx: &mut Context<Self>) {
+    pub fn read(&mut self, cx: &mut Context<Self>) {
+        // What is read already stays while it is read again.
+        for unread in [&mut self.unread.0, &mut self.unread.1] {
+            if *unread == Some(true) {
+                *unread = Some(false);
+            }
+        }
         if self.recorder.is_some() {
             let input = VoiceGetInput {
                 r#use: crate::voice::USE.into(),
@@ -271,24 +256,34 @@ impl Composer {
             };
             cx.call::<VoiceGet>(input, Self::hears);
         }
-        cx.read::<SkillList>("", SkillListInput {}, |this, answer, _| {
+        cx.read::<SkillList>("", SkillListInput {}, |this, answer, cx| {
+            this.unread.0 = this.unread.0.map(|_| true);
             if let Ok(skills) = answer {
                 this.skills = skills.into_iter().filter(|skill| skill.active).collect();
+                this.unread.0 = None;
             }
+            cx.notify();
         });
         let language = cx.language();
         cx.work(
             move |api| sources::read(&api, language),
-            |this, answer, _| {
+            |this, answer, cx| {
+                this.unread.1 = this.unread.1.map(|_| true);
                 if let Ok(known) = answer {
                     this.known = known;
+                    this.unread.1 = None;
                 }
+                cx.notify();
             },
         );
     }
 
     pub fn skills(&self) -> &[Skill2] {
         &self.skills
+    }
+    /// What a question can be limited to, of the workspace and of the accounts that are connected.
+    pub fn known(&self) -> &[Source] {
+        &self.known
     }
     pub fn text(&self, cx: &gpui::App) -> String {
         self.field.read(cx).value().to_string()
@@ -311,7 +306,7 @@ impl Composer {
             field.set_selected_range(end..end, cx);
             field.focus(window, cx);
         });
-        self.offers = None;
+        self.offers.leave();
         cx.notify();
     }
     /// Adds words after what the person has written already.
@@ -458,236 +453,6 @@ impl Composer {
         self.attach_pictures(&pictures, window, cx) > 0
     }
 
-    /// Looks at what stands before the cursor, and offers what it may become.
-    fn offer(&mut self, cx: &mut Context<Self>) {
-        self.turn += 1;
-        self.offers = None;
-        cx.notify();
-        if self.plain {
-            return;
-        }
-        let field = self.field.read(cx);
-        let (text, chosen) = (field.value(), field.selected_range());
-        let Some((start, query)) = asked(&text[..chosen.end]) else {
-            return;
-        };
-        let query = query.to_lowercase();
-        self.show_offers(start, &query);
-        if self.busy || !Workspace::of(cx).has("projects") {
-            return;
-        }
-        let turn = self.turn;
-        cx.spawn(async move |this, cx| {
-            let wait = Duration::from_millis(140);
-            cx.background_executor().timer(wait).await;
-            _ = this.update(cx, |this, cx| {
-                if this.turn != turn {
-                    return;
-                }
-                let words = query.clone();
-                cx.work(
-                    move |api| sources::projects(&api, &words),
-                    move |this, answer, _| {
-                        if let Ok(projects) = answer
-                            && this.turn == turn
-                        {
-                            this.projects = projects;
-                            this.show_offers(start, &query);
-                        }
-                    },
-                );
-            });
-        })
-        .detach();
-    }
-
-    fn show_offers(&mut self, start: usize, query: &str) {
-        let fits = |name: &str| name.to_lowercase().contains(query);
-        let skills = self.skills.iter().filter(|skill| fits(&skill.name)).take(8);
-        let mut list: Vec<_> = skills.cloned().map(Box::new).map(Offer::Skill).collect();
-        if !self.busy && self.files.is_empty() {
-            let known = self.known.iter().filter(|one| fits(&one.title()));
-            let projects = self.projects.iter().filter(|one| fits(&one.title()));
-            let sources = known.chain(projects);
-            let sources = sources.filter(|source| !self.sources.contains(source));
-            list.extend(sources.cloned().map(Offer::Source));
-        }
-        let chosen = self.offers.as_ref().map_or(0, |offers| offers.chosen);
-        self.offers = (!list.is_empty()).then(|| Offers {
-            start,
-            chosen: chosen.min(list.len() - 1),
-            list,
-        });
-    }
-
-    fn walk(&mut self, by: isize, cx: &mut Context<Self>) {
-        if let Some(offers) = &mut self.offers {
-            let count = offers.list.len() as isize;
-            offers.chosen = (offers.chosen as isize + by).rem_euclid(count) as usize;
-            cx.stop_propagation();
-            cx.notify();
-        }
-    }
-
-    /// Takes the offer that is chosen. Answers whether there was one.
-    fn take(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some(mut offers) = self.offers.take() else {
-            return false;
-        };
-        let word = match offers.list.swap_remove(offers.chosen) {
-            Offer::Skill(skill) => format!("@{} ", skill.name),
-            Offer::Source(source) => {
-                let word = if source.is_project() {
-                    format!("{} ", source.mention())
-                } else {
-                    String::new()
-                };
-                self.choose_source(source, window, cx);
-                word
-            }
-        };
-        self.field.update(cx, |field, cx| {
-            let end = field.selected_range().end;
-            field.set_selected_range(offers.start..end, cx);
-            field.replace(word, window, cx);
-        });
-        self.offers = None;
-        cx.notify();
-        true
-    }
-
-    fn offered(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let offers = self.offers.as_ref()?;
-        let paint = cx.paint();
-        let mut group = "";
-        let mut rows: Vec<AnyElement> = vec![];
-        for (at, offer) in offers.list.iter().enumerate() {
-            let (of, icon, lead) = match offer {
-                Offer::Skill(skill) => ("copilot.composer.skills", "menu_book", &skill.description),
-                Offer::Source(source) if source.is_project() => {
-                    ("copilot.project.group", source.icon, &source.detail)
-                }
-                Offer::Source(source) if source.icon == "link" => {
-                    ("copilot.source.connections", source.icon, &source.detail)
-                }
-                Offer::Source(source) => ("copilot.source.workspace", source.icon, &source.detail),
-            };
-            if of != group {
-                group = of;
-                rows.push(
-                    quiet(cx.text(of), cx)
-                        .px(px(12.))
-                        .pt(px(6.))
-                        .into_any_element(),
-                );
-            }
-            let line = row()
-                .id(at)
-                .relative()
-                .gap(px(8.))
-                .mx(px(4.))
-                .px(px(8.))
-                .min_h(px(32.))
-                .rounded(px(6.))
-                .cursor_pointer()
-                .when(at == offers.chosen, |line| line.bg(paint.item_highlight))
-                .hover(|line| line.bg(paint.state_hover))
-                .child(
-                    div()
-                        .flex_none()
-                        .text_color(paint.on_surface_variant)
-                        .child(sign(icon, 18., cx)),
-                )
-                .child(
-                    div()
-                        .flex_none()
-                        .max_w(relative(0.6))
-                        .truncate()
-                        .child(ows_ui::cut::cut(offer.name().to_owned())),
-                )
-                .child(quiet(lead.clone(), cx).min_w_0().truncate())
-                // The field keeps the focus: losing it would close the list before the click arrives.
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |this, _, window, cx| {
-                        cx.stop_propagation();
-                        window.prevent_default();
-                        if let Some(offers) = &mut this.offers {
-                            offers.chosen = at;
-                        }
-                        this.take(window, cx);
-                    }),
-                );
-            let line = line.named(format!("offer {}", offer.name()));
-            rows.push(line.into_any_element());
-        }
-        let list = column()
-            .id("offers")
-            .occlude()
-            .absolute()
-            .bottom(relative(1.))
-            .left(px(0.))
-            .mb(px(6.))
-            .w_full()
-            .max_w(px(520.))
-            .max_h(px(340.))
-            .overflow_y_scroll()
-            .py(px(4.))
-            .bg(paint.surface)
-            .border_1()
-            .border_color(paint.outline_variant)
-            .rounded(px(8.))
-            .shadow(lifted())
-            .children(rows);
-        Some(deferred(list).with_priority(1).into_any_element())
-    }
-
-    fn plus(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let view = cx.entity();
-        let closed = self.closed_to_files(cx).is_some();
-        let button = icon_button("add", "add", cx.text("copilot.composer.add"));
-        div()
-            .relative()
-            .named("add")
-            .child(Button::dropdown_menu(button, move |menu, _, cx| {
-                let (upload, drive, mention) = (view.clone(), view.clone(), view.clone());
-                let words = cx.text("copilot.composer.uploadFromComputer");
-                menu.item(
-                    menu_item("add-file", "attach_file", words)
-                        .disabled(closed)
-                        .on_click(move |_, window, cx| {
-                            upload.update(cx, |this, cx| this.ask_files(window, cx));
-                        }),
-                )
-                .item(
-                    menu_item(
-                        "add-drive",
-                        "folder_open",
-                        cx.text("copilot.composer.addFromDrive"),
-                    )
-                    .disabled(closed)
-                    .on_click(move |_, window, cx| {
-                        drive.update(cx, |this, cx| this.ask_drive(window, cx));
-                    }),
-                )
-                .item(
-                    menu_item(
-                        "add-mention",
-                        "alternate_email",
-                        cx.text("copilot.source.mentions"),
-                    )
-                    .on_click(move |_, window, cx| {
-                        mention.update(cx, |this, cx| {
-                            this.field.update(cx, |field, cx| {
-                                field.focus(window, cx);
-                                field.insert("@", window, cx);
-                            });
-                        });
-                    }),
-                )
-            }))
-    }
-
     fn buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         let recorder = self.recorder.clone();
         if let Some(recorder) = recorder.as_ref().filter(|it| it.read(cx).is_busy()) {
@@ -705,13 +470,22 @@ impl Composer {
         }
         let ready = self.message(cx).is_some() && self.may_send();
         let send = if self.busy && !ready {
+            let paint = cx.paint();
+            let (ground, ink) = (paint.secondary_container, paint.on_secondary_container);
+            let look = ButtonCustomVariant::new(cx)
+                .color(ground)
+                .foreground(ink)
+                .hover(over(ink, 0.14, ground))
+                .active(over(ink, 0.14, ground));
             Button::new("stop")
-                .primary()
-                .size(px(28.))
+                .custom(look)
+                .bg(ground)
+                .size(px(ROUND))
                 .p_0()
-                .rounded(px(14.))
-                .icon(glyph("stop_circle"))
-                .tooltip(cx.text("copilot.stop"))
+                .rounded_full()
+                .icon(symbol("stop_circle").min_size(px(20.)))
+                .accessibility_label(cx.text("copilot.stop"))
+                .tip(cx.text("copilot.stop"))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(Wish::Stop)))
                 .named("stop")
         } else {
@@ -722,20 +496,22 @@ impl Composer {
                 true => send.primary(),
                 false => send
                     .ghost()
-                    .bg(paint.surface_container_high)
-                    .text_color(paint.on_surface_variant),
+                    .bg(paint.surface_container_highest)
+                    .text_color(paint.on_surface.opacity(0.38)),
             };
-            send.size(px(28.))
+            send.size(px(ROUND))
                 .p_0()
-                .rounded(px(14.))
+                .rounded_full()
                 .icon(glyph("arrow_upward"))
-                .tooltip(cx.text("copilot.send"))
+                .accessibility_label(cx.text("copilot.send"))
+                .tip(cx.text("copilot.send"))
                 .disabled(!ready)
                 .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)))
                 .named("send")
         };
         // As on the page: what is added stands at the left, how it is said and sent at the right.
         row()
+            .min_h(px(ROUND))
             .justify_between()
             .child(row().children((!self.plain).then(|| self.plus(cx))))
             .child(
@@ -748,11 +524,20 @@ impl Composer {
     }
 }
 
-/// The field is the main thing of the page: it is lifted, with a breath of the pack's own color around it.
-fn glow(color: Hsla) -> Vec<BoxShadow> {
-    let mut shadows = resting();
-    shadows.push(BoxShadow::new(px(0.), px(6.), color.opacity(0.1)).blur_radius(px(24.)));
-    shadows
+/// The field is the main thing of the page: it is lifted, with a ring of the pack's own color around it while the person
+/// writes. Beside an app it lies flatter.
+fn lies(paint: &Paint, writes: bool, beside: bool) -> Vec<BoxShadow> {
+    let ink = paint.on_surface;
+    match (beside, writes) {
+        (true, false) => vec![shade(1., 2., ink.opacity(0.05))],
+        (true, true) => vec![shade(2., 8., ink.opacity(0.08))],
+        (false, false) => vec![shade(3., 14., ink.opacity(0.06))],
+        (false, true) => {
+            let mut ring = shade(0., 0., paint.primary.opacity(0.1));
+            ring.spread_radius = px(3.);
+            vec![ring]
+        }
+    }
 }
 
 impl Render for Composer {
@@ -774,24 +559,34 @@ impl Render for Composer {
         let field = Textarea::new(&self.field)
             .appearance(false)
             .bordered(false)
+            // The box has the room around the words: they begin right over the button.
+            .xsmall()
+            .mx(px(-4.))
             .aria_label(self.asks.clone())
             .on_paste(move |item, window, cx| {
                 view.update(cx, |this, cx| this.paste(item, window, cx))
             });
         let ground = paint.primary_container;
+        let beside = self.beside.is_some();
+        // The words of the page's own field are larger than those beside an app.
+        let (size, line) = if beside { (14., 22.) } else { (16., 24.) };
+        let field = field.text_size(px(size)).line_height(px(line));
         let boxed = column()
             .relative()
-            .p(px(8.))
-            .gap(px(4.))
-            .bg(paint.card)
+            .map(|boxed| match beside {
+                true => boxed.pt(px(12.)).pb(px(10.)).pl(px(14.)).pr(px(10.)),
+                false => boxed.p(px(16.)),
+            })
+            .gap(px(8.))
+            .bg(paint.surface)
             .border_1()
             .border_color(if writes {
                 paint.primary
             } else {
-                paint.soft_line()
+                over(paint.outline_variant, 0.85, paint.surface)
             })
-            .rounded(px(12.))
-            .shadow(glow(paint.primary))
+            .rounded(px(24.))
+            .shadow(lies(&paint, writes, beside))
             .drag_over::<ExternalPaths>(move |frame, _, _, _| frame.bg(ground))
             .on_drop(cx.listener(|this, dropped: &ExternalPaths, window, cx| {
                 if !this.plain {
@@ -806,6 +601,7 @@ impl Render for Composer {
             .children(self.tidied(cx))
             .child(self.buttons(cx))
             .children(self.offered(cx))
+            .children(self.adding(cx))
             .named("composer");
         div()
             .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.walk(-1, cx)))
@@ -827,26 +623,11 @@ impl Render for Composer {
                 cx.stop_propagation();
             }))
             .capture_action(cx.listener(|this, _: &Escape, _, cx| {
-                if this.offers.take().is_some() {
+                if this.leave_offers(cx) {
                     cx.stop_propagation();
-                    cx.notify();
                 }
             }))
             .child(boxed)
             .into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::asked;
-
-    #[test]
-    fn a_name_is_asked_for_at_the_beginning_of_a_word() {
-        assert_eq!(asked("hello @gra"), Some((6, "gra")));
-        assert_eq!(asked("@"), Some((0, "")));
-        assert_eq!(asked("me@example"), None);
-        assert_eq!(asked("@grace went"), None);
-        assert_eq!(asked("\u{95ee}@\u{5468}"), Some((3, "\u{5468}")));
     }
 }

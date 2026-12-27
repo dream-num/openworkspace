@@ -31,7 +31,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
     cards::lines,
     open, open_link,
-    parts::{Parts, column, glyph, quiet, row, symbol},
+    parts::{Parts, column, glyph, quiet, row, sized},
 };
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -159,6 +159,9 @@ impl Sheet for Approvals {
     }
     fn title(&self, _: Option<&Waiting>, cx: &App) -> SharedString {
         cx.text("copilot.nav.approvals")
+    }
+    fn width(&self) -> f32 {
+        crate::setting::WIDE
     }
 
     fn draw(
@@ -431,7 +434,7 @@ fn proposal(
     };
     let paint = cx.paint();
     let id = request.id.clone();
-    let sign = |icon: &str, size: f32| symbol(icon).size(px(size)).flex_none();
+    let sign = |icon: &str, size: f32| sized(icon, size).flex_none();
     let mut said: Parts = vec![];
     if saves_flow {
         said.push(

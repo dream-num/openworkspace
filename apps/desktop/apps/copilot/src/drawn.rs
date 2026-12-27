@@ -6,22 +6,20 @@ use crate::{
     asked,
     order::Place,
     panel::fold,
+    prose::{code, prose},
     rating::Rating,
     said::chip,
     talk::Talk,
     turn::{Part, Turn},
-    welcome::begin,
 };
 use gpui::{
     AnyElement, ClipboardItem, Context, Entity, FontWeight, HighlightStyle, IntoElement,
     ParentElement, Role, SharedString, Styled, StyledText, Window, div, prelude::*, px, relative,
 };
-use gpui_component::{Disableable, Sizable, spinner::Spinner};
+use gpui_component::{ActiveTheme, Disableable, Sizable, spinner::Spinner};
 use ows_api::copilot::run_read::Attachment;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words,
-    markdown::markdown,
-    open,
+    MEDIUM, Named, Paints, Route, Words, open,
     parts::{
         Worded, column, glyph, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
         toast,
@@ -30,7 +28,7 @@ use ows_ui::{
 };
 
 /// How wide the conversation is at most: longer lines are hard to read.
-pub const WIDTH: f32 = 720.;
+pub const WIDTH: f32 = 680.;
 
 /// The name of a capability: the page's, else the one it came with, else its id as words.
 pub fn capability_title(id: &str, variant: &str, title: &str, cx: &gpui::App) -> SharedString {
@@ -64,15 +62,14 @@ impl Talk {
             }
             _ => div().into_any_element(),
         };
-        let body = div().w_full().max_w(px(WIDTH)).child(body);
+        let body = div().w_full().child(body);
+        let body = body.when(!self.beside, |body| body.max_w(px(WIDTH)));
         div()
             .w_full()
             .flex()
             .justify_center()
             .px(px(self.margin()))
             .py(px(12.))
-            // The first question does not stick to the head.
-            .when(at == 0, |line| line.pt(px(28.)))
             .child(body)
             .into_any_element()
     }
@@ -318,28 +315,89 @@ impl Talk {
                     .min_w_0()
                     .px(px(4.))
                     .line_height(px(24.))
-                    .child(markdown(SharedString::from(id), text, cx))
+                    .child(prose(id, text, cx))
                     .into_any_element(),
+                Piece::Code {
+                    name,
+                    source,
+                    whole,
+                } => code(&id, &name, &source, whole, cx),
                 Piece::View(visual) => self.shown(at, id, &visual, window, cx).into_any_element(),
                 Piece::Draft(text) => self.draft(at, id, &text, window, cx).into_any_element(),
+                Piece::Checklist(items) => self.checklist(at, id, items, cx).into_any_element(),
                 Piece::Choices(choices) => self.choices(choices, cx),
                 Piece::Page(source) => self.page(id, source, cx),
-                Piece::Source(source) => {
-                    let code = format!("```\n{source}\n```");
-                    markdown(SharedString::from(id), code, cx).into_any_element()
-                }
+                Piece::Source(source) => self.source(at, id, &source, whole, cx),
             });
         }
         drawn
     }
 
+    /// A block that is still written, or that cannot be shown: what it holds is behind a line.
+    fn source(
+        &self,
+        at: usize,
+        id: String,
+        source: &str,
+        whole: bool,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let paint = cx.paint();
+        let words = match whole {
+            true => "copilot.visual.unavailable",
+            false => "copilot.visual.source",
+        };
+        let open = self.open.contains(&id);
+        let key = id.clone();
+        let head = fold(format!("{id}-fold"), cx.text(words), open, cx)
+            .text_color(paint.on_surface_variant)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                if !this.open.remove(&key) {
+                    this.open.insert(key.clone());
+                }
+                this.grew(at, cx);
+            }));
+        let name = if source.trim_start().starts_with('<') {
+            "html"
+        } else {
+            "json"
+        };
+        column()
+            .w_full()
+            .child(
+                div()
+                    .px(px(12.))
+                    .py(px(10.))
+                    .child(head.named("view-source")),
+            )
+            .children(open.then(|| code(&id, name, source, whole, cx)))
+            .into_any_element()
+    }
+
     /// Replies to choose from. Choosing puts one into the field: sending stays with the person.
     fn choices(&self, choices: Vec<String>, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
         let buttons = choices.into_iter().map(|choice| {
             let (label, name) = (choice.clone(), format!("reply {choice}"));
             // A reply can be a sentence, and is read whole.
-            begin(SharedString::from(name.clone()), cx)
+            row()
+                .id(SharedString::from(name.clone()))
+                .relative()
+                .role(Role::Button)
+                .aria_label(label.clone())
+                .tab_index(0)
+                .min_h(px(36.))
+                .max_w_full()
+                .px(px(14.))
                 .py(px(5.))
+                .rounded(cx.theme().radius)
+                .border_1()
+                .border_color(cx.theme().input)
+                .bg(paint.surface)
+                .font_weight(MEDIUM)
+                .cursor_pointer()
+                .hover(|choice| choice.bg(paint.surface_hover))
+                .focus_visible(|choice| choice.border_color(paint.focus_ring))
                 .child(div().min_w_0().child(label))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.composer
@@ -348,9 +406,16 @@ impl Talk {
                 .named(name)
         });
         let buttons: Vec<_> = buttons.collect();
+        let lead = div()
+            .px(px(4.))
+            .text_size(px(13.))
+            .line_height(px(20.))
+            .font_weight(MEDIUM)
+            .text_color(paint.on_surface_variant)
+            .child(cx.text("copilot.answer.choices"));
         column()
             .gap(px(6.))
-            .child(quiet(cx.text("copilot.answer.choices"), cx))
+            .child(lead)
             .child(row().flex_wrap().gap(px(8.)).children(buttons))
             .into_any_element()
     }
@@ -375,11 +440,7 @@ impl Talk {
                     .id(SharedString::from(format!("{id}-code")))
                     .max_h(px(320.))
                     .overflow_y_scroll()
-                    .child(markdown(
-                        SharedString::from(id),
-                        format!("```html\n{source}\n```"),
-                        cx,
-                    )),
+                    .child(code(&id, "html", &source, true, cx)),
             )
             .into_any_element()
     }
@@ -440,7 +501,7 @@ impl Talk {
             row()
                 .relative()
                 .w_full()
-                .max_w(px(WIDTH))
+                .when(!self.beside, |row| row.max_w(px(WIDTH)))
                 .gap(px(8.))
                 .pl(px(12.))
                 .rounded(px(8.))
@@ -496,7 +557,7 @@ fn broken(why: SharedString, cx: &gpui::App) -> gpui::Stateful<gpui::Div> {
         .bg(paint.error_container)
         .text_color(paint.on_error_container)
         .text_size(px(13.))
-        .line_height(px(16.))
+        .line_height(px(20.))
         .child(words)
 }
 

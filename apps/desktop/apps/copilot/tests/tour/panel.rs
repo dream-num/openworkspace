@@ -28,6 +28,14 @@ fn beside(look: &str, language: Language) {
     tour.pass(SOON);
     tour.shot("welcome");
     assert!(tour.sees("a file"), "the app stays");
+    // The key closes the menu, and not the panel under it.
+    tour.click("add");
+    tour.wait("add-drive");
+    tour.pass(SOON);
+    tour.shot("add");
+    tour.keys("escape");
+    tour.wait_gone("add-drive");
+    assert!(tour.sees("beside-close"), "the panel stays");
     // It is asked about what is open.
     tour.click("ask-about");
     tour.wait("about-page");
@@ -84,9 +92,20 @@ fn beside(look: &str, language: Language) {
     tour.click("beside-full");
     tour.wait("copy-answer");
     tour.wait_gone("beside-close");
-    go(&mut tour, "file/sample-notes");
-    tour.click("beside copilot");
+    // From a part of the page it goes back to the conversation, and from there beside the file it was opened over.
+    go(&mut tour, "copilot/approvals");
+    tour.wait("back-to-chat");
+    tour.pass(SOON);
+    tour.shot("ways");
+    tour.click("back-to-chat");
+    tour.wait("copy-answer");
+    tour.wait_gone("back-to-chat");
+    tour.click("dock");
     tour.wait("beside-new");
+    tour.wait("a file");
+    tour.wait("copy-answer");
+    tour.pass(SOON);
+    tour.shot("docked");
     tour.click("beside-new");
     tour.wait("welcome");
     tour.click("beside-close");

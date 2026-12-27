@@ -6,22 +6,27 @@ use crate::{
     rules::{Groups, MEMORY, groups, name, rule, rules},
 };
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Window, prelude::*,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
-use gpui_component::Disableable;
+use gpui_component::{
+    Disableable,
+    input::{InputEvent, InputState},
+};
 use ows_api::copilot::{
     MemoryList, MemoryListInput, MemoryRemove, MemoryRemoveInput, MemorySave, MemorySaveInput,
     PendingchangeReference, PendingchangeReferenceInput, PendingchangeReferences,
     PendingchangeReferencesInput, PendingchangeReferencesOutput, memory_list::Memory,
     policy_get::Policy,
 };
+use ows_client::Api;
 use ows_ui::{
-    Named, Route, When, Words,
-    board::{Board, Body, Reading, Sheet, press, press_first, reading},
+    Named, Route, Words,
+    board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, block, line, lines, note},
-    form::Form,
+    fields::hint,
     inside,
-    parts::{Ask, glyph, icon_button, quiet},
+    parts::{column, field, glyph, input, quiet, row, toast},
     workspace::{Opened, open_link},
 };
 use serde_json::json;
@@ -35,6 +40,9 @@ pub struct Kept {
 
 pub struct Memories {
     learned: Option<Box<dyn Opened>>,
+    places: Entity<Places>,
+    /// The note that is written.
+    note: Entity<InputState>,
 }
 impl Memories {
     pub fn new(window: &mut Window, cx: &mut Context<Board<Self>>) -> Self {
@@ -43,7 +51,19 @@ impl Memories {
         if let Some(learned) = &learned {
             learned.go(&Route::of(["agent", "contributions"]), window, cx);
         }
-        Self { learned }
+        let hint = cx.text("copilot.memory.placeholder");
+        let note = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        cx.subscribe_in(&note, window, |board, _, event, window, cx| match event {
+            InputEvent::Change => cx.notify(),
+            InputEvent::PressEnter { .. } => add(board, window, cx),
+            _ => {}
+        })
+        .detach();
+        Self {
+            learned,
+            places: cx.new(|cx| Places::new(window, cx)),
+            note,
+        }
     }
 }
 
@@ -65,6 +85,9 @@ impl Sheet for Memories {
     }
     fn title(&self, _: Option<&Kept>, cx: &App) -> SharedString {
         cx.text("copilot.memory.title")
+    }
+    fn width(&self) -> f32 {
+        crate::setting::WIDE
     }
     fn lead(&self, cx: &App) -> Option<SharedString> {
         Some(cx.text("copilot.memory.intro"))
@@ -88,57 +111,24 @@ impl Sheet for Memories {
         parts.extend(references(board, read.references.as_ref(), cx));
         let learned = board.sheet.learned.as_ref();
         parts.extend(learned.map(|learned| learned.view().into_any_element()));
-        let places = press("place-memory", "copilot.own.openPlaces", cx).on_click(cx.listener(
-            |board, _, window, cx| {
-                board.beside("places", window, cx, |_, _| Places::default());
-            },
-        ));
-        parts.push(
-            block(
-                cx.text("copilot.placeMemory.title"),
-                Some(cx.text("copilot.placeMemory.intro")),
-                vec![places.into_any_element()],
-                cx,
-            )
-            .into_any_element(),
-        );
+        parts.push(board.sheet.places.clone().into_any_element());
         Body::Parts(parts)
     }
 }
 
-/// Asks for a note, a new one or the words of one there is.
-fn write(
-    board: &mut Board<Memories>,
-    kept: Option<Memory>,
-    window: &mut Window,
-    cx: &mut Context<Board<Memories>>,
-) {
-    let (id, text) = kept.map_or((None, String::new()), |kept| (Some(kept.id), kept.text));
-    let form = Form::new(window, cx, |form| {
-        let hint = form.app().text("copilot.memory.placeholder");
-        form.lines("text", "copilot.own.note", &text)
-            .needed()
-            .hint(hint);
+/// Keeps the note that is written.
+fn add(board: &mut Board<Memories>, window: &mut Window, cx: &mut Context<Board<Memories>>) {
+    let text = board.sheet.note.read(cx).value().trim().to_owned();
+    if text.is_empty() || board.busy {
+        return;
+    }
+    let input = MemorySaveInput { id: None, text };
+    let work = move |api: &Api| api.call::<MemorySave>(&input);
+    board.act_then(window, cx, work, |board, _, window, cx| {
+        let note = board.sheet.note.clone();
+        note.update(cx, |note, cx| note.set_value("", window, cx));
+        toast(cx.text("copilot.own.noteSaved"), window, cx);
     });
-    let title = if id.is_some() {
-        "copilot.own.editNote"
-    } else {
-        "copilot.memory.add"
-    };
-    let ask = Ask::new(cx.text(title), cx.text("copilot.profile.save"));
-    board.ask(
-        ask,
-        form,
-        "copilot.own.noteSaved",
-        window,
-        cx,
-        move |api, given| {
-            api.call::<MemorySave>(&MemorySaveInput {
-                id: id.clone(),
-                text: given.text("text"),
-            })
-        },
-    );
 }
 
 fn notes(
@@ -148,9 +138,8 @@ fn notes(
     cx: &mut Context<Board<Memories>>,
 ) -> AnyElement {
     let rows = notes.iter().enumerate().map(|(at, kept)| {
-        let label = cx.text_with("copilot.own.removeNote", &[("note", (&kept.text).into())]);
         let id = kept.id.clone();
-        let remove = icon_button(("remove-note", at), "delete", label)
+        let remove = press("remove-note", "copilot.memory.remove", cx)
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| {
                 let input = MemoryRemoveInput {
@@ -161,23 +150,47 @@ fn notes(
                 });
             }))
             .named(format!("remove note {at}"));
-        let again = kept.clone();
-        let edit = icon_button(("edit-note", at), "edit", cx.text("copilot.own.editNote"))
-            .disabled(board.busy || off)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                write(board, Some(again.clone()), window, cx);
-            }))
-            .named(format!("edit note {at}"));
-        let when = cx.clock().short(kept.updated_at as i64);
-        let back = vec![edit.into_any_element(), remove.into_any_element()];
-        line(None, &kept.text, [when.into()], back, cx).into_any_element()
+        // What an app told the agent is known to it and not followed, until the person says so.
+        let follow = (!kept.followed && !off).then(|| {
+            let again = kept.clone();
+            press("follow-note", "copilot.memory.follow", cx)
+                .disabled(board.busy)
+                .on_click(cx.listener(move |board, _, window, cx| {
+                    let input = MemorySaveInput {
+                        id: Some(again.id.clone()),
+                        text: again.text.clone(),
+                    };
+                    board.act("copilot.own.noteSaved", window, cx, move |api| {
+                        api.call::<MemorySave>(&input)
+                    });
+                }))
+                .named(format!("follow note {at}"))
+        });
+        let known = (!kept.followed).then(|| hint(cx.text("copilot.memory.background"), cx));
+        row()
+            .id(SharedString::from(kept.id.clone()))
+            .relative()
+            .items_start()
+            .py(px(6.))
+            .gap(px(8.))
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .py(px(8.))
+                    .child(kept.text.clone())
+                    .children(known),
+            )
+            .children(follow)
+            .child(remove)
+            .named(format!("note {at}"))
+            .into_any_element()
     });
     let rows: Vec<_> = rows.collect();
     let none = rows
         .is_empty()
         .then(|| quiet(cx.text("copilot.memory.empty"), cx));
-    let mut actions = vec![];
-    if !notes.is_empty() {
+    let clear = (!notes.is_empty()).then(|| {
         let clear = press("clear-memory", "copilot.memory.clear", cx)
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| {
@@ -190,15 +203,24 @@ fn notes(
                     api.call::<MemoryRemove>(&MemoryRemoveInput::default())
                 });
             }));
-        actions.push(clear.into_any_element());
-    }
-    let add = press_first("add-note", "copilot.memory.add", cx)
-        .disabled(board.busy || off)
-        .on_click(cx.listener(|board, _, window, cx| write(board, None, window, cx)));
-    actions.push(add.into_any_element());
-    block(cx.text("copilot.own.notes"), None, actions, cx)
-        .child(lines(rows, cx))
+        row().child(clear)
+    });
+    let adds = (!off).then(|| {
+        let label = cx.text("copilot.memory.add");
+        let note = input(&board.sheet.note, cx).aria_label(label.clone());
+        let note = div().relative().flex_1().min_w(px(200.)).child(note);
+        let empty = board.sheet.note.read(cx).value().trim().is_empty();
+        let press = press("add-note", "copilot.memory.add", cx)
+            .disabled(board.busy || empty)
+            .on_click(cx.listener(|board, _, window, cx| add(board, window, cx)));
+        let line = row().flex_wrap().gap(px(8.));
+        field(label, line.child(note.named("note")).child(press), cx)
+    });
+    block(cx.text("copilot.own.notes"), None, vec![], cx)
         .children(none)
+        .child(lines(rows, cx))
+        .children(adds)
+        .children(clear)
         .into_any_element()
 }
 

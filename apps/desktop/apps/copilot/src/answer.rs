@@ -12,6 +12,14 @@ pub enum Piece {
     /// Two or three replies the person may choose from.
     Choices(Vec<String>),
     View(Visual),
+    /// Things to tick off, and whether each is.
+    Checklist(Vec<(bool, String)>),
+    /// Code of some language, and whether it is whole.
+    Code {
+        name: String,
+        source: String,
+        whole: bool,
+    },
     /// A page the assistant wrote. Only a browser can show it.
     Page(String),
     /// A block that is still being written, or one that cannot be shown as what it says it is.
@@ -64,6 +72,85 @@ pub fn pieces(answer: &str, complete: bool) -> Vec<Piece> {
     if !text.trim().is_empty() {
         pieces.push(Piece::Text(text));
     }
+    let parts = pieces.into_iter().flat_map(|piece| match piece {
+        Piece::Text(text) => apart(&text, complete),
+        piece => vec![piece],
+    });
+    parts.collect()
+}
+
+/// A line that is something to tick off.
+fn tick(line: &str) -> Option<(bool, String)> {
+    let rest = line.strip_prefix(['-', '*', '+'])?.trim_start();
+    let (is_done, rest) = match rest.strip_prefix("[ ]") {
+        Some(rest) => (false, rest),
+        None => (true, rest.strip_prefix("[x]").or(rest.strip_prefix("[X]"))?),
+    };
+    let text = rest.strip_prefix(char::is_whitespace)?.trim();
+    (!text.is_empty()).then(|| (is_done, text.to_owned()))
+}
+/// A text with its code and its lists of things to do apart. A list that holds something else as well stays text, and
+/// so does what is still written of one.
+fn apart(text: &str, complete: bool) -> Vec<Piece> {
+    let mut pieces = vec![];
+    let mut rest = String::new();
+    let mut put = |rest: &mut String, piece: Option<Piece>| {
+        let before = std::mem::take(rest);
+        if !before.trim().is_empty() {
+            pieces.push(Piece::Text(before));
+        }
+        pieces.extend(piece);
+    };
+    let lines: Vec<_> = text.lines().collect();
+    let mut at = 0;
+    while at < lines.len() {
+        let line = lines[at];
+        let fence: String = (line.chars())
+            .take_while(|letter| matches!(letter, '`' | '~'))
+            .collect();
+        if fence.len() >= 3 && !line[fence.len()..].contains('`') {
+            let held = &lines[at + 1..];
+            let closes = |line: &&str| {
+                let line = line.trim();
+                let same = line.chars().all(|letter| fence.starts_with(letter));
+                line.len() >= fence.len() && same
+            };
+            let end = held.iter().position(closes);
+            let name = line[fence.len()..].split_whitespace().next();
+            let code = Piece::Code {
+                name: name.unwrap_or_default().to_owned(),
+                source: held[..end.unwrap_or(held.len())].join("\n"),
+                whole: complete && end.is_some(),
+            };
+            put(&mut rest, Some(code));
+            at = end.map_or(lines.len(), |end| at + end + 2);
+            continue;
+        }
+        // Empty lines may stand between the items, and one has to stand before what is none.
+        let mut end = at;
+        let mut held = vec![];
+        while complete && end < lines.len() {
+            match tick(lines[end]) {
+                Some(one) => held.push(one),
+                None if !held.is_empty() && lines[end].trim().is_empty() => {}
+                None => break,
+            }
+            end += 1;
+        }
+        let alone = end == lines.len() || (end > at && lines[end - 1].trim().is_empty());
+        if !held.is_empty() && alone {
+            put(&mut rest, Some(Piece::Checklist(held)));
+            at = end;
+            continue;
+        }
+        let to = end.max(at + 1);
+        for line in &lines[at..to] {
+            rest.push_str(line);
+            rest.push('\n');
+        }
+        at = to;
+    }
+    put(&mut rest, None);
     pieces
 }
 
@@ -123,6 +210,21 @@ pub fn plain(answer: &str) -> String {
         Piece::Text(text) => text.trim_matches('\n').trim_end().to_owned(),
         Piece::Draft(text) | Piece::Page(text) | Piece::Source(text) => text,
         Piece::Choices(choices) => choices.join("\n"),
+        Piece::Code { name, source, .. } => {
+            let fence = if source.contains("```") {
+                "````"
+            } else {
+                "```"
+            };
+            format!("{fence}{name}\n{source}\n{fence}")
+        }
+        Piece::Checklist(items) => {
+            let items = items.iter().map(|(is_done, text)| {
+                let sign = if *is_done { "x" } else { " " };
+                format!("- [{sign}] {text}")
+            });
+            items.collect::<Vec<_>>().join("\n")
+        }
         Piece::View(view) => view.text(),
     });
     texts.collect::<Vec<_>>().join("\n\n")
@@ -158,10 +260,45 @@ mod tests {
         assert_eq!(pieces(open, true), [Piece::Source("Dear".into())]);
         let one = "```workspace-choices\nOnly\n```";
         assert_eq!(pieces(one, true), [Piece::Source("Only".into())]);
+        let code = |name: &str, source: &str, whole| Piece::Code {
+            name: name.into(),
+            source: source.into(),
+            whole,
+        };
         let example = "````\n```workspace-draft\nHi\n```\n````\n";
-        assert_eq!(pieces(example, true), [Piece::Text(example.into())]);
-        let code = "```rust\nlet a = 1;\n```\nAnd\n";
-        assert_eq!(pieces(code, true), [Piece::Text(code.into())]);
+        let held = "```workspace-draft\nHi\n```";
+        assert_eq!(pieces(example, true), [code("", held, true)]);
+        let rust = "```rust\nlet a = 1;\n```\nAnd\n";
+        let and = Piece::Text("And\n".into());
+        assert_eq!(pieces(rust, true), [code("rust", "let a = 1;", true), and]);
+        assert_eq!(plain(rust), "```rust\nlet a = 1;\n```\n\nAnd");
+        assert_eq!(plain(example), example.trim_end());
+        let open = "```rust\nlet a";
+        assert_eq!(pieces(open, false), [code("rust", "let a", false)]);
+    }
+
+    #[test]
+    fn things_to_tick_off_stand_apart() {
+        let answer = "Before we go:\n\n- [x] Order the mould\n- [ ] Fit it\n\nThen we are done.\n";
+        let items = vec![
+            (true, "Order the mould".to_owned()),
+            (false, "Fit it".to_owned()),
+        ];
+        assert_eq!(
+            pieces(answer, true),
+            [
+                Piece::Text("Before we go:\n\n".into()),
+                Piece::Checklist(items),
+                Piece::Text("Then we are done.\n".into()),
+            ]
+        );
+        assert_eq!(plain(answer), answer.trim_end());
+        // Not while it is written, not in code, and not where the list holds more.
+        assert_eq!(pieces(answer, false), [Piece::Text(answer.into())]);
+        let code = "```\n- [ ] Fit it\n```\n";
+        assert!(matches!(&pieces(code, true)[..], [Piece::Code { .. }]));
+        let mixed = "- [ ] Fit it\n- Look at it\n";
+        assert_eq!(pieces(mixed, true), [Piece::Text(mixed.into())]);
     }
 
     #[test]

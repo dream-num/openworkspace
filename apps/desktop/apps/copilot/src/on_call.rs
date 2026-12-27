@@ -13,7 +13,7 @@ use gpui::{
     AnyElement, App, AppContext, Context, Entity, Global, IntoElement, ParentElement, Render, Role,
     SharedString, Styled, Subscription, Task, WeakEntity, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, input::TextareaState};
+use gpui_component::{button::ButtonVariants, input::TextareaState};
 use ows_api::{
     copilot::{
         AgentCallSpeak, AgentCallSpeakInput, RunSpeak, RunSpeakInput, RunStart, RunStartInput,
@@ -28,7 +28,7 @@ use ows_client::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace,
-    parts::{Worded, column, glyph, quiet, row, small_button, symbol},
+    parts::{Waits, Worded, column, glyph, quiet, row, small_button, symbol},
     voice::{Heard, Held, Mute, Player, RATE, level, silence, sound, speaks},
 };
 use std::{collections::HashSet, time::Duration};
@@ -563,7 +563,7 @@ impl Live {
         let send = small_button("send-heard")
             .primary()
             .worded(cx.text("copilot.send"))
-            .disabled(self.asking || field.read(cx).value().trim().is_empty())
+            .waits(self.asking || field.read(cx).value().trim().is_empty(), cx)
             .on_click(cx.listener(move |this, _, _, cx| {
                 let text = typed.read(cx).value().to_string();
                 this.send(&text, cx);

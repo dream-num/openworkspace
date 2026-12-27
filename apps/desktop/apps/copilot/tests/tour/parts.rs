@@ -104,8 +104,10 @@ fn planned(look: &str, language: Language) {
     tour.write(&name);
     tour.click("prompt");
     tour.write("Tell me what is due today.");
-    tour.click("preview");
-    tour.pass(Duration::from_millis(700));
+    tour.wait("next-runs");
+    tour.click("tools todos.item.list");
+    tour.click("advanced");
+    tour.pass(Duration::from_millis(300));
     tour.shot("form");
     tour.click("confirm");
     tour.wait(&format!("schedule {name}"));

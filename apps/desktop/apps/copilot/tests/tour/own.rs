@@ -43,19 +43,16 @@ fn knows(look: &str, language: Language) {
     // How it answers, by the form and by a file.
     let own = || call("copilot.profile.read", json!({}))["profile"]["person"].clone();
     tour.click("part instructions");
-    tour.wait("change-instructions");
-    tour.shot("instructions");
-    tour.click("change-instructions");
     tour.wait("instructions");
+    tour.shot("instructions");
     tour.click("instructions");
     tour.keys("cmd-a");
     tour.write(&format!("I lead the Acme project {mark}."));
     tour.shot("instructions-form");
-    tour.click("confirm");
+    tour.click("save-instructions");
     until("the instructions are kept", || {
         own().to_string().contains(&mark)
     });
-    tour.wait_gone("confirm");
     tour.pass(SOON);
     let folder = std::env::temp_dir().join(format!("ows-agent-{mark}"));
     std::fs::create_dir_all(&folder).unwrap();
@@ -81,20 +78,17 @@ fn knows(look: &str, language: Language) {
     let notes = || call("copilot.memory.list", json!({})).to_string();
     let note = format!("My weekly report goes out on Fridays {mark}");
     tour.click("part memory");
-    tour.wait("add-note");
-    tour.click("add-note");
-    tour.wait("text");
-    tour.click("text");
+    tour.wait("note");
+    tour.click("note");
     tour.write(&note);
-    tour.click("confirm");
+    tour.click("add-note");
     until("the note is kept", || notes().contains(&note));
-    tour.wait_gone("confirm");
-    tour.wait("edit note 0");
+    tour.wait("note 0");
     tour.shot("memory");
-    tour.click("place-memory");
+    // What is kept for a series of meetings stands on the same page.
+    tour.click("places meeting_series");
     tour.pass(SOON);
     tour.shot("places");
-    tour.keys("escape");
     let kept = call("copilot.memory.list", json!({}));
     for kept in kept.as_array().unwrap() {
         if kept["text"] == note {
@@ -110,19 +104,16 @@ fn works(look: &str, language: Language) {
         return;
     };
     go(&mut tour, "agent/background");
-    tour.wait("change-cadence");
+    tour.wait("minutes");
     tour.shot("background");
     let wake = || call("copilot.wake.get", json!({}));
     let minutes = wake()["effectiveMinutes"].as_i64().unwrap() + 30;
-    tour.click("change-cadence");
-    tour.wait("minutes");
     tour.click("minutes");
     tour.keys("cmd-a");
     tour.write(&minutes.to_string());
-    tour.click("cost");
     tour.pass(SOON);
     tour.shot("cadence");
-    tour.click("confirm");
+    tour.click("save-cadence");
     until("the minutes are kept", || wake()["ownMinutes"] == minutes);
     tour.wait("reset-cadence");
     tour.pass(SOON);
@@ -146,13 +137,8 @@ fn works(look: &str, language: Language) {
     tour.pass(SOON);
 
     tour.click("part voice");
-    tour.wait("change-voice");
-    tour.shot("voice");
-    tour.click("change-voice");
     tour.wait("language");
-    tour.shot("voice-form");
-    tour.keys("escape");
-    tour.wait_gone("language");
+    tour.shot("voice");
     let aloud = || call("copilot.speech.get", json!({}))["readAloud"] == true;
     let before = aloud();
     tour.click("read-aloud");
@@ -183,11 +169,18 @@ fn learns(look: &str, language: Language) {
     go(&mut tour, "agent/skills");
     tour.wait("write-skill");
     tour.shot("skills");
-    tour.click("skill-templates");
-    tour.wait("customize project-summary");
+    // The templates stand under the skills, by what they are for.
+    tour.bring("customize project-summary");
     tour.shot("templates");
-    tour.keys("escape");
+    tour.click("kind finance-legal");
     tour.wait_gone("customize project-summary");
+    tour.click("kind all");
+    tour.click("customize project-summary");
+    tour.wait("line");
+    tour.pass(SOON);
+    tour.shot("customized");
+    tour.click("leave-skill");
+    tour.wait_gone("line");
     tour.click("write-skill");
     tour.wait("line");
     tour.click("name");
@@ -197,12 +190,20 @@ fn learns(look: &str, language: Language) {
     tour.click("instructions");
     tour.write("Write three bullets: done, next, risks.");
     tour.shot("skill-form");
-    tour.click("confirm");
+    tour.click("create-skill");
     until("the skill is made", || mine().is_some());
     assert_eq!(mine().unwrap()["state"], "off");
-    tour.wait("edit-skill");
+    tour.wait("save-skill");
     tour.pass(SOON);
     tour.shot("skill");
+    // It is changed where it stands.
+    tour.click("line");
+    tour.keys("cmd-a");
+    tour.write("When asked how the week went");
+    tour.click("save-skill");
+    until("the skill is changed", || {
+        mine().unwrap()["description"] == "When asked how the week went"
+    });
     let switch = format!("turn {name}");
     tour.click(&switch);
     until("the skill is on", || mine().unwrap()["state"] == "on");
@@ -248,8 +249,9 @@ fn learns(look: &str, language: Language) {
     std::fs::write(&file, words).unwrap();
     tour.keys("escape");
     tour.answer([file.clone()]);
+    tour.bring("import-skill");
     tour.click("import-skill");
-    tour.wait("edit-skill");
+    tour.wait("save-skill");
     tour.pass(SOON);
     tour.shot("imported");
     let listed = call("copilot.skill.list", json!({})).to_string();
@@ -264,11 +266,12 @@ fn learns(look: &str, language: Language) {
     tour.wait("words");
     tour.click("words");
     tour.write("Sum up a call with a supplier.");
-    tour.click("confirm");
+    tour.click("draft-skill");
     tour.wait("line");
     tour.pass(SOON);
     tour.shot("drafted");
-    tour.keys("escape");
+    tour.click("leave-skill");
+    tour.wait_gone("line");
 }
 
 fn talks(look: &str, language: Language) {

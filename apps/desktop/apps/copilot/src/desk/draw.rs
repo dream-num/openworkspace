@@ -6,13 +6,13 @@ use crate::tasks::face;
 use gpui::{
     AnyElement, App, Context, Div, ElementId, Role, SharedString, Stateful, Window, div, prelude::*,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Paints, Route, Words,
     desk::{Act, Actions, Size, Tints, act, body, does, kicker, says, text, title, u},
     open,
     parts::{column, row, symbol},
     people::{Face, agent as face_of},
+    tip::Tip,
 };
 
 /// The room between the two halves of a wide card, with the line in its middle.
@@ -201,9 +201,7 @@ impl Secretary {
         let whole = each.title.clone();
         leads("item", each.route.clone(), &tints)
             .child(led(title(each.title.clone(), lines, &self.frame)))
-            .when(!self.frame.sample, |link| {
-                link.tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
-            })
+            .when(!self.frame.sample, |link| link.tip(whole))
             .named("secretary-item")
     }
     /// What it would change, not while it is said what should be different.
@@ -258,7 +256,9 @@ impl Secretary {
             "copilot.desk.accept"
         };
         let of = each.clone();
+        let wide = !frame.compact && !matches!(frame.size, Size::Small | Size::Medium);
         let yes = act("secretary-yes", cx.text(yes), Act::Filled, &frame, &tints)
+            .wide(wide)
             .busy(under("yes"))
             .off(off)
             .on_click(cx.listener(move |this, _, window, cx| {
@@ -296,7 +296,7 @@ impl Secretary {
                 .size(u(32.))
                 .rounded_full()
                 .bg(tints.fill)
-                .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+                .tip(said)
                 .when(off, |button| button.opacity(0.45))
                 .when(!off, |button| {
                     let button = button
@@ -311,6 +311,7 @@ impl Secretary {
                 .into_any_element()
         } else {
             act("secretary-no", said, Act::Tonal, &frame, &tints)
+                .wide(wide)
                 .busy(under("no"))
                 .off(off)
                 .on_click(no)

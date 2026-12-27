@@ -24,10 +24,10 @@ use ows_api::copilot::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Named, Paints, Route, When, Words,
+    Named, Paints, Route, Words,
     board::{Board, press, press_first},
     open,
-    parts::{Parts, column, glyph, input, quiet, row, tonal},
+    parts::{Parts, bare, column, glyph, input, quiet, row, tonal},
 };
 use serde_json::json;
 
@@ -49,7 +49,7 @@ pub fn draw(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> AnyEle
             .pl(px(4.))
             .text_size(px(13.))
             .text_color(paint.on_surface_variant)
-            .child("\u{2022}")
+            .child("\u{25e6}")
             .child(div().flex_1().min_w_0().child(fact))
     });
     let facts: Vec<_> = facts.collect();
@@ -96,7 +96,7 @@ fn badges(change: &Change, cx: &App) -> impl IntoElement {
         badge(conflict, "copilot.pending.conflictBadge", true),
         badge(sent_back, "copilot.pending.changesRequestedBadge", false),
     ];
-    let at = cx.long(change.created_at as i64);
+    let at = crate::review::exactly(change.created_at as i64, cx);
     row()
         .flex_wrap()
         .gap(px(6.))
@@ -208,7 +208,7 @@ fn note(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> Option<Any
         .on_click(cx.listener(move |board, _, window, cx| {
             send_back(board, id.clone(), window, cx);
         }));
-    let cancel = press("cancel-note", "copilot.pending.cancel", cx)
+    let cancel = bare(press("cancel-note", "copilot.pending.cancel", cx), cx)
         .disabled(board.busy)
         .on_click(cx.listener(|board, _, _, cx| {
             board.sheet.note = None;

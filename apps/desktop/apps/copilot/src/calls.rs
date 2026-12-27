@@ -30,7 +30,7 @@ use ows_ui::{
     Answer, Calls, Named, Paints, Route, When, Words, Workspace,
     form::{Choice, Form, Given, ask},
     open,
-    parts::{Ask, button, column, glyph, quiet, row, toast, toast_problem},
+    parts::{Ask, Waits, button, column, glyph, quiet, row, toast, toast_problem},
     voice::{RATE, Samples, sound},
     when::Clock,
     workspace::open_in_browser,
@@ -396,7 +396,7 @@ impl Render for Ringing {
             .disabled(self.busy)
             .on_click(cx.listener(move |this, _, window, cx| this.respond(decision, window, cx)))
             .named("decline-agent");
-        let take = button("answer").primary().disabled(self.busy);
+        let take = button("answer").primary().waits(self.busy, cx);
         let take = match (rings, here) {
             (true, true) => take
                 .icon(glyph("call"))

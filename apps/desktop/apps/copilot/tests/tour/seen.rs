@@ -143,10 +143,10 @@ fn begins(look: &str, language: Language) {
     tour.pass(SOON);
     tour.shot("agent");
     go(&mut tour, "copilot/skills/new");
-    tour.wait("confirm");
+    tour.wait("create-skill");
     tour.shot("new-skill");
-    tour.keys("escape");
-    tour.wait_gone("confirm");
+    tour.click("leave-skill");
+    tour.wait_gone("create-skill");
     // One that is gone is said, and the words are kept. It comes last: what is said lies over the foot of the sidebar.
     open(&mut tour, &about.with("project", "gone"));
     tour.wait("welcome");

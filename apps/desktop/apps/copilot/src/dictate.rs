@@ -8,7 +8,7 @@ use gpui::{
     SharedString, Styled, Subscription, Window, prelude::*, px,
 };
 use gpui_component::input::TextareaState;
-use ows_api::models::{VoiceTidy, VoiceTidyInput};
+use ows_api::models::{VoiceGet, VoiceGetInput, VoiceTidy, VoiceTidyInput};
 use ows_client::dictation::fitted;
 use ows_ui::{
     Calls, Named, Route, Words,
@@ -35,6 +35,8 @@ pub struct Dictates {
     turn: usize,
     /// What this put into the field itself, which is no edit of the person's.
     put: String,
+    /// Whether the organization has no speech to text at all: the browser could not hear either.
+    off: bool,
     _heard: Subscription,
 }
 
@@ -44,6 +46,17 @@ impl Dictates {
         window: &mut Window,
         cx: &mut Context<Composer>,
     ) -> Self {
+        let asked = VoiceGetInput {
+            r#use: USE.into(),
+            ..Default::default()
+        };
+        cx.call::<VoiceGet>(asked, |this, answer, cx| {
+            let off = answer.is_ok_and(|voice| voice.state == "unavailable");
+            if let Some(dictates) = &mut this.dictates {
+                dictates.off = off;
+            }
+            cx.notify();
+        });
         let field = field.focus_handle(cx);
         let dictation = cx.new(|cx| {
             let dictation = Dictation::new(USE, window, cx);
@@ -68,6 +81,7 @@ impl Dictates {
             proposal: None,
             turn: 0,
             put: String::new(),
+            off: false,
             _heard: heard,
         }
     }
@@ -170,7 +184,8 @@ impl Composer {
     /// the workspace there is the one of their browser, in the browser.
     pub fn microphone(&self, dictates: &Dictates, cx: &mut Context<Self>) -> AnyElement {
         let dictation = &dictates.dictation;
-        if dictation.read(cx).is_there() {
+        // One that is turned off says why itself.
+        if dictates.off || dictation.read(cx).is_there() {
             // What is likely to be said is the name of what is open.
             let seen = self.seen().and_then(|seen| seen.name.clone().ok());
             dictation.update(cx, |dictation, _| dictation.hints(seen));

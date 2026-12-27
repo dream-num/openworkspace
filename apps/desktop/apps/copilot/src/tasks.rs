@@ -3,7 +3,7 @@
 
 use crate::{
     drawn::capability_title,
-    panel::{detail, link},
+    panel::{detail, link, time_in},
     turn::variant,
 };
 use gpui::{
@@ -24,6 +24,7 @@ use ows_ui::{
     open,
     parts::{column, empty, glyph, row, symbol},
     people::{Face, agent as face_of},
+    tip::Tip,
 };
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -105,6 +106,9 @@ impl Sheet for Tasks {
     }
     fn title(&self, _: Option<&Standing>, cx: &App) -> SharedString {
         cx.text("copilot.nav.tasks")
+    }
+    fn width(&self) -> f32 {
+        crate::setting::WIDE
     }
 
     fn draw(
@@ -282,9 +286,10 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
         _ => (clear, paint.outline_variant, paint.on_surface_variant),
     };
     let next = status.next_wake.map(|next| {
+        let zone = &status.hours.time_zone;
         let given = [
-            ("time", cx.clock().long(next as i64).into()),
-            ("zone", (&status.hours.time_zone).into()),
+            ("time", time_in(next as i64, zone, cx.clock()).into()),
+            ("zone", zone.into()),
         ];
         detail(cx.text_with("copilot.work.nextCheck", &given), cx).mt(px(6.))
     });
@@ -292,7 +297,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
     if running {
         let stop = press("stop-work", "copilot.work.stop", cx)
             .icon(glyph("stop_circle"))
-            .tooltip(cx.text("copilot.work.stopEffect"))
+            .tip(cx.text("copilot.work.stopEffect"))
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| {
                 board.act("", window, cx, |api| {

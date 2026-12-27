@@ -3,6 +3,7 @@
 
 use crate::{
     acted::code,
+    asked::broken,
     drawn::capability_title,
     notices::head,
     panel::{self, fold},
@@ -160,21 +161,22 @@ impl Talk {
             .named("ask-details");
         let link = ask.link.clone();
         let link = link.unwrap_or_else(|| format!("#/requests/{}", ask.id));
+        // The link goes on in the line of the words, so that they are put together from parts.
+        let words = cx.text("copilot.ask.elsewhere");
+        let mut words: Vec<_> = broken(&words).into_iter().map(str::to_owned).collect();
+        if let Some(last) = words.last_mut() {
+            last.push(' ');
+        }
+        let words = words.into_iter().map(|part| div().child(part));
         let elsewhere = row()
             .flex_wrap()
-            .gap_x(px(4.))
             .pt(px(8.))
             .border_t_1()
             .border_color(paint.outline_variant)
             .text_size(px(12.))
             .line_height(px(22.))
             .text_color(paint.on_surface_variant)
-            .child(
-                div()
-                    .min_w_0()
-                    .max_w_full()
-                    .child(cx.text("copilot.ask.elsewhere")),
-            )
+            .children(words)
             .child(
                 panel::link("ask-open", None, cx.text("copilot.ask.open"), cx)
                     .font_weight(gpui::FontWeight::NORMAL)

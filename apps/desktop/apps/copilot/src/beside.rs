@@ -12,7 +12,7 @@ use crate::{
     who::Who,
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render,
+    AnyElement, App, AppContext, Context, Div, Entity, Global, IntoElement, ParentElement, Render,
     Role, SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
@@ -20,14 +20,76 @@ use gpui_component::{
 };
 use ows_api::copilot::{AgentStop, AgentStopInput, session_list::Session};
 use ows_ui::{
-    Calls, Loaded, Named, Page, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Page, Paints, Route, When, Words, Workspace, apart,
     beside::{self, Now},
     open,
     parts::{
-        column, empty, failed, icon_button, main_head, menu_item, quiet, row, symbol,
-        toast_problem, waiting_rows,
+        column, empty, failed, hinted_button, icon_button, main_head, menu_item, quiet, row,
+        symbol, toast_problem, waiting_rows,
     },
 };
+
+/// Where the person was when they opened the page out of the panel, for as long as they are on it.
+struct Host {
+    at: Route,
+    /// Whether the page is open by now.
+    left: bool,
+}
+impl Global for Host {}
+
+/// Opens the panel again where the person comes back to the place from which they opened the page, whichever way they
+/// take. Their settings are no other place: they lead back to the page.
+fn come_back(now: &Entity<Now>, window: &mut Window, cx: &mut App) {
+    let Some(host) = cx.try_global::<Host>() else {
+        return;
+    };
+    let at = now.read(cx).at.clone();
+    let first = at.as_ref().and_then(|at| at.part(0));
+    if matches!(first, None | Some("copilot" | "agent" | "settings")) {
+        return cx.global_mut::<Host>().left = true;
+    }
+    if host.left {
+        let is_there = at.as_ref() == Some(&host.at);
+        cx.remove_global::<Host>();
+        if is_there {
+            window.defer(cx, |window, cx| {
+                beside::ask(Route::of(["copilot"]), window, cx);
+            });
+        }
+    }
+}
+
+/// Leaves the page for the panel, with the conversation that is open and what was written in it and not yet asked. The
+/// page's is `dockToSide()`.
+pub fn dock(talk: &Entity<Talk>, window: &mut Window, cx: &mut App) {
+    let to = carry(talk, window, cx);
+    let host = cx.try_global::<Host>().map(|host| host.at.clone());
+    if cx.has_global::<Host>() {
+        cx.remove_global::<Host>();
+    }
+    let home = match Workspace::of(cx).has("workbench") {
+        true => "workbench",
+        false => "drive",
+    };
+    open(host.unwrap_or_else(|| Route::of([home])), window, cx);
+    window.defer(cx, move |window, cx| beside::ask(to, window, cx));
+}
+
+/// The address of a conversation, with the words that are taken out of its field.
+fn carry(talk: &Entity<Talk>, window: &mut Window, cx: &mut App) -> Route {
+    let page = Route::of(["copilot"]);
+    let to = match &talk.read(cx).session {
+        Some(session) => page.with("conversation", session),
+        None => page.with("new", "1"),
+    };
+    let composer = talk.read(cx).composer.clone();
+    let words = composer.read(cx).text(cx);
+    composer.update(cx, |composer, cx| composer.write("", window, cx));
+    match words.trim() {
+        "" => to,
+        words => to.with("prompt", words),
+    }
+}
 
 #[derive(Clone, Copy, PartialEq)]
 enum View {
@@ -70,6 +132,7 @@ impl Panel {
                 cx.observe(&who, |_, _, cx| cx.notify()),
                 cx.observe(&talk, |_, _, cx| cx.notify()),
                 cx.observe_in(&now, window, |this, now, window, cx| {
+                    come_back(&now, window, cx);
                     let tool = now.read(cx).tool().is_some();
                     if tool != (this.view == View::Tool) {
                         let view = if tool { View::Tool } else { View::Conversation };
@@ -111,18 +174,11 @@ impl Panel {
 
     /// The same conversation on Copilot's own page. What was written and not yet asked goes along.
     fn widen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let page = Route::of(["copilot"]);
-        let to = match &self.talk.read(cx).session {
-            Some(session) => page.with("conversation", session),
-            None => page.with("new", "1"),
-        };
-        let composer = self.talk.read(cx).composer.clone();
-        let words = composer.read(cx).text(cx);
-        let to = match words.trim() {
-            "" => to,
-            words => to.with("prompt", words),
-        };
-        composer.update(cx, |composer, cx| composer.write("", window, cx));
+        let to = carry(&self.talk, window, cx);
+        let at = self.now.read(cx).at.clone();
+        if let Some(at) = at.filter(|_| !apart::is_apart(window, cx)) {
+            cx.set_global(Host { at, left: false });
+        }
         beside::close(window, cx);
         open(to, window, cx);
     }
@@ -204,7 +260,7 @@ impl Panel {
             .truncate()
             .text_size(px(15.))
             .line_height(px(22.))
-            .font_weight(FontWeight::BOLD)
+            .font_weight(MEDIUM)
             .child(ows_ui::cut::cut(title));
         main_head(cx)
             .pl(px(if talks { 16. } else { 10. }))
@@ -224,16 +280,12 @@ impl Panel {
             row()
                 .id(id)
                 .relative()
-                .h(px(36.))
-                .mx(px(12.))
-                .mt(px(8.))
-                .pl(px(12.))
-                .pr(px(4.))
+                .flex_none()
+                .min_h(px(36.))
+                .mb(px(8.))
                 .gap(px(8.))
-                .rounded(px(8.))
-                .bg(paint.surface_container_low)
+                .font_weight(MEDIUM)
                 .cursor_pointer()
-                .hover(|line| line.bg(paint.state_hover))
         };
         if let Some(work) = status.current.first() {
             let given = [
@@ -241,16 +293,28 @@ impl Panel {
                 ("work", (&work.prompt).into()),
             ];
             let words = cx.text_with("copilot.work.background", &given);
-            let stop = icon_button("beside-stop", "stop_circle", cx.text("copilot.work.stop"))
-                .tooltip(cx.text("copilot.work.stopEffect"))
-                .loading(self.stops)
-                .on_click(cx.listener(|this, _, window, cx| {
-                    cx.stop_propagation();
-                    this.stop(window, cx);
-                }))
-                .named("beside-stop");
+            let stop = hinted_button(
+                "beside-stop",
+                "stop_circle",
+                cx.text("copilot.work.stop"),
+                cx.text("copilot.work.stopEffect"),
+            )
+            .loading(self.stops)
+            .on_click(cx.listener(|this, _, window, cx| {
+                cx.stop_propagation();
+                this.stop(window, cx);
+            }))
+            .named("beside-stop");
             let line = line("beside-work")
                 .role(Role::Status)
+                .mt(px(4.))
+                .mx(px(16.))
+                .p(px(4.))
+                .pl(px(12.))
+                .rounded(px(8.))
+                .bg(paint.secondary_container)
+                .text_size(px(13.))
+                .text_color(paint.on_secondary_container)
                 .child(Spinner::new().small())
                 .child(
                     div()
@@ -276,24 +340,33 @@ impl Panel {
         let given = [("count", who.waiting.into())];
         let waiting = (who.waiting > 0).then(|| {
             let words = cx.text_with("copilot.nav.waiting", &given);
-            quiet(words, cx).text_color(paint.primary)
+            row()
+                .flex_none()
+                .h(px(20.))
+                .px(px(6.))
+                .rounded(px(10.))
+                .bg(paint.primary)
+                .text_size(px(12.))
+                .text_color(paint.on_primary)
+                .child(words)
         });
+        let hover = paint.state_hover;
         let line = line("beside-work")
             .role(Role::Button)
-            .child(
-                symbol("checklist")
-                    .size(px(18.))
-                    .text_color(paint.on_surface_variant),
-            )
+            .mx(px(12.))
+            .px(px(14.))
+            .rounded(px(4.))
+            .text_color(paint.primary)
+            .hover(move |line| line.bg(hover))
+            .child(symbol("checklist").size(px(18.)).flex_none())
             .child(
                 div()
-                    .flex_1()
                     .min_w_0()
                     .truncate()
                     .child(ows_ui::cut::cut(cx.text(words))),
             )
             .children(waiting)
-            .child(symbol("chevron_right").size(px(18.)).mr(px(4.)))
+            .child(symbol("chevron_right").size(px(18.)).flex_none().ml_auto())
             .on_click(move |_, window, cx| {
                 beside::close(window, cx);
                 open(Route::of(["copilot", part]), window, cx);
@@ -336,7 +409,7 @@ impl Panel {
         div()
             .size_full()
             .overflow_y_scrollbar()
-            .child(column().px(px(8.)).py(px(8.)).gap(px(2.)).children(rows))
+            .child(column().px(px(16.)).py(px(12.)).children(rows))
             .into_any_element()
     }
 
@@ -358,15 +431,14 @@ impl Panel {
         row()
             .id(("beside-session", at))
             .role(Role::Button)
-            .group("session")
             .relative()
-            .min_h(px(48.))
+            .min_h(px(56.))
             .pl(px(12.))
-            .pr(px(8.))
+            .pr(px(4.))
             .gap(px(8.))
-            .rounded(px(6.))
+            .rounded(px(8.))
             .cursor_pointer()
-            .when(is_open, |line| line.bg(paint.item_highlight))
+            .when(is_open, |line| line.bg(paint.secondary_container))
             .when(!is_open, |line| {
                 line.hover(|line| line.bg(paint.state_hover))
             })
@@ -375,14 +447,12 @@ impl Panel {
                     .flex_1()
                     .min_w_0()
                     .child(div().truncate().child(ows_ui::cut::cut(title.clone())))
-                    .child(quiet(cx.clock().long(session.updated_at as i64), cx)),
+                    .child(quiet(
+                        crate::panel::full_time(session.updated_at as i64, cx.clock()),
+                        cx,
+                    )),
             )
-            .child(
-                div()
-                    .opacity(0.)
-                    .group_hover("session", |away| away.opacity(1.))
-                    .child(away),
-            )
+            .child(away)
             .on_click(cx.listener(move |this, _, window, cx| {
                 let id = Some(id.clone());
                 this.talk.update(cx, |talk, cx| talk.show(id, window, cx));

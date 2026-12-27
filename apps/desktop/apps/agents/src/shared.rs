@@ -21,6 +21,7 @@ use ows_ui::{
     form::{Choice, Form, choices},
     parts::{Ask, Parts, column, empty, glyph, quiet, row, symbol, toast},
     people::{Face, agent as face, person},
+    who::{self, Card, Knows},
 };
 use serde_json::json;
 
@@ -82,6 +83,17 @@ fn picture(account: &Account, size: f32) -> AnyElement {
     face(&account.id, account.name.clone(), shape, "idle", size).into_any_element()
 }
 
+/// The face of whoever looks after an agent, which opens their card. The name beside it is words.
+fn face_of(id: &str, name: &str, cx: &App) -> AnyElement {
+    let face = person(id, name.to_owned(), None, 32., cx).plain();
+    div()
+        .relative()
+        .flex_none()
+        .child(who::known("face", Card::person(id, name), face))
+        .named(format!("who {name}"))
+        .into_any_element()
+}
+
 fn standing(account: &Account, cx: &App) -> AnyElement {
     let (id, tone) = if !account.responsible.active {
         ("agents.shared.needsOwner", Tone::Look)
@@ -135,14 +147,50 @@ impl Sheet for Shared {
             return Body::Parts(vec![nothing("group", none, cx).into_any_element()]);
         }
         let rows = read.accounts.iter().map(|account| {
-            let under = format!(
-                "{} \u{00b7} {}",
-                unit(account, cx),
-                account.responsible.name
-            );
-            let under = [SharedString::from(&account.purpose), under.into()];
             let opens = symbol("chevron_right").size(px(18.)).into_any_element();
-            let back = vec![standing(account, cx), opens];
+            let owner = &account.responsible;
+            let name = div()
+                .min_w_0()
+                .truncate()
+                .child(ows_ui::cut::cut(owner.name.clone()));
+            let whose = row()
+                .relative()
+                .min_w_0()
+                .gap(px(6.))
+                .text_size(px(13.))
+                .font_weight(ows_ui::MEDIUM)
+                .child(person(&owner.id, owner.name.clone(), None, 20., cx).plain())
+                .child(name)
+                // A press is the line's own.
+                .knows(Card::person(&owner.id, &owner.name))
+                .named(format!("who {}", owner.name));
+            let place = quiet(format!("{} \u{00b7}", unit(account, cx)), cx);
+            let words = column()
+                .flex_1()
+                .min_w_0()
+                .gap(px(2.))
+                .child(
+                    div()
+                        .font_weight(ows_ui::MEDIUM)
+                        .child(account.name.clone()),
+                )
+                .children(
+                    Some(account.purpose.clone())
+                        .filter(|text| !text.is_empty())
+                        .map(|text| quiet(text, cx)),
+                )
+                .child(
+                    row()
+                        .min_w_0()
+                        .gap(px(6.))
+                        .child(place.flex_none())
+                        .child(whose),
+                );
+            let back = row()
+                .flex_none()
+                .gap(px(6.))
+                .child(standing(account, cx))
+                .child(opens);
             let id = account.id.clone();
             div()
                 .id(SharedString::from(&account.id))
@@ -153,13 +201,15 @@ impl Sheet for Shared {
                 .rounded(px(6.))
                 .cursor_pointer()
                 .hover(|row| row.bg(cx.paint().state_hover))
-                .child(line(
-                    Some(picture(account, 36.)),
-                    &account.name,
-                    under,
-                    back,
-                    cx,
-                ))
+                .child(
+                    row()
+                        .w_full()
+                        .py(px(8.))
+                        .gap(px(12.))
+                        .child(picture(account, 36.))
+                        .child(words)
+                        .child(back),
+                )
                 .on_click(cx.listener(move |board, _, window, cx| {
                     Shared::show(board, id.clone(), window, cx);
                 }))
@@ -429,7 +479,7 @@ fn maintained(board: &Board<One>, account: &Account, cx: &mut Context<Board<One>
             hand_over(board, handed.clone(), window, cx);
         }));
     let under = [cx.text("agents.shared.owner")];
-    let front = person(&owner.id, &owner.name, None, 32., cx).into_any_element();
+    let front = face_of(&owner.id, &owner.name, cx);
     let back = vec![transfer.into_any_element()];
     let mut rows = vec![line(Some(front), &owner.name, under, back, cx).into_any_element()];
     for one in account.maintainers.iter().flatten() {
@@ -453,7 +503,7 @@ fn maintained(board: &Board<One>, account: &Account, cx: &mut Context<Board<One>
             }))
             .named(format!("remove {}", one.name));
         let under = [cx.text("agents.shared.maintainer")];
-        let front = person(&one.id, &one.name, None, 32., cx).into_any_element();
+        let front = face_of(&one.id, &one.name, cx);
         let back = vec![remove.into_any_element()];
         let row = line(Some(front), &one.name, under, back, cx);
         let id = SharedString::from(&one.id);

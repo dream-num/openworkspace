@@ -1,37 +1,45 @@
 //! What the assistant does again and again: the actions the person planned, the brief before a meeting, and the daily
 //! report to a colleague.
 
-use crate::frame::front;
-use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, px,
+use crate::{
+    plan::{Ends, Plan},
+    setting::{WIDE, card, says, settings, tick, title, under},
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui::{
+    AnyElement, App, Context, Entity, IntoElement, ParentElement, Role, SharedString, Styled,
+    Window, div, prelude::*, px,
+};
+use gpui_component::Disableable;
 use jiff::civil::Time;
 use ows_api::{
     automation::{
         FlowDelete, FlowDeleteInput, FlowTurnoff, FlowTurnoffInput, FlowTurnon, FlowTurnonInput,
-        SchedulePreview, SchedulePreviewInput, SchedulePreviewOutput,
+        SchedulePreviewOutput,
     },
     copilot::{
         DailyreportConfirm, DailyreportConfirmInput, DailyreportGet, DailyreportGetInput,
         DailyreportGetOutput, DailyreportRevoke, DailyreportRevokeInput, MeetingprepConfigure,
         MeetingprepConfigureInput, MeetingprepFormat, MeetingprepFormatInput, MeetingprepSettings,
-        MeetingprepSettingsInput, MeetingprepSettingsOutput, ScheduleCreate, ScheduleCreateInput,
-        ScheduleList, ScheduleListInput, ScheduleListOutput, schedule_list::Action,
+        MeetingprepSettingsInput, MeetingprepSettingsOutput, ScheduleList, ScheduleListInput,
+        ScheduleListOutput, schedule_list::Action,
     },
 };
 use ows_ui::{
-    Named, Route, When, Words,
-    board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
-    cards::{Tone, block_with, line, lines, note, state},
-    form::{Choice, Form, Given, choices},
+    MEDIUM, Named, Paints, Route, When, Words,
+    board::{Board, Body, Reading, Sheet, press, press_first, reading},
+    cards::{Tone, note, state},
+    form::{Choice, Form, Given},
     open,
-    parts::{Ask, column, confirm, glyph, quiet, row, switch, toast},
+    parts::{Ask, Waits, column, confirm, glyph, quiet, row, symbol, toast},
     pick::Someone,
 };
 use std::sync::Arc;
 
-pub struct Scheduled;
+#[derive(Default)]
+pub struct Scheduled {
+    /// The form of a new action, while it is filled in.
+    plan: Option<Entity<Plan>>,
+}
 
 pub struct Planned {
     list: ScheduleListOutput,
@@ -40,25 +48,44 @@ pub struct Planned {
     report: Option<DailyreportGetOutput>,
 }
 
-const TOOLS: [(&str, &str); 4] = [
+pub const TOOLS: [(&str, &str); 4] = [
     ("drive", "drive.file.list"),
     ("chat", "chat.message.list"),
     ("calendar", "calendar.event.list"),
     ("todos", "todos.item.list"),
 ];
 
+/// The states of a run that have a name.
+const RUNS: [&str; 8] = [
+    "queued",
+    "running",
+    "waiting",
+    "retrying",
+    "done",
+    "failed",
+    "cancelled",
+    "suppressed",
+];
+
 /// The rule of cron a preset stands for.
-pub fn cron(given: &Given) -> String {
-    let time = given.text("time");
+pub fn cron_of(recurrence: &str, time: &str, weekday: &str, day: &str) -> String {
     let (hour, minute) = time.split_once(':').unwrap_or(("9", "0"));
     let number = |text: &str| text.parse::<u8>().unwrap_or_default();
     let (hour, minute) = (number(hour), number(minute));
-    match given.text("recurrence").as_str() {
-        "custom" => given.text("cron"),
+    match recurrence {
         "daily" => format!("{minute} {hour} * * *"),
-        "weekly" => format!("{minute} {hour} * * {}", given.text("weekday")),
-        "monthly" => format!("{minute} {hour} {} * *", given.text("day")),
+        "weekly" => format!("{minute} {hour} * * {weekday}"),
+        "monthly" => format!("{minute} {hour} {day} * *"),
         _ => format!("{minute} {hour} * * 1-5"),
+    }
+}
+/// The same of a form that is filled in, which may hold a rule of its own.
+pub fn cron(given: &Given) -> String {
+    let [recurrence, time, weekday, day] =
+        ["recurrence", "time", "weekday", "day"].map(|name| given.text(name));
+    match recurrence.as_str() {
+        "custom" => given.text("cron"),
+        _ => cron_of(&recurrence, &time, &weekday, &day),
     }
 }
 
@@ -128,7 +155,8 @@ fn local(text: &str, cx: &App) -> String {
     })
 }
 
-fn runs(preview: SchedulePreviewOutput, cx: &App) -> SharedString {
+/// The next times of a rule, and those that a change of the clock leaves out.
+pub fn runs(preview: &SchedulePreviewOutput, cx: &App) -> Vec<String> {
     let runs = preview.occurrences.iter().take(3).map(|run| {
         let shown = run.shown_as.as_ref().unwrap_or(&run.occurrence);
         if run.at.is_some() {
@@ -137,25 +165,7 @@ fn runs(preview: SchedulePreviewOutput, cx: &App) -> SharedString {
         let given = [("time", local(&run.occurrence, cx).into())];
         cx.text_with("copilot.scheduled.skipped", &given).into()
     });
-    let runs: Vec<String> = runs.collect();
-    let title = cx.text("copilot.scheduled.preview");
-    format!("{title} ({})\n{}", preview.time_zone, runs.join("\n")).into()
-}
-
-fn asked(given: &Given) -> ScheduleCreateInput {
-    ScheduleCreateInput {
-        name: given.text("name"),
-        prompt: given.text("prompt"),
-        cron: cron(given),
-        time_zone: given.some("zone"),
-        dst: Some(ows_api::copilot::schedule_create::Dst {
-            skipped: given.text("skipped"),
-            repeated: given.text("repeated"),
-        }),
-        expired: given.some("expired"),
-        tools: Some(given.many("tools")),
-        enabled: Some(true),
-    }
+    runs.collect()
 }
 
 impl Sheet for Scheduled {
@@ -178,6 +188,9 @@ impl Sheet for Scheduled {
     fn title(&self, _: Option<&Planned>, cx: &App) -> SharedString {
         cx.text("copilot.scheduled.title")
     }
+    fn width(&self) -> f32 {
+        WIDE
+    }
 
     fn draw(
         board: &Board<Self>,
@@ -186,8 +199,12 @@ impl Sheet for Scheduled {
         cx: &mut Context<Board<Self>>,
     ) -> Body {
         let mut parts = vec![actions(board, &read.list, cx)];
-        parts.extend(read.meetings.as_ref().map(|one| meetings(board, one, cx)));
-        parts.extend(read.report.as_ref().map(|one| report(board, one, cx)));
+        let mut others = vec![];
+        others.extend(read.meetings.as_ref().map(|one| meetings(board, one, cx)));
+        others.extend(read.report.as_ref().map(|one| report(board, one, cx)));
+        // What the assistant does by itself stands in one card, a line between the two.
+        // What the assistant does by itself stands in one card, a line between the two.
+        parts.extend((!others.is_empty()).then(|| settings(others, cx)));
         Body::Parts(parts)
     }
 }
@@ -199,19 +216,17 @@ fn actions(
 ) -> AnyElement {
     let ready = list.availability.state == "ready";
     let full = list.active_count >= list.limit;
+    let plan = board.sheet.plan.clone().filter(|_| ready);
     let new = press_first("new-schedule", "copilot.scheduled.new", cx)
         .icon(glyph("add"))
-        .disabled(!ready || full || board.busy)
-        .on_click(cx.listener(|board, _, window, cx| plan(board, window, cx)));
+        .waits(!ready || full || board.busy, cx)
+        .on_click(cx.listener(|board, _, window, cx| begin(board, window, cx)));
     let quota = [
         ("active", list.active_count.into()),
         ("limit", list.limit.into()),
     ];
-    let quota = state(
-        cx.text_with("copilot.scheduled.quota", &quota),
-        Tone::Plain,
-        cx,
-    );
+    let quota = cx.text_with("copilot.scheduled.quota", &quota);
+    let quota = state(quota, Tone::Plain, cx);
     let blocked = (!ready).then(|| {
         let why = list.availability.reason.clone().map(SharedString::from);
         let why = why.unwrap_or_else(|| cx.text("copilot.scheduled.unavailable"));
@@ -226,19 +241,55 @@ fn actions(
         .iter()
         .map(|action| planned(board, action, ready && !full, cx));
     let rows: Vec<_> = rows.collect();
-    let none = (ready && rows.is_empty()).then(|| quiet(cx.text("copilot.scheduled.empty"), cx));
-    block_with(
-        "schedule",
-        cx.text("copilot.scheduled.title"),
-        Some(cx.text("copilot.scheduled.lead")),
-        vec![quota.into_any_element(), new.into_any_element()],
-        cx,
-    )
-    .children(blocked)
-    .children(limit)
-    .children(none)
-    .child(lines(rows, cx))
-    .into_any_element()
+    let none = (ready && rows.is_empty() && plan.is_none()).then(|| {
+        div()
+            .px(px(12.))
+            .py(px(8.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(cx.text("copilot.scheduled.empty"))
+    });
+    let name = cx.text("copilot.scheduled.title");
+    let lead = cx.text("copilot.scheduled.lead");
+    card(cx)
+        .px(px(24.))
+        .py(px(20.))
+        .gap(px(16.))
+        .child(
+            row()
+                .flex_wrap()
+                .justify_between()
+                .gap(px(12.))
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w(px(280.))
+                        .gap(px(4.))
+                        .child(title("schedule", name, cx).gap(px(8.)).child(quota))
+                        .child(says(lead, cx).pl(px(28.))),
+                )
+                .children(plan.is_none().then_some(new)),
+        )
+        .children(blocked)
+        .children(limit)
+        .children(plan)
+        .children(none)
+        .children((!rows.is_empty()).then(|| column().gap(px(8.)).children(rows)))
+        .into_any_element()
+}
+
+/// Opens the form of a new action in the card.
+fn begin(board: &mut Board<Scheduled>, window: &mut Window, cx: &mut Context<Board<Scheduled>>) {
+    let plan = Plan::new(window, cx);
+    cx.subscribe(&plan, |board, _, ends: &Ends, cx| {
+        board.sheet.plan = None;
+        match ends {
+            Ends::Made => board.touched(cx),
+            Ends::Left => cx.notify(),
+        }
+    })
+    .detach();
+    board.sheet.plan = Some(plan);
+    cx.notify();
 }
 
 fn planned(
@@ -306,24 +357,18 @@ fn planned(
             });
         }))
         .named(format!("delete {}", action.name));
-    let flow = Route::of(["flows", "f", &action.id]);
-    let flow = press("open-flow", "copilot.scheduled.openFlow", cx)
-        .icon(glyph("open_in_new"))
-        .ghost()
-        .on_click(move |_, window, cx| open(flow.clone(), window, cx));
+    let flow = cx.text("copilot.scheduled.openFlow");
+    let flow = link("open-flow", flow, Route::of(["flows", "f", &action.id]), cx);
     let last = action.last_run.as_ref().map(|run| {
-        let place = Route::of(["flows", "r", &run.id]);
+        let known = RUNS.contains(&run.state.as_str());
+        let state = known.then(|| cx.text(&format!("copilot.scheduled.state.{}", run.state)));
+        let state = state.map_or_else(|| run.state.clone(), |state| state.to_string());
         let given = [
-            ("state", (&run.state).into()),
+            ("state", state.into()),
             ("when", cx.clock().short(run.at as i64).into()),
         ];
-        press_said(
-            "last-run",
-            cx.text_with("copilot.scheduled.lastRun", &given),
-        )
-        .icon(glyph("open_in_new"))
-        .ghost()
-        .on_click(move |_, window, cx| open(place.clone(), window, cx))
+        let words = cx.text_with("copilot.scheduled.lastRun", &given);
+        link("last-run", words, Route::of(["flows", "r", &run.id]), cx)
     });
     let stands = if on {
         ("on", Tone::Good)
@@ -335,116 +380,69 @@ fn planned(
         stands.1,
         cx,
     );
-    let under = [
-        Some(action.prompt.clone().into()),
-        Some(when.into()),
-        paused,
-    ];
-    column()
-        .relative()
-        .child(line(
-            Some(front("schedule", cx)),
-            action.name.clone(),
-            under.into_iter().flatten(),
-            vec![stands.into_any_element()],
-            cx,
-        ))
+    let paint = cx.paint();
+    let small = |words: String| {
+        div()
+            .text_size(px(12.))
+            .line_height(px(20.))
+            .text_color(paint.on_surface_variant)
+            .child(words)
+    };
+    let said = column()
+        .flex_1()
+        .min_w(px(200.))
+        .gap(px(4.))
         .child(
             row()
                 .flex_wrap()
-                .pl(px(44.))
-                .pb(px(8.))
                 .gap(px(8.))
-                .child(toggle)
-                .child(delete)
+                .child(div().font_weight(MEDIUM).child(action.name.clone()))
+                .child(stands),
+        )
+        .child(small(action.prompt.clone()))
+        .child(small(when))
+        .children(paused.map(|paused| small(paused.into())))
+        .child(
+            row()
+                .flex_wrap()
+                .pt(px(4.))
+                .gap(px(12.))
                 .child(flow)
                 .children(last),
-        )
+        );
+    row()
+        .id(SharedString::from(action.id.clone()))
+        .relative()
+        .flex_wrap()
+        .gap(px(12.))
+        .p(px(14.))
+        .rounded(px(12.))
+        .bg(paint.surface_container_low)
+        .child(said)
+        .child(row().flex_none().gap(px(8.)).child(toggle).child(delete))
         .named(format!("schedule {}", action.name))
         .into_any_element()
 }
 
-/// Asks for a new action.
-fn plan(board: &mut Board<Scheduled>, window: &mut Window, cx: &mut Context<Board<Scheduled>>) {
-    let form = Form::new(window, cx, |form| {
-        let words = form.app().language();
-        let app = form.app();
-        let (times, zone) = (times("09:00", HALF, app), zone_here(app));
-        let presets = choices(
-            "copilot.scheduled.preset.",
-            ["daily", "weekdays", "weekly", "monthly", "custom"],
-            app,
-        );
-        let week = ["1", "2", "3", "4", "5", "6", "0"];
-        let week = choices("copilot.scheduled.day.", week, app);
-        let skipped = choices(
-            "copilot.scheduled.dstSkipped.",
-            ["skip", "shiftForward"],
-            app,
-        );
-        let repeated = choices("copilot.scheduled.dstRepeated.", ["earlier", "later"], app);
-        let expired = choices("copilot.scheduled.expired.", ["cancel", "keep"], app);
-        let tools = TOOLS.map(|(name, tool)| {
-            Choice::from((tool, words.text(&format!("copilot.scheduled.tool.{name}"))))
-        });
-        let days = (1..=28).map(|day| (day.to_string(), day.to_string()).into());
-        form.line("name", "copilot.scheduled.name", "")
-            .needed()
-            .hint(words.text("copilot.scheduled.namePlaceholder"));
-        form.lines("prompt", "copilot.scheduled.prompt", "")
-            .needed()
-            .hint(words.text("copilot.scheduled.promptPlaceholder"));
-        form.one(
-            "recurrence",
-            "copilot.scheduled.recurrence",
-            "weekdays",
-            presets,
-        );
-        form.one("weekday", "copilot.scheduled.weekday", "1", week)
-            .when("recurrence", &["weekly"]);
-        form.one("day", "copilot.scheduled.dayOfMonth", "1", days.collect())
-            .when("recurrence", &["monthly"]);
-        form.line("cron", "copilot.scheduled.cron", "0 9 * * 1-5")
-            .needed()
-            .when("recurrence", &["custom"]);
-        form.one("time", "copilot.scheduled.time", "09:00", times)
-            .when("recurrence", &["daily", "weekdays", "weekly", "monthly"]);
-        form.check(
-            "preview",
-            "copilot.scheduled.preview",
-            |api, given| {
-                api.call::<SchedulePreview>(&SchedulePreviewInput {
-                    cron: cron(given),
-                    time_zone: given.some("zone"),
-                    dst: Some(ows_api::automation::schedule_preview::Dst {
-                        skipped: given.text("skipped"),
-                        repeated: given.text("repeated"),
-                    }),
-                    count: Some(3),
-                    ..Default::default()
-                })
-            },
-            runs,
-        );
-        form.ticks("tools", "copilot.scheduled.tools", [], tools.into());
-        form.heading("copilot.scheduled.advanced");
-        form.pick("zone", "copilot.scheduled.timeZone", &zone, zones(&zone));
-        form.one("skipped", "copilot.scheduled.dstSkipped", "skip", skipped);
-        form.one(
-            "repeated",
-            "copilot.scheduled.dstRepeated",
-            "earlier",
-            repeated,
-        );
-        form.one("expired", "copilot.scheduled.expired", "cancel", expired);
-    });
-    let ask = Ask::new(
-        cx.text("copilot.scheduled.formTitle"),
-        cx.text("copilot.scheduled.create"),
-    );
-    board.ask(ask.width(560.), form, "", window, cx, |api, given| {
-        api.call::<ScheduleCreate>(&asked(given))
-    });
+/// Leads to the flow of an action, or to one run of it.
+fn link(name: &'static str, words: SharedString, to: Route, cx: &App) -> impl IntoElement + use<> {
+    let paint = cx.paint();
+    row()
+        .id(name)
+        .role(Role::Link)
+        .aria_label(words.clone())
+        .tab_index(0)
+        .relative()
+        .gap(px(4.))
+        .text_color(paint.primary)
+        .font_weight(MEDIUM)
+        .cursor_pointer()
+        .hover(|link| link.underline())
+        .focus_visible(|link| link.underline())
+        .child(symbol("open_in_new").size(px(16.)))
+        .child(words)
+        .on_click(move |_, window, cx| open(to.clone(), window, cx))
+        .named(name)
 }
 
 fn meetings(
@@ -453,73 +451,41 @@ fn meetings(
     cx: &mut Context<Board<Scheduled>>,
 ) -> AnyElement {
     let version = setting.version;
-    let prepare = switch("prepare", cx)
-        .checked(setting.enabled)
-        .disabled(board.busy || !setting.allowed && !setting.enabled)
-        .accessibility_label(cx.text("copilot.work.prepareMeetings"))
-        .on_click(cx.listener(move |board, on: &bool, window, cx| {
-            let input = MeetingprepConfigureInput {
-                enabled: *on,
-                expected_version: version,
-            };
-            board.act("", window, cx, move |api| {
-                api.call::<MeetingprepConfigure>(&input)
-            });
-        }));
-    let version = setting.format_version;
-    let light = switch("light", cx)
-        .checked(setting.lightweight)
-        .disabled(board.busy || !setting.allowed)
-        .accessibility_label(cx.text("copilot.work.lightPreparation"))
-        .on_click(cx.listener(move |board, on: &bool, window, cx| {
-            let input = MeetingprepFormatInput {
-                lightweight: *on,
-                expected_version: version,
-            };
-            board.act("", window, cx, move |api| {
-                api.call::<MeetingprepFormat>(&input)
-            });
-        }));
-    let light = setting.enabled.then(|| {
-        setting_row(
-            "copilot.work.lightPreparation",
-            light.into_any_element(),
-            "light",
-            cx,
-        )
+    let prepare = cx.listener(move |board: &mut Board<Scheduled>, on: &bool, window, cx| {
+        let input = MeetingprepConfigureInput {
+            enabled: *on,
+            expected_version: version,
+        };
+        board.act("", window, cx, move |api| {
+            api.call::<MeetingprepConfigure>(&input)
+        });
     });
-    let off = (!setting.allowed).then(|| cx.text("copilot.work.preparationDisabled"));
-    let prepare = prepare.into_any_element();
-    block_with(
-        "videocam",
-        cx.text("copilot.work.meetingTitle"),
-        off,
-        vec![],
-        cx,
-    )
-    .child(setting_row(
-        "copilot.work.prepareMeetings",
-        prepare,
-        "prepare",
-        cx,
-    ))
-    .children(light)
-    .into_any_element()
-}
-
-/// What a switch is for, and the switch.
-pub fn setting_row(text: &str, switch: AnyElement, name: &str, cx: &App) -> gpui::Div {
-    row()
-        .w_full()
-        .gap(px(16.))
-        .child(gpui::div().flex_1().min_w_0().child(cx.text(text)))
-        .child(
-            gpui::div()
-                .relative()
-                .flex_none()
-                .child(switch)
-                .named(name.to_owned()),
-        )
+    let off = board.busy || !setting.allowed && !setting.enabled;
+    let words = "copilot.work.prepareMeetings";
+    let prepare = tick("prepare", words, setting.enabled, off, prepare, cx);
+    let version = setting.format_version;
+    let light = cx.listener(move |board: &mut Board<Scheduled>, on: &bool, window, cx| {
+        let input = MeetingprepFormatInput {
+            lightweight: *on,
+            expected_version: version,
+        };
+        board.act("", window, cx, move |api| {
+            api.call::<MeetingprepFormat>(&input)
+        });
+    });
+    let off = board.busy || !setting.allowed;
+    let words = "copilot.work.lightPreparation";
+    let light =
+        (setting.enabled).then(|| tick("light", words, setting.lightweight, off, light, cx));
+    let denied = (!setting.allowed).then(|| {
+        let words = cx.text("copilot.work.preparationDisabled");
+        says(words, cx).into_any_element()
+    });
+    let title = cx.text("copilot.work.meetingTitle");
+    let ticks = std::iter::once(prepare).chain(light).chain(denied);
+    crate::setting::setting("videocam", title, None, vec![], cx)
+        .children(ticks.map(under))
+        .into_any_element()
 }
 
 fn report(
@@ -570,14 +536,8 @@ fn report(
         .disabled(board.busy)
         .on_click(cx.listener(move |_, _, window, cx| edit_report(&current, window, cx)));
     buttons.push(set.into_any_element());
-    block_with(
-        "chat",
-        cx.text("copilot.daily.title"),
-        Some(lead),
-        buttons,
-        cx,
-    )
-    .into_any_element()
+    let title = cx.text("copilot.daily.title");
+    crate::setting::setting("chat", title, Some(lead), buttons, cx).into_any_element()
 }
 
 fn source(source: &str, cx: &App) -> SharedString {
@@ -697,4 +657,21 @@ fn edit_report(
         );
     };
     ows_ui::form::ask(ask, form, |_, given| Ok(given.clone()), then, window, cx);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cron_of;
+
+    #[test]
+    fn a_rhythm_is_a_rule_of_cron() {
+        for (recurrence, rule) in [
+            ("daily", "5 8 * * *"),
+            ("weekdays", "5 8 * * 1-5"),
+            ("weekly", "5 8 * * 3"),
+            ("monthly", "5 8 21 * *"),
+        ] {
+            assert_eq!(cron_of(recurrence, "08:05", "3", "21"), rule);
+        }
+    }
 }

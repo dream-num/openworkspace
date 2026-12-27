@@ -1,23 +1,27 @@
 //! Who the agent is: its name, its persona and its face, out of the workspace's own set of shapes and colors.
 
-use crate::tasks::face;
+use crate::{setting::WIDE, tasks::face};
 use gpui::{
-    App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled, Window,
-    div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Rgba, Role,
+    SharedString, Styled, Window, div, prelude::*, px, rgb,
 };
-use gpui_component::{Disableable, input::InputState};
+use gpui_component::{
+    Disableable,
+    color_picker::{ColorPicker, ColorPickerEvent, ColorPickerState},
+    input::InputState,
+};
 use ows_api::copilot::{
     AgentGet, AgentGetInput, AgentUpdate, AgentUpdateInput,
     agent_get::{Agent, Face},
     agent_update::Face as Face2,
 };
 use ows_ui::{
-    Named, Paints, Route, Words,
+    MEDIUM, Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, note},
-    parts::{column, field, glyph, heading, input, quiet, row},
-    pick::choice_button,
-    pieces::{app_color, tint_of, wash},
+    fields::hint,
+    parts::{column, field, input, quiet, row, symbol},
+    pick::choice_field,
 };
 use serde_json::json;
 
@@ -76,13 +80,40 @@ struct Draft {
 
 pub struct Profile {
     name: Entity<InputState>,
+    /// A color that is none of the set, for the body and for the eyes.
+    others: [Entity<ColorPickerState>; 2],
     draft: Option<Draft>,
 }
 
 impl Profile {
     pub fn new(window: &mut Window, cx: &mut Context<Board<Self>>) -> Self {
         let name = cx.new(|cx| InputState::new(window, cx));
-        Self { name, draft: None }
+        let others = [false, true].map(|eyes| {
+            let color = cx.new(|cx| ColorPickerState::new(window, cx));
+            cx.subscribe(&color, move |board: &mut Board<Self>, _, event, cx| {
+                let ColorPickerEvent::Change(Some(color)) = event else {
+                    return;
+                };
+                if let Some(draft) = &mut board.sheet.draft {
+                    let part = match eyes {
+                        true => &mut draft.face.eyes,
+                        false => &mut draft.face.color,
+                    };
+                    let color = Rgba::from(*color);
+                    let share = |part: f32| (part * 255.).round() as u8;
+                    let [red, green, blue] = [color.r, color.g, color.b].map(share);
+                    *part = format!("#{red:02x}{green:02x}{blue:02x}");
+                }
+                cx.notify();
+            })
+            .detach();
+            color
+        });
+        Self {
+            name,
+            others,
+            draft: None,
+        }
     }
     /// The face at random. The clock is random enough for a face.
     fn random(&mut self) {
@@ -107,6 +138,9 @@ impl Sheet for Profile {
     }
     fn title(&self, _: Option<&Agent>, cx: &App) -> SharedString {
         cx.text("copilot.work.settings")
+    }
+    fn width(&self) -> f32 {
+        WIDE
     }
 
     fn draw(
@@ -136,23 +170,18 @@ impl Sheet for Profile {
             face: draft.face.clone(),
             ..agent.clone()
         };
-        let paint = cx.paint();
-        let head = row()
-            .gap(px(20.))
-            .p(px(20.))
-            .bg(wash(tint_of(app_color("copilot"), cx), paint.card))
-            .border_1()
-            .border_color(paint.card_outline)
-            .rounded(px(8.))
-            .child(face(&shown, "idle", 88.))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(4.))
-                    .child(heading(whose(agent, cx)))
-                    .child(quiet(cx.text("copilot.agent.intro"), cx)),
-            );
+        let head = row().gap(px(16.)).child(face(&shown, "idle", 96.)).child(
+            column()
+                .flex_1()
+                .min_w_0()
+                .child(
+                    div()
+                        .text_size(px(20.))
+                        .line_height(px(28.))
+                        .child(whose(agent, cx)),
+                )
+                .child(quiet(cx.text("copilot.agent.intro"), cx)),
+        );
         let suspended = (agent.state == "suspended").then(|| {
             let text = cx.text("copilot.agent.suspended");
             note("warning", text, Tone::Bad, cx).into_any_element()
@@ -163,7 +192,7 @@ impl Sheet for Profile {
             (persona.to_owned(), label)
         });
         let set = view.clone();
-        let persona = choice_button(
+        let persona = choice_field(
             "persona",
             &draft.persona,
             personas.into(),
@@ -180,7 +209,7 @@ impl Sheet for Profile {
             let label = cx.text(&format!("copilot.shape.{shape}"));
             (shape.to_owned(), label)
         });
-        let shape = choice_button(
+        let shape = choice_field(
             "shape",
             &draft.face.shape,
             shapes.into(),
@@ -217,75 +246,46 @@ impl Sheet for Profile {
                 }))
                 .into_any_element()
         });
-        let random = press("random-face", "copilot.agent.random", cx)
-            .icon(glyph("refresh"))
-            .on_click(cx.listener(|board, _, _, cx| {
+        let random = press("random-face", "copilot.agent.random", cx).on_click(cx.listener(
+            |board, _, _, cx| {
                 board.sheet.random();
                 cx.notify();
-            }));
+            },
+        ));
         let first = agent.first_face.clone();
-        let reset = press("first-face", "copilot.agent.reset", cx)
-            .icon(glyph("undo"))
-            .on_click(cx.listener(move |board, _, _, cx| {
+        let reset = press("first-face", "copilot.agent.reset", cx).on_click(cx.listener(
+            move |board, _, _, cx| {
                 if let Some(draft) = &mut board.sheet.draft {
                     draft.face = first.clone();
                 }
                 cx.notify();
-            }));
+            },
+        ));
         let name = board.sheet.name.read(cx).value();
         let unnamed = name.trim().is_empty() || name.chars().count() > NAME_MOST;
         let version = agent.version;
         let save = press_first("save-agent", "copilot.agent.save", cx)
             .disabled(board.busy || unnamed)
             .on_click(cx.listener(move |board, _, window, cx| save(board, version, window, cx)));
-        // Two short answers stand side by side where there is room.
-        let about = block(cx.text("copilot.agent.title"), None, vec![], cx).child(
-            row()
-                .items_start()
-                .flex_wrap()
-                .gap(px(16.))
-                .child(
-                    div().flex_1().min_w(px(240.)).child(field(
-                        cx.text("copilot.agent.name"),
-                        div()
-                            .relative()
-                            .child(input(&board.sheet.name, cx))
-                            .named("name"),
-                        cx,
-                    )),
-                )
-                .child(div().flex_1().min_w(px(200.)).child(field(
-                    cx.text("copilot.agent.persona"),
-                    row().child(persona),
-                    cx,
-                ))),
-        );
-        let looks = block(
-            cx.text("copilot.agent.face"),
-            Some(cx.text("copilot.agent.noUpload")),
-            vec![random.into_any_element(), reset.into_any_element()],
-            cx,
-        )
-        .child(field(
-            cx.text("copilot.agent.shape"),
-            row().child(shape),
-            cx,
-        ))
-        .child(field(
-            cx.text("copilot.agent.color"),
-            row().flex_wrap().gap(px(8.)).children(colors),
-            cx,
-        ))
-        .child(field(
-            cx.text("copilot.agent.eyes"),
-            row().gap(px(8.)).children(eyes),
-            cx,
-        ));
+        let name = div()
+            .relative()
+            .child(input(&board.sheet.name, cx))
+            .named("name");
+        let others = &board.sheet.others;
+        let color = other(&others[0], &draft.face.color, "otherColor", cx);
+        let eye = other(&others[1], &draft.face.eyes, "otherEyes", cx);
+        let looks = block(cx.text("copilot.agent.face"), None, vec![], cx)
+            .child(field(cx.text("copilot.agent.shape"), shape, cx))
+            .child(set_of("copilot.agent.color", colors, color, cx))
+            .child(set_of("copilot.agent.eyes", eyes, eye, cx))
+            .child(row().flex_wrap().gap(px(8.)).child(random).child(reset))
+            .child(hint(cx.text("copilot.agent.noUpload"), cx));
         let mut parts = vec![head.into_any_element()];
         parts.extend(suspended);
-        parts.push(about.into_any_element());
+        parts.push(field(cx.text("copilot.agent.name"), name, cx).into_any_element());
+        parts.push(field(cx.text("copilot.agent.persona"), persona, cx).into_any_element());
         parts.push(looks.into_any_element());
-        parts.push(row().child(save).into_any_element());
+        parts.push(row().w_full().justify_end().child(save).into_any_element());
         Body::Parts(parts)
     }
 }
@@ -300,6 +300,64 @@ pub fn whose(agent: &Agent, cx: &App) -> SharedString {
     cx.text_with("copilot.whose.ownerOf", &given)
 }
 
+/// Colors to choose, and any other after them.
+fn set_of<const N: usize>(
+    name: &str,
+    colors: [AnyElement; N],
+    other: impl IntoElement,
+    cx: &App,
+) -> impl IntoElement {
+    row()
+        .id(name.to_owned())
+        .role(Role::RadioGroup)
+        .aria_label(cx.text(name))
+        .flex_wrap()
+        .gap(px(8.))
+        .children(colors)
+        .child(other)
+}
+
+/// Any other color, from the field of the components.
+fn other(state: &Entity<ColorPickerState>, now: &str, name: &str, cx: &App) -> impl IntoElement {
+    let paint = cx.paint();
+    let words = cx.text(&format!("copilot.agent.{name}"));
+    let set = COLORS.iter().chain(&EYES);
+    let digits = now.trim_start_matches('#');
+    let color = u32::from_str_radix(digits, 16).unwrap_or_default();
+    // The color stands under an icon that shows nothing: the picker draws it as a square otherwise.
+    let dot = div()
+        .absolute()
+        .left(px(8.))
+        .size(px(14.))
+        .rounded_full()
+        .border_1()
+        .border_color(paint.on_surface.opacity(0.2))
+        .bg(rgb(color));
+    let none = symbol("circle").size(px(14.));
+    let picker = ColorPicker::new(state)
+        .icon(none.text_color(gpui::transparent_black()))
+        .label(words)
+        .featured_colors(set.map(|(_, color)| rgb(*color).into()).collect());
+    let hover = paint.state_hover;
+    row()
+        .relative()
+        .h(px(28.))
+        .pl(px(8.))
+        .pr(px(10.))
+        .bg(paint.surface)
+        .border_1()
+        .border_color(paint.outline_variant)
+        .rounded_full()
+        .hover(move |other| other.bg(hover))
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .font_weight(MEDIUM)
+        .text_color(paint.on_surface_variant)
+        .child(dot)
+        .child(picker)
+        .named(name.to_owned())
+}
+
 /// A color to choose, with a ring around the one that is.
 fn swatch(
     name: &'static str,
@@ -309,18 +367,16 @@ fn swatch(
     cx: &App,
 ) -> gpui::Stateful<gpui::Div> {
     let paint = cx.paint();
-    let ring = if chosen {
-        paint.primary
-    } else {
-        gpui::transparent_black()
-    };
+    // The ring stands outside the color and takes no room.
+    let ring = div()
+        .absolute()
+        .inset(px(-4.))
+        .rounded_full()
+        .border_2()
+        .border_color(paint.primary);
     div()
         .id(name)
         .relative()
-        .p(px(3.))
-        .rounded_full()
-        .border_2()
-        .border_color(ring)
         .cursor_pointer()
         .tab_index(0)
         .role(gpui::Role::RadioButton)
@@ -328,12 +384,13 @@ fn swatch(
         .aria_selected(chosen)
         .child(
             div()
-                .size(px(24.))
+                .size(px(28.))
                 .rounded_full()
                 .border_1()
                 .border_color(paint.outline_variant)
                 .bg(gpui::rgb(color)),
         )
+        .children(chosen.then_some(ring))
         .named(format!("color {name}"))
 }
 

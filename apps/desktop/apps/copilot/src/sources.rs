@@ -2,6 +2,7 @@
 //! The assistant then searches there and nowhere else. The page's are modules/copilot/client/turn-sources.ts and
 //! ProjectMentions.tsx.
 
+use gpui::App;
 use ows_api::{
     automation::{
         ConnectionOperations, ConnectionOperationsInput, ConnectorList, ConnectorListInput,
@@ -15,7 +16,7 @@ use ows_api::{
 use ows_client::Api;
 use ows_ui::{Answer, Language};
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Value, json};
 
 /// As many as one question is limited to.
 pub const MOST: usize = 20;
@@ -55,6 +56,28 @@ impl Source {
         } else {
             format!("{} \u{b7} {}", self.name, self.detail)
         }
+    }
+    /// Whether a word is about it: its name, its account, or what its app is called.
+    pub fn fits(&self, query: &str, language: Language) -> bool {
+        let Self { kind, icon, .. } = self;
+        let alias = match kind {
+            Kind::Workspace(kind) => match kind.as_str() {
+                "projects.policy" => language.text("copilot.source.policiesAlias").to_string(),
+                "todos.item" => language.text("copilot.source.tasksAlias").to_string(),
+                "drive.file" => language.text("copilot.source.driveAlias").to_string(),
+                _ => String::new(),
+            },
+            _ => String::new(),
+        };
+        let app = icon.strip_prefix("app-").unwrap_or_default();
+        let words = [self.title(), alias, app.to_owned()];
+        words
+            .iter()
+            .any(|words| words.to_lowercase().contains(query))
+    }
+    /// Whether it is an app: each is offered once. What has a sign of its own is a source, and no app.
+    pub fn is_app(&self) -> bool {
+        self.icon.starts_with("app-")
     }
     /// The word a project has in the question itself.
     pub fn mention(&self) -> String {
@@ -215,10 +238,16 @@ struct Project {
     id: String,
     title: String,
     owner: Option<String>,
+    #[serde(default)]
+    scope: String,
+    #[serde(default)]
+    state: String,
 }
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Projects {
     suggestions: Vec<Project>,
+    next_cursor: Option<Value>,
 }
 
 /// The projects a question was about. The next one stays with them until the person leaves them.
@@ -255,21 +284,69 @@ pub fn kept(run: &Turn) -> Option<Kept> {
     })
 }
 
-/// The projects that fit a word, the person's own first.
-pub fn projects(api: &Api, query: &str) -> Answer<Vec<Source>> {
-    let input = json!({ "suggest": true, "query": query, "limit": 8 });
+/// The projects that this person asked about last, until the client is closed.
+#[derive(Default)]
+struct Recent(Vec<String>);
+impl gpui::Global for Recent {}
+
+/// Remembers a project that was chosen: it is offered before the others.
+pub fn chose(source: &Source, cx: &mut App) {
+    let Kind::Project { id, .. } = &source.kind else {
+        return;
+    };
+    let recent = &mut cx.default_global::<Recent>().0;
+    recent.retain(|other| other != id);
+    recent.insert(0, id.clone());
+    recent.truncate(6);
+}
+pub fn recent(cx: &App) -> Vec<String> {
+    let recent = cx.try_global::<Recent>();
+    recent.map_or(vec![], |recent| recent.0.clone())
+}
+
+/// A project that `@` offers.
+#[derive(Clone)]
+pub struct Suggested {
+    pub source: Source,
+    /// Whether it is the person's own: `mine`, `shared` or `team`.
+    pub scope: String,
+    pub state: String,
+}
+/// Some of the projects that fit a word, those asked about last and the person's own first, and where the rest begins.
+pub fn suggested(
+    api: &Api,
+    query: &str,
+    recent: &[String],
+    limit: usize,
+    after: Option<&Value>,
+) -> Answer<(Vec<Suggested>, Option<Value>)> {
+    let mut input = json!({ "suggest": true, "query": query, "limit": limit });
+    if query.is_empty() && !recent.is_empty() {
+        input["recentIds"] = json!(recent);
+    }
+    if let Some(after) = after {
+        input["suggestionCursor"] = after.clone();
+    }
     let answer = api.call_value("projects.project.list", &input)?;
-    let projects = serde_json::from_value::<Projects>(answer).map_or(vec![], |all| all.suggestions);
-    let projects = projects.into_iter().map(|project| Source {
-        kind: Kind::Project {
-            id: project.id,
-            linked_since: None,
+    let answer = serde_json::from_value::<Projects>(answer).unwrap_or_default();
+    let projects = answer.suggestions.into_iter().map(|project| Suggested {
+        source: Source {
+            kind: Kind::Project {
+                id: project.id,
+                linked_since: None,
+            },
+            name: project.title,
+            detail: project.owner.unwrap_or_default(),
+            icon: "folder_special",
         },
-        name: project.title,
-        detail: project.owner.unwrap_or_default(),
-        icon: "folder_special",
+        scope: project.scope,
+        state: project.state,
     });
-    Ok(projects.collect())
+    Ok((projects.collect(), answer.next_cursor))
+}
+pub fn projects(api: &Api, query: &str, recent: &[String], limit: usize) -> Answer<Vec<Source>> {
+    let (found, _) = suggested(api, query, recent, limit, None)?;
+    Ok(found.into_iter().map(|one| one.source).collect())
 }
 
 /// A project by its id, for a question that begins in another app.

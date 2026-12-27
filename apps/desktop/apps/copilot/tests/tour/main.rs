@@ -20,6 +20,7 @@ mod talks;
 use ows_ui::Language;
 use ows_ui::tour::Tour;
 use serde_json::json;
+use std::time::Duration;
 use support::{answers, call, finds, stamp, start, tool, until};
 
 const ANSWER: &str = "## Line 4\n\nThree things stand out:\n\n1. **Scrap** went down to `2.1%`.\n2. The [roadmap](#/file/sample-roadmap) names the next step.\n3. Two orders wait.\n\n| Order | Due |\n| --- | --- |\n| 1042 | Monday |\n| 1043 | Friday |\n\n```rust\nfn main() {\n    println!(\"hello\");\n}\n```\n\nThat is all for today.";
@@ -202,6 +203,10 @@ fn shows(look: &str, language: Language) {
     tour.click("add");
     tour.wait("add-drive");
     tour.shot("add");
+    tour.click("add-skills");
+    tour.wait("choose Blameless Incident Postmortem");
+    tour.shot("add-skills");
+    tour.click("add-back");
     tour.click("add-drive");
     tour.click("find-file");
     tour.write("Canary release · Decision");
@@ -232,6 +237,42 @@ fn shows(look: &str, language: Language) {
             "\u{4e91}\u{7aef}\u{786c}\u{76d8}\u{6587}\u{4ef6}",
         ),
     };
+    // The menu of the button has it too, one step further: chosen there, and taken away again by the same press.
+    let (one, limit) = (format!("choose {name}"), format!("source {name}"));
+    tour.click("add");
+    tour.click("add-apps");
+    tour.wait(&one);
+    tour.shot("add-apps");
+    tour.click(&one);
+    tour.wait(&limit);
+    tour.shot("add-chosen");
+    tour.click(&one);
+    tour.wait_gone(&limit);
+    // By the keyboard: a letter begins the search, and Escape leaves the search, the list and the menu.
+    tour.keys("r");
+    tour.wait("add-query");
+    for _ in 0..3 {
+        tour.keys("escape");
+        tour.pass(Duration::from_millis(200));
+    }
+    tour.wait_gone("add-apps");
+    // Every project, one step further, where the workspace has some.
+    let all = match language {
+        Language::English => "offer Browse all projects",
+        Language::Chinese => "offer \u{67e5}\u{770b}\u{5168}\u{90e8}\u{9879}\u{76ee}",
+    };
+    tour.write("@");
+    tour.wait("offer Blameless Incident Postmortem");
+    tour.pass(Duration::from_millis(900));
+    if tour.sees(all) {
+        tour.click(all);
+        tour.wait("offers-back");
+        tour.pass(Duration::from_millis(700));
+        tour.shot("projects");
+        tour.click("offers-back");
+        tour.wait_gone("offers-back");
+    }
+    tour.keys("backspace");
     tour.write(typed);
     tour.click(&format!("offer {name}"));
     tour.wait(&format!("source {name}"));

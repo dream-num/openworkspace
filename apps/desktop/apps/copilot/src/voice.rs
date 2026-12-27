@@ -1,20 +1,26 @@
 //! How the person speaks to Copilot and how it answers aloud. Dictation is in the browser. What is set here holds
 //! there as well.
 
-use crate::scheduled::setting_row;
-use gpui::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Window};
-use gpui_component::Disableable;
+use crate::setting::{WIDE, setting, settings, tick, under};
+use gpui::{
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, px,
+};
+use gpui_component::{
+    Disableable,
+    input::{InputEvent, InputState},
+};
 use ows_api::{
     copilot::{SpeechGet, SpeechGetInput, SpeechGetOutput, SpeechSet, SpeechSetInput},
     models::{VoiceGet, VoiceGetInput, VoiceGetOutput, VoiceSet, VoiceSetInput},
 };
-use ows_ui::parts::switch;
 use ows_ui::{
-    Route, Words,
+    Named, Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{Tone, block_with, facts, note},
-    form::{Form, choices},
-    parts::Ask,
+    cards::{Tone, note},
+    fields::hint,
+    parts::{Off, column, field, input},
+    pick::choice_field,
     workspace::open_in_browser,
 };
 
@@ -23,7 +29,59 @@ pub const USE: &str = concat!("copilot.", "voice");
 /// The longest silence that ends what is said, in seconds.
 const LONGEST: i64 = 10;
 
-pub struct Voice;
+pub struct Voice {
+    language: Entity<InputState>,
+    /// The language that is kept, once it is read.
+    kept: Option<String>,
+}
+
+impl Voice {
+    pub fn new(window: &mut Window, cx: &mut Context<Board<Self>>) -> Self {
+        let hint = cx.text("copilot.settings.voice.languagePlaceholder");
+        let language = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        // It is kept when the person is done with it, without a button.
+        cx.subscribe_in(&language, window, |board, language, event, window, cx| {
+            if !matches!(event, InputEvent::Blur | InputEvent::PressEnter { .. }) {
+                return;
+            }
+            let written = language.read(cx).value().trim().to_owned();
+            let kept = board.sheet.kept.as_ref();
+            if kept.is_none_or(|kept| *kept == written) {
+                return;
+            }
+            board.sheet.kept = Some(written.clone());
+            let language = Some((!written.is_empty()).then_some(written));
+            let input = VoiceSetInput {
+                language,
+                ..chosen()
+            };
+            set(board, input, window, cx);
+        })
+        .detach();
+        Self {
+            language,
+            kept: None,
+        }
+    }
+}
+
+/// Nothing set yet, for what is dictated to the assistant.
+fn chosen() -> VoiceSetInput {
+    VoiceSetInput {
+        r#use: USE.into(),
+        ..Default::default()
+    }
+}
+fn set(
+    board: &mut Board<Voice>,
+    input: VoiceSetInput,
+    window: &mut Window,
+    cx: &mut Context<Board<Voice>>,
+) {
+    board.act("copilot.settings.voice.saved", window, cx, move |api| {
+        api.call::<VoiceSet>(&input)
+    });
+}
 
 pub struct Heard {
     voice: VoiceGetOutput,
@@ -49,17 +107,29 @@ impl Sheet for Voice {
     fn title(&self, _: Option<&Heard>, cx: &App) -> SharedString {
         cx.text("copilot.settings.tab.voice")
     }
+    fn width(&self) -> f32 {
+        WIDE
+    }
 
     fn draw(
         board: &Board<Self>,
         read: &Heard,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        Body::Parts(vec![
+        if board.sheet.kept.is_none() {
+            let language = read.voice.language.clone().unwrap_or_default();
+            cx.defer_in(window, move |board, window, cx| {
+                board.sheet.kept = Some(language.clone());
+                let field = board.sheet.language.clone();
+                field.update(cx, |field, cx| field.set_value(language, window, cx));
+            });
+        }
+        let parts = vec![
             dictation(board, &read.voice, cx),
             reading_aloud(board, &read.speech, cx),
-        ])
+        ];
+        Body::Parts(vec![settings(parts, cx)])
     }
 }
 
@@ -68,39 +138,11 @@ fn dictation(
     voice: &VoiceGetOutput,
     cx: &mut Context<Board<Voice>>,
 ) -> AnyElement {
-    let language = voice.language.as_ref().map(SharedString::from);
-    let language =
-        language.unwrap_or_else(|| cx.text("copilot.settings.voice.languagePlaceholder"));
-    let seconds = voice.silence_seconds as i64;
-    let silence = match seconds {
-        0 => cx.text("copilot.hear.never"),
-        seconds => cx.text_with(
-            "copilot.settings.voice.seconds",
-            &[("count", seconds.into())],
-        ),
-    };
-    let set = facts(
-        vec![
-            (cx.text("copilot.hear.language"), language),
-            (
-                cx.text("copilot.hear.ending"),
-                cx.text(&format!("copilot.hear.{}", voice.ending)),
-            ),
-            (cx.text("copilot.hear.silence"), silence),
-        ],
-        cx,
-    );
     let missing = (voice.state != "ready").then(|| {
         let reason = voice.reason.as_ref().map(SharedString::from);
         let reason = reason.unwrap_or_else(|| cx.text("copilot.hear.unavailable"));
-        note("info", reason, Tone::Look, cx)
+        under(note("info", reason, Tone::Look, cx))
     });
-    let (before, may) = (voice.clone(), voice.may.clone());
-    let change = press("change-voice", "copilot.own.change", cx)
-        .disabled(board.busy)
-        .on_click(cx.listener(move |board, _, window, cx| {
-            change(board, &before, (may.ending, may.silence), window, cx);
-        }));
     // Without a speech model of the workspace there is the one of the browser.
     let native = voice.state == "ready" && voice.engine.as_deref() == Some("server");
     let speak = (!native).then(|| {
@@ -108,76 +150,93 @@ fn dictation(
             .on_click(|_, _, cx| open_in_browser(&Route::of(["copilot"]), cx))
             .into_any_element()
     });
-    let presses = speak.into_iter().chain([change.into_any_element()]);
-    block_with(
-        "mic",
-        cx.text("copilot.settings.voice.dictationTitle"),
-        Some(cx.text("copilot.settings.voice.dictationIntro")),
-        presses.collect(),
+    // What the organization decides is told and cannot be chosen.
+    let locked = |may: bool| (!may).then(|| hint(cx.text("copilot.read.locked"), cx));
+    let label = cx.text("copilot.hear.language");
+    let language = input(&board.sheet.language, cx)
+        .aria_label(label.clone())
+        .off(board.busy, cx);
+    let language = div().relative().child(language).named("language");
+    let language =
+        field(label, language, cx).child(hint(cx.text("copilot.settings.voice.languageHint"), cx));
+    let ways = ["review", "send"];
+    let ways = ways.map(|way| (way.to_owned(), cx.text(&format!("copilot.hear.{way}"))));
+    let ending = one(
+        "ending",
+        &voice.ending,
+        ways.into(),
+        voice.may.ending,
         cx,
-    )
-    .children(missing)
-    .child(set)
-    .into_any_element()
-}
-
-fn change(
-    board: &mut Board<Voice>,
-    voice: &VoiceGetOutput,
-    (ending, silence): (bool, bool),
-    window: &mut Window,
-    cx: &mut Context<Board<Voice>>,
-) {
-    let form = Form::new(window, cx, |form| {
-        let hint = form
-            .app()
-            .text("copilot.settings.voice.languagePlaceholder");
-        let language = voice.language.clone().unwrap_or_default();
-        form.line("language", "copilot.hear.language", &language)
-            .hint(hint)
-            .help("copilot.settings.voice.languageHint");
-        // What the organization decides is not asked for.
-        if ending {
-            let endings = choices("copilot.hear.", ["review", "send"], form.app());
-            form.one("ending", "copilot.hear.ending", &voice.ending, endings);
-        }
-        if silence {
-            let seconds = (0..=LONGEST).map(|count| {
-                let name = match count {
-                    0 => form.app().text("copilot.hear.never"),
-                    count => {
-                        let given = [("count", count.into())];
-                        form.app()
-                            .text_with("copilot.settings.voice.seconds", &given)
-                    }
-                };
-                (count.to_string(), name).into()
-            });
-            let seconds = seconds.collect();
-            let set = (voice.silence_seconds as i64).to_string();
-            form.one("silence", "copilot.hear.silence", &set, seconds);
-        }
-    });
-    let ask = Ask::new(
-        cx.text("copilot.settings.voice.dictationTitle"),
-        cx.text("copilot.profile.save"),
-    );
-    board.ask(
-        ask,
-        form,
-        "copilot.settings.voice.saved",
-        window,
-        cx,
-        |api, given| {
-            api.call::<VoiceSet>(&VoiceSetInput {
-                r#use: USE.into(),
-                language: Some(given.some("language")),
-                ending: given.some("ending").map(Some),
-                silence_seconds: given.whole("silence").map(Some),
-                engine: None,
-            })
+        {
+            |ending| VoiceSetInput {
+                ending: Some(Some(ending)),
+                ..chosen()
+            }
         },
     );
+    let ending = field(cx.text("copilot.hear.ending"), ending, cx);
+    let seconds = (0..=LONGEST).map(|count| {
+        let given = [("count", count.into())];
+        let name = match count {
+            0 => cx.text("copilot.hear.never"),
+            _ => cx.text_with("copilot.settings.voice.seconds", &given),
+        };
+        (count, name)
+    });
+    let silence = voice.silence_seconds as i64;
+    let silence = one(
+        "silence",
+        &silence,
+        seconds.collect(),
+        voice.may.silence,
+        cx,
+        {
+            |seconds| VoiceSetInput {
+                silence_seconds: Some(Some(seconds)),
+                ..chosen()
+            }
+        },
+    );
+    let silence = field(cx.text("copilot.hear.silence"), silence, cx);
+    let fields = column()
+        .pt(px(10.))
+        .gap(px(16.))
+        .max_w(px(440.))
+        .child(language)
+        .child(ending.children(locked(voice.may.ending)))
+        .child(silence.children(locked(voice.may.silence)));
+    let title = cx.text("copilot.settings.voice.dictationTitle");
+    let lead = cx.text("copilot.settings.voice.dictationIntro");
+    setting("mic", title, Some(lead), speak.into_iter().collect(), cx)
+        .children(missing)
+        .child(under(fields))
+        .into_any_element()
+}
+
+/// One of several values, kept as soon as it is chosen.
+fn one<T: Clone + PartialEq + 'static>(
+    name: &'static str,
+    value: &T,
+    choices: Vec<(T, SharedString)>,
+    may: bool,
+    cx: &Context<Board<Voice>>,
+    input: impl Fn(T) -> VoiceSetInput + Clone + 'static,
+) -> AnyElement {
+    if !may {
+        let set = choices.iter().find(|(one, _)| one == value);
+        let set = set.map(|(_, name)| name.clone()).unwrap_or_default();
+        return press_off(name, set);
+    }
+    let board = cx.entity();
+    choice_field(name, value, choices, move |value, window, cx| {
+        let input = input(value);
+        board.update(cx, |board, cx| set(board, input, window, cx));
+    })
+    .into_any_element()
+}
+fn press_off(name: &'static str, words: SharedString) -> AnyElement {
+    let button = ows_ui::board::press_said(name, words);
+    button.w_full().disabled(true).into_any_element()
 }
 
 fn reading_aloud(
@@ -185,32 +244,23 @@ fn reading_aloud(
     speech: &SpeechGetOutput,
     cx: &mut Context<Board<Voice>>,
 ) -> AnyElement {
-    let switch = switch("read-aloud", cx)
-        .checked(speech.read_aloud)
-        .disabled(board.busy || !speech.may.read_aloud)
-        .on_click(cx.listener(|board, on: &bool, window, cx| {
-            let input = SpeechSetInput {
-                read_aloud: Some(*on),
-            };
-            board.act("copilot.settings.voice.saved", window, cx, move |api| {
-                api.call::<SpeechSet>(&input)
-            });
-        }));
-    let locked = (!speech.may.read_aloud)
-        .then(|| note("lock", cx.text("copilot.read.locked"), Tone::Plain, cx));
-    block_with(
-        "volume_up",
-        cx.text("copilot.settings.voice.readingTitle"),
-        Some(cx.text("copilot.own.readingLead")),
-        vec![],
-        cx,
-    )
-    .child(setting_row(
-        "copilot.read.always",
-        switch.into_any_element(),
-        "read-aloud",
-        cx,
-    ))
-    .children(locked)
-    .into_any_element()
+    let choose = cx.listener(|board: &mut Board<Voice>, on: &bool, window, cx| {
+        let input = SpeechSetInput {
+            read_aloud: Some(*on),
+        };
+        board.act("copilot.settings.voice.saved", window, cx, move |api| {
+            api.call::<SpeechSet>(&input)
+        });
+    });
+    let may = speech.may.read_aloud;
+    let words = "copilot.read.always";
+    let off = board.busy || !may;
+    let always = tick("read-aloud", words, speech.read_aloud, off, choose, cx);
+    let locked = (!may).then(|| under(hint(cx.text("copilot.read.locked"), cx)));
+    let title = cx.text("copilot.settings.voice.readingTitle");
+    let lead = cx.text("copilot.settings.voice.readingIntro");
+    setting("volume_up", title, Some(lead), vec![], cx)
+        .child(under(always))
+        .children(locked)
+        .into_any_element()
 }

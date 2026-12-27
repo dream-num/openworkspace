@@ -25,19 +25,19 @@ fn allow(rule: Value) {
 }
 
 fn enter(tour: &mut Tour) {
-    tour.click("enter-key");
-    tour.wait("provider grok");
+    // Whose key it is, is the first thing that is asked.
+    tour.click("provider");
+    tour.pass(SOON);
     tour.shot("providers");
-    tour.click("provider grok");
-    tour.wait("key");
+    tour.keys("escape");
     tour.click("key");
     tour.write(KEY);
     tour.shot("key");
-    tour.click("confirm");
-    tour.wait("model");
+    tour.click("list-models");
+    tour.wait("own-key-model");
     tour.pass(SOON);
     tour.shot("models");
-    tour.click("confirm");
+    tour.click("save-key");
 }
 
 fn pays(look: &str, language: Language) {
@@ -52,7 +52,7 @@ fn pays(look: &str, language: Language) {
         "provider:qwen"
     ]));
     go(&mut tour, "agent/models");
-    tour.wait("enter-key");
+    tour.wait("key");
     tour.pass(SOON);
     tour.shot("none");
     script(json!([{ "text": "OK" }]));

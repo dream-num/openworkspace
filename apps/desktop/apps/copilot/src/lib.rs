@@ -30,6 +30,7 @@ mod lines;
 mod mailbox;
 mod material;
 mod memory;
+mod mention;
 mod mode;
 mod notices;
 mod on_call;
@@ -42,9 +43,12 @@ mod panel;
 mod past;
 mod pdf;
 mod places;
+mod plan;
+mod plus;
 mod private;
 mod profile;
 mod proposed;
+mod prose;
 mod rating;
 mod references;
 mod review;
@@ -52,7 +56,9 @@ mod reviewed;
 mod rules;
 mod said;
 mod scheduled;
+mod setting;
 mod shown;
+mod skill_form;
 mod skill_text;
 mod skills;
 mod sources;
@@ -64,6 +70,7 @@ mod turn;
 mod visual;
 mod voice;
 mod wanted;
+mod ways;
 mod welcome;
 mod who;
 mod wrong;
@@ -75,6 +82,7 @@ use ows_ui::{
     Entry, Route,
     beside::Beside,
     desk::Widget,
+    inside::Inside,
     page,
     setup::{Place, SetupPart, Stands},
     tile,
@@ -94,6 +102,12 @@ fn texts() {
 
 pub fn copilot() -> Entry {
     texts();
+    // The page's skills stand in Studio, which is an app of its own.
+    ows_ui::inside::add(Inside {
+        app: "flows",
+        id: "skills",
+        page: frame::board!(skills::Skills::default()),
+    });
     ows_ui::beside::add(Beside {
         id: "copilot",
         name: "copilot.panelTitle",
@@ -103,7 +117,7 @@ pub fn copilot() -> Entry {
     ows_ui::desk::offer(&[Widget {
         id: "copilot.secretary",
         app: "copilot",
-        icon: None,
+        icon: "smart_toy",
         color: 0x0b57_d0ff,
         label: "copilot.widget.secretary.label",
         about: "copilot.widget.secretary.description",

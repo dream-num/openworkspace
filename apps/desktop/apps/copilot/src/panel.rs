@@ -5,13 +5,11 @@ use gpui::{
     AnyElement, App, Div, FontWeight, IntoElement, ParentElement, SharedString, Stateful, Styled,
     Transformation, div, percentage, prelude::*, px,
 };
-use gpui_component::{
-    Icon,
-    button::{Button, ButtonCustomVariant, ButtonVariants},
-};
+use gpui_component::Icon;
 use ows_ui::{
     Language, MEDIUM, Named, Paints, Words,
     parts::{Parts, column, heading, row, symbol},
+    when::Clock,
 };
 
 /// A word under what it is about.
@@ -37,6 +35,26 @@ pub fn told(name: &str, words: &str, cx: &App) -> Div {
         .line_height(px(16.))
         .text_color(paint.on_surface_variant)
         .child(line)
+}
+
+/// A date with its year, and the time, as the page writes them where a list is kept for long: `Dec 28, 2026, 9:00 AM`.
+pub fn full_time(at: i64, clock: &Clock) -> String {
+    let time = clock.at(at);
+    let day = if clock.language == Language::English {
+        time.strftime("%b %-d, %Y, ")
+    } else {
+        time.strftime("%Y\u{5e74}%-m\u{6708}%-d\u{65e5} ")
+    };
+    format!("{day}{}", clock.time_of(&time))
+}
+/// The same as it is read in another zone, for a time whose zone is said beside it. A zone that this computer does not
+/// know is read as the person's own.
+pub fn time_in(at: i64, zone: &str, clock: &Clock) -> String {
+    let mut there = clock.clone();
+    if let Ok(zone) = jiff::tz::TimeZone::get(zone) {
+        there.zone = zone;
+    }
+    full_time(at, &there)
 }
 
 /// How a change stands, or what it warns of.
@@ -207,16 +225,6 @@ pub fn dated(day: &str, cx: &App) -> String {
     date.strftime(pattern).to_string()
 }
 
-/// A button of words alone, for what leaves things as they are.
-pub fn plain(button: Button, cx: &App) -> Button {
-    let paint = cx.paint();
-    let look = ButtonCustomVariant::new(cx)
-        .color(gpui::transparent_black())
-        .foreground(paint.primary)
-        .hover(paint.surface_hover)
-        .active(paint.surface_hover);
-    button.custom(look)
-}
 /// The point before a line of a list.
 pub fn point(cx: &App) -> Div {
     div()
@@ -225,4 +233,28 @@ pub fn point(cx: &App) -> Div {
         .pl(px(4.))
         .pt(px(9.))
         .child(div().size(px(5.)).rounded_full().bg(cx.paint().on_surface))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_time_is_said_in_the_zone_beside_it() {
+        let clock = Clock {
+            zone: jiff::tz::TimeZone::get("Asia/Shanghai").unwrap(),
+            language: Language::English,
+            twelve_hours: true,
+            first_day: jiff::civil::Weekday::Monday,
+            fixed: None,
+        };
+        let nine: jiff::Timestamp = "2026-12-28T09:00:00Z".parse().unwrap();
+        let nine = nine.as_millisecond();
+        assert_eq!(full_time(nine, &clock), "Dec 28, 2026, 5:00 PM");
+        assert_eq!(time_in(nine, "UTC", &clock), "Dec 28, 2026, 9:00 AM");
+        assert_eq!(
+            time_in(nine, "Nowhere/Known", &clock),
+            "Dec 28, 2026, 5:00 PM"
+        );
+    }
 }

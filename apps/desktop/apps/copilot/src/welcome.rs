@@ -12,12 +12,12 @@ use gpui::{
     AnyElement, App, Context, Div, ElementId, Entity, FontWeight, IntoElement, ParentElement,
     Render, Role, SharedString, Stateful, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Paints, Route, Words, Workspace, beside,
     cut::cut,
     look::over,
     parts::{column, row, symbol},
+    tip::Tip,
 };
 use std::rc::Rc;
 
@@ -166,6 +166,11 @@ type Press = dyn Fn(&mut Window, &mut App);
 
 /// Something that can be said without writing it: a suggestion, a reply.
 pub fn begin(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
+    let hover = cx.paint().card_hover;
+    resting(id, cx).hover(move |start| start.bg(hover))
+}
+/// The same without what it does under the pointer.
+fn resting(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
@@ -181,7 +186,6 @@ pub fn begin(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
         .border_color(paint.soft_line())
         .rounded(px(16.))
         .cursor_pointer()
-        .hover(|start| start.bg(paint.card_hover))
         .focus_visible(|start| start.border_color(paint.focus_ring))
 }
 
@@ -327,23 +331,42 @@ fn greeting(cx: &App) -> SharedString {
 }
 
 /// Who one talks with, and the first words.
-fn hello(face: AnyElement, title: SharedString, lead: SharedString, beside: bool, cx: &App) -> Div {
-    let (size, line) = if beside { (22., 28.) } else { (28., 36.) };
+fn hello(
+    face: AnyElement,
+    whose: Option<SharedString>,
+    (title, lead): (SharedString, SharedString),
+    beside: bool,
+    cx: &App,
+) -> Div {
+    let (size, line, weight, gap) = match beside {
+        true => (22., 28., MEDIUM, 4.),
+        false => (28., 36., FontWeight::NORMAL, 6.),
+    };
     column()
         .items_center()
         .text_center()
         .child(face)
+        .children(whose.map(|whose| {
+            div()
+                .pt(px(6.))
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .font_weight(MEDIUM)
+                .text_color(cx.paint().on_surface_variant)
+                .child(whose)
+        }))
         .child(
             div()
-                .pt(px(12.))
+                .pt(px(10.))
                 .text_size(px(size))
                 .line_height(px(line))
-                .font_weight(FontWeight::SEMIBOLD)
+                .font_weight(weight)
                 .child(title),
         )
         .child(
             div()
-                .pt(px(4.))
+                .pt(px(gap))
+                .line_height(px(20.))
                 .text_color(cx.paint().on_surface_variant)
                 .child(lead),
         )
@@ -365,8 +388,8 @@ impl Render for Hello {
         let face = self.who.read(cx).face(56., cx);
         hello(
             face,
-            greeting(cx),
-            cx.text("copilot.howCanIHelp"),
+            None,
+            (greeting(cx), cx.text("copilot.howCanIHelp")),
             false,
             cx,
         )
@@ -378,7 +401,7 @@ impl Render for Hello {
 /// One of the things to begin with, as a button.
 fn draw(start: Start, id: SharedString, cx: &App) -> Stateful<Div> {
     let press = start.press;
-    begin(id, cx)
+    resting(id, cx)
         .children(start.icon.map(|icon| {
             symbol(icon)
                 .size(px(16.))
@@ -419,14 +442,13 @@ fn skilled(skills: Vec<Start>, cx: &App) -> Div {
                     .map(|icon| symbol(icon).size(px(14.)).flex_none()),
             )
             .child(div().min_w_0().child(cut(start.words)))
-            .when(!lead.is_empty(), |start| {
-                start.tooltip(move |window, cx| Tooltip::new(lead.clone()).build(window, cx))
-            })
+            .when(!lead.is_empty(), |start| start.tip(lead))
             .on_click(move |_, window, cx| press(window, cx))
             .named(name)
     };
     let label = div()
         .text_size(px(12.))
+        .line_height(px(16.))
         .font_weight(MEDIUM)
         .text_color(paint.on_surface_variant)
         .child(cx.text("copilot.skills.starterLabel"));
@@ -444,18 +466,40 @@ impl Render for Welcome {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let talk = self.talk.read(cx);
         let beside = talk.beside;
-        let size = if beside { 44. } else { 56. };
-        // Its name stands over the list at the side and over the panel already.
-        let face = self.who.read(cx).face(size, cx);
+        let paint = cx.paint();
+        // The panel says whose it is, as the page does. On its own page the name stands over the list at the side.
+        let agent = self.who.read(cx).agent.as_ref().filter(|_| beside);
+        let whose = agent.map(|agent| crate::profile::whose(agent, cx));
+        let face = self.who.read(cx).face(48., cx);
         let (title, lead) = (greeting(cx), self.lead(cx));
         let one = |start: Start| {
             let name = SharedString::from(format!("suggest {}", start.name));
             let start = draw(start, name.clone(), cx);
             // One under the other they are as wide as the field under them.
+            let line = |share| over(paint.outline_variant, share, paint.surface);
             let start = match beside {
-                true => start.w_full().rounded(px(8.)).py(px(7.)).min_h(px(40.)),
-                false => start.rounded_full().min_h(px(36.)),
+                true => start
+                    .w_full()
+                    .py(px(9.))
+                    .rounded(px(12.))
+                    .bg(paint.surface)
+                    .border_color(line(0.85)),
+                false => start
+                    .px(px(18.))
+                    .py(px(10.))
+                    .rounded_full()
+                    .bg(paint.surface_container_low)
+                    .border_color(line(0.75)),
             };
+            let hover = match beside {
+                true => paint.surface_container_low,
+                false => paint.surface_container,
+            };
+            let start = start.hover(|start| start.bg(hover).border_color(paint.outline));
+            let start = start
+                .min_h(px(42.))
+                .line_height(px(20.))
+                .font_weight(MEDIUM);
             start.named(name)
         };
         let starts = self.starts(cx).into_iter().map(one);
@@ -465,26 +509,30 @@ impl Render for Welcome {
                 .w_full()
                 .flex_wrap()
                 .justify_center()
-                .gap(px(8.))
+                .gap(px(10.))
                 .children(starts),
         };
         let skills = self.skills(cx);
         let skills = (!skills.is_empty()).then(|| skilled(skills, cx));
+        let starts = column()
+            .w_full()
+            .gap(px(16.))
+            .child(starts)
+            .children(skills);
         let begins = column()
             .relative()
             .w_full()
-            .max_w(px(WIDTH))
-            .gap(px(20.))
-            .child(hello(face, title, lead, beside, cx))
+            .when(!beside, |begins| begins.max_w(px(WIDTH)))
+            .gap(px(if beside { 20. } else { 24. }))
+            .child(hello(face, whose, (title, lead), beside, cx))
             .child(starts)
-            .children(skills)
             .named("welcome");
         // In the panel the first words stand at the top, as the page has them, and what can be asked right under them.
         column()
             .w_full()
             .items_center()
             .px(px(if beside { 16. } else { 20. }))
-            .when(beside, |page| page.pt(px(24.)).pb(px(12.)))
+            .when(beside, |page| page.pt(px(36.)).pb(px(12.)))
             .child(begins)
     }
 }

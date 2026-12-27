@@ -1,11 +1,7 @@
 //! A page of the organization's administration an answer leads to, or the request to another administrator that the
 //! person sends themselves (`AdminReview` in `modules/copilot/client/Conversation.tsx`). Nothing is changed from here.
 
-use crate::{
-    notices::head,
-    panel::{dated, plain},
-    said::chip,
-};
+use crate::{notices::head, panel::dated, said::chip};
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Subscription, Window, div, prelude::*, px,
@@ -23,7 +19,7 @@ use ows_ui::{
     Calls, Language, Named, Paints, Route, When, Words,
     markdown::markdown,
     open_link,
-    parts::{button, column, row},
+    parts::{Waits, bare, button, column, row},
     workspace::{Workspace, open_in_browser},
 };
 use std::time::Duration;
@@ -287,9 +283,9 @@ impl Render for Review {
                     .flex_grow(1.)
                     .label(label)
                     .loading(opening)
-                    .disabled(opening)
+                    .waits(opening, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.go(window, cx)));
-                let cancel = plain(button("review-cancel"), cx)
+                let cancel = bare(button("review-cancel"), cx)
                     .flex_grow(1.)
                     .label(cx.text("copilot.daily.cancel"))
                     .disabled(opening)

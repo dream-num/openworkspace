@@ -10,7 +10,7 @@ use crate::{
     output::Output,
     rating::Rating,
     review::Review,
-    shown::{Draft, Insert, Shown},
+    shown::{Checklist, Draft, Insert, Shown},
     sources::kept,
     spoken::Aloud,
     turn::{Told, Turn},
@@ -20,8 +20,8 @@ use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
     AnyElement, AnyView, App, AppContext, Context, Entity, EventEmitter, FollowMode, IntoElement,
-    ListAlignment, ListState, ParentElement, Render, SharedString, Styled, Subscription, Window,
-    div, list, prelude::*, px, relative,
+    ListAlignment, ListState, ParentElement, Pixels, Render, SharedString, Styled, Subscription,
+    Window, div, list, prelude::*, px, relative,
 };
 use gpui_component::{input::InputEvent, scroll::ScrollableElement};
 use ows_api::{
@@ -699,6 +699,19 @@ impl Talk {
         view
     }
 
+    /// Things to tick off in an answer, which keep what the person ticked.
+    pub fn checklist(
+        &mut self,
+        at: usize,
+        key: String,
+        items: Vec<(bool, String)>,
+        cx: &mut Context<Self>,
+    ) -> AnyView {
+        let views = &mut self.rows[at].views;
+        let make = || cx.new(|_| Checklist::new(items)).into();
+        views.entry(key).or_insert_with(make).clone()
+    }
+
     pub fn forget_problem(&mut self, cx: &mut Context<Self>) {
         self.problem = None;
         cx.notify();
@@ -782,8 +795,15 @@ impl Talk {
         Some(line.named("beside-tool").into_any_element())
     }
 
-    fn foot(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let notice = quiet(cx.text("copilot.notice"), cx).text_center();
+    fn foot(&self, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
+        let keeps_to = self.composer.read(cx).keeps_to(cx);
+        let notice = keeps_to.unwrap_or_else(|| cx.text("copilot.notice"));
+        // Beside an app it has two lines, which are as long as each other: no word stands alone.
+        let room = beside::fitting(beside::kept(cx), window.viewport_size().width);
+        let room = room - px(2. * self.margin() + 2.);
+        let even = self.beside.then(|| even(&notice, room, window));
+        let notice = quiet(notice, cx).line_height(px(16.)).text_center();
+        let notice = notice.when_some(even, |notice, wide| notice.max_w(wide));
         column()
             .flex_none()
             .w_full()
@@ -797,11 +817,43 @@ impl Talk {
             .child(
                 div()
                     .w_full()
-                    .max_w(px(crate::drawn::WIDTH))
-                    .child(self.composer.clone()),
+                    .relative()
+                    .when(!self.beside, |field| field.max_w(px(crate::drawn::WIDTH)))
+                    .child(self.composer.clone())
+                    .child(ows_ui::clear::foot()),
             )
             .child(notice)
     }
+}
+
+/// The least width at which a small text has no more lines than in its room.
+fn even(text: &SharedString, room: Pixels, window: &Window) -> Pixels {
+    let run = window.text_style().to_run(text.len());
+    let lines = |wide: Pixels| {
+        let shaped = window.text_system().shape_text(
+            text.clone(),
+            px(12.),
+            std::slice::from_ref(&run),
+            Some(wide),
+            None,
+        );
+        let shaped = shaped.unwrap_or_default();
+        let lines = shaped.iter().map(|line| line.wrap_boundaries().len() + 1);
+        lines.sum::<usize>()
+    };
+    let most = lines(room);
+    if most < 2 {
+        return room;
+    }
+    let (mut low, mut high) = (px(0.), room);
+    while high - low > px(1.) {
+        let middle = (low + high) / 2.;
+        match lines(middle) > most {
+            true => low = middle,
+            false => high = middle,
+        }
+    }
+    high.ceil() + px(1.)
 }
 
 impl Render for Talk {
@@ -817,7 +869,7 @@ impl Render for Talk {
             None if self.order.is_empty() => self.welcome.clone(),
             None => None,
         };
-        let foot = self.foot(cx);
+        let foot = self.foot(window, cx);
         // The field is the main thing of a page where nothing was said yet: it stands in the middle, under the greeting.
         // In the panel it stays where the person will look for it.
         let begins = matches!(self.read, Loaded::Ready(())) && reminder.is_none();

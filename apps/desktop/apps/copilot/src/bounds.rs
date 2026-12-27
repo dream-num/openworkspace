@@ -11,10 +11,11 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use gpui_component::button::ButtonVariants;
+use ows_api::copilot::skill_get::Skill;
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words, Workspace,
+    Answer, Calls, MEDIUM, Named, Paints, Words, Workspace,
     beside::Now,
-    parts::{column, quiet, row, symbol, tiny_button, tiny_icon_button, toast_note, toast_problem},
+    parts::{quiet, row, sized, tiny_button, tiny_icon_button, toast_note, toast_problem},
     pieces::app_mark,
 };
 
@@ -22,7 +23,7 @@ use ows_ui::{
 pub fn sign(icon: &str, size: f32, cx: &App) -> AnyElement {
     match icon.strip_prefix("app-") {
         Some(app) => app_mark(app, size, cx),
-        None => symbol(icon).size(px(size)).flex_none().into_any_element(),
+        None => sized(icon, size).flex_none().into_any_element(),
     }
 }
 
@@ -30,13 +31,14 @@ pub fn sign(icon: &str, size: f32, cx: &App) -> AnyElement {
 fn limit(icon: &str, name: SharedString, cx: &App) -> gpui::Div {
     row()
         .relative()
-        .h(px(26.))
+        .h(px(32.))
         .max_w_full()
         .gap(px(6.))
-        .pl(px(8.))
-        .rounded(px(6.))
-        .text_size(px(13.))
-        .child(sign(icon, 16., cx))
+        .pl(px(12.))
+        .pr(px(4.))
+        .rounded_full()
+        .font_weight(MEDIUM)
+        .child(sign(icon, 18., cx))
         .child(
             div()
                 .min_w_0()
@@ -136,6 +138,7 @@ impl Composer {
         }
         // An answer from chosen sources alone is not about what was open.
         self.about = None;
+        sources::chose(&source, cx);
         self.sources.push(source);
     }
 
@@ -295,17 +298,28 @@ impl Composer {
             .named(format!("leave-out {}", source.name));
             limit(source.icon, title.into(), cx)
                 .bg(paint.primary_container)
-                .text_color(paint.on_primary_container)
+                .text_color(paint.primary)
                 .child(away)
                 .named(format!("source {}", source.name))
         });
-        let shown: Vec<_> = shown.collect();
         Some(
-            column()
-                .gap(px(4.))
-                .child(row().flex_wrap().gap(px(6.)).children(shown))
-                .child(quiet(cx.text("copilot.source.only"), cx))
+            row()
+                .flex_wrap()
+                .gap(px(6.))
+                .children(shown)
                 .into_any_element(),
         )
+    }
+    /// What the answer keeps to, for the line under the field: the chosen sources alone, which leaves skills out.
+    pub fn keeps_to(&self, cx: &App) -> Option<SharedString> {
+        if self.sources.is_empty() || self.about_projects() {
+            return None;
+        }
+        let words = self.text(cx);
+        let named = |skill: &&Skill| words.contains(&format!("@{}", skill.name));
+        Some(cx.text(match self.skills().iter().find(named) {
+            Some(_) => "copilot.source.skipSkills",
+            None => "copilot.source.only",
+        }))
     }
 }

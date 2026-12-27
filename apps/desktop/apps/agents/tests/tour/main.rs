@@ -210,6 +210,8 @@ fn looks_after(look: &str, language: Language) {
     tour.wait("remove Grace Hopper");
     tour.pass(SOON);
     tour.shot("people");
+    let away = "add-maintainer";
+    tour.knows("who Grace Hopper", "Grace Hopper", away);
     tour.click("remove Grace Hopper");
     tour.wait("confirm");
     tour.shot("remove");

@@ -1,13 +1,16 @@
 //! The person's skills: instructions written once, that Copilot, the agent and the flows follow. A new one is written,
 //! made from a template, drafted by the agent or read from a file, and is off until it is turned on.
 
-use crate::frame::front;
-use crate::skill_text::{self, Linked};
-use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div,
-    prelude::*, px,
+use crate::{
+    frame::front,
+    skill_form::{Begun, SkillForm, flow_line},
+    skill_text::{self, Linked},
 };
-use gpui_component::Disableable;
+use gpui::{
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Role, SharedString,
+    Styled, Window, div, prelude::*, px,
+};
+use gpui_component::{Disableable, input::TextareaState};
 use ows_api::copilot::{
     SkillCopy, SkillCopyInput, SkillCreate, SkillCreateInput, SkillDraft, SkillDraftInput,
     SkillGet, SkillGetInput, SkillList, SkillListInput, SkillPublish, SkillPublishInput,
@@ -19,32 +22,42 @@ use ows_api::copilot::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Named, Route, Words, Workspace,
+    Answer, MEDIUM, Named, Paints, Route, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, line, lines, note, state},
     files,
-    form::{Choice, Form},
+    form::Form,
     markdown::markdown,
-    parts::{Ask, Parts, confirm, empty, glyph, quiet, row, toast, toast_note},
+    parts::{
+        Ask, Parts, Waits, area, bare, column, confirm, empty, field, glyph, heading, quiet, row,
+        small_button, symbol, toast, toast_note,
+    },
+    pieces::star,
 };
 
-/// `SKILL_LIMITS` of platform/core/src/skills.ts.
-const NAME_MOST: usize = 100;
-const LINE_MOST: usize = 1024;
+/// How many templates are seen before the person asks for more.
+const FEW: usize = 6;
+/// The kinds of templates, in the order of `skillTemplateCategories`.
+const KINDS: [&str; 7] = [
+    "all",
+    "general",
+    "finance-legal",
+    "sales-customer",
+    "hr-operations",
+    "engineering-product",
+    "marketing-data",
+];
 
-/// What a form begins with.
-#[derive(Clone, Default)]
-struct Begun {
-    name: String,
-    description: String,
-    instructions: String,
+#[derive(Default)]
+pub struct Skills {
+    /// Which kind of templates is shown, where it is not all of them.
+    kind: Option<&'static str>,
+    more: bool,
 }
-
-pub struct Skills;
 
 pub struct Listed {
     skills: Vec<Skill>,
-    flows: Vec<Linked>,
+    templates: Vec<Template>,
 }
 
 fn turn(api: &Api, id: String, on: bool) -> Answer<Skill> {
@@ -80,90 +93,27 @@ fn switch<S: Sheet>(skill: &Skill, busy: bool, cx: &mut Context<Board<S>>) -> An
         .into_any_element()
 }
 
-/// The form of a skill's three parts and its flows.
-fn form<V: 'static>(
-    begun: &Begun,
-    flows: &[Linked],
-    window: &mut Window,
-    cx: &mut Context<V>,
-) -> gpui::Entity<Form> {
-    let (body, chosen) = skill_text::read(&begun.instructions);
-    Form::new(window, cx, |form| {
-        let hint = form.app().text("copilot.skills.linePlaceholder");
-        form.line("name", "copilot.skills.name", &begun.name)
-            .needed();
-        form.line("line", "copilot.skills.line", &begun.description)
-            .needed()
-            .hint(hint);
-        form.lines("instructions", "copilot.skills.instructions", body)
-            .needed();
-        if !flows.is_empty() {
-            let choices = flows.iter();
-            let choices = choices.map(|flow| Choice::from((&*flow.id, flow.name.clone())));
-            let chosen = chosen.into_iter().map(|flow| flow.id);
-            form.ticks("flows", "copilot.skills.flows", chosen, choices.collect())
-                .help("copilot.skills.flowHelp");
-        }
-    })
-}
-
-/// What was filled in, with the flows in their present versions.
-fn filled(given: &ows_ui::form::Given, flows: &[Linked]) -> Begun {
-    let chosen = given.many("flows");
-    let chosen = flows.iter().filter(|flow| chosen.contains(&flow.id));
-    let chosen: Vec<_> = chosen.cloned().collect();
-    let cut = |text: String, most: usize| text.trim().chars().take(most).collect();
-    Begun {
-        name: cut(given.text("name"), NAME_MOST),
-        description: cut(given.text("line"), LINE_MOST),
-        instructions: skill_text::write(given.text("instructions").trim_end(), &chosen),
-    }
-}
-
-/// Asks for a new skill and opens it. `begun` is what a template or the agent wrote.
-fn create<S: Sheet>(
-    begun: Begun,
-    template: Option<String>,
-    flows: Vec<Linked>,
+/// Opens a skill, or what a new one begins with, beside the list.
+fn show<S: Sheet>(
+    board: &mut Board<S>,
+    what: What,
     window: &mut Window,
     cx: &mut Context<Board<S>>,
-    board: &mut Board<S>,
 ) {
-    let form = form(&begun, &flows, window, cx);
-    let ask = Ask::new(
-        cx.text("copilot.skills.newTitle"),
-        cx.text("copilot.skills.create"),
-    )
-    .width(620.);
-    board.ask_then(
-        ask,
-        form,
-        window,
-        cx,
-        move |api, given| {
-            let filled = filled(given, &flows);
-            api.call::<SkillCreate>(&SkillCreateInput {
-                name: Some(filled.name),
-                description: Some(filled.description),
-                instructions: Some(filled.instructions),
-                template: template.clone(),
-                markdown: None,
-            })
-        },
-        |board, skill, window, cx| {
-            toast(cx.text("copilot.skills.startsOff"), window, cx);
-            show(board, skill.id, window, cx);
-        },
-    );
+    board.beside("skill", window, cx, move |_, cx| {
+        if let What::Described(words) = &what {
+            cx.observe(words, |_, _, cx| cx.notify()).detach();
+        }
+        One { what, form: None }
+    });
 }
-
-fn show<S: Sheet>(
+fn open_one<S: Sheet>(
     board: &mut Board<S>,
     id: String,
     window: &mut Window,
     cx: &mut Context<Board<S>>,
 ) {
-    board.beside("skill", window, cx, move |_, _| One { id });
+    show(board, What::Is(id), window, cx);
 }
 
 impl Sheet for Skills {
@@ -172,9 +122,10 @@ impl Sheet for Skills {
 
     fn read(&self, _: &Route, _: &App) -> Reading<Listed> {
         reading(|api| {
+            let templates = api.call::<SkillTemplateList>(&SkillTemplateListInput::default());
             Ok(Listed {
                 skills: api.call::<SkillList>(&SkillListInput::default())?,
-                flows: skill_text::flows(api),
+                templates: templates.unwrap_or_default(),
             })
         })
     }
@@ -185,19 +136,19 @@ impl Sheet for Skills {
         Some(cx.text("copilot.skills.intro"))
     }
     fn went(board: &mut Board<Self>, window: &mut Window, cx: &mut Context<Board<Self>>) {
-        if board.at.part(0) == Some("new") {
-            let flows = board.read.ready().map(|read| read.flows.clone());
-            let flows = flows.unwrap_or_default();
-            create(Begun::default(), None, flows, window, cx, board);
+        // Once: closing what stands beside the list leaves the list alone.
+        match std::mem::take(&mut board.at).part(0) {
+            Some("new") => show(board, What::New(Begun::default(), None), window, cx),
+            Some(id) => open_one(board, id.to_owned(), window, cx),
+            None => {}
         }
     }
-    fn actions(board: &Board<Self>, read: &Listed, cx: &mut Context<Board<Self>>) -> Parts {
-        let flows = read.flows.clone();
-        let write = press_first("write-skill", "copilot.skills.write", cx)
-            .icon(glyph("add"))
+    fn actions(board: &Board<Self>, _: &Listed, cx: &mut Context<Board<Self>>) -> Parts {
+        let write = press_first("write-skill", "copilot.skills.create", cx)
+            .icon(glyph("menu_book"))
             .disabled(board.busy)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                create(Begun::default(), None, flows.clone(), window, cx, board);
+            .on_click(cx.listener(|board, _, window, cx| {
+                show(board, What::New(Begun::default(), None), window, cx);
             }));
         vec![write.into_any_element()]
     }
@@ -208,24 +159,26 @@ impl Sheet for Skills {
         _: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        let template = press("skill-templates", "copilot.skills.fromTemplate", cx)
-            .icon(glyph("menu_book"))
+        let words = div().child(cx.text("copilot.skills.describe"));
+        let words = row().gap(px(6.)).child(star(16.)).child(words);
+        let describe = small_button("describe-skill")
+            .child(words.text_size(px(13.)))
+            .named("describe-skill")
             .on_click(cx.listener(|board, _, window, cx| {
-                board.beside("templates", window, cx, |_, _| Templates);
-            }));
-        let flows = read.flows.clone();
-        let describe = press("describe-skill", "copilot.skills.describe", cx)
-            .icon(glyph("app-agent"))
-            .disabled(board.busy)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                describe(board, flows.clone(), window, cx);
+                let hint = cx.text("copilot.skills.describePlaceholder");
+                let words = cx.new(|cx| {
+                    let words = TextareaState::new(window, cx);
+                    words.auto_grow(4, 12).placeholder(hint)
+                });
+                words.update(cx, |words, cx| words.focus(window, cx));
+                show(board, What::Described(words), window, cx);
             }));
         let import = press("import-skill", "copilot.skillPicker.tab.import", cx)
             .icon(glyph("place_item"))
             .disabled(board.busy)
             .on_click(cx.listener(|_, _, window, cx| import(window, cx)));
         let ways = row().flex_wrap().gap(px(8.));
-        let ways = ways.child(template).child(describe).child(import);
+        let ways = ways.child(describe).child(import);
         let mut parts = vec![ways.into_any_element()];
         if read.skills.is_empty() {
             let none = cx.text("copilot.skills.none");
@@ -248,6 +201,9 @@ impl Sheet for Skills {
             Some(block.into_any_element())
         });
         parts.extend(groups);
+        if !read.templates.is_empty() {
+            parts.push(templates(board, &read.templates, cx));
+        }
         Body::Parts(parts)
     }
 }
@@ -272,7 +228,9 @@ fn skill_line(board: &Board<Skills>, skill: &Skill, cx: &mut Context<Board<Skill
             vec![],
             cx,
         ))
-        .on_click(cx.listener(move |board, _, window, cx| show(board, id.clone(), window, cx)))
+        .on_click(cx.listener(move |board, _, window, cx| {
+            open_one(board, id.clone(), window, cx);
+        }))
         .named(name);
     row()
         .w_full()
@@ -280,51 +238,6 @@ fn skill_line(board: &Board<Skills>, skill: &Skill, cx: &mut Context<Board<Skill
         .child(words)
         .children(back)
         .into_any_element()
-}
-
-/// Lets the agent draft a skill, which the person reads and changes before it is made.
-fn describe(
-    board: &mut Board<Skills>,
-    flows: Vec<Linked>,
-    window: &mut Window,
-    cx: &mut Context<Board<Skills>>,
-) {
-    let form = Form::new(window, cx, |form| {
-        let hint = form.app().text("copilot.skills.describePlaceholder");
-        form.lines("words", "copilot.skills.describeLabel", "")
-            .needed()
-            .hint(hint);
-    });
-    let ask = Ask::new(
-        cx.text("copilot.skills.describe"),
-        cx.text("copilot.skills.draft"),
-    )
-    .width(560.);
-    board.ask_then(
-        ask,
-        form,
-        window,
-        cx,
-        |api, given| {
-            api.call::<SkillDraft>(&SkillDraftInput {
-                description: given.text("words"),
-            })
-        },
-        move |_, draft, window, cx| {
-            let begun = Begun {
-                name: draft.name,
-                description: draft.description,
-                instructions: draft.instructions,
-            };
-            let (view, flows) = (cx.entity(), flows.clone());
-            // The dialog that asked is still closing.
-            window.defer(cx, move |window, cx| {
-                view.update(cx, |board, cx| {
-                    create(begun, None, flows, window, cx, board)
-                });
-            });
-        },
-    );
 }
 
 /// Makes a skill of a `SKILL.md`. It stays off, as every new one.
@@ -350,19 +263,11 @@ fn import(window: &mut Window, cx: &mut Context<Board<Skills>>) {
                 move |api| api.call::<SkillCreate>(&input),
                 |board, skill, window, cx| {
                     toast(cx.text("copilot.skills.startsOff"), window, cx);
-                    show(board, skill.id, window, cx);
+                    open_one(board, skill.id, window, cx);
                 },
             );
         },
     );
-}
-
-/// The templates of the workspace and those of the organization.
-struct Templates;
-
-struct Offered {
-    templates: Vec<Template>,
-    flows: Vec<Linked>,
 }
 
 /// A template in the person's language, where it has it.
@@ -383,84 +288,208 @@ fn said(template: &Template, chinese: bool) -> (Begun, String) {
     (begun, outcome)
 }
 
-impl Sheet for Templates {
-    type Read = Offered;
-    const FOLLOWS: &'static [&'static str] = &["copilot.skill."];
-
-    fn read(&self, _: &Route, _: &App) -> Reading<Offered> {
-        reading(|api| {
-            Ok(Offered {
-                templates: api.call::<SkillTemplateList>(&SkillTemplateListInput::default())?,
-                flows: skill_text::flows(api),
+/// The templates of the workspace and of the organization, as cards under the kinds that they are of.
+fn templates(
+    board: &Board<Skills>,
+    templates: &[Template],
+    cx: &mut Context<Board<Skills>>,
+) -> AnyElement {
+    let (paint, sheet) = (cx.paint(), &board.sheet);
+    let chinese = Workspace::of(cx).clock.language == ows_ui::Language::Chinese;
+    let kinds = KINDS.map(|kind| {
+        let chosen = sheet.kind.unwrap_or("all") == kind;
+        let hover = if chosen {
+            paint.secondary_container
+        } else {
+            paint.state_hover
+        };
+        row()
+            .id(kind)
+            .role(Role::Button)
+            .aria_selected(chosen)
+            .tab_index(0)
+            .relative()
+            .h(px(28.))
+            .px(px(11.))
+            .rounded_full()
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface)
+            .text_color(paint.on_surface_variant)
+            .when(chosen, |pill| {
+                pill.border_color(gpui::transparent_black())
+                    .bg(paint.secondary_container)
+                    .text_color(paint.on_secondary_container)
             })
-        })
-    }
-    fn title(&self, _: Option<&Offered>, cx: &App) -> SharedString {
-        cx.text("copilot.skills.templates")
-    }
-
-    fn draw(
-        board: &Board<Self>,
-        read: &Offered,
-        _: &mut Window,
-        cx: &mut Context<Board<Self>>,
-    ) -> Body {
-        let chinese = Workspace::of(cx).clock.language == ows_ui::Language::Chinese;
-        // By their kinds, in the order the workspace gives them, and the organization's own last.
-        let mut kinds: Vec<Option<&str>> = vec![];
-        for template in &read.templates {
-            let kind = template.category.as_deref();
-            if !kinds.contains(&kind) {
-                kinds.push(kind);
-            }
-        }
-        let groups = kinds.into_iter().map(|kind| {
-            let title = match kind {
-                Some(kind) => cx.text(&format!("copilot.skillPicker.category.{kind}")),
-                None => cx.text("copilot.skills.group.organization"),
-            };
-            let templates = read.templates.iter();
-            let templates = templates.filter(|one| one.category.as_deref() == kind);
-            let rows = templates.map(|template| {
-                let (begun, outcome) = said(template, chinese);
-                let name = begun.name.clone();
-                let given = [("name", (&name).into())];
-                let label = cx.text_with("copilot.skills.customizeNamed", &given);
-                let (id, flows) = (template.id.clone(), read.flows.clone());
-                let button = press("customize", "copilot.skills.customize", cx)
-                    .disabled(board.busy)
-                    .tooltip(label)
-                    .on_click(cx.listener(move |board, _, window, cx| {
-                        let (begun, id) = (begun.clone(), Some(id.clone()));
-                        create(begun, id, flows.clone(), window, cx, board);
-                    }));
-                let button = div()
-                    .relative()
-                    .child(button)
-                    .named(format!("customize {}", template.id));
-                let back = vec![button.into_any_element()];
-                let icon = Some(front("menu_book", cx));
-                line(icon, name, [SharedString::from(outcome)], back, cx).into_any_element()
-            });
-            let rows: Vec<_> = rows.collect();
-            let block = block(title, None, vec![], cx).child(lines(rows, cx));
+            .hover(move |pill| pill.bg(hover))
+            .focus_visible(|pill| pill.border_color(paint.focus_ring))
+            .cursor_pointer()
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .font_weight(MEDIUM)
+            .child(cx.text(&format!("copilot.skillPicker.category.{kind}")))
+            .on_click(cx.listener(move |board, _, _, cx| {
+                board.sheet.kind = (kind != "all").then_some(kind);
+                board.sheet.more = false;
+                cx.notify();
+            }))
+            .named(format!("kind {kind}"))
+    });
+    // What the organization made stands under every kind.
+    let shown = templates.iter().filter(|one| {
+        let of = |kind: &str| one.category.as_deref() == Some(kind);
+        sheet.kind.is_none_or(of) || one.source == "organization"
+    });
+    let shown: Vec<_> = shown.collect();
+    let many = shown.len() > FEW;
+    let most = if many && !sheet.more {
+        FEW
+    } else {
+        shown.len()
+    };
+    let cards = shown.into_iter().take(most).map(|template| {
+        let (begun, outcome) = said(template, chinese);
+        card(template, begun, outcome, cx)
+    });
+    let cards: Vec<_> = cards.collect();
+    // The last line keeps its cards as wide as those over them.
+    let rest = (0..3).map(|_| div().flex_1().flex_basis(px(247.)).h_0());
+    let cards = row()
+        .items_stretch()
+        .flex_wrap()
+        .gap_x(px(16.))
+        .gap_y(px(16.))
+        .children(cards)
+        .children(rest);
+    let (words, icon) = match sheet.more {
+        true => ("copilot.skills.viewLess", "keyboard_arrow_up"),
+        false => ("copilot.skills.viewMore", "keyboard_arrow_down"),
+    };
+    let more = many.then(|| {
+        let more = link("more-templates", cx)
+            .child(cx.text(words))
+            .child(symbol(icon).size(px(18.)))
+            .on_click(cx.listener(|board, _, _, cx| {
+                board.sheet.more = !board.sheet.more;
+                cx.notify();
+            }))
+            .named("more-templates");
+        row().w_full().justify_center().child(more)
+    });
+    column()
+        .w_full()
+        .gap(px(12.))
+        .child(heading(cx.text("copilot.skills.templates")))
+        .child(row().flex_wrap().gap(px(6.)).children(kinds))
+        .child(cards)
+        .children(more)
+        .into_any_element()
+}
+fn link(id: impl Into<gpui::ElementId>, cx: &App) -> gpui::Stateful<gpui::Div> {
+    row()
+        .id(id)
+        .role(Role::Button)
+        .tab_index(0)
+        .relative()
+        .gap(px(8.))
+        .text_color(cx.paint().primary)
+        .font_weight(MEDIUM)
+        .cursor_pointer()
+        .hover(|link| link.underline())
+        .focus_visible(|link| link.underline())
+}
+fn card(
+    template: &Template,
+    begun: Begun,
+    outcome: String,
+    cx: &mut Context<Board<Skills>>,
+) -> AnyElement {
+    let paint = cx.paint();
+    let named = [("name", (&begun.name).into())];
+    let label = cx.text_with("copilot.skills.customizeNamed", &named);
+    let (id, name) = (template.id.clone(), SharedString::from(&begun.name));
+    let customize = link(SharedString::from(format!("customize {id}")), cx)
+        .aria_label(label)
+        .child(cx.text("copilot.skills.customize"))
+        .named(format!("customize {id}"))
+        .on_click(cx.listener(move |board, _, window, cx| {
+            let what = What::New(begun.clone(), Some(id.clone()));
+            show(board, what, window, cx);
+        }));
+    column()
+        .flex_1()
+        .flex_basis(px(247.))
+        .min_w(px(247.))
+        .min_h(px(180.))
+        .p(px(20.))
+        .gap(px(8.))
+        .bg(paint.card)
+        .border_1()
+        .border_color(paint.card_outline)
+        .rounded(px(12.))
+        .child(
             div()
-                .id(SharedString::from(kind.unwrap_or_default().to_owned()))
-                .child(block)
-                .into_any_element()
-        });
-        Body::Parts(groups.collect())
-    }
+                .text_size(px(22.))
+                .line_height(px(28.))
+                .font_weight(MEDIUM)
+                .child(name),
+        )
+        .child(
+            div()
+                .text_color(paint.on_surface_variant)
+                .child(SharedString::from(outcome)),
+        )
+        .child(div().flex_1())
+        .child(row().child(customize))
+        .into_any_element()
 }
 
-/// One skill: what it says, whether it is on, and who else has it.
+/// What stands beside the list.
+enum What {
+    /// What a skill should do, in the person's words: the agent drafts it.
+    Described(Entity<TextareaState>),
+    /// One that is not made yet: what it begins with, and the template that this is from.
+    New(Begun, Option<String>),
+    Is(String),
+}
+
+/// One skill: what it says, whether it is on, and who else has it. It is changed where it stands.
 struct One {
-    id: String,
+    what: What,
+    /// The form, and the version of the skill that it began with.
+    form: Option<(Entity<SkillForm>, Option<f64>)>,
 }
 
 struct Shown {
-    skill: Skill,
+    skill: Option<Skill>,
     flows: Vec<Linked>,
+}
+
+/// The form for what is read, where there is none yet or a newer version came and nothing was written.
+fn begins(board: &Board<One>, read: &Shown, window: &Window, cx: &mut Context<Board<One>>) {
+    let begun = match (&board.sheet.what, &read.skill) {
+        (What::New(begun, _), _) => begun.clone(),
+        (What::Is(_), Some(skill)) if skill.can_edit => Begun {
+            name: skill.name.clone(),
+            description: skill.description.clone(),
+            instructions: skill.instructions.clone(),
+        },
+        _ => return,
+    };
+    let version = read.skill.as_ref().and_then(|skill| skill.revision);
+    let stands = |(form, of): &(Entity<SkillForm>, Option<f64>)| {
+        *of == version || form.read(cx).is_changed(cx)
+    };
+    if board.sheet.form.as_ref().is_some_and(stands) {
+        return;
+    }
+    let flows = read.flows.clone();
+    cx.defer_in(window, move |board, window, cx| {
+        let form = SkillForm::new(&begun, &flows, window, cx);
+        cx.observe(&form, |_, _, cx| cx.notify()).detach();
+        board.sheet.form = Some((form, version));
+        cx.notify();
+    });
 }
 
 impl Sheet for One {
@@ -468,93 +497,163 @@ impl Sheet for One {
     const FOLLOWS: &'static [&'static str] = &["copilot.skill."];
 
     fn read(&self, _: &Route, _: &App) -> Reading<Shown> {
-        let id = self.id.clone();
+        let id = match &self.what {
+            What::Is(id) => Some(id.clone()),
+            _ => None,
+        };
         reading(move |api| {
+            let skill = id.map(|id| api.call::<SkillGet>(&SkillGetInput { id }));
             Ok(Shown {
-                skill: api.call::<SkillGet>(&SkillGetInput { id })?,
+                skill: skill.transpose()?,
                 flows: skill_text::flows(api),
             })
         })
     }
     fn title(&self, read: Option<&Shown>, cx: &App) -> SharedString {
-        read.map_or_else(
-            || cx.text("copilot.skills.title"),
-            |read| read.skill.name.clone().into(),
-        )
-    }
-    fn actions(board: &Board<Self>, read: &Shown, cx: &mut Context<Board<Self>>) -> Parts {
-        let skill = &read.skill;
-        let mut actions = vec![];
-        if skill.can_edit {
-            let (before, flows) = (skill.clone(), read.flows.clone());
-            let edit = press_first("edit-skill", "copilot.own.change", cx)
-                .disabled(board.busy)
-                .on_click(cx.listener(move |board, _, window, cx| {
-                    edit(board, &before, flows.clone(), window, cx);
-                }));
-            actions.push(edit.into_any_element());
-        } else {
-            let id = skill.id.clone();
-            let copy = press_first("copy-skill", "copilot.skills.copy", cx)
-                .icon(glyph("content_copy"))
-                .disabled(board.busy)
-                .on_click(cx.listener(move |board, _, window, cx| {
-                    let input = SkillCopyInput { id: id.clone() };
-                    let work = move |api: &Api| api.call::<SkillCopy>(&input);
-                    board.act_then(window, cx, work, |board, copy, window, cx| {
-                        // The copy takes the place of what it was made from.
-                        board.sheet.id = copy.id;
-                        toast(cx.text("copilot.skills.startsOff"), window, cx);
-                    });
-                }));
-            actions.push(copy.into_any_element());
+        let skill = read.and_then(|read| read.skill.as_ref());
+        match (&self.what, skill) {
+            (What::Described(_), _) => cx.text("copilot.skills.describe"),
+            (What::New(..), _) => cx.text("copilot.skills.newTitle"),
+            (What::Is(_), Some(skill)) => skill.name.clone().into(),
+            (What::Is(_), None) => cx.text("copilot.skills.title"),
         }
-        actions
     }
 
     fn draw(
         board: &Board<Self>,
         read: &Shown,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        let skill = &read.skill;
-        let whose = match (skill.scope.as_str(), skill.mine) {
-            ("organization", _) => cx.text("copilot.skills.byOrganization"),
-            (_, true) => cx.text("copilot.skills.yours"),
-            _ => {
-                let given = [("name", (&skill.owner.name).into())];
-                cx.text_with("copilot.skills.sharedBy", &given)
-            }
-        };
-        let on = skill.state == "on";
-        let (word, tone) = if on {
-            ("on", Tone::Good)
-        } else {
-            ("off", Tone::Plain)
-        };
-        let word = cx.text(&format!("copilot.skills.{word}"));
-        let mut head = row()
-            .gap(px(12.))
-            .child(div().flex_1().child(quiet(whose, cx)))
-            .child(state(word, tone, cx));
-        if skill.mine {
-            head = head.child(switch(skill, board.busy, cx));
+        begins(board, read, window, cx);
+        match (&board.sheet.what, &read.skill) {
+            (What::Described(words), _) => Body::Parts(described(board, &words.clone(), cx)),
+            (What::New(_, template), _) => Body::Parts(made(board, template.clone(), cx)),
+            (What::Is(_), Some(skill)) => Body::Parts(opened(board, skill, &read.flows, cx)),
+            (What::Is(_), None) => Body::Parts(vec![]),
         }
-        let mut parts = vec![head.into_any_element()];
-        let given = given_to(board, skill, cx);
-        if !given.is_empty() {
-            let given = row().flex_wrap().gap(px(8.)).children(given);
-            parts.push(given.into_any_element());
+    }
+}
+
+fn cancel(cx: &mut Context<Board<One>>) -> AnyElement {
+    bare(press("leave-skill", "copilot.skills.cancel", cx), cx)
+        .on_click(cx.listener(|board, _, window, cx| board.close(window, cx)))
+        .into_any_element()
+}
+/// What can be done with a skill, under it.
+fn actions(actions: Parts) -> AnyElement {
+    let line = row().w_full().flex_wrap().justify_end().gap(px(8.));
+    line.children(actions).into_any_element()
+}
+
+/// Lets the agent draft a skill, which the person reads and changes before it is made.
+fn described(
+    board: &Board<One>,
+    words: &Entity<TextareaState>,
+    cx: &mut Context<Board<One>>,
+) -> Parts {
+    let label = cx.text("copilot.skills.describeLabel");
+    let written = area(words, cx).aria_label(label.clone());
+    let written = div().relative().child(written).named("words");
+    let busy = board.busy.then(|| {
+        let says = cx.text("copilot.skills.drafting");
+        let says = quiet(says, cx).id("drafting").role(Role::Status);
+        says.into_any_element()
+    });
+    let none = words.read(cx).value().trim().is_empty();
+    let words = words.clone();
+    let draft = press_first("draft-skill", "copilot.skills.draft", cx)
+        .loading(board.busy)
+        .waits(none, cx)
+        .on_click(cx.listener(move |board, _, window, cx| {
+            let input = SkillDraftInput {
+                description: words.read(cx).value().trim().to_owned(),
+            };
+            let work = move |api: &Api| api.call::<SkillDraft>(&input);
+            board.act_then(window, cx, work, |board, draft, _, _| {
+                let begun = Begun {
+                    name: draft.name,
+                    description: draft.description,
+                    instructions: draft.instructions,
+                };
+                board.sheet.what = What::New(begun, None);
+            });
+        }));
+    let mut parts = vec![field(label, written, cx).into_any_element()];
+    parts.extend(busy);
+    parts.push(actions(vec![cancel(cx), draft.into_any_element()]));
+    parts
+}
+
+/// The form of a new skill.
+fn made(board: &Board<One>, template: Option<String>, cx: &mut Context<Board<One>>) -> Parts {
+    let starts = quiet(cx.text("copilot.skills.startsOff"), cx);
+    let mut parts = vec![starts.into_any_element()];
+    let Some((form, _)) = board.sheet.form.clone() else {
+        return parts;
+    };
+    parts.push(form.clone().into_any_element());
+    let ready = form.read(cx).is_ready(cx);
+    let create = press_first("create-skill", "copilot.skills.create", cx)
+        .loading(board.busy)
+        .waits(!ready, cx)
+        .on_click(cx.listener(move |board, _, window, cx| {
+            let written = form.read(cx).begun(cx);
+            let input = SkillCreateInput {
+                name: Some(written.name),
+                description: Some(written.description),
+                instructions: Some(written.instructions),
+                template: template.clone(),
+                markdown: None,
+            };
+            let work = move |api: &Api| api.call::<SkillCreate>(&input);
+            board.act_then(window, cx, work, |board, skill, window, cx| {
+                toast(cx.text("copilot.skills.startsOff"), window, cx);
+                board.sheet.form = None;
+                board.sheet.what = What::Is(skill.id);
+            });
+        }));
+    parts.push(actions(vec![cancel(cx), create.into_any_element()]));
+    parts
+}
+
+/// A skill that is there.
+fn opened(
+    board: &Board<One>,
+    skill: &Skill,
+    there: &[Linked],
+    cx: &mut Context<Board<One>>,
+) -> Parts {
+    let whose = match (skill.scope.as_str(), skill.mine) {
+        ("organization", _) => cx.text("copilot.skills.byOrganization"),
+        (_, true) => cx.text("copilot.skills.yours"),
+        _ => {
+            let given = [("name", (&skill.owner.name).into())];
+            cx.text_with("copilot.skills.sharedBy", &given)
         }
-        if let Some(reason) = &skill.reason {
-            parts.push(note("info", reason, Tone::Look, cx).into_any_element());
-        }
-        if skill.active {
-            let given = [("name", (&skill.name).into())];
-            let how = cx.text_with("copilot.skills.howToUse", &given);
-            parts.push(note("alternate_email", how, Tone::Plain, cx).into_any_element());
-        }
+    };
+    let (word, tone) = match skill.state == "on" {
+        true => ("on", Tone::Good),
+        false => ("off", Tone::Plain),
+    };
+    let word = cx.text(&format!("copilot.skills.{word}"));
+    let turns = skill.mine.then(|| switch(skill, board.busy, cx));
+    let head = row()
+        .gap(px(12.))
+        .child(div().flex_1().child(quiet(whose, cx)))
+        .child(state(word, tone, cx))
+        .children(turns);
+    let mut parts = vec![head.into_any_element()];
+    if let Some(reason) = &skill.reason {
+        parts.push(note("info", reason, Tone::Look, cx).into_any_element());
+    }
+    if skill.active {
+        let given = [("name", (&skill.name).into())];
+        let how = cx.text_with("copilot.skills.howToUse", &given);
+        parts.push(note("alternate_email", how, Tone::Plain, cx).into_any_element());
+    }
+    let mut ways = vec![];
+    if !skill.can_edit {
         let applies = div().child(SharedString::from(&skill.description));
         let applies = block(cx.text("copilot.skills.line"), None, vec![], cx).child(applies);
         parts.push(applies.into_any_element());
@@ -563,14 +662,59 @@ impl Sheet for One {
             .child(markdown("skill-instructions", body.to_owned(), cx));
         parts.push(instructions.into_any_element());
         if !linked.is_empty() {
-            let rows = linked.iter().map(|flow| linked_line(flow, &read.flows, cx));
-            let rows = lines(rows.collect(), cx);
+            let rows = linked.iter().map(|flow| flow_line(flow, there, cx));
             let help = Some(cx.text("copilot.skills.flowHelp"));
-            let flows = block(cx.text("copilot.skills.flows"), help, vec![], cx).child(rows);
+            let flows = block(cx.text("copilot.skills.flows"), help, vec![], cx).children(rows);
             parts.push(flows.into_any_element());
         }
-        Body::Parts(parts)
+        ways.push(copy(board, skill, cx));
     }
+    ways.extend(given_to(board, skill, cx));
+    if let Some((form, version)) = board.sheet.form.clone().filter(|_| skill.can_edit) {
+        parts.push(form.clone().into_any_element());
+        let waits = !form.read(cx).is_changed(cx) || !form.read(cx).is_ready(cx);
+        let id = skill.id.clone();
+        let save = press_first("save-skill", "copilot.skills.save", cx)
+            .loading(board.busy)
+            .waits(waits, cx)
+            .on_click(cx.listener(move |board, _, window, cx| {
+                let written = form.read(cx).begun(cx);
+                let input = SkillUpdateInput {
+                    id: id.clone(),
+                    name: Some(written.name),
+                    description: Some(written.description),
+                    instructions: Some(written.instructions),
+                    expected_revision: version.unwrap_or_default(),
+                };
+                let work = move |api: &Api| api.call::<SkillUpdate>(&input);
+                board.act_then(window, cx, work, |board, _, window, cx| {
+                    toast(cx.text("copilot.skills.saved"), window, cx);
+                    // The form begins again with what was saved.
+                    board.sheet.form = None;
+                });
+            }));
+        ways.push(save.into_any_element());
+    }
+    parts.push(actions(ways));
+    parts
+}
+
+fn copy(board: &Board<One>, skill: &Skill, cx: &mut Context<Board<One>>) -> AnyElement {
+    let id = skill.id.clone();
+    press("copy-skill", "copilot.skills.copy", cx)
+        .icon(glyph("content_copy"))
+        .disabled(board.busy)
+        .on_click(cx.listener(move |board, _, window, cx| {
+            let input = SkillCopyInput { id: id.clone() };
+            let work = move |api: &Api| api.call::<SkillCopy>(&input);
+            board.act_then(window, cx, work, |board, copy, window, cx| {
+                // The copy takes the place of what it was made from.
+                board.sheet.what = What::Is(copy.id);
+                board.sheet.form = None;
+                toast(cx.text("copilot.skills.startsOff"), window, cx);
+            });
+        }))
+        .into_any_element()
 }
 
 /// Who else gets a skill: the organization, as an administrator says, or one person.
@@ -596,53 +740,6 @@ fn given_to(board: &Board<One>, skill: &Skill, cx: &mut Context<Board<One>>) -> 
         actions.push(share.into_any_element());
     }
     actions
-}
-
-/// A flow a skill names, and whether it is still what it was.
-fn linked_line(flow: &Linked, there: &[Linked], cx: &App) -> AnyElement {
-    let now = there.iter().find(|one| one.id == flow.id);
-    let changed = match now {
-        None => Some("copilot.skills.flowMissing"),
-        Some(now) if now.revision != flow.revision => Some("copilot.skills.flowChanged"),
-        _ => None,
-    };
-    let under = changed.map(|text| cx.text(text));
-    let name = now.map_or(&flow.name, |now| &now.name);
-    line(Some(front("conversion_path", cx)), name, under, vec![], cx).into_any_element()
-}
-
-fn edit(
-    board: &mut Board<One>,
-    skill: &Skill,
-    flows: Vec<Linked>,
-    window: &mut Window,
-    cx: &mut Context<Board<One>>,
-) {
-    let begun = Begun {
-        name: skill.name.clone(),
-        description: skill.description.clone(),
-        instructions: skill.instructions.clone(),
-    };
-    let form = form(&begun, &flows, window, cx);
-    let ask = Ask::new(skill.name.clone(), cx.text("copilot.skills.save")).width(620.);
-    let (id, revision) = (skill.id.clone(), skill.revision.unwrap_or_default());
-    board.ask(
-        ask,
-        form,
-        "copilot.skills.saved",
-        window,
-        cx,
-        move |api, given| {
-            let filled = filled(given, &flows);
-            api.call::<SkillUpdate>(&SkillUpdateInput {
-                id: id.clone(),
-                name: Some(filled.name),
-                description: Some(filled.description),
-                instructions: Some(filled.instructions),
-                expected_revision: revision,
-            })
-        },
-    );
 }
 
 fn share(board: &mut Board<One>, id: String, window: &mut Window, cx: &mut Context<Board<One>>) {

@@ -1,11 +1,16 @@
 //! What the agent may do: each rule with what holds, who set it, and what is left for the person to choose. And the
 //! flows whose approvals the agent gives for them.
 
+use crate::setting::{WIDE, says, setting, settings, under};
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, Role, SharedString, Styled, Window, div,
-    prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Role, SharedString,
+    Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, tooltip::Tooltip};
+use gpui_component::{
+    Disableable,
+    checkbox::Checkbox,
+    input::{InputEvent, InputState},
+};
 use ows_api::{
     automation::{DecisionList, DecisionListInput},
     copilot::{
@@ -17,10 +22,12 @@ use ows_client::{Api, api::Answer};
 use ows_ui::{
     Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{block, block_with, lines},
+    cards::{block, lines},
     open,
-    parts::{column, quiet, row, switch, symbol},
+    parts::{column, quiet, row, symbol},
     pick::small_choice_button,
+    pieces::finder,
+    tip::Tip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -69,24 +76,27 @@ fn said(value: &Value, cx: &App) -> SharedString {
     }
 }
 
+/// Who set what holds.
+fn level(rule: &Policy, groups: &Groups, cx: &App) -> SharedString {
+    if rule.level != "group" {
+        return cx.text(&format!("copilot.rules.level.{}", rule.level));
+    }
+    let names = rule.groups.iter().flatten();
+    let names = names.filter_map(|id| groups.get(id));
+    let names = names.map(String::as_str).collect::<Vec<_>>().join(", ");
+    // Who may not see the organization's groups is told that it is one of their own, and never its id.
+    match names.is_empty() {
+        true => cx.text("copilot.rules.level.ownGroup"),
+        false => cx.text_with("copilot.rules.level.group", &[("groups", names.into())]),
+    }
+}
+
 /// A rule with its choice.
 pub fn rule<S: Sheet>(rule: &Policy, groups: &Groups, cx: &mut Context<Board<S>>) -> AnyElement {
     let name = name(rule).to_owned();
     let title = cx.text(&format!("copilot.rule.{name}"));
     let value = said(&rule.value, cx);
-    let level = if rule.level == "group" {
-        let names = rule.groups.iter().flatten();
-        let names = names.filter_map(|id| groups.get(id));
-        let names = names.map(String::as_str).collect::<Vec<_>>().join(", ");
-        // Who may not see the organization's groups is told that it is one of their own, and never its id.
-        if names.is_empty() {
-            cx.text("copilot.rules.level.ownGroup")
-        } else {
-            cx.text_with("copilot.rules.level.group", &[("groups", names.into())])
-        }
-    } else {
-        cx.text(&format!("copilot.rules.level.{}", rule.level))
-    };
+    let level = level(rule, groups, cx);
     let given = [
         ("value", value.to_string().into()),
         ("level", level.to_string().into()),
@@ -113,7 +123,7 @@ pub fn rule<S: Sheet>(rule: &Policy, groups: &Groups, cx: &mut Context<Board<S>>
             .id("not-offered")
             .role(Role::Image)
             .aria_label(label)
-            .tooltip(move |window, cx| Tooltip::new(words.clone()).build(window, cx))
+            .tip(words)
             .text_color(cx.paint().on_surface_variant)
             .child(symbol("info").size(px(16.)))
     });
@@ -173,7 +183,24 @@ pub fn rule<S: Sheet>(rule: &Policy, groups: &Groups, cx: &mut Context<Board<S>>
         .into_any_element()
 }
 
-pub struct Permissions;
+pub struct Permissions {
+    /// Finds a rule by its name, by what holds and by who set it.
+    find: Entity<InputState>,
+}
+
+impl Permissions {
+    pub fn new(window: &mut Window, cx: &mut Context<Board<Self>>) -> Self {
+        let hint = cx.text("copilot.rules.filter");
+        let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        cx.subscribe(&find, |_, _, event, cx| {
+            if matches!(event, InputEvent::Change) {
+                cx.notify();
+            }
+        })
+        .detach();
+        Self { find }
+    }
+}
 
 pub struct Allowed {
     rules: Vec<Policy>,
@@ -222,6 +249,9 @@ impl Sheet for Permissions {
     fn title(&self, _: Option<&Allowed>, cx: &App) -> SharedString {
         cx.text("copilot.work.myAgents")
     }
+    fn width(&self) -> f32 {
+        WIDE
+    }
 
     fn draw(
         board: &Board<Self>,
@@ -235,9 +265,23 @@ impl Sheet for Permissions {
         }
         // The other two have pages of their own, where what they switch on is seen.
         let apart = |rule: &&Policy| ![BACKGROUND, MEMORY].contains(&name(rule));
-        let rules = read.rules.iter().filter(apart);
-        let rules = rules.map(|one| rule(one, &read.groups, cx));
-        let rules = lines(rules.collect(), cx);
+        let query = board.sheet.find.read(cx).value().trim().to_lowercase();
+        let fits = |rule: &&Policy| {
+            let title = cx.text(&format!("copilot.rule.{}", name(rule)));
+            let says = [title, said(&rule.value, cx), level(rule, &read.groups, cx)];
+            says.iter().any(|text| text.to_lowercase().contains(&query))
+        };
+        let rules: Vec<_> = read.rules.iter().filter(apart).filter(fits).collect();
+        let rules: Vec<_> = rules
+            .into_iter()
+            .map(|one| rule(one, &read.groups, cx))
+            .collect();
+        let none = rules
+            .is_empty()
+            .then(|| quiet(cx.text("copilot.rules.noMatches"), cx));
+        let find = finder(&board.sheet.find, cx).aria_label(cx.text("copilot.rules.filter"));
+        let find = div().relative().child(find).named("find-rule");
+        let rules = lines(rules, cx);
         let agents = press("my-agents", "copilot.own.agents", cx)
             .on_click(|_, window, cx| open(Route::of(["agents"]), window, cx));
         parts.push(
@@ -247,6 +291,8 @@ impl Sheet for Permissions {
                 vec![agents.into_any_element()],
                 cx,
             )
+            .child(find)
+            .children(none)
             .child(rules)
             .into_any_element(),
         );
@@ -263,13 +309,13 @@ fn answers(
 ) -> AnyElement {
     let every = kept.flows.iter().any(|flow| flow == EVERY);
     let version = kept.version;
-    let switch = |flow: &str, label: SharedString, on: bool| {
+    let choose = |flow: &str, label: SharedString, on: bool| {
         let (flow, others) = (flow.to_owned(), kept.flows.clone());
-        let name = format!("answers {flow}");
-        let switch = switch(SharedString::from(name.clone()), cx)
+        let name = SharedString::from(format!("answers {flow}"));
+        let tick = Checkbox::new(name.clone())
+            .label(label)
             .checked(on)
             .disabled(board.busy)
-            .accessibility_label(label.clone())
             .on_click(cx.listener(move |board, on: &bool, window, cx| {
                 let others = others
                     .iter()
@@ -284,40 +330,20 @@ fn answers(
                 };
                 board.act("", window, cx, move |api| api.call::<ApprovalsSet>(&input));
             }));
-        row()
-            .w_full()
-            .gap(px(16.))
-            .py(px(8.))
-            .child(
-                gpui::div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(label)),
-            )
-            .child(gpui::div().relative().child(switch).named(name))
-            .into_any_element()
+        let line = row().relative().min_h(px(36.)).child(tick);
+        line.named(name).into_any_element()
     };
     let label = cx.text("copilot.work.approvalsEvery");
-    let mut rows = vec![switch(EVERY, label, every)];
-    if !every {
-        let on = |flow: &String| kept.flows.contains(flow);
-        rows.extend(
-            flows
-                .iter()
-                .map(|(flow, name)| switch(flow, name.clone().into(), on(flow))),
-        );
-    }
-    let none =
-        (!every && flows.is_empty()).then(|| quiet(cx.text("copilot.work.approvalsNone"), cx));
-    block_with(
-        "fact_check",
-        cx.text("copilot.work.approvals"),
-        Some(cx.text("copilot.work.approvalsLead")),
-        vec![],
-        cx,
-    )
-    .child(lines(rows, cx))
-    .children(none)
-    .into_any_element()
+    let all = choose(EVERY, label, every);
+    let on = |flow: &String| kept.flows.contains(flow);
+    let named = flows.iter().filter(|_| !every);
+    let named = named.map(|(flow, name)| under(choose(flow, name.clone().into(), on(flow))));
+    let none = (!every && flows.is_empty())
+        .then(|| under(says(cx.text("copilot.work.approvalsNone"), cx)));
+    let title = cx.text("copilot.work.approvals");
+    let lead = cx.text("copilot.work.approvalsLead");
+    let part = setting("fact_check", title, Some(lead), vec![all], cx)
+        .children(named)
+        .children(none);
+    settings(vec![part.into_any_element()], cx)
 }

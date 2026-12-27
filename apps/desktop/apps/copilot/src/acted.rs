@@ -124,6 +124,7 @@ impl Talk {
             .items_start()
             .cursor_pointer()
             .gap(px(3.))
+            .ml(px(-5.))
             .child(triangle(open).mt(px(3.)))
             .child(div().min_w_0().child(title))
             .on_click(cx.listener(move |this, _, _, cx| {

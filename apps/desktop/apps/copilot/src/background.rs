@@ -1,25 +1,112 @@
 //! How the agent works on its own: whether it does, in which hours, how often it looks, and what that costs.
 
-use crate::rules::{BACKGROUND, Groups, groups, name, rule, rules};
-use gpui::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Window};
-use gpui_component::Disableable;
+use crate::{
+    rules::{BACKGROUND, Groups, groups, name, rule, rules},
+    setting::{WIDE, says, setting, settings, under},
+};
+use gpui::{
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, px,
+};
+use gpui_component::{
+    Disableable,
+    button::ButtonVariants,
+    input::{InputEvent, InputState},
+};
 use ows_api::copilot::{
     AgentStatus, AgentStatusInput, AgentStatusOutput, WakeGet, WakeGetInput, WakeGetOutput,
     WakePreview, WakePreviewInput, WakeSet, WakeSetInput, policy_get::Policy,
 };
 use ows_ui::{
-    Route, Words,
+    Calls, Named, Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{Tone, block, block_with, meter},
-    form::Form,
+    cards::{Tone, block, meter},
+    fields::problem,
     open,
-    parts::{Ask, quiet},
+    parts::{Off, field, input, row},
 };
 
 /// The longest time between two looks: a day.
 const LONGEST: i64 = 1440;
 
-pub struct Background;
+pub struct Background {
+    /// How many minutes lie between two looks, as it is written now, and as it was read.
+    minutes: Entity<InputState>,
+    kept: Option<i64>,
+    /// What the written minutes come to in a month.
+    cost: Option<(i64, SharedString)>,
+}
+
+impl Background {
+    pub fn new(window: &mut Window, cx: &mut Context<Board<Self>>) -> Self {
+        let minutes = cx.new(|cx| InputState::new(window, cx));
+        cx.subscribe_in(
+            &minutes,
+            window,
+            |board, _, event, window, cx| match event {
+                InputEvent::Change => estimate(board, cx),
+                InputEvent::PressEnter { .. } => save(board, window, cx),
+                _ => {}
+            },
+        )
+        .detach();
+        Self {
+            minutes,
+            kept: None,
+            cost: None,
+        }
+    }
+    fn written(&self, cx: &App) -> Option<i64> {
+        self.minutes.read(cx).value().trim().parse().ok()
+    }
+}
+
+/// The minutes that are written, where they can be kept.
+fn allowed(board: &Board<Background>, cx: &App) -> Option<i64> {
+    let wake = board.read.ready()?.wake.as_ref()?;
+    let least = shortest(wake).unwrap_or(1);
+    let written = board.sheet.written(cx)?;
+    (least..=LONGEST).contains(&written).then_some(written)
+}
+
+/// Says beforehand what the written minutes cost.
+fn estimate(board: &mut Board<Background>, cx: &mut Context<Board<Background>>) {
+    cx.notify();
+    let Some(minutes) = allowed(board, cx) else {
+        return board.sheet.cost = None;
+    };
+    let input = WakePreviewInput {
+        scope: Some("person".into()),
+        wake_minutes: minutes,
+        ..Default::default()
+    };
+    cx.call::<WakePreview>(input, move |board, preview, cx| {
+        if board.sheet.written(cx) != Some(minutes) {
+            return;
+        }
+        board.sheet.cost = preview.ok().map(|preview| {
+            let spend = format!("${:.2}", preview.estimated_monthly_spend_usd);
+            let given = [
+                ("wakes", preview.total_wakes_per_month.into()),
+                ("spend", spend.into()),
+            ];
+            (minutes, cx.text_with("copilot.work.cadencePreview", &given))
+        });
+        cx.notify();
+    });
+}
+
+fn save(board: &mut Board<Background>, window: &mut Window, cx: &mut Context<Board<Background>>) {
+    let wake = board.read.ready().and_then(|read| read.wake.as_ref());
+    let Some(wake) = wake.filter(|wake| wake.locked.is_none() && !board.busy) else {
+        return;
+    };
+    let version = wake.own_version;
+    let minutes = allowed(board, cx).filter(|minutes| board.sheet.kept != Some(*minutes));
+    if minutes.is_some() {
+        set(board, minutes, version, window, cx);
+    }
+}
 
 pub struct Working {
     rules: Vec<Policy>,
@@ -65,13 +152,28 @@ impl Sheet for Background {
     fn title(&self, _: Option<&Working>, cx: &App) -> SharedString {
         cx.text("copilot.work.title")
     }
+    fn width(&self) -> f32 {
+        WIDE
+    }
 
     fn draw(
         board: &Board<Self>,
         read: &Working,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
+        // The field follows what is kept, and what the person is writing stays while nothing else was kept.
+        let kept = read.wake.as_ref();
+        let kept = kept.map(|wake| wake.own_minutes.unwrap_or(wake.effective_minutes));
+        if kept.is_some() && kept != board.sheet.kept {
+            let minutes = kept.unwrap_or_default().to_string();
+            cx.defer_in(window, move |board, window, cx| {
+                board.sheet.kept = kept;
+                let field = board.sheet.minutes.clone();
+                field.update(cx, |field, cx| field.set_value(minutes, window, cx));
+                estimate(board, cx);
+            });
+        }
         let status = &read.status;
         let given = [("name", (&status.agent.name).into())];
         let lead = cx.text_with("copilot.work.preferencesLead", &given);
@@ -82,25 +184,27 @@ impl Sheet for Background {
             block(title, Some(lead), vec![], cx)
                 .children(on)
                 .into_any_element(),
-            hours(status, cx),
         ];
-        parts.extend(read.wake.as_ref().map(|wake| cadence(board, wake, cx)));
+        let mut own = vec![hours(status, cx)];
+        own.extend(read.wake.as_ref().map(|wake| cadence(board, wake, cx)));
         let budget = &status.budget;
-        let used = [("used", budget.used.into()), ("limit", budget.limit.into())];
-        let share = budget.used as f64 / budget.limit.max(1) as f64;
-        let tone = if share < 0.8 { Tone::Good } else { Tone::Look };
-        let used = cx.text_with("copilot.work.budgetUsed", &used);
-        parts.push(
-            block_with(
+        if status.state != "notConfigured" || budget.used > 0 {
+            let used = [("used", budget.used.into()), ("limit", budget.limit.into())];
+            let used = says(cx.text_with("copilot.work.budgetUsed", &used), cx);
+            let share = budget.used as f64 / budget.limit.max(1) as f64;
+            let tone = if share < 0.8 { Tone::Good } else { Tone::Look };
+            let title = cx.text("copilot.work.budget");
+            let budget = setting(
                 "insert_chart",
-                cx.text("copilot.work.budget"),
-                Some(used),
-                vec![],
+                title,
+                None,
+                vec![used.into_any_element()],
                 cx,
-            )
-            .child(meter(share, tone, cx))
-            .into_any_element(),
-        );
+            );
+            let meter = under(meter(share, tone, cx)).pt(px(8.));
+            own.push(budget.child(meter).into_any_element());
+        }
+        parts.push(settings(own, cx));
         Body::Parts(parts)
     }
 }
@@ -124,9 +228,14 @@ fn hours(status: &AgentStatusOutput, cx: &App) -> AnyElement {
     let calendar = press("set-hours", "copilot.work.hoursOpen", cx)
         .on_click(|_, window, cx| open(Route::of(["calendar"]), window, cx));
     let title = cx.text("copilot.work.settingsTitle");
-    block_with("tune", title, None, vec![calendar.into_any_element()], cx)
-        .child(quiet(text, cx))
-        .into_any_element()
+    setting(
+        "tune",
+        title,
+        Some(text),
+        vec![calendar.into_any_element()],
+        cx,
+    )
+    .into_any_element()
 }
 
 fn set(
@@ -158,98 +267,54 @@ fn cadence(
         }
         None => source,
     };
-    let minutes = wake.own_minutes.unwrap_or(wake.effective_minutes);
     let version = wake.own_version;
+    let least = shortest(wake).unwrap_or(1);
+    let written = board.sheet.written(cx);
+    let fits = allowed(board, cx).is_some();
+    let is_changed = written != board.sheet.kept && board.sheet.kept.is_some();
+    let is_locked = wake.locked.is_some();
+    let label = cx.text("copilot.work.cadenceInterval");
+    let minutes = input(&board.sheet.minutes, cx)
+        .aria_label(label.clone())
+        .off(board.busy || is_locked || least > LONGEST, cx);
+    let minutes = div().relative().w(px(140.)).child(minutes).named("minutes");
+    let mut beside = vec![field(label, minutes, cx).into_any_element()];
+    if wake.own_minutes.is_some() && !is_locked {
+        let reset = press("reset-cadence", "copilot.work.cadenceReset", cx)
+            .ghost()
+            .disabled(board.busy)
+            .on_click(cx.listener(move |board, _, window, cx| {
+                set(board, None, version, window, cx);
+            }));
+        beside.push(reset.into_any_element());
+    }
+    let save = press("save-cadence", "copilot.profile.save", cx)
+        .disabled(board.busy || is_locked || !fits || !is_changed)
+        .on_click(cx.listener(|board, _, window, cx| save(board, window, cx)));
+    beside.push(save.into_any_element());
+    let beside = row().items_end().flex_wrap().gap(px(8.)).children(beside);
     let locked = wake.locked.as_ref().map(|locked| {
         let given = [("reason", (&locked.reason).into())];
-        quiet(cx.text_with("copilot.profile.locked", &given), cx)
+        under(says(cx.text_with("copilot.profile.locked", &given), cx))
     });
-    let mut actions = vec![];
-    if wake.locked.is_none() {
-        if wake.own_minutes.is_some() {
-            let reset = press("reset-cadence", "copilot.work.cadenceReset", cx)
-                .disabled(board.busy)
-                .on_click(cx.listener(move |board, _, window, cx| {
-                    set(board, None, version, window, cx);
-                }));
-            actions.push(reset.into_any_element());
-        }
-        let least = shortest(wake).unwrap_or(1);
-        let change = press("change-cadence", "copilot.work.cadenceChange", cx)
-            .disabled(board.busy || least > LONGEST)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                change(board, minutes, least, version, window, cx);
-            }));
-        actions.push(change.into_any_element());
-    }
-    let every = [("count", minutes.into())];
-    let every = cx.text_with("copilot.work.cadenceEvery", &every);
-    block_with(
+    let range = (is_changed && !fits).then(|| {
+        let range = [("min", least.into()), ("max", LONGEST.into())];
+        let range = cx.text_with("copilot.work.cadenceRange", &range);
+        under(problem(range, cx))
+    });
+    let cost = board.sheet.cost.as_ref();
+    let cost = cost.filter(|(minutes, _)| Some(*minutes) == written);
+    let cost = cost.map(|(_, words)| under(says(words.clone(), cx)));
+    let title = cx.text("copilot.work.cadenceTitle");
+    setting(
         "schedule",
-        cx.text("copilot.work.cadenceTitle"),
+        title,
         Some(lead),
-        actions,
+        vec![beside.into_any_element()],
         cx,
     )
-    .child(gpui::div().child(every))
     .children(locked)
+    .children(range)
+    .children(cost)
     .into_any_element()
-}
-
-/// Asks for the minutes, and says beforehand what they cost.
-fn change(
-    board: &mut Board<Background>,
-    minutes: i64,
-    least: i64,
-    version: i64,
-    window: &mut Window,
-    cx: &mut Context<Board<Background>>,
-) {
-    let form = Form::new(window, cx, |form| {
-        let range = [("min", least.into()), ("max", LONGEST.into())];
-        let range = form.app().text_with("copilot.work.cadenceRange", &range);
-        form.number(
-            "minutes",
-            "copilot.work.cadenceInterval",
-            Some(minutes as f64),
-        )
-        .needed();
-        form.note_of(range);
-        form.check(
-            "cost",
-            "copilot.work.cadenceCost",
-            |api, given| {
-                api.call::<WakePreview>(&WakePreviewInput {
-                    scope: Some("person".into()),
-                    wake_minutes: given.whole("minutes").unwrap_or_default(),
-                    ..Default::default()
-                })
-            },
-            |preview, cx| {
-                let spend = format!("${:.2}", preview.estimated_monthly_spend_usd);
-                let given = [
-                    ("wakes", preview.total_wakes_per_month.into()),
-                    ("spend", spend.into()),
-                ];
-                cx.text_with("copilot.work.cadencePreview", &given)
-            },
-        );
-    });
-    let ask = Ask::new(
-        cx.text("copilot.work.cadenceTitle"),
-        cx.text("copilot.profile.save"),
-    );
-    board.ask(
-        ask,
-        form,
-        "copilot.work.cadenceSaved",
-        window,
-        cx,
-        move |api, given| {
-            api.call::<WakeSet>(&WakeSetInput {
-                wake_minutes: given.whole("minutes"),
-                expected_version: version,
-            })
-        },
-    );
 }

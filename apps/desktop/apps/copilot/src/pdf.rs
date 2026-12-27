@@ -17,7 +17,7 @@ use ows_ui::{
     fields::tick,
     markdown::markdown,
     open,
-    parts::{Parts, card, chip, column, quiet, row},
+    parts::{card, chip, column, quiet, row},
     voice::Player,
 };
 use serde::Deserialize;
@@ -145,14 +145,6 @@ impl Sheet for Pdf {
     fn lead(&self, cx: &App) -> Option<SharedString> {
         Some(cx.text("copilot.pdf.lead"))
     }
-    fn actions(board: &Board<Self>, _: &String, cx: &mut Context<Board<Self>>) -> Parts {
-        let Some(id) = board.sheet.of.clone() else {
-            return vec![];
-        };
-        let file = press("open-pdf", "copilot.pdf.open", cx)
-            .on_click(move |_, window, cx| open(Route::of(["drive", "preview", &id]), window, cx));
-        vec![file.into_any_element()]
-    }
 
     fn went(board: &mut Board<Self>, _: &mut Window, cx: &mut Context<Board<Self>>) {
         let of = board.at.part(0).map(str::to_owned);
@@ -204,7 +196,14 @@ fn asked(board: &Board<Pdf>, cx: &mut Context<Board<Pdf>>) -> AnyElement {
             .children(notices)
             .named("pdf-answer")
     });
-    block(cx.text("copilot.drivePdf.askTab"), None, vec![], cx)
+    // Not in the head: the ways out of the assistant's page stand there.
+    let file = sheet.of.clone().map(|id| {
+        press("open-pdf", "copilot.pdf.open", cx)
+            .on_click(move |_, window, cx| open(Route::of(["drive", "preview", &id]), window, cx))
+            .into_any_element()
+    });
+    let file = file.into_iter().collect();
+    block(cx.text("copilot.drivePdf.askTab"), None, file, cx)
         .child(div().relative().w_full().child(field).named("question"))
         .child(row().gap(px(8.)).child(send).child(whole))
         .children(reads)

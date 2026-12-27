@@ -6,11 +6,13 @@ use crate::{
     mailbox::Mailbox,
     mode::Mode,
     organize::Organize,
+    panel::full_time,
     past::Past,
     pdf::Pdf,
     scheduled::Scheduled,
     talk::Talk,
     tasks::{self, Tasks},
+    ways::Ways,
     welcome::Welcome,
     who::Who,
 };
@@ -23,12 +25,15 @@ use ows_ui::{
     lists::Lists,
     open,
     parts::{
-        column, heading, main_head, row, side, side_head, side_row, side_row_button, side_section,
-        symbol, waiting_rows,
+        column, glyph, heading, main_head, row, side, side_head, side_main, side_row,
+        side_row_button, side_section, symbol, waiting_rows,
     },
     workspace::open_in_browser,
 };
 use std::ops::Range;
+
+/// How high a conversation is in the list: its title, and when it was last spoken in.
+const HISTORY: f32 = 52.;
 
 /// What the page still answers for old bookmarks and offers nowhere. A link to one leads to the page.
 const LEFT: [&str; 7] = [
@@ -54,7 +59,7 @@ const PARTS: [Part; 3] = [
         "scheduled",
         "schedule",
         "copilot.scheduled.title",
-        board!(Scheduled),
+        board!(Scheduled::default()),
     )
     .for_members(),
 ];
@@ -172,26 +177,27 @@ impl Copilot {
             let title = session.title.clone();
             let line = side_row(("session", at), is_open, cx)
                 .group("session")
+                .h(px(HISTORY))
                 .child(
-                    div()
+                    column()
                         .flex_1()
                         .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(title.clone())),
-                )
-                .min_h(px(32.))
-                // The time gives way to what can be done with the conversation. Most are as wide as each other, so that
-                // the titles end at the same place.
-                .child(
-                    row()
-                        .justify_end()
-                        .min_w(px(56.))
-                        .whitespace_nowrap()
-                        .text_size(px(12.))
-                        .flex_none()
-                        .opacity(0.8)
-                        .group_hover("session", |time| time.opacity(0.))
-                        .child(cx.clock().short(session.updated_at as i64)),
+                        // What can be done with the conversation stands here under the pointer.
+                        .pr(px(26.))
+                        .child(
+                            div()
+                                .truncate()
+                                .line_height(px(20.))
+                                .child(ows_ui::cut::cut(title.clone())),
+                        )
+                        .child(
+                            div()
+                                .truncate()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .opacity(0.76)
+                                .child(full_time(session.updated_at as i64, cx.clock())),
+                        ),
                 )
                 .child(
                     div()
@@ -257,8 +263,10 @@ impl Copilot {
                         .child(ows_ui::cut::cut(cx.text(words))),
                 )
         };
-        let begins = self.talks && self.talk.read(cx).session.is_none();
-        let new = line("new", "add_comment", "copilot.newConversation", begins)
+        let new = side_main("new", cx)
+            .w_full()
+            .icon(glyph("add_comment").size(px(16.)))
+            .label(cx.text("copilot.newConversation"))
             .on_click(|_, window, cx| open(Route::of(["copilot"]).with("new", "1"), window, cx));
         // A guest has no agent whose settings these could be.
         let to = match is_member(cx) {
@@ -270,7 +278,15 @@ impl Copilot {
             .on_click(move |_, window, cx| open(to.clone(), window, cx));
         side(cx)
             .child(side_head(who.asked(cx), div()))
-            .child(new.named("new"))
+            .child(
+                div()
+                    .relative()
+                    .flex_none()
+                    .px(px(8.))
+                    .pb(px(6.))
+                    .child(new)
+                    .named("new"),
+            )
             .child(column().flex_none().children(parts))
             .child(side_section(cx.text("copilot.nav.history")))
             .child(div().flex_1().min_h_0().child(list))
@@ -288,13 +304,19 @@ impl Copilot {
         let head = session.map(|id| {
             let title = self.past.read(cx).title(&id);
             let title = title.unwrap_or_else(|| cx.text("copilot.newConversation"));
-            main_head(cx).child(heading(title).flex_1())
+            let ways = Ways::new(&self.talk, false);
+            main_head(cx).child(heading(title).flex_1()).child(ways)
+        });
+        // A new one has no title, and the way to the panel all the same.
+        let head = head.unwrap_or_else(|| {
+            let ways = Ways::new(&self.talk, false);
+            row().flex_none().justify_end().px(px(16.)).child(ways)
         });
         let status = self.who.read(cx).status.as_ref();
         let summary = status.and_then(|status| tasks::summary(status, cx));
         column()
             .size_full()
-            .children(head)
+            .child(head)
             .children(summary)
             .child(div().flex_1().min_h_0().child(self.talk.clone()))
             .into_any_element()
@@ -330,8 +352,16 @@ impl Page for Copilot {
 
 impl Render for Copilot {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let body = self.frame.view(cx);
-        let body = body.unwrap_or_else(|| self.conversation(cx));
+        let body = match self.frame.view(cx) {
+            // The part has a head of its own, whose right side is free.
+            Some(part) => {
+                let ways = Ways::new(&self.talk, true);
+                let ways = div().absolute().top_0().right(px(16.)).child(ways);
+                let part = div().relative().size_full().child(part).child(ways);
+                part.into_any_element()
+            }
+            None => self.conversation(cx),
+        };
         let side = self.side(cx);
         self.lists.draw(|this| &mut this.lists, |_| side, body, cx)
     }

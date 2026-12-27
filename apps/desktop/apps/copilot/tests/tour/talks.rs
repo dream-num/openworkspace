@@ -84,8 +84,7 @@ fn talks(look: &str, language: Language) {
     tour.pass(SOON);
     tour.click("detail Fit it");
     tour.bring("form Day");
-    tour.click("form Day");
-    tour.write("2027-01-14");
+    tour.some_day("form Day");
     tour.bring("form Reason");
     tour.click("form Reason");
     tour.write("Look at the mould");
@@ -114,6 +113,8 @@ fn talks(look: &str, language: Language) {
     let told = json!({ "text": "The roadmap names the next step [1]." });
     answers(&mark, [finds("search the workspace"), search, told]);
     ask(&mut tour, "What does the roadmap say?");
+    // The answer before has the same parts: only this one names a source.
+    tour.wait("cited Roadmap");
     tour.pass(Duration::from_secs(2));
     tour.shot("cited");
     if tour.sees("good") {

@@ -7,7 +7,6 @@ use gpui::{
     div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
     button::ButtonVariants,
     input::{InputEvent, TextareaState},
 };
@@ -16,7 +15,7 @@ use ows_api::copilot::{
 };
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, Words, open,
-    parts::{area, button, column, glyph, row},
+    parts::{Waits, area, button, column, glyph, row},
 };
 
 /// The most an answer holds.
@@ -173,7 +172,7 @@ impl Render for Reply {
                     .primary()
                     .label(cx.text("copilot.followup.review"))
                     .loading(self.doing)
-                    .disabled(self.doing || !fits)
+                    .waits(self.doing || !fits, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.propose(window, cx)))
                     .named("review-reply")
             }

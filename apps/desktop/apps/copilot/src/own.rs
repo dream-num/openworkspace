@@ -38,7 +38,7 @@ const SETTINGS: &[Part] = &[
         "instructions",
         "tune",
         "copilot.settings.tab.profile",
-        board!(Instructions::default()),
+        board_with!(Instructions::new),
     )
     .for_members(),
     Part::new(
@@ -52,22 +52,28 @@ const SETTINGS: &[Part] = &[
         "background",
         "schedule",
         "copilot.work.title",
-        board!(Background),
+        board_with!(Background::new),
     )
     .for_members(),
     Part::new(
         "permissions",
         "admin_panel_settings",
         "copilot.work.myAgents",
-        board!(Permissions),
+        board_with!(Permissions::new),
     )
     .for_members(),
-    Part::new("voice", "mic", "copilot.settings.tab.voice", board!(Voice)).for_members(),
+    Part::new(
+        "voice",
+        "mic",
+        "copilot.settings.tab.voice",
+        board_with!(Voice::new),
+    )
+    .for_members(),
     Part::new(
         "skills",
         "auto_awesome",
         "copilot.settings.tab.skills",
-        board!(Skills),
+        board!(Skills::default()),
     )
     .for_members(),
     Part::new(
@@ -77,7 +83,13 @@ const SETTINGS: &[Part] = &[
         board!(Connected),
     )
     .for_members(),
-    Part::new("models", "smart_toy", "copilot.keys.title", board!(Models)).for_members(),
+    Part::new(
+        "models",
+        "smart_toy",
+        "copilot.keys.title",
+        board_with!(Models::new),
+    )
+    .for_members(),
     Part::new(
         "own-model",
         "smart_toy",
