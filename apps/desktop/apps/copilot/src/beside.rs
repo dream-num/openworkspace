@@ -480,10 +480,6 @@ impl Page for Panel {
             }
         }
     }
-    fn title(&self, cx: &gpui::App) -> Option<SharedString> {
-        let who = self.who.read(cx);
-        who.agent.is_some().then(|| who.asked(cx))
-    }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.shown = shown;
         self.attend(shown, window, cx);

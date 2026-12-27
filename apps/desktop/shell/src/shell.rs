@@ -740,8 +740,7 @@ impl Shell {
             .map(|one| {
                 let whole = one.id == at;
                 let open = whole || self.beside == Some(one.id);
-                let name = self.panels.get(one.id).and_then(|panel| panel.title(cx));
-                let name = name.unwrap_or_else(|| cx.text(one.name));
+                let name = (one.name)(cx);
                 let turn = cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if whole {
                         this.back_from(one.id, window, cx);

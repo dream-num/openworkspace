@@ -8,6 +8,7 @@ use crate::{
     private::Private,
     scheduled::{times, zone_here},
     tasks::face,
+    who::Who,
 };
 use gpui::{
     AnyView, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Role,
@@ -200,13 +201,17 @@ struct Ringing {
     tone: Option<Task<()>>,
     /// Reads again when nobody has answered in time.
     ends: Option<Task<()>>,
-    _changed: Subscription,
+    /// Whose agent it is stays known for as long as the client is open.
+    _who: Entity<Who>,
+    _changed: [Subscription; 2],
 }
 
 /// The view for `ows_ui::workspace::over`.
 pub fn ringing(_: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| {
-        let changed = cx.follow(&["copilot.agent."], Ringing::read);
+        let who = Who::here(cx);
+        let named = cx.observe(&who, |_, _, cx| cx.notify());
+        let changed = [cx.follow(&["copilot.agent."], Ringing::read), named];
         let mut this = Ringing {
             call: None,
             live: None,
@@ -214,6 +219,7 @@ pub fn ringing(_: &mut Window, cx: &mut App) -> AnyView {
             asked: 0,
             tone: None,
             ends: None,
+            _who: who,
             _changed: changed,
         };
         this.read(cx);

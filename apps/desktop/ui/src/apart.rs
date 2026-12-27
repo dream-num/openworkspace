@@ -701,7 +701,7 @@ pub fn marks(chrome: bool, window: &Window, cx: &App) -> Vec<AnyElement> {
     all.filter(|one| first != Some(one.id))
         .map(|one| {
             let now = now.clone();
-            let (mark, name) = (pieces::app_mark(one.id, 20., cx), cx.text(one.name));
+            let (mark, name) = (pieces::app_mark(one.id, 20., cx), (one.name)(cx));
             let button = if chrome {
                 bar_mark(one.id, mark, name, cx)
             } else {

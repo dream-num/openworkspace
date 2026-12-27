@@ -10,14 +10,13 @@ use crate::{
 use gpui::{AnyView, App, Entity, EventEmitter, Pixels, SharedString, Window, px};
 use std::{rc::Rc, sync::Mutex};
 
-/// A panel an app brings. It is a [`Page`](crate::Page) like any other: `go` gets the address it was asked for, and
-/// `title` is what its button is called, where it has a name of its own.
+/// A panel an app brings. It is a [`Page`](crate::Page) like any other: `go` gets the address it was asked for.
 #[derive(Clone, Copy)]
 pub struct Beside {
     /// The first part of the addresses it takes, which are those of the app's own page: `copilot`.
     pub id: &'static str,
-    /// The text id of its name.
-    pub name: &'static str,
+    /// What the button that opens it is called now.
+    pub name: fn(&App) -> SharedString,
     /// The module of the workspace it belongs to.
     pub module: &'static str,
     pub page: fn(&mut Window, &mut App) -> Box<dyn Opened>,

@@ -54,7 +54,7 @@ fn plain() -> Entry {
 fn a_panel_beside_the_apps() {
     beside::add(Beside {
         id: "helper",
-        name: "shell.settings",
+        name: |cx| cx.text("shell.settings"),
         module: "chat",
         page: |_, cx| Box::new(cx.new(|_| Plain("panel", String::new()))),
     });

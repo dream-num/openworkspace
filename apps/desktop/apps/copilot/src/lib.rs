@@ -110,7 +110,7 @@ pub fn copilot() -> Entry {
     });
     ows_ui::beside::add(Beside {
         id: "copilot",
-        name: "copilot.panelTitle",
+        name: who::called,
         module: "copilot",
         page: page!(beside::Panel),
     });

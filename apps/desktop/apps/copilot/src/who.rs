@@ -25,6 +25,15 @@ pub struct Who {
 struct Known(WeakEntity<Who>);
 impl Global for Known {}
 
+/// What the button is called that asks the agent, by its name as soon as that is known.
+pub fn called(cx: &App) -> SharedString {
+    let known = cx.try_global::<Known>().and_then(|known| known.0.upgrade());
+    match known.filter(|known| known.read(cx).agent.is_some()) {
+        Some(known) => known.read(cx).asked(cx),
+        None => cx.text("copilot.askPlaceholder"),
+    }
+}
+
 impl Who {
     pub fn here(cx: &mut App) -> Entity<Self> {
         let known = cx.try_global::<Known>().and_then(|known| known.0.upgrade());
