@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Tareas",
   "admin.tasks.waiting": "En espera",
   "admin.tasks.what": "Tarea",
-  "admin.welcome": "Te damos la bienvenida a la consola de administración"
+  "admin.welcome": "Te damos la bienvenida a la consola de administración",
+  "admin.brand.sound": "Paquete de sonidos",
+  "admin.brand.soundHint": "Estilo acústico y melodías integradas para la invocación por voz, tonos de llamada y avisos de reunión. Sintetizados en el navegador sin archivos de audio externos.",
+  "admin.brand.sound.crystal": "Crystal · Campanas cristalinas (predeterminado)",
+  "admin.brand.sound.marimba": "Marimba · Percusión cálida de madera",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Acordes de piano eléctrico",
+  "admin.brand.soundPreview": "Probar paquete de sonidos",
+  "admin.brand.soundPreviewRing": "Probar tono de llamada",
+  "admin.brand.soundPreviewJoin": "Probar sonido de entrada",
+  "admin.brand.soundPreviewVoice": "Probar sonido de voz",
 };

@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Auslagen- und Bestellantrag",
   "forms.template.form.expense-request.subtitle": "Arbeit",
   "forms.template.form.knowledge-quiz.name": "Wissenstest",
-  "forms.template.form.knowledge-quiz.subtitle": "Bildung"
+  "forms.template.form.knowledge-quiz.subtitle": "Bildung",
+  "forms.share.viewer": "Antworttabelle ansehen",
+  "forms.share.editor": "Formular und Antworten bearbeiten",
+  "forms.share.manager": "Tabellenzugriff verwalten",
+  "forms.share.commenter": "Tabelle kommentieren",
+  "forms.share.viewerHint": "Die gesamte verknüpfte Tabelle einschließlich aller Antworten lesen.",
+  "forms.share.editorHint": "Fragen und die verknüpfte Tabelle einschließlich der Antworten bearbeiten.",
 };

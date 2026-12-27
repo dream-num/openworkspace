@@ -2381,5 +2381,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Заголовок метки времени (необязательно)",
   "flows.webhook.url": "URL вебхука",
-  "flows.webhook.urlHint": "Отправляйте на этот адрес запросы HTTP POST с телом JSON и действительными заголовками подписи HMAC."
+  "flows.webhook.urlHint": "Отправляйте на этот адрес запросы HTTP POST с телом JSON и действительными заголовками подписи HMAC.",
+  "flows.event.files.publiclink.changed": "Изменяется публичная ссылка на файл",
 };

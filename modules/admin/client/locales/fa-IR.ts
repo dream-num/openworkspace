@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "کارها",
   "admin.tasks.waiting": "در انتظار",
   "admin.tasks.what": "کار",
-  "admin.welcome": "به کنسول مدیریت خوش آمدید"
+  "admin.welcome": "به کنسول مدیریت خوش آمدید",
+  "admin.brand.sound": "بستهٔ صدا",
+  "admin.brand.soundHint": "سبک صوتی و ملودی‌های داخلی برای فراخوانی صوتی، زنگ تماس و صدای جلسه‌ها. به‌صورت محلی در مرورگر بدون فایل صوتی خارجی ساخته می‌شود.",
+  "admin.brand.sound.crystal": "کریستال · نواهای سبک (پیش‌فرض)",
+  "admin.brand.sound.marimba": "ماریمبا · کوبه‌ای چوبی گرم",
+  "admin.brand.sound.rhodes": "رودز گرم · آکوردهای پیانوی برقی",
+  "admin.brand.soundPreview": "پیش‌نمایش بستهٔ صدا",
+  "admin.brand.soundPreviewRing": "پیش‌نمایش زنگ تماس",
+  "admin.brand.soundPreviewJoin": "پیش‌نمایش صدای پیوستن",
+  "admin.brand.soundPreviewVoice": "پیش‌نمایش صدا"
 };

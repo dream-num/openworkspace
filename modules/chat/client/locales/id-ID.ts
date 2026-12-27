@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "Akses ke {count, number} referensi dibatasi",
   "chat.secretary.invalidPost": "Sekretaris Anda tidak dapat membuat kartu. Ajukan permintaan lagi.",
   "chat.widget.messages.description": "Apa yang ditulis orang kepada Anda, satu gelembung untuk tiap orang, dengan balasan langsung di tempatnya.",
-  "chat.widget.messages.label": "Chat"
+  "chat.widget.messages.label": "Chat",
+  "chat.shared.commenter": "Dapat berkomentar"
 };

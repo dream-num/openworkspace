@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Permintaan penggantian biaya dan pembelian",
   "forms.template.form.expense-request.subtitle": "Pekerjaan",
   "forms.template.form.knowledge-quiz.name": "Kuis pengetahuan",
-  "forms.template.form.knowledge-quiz.subtitle": "Pendidikan"
+  "forms.template.form.knowledge-quiz.subtitle": "Pendidikan",
+  "forms.share.viewer": "Lihat tabel respons",
+  "forms.share.editor": "Edit formulir dan respons",
+  "forms.share.manager": "Kelola akses tabel",
+  "forms.share.commenter": "Komentari tabel",
+  "forms.share.viewerHint": "Membaca seluruh tabel tertaut, termasuk semua respons.",
+  "forms.share.editorHint": "Mengedit pertanyaan dan tabel tertaut, termasuk respons."
 };

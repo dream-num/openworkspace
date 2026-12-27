@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "會議",
   "meet.kind.recording.label": "錄製內容",
   "meet.kind.recording.plural": "錄製內容",
-  "meet.kind.recording.title": "錄製內容"
+  "meet.kind.recording.title": "錄製內容",
+  "meet.afterMeeting.shareCommenter": "可留言",
+  "meet.sound.mute": "靜音會議提示音",
+  "meet.sound.unmute": "開啟會議提示音"
 };

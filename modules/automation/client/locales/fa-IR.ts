@@ -2381,5 +2381,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "سرآیند مهر زمانی (اختیاری)",
   "flows.webhook.url": "نشانی وب‌هوک",
-  "flows.webhook.urlHint": "درخواست‌های HTTP POST را با بدنهٔ JSON و سرآیندهای معتبر امضای HMAC به این نشانی بفرستید."
+  "flows.webhook.urlHint": "درخواست‌های HTTP POST را با بدنهٔ JSON و سرآیندهای معتبر امضای HMAC به این نشانی بفرستید.",
+  "flows.event.files.publiclink.changed": "پیوند عمومی یک فایل تغییر کند",
 };

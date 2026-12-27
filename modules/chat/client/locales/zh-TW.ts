@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "您無權查看 {count, number} 項資源",
   "chat.secretary.invalidPost": "您的秘書無法建立圖文卡片。請重新提出要求。",
   "chat.widget.messages.description": "別人傳給您的訊息，一人一個對話泡泡，可直接回覆。",
-  "chat.widget.messages.label": "即時通訊"
+  "chat.widget.messages.label": "即時通訊",
+  "chat.shared.commenter": "可留言"
 };

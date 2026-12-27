@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Nhiệm vụ",
   "admin.tasks.waiting": "Đang chờ",
   "admin.tasks.what": "Nhiệm vụ",
-  "admin.welcome": "Chào mừng bạn đến với bảng điều khiển quản trị"
+  "admin.welcome": "Chào mừng bạn đến với bảng điều khiển quản trị",
+  "admin.brand.sound": "Gói âm thanh",
+  "admin.brand.soundHint": "Phong cách âm thanh và giai điệu tích hợp sẵn cho gọi nhanh bằng giọng nói, nhạc chuông cuộc gọi và chuông báo cuộc họp. Được tổng hợp trực tiếp trong trình duyệt mà không cần tệp âm thanh bên ngoài.",
+  "admin.brand.sound.crystal": "Crystal · Chuông thanh thoát (Mặc định)",
+  "admin.brand.sound.marimba": "Marimba · Bộ gõ gỗ ấm áp",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Hợp âm đàn piano điện",
+  "admin.brand.soundPreview": "Nghe thử gói âm thanh",
+  "admin.brand.soundPreviewRing": "Nghe thử nhạc chuông",
+  "admin.brand.soundPreviewJoin": "Nghe thử âm vào họp",
+  "admin.brand.soundPreviewVoice": "Nghe thử giọng nói"
 };

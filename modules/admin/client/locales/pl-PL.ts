@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Zadania",
   "admin.tasks.waiting": "Oczekiwanie",
   "admin.tasks.what": "Zadanie",
-  "admin.welcome": "Witamy w konsoli administracyjnej"
+  "admin.welcome": "Witamy w konsoli administracyjnej",
+  "admin.brand.sound": "Pakiet dźwięków",
+  "admin.brand.soundHint": "Wbudowany styl akustyczny i melodie dla przywołania głosowego, dzwonków połączeń i sygnałów spotkań. Syntetyzowane w przeglądarce bez zewnętrznych plików audio.",
+  "admin.brand.sound.crystal": "Kryształ · Lekkie dzwonki (domyślny)",
+  "admin.brand.sound.marimba": "Marimba · Ciepłe drewniane uderzenia",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Akordy pianina elektrycznego",
+  "admin.brand.soundPreview": "Odsłuchaj pakiet dźwięków",
+  "admin.brand.soundPreviewRing": "Odsłuchaj dzwonek",
+  "admin.brand.soundPreviewJoin": "Odsłuchaj dźwięk dołączenia",
+  "admin.brand.soundPreviewVoice": "Odsłuchaj dźwięk głosu"
 };

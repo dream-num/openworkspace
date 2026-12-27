@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "جلسه‌ها",
   "meet.kind.recording.label": "ضبط",
   "meet.kind.recording.plural": "موارد ضبط‌شده",
-  "meet.kind.recording.title": "ضبط"
+  "meet.kind.recording.title": "ضبط",
+  "meet.afterMeeting.shareCommenter": "امکان نظر دادن",
+  "meet.sound.mute": "بی‌صدا کردن صداهای جلسه",
+  "meet.sound.unmute": "روشن کردن صداهای جلسه"
 };

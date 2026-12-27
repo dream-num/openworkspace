@@ -745,6 +745,7 @@ export default {
   "flows.event.files.file.changed": "A file changes",
   "flows.event.files.file.saved": "A file is saved",
   "flows.event.files.file.shared": "A file is shared",
+  "flows.event.files.publiclink.changed": "A file's public link changes",
   "flows.event.files.file.deleted": "A file is deleted",
   "flows.event.files.folder.item.added": "An item is added to a folder",
   "flows.event.files.folder.item.edited": "An item in a folder is edited",

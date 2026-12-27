@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Tasques",
   "admin.tasks.waiting": "En espera",
   "admin.tasks.what": "Tasca",
-  "admin.welcome": "Et donem la benvinguda a la consola d’administració"
+  "admin.welcome": "Et donem la benvinguda a la consola d’administració",
+  "admin.brand.sound": "Paquet de sons",
+  "admin.brand.soundHint": "Estil acústic i melodies integrades per a la crida de veu, els tons de trucada i els avisos de reunió. Sintetitzats al navegador sense fitxers d’àudio externs.",
+  "admin.brand.sound.crystal": "Crystal · Carillons cristal·lins (per defecte)",
+  "admin.brand.sound.marimba": "Marimba · Percussió càlida de fusta",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Acords de piano elèctric",
+  "admin.brand.soundPreview": "Previsualitza el paquet de sons",
+  "admin.brand.soundPreviewRing": "Prova el to de trucada",
+  "admin.brand.soundPreviewJoin": "Prova el so d’entrada",
+  "admin.brand.soundPreviewVoice": "Prova el so de veu",
 };

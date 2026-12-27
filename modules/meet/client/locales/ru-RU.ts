@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "Встречи",
   "meet.kind.recording.label": "Запись",
   "meet.kind.recording.plural": "Записи",
-  "meet.kind.recording.title": "Запись"
+  "meet.kind.recording.title": "Запись",
+  "meet.afterMeeting.shareCommenter": "Может комментировать",
+  "meet.sound.mute": "Отключить звуки встречи",
+  "meet.sound.unmute": "Включить звуки встречи"
 };

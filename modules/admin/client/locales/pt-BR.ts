@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Tarefas",
   "admin.tasks.waiting": "Aguardando",
   "admin.tasks.what": "Tarefa",
-  "admin.welcome": "Boas-vindas ao console de administração"
+  "admin.welcome": "Boas-vindas ao console de administração",
+  "admin.brand.sound": "Pacote de sons",
+  "admin.brand.soundHint": "Estilo acústico e melodias integradas para acionamento por voz, toques de chamada e avisos de reunião. Sintetizados no navegador sem arquivos de áudio externos.",
+  "admin.brand.sound.crystal": "Crystal · Sinos cristalinos (padrão)",
+  "admin.brand.sound.marimba": "Marimba · Percussão suave em madeira",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Acordes de piano elétrico",
+  "admin.brand.soundPreview": "Ouvir pacote de sons",
+  "admin.brand.soundPreviewRing": "Ouvir toque",
+  "admin.brand.soundPreviewJoin": "Ouvir entrada",
+  "admin.brand.soundPreviewVoice": "Ouvir voz",
 };

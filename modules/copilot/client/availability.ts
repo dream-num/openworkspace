@@ -1,3 +1,4 @@
+import { subscribeSession } from "@open-workspace/client-core/account";
 import { useLocale } from "@open-workspace/client-core/i18n";
 import { useEffect, useState } from "react";
 import { capabilityAvailability } from "@open-workspace/client-core/capabilities";
@@ -11,21 +12,25 @@ function useEntry(id: string, retryMissing = false) {
   const locale = useLocale();
   const [entry, setEntry] = useState<Availability | null | "failed">();
   useEffect(() => {
-    let live = true;
-    async function read() {
-      // A session change can invalidate the in-flight catalog batch while a document reloads.
-      // Retry a missing entry once, but always respect an explicit refusal.
-      const value = await capabilityAvailability(id).catch(() => "failed" as const);
-      if (!live) return;
-      if (retryMissing && (!value || value === "failed")) {
-        const fresh = await capabilityAvailability(id, { refresh: true }).catch(() => "failed" as const);
-        if (live) setEntry(fresh ?? null);
-      } else {
-        setEntry(value ?? null);
-      }
-    }
-    void read();
-    return () => { live = false; };
+    let revision = 0;
+    const refresh = () => {
+      const current = ++revision;
+      void (async () => {
+        // A session change can invalidate the in-flight catalog batch while a document reloads.
+        // Retry a missing entry once, but always respect an explicit refusal.
+        const value = await capabilityAvailability(id).catch(() => "failed" as const);
+        if (current !== revision) return;
+        if (retryMissing && (!value || value === "failed")) {
+          const fresh = await capabilityAvailability(id, { refresh: true }).catch(() => "failed" as const);
+          if (current === revision) setEntry(fresh ?? null);
+        } else {
+          setEntry(value ?? null);
+        }
+      })();
+    };
+    refresh();
+    const stop = subscribeSession(refresh);
+    return () => { revision++; stop(); };
   }, [id, locale, retryMissing]);
   return entry;
 }

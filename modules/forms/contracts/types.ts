@@ -387,3 +387,11 @@ export function evaluateSignInRequirement(form: Pick<FormDefinition, "publishing
   if (form.questions.some((q) => q.type === "person" || q.type === "department")) reasons.push("directory_question");
   return { required: reasons.length > 0, reasons };
 }
+
+/** The public runner cannot sign a respondent in, even when a workspace session exists. */
+export function respondentPath(form: Pick<FormDefinition, "id" | "publicToken" | "publishing" | "questions">): string {
+  if (form.publicToken && form.publishing.audience.kind === "public" && !evaluateSignInRequirement(form).required) {
+    return `#/public-forms/${encodeURIComponent(form.publicToken)}`;
+  }
+  return `#/forms/${encodeURIComponent(form.id)}/respond`;
+}

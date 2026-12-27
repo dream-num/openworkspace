@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "任務",
   "admin.tasks.waiting": "等待中",
   "admin.tasks.what": "任務",
-  "admin.welcome": "歡迎使用管理控制台"
+  "admin.welcome": "歡迎使用管理控制台",
+  "admin.brand.sound": "提示音效包",
+  "admin.brand.soundHint": "語音直達、來電鈴聲及會議室提示音的內置聲學風格與旋律。全部在瀏覽器本地即時合成，無須外部音訊檔案。",
+  "admin.brand.sound.crystal": "Crystal · 清透和弦（預設）",
+  "admin.brand.sound.marimba": "Marimba · 溫潤木琴敲擊",
+  "admin.brand.sound.rhodes": "Warm Rhodes · 柔潤電鋼琴和弦",
+  "admin.brand.soundPreview": "試聽音效包",
+  "admin.brand.soundPreviewRing": "試聽來電鈴聲",
+  "admin.brand.soundPreviewJoin": "試聽入會提示音",
+  "admin.brand.soundPreviewVoice": "試聽語音提示音"
 };

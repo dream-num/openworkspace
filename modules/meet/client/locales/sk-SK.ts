@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "Stretnutia",
   "meet.kind.recording.label": "Nahrávka",
   "meet.kind.recording.plural": "Nahrávky",
-  "meet.kind.recording.title": "Nahrávka"
+  "meet.kind.recording.title": "Nahrávka",
+  "meet.afterMeeting.shareCommenter": "Môže komentovať",
+  "meet.sound.mute": "Stlmiť zvuky schôdze",
+  "meet.sound.unmute": "Zapnúť zvuky schôdze"
 };
