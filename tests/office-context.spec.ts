@@ -1140,6 +1140,9 @@ for (const path of ["Format", "menu search"]) {
   test(`PDF preserves the inline text selection while opening ${path}`, async ({ page }) => {
     await blank(page, "PDF");
     await page.getByRole("button", { name: "Text box", exact: true }).click();
+    // The PDF canvas can focus the inline editor before the new box has finished loading.
+    await expect(page.locator("[data-pdf-docs-text-editor]")).toBeVisible();
+    await saved(page, 30_000);
     await expect(page.locator('[data-u-comp="editor"][contenteditable="true"]:focus')).toBeAttached();
     await page.keyboard.type("Sample text");
     await page.keyboard.press("ControlOrMeta+a");
