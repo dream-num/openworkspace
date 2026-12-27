@@ -1019,7 +1019,7 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   await expect(nameInput).toHaveValue("Quarterly Deck");
 
   // 9 & 10. Start a fresh blank slide: Theme is in the Slide menu; Background opens the panel;
-  // selection-dependent formatting and Arrange items stay disabled until objects are selected.
+  // Text tools appear on selection. The corresponding menu items start disabled.
   await page.getByRole("button", { name: "New slide", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Theme", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Theme", exact: true })).toHaveCount(0);
@@ -1027,9 +1027,9 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   await expect(page.getByRole("menuitem", { name: "Change theme", exact: true })).toBeEnabled();
   await page.keyboard.press("Escape");
 
-  await expect(page.getByRole("button", { name: "Bold", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Line & paragraph spacing", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Insert link", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Bold", exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Line & paragraph spacing", exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Insert link", exact: true })).toBeHidden();
   await expect(page.getByRole("button", { name: "Background", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Background", exact: true }).click();
   await expect(page.locator('[data-u-comp="sidebar"]')).toBeVisible();

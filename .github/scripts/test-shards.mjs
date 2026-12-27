@@ -5,13 +5,24 @@ import { spec } from "node:test/reporters";
 import { unitTestPatterns } from "../../scripts/unit-tests.ts";
 import times from "./test-times.json" with { type: "json" };
 
-// Seconds from successful Playwright cases on #1347 and #1354 (Office estimates updated in #1426), and mean unit file times
-// from the first two full runs of #1360 (files averaging at least 20s). Shared helpers make
-// case titles ambiguous. Inventory always comes from the checkout.
-function seconds(file) {
-  if (times[file]) return times[file];
-  if (file.startsWith("tests/")) return 9;
-  return file.startsWith("apps/api/src/") ? 15 : 2;
+// `test-times.mjs` measures test-times.json from green runs. Run it again when the shards drift apart: new files are
+// split by the guess below, and a long one among them holds up its whole shard. Inventory always comes from the checkout.
+export function assumed(file) {
+  if (file.startsWith("tests/")) return 20;
+  return file.startsWith("apps/api/src/") ? 15 : 1;
+}
+
+const seconds = file => times.files[file] ?? assumed(file);
+
+/** Unit tests run several files at once, browser tests one after the other. The hosted machines have four processors. */
+const workers = { unit: 3, browser: 1 };
+
+/**
+ * The shards of a suite. The first ones also run the drills, covers or calls after their files; that time counts for
+ * all workers. Local CPU counts must never change which shard a file is in.
+ */
+export function shards(suite, count, files = discover(suite)) {
+  return split(files, count, times.beside[suite].map(value => value * workers[suite]));
 }
 
 // Start expensive files first, including within a unit shard. Keep each file's hooks and tests together.
@@ -42,10 +53,7 @@ export function discover(suite) {
 if (import.meta.main) {
   const [suite, index, count, option] = process.argv.slice(2);
   if (!["unit", "browser"].includes(suite)) throw new Error("Unknown suite");
-  // #1354 spent 53s and 31s on the database drills and 66s and 185s on covers and media.
-  // Use that run's three file workers for every partition. Local CPU counts must never change membership.
-  const reserved = suite === "unit" ? [53 * 3, 31 * 3] : [66, 185];
-  const shard = split(discover(suite), Number(count), reserved)[index - 1];
+  const shard = shards(suite, Number(count))[index - 1];
   if (!shard?.files.length) throw new Error("No test files for this shard");
   if (suite === "browser") {
     // Playwright's --test-list matches exact paths relative to testDir, not positional regexes.

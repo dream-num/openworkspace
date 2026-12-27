@@ -80,6 +80,8 @@ export interface EditorSession {
   prepareSave?: () => void;
   /** Selects all content in the active editor surface when Mod+A reaches the shell outside text inputs. */
   selectAll?: () => unknown;
+  /** Invoke a menu binding or return an edit for the shell to run with current permissions and error handling. */
+  handleShortcut?(event: KeyboardEvent, invoke: (shortcut: string, group?: string) => boolean): (() => unknown) | void;
   zoom: (ratio: number) => unknown;
   /** Fit an approval viewer locally. False means its inner canvas has not been laid out yet. */
   fitPreview?: () => boolean | Promise<boolean>;

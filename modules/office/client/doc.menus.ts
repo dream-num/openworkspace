@@ -4,17 +4,15 @@ import { sharingHere } from "@open-workspace/client-core/storage";
 import { translateEntry } from "./translation-entry";
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Baseline, Bold, Highlighter, ImagePlus, IndentDecrease,
-  IndentIncrease, Italic, Link, List, ListChecks, ListOrdered, MessageSquarePlus, PaintRoller, Printer,
+  IndentIncrease, Italic, Link, List, ListChecks, ListOrdered, MessageSquarePlus, PaintBucket, PaintRoller, Pencil, Printer, TableProperties,
   RemoveFormatting, SlidersHorizontal, Underline, UnfoldVertical, Upload,
 } from "@open-workspace/client-core/ui/icons";
-import { NamedStyleType, PresetListType, SectionType } from "@univerjs/core";
+import { DashStyleType, NamedStyleType, PresetListType, SectionType } from "@univerjs/core";
 import { DocSelectionManagerService, getSectionContentWidth } from "@univerjs/docs";
 import {
   AlignCenterCommand, AlignJustifyCommand, AlignLeftCommand, AlignRightCommand, BulletListCommand, CheckListCommand,
   CreateDocTableCommand, DeleteLeftCommand, DocCopyCommand, DocCutCommand,
-  DocPasteCommand, DocSelectAllCommand, DocTableDeleteColumnsCommand, DocTableDeleteRowsCommand,
-  DocTableDeleteTableCommand, DocTableInsertColumnLeftCommand, DocTableInsertColumnRightCommand,
-  DocTableInsertRowAboveCommand, DocTableInsertRowBellowCommand, HorizontalLineCommand,
+  DocPasteCommand, DocSelectAllCommand, HorizontalLineCommand,
   OrderListCommand, ResetInlineFormatTextBackgroundColorCommand, ResetInlineFormatTextColorCommand,
   SetInlineFormatBoldCommand, SetInlineFormatFontFamilyCommand, SetInlineFormatFontSizeCommand,
   SetInlineFormatItalicCommand, SetInlineFormatStrikethroughCommand, SetInlineFormatSubscriptCommand,
@@ -24,16 +22,23 @@ import {
 import { DocumentEditArea } from "@univerjs/engine-render";
 import { OpenDocFormulaEditorOperation } from "@univerjs-pro/docs-formula-ui";
 import { InsertSdtCommand, type InsertableSdtKind } from "@univerjs-pro/docs-sdt-ui";
+import {
+  DocsTableDeleteColumnsCommand, DocsTableDeleteRowsCommand, DocsTableDeleteTableCommand, DocsTableInsertColumnsCommand,
+  DocsTableInsertPosition, DocsTableInsertRowsCommand, DocsTableSelectionService,
+  DocsTableSetTableBackgroundCommand, DocsTableSetTableBorderColorCommand, DocsTableSetTableBorderStyleCommand, DocsTableSetTableBorderWidthCommand,
+} from "@univerjs-pro/docs-table";
 import { createSmartArtDataFromLayout, parseSmartArtCategory, ShapeTypeEnum } from "@univerjs-pro/engine-shape";
 import type { MenuEntry, MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
 import type { DocSession } from "./doc";
-import { ribbonActions, selectionMenu } from "./SelectionMenu";
+import { ribbonActions, selectionMenu, shapeFormatTabs } from "./SelectionMenu";
 import type { EditorContext } from "./session";
 import { characterEntries } from "./NativeMenu";
 import { docSmartArtEntry } from "./DocSmartArtMenu";
 import { ShapeGallery } from "./ShapeGallery";
+import { blocksRangeAction, rangeTools, shapeFormatEntries, shapeTools } from "./shapes";
 import { smartArtEntry } from "./SmartArtGallery";
+import { lineTools } from "./line-tools";
 import { tableSize } from "./TableGridPicker";
 import { createWordCountDialog } from "./WordCountDialog";
 import {
@@ -115,7 +120,6 @@ const commands = {
   pasteSpecial: "doc.command.paste-special",
   paragraphSetting: "doc-paragraph-setting.command",
   tableOfContents: "doc.operation.insert-table-of-contents",
-  tableOfContentsDialog: "doc.operation.open-table-of-contents-dialog",
   referenceDialog: "docs.operation.open-reference-dialog",
   footnote: "docs.operation.insert-footnote",
   endnote: "docs.operation.insert-endnote",
@@ -136,6 +140,28 @@ const needsPages = { blocked: ({ session }: Context) => session.pageless() && "p
 const editReferences = { blocked: (context: Context) => needsPages.blocked(context)
   || (context.file && !can(context.file, "canEdit") && "access" as const) };
 const needsPageless = { blocked: ({ session }: Context) => !session.pageless() && "pageless" as const };
+
+// Native text selections can be replaced by a structural cell selection after a table style change.
+function tableAction(command: { id: string }, position?: DocsTableInsertPosition) {
+  return ({ session }: Context) => {
+    const selected = session.injector.get(DocsTableSelectionService).getStableTableSelection();
+    if (!selected) return;
+    const { unitId, segmentId, tableId, startRow, endRow, startColumn, endColumn } = selected;
+    return session.commands.execute(command.id, { unitId, segmentId, tableId, startRow, endRow, startColumn, endColumn, position });
+  };
+}
+
+const tableActions = [
+  { id: "format.table.row-above", label: "Insert row above", run: tableAction(DocsTableInsertRowsCommand, DocsTableInsertPosition.Above) },
+  { id: "format.table.row-below", label: "Insert row below", run: tableAction(DocsTableInsertRowsCommand, DocsTableInsertPosition.Below) },
+  { id: "format.table.column-left", label: "Insert column left", run: tableAction(DocsTableInsertColumnsCommand, DocsTableInsertPosition.Left) },
+  { id: "format.table.column-right", label: "Insert column right", run: tableAction(DocsTableInsertColumnsCommand, DocsTableInsertPosition.Right) },
+  "separator",
+  { id: "format.table.delete-row", label: "Delete row", run: tableAction(DocsTableDeleteRowsCommand) },
+  { id: "format.table.delete-column", label: "Delete column", run: tableAction(DocsTableDeleteColumnsCommand) },
+  { id: "format.table.delete", label: "Delete table", run: tableAction(DocsTableDeleteTableCommand) },
+] as const;
+
 const needsTable = { blocked: ({ session }: Context) => !session.inTable() && "selection" as const };
 
 /** The document as text: one line per paragraph, without the control characters that mark tables and embedded objects. */
@@ -301,7 +327,7 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
       { id: "insert.page-elements", label: "Page elements", children: [
         { id: "insert.page-elements.toc", label: "Table of contents", ...needsPages, children: [
           command("insert.page-elements.toc.auto", "Automatic table of contents", commands.tableOfContents, { params: { mode: "automatic" }, ...needsPages }),
-          command("insert.page-elements.toc.custom", "Custom table of contents…", commands.tableOfContentsDialog, needsPages),
+          command("insert.page-elements.toc.custom", "Custom table of contents…", commands.tableOfContents, { params: { mode: "custom" }, ...needsPages }),
         ] },
         command("insert.page-elements.header", "Header", commands.headerFooter, { params: { editArea: DocumentEditArea.HEADER }, ...needsPages }),
         command("insert.page-elements.footer", "Footer", commands.headerFooter, { params: { editArea: DocumentEditArea.FOOTER }, ...needsPages }),
@@ -325,7 +351,7 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
       "separator",
       command("insert.comment", "Comment", commands.comment, { shortcut: "Mod+Alt+M" }),
     ] },
-    { id: "format", label: "Format", entries: [
+    { id: "format", label: "Format", entries: shapeFormatEntries(session, [
       { id: "format.text", label: "Text", children: [
         command("format.text.bold", "Bold", SetInlineFormatBoldCommand, { shortcut: "Mod+B", checked: ({ format }) => Boolean(format.bold) }),
         command("format.text.italic", "Italic", SetInlineFormatItalicCommand, { shortcut: "Mod+I", checked: ({ format }) => Boolean(format.italic) }),
@@ -446,18 +472,11 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
       { id: "format.table", label: "Table", ...needsTable, children: [
         selectionMenu("format.table.design", "Table options", "docs-table-ui.ribbon.table", ["docs-table-ui.ribbon.insert", "docs-table-ui.ribbon.delete"]),
         "separator",
-        command("format.table.row-above", "Insert row above", DocTableInsertRowAboveCommand),
-        command("format.table.row-below", "Insert row below", DocTableInsertRowBellowCommand),
-        command("format.table.column-left", "Insert column left", DocTableInsertColumnLeftCommand),
-        command("format.table.column-right", "Insert column right", DocTableInsertColumnRightCommand),
-        "separator",
-        command("format.table.delete-row", "Delete row", DocTableDeleteRowsCommand),
-        command("format.table.delete-column", "Delete column", DocTableDeleteColumnsCommand),
-        command("format.table.delete", "Delete table", DocTableDeleteTableCommand),
+        ...tableActions,
       ] },
       docSmartArtEntry(session),
       selectionMenu("format.control", "Content control", "docs-sdt-ui.ribbon.contentControl"),
-      selectionMenu("format.shape", "Shape", "docs-shape-ui.ribbon.shape-format"),
+      selectionMenu("format.shape", "Shape", shapeFormatTabs.doc),
       selectionMenu("format.equation", "Equation", "docs-latex-ui.ribbon.formula"),
       ...(session.pageless() ? [] : [
         selectionMenu<DocSession>("format.header-tools", "Header & footer options", "docs-ui.ribbon.header-footer"),
@@ -467,7 +486,7 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
       unavailable("format.borders", "Borders & lines", "unsupported"),
       "separator",
       command("format.clear", "Clear formatting", commands.clearFormatting, { shortcut: "Mod+\\" }),
-    ] },
+    ]) },
     { id: "tools", label: "Tools", entries: [
       {
         id: "tools.spelling", label: "Spelling and grammar", phone: true,
@@ -518,12 +537,17 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
 export function toolbar(session: DocSession): ToolEntry<Context>[] {
   const run = (target: CommandRef, params?: object) => commandRun(session, target, params);
   const canSpace = session.commands.has(commands.paragraphSetting);
-  return [
+  const common: ToolEntry<Context>[] = [
     ...historyTools<DocSession>(),
     { type: "button", id: "tool.print", label: "Print", icon: Printer, shortcut: "Mod+P", run: run(commands.print) },
-    { type: "button", id: "tool.paint-format", label: "Paint format", icon: PaintRoller, run: run(commands.paintFormat) },
+    { type: "button", id: "tool.paint-format", label: "Paint format", icon: PaintRoller, blocked: () => blocksRangeAction(session), run: run(commands.paintFormat) },
     zoomTool<DocSession>(),
     "separator",
+  ];
+  const comment: ToolEntry<Context> = { type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, shortcut: "Mod+Alt+M", run: run(commands.comment) };
+  const shape = shapeTools(session);
+  if (shape) return [...common, ...shape.formatting, "separator", comment, "separator", ...shape.alignment];
+  const tools = rangeTools<DocSession>(session, [
     { type: "select", id: "tool.style", label: "Paragraph style", placeholder: "Paragraph", options: styles, width: 80,
       value: ({ format }) => (format.paragraphStyle === undefined ? undefined : String(format.paragraphStyle)),
       run: (context, value) => execute(SetParagraphNamedStyleCommand, { value: Number(value) })(context) },
@@ -548,7 +572,7 @@ export function toolbar(session: DocSession): ToolEntry<Context>[] {
       reset: { label: "None", run: execute(ResetInlineFormatTextBackgroundColorCommand) } },
     "separator",
     { type: "button", id: "tool.link", label: "Insert link", icon: Link, shortcut: "Mod+K", run: run(commands.link) },
-    { type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, shortcut: "Mod+Alt+M", run: run(commands.comment) },
+    comment,
     { type: "menu", id: "tool.image", label: "Insert image", icon: ImagePlus, entries: [
       { id: "tool.image.upload", label: "Upload from computer", icon: Upload,
         blocked: ({ session: current }) => current.commands.has(commands.image) ? false : "plugin",
@@ -611,5 +635,25 @@ export function toolbar(session: DocSession): ToolEntry<Context>[] {
     { type: "button", id: "tool.indent", label: "Increase indent", icon: IndentIncrease, shortcut: "Mod+]",
       run: session.commands.has(commands.indent) || canSpace ? ({ session: current }) => current.indent(1) : undefined },
     { type: "button", id: "tool.clear", label: "Clear formatting", icon: RemoveFormatting, shortcut: "Mod+\\", run: run(commands.clearFormatting) },
+  ]);
+  if (session.selectedObject?.() !== "table") return [...common, ...tools];
+  const apply = (command: { id: string }, value: string | number) => session.inTable() && session.commands.execute(command.id, { value });
+  return [
+    ...common, ...tools, "separator",
+    { type: "color", id: "tool.fill", label: "Fill color", icon: PaintBucket,
+      value: () => session.tableCell()?.backgroundColor?.rgb ?? undefined, run: (_, color) => apply(DocsTableSetTableBackgroundCommand, color) },
+    { type: "color", id: "tool.stroke", label: "Line color", icon: Pencil,
+      value: () => session.tableCell()?.borderTop?.color?.rgb ?? undefined, run: (_, color) => apply(DocsTableSetTableBorderColorCommand, color) },
+    ...lineTools<Context>({
+      width: () => session.tableCell()?.borderTop?.width?.v,
+      dash: () => {
+        const dash = session.tableCell()?.borderTop?.dashStyle;
+        return dash === DashStyleType.DASH ? "dash" : dash === DashStyleType.DOT ? "dot" : "solid";
+      },
+      setWidth: width => apply(DocsTableSetTableBorderWidthCommand, width),
+      setDash: dash => apply(DocsTableSetTableBorderStyleCommand, dash),
+    }),
+    { type: "menu", id: "format.table.design", label: "Table options", icon: TableProperties, arrow: true,
+      entries: tableActions },
   ];
 }

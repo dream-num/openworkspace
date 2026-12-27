@@ -79,9 +79,18 @@ The SmartArt picker uses the SDK's own previews and category names in all three 
 
 ## Toolbar
 
-New slide | undo, redo, print, paint format | zoom | text box, image (menu: upload / Drive), shape (split button: rounded rectangle / categorized shape gallery) | font | font size (minus, number, plus) | bold, italic, underline, text color, line & paragraph spacing | link, comment | Background | Transition. The tools show an icon only, as in Google Slides, and Background and Transition are text buttons opening the SDK's Format Background and Transition panels. Table and chart are only in the Insert menu. The Slideshow split button on the right of the title bar starts playback from the current slide on click and opens all four SDK playback modes (beginning / current, single-screen / dual-screen) from its caret.
+New slide, undo, redo, print, paint format, zoom, text box, image and shape stay in place. The image menu offers upload and Drive. The shape split button inserts a rounded rectangle or opens the categorized gallery.
 
-Short of Google: there are no select tool, line, layout or theme buttons. Change theme is in the Slide menu. The SDK has no commands for select, line or applying a layout to an existing slide. Text formatting controls stay in place and disable with a selection tooltip until a text box or text-bearing shape is selected or edited; Google hides them completely when no text box is selected.
+| Selection | Tools after Shape |
+| --- | --- |
+| Blank slide | Comment, Background and Transition. The last two open the SDK panels. |
+| Single shape | Fill and line colors, line weight and dash, font, size, emphasis, text color, link, comment, alignment and paragraph spacing. |
+| Text inside that shape | The same tools in the same positions. Text commands follow the [current selection](../editor.md#formatting-the-current-selection). |
+| Table | Fill and line tools for the table or selected cells, followed by text controls. While editing a cell, italics affect the selected characters and vertical alignment affects just that cell. |
+| Image | Comment and Crop. Size and position are in Format › Image. |
+| Chart | Comment and Edit chart, which opens the chart editor. |
+
+Table and chart are in the Insert menu. Change theme is in the Slide menu. The SDK has no commands for select, line or applying a layout to an existing slide. The Slideshow split button on the right of the title bar starts playback from the current slide. Its caret opens all four SDK playback modes.
 
 ## Known limit
 

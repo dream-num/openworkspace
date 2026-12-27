@@ -8,11 +8,13 @@ import { officeReviewCapabilities, type DocumentReviewSetting } from "@open-work
 import type { OfficeKind } from "./kinds";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import type { EditorSession, OfficeMountOptions, ProductModule } from "./session";
+import { formatTarget, officeShortcuts } from "./formatting";
 import { watchPassage } from "./knowledge-navigation";
 import { watchCommentMenus } from "./comment-menus";
 import { readComparisonTarget, watchOfficeLinkTarget } from "./link-target";
 import { comparisonOf } from "./compare";
 import { agentApp } from "./agent-page";
+import "./editor.css";
 import "./review.css";
 
 // Only the live editor consumes review links. Previews also mount editors, including the merge preview itself.
@@ -66,7 +68,16 @@ function watch(session: EditorSession, unitId: string, events: EditorEvents, gro
     }
     events.acted();
   });
-  const stopSelection = session.watchSelection?.(() => events.acted());
+  let target = "page";
+  const stopSelection = session.watchSelection?.(() => {
+    // Rebuild the toolbar only when the selection changes which controls belong in it.
+    const next = formatTarget(session);
+    if (next !== target) {
+      target = next;
+      events.grew();
+    }
+    events.acted();
+  });
   // Feature plugins register many commands only once the editor has rendered or settled.
   const lifecycle = api.addEvent(api.Event.LifeCycleChanged, () => events.grew());
   // What the editor learns from the server after it opened, such as the document's review setting.
@@ -143,6 +154,9 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
           const { createPresentationBridge } = await import("./presentation");
           session.presentation = await createPresentationBridge(target.univer, target.kind, target.fileId, container, options.presentation!.role);
         }
+      }
+      if (app === undefined && !viewer && !presenting) {
+        session.handleShortcut = officeShortcuts(container, kind, session);
       }
       return Object.assign(session, {
         watch(events: EditorEvents) {

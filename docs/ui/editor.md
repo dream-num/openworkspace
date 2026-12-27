@@ -57,8 +57,26 @@ Entries by product, with · between groups:
 | Product | Google's toolbar | This application |
 | --- | --- | --- |
 | Docs | Undo, redo, print, spell check, paint format, zoom · style · font · size · bold, italic, underline, text color, highlight color · link, comment, image · align, line spacing, checklist, bullets, numbering, decrease indent, increase indent, clear formatting · input tools | The same, without spell check and input tools (the SDK has neither). Strikethrough is only in Format › Text |
-| Sheets | Undo, redo, print, paint format, zoom · currency, percent, fewer decimals, more decimals, 123 · font · size · bold, italic, strikethrough, text color · fill color, borders, merge · horizontal align, vertical align, wrap, rotate · link, comment, chart, filter, filter views, functions | The same, without filter views. Underline is only in Format › Text |
-| Slides | New slide · undo, redo, print, paint format, zoom in, zoom · select, text box, shape, line · comment · Background · Layout · Theme · Transition | Tools show icons only (Image opens an upload / Drive menu); Background and Transition are text buttons opening the SDK's Format Background and Transition panels. Select, line, Layout and Theme are absent. Text formatting (font, size, bold, italic, underline, text color, line spacing) stays in place and disables until a text box or text-bearing shape is selected or edited |
+| Sheets | Undo, redo, print, paint format, zoom · currency, percent, fewer decimals, more decimals, 123 · font · size · bold, italic, strikethrough, text color · fill color, borders, merge · horizontal align, vertical align, wrap, rotate · link, comment, chart, filter, filter views, functions | The same, without filter views. For cells, underline is only in Format › Text |
+| Slides | New slide · undo, redo, print, paint format, zoom in, zoom · select, text box, shape, line · comment · Background · Layout · Theme · Transition | Tools show icons only (Image opens an upload / Drive menu); Background and Transition are text buttons opening the SDK's Format Background and Transition panels. Select, line, Layout and Theme are absent. Text formatting activates when a text box or shape is selected or edited. Line spacing needs a paragraph |
+
+### Formatting the current selection
+
+In Docs, Smart Docs, Sheets and Slides, a single click selects a shape. Font, size, emphasis, text color and alignment then apply to all its text, including the next text entered into an empty shape. Double-clicking enters text editing, where formatting applies to the selected characters or the insertion point.
+
+The toolbar keeps common actions such as undo, print and zoom in place. Selecting a shape replaces the paragraph, cell or slide tools with **Fill color**, **Line color**, **Line weight**, **Line dash**, font and text formatting controls. Entering text editing keeps these controls in the same positions. Fill and line colors always apply to the entire shape. The **Format** menu follows the same selection and disables commands that require a paragraph or cell.
+
+This follows the toolbar inside Google Drawings and Google Slides. Google Docs and Sheets open drawings in a separate editor. Here, users can select and edit a shape directly on the page or sheet. Clicking a blank area in Slides brings back **Background** and **Transition** and hides text tools.
+
+In Chrome at 1440 × 900 with Simplified Chinese menus, the Docs **Italic** button measured 30 × 30 px at y = 71 px. Its left edge moved from x = 709 px in the body to x = 735 px on a selected rectangle and stayed there when editing the rectangle's text. **Line weight** and **Line dash** each measured 39 × 30 px with a 2 px gap. The [browser tests](../../tests/office-context.spec.ts) compare the positions of the color buttons, font, size, italic and comment before and after entering shape text in each editor.
+
+Ctrl or ⌘ with B, I, U or Shift+X toggles bold, italic, underline or strikethrough. Shift+L, Shift+E and Shift+R with the same modifier align the text.
+
+In Docs and Smart Docs, a table selection adds fill, line and table tools at the end of the toolbar. Selecting a picture or chart in Docs or Sheets keeps the toolbar in place and disables formatting for the text or cells behind the object. The same restriction applies to keyboard formatting. The object's own controls and the chart editor remain available. In Sheets, Merge cells becomes available for a range and can also unmerge a merged cell.
+
+Clicking away restores the document, sheet or slide controls. In a paged document, the body, header and footer each use their own text selection. In Sheets, cell formatting applies to the selected range. Editing text inside a cell limits text formatting to the current text selection.
+
+The floating toolbar is off by default. To show it, select a shape and choose **Format › Shape › Floating toolbar**. The [selection tests](../../tests/office-context.spec.ts) check both the manual switch and the saved styles after reopening.
 
 ### Live Univer theme synchronization and custom Office dialogs
 

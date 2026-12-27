@@ -13,14 +13,17 @@ import {
   ClearSelectionContentCommand, ClearSelectionFormatCommand, CutCommand, DeleteRangeMoveLeftConfirmCommand,
   DeleteRangeMoveUpConfirmCommand, InsertColAfterCommand, InsertColBeforeCommand,
   InsertRangeMoveDownConfirmCommand, InsertRangeMoveRightConfirmCommand, InsertRowAfterCommand, InsertRowBeforeCommand,
-  InsertSheetCommand, RemoveColConfirmCommand, RemoveRowConfirmCommand, ResetBackgroundColorCommand, ResetTextColorCommand, SetSelectionFrozenCommand,
+  InsertSheetCommand, RemoveColConfirmCommand, RemoveRowConfirmCommand, ResetBackgroundColorCommand,
+  ResetRangeTextColorCommand, SetRangeBoldCommand, SetRangeFontFamilyCommand, SetRangeFontSizeCommand, SetRangeItalicCommand,
+  SetRangeStrickThroughCommand, SetRangeTextColorCommand, SetRangeUnderlineCommand, SetSelectionFrozenCommand,
   SheetPasteFormatCommand, SheetPasteValueCommand, ToggleGridlinesCommand,
 } from "@univerjs/preset-sheets-core";
 import type { MenuAction, MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
-import { ribbonActions, selectionMenu } from "./SelectionMenu";
+import { ribbonActions, selectionMenu, shapeFormatTabs } from "./SelectionMenu";
 import type { EditorContext } from "./session";
 import { ShapeGallery } from "./ShapeGallery";
+import { blocksRangeAction, rangeTools, shapeFormatEntries, shapeTools } from "./shapes";
 import { sheetBorders } from "./SheetBorders";
 import { SheetChartDialog } from "./SheetChartDialog";
 import { checkboxValidationRule, defaultDropdownValidationRule } from "./sheet-validation";
@@ -103,21 +106,38 @@ const commands = {
 // `OpenConditionalFormattingOperator` takes the action as a number: 2 lists the rules of the sheet.
 const conditionalFormattingRules = { value: 2 };
 
-/**
- * Writes `=NAME(range)` into the active cell. Like the Σ button in Google Sheets, the range is the run
- * of numbers directly above the cell; with none, the function is inserted with empty arguments.
- */
-const insertFunction = (name: string) => (context: Context) => {
+const needsCellRange = ({ session }: Context) => blocksRangeAction(session) || (session.workbook.isCellEditing() && "selection" as const);
+
+/** A selected range supplies the arguments. Never fill the source cells with the result. */
+function functionTarget(context: Context) {
+  if (needsCellRange(context)) return;
   const active = range(context);
-  if (!active) return false;
+  if (!active) return;
+  if (active.getHeight() === 1 && active.getWidth() === 1) return { cell: active };
   const grid = sheet(context);
-  const row = active.getRow();
-  const column = active.getColumn();
+  const horizontal = active.getHeight() === 1;
+  const row = horizontal ? active.getRow() : active.getLastRow() + 1;
+  const column = horizontal ? active.getLastColumn() + 1 : active.getColumn();
+  if (row >= grid.getMaxRows() || column >= grid.getMaxColumns()) return;
+  const cell = grid.getRange(row, column);
+  if (cell.isBlank() && !cell.isPartOfMerge()) return { cell, source: active };
+}
+
+const needsFunctionTarget = (context: Context) => !functionTarget(context) && "selection" as const;
+
+const insertFunction = (name: string) => (context: Context) => {
+  const target = functionTarget(context);
+  if (!target) return false;
+  const { cell, source } = target;
+  if (source) return cell.setValue(`=${name}(${source.getA1Notation()})`);
+  const grid = sheet(context);
+  const row = cell.getRow();
+  const column = cell.getColumn();
   let start = row;
   // The raw value: `getValue` returns the formatted text for cells with a number format.
   while (start > 0 && typeof grid.getRange(start - 1, column).getRawValue() === "number") start--;
   const argument = start < row ? grid.getRange(start, column, row - start, 1).getA1Notation() : "";
-  return active.setValue(`=${name}(${argument})`);
+  return cell.setValue(`=${name}(${argument})`);
 };
 
 /** Downloads the used range of the active sheet as delimited text, with the values as displayed. */
@@ -129,17 +149,15 @@ const delimited = (separator: "," | "\t", extension: string, type: string) => (c
   return context.app.saveAs(new Blob([rows.map((row) => row.map(cell).join(separator)).join("\r\n")], { type }), extension);
 };
 
-// Toggles read the format at the moment they run; `context.format` is from the last render and is only for display.
-const current = ({ session }: Context) => session.selectionFormat?.() ?? {};
+// The SDK range commands target rich text while an editor is open and the cell selection otherwise.
 const toggles = {
-  bold: (context: Context) => range(context)?.setFontWeight(current(context).bold ? "normal" : "bold") ?? false,
-  italic: (context: Context) => range(context)?.setFontStyle(current(context).italic ? "normal" : "italic") ?? false,
-  underline: (context: Context) => range(context)?.setFontLine(current(context).underline ? "none" : "underline") ?? false,
-  strikethrough: (context: Context) => range(context)?.setFontLine(current(context).strikethrough ? "none" : "line-through") ?? false,
+  bold: ({ session }: Context) => session.commands.execute(SetRangeBoldCommand.id),
+  italic: ({ session }: Context) => session.commands.execute(SetRangeItalicCommand.id),
+  underline: ({ session }: Context) => session.commands.execute(SetRangeUnderlineCommand.id),
+  strikethrough: ({ session }: Context) => session.commands.execute(SetRangeStrickThroughCommand.id),
 };
-// The Facade names the right alignment "normal".
-const align = (value: "left" | "center" | "right") => (context: Context) =>
-  range(context)?.setHorizontalAlignment(value === "right" ? "normal" : value) ?? false;
+const setSize = ({ session }: Context, value: number) => session.commands.execute(SetRangeFontSizeCommand.id, { value });
+const align = (value: "left" | "center" | "right") => ({ session }: Context) => session.alignRange?.(value);
 const valign = (value: "top" | "middle" | "bottom") => (context: Context) => range(context)?.setVerticalAlignment(value) ?? false;
 const wrap = (strategy: WrapStrategy) => (context: Context) => range(context)?.setWrapStrategy(strategy) ?? false;
 const rotate = (angle: number) => (context: Context) => range(context)?.setTextRotation(angle) ?? false;
@@ -169,11 +187,23 @@ const splitText = (context: Context) => {
   return sheet(context).getRange(active.getRow(), active.getColumn(), parts.length, width)
     .setValues(parts.map((row) => [...row, ...Array<string>(width - row.length).fill("")]));
 };
+function needsMergeRange(context: Context) {
+  if (needsCellRange(context)) return "selection" as const;
+  const cells = range(context);
+  return (!cells || (cells.getWidth() === 1 && cells.getHeight() === 1 && !cells.isPartOfMerge())) && "selection" as const;
+}
+
 const merges = [
-  { id: "all", label: "Merge all", icon: Merge, run: (context: Context) => range(context)?.merge() ?? false },
-  { id: "vertical", label: "Merge vertically", icon: AlignVerticalJustifyCenter, run: (context: Context) => range(context)?.mergeVertically() ?? false },
-  { id: "horizontal", label: "Merge horizontally", icon: AlignHorizontalJustifyCenter, run: (context: Context) => range(context)?.mergeAcross() ?? false },
-  { id: "none", label: "Unmerge", icon: Grid2X2, run: (context: Context) => range(context)?.breakApart() ?? false },
+  { id: "all", label: "Merge all", icon: Merge, blocked: (context: Context) => range(context)?.isMerged() && "selection" as const,
+    run: (context: Context) => range(context)?.merge() ?? false },
+  { id: "vertical", label: "Merge vertically", icon: AlignVerticalJustifyCenter,
+    blocked: (context: Context) => (range(context)?.getHeight() ?? 0) < 2 && "selection" as const,
+    run: (context: Context) => range(context)?.mergeVertically() ?? false },
+  { id: "horizontal", label: "Merge horizontally", icon: AlignHorizontalJustifyCenter,
+    blocked: (context: Context) => (range(context)?.getWidth() ?? 0) < 2 && "selection" as const,
+    run: (context: Context) => range(context)?.mergeAcross() ?? false },
+  { id: "none", label: "Unmerge", icon: Grid2X2, blocked: (context: Context) => !range(context)?.isPartOfMerge() && "selection" as const,
+    run: (context: Context) => range(context)?.breakApart() ?? false },
 ];
 
 export function menus(session: SheetSession): MenuGroup<Context>[] {
@@ -187,14 +217,14 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
     command("edit.cut", "Cut", CutCommand, { shortcut: "Mod+X" }),
     { id: "edit.copy", label: "Copy", shortcut: "Mod+C", run: ({ session }) => session.api.copy() },
     { id: "edit.paste", label: "Paste", shortcut: "Mod+V", run: ({ session }) => session.api.paste() },
-    { id: "edit.paste-special", label: "Paste special", children: [
+    { id: "edit.paste-special", label: "Paste special", blocked: needsCellRange, children: [
       command("edit.paste.values", "Values only", SheetPasteValueCommand, { shortcut: "Mod+Shift+V" }),
       command("edit.paste.format", "Format only", SheetPasteFormatCommand, { shortcut: "Mod+Alt+V" }),
       command("edit.paste.width", "Column widths only", "sheet.command.paste-col-width"),
       command("edit.paste.no-borders", "All except borders", "sheet.command.paste-besides-border"),
     ] },
     "separator",
-    { id: "edit.delete", label: "Delete", children: [
+    { id: "edit.delete", label: "Delete", blocked: needsCellRange, children: [
       command("edit.delete.values", "Values", ClearSelectionContentCommand),
       command("edit.delete.row", "Selected rows", RemoveRowConfirmCommand),
       command("edit.delete.column", "Selected columns", RemoveColConfirmCommand),
@@ -245,15 +275,15 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
   ] };
 
   const insert: MenuGroup<Context> = { id: "insert", label: "Insert", entries: [
-    { id: "insert.cells", label: "Cells", children: [
+    { id: "insert.cells", label: "Cells", blocked: needsCellRange, children: [
       command("insert.cells.right", "Insert cells and shift right", InsertRangeMoveRightConfirmCommand),
       command("insert.cells.down", "Insert cells and shift down", InsertRangeMoveDownConfirmCommand),
     ] },
-    { id: "insert.rows", label: "Rows", children: [
+    { id: "insert.rows", label: "Rows", blocked: needsCellRange, children: [
       command("insert.rows.above", "Insert 1 row above", InsertRowBeforeCommand, { params: { value: 1 } }),
       command("insert.rows.below", "Insert 1 row below", InsertRowAfterCommand, { params: { value: 1 } }),
     ] },
-    { id: "insert.columns", label: "Columns", children: [
+    { id: "insert.columns", label: "Columns", blocked: needsCellRange, children: [
       command("insert.columns.left", "Insert 1 column left", InsertColBeforeCommand, { params: { value: 1 } }),
       command("insert.columns.right", "Insert 1 column right", InsertColAfterCommand, { params: { value: 1 } }),
     ] },
@@ -274,7 +304,7 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
     ] },
     { id: "insert.sparkline", label: "Sparkline", reason: "plugin", run: openSelector(session, commands.sparkline) },
     { id: "insert.image", label: "Image", children: [
-      command("insert.image.cell", "Insert image in cell", commands.cellImage),
+      command("insert.image.cell", "Insert image in cell", commands.cellImage, { blocked: needsCellRange }),
       command("insert.image.float", "Insert image over cells", commands.floatImage),
       driveImageEntry<SheetSession>(async (session, part) => {
         const sheet = session.workbook.getActiveSheet();
@@ -304,25 +334,25 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
         : undefined,
     },
     "separator",
-    { id: "insert.function", label: "Function", children: [
-      ...functions.map((name): Action => ({ id: `insert.function.${name}`, label: name, literal: true, run: insertFunction(name) })),
+    { id: "insert.function", label: "Function", blocked: needsCellRange, children: [
+      ...functions.map((name): Action => ({ id: `insert.function.${name}`, label: name, literal: true, blocked: needsFunctionTarget, run: insertFunction(name) })),
       "separator" as const,
       // Registered only while the SDK's formula bar offers it.
       command("insert.function.more", "More functions", commands.moreFunctions, { reason: "unsupported" }),
     ] },
-    command("insert.link", "Link", commands.link, { shortcut: "Mod+K" }),
+    command("insert.link", "Link", commands.link, { shortcut: "Mod+K", blocked: needsCellRange }),
     "separator",
     ...ribbon("insert.date", "sheet.menu.quick-date"),
-    command("insert.checkbox", "Checkbox", commands.quickValidation, { params: { rule: checkboxValidationRule() } }),
+    command("insert.checkbox", "Checkbox", commands.quickValidation, { blocked: needsCellRange, params: { rule: checkboxValidationRule() } }),
     {
-      id: "insert.dropdown", label: "Dropdown", reason: "plugin",
+      id: "insert.dropdown", label: "Dropdown", reason: "plugin", blocked: needsCellRange,
       run: session.commands.has(commands.addValidation)
         ? ({ session: current }) => current.commands.execute(commands.addValidation, { rule: defaultDropdownValidationRule(current.injector) })
         : undefined,
     },
     "separator",
-    command("insert.comment", "Comment", commands.comment, { shortcut: "Mod+Alt+M" }),
-    command("insert.note", "Note", commands.note, { shortcut: "Shift+F2" }),
+    command("insert.comment", "Comment", commands.comment, { shortcut: "Mod+Alt+M", blocked: needsCellRange }),
+    command("insert.note", "Note", commands.note, { shortcut: "Shift+F2", blocked: needsCellRange }),
   ] };
 
   const text: Action[] = [
@@ -331,8 +361,8 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
     { id: "format.text.underline", label: "Underline", shortcut: "Mod+U", checked: ({ format }) => Boolean(format.underline), run: toggles.underline },
     { id: "format.text.strikethrough", label: "Strikethrough", shortcut: "Mod+Shift+X", checked: ({ format }) => Boolean(format.strikethrough), run: toggles.strikethrough },
   ];
-  const format: MenuGroup<Context> = { id: "format", label: "Format", entries: [
-    selectionMenu("format.shape", "Shape", "sheets-shape-ui.ribbon.shape-format"),
+  const format: MenuGroup<Context> = { id: "format", label: "Format", entries: shapeFormatEntries(session, [
+    selectionMenu("format.shape", "Shape", shapeFormatTabs.sheet),
     selectionMenu("format.slicer", "Slicer", "sheets-slicer-ui.ribbon.slicer-format"),
     unavailable("format.theme", "Theme", "unsupported"),
     "separator",
@@ -343,7 +373,7 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
       command("format.number.custom", "Custom number format", commands.customNumberFormat),
     ] },
     { id: "format.text", label: "Text", children: text },
-    { id: "format.alignment", label: "Alignment", children: [
+    { id: "format.alignment", label: "Alignment", blocked: needsCellRange, children: [
       { id: "format.align.left", label: "Left", shortcut: "Mod+Shift+L", checked: ({ format }) => format.align === "left", run: align("left") },
       { id: "format.align.center", label: "Center", shortcut: "Mod+Shift+E", checked: ({ format }) => format.align === "center", run: align("center") },
       { id: "format.align.right", label: "Right", shortcut: "Mod+Shift+R", checked: ({ format }) => format.align === "right", run: align("right") },
@@ -363,9 +393,9 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
     "separator",
     { id: "format.size", label: "Font size", children: sizeOptions.map(({ value }) => ({
       id: `format.size.${value}`, label: value, literal: true, checked: ({ format }) => format.size === Number(value),
-      run: (context) => range(context)?.setFontSize(Number(value)) ?? false,
+      run: (context) => setSize(context, Number(value)),
     })) },
-    { id: "format.merge", label: "Merge cells", children: merges.map(({ id, label, run }) => ({ id: `format.merge.${id}`, label, run })) },
+    { id: "format.merge", label: "Merge cells", blocked: needsMergeRange, children: merges.map(({ id, ...item }) => ({ id: `format.merge.${id}`, ...item })) },
     "separator",
     {
       id: "format.convert-to-table", label: "Convert to table", shortcut: "Mod+Alt+T", reason: "plugin",
@@ -380,15 +410,15 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
       run: ({ session: current }) => { current.alternatingColors.open(); },
     },
     "separator",
-    command("format.clear", "Clear formatting", ClearSelectionFormatCommand, { shortcut: "Mod+\\" }),
-  ] };
+    command("format.clear", "Clear formatting", ClearSelectionFormatCommand, { shortcut: "Mod+\\", blocked: needsCellRange }),
+  ]) };
 
   const data: MenuGroup<Context> = { id: "data", label: "Data", entries: [
     { id: "data.sort-sheet", label: "Sort sheet", children: [
       command("data.sort-sheet.ascending", "Sort sheet A to Z", commands.sortSheetAscending),
       command("data.sort-sheet.descending", "Sort sheet Z to A", commands.sortSheetDescending),
     ] },
-    { id: "data.sort-range", label: "Sort range", children: [
+    { id: "data.sort-range", label: "Sort range", blocked: needsCellRange, children: [
       command("data.sort-range.ascending", "Sort range A to Z", commands.sortAscending),
       command("data.sort-range.descending", "Sort range Z to A", commands.sortDescending),
       "separator",
@@ -407,7 +437,7 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
     command("data.named-ranges", "Named ranges", commands.namedRanges, { params: { value: "open" } }),
     "separator",
     command("data.validation", "Data validation", commands.validation, { params: {} }),
-    { id: "data.split", label: "Split text to columns", run: splitText },
+    { id: "data.split", label: "Split text to columns", blocked: needsCellRange, run: splitText },
   ] };
 
   const tools: MenuGroup<Context> = { id: "tools", label: "Tools", entries: [
@@ -439,12 +469,19 @@ export function menus(session: SheetSession): MenuGroup<Context>[] {
 export function toolbar(session: SheetSession): ToolEntry<Context>[] {
   const borders = sheetBorders(session);
   const run = (target: CommandRef, params?: object) => commandRun(session, target, params);
-  return [
+  const common: ToolEntry<Context>[] = [
     ...historyTools<SheetSession>(),
     { type: "button", id: "tool.print", label: "Print", icon: Printer, run: run(commands.print) },
-    { type: "button", id: "tool.paint-format", label: "Paint format", icon: PaintRoller, run: run(commands.paintFormat) },
+    { type: "button", id: "tool.paint-format", label: "Paint format", icon: PaintRoller, blocked: () => blocksRangeAction(session), run: run(commands.paintFormat) },
     zoomTool<SheetSession>(),
     "separator",
+  ];
+  const comment: ToolEntry<Context> = {
+    type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, blocked: needsCellRange, run: run(commands.comment),
+  };
+  const shape = shapeTools(session);
+  if (shape) return [...common, ...shape.formatting, "separator", comment, "separator", ...shape.alignment];
+  const tools = rangeTools<SheetSession>(session, [
     { type: "button", id: "tool.currency", label: "Format as currency", icon: DollarSign, run: run(commands.currency) },
     { type: "button", id: "tool.percent", label: "Format as percent", icon: Percent, run: run(commands.percent) },
     { type: "button", id: "tool.decimal.decrease", label: "Decrease decimal places", icon: DecimalsArrowLeft, run: run(commands.subtractDecimal) },
@@ -454,19 +491,18 @@ export function toolbar(session: SheetSession): ToolEntry<Context>[] {
     "separator",
     // A cell that names no font shows "Default", as in Google Sheets.
     { type: "select", id: "tool.font", label: "Font family", placeholder: "Default", options: fontOptions, width: 55,
-      value: ({ format }) => format.font, run: (context, font) => range(context)?.setFontFamily(font) ?? false },
+      value: ({ format }) => format.font, run: ({ session }, value) => session.commands.execute(SetRangeFontFamilyCommand.id, { value }) },
     "separator",
     { type: "stepper", id: "tool.size", label: "Font size", decrease: "Decrease font size", increase: "Increase font size", min: 1, max: 400,
       // A cell with no size of its own is drawn at the SDK's default, 11.
-      value: ({ format }) => format.size ?? 11, run: (context, size) => range(context)?.setFontSize(size) ?? false },
+      value: ({ format }) => format.size ?? 11, run: setSize },
     "separator",
-    { type: "button", id: "tool.bold", label: "Bold", icon: Bold, active: ({ format }) => Boolean(format.bold), run: toggles.bold },
-    { type: "button", id: "tool.italic", label: "Italic", icon: Italic, active: ({ format }) => Boolean(format.italic), run: toggles.italic },
-    { type: "button", id: "tool.strikethrough", label: "Strikethrough", icon: Strikethrough, active: ({ format }) => Boolean(format.strikethrough), run: toggles.strikethrough },
+    { type: "button", id: "tool.bold", label: "Bold", icon: Bold, shortcut: "Mod+B", active: ({ format }) => Boolean(format.bold), run: toggles.bold },
+    { type: "button", id: "tool.italic", label: "Italic", icon: Italic, shortcut: "Mod+I", active: ({ format }) => Boolean(format.italic), run: toggles.italic },
+    { type: "button", id: "tool.strikethrough", label: "Strikethrough", icon: Strikethrough, shortcut: "Mod+Shift+X", active: ({ format }) => Boolean(format.strikethrough), run: toggles.strikethrough },
     { type: "color", id: "tool.color", label: "Text color", icon: Baseline,
-      value: ({ format }) => format.textColor,
-      run: (context, color) => range(context)?.setFontColor(color) ?? false,
-      reset: { label: "Reset", run: ({ session }) => session.commands.execute(ResetTextColorCommand.id) } },
+      value: ({ format }) => format.textColor, run: ({ session }, value) => session.commands.execute(SetRangeTextColorCommand.id, { value }),
+      reset: { label: "Reset", run: ({ session }) => session.commands.execute(ResetRangeTextColorCommand.id) } },
     "separator",
     { type: "color", id: "tool.fill", label: "Fill color", icon: PaintBucket,
       value: ({ format }) => format.fillColor,
@@ -475,15 +511,17 @@ export function toolbar(session: SheetSession): ToolEntry<Context>[] {
     { type: "menu", id: "tool.borders", label: "Borders", icon: Grid2X2,
       blocked: ({ file }) => !can(file, "canEdit") ? "access" : !borders && "plugin",
       panel: (_, close) => borders?.(close) },
-    { type: "menu", id: "tool.merge", label: "Merge cells", icon: Merge, primary: merges[0].run,
-      entries: merges.map(({ id, label, icon, run }) => ({ id: `tool.merge.${id}`, label, icon, run })) },
+    { type: "menu", id: "tool.merge", label: "Merge cells", icon: Merge, blocked: needsMergeRange,
+      active: context => Boolean(range(context)?.isMerged()),
+      primary: context => range(context)?.isMerged() ? range(context)?.breakApart() : range(context)?.merge(),
+      entries: merges.map(({ id, ...item }) => ({ id: `tool.merge.${id}`, ...item })) },
     "separator",
-    { type: "menu", id: "tool.align", label: "Horizontal align", icon: AlignLeft, arrow: true, entries: [
+    { type: "menu", id: "tool.align", label: "Horizontal align", icon: AlignLeft, arrow: true, blocked: needsCellRange, entries: [
       { id: "tool.align.left", label: "Left", icon: AlignLeft, run: align("left") },
       { id: "tool.align.center", label: "Center", icon: AlignCenter, run: align("center") },
       { id: "tool.align.right", label: "Right", icon: AlignRight, run: align("right") },
     ] },
-    { type: "menu", id: "tool.valign", label: "Vertical align", icon: AlignVerticalJustifyEnd, arrow: true, entries: [
+    { type: "menu", id: "tool.valign", label: "Vertical align", icon: AlignVerticalJustifyEnd, arrow: true, blocked: needsCellRange, entries: [
       { id: "tool.valign.top", label: "Top", icon: AlignVerticalJustifyStart, run: valign("top") },
       { id: "tool.valign.middle", label: "Middle", icon: AlignVerticalJustifyCenter, run: valign("middle") },
       { id: "tool.valign.bottom", label: "Bottom", icon: AlignVerticalJustifyEnd, run: valign("bottom") },
@@ -496,8 +534,8 @@ export function toolbar(session: SheetSession): ToolEntry<Context>[] {
     { type: "menu", id: "tool.rotation", label: "Text rotation", icon: TextRotationAngleUp, arrow: true,
       entries: rotations.map(({ id, label, angle, icon }) => ({ id: `tool.rotation.${id}`, label, icon, run: rotate(angle) })) },
     "separator",
-    { type: "button", id: "tool.link", label: "Insert link", icon: Link, run: run(commands.link) },
-    { type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, run: run(commands.comment) },
+    { type: "button", id: "tool.link", label: "Insert link", icon: Link, blocked: needsCellRange, run: run(commands.link) },
+    comment,
     {
       type: "button", id: "tool.chart", label: "Insert chart", icon: ChartColumn,
       run: session.commands.has(commands.chart)
@@ -507,6 +545,7 @@ export function toolbar(session: SheetSession): ToolEntry<Context>[] {
     { type: "button", id: "tool.filter", label: "Create a filter", icon: ListFilter,
       active: (context) => Boolean(sheet(context).getFilter()), run: run(commands.filter) },
     { type: "menu", id: "tool.functions", label: "Functions", icon: Sigma,
-      entries: functions.map((name) => ({ id: `tool.functions.${name}`, label: name, literal: true, icon: Sigma, run: insertFunction(name) })) },
-  ];
+      entries: functions.map((name) => ({ id: `tool.functions.${name}`, label: name, literal: true, icon: Sigma, blocked: needsFunctionTarget, run: insertFunction(name) })) },
+  ]);
+  return [...common, ...tools];
 }

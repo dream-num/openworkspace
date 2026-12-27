@@ -17,6 +17,7 @@ import { createInternalEditorID, IUniverInstanceService, ObjectPermissionService
 import { distinctUntilChanged, filter, map, take } from "rxjs";
 import { UniverDocsLatexPlugin } from "@univerjs-pro/docs-latex";
 import { UniverDocsLatexUIPlugin } from "@univerjs-pro/docs-latex-ui";
+import { UniverDocsQuotePlugin } from "@univerjs-pro/docs-quote";
 import { UniverInkPlugin } from "@univerjs-pro/ink";
 import { UniverInkUIPlugin } from "@univerjs-pro/ink-ui";
 import { UniverDocsPlugin } from "@univerjs/docs";
@@ -294,6 +295,8 @@ export function registerBoardCanvas(univer: import("@univerjs/core").Univer, con
   univer.registerPlugin(UniverUIPlugin, { container, ribbonType: "grid", header: false, toolbar: false, footer: false, override: commentSidebar });
   univer.registerPlugin(UniverDocsPlugin);
   univer.registerPlugin(UniverDocsUIPlugin);
+  // The board's text editor binds Mod+Shift+. to the document quote command.
+  univer.registerPlugin(UniverDocsQuotePlugin);
   univer.registerPlugin(UniverBoardsPlugin);
   univer.registerPlugin(UniverBoardsUIPlugin, review ? {
     interactionMode: BoardInteractionMode.Viewing,

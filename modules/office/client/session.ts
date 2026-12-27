@@ -1,3 +1,5 @@
+import type { FormatKey, FormatTarget } from "./formatting";
+import type { FShape } from "@univerjs-pro/engine-shape/facade";
 import type { FUniver } from "@univerjs/core/facade";
 import type { IUniverCollaborationClientConfig } from "@univerjs-pro/collaboration-client";
 import type { DocumentReviewSetting } from "@open-workspace/core/office-review";
@@ -54,6 +56,14 @@ export interface EditorSession extends Omit<shell.EditorSession, "watch"> {
   agent?: { app: string };
   /** Where @ asks for a person (MN2, mentions.tsx): set on a document, workbook or presentation shared through the workspace server. */
   mentionHost?: MentionHost;
+  /** The same shape owns its fill and outline while its inline editor owns the text selection. */
+  selectedShape?: () => { shape: FShape; editing: boolean } | undefined;
+  selectedObject?: () => FormatTarget | undefined;
+  formatShortcut?: (key: FormatKey) => unknown;
+  isCellEditing?: () => boolean;
+  alignRange?: (value: "left" | "center" | "right") => unknown;
+  /** Slides can also format a selection containing several text boxes. */
+  hasTextTarget?: () => boolean;
   /** Optional listener for selection or text-editing state changes that do not flow through `CommandExecuted`. */
   watchSelection?: (listener: () => void) => () => void;
 }

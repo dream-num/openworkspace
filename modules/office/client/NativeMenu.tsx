@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { MenuAction } from "@open-workspace/client-core/ui/menu";
-import { ConfigContext, ConfigProvider } from "@univerjs/design";
+import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
+import { ColorPicker, ConfigContext, ConfigProvider } from "@univerjs/design";
 import type { Injector } from "@univerjs/core";
 import { ComponentManager, connectInjector, EmojiPicker, SymbolPicker } from "@univerjs/ui";
 import type { EditorContext, EditorSession } from "./session";
@@ -53,6 +54,22 @@ export function nativePanel(session: NativeSession, name: string) {
   return () => <PickerPanel padded><Panel/></PickerPanel>;
 }
 
+/** A color command shared by the editing toolbar and the Format menu. */
+export function colorEntry<S extends NativeSession>(
+  session: S, id: string, tool: Extract<ToolEntry<EditorContext<S>>, { type: "color" }>,
+): MenuAction<EditorContext<S>> {
+  const Picker = connectInjector(ColorPicker, session.injector);
+  return {
+    id, label: tool.label, icon: tool.icon,
+    panel: (context, close) => <PickerPanel padded>
+      <Picker value={tool.value?.(context)} onChange={(color: string) => {
+        close();
+        tool.run(context, color);
+      }}/>
+    </PickerPanel>,
+  };
+}
+
 export function characterEntries<S extends NativeSession>(
   session: S, command: string, params: (value: string) => object,
 ): MenuAction<EditorContext<S>>[] {
@@ -64,10 +81,14 @@ export function characterEntries<S extends NativeSession>(
     return {
       id, label, reason: "plugin",
       panel: session.commands.has(command)
-        ? ({ session: current }, close) => <PickerPanel padded>
-          <Picker embedded onChange={(value: string) => {
+        ? ({ session: current, file }, close) => <PickerPanel padded>
+          <Picker embedded onChange={async (value: string) => {
             close();
-            void current.commands.execute(command, params(value));
+            // Docs batches typing. A picker choice is a separate edit and must reach collaboration before a reload.
+            const inDocument = file.kind === "doc" || file.kind === "smartdoc";
+            if (inDocument) current.prepareSave?.();
+            const inserted = await current.commands.execute(command, params(value));
+            if (inDocument && inserted) current.prepareSave?.();
           }}/>
         </PickerPanel>
         : undefined,

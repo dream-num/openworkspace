@@ -1,4 +1,5 @@
 import { createElement, type ComponentType } from "react";
+import { LifecycleService, LifecycleStages, type Injector } from "@univerjs/core";
 import { DriveImage } from "./DriveImage";
 import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
 import { DriveAdd, Redo2, Undo2 } from "@open-workspace/client-core/ui/icons";
@@ -230,8 +231,19 @@ export function fileMenu<S extends EditorSession>({
 }
 
 /** "Find and replace", shared by every product that registers the find-replace plugin. */
-export function findReplace<S extends EditorSession>(session: S): MenuAction<Context<S>> {
-  return commandEntry(session, "edit.find", "Find and replace", "ui.operation.open-replace-dialog", { shortcut: "Mod+Shift+H" });
+export function findReplace<S extends EditorSession & { injector: Injector }>(session: S): MenuAction<Context<S>> {
+  const command = "ui.operation.open-replace-dialog";
+  return {
+    id: "edit.find", label: "Find and replace", shortcut: "Mod+Shift+H", reason: "plugin",
+    run: session.commands.has(command) ? () => {
+      // The dialog command registers at Rendered, but Docs only registers its search provider at Steady.
+      const lifecycle = session.injector.get(LifecycleService);
+      return lifecycle.onStage(LifecycleStages.Steady).then(
+        () => session.commands.execute(command),
+        () => undefined, // The file closed before the provider registered.
+      );
+    } : undefined,
+  };
 }
 
 const watermarks = { confidential: "Confidential", draft: "Draft", doNotCopy: "Do not copy" };

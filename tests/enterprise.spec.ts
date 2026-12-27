@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { chooseAdminMember, filterUsers, openAdminPage } from "./support/admin";
 import { api as accountsApi, call, closeAccounts, prepareAccounts, remove, visit } from "./support/accounts";
 import { SERVER, startEmpty } from "./support/workspace";
 
@@ -78,6 +78,7 @@ test("removing a member transfers their files to a successor first, with links k
     // Hedy removes her in Directory › Users, transferring her Drive to Ada.
     await visit(hedy, "#/admin");
     await openAdminPage(hedy, "Directory", "Users");
+    await filterUsers(hedy, "katherine@example.com");
     await hedy.getByRole("button", { name: "More actions for Katherine Johnson" }).click();
     await hedy.getByRole("menuitem", { name: "Remove Katherine Johnson from the organization", exact: true }).click();
     const dialog = hedy.getByRole("dialog", { name: "Remove Katherine Johnson?" });
@@ -85,7 +86,7 @@ test("removing a member transfers their files to a successor first, with links k
     await expect(dialog.getByRole("checkbox", { name: /Drive and Docs/ })).toBeChecked();
     // A successor is needed before anything is removed.
     await expect(dialog.getByRole("button", { name: "Remove from organization", exact: true })).toBeDisabled();
-    await dialog.getByLabel("Transfer to", { exact: true }).selectOption(adaId);
+    await chooseAdminMember(dialog.getByLabel("Transfer to", { exact: true }), "ada@example.com", "Ada Lovelace");
     await dialog.getByRole("button", { name: "Remove from organization", exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(hedy.getByRole("table", { name: "Users" }).getByText("Katherine Johnson")).toHaveCount(0);

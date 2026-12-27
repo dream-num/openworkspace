@@ -29,7 +29,7 @@ import {
   PdfInsertTextBoxCommand, UniverPdfsUIPlugin,
 } from "@univerjs-pro/pdfs-ui";
 import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
-import { AlignOperationCommand, UniverDocsUIPlugin } from "@univerjs/docs-ui";
+import { AlignOperationCommand, SetInlineFormatSubscriptCommand, SetInlineFormatSuperscriptCommand, UniverDocsUIPlugin } from "@univerjs/docs-ui";
 import { ColorPicker } from "@univerjs/design";
 import { connectInjector, CopyCommand, CutCommand, PasteCommand, UniverUIPlugin } from "@univerjs/ui";
 import "@univerjs/docs-ui/lib/index.css";
@@ -815,7 +815,8 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
       downloads: [exportEntry("PDF Document (.pdf)", "pdf")],
       print: commandRun(session, commands.print),
     }),
-    { id: "edit", label: "Edit", entries: [
+    // Keep the inline PDF selection alive for clipboard commands as well as text formatting.
+    { id: "edit", label: "Edit", triggerData: { "data-u-comp": "ribbon-header-menu" }, entries: [
       ...undoRedo<PdfSession>().map(entry => entry === "separator" ? entry : { ...entry, blocked: needsEdit }),
       "separator",
       command("edit.cut", "Cut", CutCommand, { shortcut: "Mod+X", blocked: needsEdit }),
@@ -877,7 +878,9 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
     ] },
     // The inline PDF editor follows aria-controls back to this trigger before deciding whether to commit on blur.
     { id: "format", label: "Format", triggerData: { "data-u-comp": "ribbon-header-menu" }, entries: [
-      selectionMenu("format.text", "Text", "pdf.ribbon.text", ["doc.command.align-action", "pdf.operation.toggle-inspector"]),
+      // The PDF editor drops baseline-only changes to existing text when it commits the inline Docs model.
+      selectionMenu("format.text", "Text", "pdf.ribbon.text", ["doc.command.align-action", "pdf.operation.toggle-inspector"],
+        [SetInlineFormatSubscriptCommand.id, SetInlineFormatSuperscriptCommand.id]),
       { id: "format.alignment", label: "Align", blocked: needsAlign, children: [
         { id: "format.align.left", label: "Left", blocked: needsAlign, checked: ({ format }) => format.align === "left", run: ({ session: current }) => current.alignText("left") },
         { id: "format.align.center", label: "Center", blocked: needsAlign, checked: ({ format }) => format.align === "center", run: ({ session: current }) => current.alignText("center") },
