@@ -260,7 +260,7 @@ impl Governance {
                 let on = chosen.contains(&id);
                 let chosen = chosen.clone();
                 let name = one.display_path.clone().unwrap_or_else(|| one.name.clone());
-                gpui_component::checkbox::Checkbox::new(SharedString::from(id.clone()))
+                ows_ui::checkbox::Checkbox::new(SharedString::from(id.clone()))
                     .label(name)
                     .checked(on)
                     .disabled(self.busy)

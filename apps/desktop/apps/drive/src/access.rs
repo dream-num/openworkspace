@@ -7,8 +7,13 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 pub const ROLES: [&str; 4] = ["viewer", "commenter", "editor", "manager"];
-/// A kind of subjects that is neither a person nor a group.
+/// The kinds of subjects that are neither a person nor a group.
 pub const AUDIENCE: &str = "organization.audience";
+pub const DEPARTMENT: &str = "organization.department";
+pub const ORGANIZATION_ROLE: &str = "organization.role";
+pub const CONVERSATION: &str = "chat.conversation";
+/// The ways of taking a file out, each of which may have a limit of its own below the common one.
+pub const OUTPUTS: [&str; 4] = ["download", "export", "print", "duplicate"];
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]
@@ -87,6 +92,14 @@ pub fn rank(role: &str) -> usize {
     ROLES.iter().position(|one| *one == role).unwrap_or(0)
 }
 
+impl Setting {
+    /// Whether there is another value it may have.
+    pub fn may_change(&self) -> bool {
+        let mut others = self.choices.iter();
+        self.locked.is_none() && others.any(|choice| choice.available && choice.value != self.value)
+    }
+}
+
 impl Access {
     pub fn read(api: &Api, file: &str) -> Answer<Self> {
         Self::answer(api, AccessGet::ID, json!({ "id": file }))
@@ -119,6 +132,18 @@ impl Access {
     pub fn setting(&self, key: &str) -> Option<&Setting> {
         self.settings.iter().find(|setting| setting.key == key)
     }
+    /// The people and groups who have it, and what stands for others, without what everyone with the link may do.
+    pub fn people(&self) -> Vec<Grant> {
+        let mut lines = self.lines();
+        lines.retain(|line| !["members", AUDIENCE].contains(&line.subject.kind.as_str()));
+        lines
+    }
+    /// How many ways of taking it out have another limit than the common one.
+    pub fn own_limits(&self) -> usize {
+        let value = |key: &str| self.setting(key).map(|setting| &setting.value);
+        let common = value("take_out");
+        OUTPUTS.iter().filter(|key| value(key) != common).count()
+    }
 }
 
 #[cfg(test)]
@@ -142,5 +167,46 @@ mod tests {
         assert_eq!(access.general().unwrap().subject.value(), "members");
         assert_eq!(access.setting("copy").unwrap().version, 3);
         assert_eq!(Subject::new("user", "a").value(), "user:a");
+        assert_eq!(access.people().len(), 1);
+    }
+
+    #[test]
+    fn a_setting_has_its_limits_and_its_lock() {
+        let setting = |key: &str, value: &str, others: &str, locked: bool| {
+            let locked = if locked {
+                r#""locked":{"reason":"Audit"},"#
+            } else {
+                ""
+            };
+            format!(
+                r#"{{"key":"{key}","value":"{value}",{locked}"choices":[
+                    {{"value":"{value}","available":true}},{others}]}}"#
+            )
+        };
+        let open = r#"{"value":"manager","available":true}"#;
+        let closed = r#"{"value":"manager","available":false,"excludedBy":"policy"}"#;
+        let settings = [
+            setting("take_out", "viewer", open, false),
+            setting("download", "editor", open, true),
+            setting("export", "viewer", closed, false),
+            setting("print", "viewer", open, false),
+            setting("duplicate", "manager", open, false),
+        ];
+        let access = format!(r#"{{"owner":"o","settings":[{}]}}"#, settings.join(","));
+        let access: Access = serde_json::from_str(&access).unwrap();
+        assert_eq!(access.own_limits(), 2);
+        let may = |key: &str| access.setting(key).unwrap().may_change();
+        assert!(may("take_out") && !may("download") && !may("export"));
+        // One whose value the choices do not have anymore can still be set to one that they do.
+        let gone = Setting {
+            value: "viewer".into(),
+            choices: vec![Choice {
+                value: "editor".into(),
+                available: true,
+                excluded_by: None,
+            }],
+            ..Setting::default()
+        };
+        assert!(gone.may_change());
     }
 }

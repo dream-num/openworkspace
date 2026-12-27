@@ -14,8 +14,6 @@
   "files.editor.options": "{name}：更多选项",
   "files.editor.people": "此文件中的协作者（{count}）",
   "files.editor.saveAgain": "重试",
-  "files.editor.share": "共享",
-  "files.editor.shareWith": "与他人共享",
   "files.editor.showMenus": "显示菜单",
   "files.editor.star": "加星标",
   "files.editor.unstar": "移除星标",

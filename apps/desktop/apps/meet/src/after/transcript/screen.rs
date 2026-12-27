@@ -20,6 +20,7 @@ use ows_ui::{
         button, column, empty, failed, icon_button, menu_item, quiet, row, small_input, symbol,
         waiting_rows,
     },
+    share::{Shared, manage},
 };
 
 impl Speech {
@@ -75,6 +76,15 @@ impl Speech {
                             move |_, window, cx| saved.update(cx, |this, cx| this.file(window, cx)),
                         ),
                     );
+                // The document is a file of Drive like any other. Whoever is added may read it at first.
+                if let Some(file) = &filed {
+                    let shared = Shared::new(&file.file, "doc", &file.name).role("viewer");
+                    let label = cx.text("meet.transcript.shareDocument");
+                    menu = menu.item(
+                        menu_item("share-document", "group", label)
+                            .on_click(move |_, window, cx| manage(shared.clone(), window, cx)),
+                    );
+                }
             }
             if let Some(file) = &filed {
                 let route = Route::of(["file", &file.file]);

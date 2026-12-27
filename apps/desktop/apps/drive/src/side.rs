@@ -7,12 +7,12 @@ use crate::{
     go,
     listing::natural,
     menus,
-    place::{PLACES, Place},
+    place::{OFFICE, PLACES, Place},
 };
 use gpui::{AnyElement, Context, Div, IntoElement, SharedString, div, prelude::*, px};
 use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Route, Words, Workspace,
     parts::{
         column, glyph, row, side, side_button, side_head, side_main, side_row, side_row_button,
         symbol,
@@ -30,21 +30,36 @@ impl Drive {
                 .dropdown_menu(move |menu, window, cx| menus::new_files(menu, &view, window, cx)),
         );
         let mut entries: Vec<AnyElement> = vec![];
-        // The Office's own places are there where it is.
+        // The Office's apps are there where it is.
         let office = Workspace::of(cx).has("office");
         let places = PLACES.into_iter().enumerate().flat_map(|(group, places)| {
             let places = places.iter().enumerate();
             places.map(move |(at, (name, icon))| (group > 0 && at == 0, *name, *icon))
         });
         for (begins, name, icon) in places {
-            let place = Place::named(name);
-            if matches!(place, Place::Kind(_)) && !office {
+            if OFFICE.contains(&name) && !office {
                 continue;
             }
             // A little room tells one group from the next.
             if begins {
                 entries.push(div().h(px(11.)).flex_none().into_any_element());
             }
+            if OFFICE.contains(&name) {
+                let app = side_row(name, false, cx)
+                    .child(symbol(icon).size(px(18.)))
+                    .child(
+                        div()
+                            .flex_1()
+                            .truncate()
+                            .child(ows_ui::cut::cut(cx.text(&format!("drive.page.{name}")))),
+                    )
+                    .on_click(move |_, window, cx| {
+                        ows_ui::open(Route::of([name]), window, cx);
+                    });
+                entries.push(app.named(format!("place {name}")).into_any_element());
+                continue;
+            }
+            let place = Place::named(name);
             let open = self.is_open(&place);
             let text = if name == "files" || name == "home" {
                 format!("drive.page.{name}")
@@ -54,9 +69,9 @@ impl Drive {
                 format!("drive.page.{name}")
             };
             let to = place.clone();
-            // The open one is filled. The marks of the Office's apps and the history have one form alone.
+            // The open one is filled. The history has one form alone.
             let icon = match place {
-                Place::Kind(_) | Place::Activity => symbol(icon),
+                Place::Activity => symbol(icon),
                 _ if open => symbol(&format!("{icon}-fill")),
                 _ => symbol(icon),
             };

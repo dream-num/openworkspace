@@ -1,13 +1,14 @@
 //! Files as cards: a picture of what is in each, its name, and when one had to do with it. A folder is a low card with
 //! its name alone.
 
-use crate::{Drive, cover, file::File, place::Place};
+use crate::{Drive, file::File, place::Place};
 use gpui::{Context, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, Workspace,
     parts::{column, lifted, quiet, row},
     people::person,
     picture::picture,
+    start::cover,
 };
 
 impl Drive {

@@ -14,8 +14,6 @@ pub enum Place {
     Starred,
     Trash,
     Storage,
-    /// The files of one of the Office's kinds, wherever they lie: the page's home of that app.
-    Kind(&'static str),
     /// A folder or a shared drive.
     Folder(String),
     Search(Query),
@@ -70,17 +68,10 @@ pub const ROUTES: &[&str] = &[
     "folder",
     "project",
     "search",
-    "doc",
-    "smartdoc",
-    "sheet",
-    "slide",
-    "base",
-    "board",
-    "pdf",
 ];
 
 /// The places in the list on the left, with their icons, in the groups and the order of the page. Their texts are
-/// `drive.page.<name>`, their addresses `#/<name>`.
+/// `drive.page.<name>`, their addresses `#/<name>`. Those of [`OFFICE`] lead out of Drive.
 pub const PLACES: [&[(&str, &str)]; 5] = [
     &[
         ("home", "home"),
@@ -104,8 +95,8 @@ pub const PLACES: [&[(&str, &str)]; 5] = [
     &[("trash", "delete"), ("storage", "cloud")],
     &[("activity", "history")],
 ];
-/// The kinds that have a place of their own, which are the apps of the Office.
-const KINDS: [&str; 7] = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"];
+/// The apps of the Office among them, each with a home of its own.
+pub const OFFICE: [&str; 7] = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"];
 
 impl Place {
     /// None where a route names no place of Drive.
@@ -156,7 +147,7 @@ impl Place {
                 return Some((Self::Folder(id(1)?), also));
             }
             Some("search") => Self::Search(Query::parse(route.get("q").unwrap_or_default())),
-            Some(name) => Self::Kind(KINDS.into_iter().find(|kind| *kind == name)?),
+            Some(_) => return None,
         };
         Some((place, Also::Nothing))
     }
@@ -194,7 +185,6 @@ impl Place {
             Self::Starred => "starred",
             Self::Trash => "trash",
             Self::Storage => "storage",
-            Self::Kind(kind) => kind,
             Self::Folder(_) => "folder",
             Self::Search(_) => "search",
             Self::Preview(_) => "preview",
@@ -236,11 +226,9 @@ mod tests {
         );
         assert_eq!(place("#/drive/share"), None);
         assert_eq!(place("#/chat"), None);
-        assert_eq!(
-            place("#/sheet"),
-            Some((Place::Kind("sheet"), Also::Nothing))
-        );
-        for (name, _) in PLACES.into_iter().flatten() {
+        assert_eq!(place("#/sheet"), None);
+        let own = PLACES.into_iter().flatten();
+        for (name, _) in own.filter(|(name, _)| !OFFICE.contains(name)) {
             let place = Place::named(name);
             assert_eq!(place.name(), *name);
             assert_eq!(Place::of(&place.route()).unwrap().0, place);

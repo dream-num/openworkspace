@@ -876,6 +876,7 @@
   "chat.shareFilesTitle": "有些人无法打开这些文件",
   "chat.shareWithConversation": "与此对话共享，访问权限随成员变化",
   "chat.shareWithPeople": "与这些人共享",
+  "chat.shared.commenter": "可评论",
   "chat.shared.editor": "可编辑",
   "chat.shared.viewer": "可查看",
   "chat.sharedFiles": "共享文件",

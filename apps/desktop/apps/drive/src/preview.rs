@@ -305,8 +305,9 @@ impl Preview {
                     .relative()
                     .child(
                         icon_button("preview-more", "more_vert", cx.text("drive.moreActions"))
-                            .dropdown_menu(move |menu, _, cx| {
-                                menus::on_files(menu, &drive, std::slice::from_ref(&chosen), cx)
+                            .dropdown_menu(move |menu, window, cx| {
+                                let chosen = std::slice::from_ref(&chosen);
+                                menus::on_files(menu, &drive, chosen, window, cx)
                             }),
                     )
                     .named("preview-more"),

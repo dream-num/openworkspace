@@ -27,6 +27,7 @@ pub struct Radio {
     under: Vec<AnyElement>,
     checked: bool,
     disabled: bool,
+    ring: f32,
     on_click: Option<Chosen>,
 }
 impl Radio {
@@ -39,8 +40,14 @@ impl Radio {
             under: vec![],
             checked: false,
             disabled: false,
+            ring: RING,
             on_click: None,
         }
+    }
+    /// Where the page draws it in a size of its own.
+    pub fn ring(mut self, size: f32) -> Self {
+        self.ring = size;
+        self
     }
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
@@ -94,7 +101,7 @@ impl RenderOnce for Radio {
             .flex_none()
             .items_center()
             .justify_center()
-            .size(px(RING))
+            .size(px(self.ring))
             .rounded_full()
             .map(|ring| {
                 if self.checked {

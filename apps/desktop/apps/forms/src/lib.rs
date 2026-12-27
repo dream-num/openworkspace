@@ -4,6 +4,7 @@
 
 mod builder;
 mod cover;
+mod delivery;
 mod draft;
 mod engine;
 mod fill;
@@ -69,6 +70,8 @@ pub fn entry() -> Entry {
         under: "forms",
         page: page!(One),
     });
+    // Sending one leads to where it is answered, or to its answers.
+    ows_ui::share::delivers("form", delivery::delivery);
     Entry {
         id: "forms",
         name: "forms.name",
@@ -389,6 +392,7 @@ mod tests {
                 include_str!("builder/theme.rs"),
                 include_str!("builder/written.rs"),
                 include_str!("cover.rs"),
+                include_str!("delivery.rs"),
                 include_str!("draft.rs"),
                 include_str!("engine.rs"),
                 include_str!("fill/control.rs"),

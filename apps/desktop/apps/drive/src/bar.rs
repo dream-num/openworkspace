@@ -11,7 +11,7 @@ use crate::{
     place::Place,
     query::{DAYS, LOCATIONS, Query, days_named, days_of},
 };
-use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
@@ -20,10 +20,11 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, When, Words, Workspace,
     parts::{
-        Worded, banner, column, glyph, heading, icon_button, main_head, menu_choice, menu_item,
-        quiet, row, small_button, symbol,
+        Worded, banner, column, heading, icon_button, main_head, menu_choice, menu_item, quiet,
+        row, small_button, symbol,
     },
     pieces::{segment, segments},
+    share::{Size, split},
     tip::Tip,
 };
 
@@ -90,7 +91,7 @@ impl Drive {
         }
     }
 
-    pub fn draw_head(&self, cx: &mut Context<Self>) -> Div {
+    pub fn draw_head(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let lists = self.place.lists_files() && self.asking.is_none();
         let head = main_head(cx)
             .child(
@@ -100,15 +101,11 @@ impl Drive {
                     .child(row().gap(px(2.)).children(self.draw_path(cx))),
             )
             .child(self.finder.clone())
-            .when(lists, |head| head.child(self.draw_layouts(cx)))
-            .children(match self.place {
-                Place::Kind(kind) => Some(self.draw_make(kind, cx)),
-                _ => None,
-            });
+            .when(lists, |head| head.child(self.draw_layouts(cx)));
         let tools = if !lists {
             None
         } else if self.choice.count() > 0 {
-            Some(self.draw_chosen(cx))
+            Some(self.draw_chosen(window, cx))
         } else if let Some(naming) = &self.drive_name {
             Some(naming.draw(cx).child(self.draw_order(self.sort(), cx)))
         } else {
@@ -300,21 +297,6 @@ impl Drive {
         notes
     }
 
-    /// Makes a file of the kind the place is for.
-    fn draw_make(&self, kind: &'static str, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let refusal = self.refusal(kind);
-        // The list beside it has the one filled button, which makes files of every kind.
-        small_button("make")
-            .icon(glyph("add"))
-            .worded(cx.text("drive.new"))
-            .disabled(refusal.is_some())
-            .when_some(refusal.filter(|why| !why.is_empty()), |button, why| {
-                button.tip(why)
-            })
-            .on_click(cx.listener(move |this, _, window, cx| this.make(kind, window, cx)))
-            .named("make")
-    }
-
     fn draw_filters(&self, cx: &mut Context<Self>) -> Div {
         let query = self.filters();
         let searching = matches!(self.place, Place::Search(_));
@@ -332,19 +314,15 @@ impl Drive {
                 )
             })
             .collect();
-        // Where all files are of one kind, it is told by the place.
-        let of_kind = matches!(self.place, Place::Kind(_));
-        if !of_kind {
-            chips.push(self.menu_chip(
-                "filter-type",
-                "drive.type",
-                query.kind.as_deref(),
-                offered,
-                |query, kind| query.kind = kind,
-                cx,
-            ));
-        }
-        if searching || of_kind {
+        chips.push(self.menu_chip(
+            "filter-type",
+            "drive.type",
+            query.kind.as_deref(),
+            offered,
+            |query, kind| query.kind = kind,
+            cx,
+        ));
+        if searching {
             chips.push(self.draw_people(query, cx));
         }
         chips.push(self.draw_days(query, cx));
@@ -658,7 +636,7 @@ impl Drive {
     }
 
     /// What can be done with the chosen files.
-    fn draw_chosen(&self, cx: &mut Context<Self>) -> Div {
+    fn draw_chosen(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let chosen = self.chosen();
         let view = cx.entity();
         let count = [("count", chosen.len().into())];
@@ -684,6 +662,18 @@ impl Drive {
                     .font_weight(ows_ui::MEDIUM)
                     .child(cx.text_with("drive.selected", &count)),
             );
+        // Who has a shared drive are its members.
+        let trashed = self.place == Place::Trash;
+        let shared = match &chosen[..] {
+            [file] if !trashed && file.trashed_at.is_none() && !file.is_drive() => {
+                Some(Self::shared(file))
+            }
+            _ => None,
+        };
+        tools = tools.children(shared.map(|file| {
+            let split = split(file, Size::Compact, None, window, cx);
+            div().flex_none().mr(px(6.)).child(split)
+        }));
         for action in menus::toolbar(self, &chosen, cx) {
             let act = action.act.clone();
             let view = view.clone();
@@ -752,7 +742,7 @@ impl Drive {
             .h(px(32.))
             .gap(px(12.))
             .pl(px(HEADS.0))
-            .pr(px(HEADS.1))
+            .pr(px(HEADS.1 + self.quick()))
             .border_b_1()
             .border_color(paint.outline_variant)
             .child(div().flex_1().child(head("name", cx)));

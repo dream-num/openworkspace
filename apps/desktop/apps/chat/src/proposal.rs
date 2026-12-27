@@ -20,7 +20,7 @@ use ows_ui::{
     tip::Tip,
 };
 
-const ROLES: [&str; 2] = ["viewer", "editor"];
+const ROLES: [&str; 3] = ["viewer", "commenter", "editor"];
 
 /// What becomes of the minutes of a meeting that is confirmed.
 #[derive(Clone)]

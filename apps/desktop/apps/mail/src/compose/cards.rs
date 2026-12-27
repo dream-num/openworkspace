@@ -21,6 +21,7 @@ use ows_ui::{
     parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
     pick::{choice_button, small_choice_button},
     radio::{Radio, RadioGroup},
+    share::{Shared, manage},
 };
 use picker::Picker;
 use serde::Deserialize;
@@ -55,6 +56,14 @@ impl Card {
             check: None,
         }
     }
+    /// A file that was shared from elsewhere: its id, its name and its kind.
+    pub fn shared((file, name, kind): (String, String, String)) -> Self {
+        Self {
+            copies: kind == "upload",
+            kind: Some(kind),
+            ..Self::named(file, name)
+        }
+    }
     fn link(&self, origin: &str) -> String {
         format!("{origin}/#/file/{}", self.file)
     }
@@ -75,6 +84,17 @@ impl Card {
         ["no_access", "unknown", "outside"]
             .iter()
             .all(|access| self.of_whom(access).is_empty())
+    }
+    /// Whether Drive's dialog can open it to somebody whom the mail goes to.
+    fn can_be_opened(&self) -> bool {
+        let share = matches!(&self.check, Some(Ok(check)) if check.share);
+        let shut = self.of_whom("no_access");
+        let outside = ["unknown", "outside"].iter();
+        share
+            && (shut.iter().any(|one| one.shareable != Some(false))
+                || outside
+                    .clone()
+                    .any(|access| !self.of_whom(access).is_empty()))
     }
     /// Who can be given access from here.
     fn grants(&self) -> Vec<String> {
@@ -226,7 +246,7 @@ impl Composer {
                     let this = cx.entity();
                     cx.defer(move |cx| {
                         let _ = window.update(cx, |_, window, cx| {
-                            this.update(cx, |this, cx| this.ask_access(true, window, cx));
+                            this.update(cx, |this, cx| this.ask_access(window, cx));
                         });
                     });
                 }
@@ -236,8 +256,8 @@ impl Composer {
         cx.notify();
     }
 
-    /// Names who cannot open what, and offers to give them access. `sends` when the mail goes after that.
-    fn ask_access(&mut self, sends: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// Names who cannot open what, and offers to give them access. The mail goes after that.
+    fn ask_access(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let shut: Vec<_> = self
             .cards
             .iter()
@@ -250,51 +270,41 @@ impl Composer {
             can,
             role: ROLES[0],
             cards: shut,
-            sends,
         });
         let title = if can {
             "mail.files.shareTitle"
         } else {
             "mail.files.shutTitle"
         };
-        let action = if sends {
-            "mail.compose.send"
-        } else {
-            "mail.files.share"
-        };
         let (shown, view) = (access.clone(), cx.entity().downgrade());
-        Ask::new(cx.text(title), cx.text(action)).width(520.).open(
-            move |_, _| shown.clone().into_any_element(),
-            move |_, cx| {
-                let access = access.read(cx);
-                let role = access.role;
-                let grants = access
-                    .cards
-                    .iter()
-                    .filter(|_| access.shares)
-                    .flat_map(|card| {
-                        let users = card.grants().into_iter();
-                        users.map(|user| (card.file.clone(), user))
-                    });
-                let grants: Vec<_> = grants.collect();
-                let _ = view.update(cx, |this, cx| this.grant(grants, role, sends, cx));
-                true
-            },
-            window,
-            cx,
-        );
+        Ask::new(cx.text(title), cx.text("mail.compose.send"))
+            .width(520.)
+            .open(
+                move |_, _| shown.clone().into_any_element(),
+                move |_, cx| {
+                    let access = access.read(cx);
+                    let role = access.role;
+                    let grants = access
+                        .cards
+                        .iter()
+                        .filter(|_| access.shares)
+                        .flat_map(|card| {
+                            let users = card.grants().into_iter();
+                            users.map(|user| (card.file.clone(), user))
+                        });
+                    let grants: Vec<_> = grants.collect();
+                    let _ = view.update(cx, |this, cx| this.grant(grants, role, cx));
+                    true
+                },
+                window,
+                cx,
+            );
     }
-    fn grant(
-        &mut self,
-        grants: Vec<(String, String)>,
-        role: &'static str,
-        sends: bool,
-        cx: &mut Context<Self>,
-    ) {
-        if grants.is_empty() && sends {
+    fn grant(&mut self, grants: Vec<(String, String)>, role: &'static str, cx: &mut Context<Self>) {
+        if grants.is_empty() {
             return self.let_go(cx);
         }
-        self.sending = sends;
+        self.sending = true;
         let give = move |api: ows_client::Api| -> Answer<()> {
             for (file, user) in grants {
                 let subject = json!({ "kind": "user", "id": user });
@@ -306,8 +316,7 @@ impl Composer {
         cx.work(give, move |this, answer, cx| {
             this.sending = false;
             match answer {
-                Ok(()) if sends => this.let_go(cx),
-                Ok(()) => this.check_cards(cx),
+                Ok(()) => this.let_go(cx),
                 Err(error) => this.problem = Some(cx.problem(&error)),
             }
             cx.notify();
@@ -352,10 +361,7 @@ impl Composer {
     fn add_cards(&mut self, hits: Vec<Hit>, cx: &mut Context<Self>) {
         for hit in hits {
             if !self.cards.iter().any(|card| card.file == hit.id) {
-                let mut card = Card::named(hit.id, hit.name);
-                card.copies = hit.kind == "upload";
-                card.kind = Some(hit.kind);
-                self.cards.push(card);
+                self.cards.push(Card::shared((hit.id, hit.name, hit.kind)));
             }
         }
         self.touch(cx);
@@ -395,6 +401,20 @@ impl Composer {
             .map(|card| self.draw_card(card, cx))
             .collect();
         Some(column().gap(px(8.)).children(cards))
+    }
+    /// The file for Drive's dialog. Once that closes it is asked again who can open the files.
+    fn shared(&self, card: &Card, cx: &mut Context<Self>) -> Shared {
+        let kind = card.kind.clone().unwrap_or_default();
+        let view = cx.entity().downgrade();
+        Shared::new(&card.file, kind, &card.name).closed(move |_, cx| {
+            let _ = view.update(cx, |this, cx| {
+                for card in &mut this.cards {
+                    card.check = None;
+                }
+                this.check_cards(cx);
+                cx.notify();
+            });
+        })
     }
     fn draw_card(&self, card: &Card, cx: &mut Context<Self>) -> Div {
         let (file, name) = (card.file.clone(), card.name.clone());
@@ -453,12 +473,13 @@ impl Composer {
             Some(Err(error)) => Some(quiet(cx.problem(error), cx)),
             _ => None,
         };
-        let share = (!card.grants().is_empty()).then(|| {
+        let share = card.can_be_opened().then(|| {
+            let shared = self.shared(card, cx);
             small_button(SharedString::from(format!("share {}", card.file)))
                 .ghost()
                 .text_color(cx.paint().primary)
                 .worded(cx.text("mail.compose.shareInDrive"))
-                .on_click(cx.listener(|this, _, window, cx| this.ask_access(false, window, cx)))
+                .on_click(move |_, window, cx| manage(shared.clone(), window, cx))
                 .named(format!("share {name}"))
         });
         column()
@@ -506,7 +527,6 @@ struct Access {
     can: bool,
     shares: bool,
     role: &'static str,
-    sends: bool,
 }
 impl Render for Access {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -556,7 +576,7 @@ impl Render for Access {
             .relative()
             .gap(px(12.))
             .children(shut)
-            .when(self.can && self.sends, |form| form.child(choices))
+            .when(self.can, |form| form.child(choices))
             .when(self.can && self.shares, |form| form.child(role))
             .when(!self.can, |form| {
                 form.child(quiet(cx.text("mail.files.cannotShare"), cx))

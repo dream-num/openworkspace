@@ -98,15 +98,20 @@ fn hosting(style: Style) {
     turn(&mut tour, &id, "review", |meeting| {
         meeting["postMinutes"]["reviewBeforePost"] != false
     });
-    press(&mut tour, "detail", "share-access");
-    let edits = format!("choose {}", said(style, "meet.afterMeeting.shareEditor"));
-    tour.click(&edits);
-    until_so(&mut tour, &id, |meeting| {
-        meeting["postMinutes"]["share"] == "editor"
-    });
+    for (role, name) in [("commenter", "Commenter"), ("editor", "Editor")] {
+        press(&mut tour, "detail", "share-access");
+        let name = said(style, &format!("meet.afterMeeting.share{name}"));
+        tour.click(&format!("choose {name}"));
+        until_so(&mut tour, &id, |meeting| {
+            meeting["postMinutes"]["share"] == role
+        });
+    }
     tour.shot("after-the-meeting");
     press(&mut tour, "detail", "post-to");
     let none = format!("choose {}", said(style, "meet.afterMeeting.noConversation"));
+    // The menu opens at what is chosen, and with many conversations its beginning is out of sight.
+    moment(&mut tour);
+    tour.scroll("choose Weekly briefing", -4000.);
     tour.click(&none);
     until_so(&mut tour, &id, |meeting| meeting["conversation"].is_null());
 }

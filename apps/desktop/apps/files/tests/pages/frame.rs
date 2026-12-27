@@ -162,10 +162,9 @@ pub(crate) async fn words(stages: &Stages) {
     stage.key("enter").await;
     stage.wait(&format!("name {renamed}")).await;
 
-    // What the page has a window of its own for.
-    stage.click("share").await;
-    stage.click("share-with").await;
-    page.wait("document.querySelector('[role=dialog]')").await;
+    // The ways to share are the client's own, and nothing of the page opens for them.
+    stage.click("share-options").await;
+    stage.wait("share manage").await;
     stage.shot("words-share").await;
     stage.key("escape").await;
     page.wait("!document.querySelector('[role=dialog]')").await;

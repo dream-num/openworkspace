@@ -1,6 +1,7 @@
 //! A field for people, as the page's `RecipientPicker` and `PeoplePicker`: those who are chosen stand in it before what
 //! is typed, and the list under it says who is found, by their kind.
 
+mod also;
 mod offer;
 
 use crate::{
@@ -13,7 +14,7 @@ use crate::{
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable,
     InteractiveElement, IntoElement, ParentElement, Render, ScrollHandle, SharedString, Styled,
-    Subscription, Window, canvas, div, px,
+    Subscription, Window, canvas, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
     Sizable,
@@ -211,6 +212,10 @@ pub struct People {
     /// Whether guests are left out.
     members_only: bool,
     without: Vec<String>,
+    /// Who is offered without being asked for, with what the list says of them.
+    also: Vec<(Someone, SharedString)>,
+    /// Whether it is as high as the field of a dialog for sharing.
+    tall: bool,
     _heard: Subscription,
 }
 impl EventEmitter<Chosen> for People {}
@@ -278,6 +283,8 @@ impl People {
             inline: false,
             members_only: false,
             without: vec![],
+            also: vec![],
+            tall: false,
             _heard: heard,
         }
     }
@@ -487,6 +494,7 @@ impl People {
                 found.push(one);
             }
         }
+        found.extend(self.also_found(cx));
         self.results = found;
         self.offer();
         self.at = 0;
@@ -609,6 +617,7 @@ impl Render for People {
                     paint.line()
                 })
                 .bg(paint.surface)
+                .map(|line| self.grown(line, focused, cx))
                 .cursor_text()
                 .on_mouse_down(
                     gpui::MouseButton::Left,

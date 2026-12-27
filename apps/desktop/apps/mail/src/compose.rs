@@ -33,6 +33,7 @@ use ows_ui::{
     CallError, Calls, Words, Workspace,
     parts::{confirm, toast, toast_problem},
     pick::{Chosen, People, Someone},
+    share::Letter,
 };
 use rich::Rich;
 use std::time::Duration;
@@ -45,6 +46,8 @@ const MOST: i64 = 25 * 1024 * 1024;
 pub enum Start {
     New,
     To(Vec<String>),
+    /// What was shared from somewhere else in the workspace.
+    Shared(Letter),
     Draft(String),
     Reply {
         message: Box<Message>,
@@ -252,6 +255,12 @@ impl Composer {
                 self.set_people(&self.to.clone(), &addresses, cx);
                 self.subject
                     .update(cx, |subject, cx| subject.focus(window, cx));
+            }
+            Start::Shared(letter) => {
+                self.to.focus_handle(cx).focus(window, cx);
+                self.set_subject(letter.subject, window, cx);
+                self.cards.extend(letter.file.map(cards::Card::shared));
+                text = letter.text;
             }
             Start::Draft(id) => return self.open_draft(id, window, cx),
             Start::Reply {

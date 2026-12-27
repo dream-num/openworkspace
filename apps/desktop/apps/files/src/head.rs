@@ -155,7 +155,7 @@ impl File {
             .map_or(0., |taken| taken + 6.);
         let linked = linked.and_then(|it| Linked::draw(&it, whole, is_board, cx));
         let wide = whole - left - 42. - buttons as f32 * 32. - 24. - taken;
-        let has = editor.map(|editor| editor.update(cx, |editor, cx| editor.bar(wide, cx)));
+        let has = editor.map(|editor| editor.update(cx, |editor, cx| editor.bar(wide, window, cx)));
         let Bar {
             lead,
             beside,

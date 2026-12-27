@@ -5,9 +5,10 @@ use crate::{
     disk::{CONVERTS, downloads},
 };
 use gpui::{Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
-use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_ui::{
     Named, Words, Workspace,
+    checkbox::Checkbox,
     fields::panel,
     parts::{Worded, button, column, field, quiet, row, small_button, symbol},
 };

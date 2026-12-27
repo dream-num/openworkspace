@@ -15,7 +15,6 @@ mod catalog;
 mod choosing;
 mod content;
 mod convert;
-mod cover;
 mod desk;
 mod details;
 mod disk;
@@ -89,6 +88,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/zh-CN.json"),
     );
     desk::offer();
+    ows_ui::share::draws(share::dialog);
     // A file that is shown here stands alone as a document does: at the right of the list, or in a window.
     apart::alone(Alone {
         under: &["drive", "preview"],
@@ -433,14 +433,11 @@ impl Drive {
                 .as_ref()
                 .is_none_or(|asking| asking.read(cx).id != id) =>
             {
-                let lead = if self.to_share.is_some() {
+                if self.to_share.is_some() {
                     // As for a folder that is not here: nothing of the place before stays around it.
                     self.show(Place::Folder(id.clone()), window, cx);
-                    ["drive.share.notHere", "drive.share.notHereHint"]
-                } else {
-                    ["drive.askAccess.title", "drive.askAccess.hint"]
-                };
-                self.asking = Some(cx.new(|cx| Asking::new(id, lead, window, cx)));
+                }
+                self.asking = Some(cx.new(|cx| Asking::new(id, window, cx)));
             }
             None => {}
         }
@@ -611,7 +608,7 @@ impl Render for Drive {
         let list = column()
             .relative()
             .size_full()
-            .child(self.draw_head(cx))
+            .child(self.draw_head(window, cx))
             .child(div().flex_1().min_h_0().child(match &self.activity {
                 Some(activity) => activity.clone().into_any_element(),
                 None => self.draw_files(cx),
@@ -677,8 +674,16 @@ mod tests {
                 include_str!("settings.rs"),
                 include_str!("share.rs"),
                 include_str!("share/adding.rs"),
+                include_str!("share/field.rs"),
+                include_str!("share/found.rs"),
                 include_str!("share/general.rs"),
+                include_str!("share/look.rs"),
+                include_str!("share/names.rs"),
+                include_str!("share/panel.rs"),
                 include_str!("share/people.rs"),
+                include_str!("share/public.rs"),
+                include_str!("share/rules.rs"),
+                include_str!("share/send.rs"),
                 include_str!("share/settings.rs"),
                 include_str!("side.rs"),
                 include_str!("templates.rs"),

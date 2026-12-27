@@ -246,6 +246,14 @@ What this looks like on a real Windows or Linux desktop has not been seen yet. O
 - **What the person decides**: which folders are kept, and which of the folders in them are not (`without`); names that are not synced (`ignore.rs`), which keep new files on their side and remove nothing that is synced already; the fastest upload and download; and a pause for an hour, until the next morning, or until they go on.
 - **Files that are fetched when they are opened** wait for the system's own way. On macOS that is a File Provider extension, a program of its own in the package that needs an app group and a provisioning profile, and so the project's signing. On Windows it is the Cloud Files API. A stand-in that only looks like a file would be read as empty by other programs, so until then a folder is either kept or left out, and what is left out is listed as only in Drive. What touches the disk is behind the trait `Files` for that. The marks in Finder and in Explorer come with the same extensions.
 
+## Sharing
+
+One button shares a thing in every app, as on the page since #1816: `ui/src/share.rs` has its two halves and what stands behind the arrow (manage access, copy the link, send it to a conversation or by mail), and Drive has the dialog, which opens over the place one is at (`apps/drive/src/share`).
+
+- **A kind that is no file** says how it is handed on, with `share::delivers`: a form is answered by one address and edited by another.
+- **A letter to Mail** waits under a key in Mail's address, for the account and the mailbox it was prepared for. Mail asks who of its readers can open the file before it sends, and nothing is granted before.
+- **A link for people without an account** is made here: the workspace is told the hash of what proves it, and the address is shown once.
+
 ## Talking to the agent, and sounds
 
 A person holds a key or the star in the client's bar, says what they want, and lets go: their agent has it. The rules are the page's `createVoiceHoldController`, written again without a window and a clock (`ui/src/voice/hold.rs`) and held to the page's own tests.

@@ -9,7 +9,7 @@ use crate::{
     place::{Place, Seen},
     transfers::{Job, Way},
 };
-use gpui::{App, ClipboardItem, Context, SharedString, Window, div, prelude::*};
+use gpui::{App, Context, SharedString, Window, div, prelude::*};
 use gpui_component::input::{InputState, SelectAll};
 use ows_api::drive::{DriveCreate, DriveCreateInput, FolderCreate, FolderCreateInput};
 use ows_api::forms::{FormCreate, FormCreateInput};
@@ -302,13 +302,6 @@ impl Drive {
                 this.read(cx);
             },
         );
-    }
-
-    pub fn copy_link(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
-        let address = Workspace::of(cx).api.address().to_string();
-        let link = format!("{address}/d/{}", file.id);
-        cx.write_to_clipboard(ClipboardItem::new_string(link));
-        self.say("drive.linkCopied", window, cx);
     }
 
     pub fn new_folder(&mut self, window: &mut Window, cx: &mut Context<Self>) {

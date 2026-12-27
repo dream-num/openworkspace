@@ -1,77 +1,88 @@
-//! The people who are being added: what they may do, and whether they are told.
+//! Those who are being added: what they may do, whether they are told, and what it means.
 
-use super::*;
-use ows_ui::parts::{Waits, bare, button};
+use super::{
+    field::has_department,
+    look::{Choice, Shape, choose, filled, impact, note},
+    panel::{Share, View},
+};
+use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
+use gpui_component::Disableable;
+use ows_ui::{
+    Named, Words, Workspace,
+    checkbox::Checkbox,
+    parts::{bare, button, row},
+};
 
 impl Share {
-    pub(super) fn draw_adding(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// The role of those who are added, beside the field.
+    pub(super) fn draw_new_role(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let view = cx.entity();
-        let to_people = self
-            .people
-            .read(cx)
-            .chosen()
-            .iter()
-            .any(|one| one.kind == "person");
-        let ticked = view.clone();
-        column()
-            .gap(px(12.))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(quiet(cx.text("drive.share.roleForNew"), cx))
-                    .child(select(
-                        "new-role",
-                        &self.role,
-                        self.offers(&self.role, cx),
-                        self.busy,
-                        move |role, _, cx| {
-                            view.update(cx, |this, cx| {
-                                this.role = role;
-                                cx.notify();
-                            });
-                        },
-                    )),
-            )
-            .children(
-                (to_people && Workspace::of(cx).has("notifications")).then(|| {
-                    tick(
-                        "notify",
-                        cx.text("drive.share.notifyPeople"),
-                        self.notify,
-                        false,
-                        move |on, _, cx| {
-                            ticked.update(cx, |this, cx| {
-                                this.notify = on;
-                                cx.notify();
-                            });
-                        },
-                    )
-                }),
-            )
-            .child(
-                row()
-                    .justify_end()
-                    .gap(px(8.))
-                    .child(
-                        bare(button("cancel"), cx)
-                            .label(cx.text("ui.cancel"))
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.people
-                                    .update(cx, |people, cx| people.clear(window, cx));
-                                this.view = View::People;
-                                cx.notify();
-                            }))
-                            .named("cancel"),
-                    )
-                    .child(
-                        button("send")
-                            .primary()
-                            .label(cx.text("drive.share"))
-                            .waits(self.busy, cx)
-                            .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
-                            .named("send"),
-                    ),
-            )
-            .into_any_element()
+        let choice = Choice {
+            name: "new-role".into(),
+            label: cx.text("drive.share.roleForNew"),
+            value: self.role.clone(),
+            offers: self.offers(&self.role, false, cx),
+            last: None,
+            off: self.busy,
+        };
+        choose(Shape::NEW, choice, cx, move |role, _, cx| {
+            view.update(cx, |this, cx| {
+                this.role = role;
+                cx.notify();
+            });
+        })
+    }
+
+    pub(super) fn draw_adding(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let chosen = self.field.read(cx).chosen();
+        let (nobody, department) = (chosen.is_empty(), has_department(chosen));
+        let tells = chosen.iter().any(|pick| pick.is_person());
+        let mut parts = vec![];
+        if tells && Workspace::of(cx).has("notifications") {
+            let words = cx.text("drive.share.notifyPeople");
+            let tick = Checkbox::new("notify")
+                .accessibility_label(words.clone())
+                // As far from the box as in the page's dialog, which is farther than elsewhere.
+                .child(div().pl(px(6.)).child(words))
+                .checked(self.notify)
+                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    this.notify = *on;
+                    cx.notify();
+                }));
+            let line = row().min_h(px(40.)).child(tick).named("notify");
+            parts.push(line.into_any_element());
+        }
+        if department {
+            let meant = cx.text("drive.share.departmentAccess");
+            parts.push(impact(meant, false, cx).into_any_element());
+        }
+        parts.push(note(cx.text("drive.share.send.directGrant"), cx).into_any_element());
+        parts.push(
+            row()
+                .mt(px(16.))
+                .justify_end()
+                .gap(px(8.))
+                .child(
+                    div()
+                        .relative()
+                        .child(
+                            bare(button("cancel"), cx)
+                                .px(px(16.))
+                                .label(cx.text("ui.cancel"))
+                                .disabled(self.busy)
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.turn(View::People, window, cx);
+                                })),
+                        )
+                        .named("cancel"),
+                )
+                .child(
+                    filled("send", cx.text("drive.share"), self.busy || nobody, cx)
+                        .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)))
+                        .named("send"),
+                )
+                .into_any_element(),
+        );
+        parts
     }
 }

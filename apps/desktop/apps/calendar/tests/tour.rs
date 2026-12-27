@@ -159,9 +159,13 @@ fn drop_event(tour: &mut Tour, event: &str) {
 }
 /// Something at the side, whose list is as long as the person has calendars.
 fn beside(tour: &mut Tour, name: &str) {
-    // The list has to be there first.
-    let me = tour.update(|_, cx| Workspace::of(cx).me.user.name.clone());
-    tour.wait(&format!("calendar {me}"));
+    // The list has to be there first, wherever it was scrolled to.
+    for _ in 0..200 {
+        if tour.first("calendar ").is_some() {
+            break;
+        }
+        tour.pass(Duration::from_millis(100));
+    }
     for step in 0..60 {
         if tour.sees(name) {
             return;

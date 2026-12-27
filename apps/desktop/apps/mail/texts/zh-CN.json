@@ -259,7 +259,6 @@
   "mail.files.select": "选择“{subject}”",
   "mail.files.selectPage": "选择本页全部邮件",
   "mail.files.sending": "正在上传…",
-  "mail.files.share": "共享",
   "mail.files.shareTitle": "要与他们共享吗？",
   "mail.files.shareWithThem": "与他们共享",
   "mail.files.shutTitle": "部分收件人可能无法打开这些文件",

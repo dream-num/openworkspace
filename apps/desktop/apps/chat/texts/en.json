@@ -876,6 +876,7 @@
   "chat.shareFilesTitle": "Some people can't open these files",
   "chat.shareWithConversation": "Share with this conversation, so access follows its members",
   "chat.shareWithPeople": "Share with these people",
+  "chat.shared.commenter": "Can comment",
   "chat.shared.editor": "Can edit",
   "chat.shared.viewer": "Can view",
   "chat.sharedFiles": "Shared files",

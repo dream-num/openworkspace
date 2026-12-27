@@ -259,7 +259,6 @@
   "mail.files.select": "Select {subject}",
   "mail.files.selectPage": "Select all messages on this page",
   "mail.files.sending": "Uploading…",
-  "mail.files.share": "Share",
   "mail.files.shareTitle": "Share with them?",
   "mail.files.shareWithThem": "Share with them",
   "mail.files.shutTitle": "Some recipients may not open these files",

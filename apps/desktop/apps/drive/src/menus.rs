@@ -14,6 +14,7 @@ use ows_ui::{
     Words,
     kind::look,
     parts::{menu_item, menu_words, symbol},
+    share::{Action as Way, entries},
     workspace::open_in_browser,
 };
 use std::rc::Rc;
@@ -31,6 +32,9 @@ pub struct Action {
     pub apart: bool,
     pub act: Act,
 }
+
+/// What opens into the ways to share a file.
+const SHARE: &str = "share";
 
 fn action(
     name: &'static str,
@@ -225,27 +229,16 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 move |this, window, cx| this.ask_what_to_tell(&told, window, cx),
             ));
         }
-        // Who has a shared drive are its members.
-        if !file.is_drive() {
-            let shared = file.clone();
-            out.push(
-                action(
-                    "share",
-                    "person_add",
-                    cx.text("drive.share"),
-                    move |this, window, cx| this.share(&shared, window, cx),
-                )
-                .allowed(file.capabilities.can_see_access)
-                .handy()
-                .apart(),
-            );
-        }
-        out.push(action(
-            "link",
-            "link",
-            cx.text("drive.copyLink"),
-            move |this, window, cx| this.copy_link(&file, window, cx),
-        ));
+        // The menu opens it into the ways to share.
+        out.push(
+            action(
+                SHARE,
+                "person_add",
+                cx.text("drive.share"),
+                move |this, window, cx| this.share(&file, window, cx),
+            )
+            .apart(),
+        );
     }
     if !files.iter().any(File::is_drive) {
         let moved = all.clone();
@@ -332,7 +325,26 @@ pub fn on_chosen(
     if chosen.is_empty() {
         return new_files(menu, view, window, cx);
     }
-    on_files(menu, view, &chosen, cx)
+    on_files(menu, view, &chosen, window, cx)
+}
+
+/// The ways to share a file. Who has a shared drive are its members, so of one there is the link alone.
+fn ways_to_share(
+    menu: PopupMenu,
+    action: &Action,
+    file: File,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
+    // The room that `menu_line` gives every other line of the menu.
+    let icon = symbol(action.icon).size(px(18.)).my(px(6.)).mr(px(6.));
+    let label = action.text.clone();
+    menu.submenu_with_icon(Some(icon), label, window, cx, move |menu, _, cx| {
+        let named = cx.text("drive.share");
+        let is_drive = file.is_drive();
+        let keeps = move |way: Way| !is_drive || way == Way::Copy;
+        entries(menu, &Drive::shared(&file), Some(named), keeps, cx)
+    })
 }
 
 /// The menu of these files.
@@ -340,6 +352,7 @@ pub fn on_files(
     menu: PopupMenu,
     view: &Entity<Drive>,
     files: &[File],
+    window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
     let actions = actions(view.read(cx), files, cx);
@@ -349,7 +362,11 @@ pub fn on_files(
         if action.apart {
             menu = menu.separator();
         }
-        menu = menu.item(item(action, view));
+        let shared = files.first().filter(|_| action.name == SHARE);
+        menu = match shared.cloned() {
+            Some(file) => ways_to_share(menu, action, file, window, cx),
+            None => menu.item(item(action, view)),
+        };
     }
     if !all_allowed {
         menu = menu.separator().label(cx.text("drive.askForAccess"));

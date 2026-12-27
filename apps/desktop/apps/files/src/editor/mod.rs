@@ -9,10 +9,7 @@ mod menu;
 mod pieces;
 mod tools;
 
-use crate::{
-    copy_link,
-    outline::{breathing, pill},
-};
+use crate::outline::{breathing, pill};
 pub(crate) use bar::{Bar, Shape, between};
 use colors::{Colors, Took};
 use find::{Find, Found};
@@ -27,11 +24,13 @@ use menu::{Chose, Menu, Wears};
 use ows_ui::{
     Named, Paints, Words, Workspace,
     parts::{column, row},
+    share::{self, Action, Shared},
 };
 use ows_web::{
     Happened, WebPage,
     frame::{
-        self, Command, Entry, Frame, Item, Kept, Keys, Kind, Layout, Panel, Place, Tool, Value,
+        self, Command, Entry, Frame, Head, Item, Kept, Keys, Kind, Layout, Panel, Place, Tool,
+        Value,
     },
 };
 pub(crate) use pieces::{bare, small_caret, tile};
@@ -98,12 +97,15 @@ enum At {
     Rest,
     Find,
     People,
-    Share,
 }
-/// Entries of the client's own: the star among the menus of a board, and what Share offers.
+/// An entry of the client's own: the star among the menus of a board.
 const STAR: &str = "own.star";
-const SHARE_WITH: &str = "share-with";
-const SHARE_LINK: &str = "share-link";
+/// Entries of the page's menu that the client does itself, over its own window.
+const SHARE: &str = "file.share.people";
+const LINK: &str = "file.share.link";
+/// The one that lists the protected parts of a file, and the kinds of files that have it.
+const PARTS: &str = "file.parts";
+const WITH_PARTS: [&str; 6] = ["doc", "smartdoc", "sheet", "slide", "board", "base"];
 enum Shown {
     Menu(Entity<Menu>),
     Colors(Entity<Colors>),
@@ -310,8 +312,43 @@ impl Editor {
     }
 
     /// Tells the page what was chosen, and gives it the keyboard back.
+    /// The file as sharing takes it, with the way to its protected parts.
+    fn shared(&self, head: &Head, cx: &mut Context<Self>) -> Shared {
+        let file = &head.file;
+        let mut shared = Shared::new(&file.id, &file.kind, file.name.to_string());
+        if WITH_PARTS.contains(&file.kind.as_str()) {
+            let view = cx.weak_entity();
+            shared.parts = Some(Rc::new(move |window, cx| {
+                let _ = view.update(cx, |this, cx| {
+                    let id = PARTS.to_owned();
+                    this.tell(Command::Run { id }, window, cx);
+                });
+            }));
+        }
+        shared
+    }
+    /// Shares the file where an entry of the page's own menu says so.
+    fn shares(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let way = match id {
+            SHARE => Action::Manage,
+            LINK => Action::Copy,
+            _ => return false,
+        };
+        let Some(head) = self.frame(cx).head.clone() else {
+            return false;
+        };
+        let shared = self.shared(&head, cx);
+        share::run(way, shared, window, cx);
+        true
+    }
+
     fn tell(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
         self.close(window, cx);
+        if let Command::Run { id } = &command
+            && self.shares(id, window, cx)
+        {
+            return;
+        }
         if self.is_ready(cx) {
             self.page.read(cx).tell(&command);
         }
@@ -395,24 +432,6 @@ impl Editor {
             At::Rest | At::People => {
                 self.focus.focus(window, cx);
                 self.show(at, Shown::Own, None, cx);
-            }
-            At::Share => {
-                let head = self.frame(cx).head.as_ref();
-                let off = head.and_then(|head| head.off.share.clone());
-                let entry = |id: &str, icon: &'static str, text, off| {
-                    Some(Item {
-                        id: id.into(),
-                        label: cx.text(text),
-                        icon: Some(icon.into()),
-                        off,
-                        ..Item::default()
-                    })
-                };
-                let entries = vec![
-                    entry(SHARE_WITH, "UserPlus", "files.editor.shareWith", off),
-                    entry(SHARE_LINK, "Link", "files.copyLink", None),
-                ];
-                self.list(at, entries, Layout::List, with_keys, window, cx);
             }
         }
     }
@@ -622,7 +641,6 @@ impl Editor {
                 let width = tool.map(|tool| tools::button_width(&tool, &frame.stand(id), cx));
                 Wears::List(width.unwrap_or_default())
             }
-            At::Share => Wears::Popover,
             _ => Wears::Menu,
         }
     }
@@ -634,15 +652,6 @@ impl Editor {
         };
         match (chose, from) {
             (Chose::Nothing, _) => self.close(window, cx),
-            (Chose::Entry(id), At::Share) if id == SHARE_LINK => {
-                let head = self.frame(cx).head.as_ref();
-                let file = head.map(|head| head.file.id.clone());
-                self.close(window, cx);
-                if let Some(file) = file {
-                    copy_link(&file, window, cx);
-                }
-            }
-            (Chose::Entry(_), At::Share) => self.tell(Command::Share, window, cx),
             (Chose::Entry(id), At::Menu(_)) if id == STAR => self.tell(Command::Star, window, cx),
             (Chose::Entry(id), At::Menus) => self.unfold(At::Menu(id.clone()), false, window, cx),
             (Chose::Entry(item), At::Tool(id)) => {
@@ -796,7 +805,7 @@ impl Editor {
         };
         let apart = match (at, &open.shown) {
             (_, Shown::Colors(_)) => 4.,
-            (At::Share | At::People, _) => 5.,
+            (At::People, _) => 5.,
             (At::Menu(id), _) if id == bar::ALL && self.shape == Shape::Board => 12.,
             (At::Menu(id), _) if id == bar::ALL => 10.,
             (At::Menu(_) | At::Menus, _) => 0.,
@@ -805,7 +814,7 @@ impl Editor {
         };
         // What stands at the end of its row opens towards the middle.
         let at_end = match at {
-            At::Share | At::People | At::Rest => true,
+            At::People | At::Rest => true,
             At::Menu(id) => id == bar::ALL && self.shape != Shape::Board,
             At::Tool(id) => {
                 let frame = self.frame(cx);

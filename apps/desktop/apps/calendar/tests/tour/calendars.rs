@@ -5,6 +5,7 @@ use ows_api::calendar::{
     AccessList, AccessListInput, CalendarList, CalendarListInput, WorklocationList,
     WorklocationListInput, calendar_list::Calendar,
 };
+use ows_api::organization::{GroupCreate, GroupCreateInput, GroupDelete, GroupDeleteInput};
 use ows_ui::{Language, When, tour::Tour};
 use std::time::Duration;
 
@@ -48,18 +49,56 @@ fn calendar(how: (&str, Language)) {
     }
     assert!(other, "it has the other name");
     tour.click("color #8e24aa");
-    tour.click("share-with");
-    tour.write("Grace");
-    tour.wait("found Grace Hopper");
-    tour.click("found Grace Hopper");
+    // Several are chosen first, and then all of them see it at one level.
+    let input = GroupCreateInput {
+        name: own("team"),
+        ..Default::default()
+    };
+    let team = ask::<GroupCreate>(&mut tour, &input);
+    let choose = |tour: &mut Tour, name: &str| {
+        tour.click("share-with");
+        tour.write(name);
+        tour.wait(&format!("found {name}"));
+        tour.shot("found");
+        tour.click(&format!("found {name}"));
+        tour.wait(&format!("picked {name}"));
+    };
+    choose(&mut tour, "Grace Hopper");
+    assert!(!tour.sees("done") && !tour.sees("organization"));
+    choose(&mut tour, &team.name);
     tour.shot("choosing");
+    // Share waits for what is typed, and whoever was chosen by mistake is let go.
+    tour.click(&format!("without {}", team.name));
+    tour.wait_gone(&format!("picked {}", team.name));
+    tour.click("share-with");
+    tour.write("zzz");
+    tour.click("share");
+    tour.pass(Duration::from_millis(300));
+    assert!(tour.sees("picked Grace Hopper"), "nothing is shared yet");
+    tour.keys("secondary-a backspace");
+    tour.click("forget");
+    tour.wait("done");
+    choose(&mut tour, &team.name);
+    choose(&mut tour, "Grace Hopper");
+    tour.click("level");
+    tour.shot("levels");
+    let reads = match how.1 {
+        Language::Chinese => {
+            "\u{67e5}\u{770b}\u{6240}\u{6709}\u{6d3b}\u{52a8}\u{8be6}\u{7ec6}\u{4fe1}\u{606f}"
+        }
+        Language::English => "See all event details",
+    };
+    tour.click(&format!("choose {reads}"));
     tour.click("share");
     tour.wait("shared Grace Hopper");
+    tour.wait(&format!("shared {}", team.name));
+    tour.wait("done");
     tour.shot("shared");
     let input = AccessListInput {
         calendar: made.id.clone(),
     };
     let access = ask::<AccessList>(&mut tour, &input);
+    assert!(access.entries.iter().all(|one| one.level == "read"));
     let mut subjects = access.entries.iter().map(|one| &one.subject);
     assert!(subjects.any(|one| one["kind"] == "user" && one["id"] != "local-user"));
 
@@ -89,6 +128,7 @@ fn calendar(how: (&str, Language)) {
     tour.wait_gone(&format!("calendar {renamed}"));
     tour.shot("deleted");
     assert!(!calendars(&mut tour).iter().any(|one| one.id == made.id));
+    ask::<GroupDelete>(&mut tour, &GroupDeleteInput { id: team.id });
 }
 const ICS: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Tour//EN\r\nBEGIN:VEVENT\r\nUID:NAME@tour.test\r\n\
 DTSTAMP:20261224T000000Z\r\nDTSTART:20261225T010000Z\r\nDTEND:20261225T020000Z\r\nSUMMARY:NAME\r\nEND:VEVENT\r\n\

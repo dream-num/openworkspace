@@ -24,6 +24,7 @@ use ows_ui::{
         tiny_button, toast_problem,
     },
     picture::picture,
+    share::{Shared, manage},
 };
 use serde_json::json;
 
@@ -264,14 +265,19 @@ impl Timeline {
             });
             menu_item("access remove", "", label).on_click(set(None))
         });
-        let route =
-            route_of(&card.r#ref.id, card.kind.as_deref().unwrap_or_default()).with("share", "1");
+        // What was changed in the dialog is on the card once it closes.
+        let (this, told) = (view.clone(), message.clone());
+        let kind = card.kind.clone().unwrap_or_default();
+        let shared = Shared::new(&card.r#ref.id, kind, card.name.clone().unwrap_or_default());
+        let shared = shared.closed(move |window, cx| {
+            this.update(cx, |this, cx| this.acted(&told, Ok(()), window, cx));
+        });
         let settings = menu_item(
             "access settings",
             "",
             cx.text("chat.cardAccess.openSettings"),
         );
-        let settings = settings.on_click(move |_, window, cx| open(route.clone(), window, cx));
+        let settings = settings.on_click(move |_, window, cx| manage(shared.clone(), window, cx));
         let items: Vec<PopupMenuItem> = roles.into_iter().chain(remove).collect();
         let menu = PopupMenu::build(window, cx, move |menu, _, _| {
             let menu = items.into_iter().fold(menu, PopupMenu::item);

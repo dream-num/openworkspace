@@ -14,8 +14,6 @@
   "files.editor.options": "{name}: more options",
   "files.editor.people": "People in this file ({count})",
   "files.editor.saveAgain": "Try again",
-  "files.editor.share": "Share",
-  "files.editor.shareWith": "Share with others",
   "files.editor.showMenus": "Show the menus",
   "files.editor.star": "Add star",
   "files.editor.unstar": "Remove star",

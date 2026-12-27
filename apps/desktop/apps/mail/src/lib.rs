@@ -623,6 +623,18 @@ impl Page for Mail {
         if let Some(address) = route.get("composeTo") {
             return self.compose(Start::To(told::split(address)), None, window, cx);
         }
+        // What was shared from somewhere else in the workspace, prepared for one of the mailboxes.
+        if let Some(key) = route.get("shared") {
+            let address = route.part(1).unwrap_or_default().to_owned();
+            let letter = ows_ui::share::take_letter(key, &address, cx);
+            if self.mailbox_of(&address).is_some() && self.mailbox != address {
+                self.show(address.clone(), View::Inbox, window, cx);
+            }
+            if let Some(letter) = letter {
+                self.compose(Start::Shared(letter), Some(address), window, cx);
+            }
+            return;
+        }
         if route.get("compose").is_some() {
             return self.compose(Start::New, None, window, cx);
         }

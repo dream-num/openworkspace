@@ -3,6 +3,7 @@ organization.audience.list
 organization.department.get
 organization.department.list
 organization.department.members
+organization.domain.list
 organization.group.add
 organization.group.browse
 organization.group.create
@@ -34,3 +35,4 @@ organization.member.list
 organization.organization.get
 organization.people.get
 organization.role.list
+organization.trusteddomain.list

@@ -14,16 +14,17 @@ use gpui::{
     Role, SharedString, Size, Stateful, Window, div, prelude::*, px, size,
 };
 use gpui_component::{
+    Disableable,
     button::ButtonVariants,
-    checkbox::Checkbox,
     menu::{ContextMenuExt, DropdownMenu},
     scroll::ScrollableElement,
     v_virtual_list,
 };
 use ows_ui::{
     Loaded, Named, Paints, When, Words, Workspace,
+    checkbox::Checkbox,
     parts::{
-        Worded, chip, empty, failed, glyph, icon_button, lifted, measured, quiet, row,
+        Worded, chip, empty, failed, glyph, icon_button, lifted, measured, on_row, quiet, row,
         small_button, symbol, waiting_rows,
     },
     when,
@@ -43,6 +44,9 @@ const FOLDER: f32 = 48.;
 /// What a name needs, with the icon before it and the button after it.
 const NAME: f32 = 300.;
 const GAP: f32 = 12.;
+/// What the three quick buttons of a line need, and how wide a list has them.
+const QUICK: f32 = 3. * 32.;
+const WITH_QUICK: f32 = 860.;
 /// What more there is between the folders and the files, where both are cards.
 const PART: f32 = 12.;
 /// From the edge of the list to what its rows are filled with, so that a row can have a ground of its own there.
@@ -343,7 +347,6 @@ impl Drive {
                 Some("drive.filesOthersShareAppearHere"),
             ),
             Place::Recent => ("folder", "drive.noRecentFiles", None),
-            Place::Kind(kind) => (ows_ui::kind::look(kind, cx).0, "drive.noFilesHereYet", None),
             Place::Drives => (
                 "folder_special",
                 "drive.noProjectsYet",
@@ -366,7 +369,7 @@ impl Drive {
         let creation = self.creation.ready();
         creation.is_none_or(|policy| policy.allow_file_creation)
             && match &self.place {
-                Place::Home | Place::Mine | Place::Recent | Place::Starred | Place::Kind(_) => true,
+                Place::Home | Place::Mine | Place::Recent | Place::Starred => true,
                 Place::Folder(_) => self.folder().is_some_and(|folder| {
                     folder.capabilities.can_create_child
                         && !self.files().is_some_and(|files| files.in_trash(&folder.id))
@@ -585,6 +588,16 @@ impl Drive {
 
     /// What the columns beside the name are, for the place that is open: their texts, and how wide each is. Beside the
     /// details of a file there are fewer of them, so that names can still be read.
+    /// The room at the end of a line for what is done most, in a place that has it and a list that is wide enough.
+    pub fn quick(&self) -> f32 {
+        let has = self.place != Place::Trash && self.place != Place::Drives;
+        if has && f32::from(self.width) >= WITH_QUICK {
+            QUICK
+        } else {
+            0.
+        }
+    }
+
     pub fn columns(&self) -> &'static [(&'static str, f32)] {
         let columns: &'static [(&'static str, f32)] = match &self.place {
             Place::Home => &[("reason", 200.), ("owner", 140.), ("location", 140.)],
@@ -593,16 +606,12 @@ impl Drive {
             Place::Storage => &[("modified", 140.), ("size", 110.)],
             Place::Recent => &[("owner", 140.), ("opened", 140.), ("location", 140.)],
             Place::Search(_) => &[("modified", 140.), ("owner", 140.), ("location", 140.)],
-            Place::Kind(_) if self.sort().by == By::Modified => {
-                &[("owner", 140.), ("modified", 140.), ("location", 140.)]
-            }
-            Place::Kind(_) => &[("owner", 140.), ("opened", 140.), ("location", 140.)],
             _ if self.sort().by == By::Opened => {
                 &[("owner", 140.), ("opened", 140.), ("size", 90.)]
             }
             _ => &[("owner", 140.), ("modified", 140.), ("size", 90.)],
         };
-        let mut room = f32::from(self.width) - NAME;
+        let mut room = f32::from(self.width) - NAME - self.quick();
         let fit = columns
             .iter()
             .take_while(|(_, width)| {
@@ -755,9 +764,59 @@ impl Drive {
                         }),
                 )
             }))
-            .child(self.more_button(file, cx));
+            .child(
+                row()
+                    .flex_none()
+                    .children((self.quick() > 0.).then(|| self.quick_buttons(file, cx)))
+                    .child(self.more_button(file, cx)),
+            );
         self.active(line, file, cx)
             .named(format!("file {}", file.name))
+    }
+
+    /// What is done most, at the end of a line under the pointer: sharing, a name, a star.
+    fn quick_buttons(&self, file: &File, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        type Does = fn(&mut Drive, &File, &mut Window, &mut Context<Drive>);
+        let starred = file.is_starred();
+        let star = if starred {
+            ("star-fill", "drive.removeFromStarred")
+        } else {
+            ("star", "drive.addToStarred")
+        };
+        let quick: [(&str, &str, &str, bool, Does); 3] = [
+            ("share", "person_add", "drive.share", true, Drive::share),
+            (
+                "rename",
+                "edit",
+                "drive.rename",
+                file.capabilities.can_edit,
+                Drive::rename,
+            ),
+            ("star", star.0, star.1, true, |this, file, window, cx| {
+                this.star(vec![file.clone()], !file.is_starred(), window, cx);
+            }),
+        ];
+        let id = file.id.clone();
+        row()
+            .flex_none()
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .children(quick.map(|(name, icon, label, allowed, does)| {
+                let (view, file) = (cx.entity(), file.clone());
+                let label = cx.text(label);
+                let id = SharedString::from(format!("{name} {id}"));
+                let called = format!("quick {name} {}", file.name);
+                on_row(id.clone(), "file", move |focus| {
+                    icon_button(id, icon, label)
+                        .track_focus(focus)
+                        .size(px(32.))
+                        .disabled(!allowed)
+                        .on_click(move |_, window, cx| {
+                            view.update(cx, |this, cx| does(this, &file, window, cx));
+                        })
+                        .named(called)
+                        .into_any_element()
+                })
+            }))
     }
 
     /// The mark of a file, which gives way to the box that chooses it: under the pointer, and while it is chosen. The

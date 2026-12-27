@@ -47,6 +47,14 @@ impl Offer {
             direct: None,
         }
     }
+    /// The same for somebody the address book was not asked for.
+    pub fn said(one: Someone, under: SharedString) -> Self {
+        Self {
+            one,
+            under,
+            direct: None,
+        }
+    }
     /// The department it is, and whether without those below it.
     fn department(&self) -> Option<(&str, bool)> {
         let id = self.one.id.strip_prefix("dept-group:")?;

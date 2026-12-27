@@ -19,8 +19,9 @@ use ows_ui::{
     pick::choice_button,
 };
 
-const SHARES: [(&str, &str); 2] = [
+const SHARES: [(&str, &str); 3] = [
     ("viewer", "meet.afterMeeting.shareViewer"),
+    ("commenter", "meet.afterMeeting.shareCommenter"),
     ("editor", "meet.afterMeeting.shareEditor"),
 ];
 

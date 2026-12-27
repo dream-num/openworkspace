@@ -49,6 +49,12 @@ impl Person {
             .call_value(id, &input)
             .unwrap_or_else(|error| panic!("{id}: {error:?}"))
     }
+    /// Takes away for good what they made for a walk.
+    fn destroy(&self, id: &str) {
+        self.call("drive.file.trash", json!({ "id": id }));
+        let path = format!("/workspace-api/files/{id}");
+        let _: Value = self.0.delete(&path).unwrap();
+    }
     /// A file as they have it, by its name.
     fn file(&self, name: &str) -> Option<Value> {
         let files: Vec<Value> = self.0.get("/workspace-api/files").unwrap();

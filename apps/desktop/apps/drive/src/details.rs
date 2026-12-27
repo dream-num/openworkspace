@@ -2,7 +2,7 @@
 //! and versions. The page shows the same in a dialog, `platform/client-core/src/FileDetails.tsx`; here it stays open and
 //! follows the file that is chosen.
 
-use crate::{Drive, bar::SOURCES, cover, file::File, labels::Labels, review::Review};
+use crate::{Drive, bar::SOURCES, file::File, labels::Labels, review::Review};
 use gpui::{
     App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
     Subscription, WeakEntity, Window, div, prelude::*, px,
@@ -21,6 +21,7 @@ use ows_ui::{
     },
     picture::picture,
     pieces::{tab, tabs},
+    start::cover,
     when,
 };
 

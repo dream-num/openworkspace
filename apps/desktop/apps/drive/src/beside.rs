@@ -4,7 +4,7 @@
 
 use crate::{
     Drive, go, menus,
-    place::{PLACES, Place},
+    place::{OFFICE, PLACES, Place},
 };
 use gpui::{AnyElement, Context, Entity, IntoElement, Pixels, ScrollStrategy, div, prelude::*, px};
 use gpui_component::{
@@ -12,7 +12,7 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu},
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace,
+    Named, Paints, Route, Words, Workspace,
     edge::Limits,
     parts::{SIDE, button, column, glyph, heading, icon_button, main_head, menu_item, row, symbol},
     workspace::Neighbor,
@@ -160,10 +160,17 @@ fn places_menu(menu: PopupMenu, view: &Entity<Drive>, cx: &mut Context<PopupMenu
             menu = menu.separator();
         }
         for (name, icon) in *places {
-            let place = Place::named(name);
-            if matches!(place, Place::Kind(_)) && !office {
+            if OFFICE.contains(name) {
+                if office {
+                    let text = cx.text(&format!("drive.page.{name}"));
+                    let app = menu_item(format!("to {name}"), icon, text);
+                    menu = menu.item(app.on_click(move |_, window, cx| {
+                        ows_ui::open(Route::of([*name]), window, cx);
+                    }));
+                }
                 continue;
             }
+            let place = Place::named(name);
             let drive = view.read(cx);
             let (text, open) = (drive.title_of(&place, cx), drive.is_open(&place));
             let to = place.clone();

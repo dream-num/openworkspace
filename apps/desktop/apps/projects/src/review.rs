@@ -9,12 +9,13 @@ use ows_api::projects::{
     self as api, project_report_generate::Report, project_report_list::Report as Report2,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Route, Words, open, open_link,
+    Calls, Loaded, Named, Off, Words, open_link,
     parts::{
         Ask, Waits, Worded, button, card, column, failed, field, glyph, quiet, row, small_button,
         symbol, toast_problem, waiting_rows,
     },
     pieces::{app_color, soft_tile},
+    share::{Shared, manage},
 };
 use serde_json::json;
 
@@ -108,7 +109,8 @@ fn share(report: &Report2, window: &mut Window, cx: &mut App) {
         SharedString::from(report.title.clone()),
         report.href.clone(),
     );
-    let file = report.resource.id.clone();
+    let shared =
+        Shared::new(report.resource.id.clone(), "doc", report.title.clone()).role("viewer");
     Ask::new(
         cx.text("projects.review.shareTitle"),
         cx.text("projects.review.audience"),
@@ -135,7 +137,7 @@ fn share(report: &Report2, window: &mut Window, cx: &mut App) {
                 .into_any_element()
         },
         move |window, cx| {
-            open(Route::of(["drive", "share", file.as_str()]), window, cx);
+            manage(shared.clone(), window, cx);
             true
         },
         window,

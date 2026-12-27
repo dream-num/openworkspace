@@ -28,6 +28,7 @@ use ows_ui::{
     },
     pieces::{star, tab},
     place::Head,
+    share::{Shared, manage},
 };
 use serde_json::json;
 use std::rc::Rc;
@@ -406,8 +407,7 @@ impl One {
     /// Who else works on it is said of the file that its answers go to.
     fn share(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(form) = self.form(cx) {
-            let to = Route::of(["drive", "share", &form.base_file_id]);
-            ows_ui::open(to, window, cx);
+            manage(Shared::new(&form.base_file_id, "base", ""), window, cx);
         }
     }
     fn publish(&mut self, window: &mut Window, cx: &mut Context<Self>) {

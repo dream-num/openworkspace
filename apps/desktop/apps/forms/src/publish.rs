@@ -23,13 +23,14 @@ use ows_api::{
     organization::{DepartmentList, DepartmentListInput, RoleList, RoleListInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, fields,
+    Calls, Loaded, Named, Paints, Words, fields,
     parts::{
         self, Waits, Worded, button, column, failed, framed, menu_item, row, small_button, switch,
         symbol, tiny_icon_button, toast, toast_with, waiting,
     },
     pick::People,
     route::encode,
+    share::{Shared, manage},
 };
 use serde_json::{Value, json};
 use std::{rc::Rc, time::Duration};
@@ -521,7 +522,6 @@ impl Publish {
     /// Who else may change the form: that is said of the file its answers go to.
     fn draw_others(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
         let base = self.form.base.clone()?;
-        let to = Route::of(["drive", "share", &base]);
         let share = soft(small_button("share-form"), cx)
             .bg(cx.paint().surface)
             .icon(symbol("person_add").size(px(16.)))
@@ -529,8 +529,8 @@ impl Publish {
             .disabled(self.busy)
             .on_click(move |_, window, cx| {
                 window.close_dialog(cx);
-                let to = to.clone();
-                window.defer(cx, move |window, cx| ows_ui::open(to, window, cx));
+                let shared = Shared::new(&base, "base", "");
+                window.defer(cx, move |window, cx| manage(shared, window, cx));
             })
             .named("share-form");
         let words = column()
@@ -674,7 +674,7 @@ fn answered<'a>(link: &str, given: impl Iterator<Item = (&'a str, String)>) -> O
 }
 
 /// Whether nobody can fill the form in without being signed in, by what it asks and how it takes answers.
-fn needs_sign_in(form: &Definition) -> bool {
+pub fn needs_sign_in(form: &Definition) -> bool {
     let how = &form.publishing;
     how.limit_one_response
         || how.allow_edit_after_submit

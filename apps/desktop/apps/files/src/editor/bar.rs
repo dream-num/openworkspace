@@ -9,17 +9,14 @@ use super::{
 use crate::outline::{breathing, pill};
 use gpui::{
     AnyElement, App, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, div, prelude::FluentBuilder, px,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
 };
-use gpui_component::{
-    Disableable,
-    button::{ButtonCustomVariant, ButtonVariants},
-};
+use gpui_component::Disableable;
 use ows_ui::{
     MEDIUM, Named, Paints, Words, kind,
-    look::over,
-    parts::{base_button, row, wide},
+    parts::{row, wide},
     people::person,
+    share::{Size, split},
     tip::Tip,
 };
 use ows_web::frame::{Command, Head, Named as Person, Saving, Tool};
@@ -104,11 +101,8 @@ fn acts_width(head: &Head, wide_enough: bool, cx: &App) -> f32 {
     let room = |has: bool, wide: f32| if has { wide + GAP } else { 0. };
     let actions = head.actions.iter();
     let actions = actions.map(|tool| Editor::action_width(tool, cx) + GAP);
-    let label = cx.text("files.editor.share");
-    let share = match wide_enough {
-        true => wide(&label, 13., MEDIUM, cx).ceil() + 72.,
-        false => 64.,
-    };
+    let word = wide(&cx.text("ui.share"), 14., MEDIUM, cx).ceil();
+    let share = Size::of_head(wide_enough).wide(word);
     let faces = room(!head.people.is_empty(), FACES);
     let rounds = room(head.has.history, 32.) + room(head.has.comments, 32.);
     faces + rounds + actions.sum::<f32>() + share + 12.
@@ -146,7 +140,7 @@ impl Editor {
 
     /// What stands in the bar, where there are `wide` for the menus and the acts. Nothing until the page says what its
     /// frame holds.
-    pub(crate) fn bar(&mut self, wide: f32, cx: &mut Context<Self>) -> Bar {
+    pub(crate) fn bar(&mut self, wide: f32, window: &Window, cx: &mut Context<Self>) -> Bar {
         // The bar is drawn before anything else of the frame.
         self.lists.borrow_mut().clear();
         self.wide = wide;
@@ -244,7 +238,7 @@ impl Editor {
             .children(self.faces(head, cx))
             .when(!is_board, |end| end.children(self.rounds(head, cx)))
             .children(actions)
-            .child(self.share(is_board, has_room, cx))
+            .child(self.share(head, has_room, window, cx))
             .children(more)
             .relative()
             .named(if ready { "acts" } else { "acts-waiting" });
@@ -429,38 +423,22 @@ impl Editor {
         Some(state.into_any_element())
     }
 
-    /// Who may see the file, and the way to its link.
-    fn share(&self, is_board: bool, has_room: bool, cx: &mut Context<Self>) -> gpui::Div {
-        let paint = cx.paint();
-        let ground = paint.success;
-        let darker = |share| over(gpui::black(), share, ground);
-        let look = ButtonCustomVariant::new(cx)
-            .foreground(paint.on_success)
-            .hover(darker(0.06))
-            .hover_foreground(paint.on_success)
-            .active(darker(0.12));
-        let label = cx.text("files.editor.share");
-        let icon = own("Lock", if is_board { 16. } else { 18. }, self.frame(cx), cx);
-        let text = has_room.then(|| words(label.clone()).font_weight(MEDIUM));
-        let open = self.is_open(&At::Share);
-        let button = base_button("share")
-            .custom(look)
-            .bg(if open { darker(0.06) } else { ground })
-            .text_color(paint.on_success)
-            .h(px(if is_board { 30. } else { 32. }))
-            .pl(px(if is_board { 10. } else { 12. }))
-            .pr(px(if is_board { 8. } else { 10. }))
-            .rounded(px(6.))
-            .accessibility_label(label)
-            .child(
-                row()
-                    .gap(px(6.))
-                    .children(icon)
-                    .children(text)
-                    .child(small_caret(18.).ml(px(2.))),
-            )
-            .named("share");
-        self.opener(At::Share, button, false, cx)
+    /// Who has the file, and behind its arrow the other ways to share it.
+    fn share(
+        &self,
+        head: &Head,
+        has_room: bool,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let shared = self.shared(head, cx);
+        split(
+            shared,
+            Size::of_head(has_room),
+            head.off.share.clone(),
+            window,
+            cx,
+        )
     }
 
     /// Who else is in the file. Their names stand under their pictures.

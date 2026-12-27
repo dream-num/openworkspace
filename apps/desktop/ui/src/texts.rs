@@ -451,6 +451,7 @@ mod tests {
                 include_str!("cards.rs"),
                 include_str!("form.rs"),
                 include_str!("records.rs"),
+                include_str!("share.rs"),
                 include_str!("workspace.rs"),
                 include_str!("start.rs"),
                 include_str!("start/gallery.rs"),

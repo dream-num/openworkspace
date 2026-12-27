@@ -454,9 +454,7 @@ impl File {
 }
 
 fn copy_link(id: &str, window: &mut Window, cx: &mut App) {
-    let route = Route::of(["file", id]);
-    let link = format!("{}/{route}", Workspace::of(cx).api.address());
-    cx.write_to_clipboard(ClipboardItem::new_string(link));
+    cx.write_to_clipboard(ClipboardItem::new_string(ows_ui::share::link(id, cx)));
     toast(cx.text("files.linkCopied"), window, cx);
 }
 
