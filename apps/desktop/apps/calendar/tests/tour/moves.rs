@@ -103,7 +103,8 @@ fn repeats(how: (&str, Language), hour: f32) {
         return;
     };
     let title = own("series");
-    let spot = at(&mut tour, 0, hour);
+    // The person's to-dos are planned for today and tomorrow, and would hear the press.
+    let spot = at(&mut tour, 3, hour);
     tour.click_at(spot);
     tour.wait("event-title");
     tour.write(&title);

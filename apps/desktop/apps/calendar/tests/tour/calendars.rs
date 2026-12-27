@@ -201,6 +201,7 @@ fn day(how: (&str, Language), days: i32) {
     tour.shot("discover");
     tour.click("done");
     tour.wait_gone("discover-search");
+    beside(&mut tour, "insights");
     tour.click("insights");
     tour.wait("insights-found");
     tour.shot("insights");
