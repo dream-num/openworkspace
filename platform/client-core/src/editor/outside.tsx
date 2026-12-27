@@ -30,6 +30,21 @@ import type { EditorContext } from "./session";
 /** Whether the program around this page draws the frame. It says so before the page starts, and in this version. */
 export const drawnOutside = () => document.documentElement.dataset.editorChrome === String(EDITOR_CHROME);
 
+/**
+ * WebKit answers "auto" to the first question for the size of an element that has only just come into the page. Univer's
+ * engine takes the size of its canvas' room that way as soon as the canvas is in it, has none, and Slides then draws the
+ * slide half a page away from its place for as long as it is open (Univer 1.7.0, WebKit 26). An element that was asked
+ * for its box has a size.
+ */
+function answerFirstSizes() {
+  const ask = window.getComputedStyle;
+  window.getComputedStyle = (element, part) => {
+    if (element.lastElementChild instanceof HTMLCanvasElement) element.getBoundingClientRect();
+    return ask.call(window, element, part);
+  };
+}
+if (drawnOutside()) answerFirstSizes();
+
 type Context = EditorContext;
 type Tool = Exclude<ToolEntry<Context>, "separator">;
 type ToolMenu = Extract<Tool, { type: "menu" }>;

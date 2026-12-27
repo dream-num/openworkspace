@@ -233,6 +233,35 @@ test("only the page's own window is heard, and only a frame of this version is l
   expect((await other.heard()).head).toBeNull();
 });
 
+// WebKit draws the page in the client on macOS and Linux. It answers "auto" to the first question for the size of an
+// element that has only just come into the page.
+test("a slide stands in its place where a canvas' room has no size at first", async ({ page, request }) => {
+  test.slow();
+  const deck = await tool(request, "office_document_create", { kind: "slide", name: "Opening" });
+  await page.addInitScript(() => {
+    const measured = new WeakSet<Element>(), box = Element.prototype.getBoundingClientRect, ask = window.getComputedStyle;
+    Element.prototype.getBoundingClientRect = function () { measured.add(this); return box.call(this); };
+    window.getComputedStyle = (element, part) => {
+      const style = ask.call(window, element, part);
+      if (measured.has(element) || !(element.lastElementChild instanceof HTMLCanvasElement)) return style;
+      measured.add(element);
+      return new Proxy(style, {
+        get(of, key) {
+          const value: unknown = key === "width" || key === "height" ? "auto" : Reflect.get(of, key, of);
+          return typeof value === "function" ? value.bind(of) : value;
+        },
+      });
+    };
+  });
+  const client = await around(page);
+  await page.goto(`/#/file/${deck.id}`);
+  await client.ready();
+  // The ground around the slide reaches into the canvas' last corner, and does not when the slide stands half a page away.
+  const corner = () => page.locator("[data-slide-canvas-host] > canvas").evaluate((canvas: HTMLCanvasElement) =>
+    canvas.getContext("2d")!.getImageData(canvas.width - 40, canvas.height - 40, 1, 1).data[3]);
+  await expect.poll(corner).toBe(255);
+});
+
 test("the projects of a file are left to the program around it", async ({ page, request }) => {
   test.slow();
   const { book } = await madeSheet(request);
