@@ -8,20 +8,24 @@ type Candidate = Pick<AppManifest, "id" | "offered" | "offeredEvents">;
 /** Check candidates before showing them. A late answer cannot add an entry for a previous workspace or person. */
 export function useOffered<T extends Candidate>(candidates: readonly T[]) {
   const [offered, setOffered] = useState<{ candidates: readonly T[]; ids: ReadonlySet<string> }>();
-  const [revision, setRevision] = useState(0);
-  const refresh = useCallback(() => setRevision(value => value + 1), []);
+  const [check, setCheck] = useState({ turn: 0, refresh: false });
+  const refresh = useCallback(() => setCheck(({ turn }) => ({ turn: turn + 1, refresh: true })), []);
   const watched = candidates.some(item => item.offeredEvents?.length);
   useLiveEvents(candidates.flatMap(item => item.offeredEvents ?? []), refresh, refresh);
 
-  // A different window may have changed the configuration without sending this person an event.
+  // The live channel sends the events about AI features to nobody yet: nothing decides who may read them. So the page
+  // also asks when the person comes back to the window or goes to another page, where a recent "ready" is good enough.
   useEffect(() => {
     if (!watched) return;
+    const revisit = () => setCheck(({ turn }) => ({ turn: turn + 1, refresh: false }));
     // A refresh clears even in-flight availability checks. Feature changes can leave the session object identical.
     const unsubscribe = subscribeSession(refresh);
     window.addEventListener("focus", refresh);
+    window.addEventListener("hashchange", revisit);
     return () => {
       unsubscribe();
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("hashchange", revisit);
     };
   }, [watched, refresh]);
 
@@ -29,7 +33,7 @@ export function useOffered<T extends Candidate>(candidates: readonly T[]) {
     let live = true;
     for (const item of candidates) {
       if (!item.offered) continue;
-      void item.offered({ refresh: revision > 0 }).catch(() => false).then(yes => {
+      void item.offered({ refresh: check.refresh }).then(yes => {
         if (!live) return;
         setOffered(previous => {
           const current = previous?.candidates === candidates ? previous.ids : undefined;
@@ -39,10 +43,10 @@ export function useOffered<T extends Candidate>(candidates: readonly T[]) {
           else ids.delete(item.id);
           return { candidates, ids };
         });
-      });
+      }, () => { /* A check that failed says nothing: an open panel stays, and what was never confirmed stays hidden. */ });
     }
     return () => { live = false; };
-  }, [candidates, revision]);
+  }, [candidates, check]);
 
   return useMemo(() => candidates.filter(item =>
     !item.offered || (offered?.candidates === candidates && offered.ids.has(item.id))
