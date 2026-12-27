@@ -166,6 +166,13 @@ Two things are on the page alone: a change the agent prepares for what is select
 - **Closing** asks `Page::leave`, which answers once what is written is saved. The size is kept for each kind.
 - **A double click** is `apart::Pressed`: the first press opens the thing at once and is remembered with what stood there before; the second, wherever it lands, takes it into a window.
 
+## The homes of Office
+
+`apps/office` has seven apps, Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboard and PDF, each the page's `ProductHome.tsx` with one kind of file: the templates, the files of that kind and the way to bring one in. A file itself is the page's editor and opens beside the list as every file does.
+
+- **The templates are the page's.** `build.rs` reads them, their pictures and the words about them out of `modules/office/client`, so that a template added there is here with the next build. The pictures take 2.5 MB of the package, and are there before the workspace has answered.
+- **The parts are shared**: `ui/src/start` has the templates with their gallery, their preview and those of the organization, and the files in cards and lines. Sites uses all of it and Forms its parts.
+
 ## Forms
 
 A form is drawn by the client from its making to its answers (`apps/forms`), without a page. `model.rs` is the page's own model, and what a newer server adds to a form is kept as it came, so that saving one here loses nothing. `engine.rs` follows `platform/core/src/forms.ts` rule for rule: which question comes next, what an answer has to be, and what a question scores. Its tests ask the same of it that the page's do (`tests/engine.json`). The server checks every answer again.
