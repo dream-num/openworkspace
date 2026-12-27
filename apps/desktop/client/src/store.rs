@@ -19,6 +19,9 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+/// What waits here to be sent is among a person's own under names that begin so: signing out says that it would be lost.
+pub const UNSENT: &str = "unsent/";
+
 /// A layout of another version is thrown away, except what is a person's own and the choices.
 const VERSION: i64 = 2;
 /// Answers nobody looked at in this time go.
@@ -33,7 +36,7 @@ const MOST: u64 = 10 << 30;
 const FREE: u64 = 2 << 30;
 const FILE: &str = "client.sqlite";
 /// The largest answer that is kept. What is larger, such as a film, would push out hundreds of others.
-const LARGEST: usize = 64 << 20;
+pub(crate) const LARGEST: usize = 64 << 20;
 /// How much is written before the limit is looked at again.
 const TIDY_AFTER: u64 = 64 << 20;
 
@@ -105,7 +108,8 @@ impl Store {
         // file was written anew.
         file.pragma_update(None, "auto_vacuum", "INCREMENTAL")?;
         file.pragma_update(None, "journal_mode", "WAL")?;
-        file.pragma_update(None, "synchronous", "NORMAL")?;
+        // What a person wrote is on the disk before anybody counts on it. The answers may lose their last ones.
+        file.pragma_update(None, "synchronous", "FULL")?;
         let version: i64 = file.pragma_query_value(None, "user_version", |row| row.get(0))?;
         if version != VERSION {
             file.execute_batch(OWN)?;
@@ -200,6 +204,30 @@ impl Store {
             self.tidy();
         }
     }
+    /// Whether there is one, without reading it or counting that as a look.
+    pub(crate) fn has(&self, account: &str, name: &str) -> bool {
+        let found = self.with_answers(|file| {
+            file.prepare_cached("SELECT 1 FROM answers WHERE account = ?1 AND name = ?2")?
+                .exists([account, name])
+        });
+        found.unwrap_or(false)
+    }
+    /// Every answer whose name begins so, in the order of their names.
+    pub(crate) fn every(&self, account: &str, begins: &str) -> Vec<Vec<u8>> {
+        let found = self.with_answers(|file| {
+            let within = "account = ?1 AND name >= ?2 AND name < ?2 || char(1114111)";
+            file.prepare_cached(&format!(
+                "UPDATE answers SET used = ?3 WHERE {within} AND used < ?3 - ?4"
+            ))?
+            .execute(params![account, begins, now(), LOOK_MS])?;
+            let mut asked = file.prepare_cached(&format!(
+                "SELECT value FROM answers WHERE {within} ORDER BY name"
+            ))?;
+            let found = asked.query_map([account, begins], |row| row.get(0))?;
+            found.collect()
+        });
+        found.unwrap_or_default()
+    }
     /// Takes one answer away, as when the person may not read it any more.
     pub fn drop_answer(&self, account: &str, name: &str) {
         self.with_answers(|file| {
@@ -254,24 +282,31 @@ impl Store {
 
     /// What the person wrote or arranged under a name.
     pub fn own<T: DeserializeOwned>(&self, account: &str, name: &str) -> Option<T> {
-        let text: String = self.with(|file| {
+        serde_json::from_str(&self.own_text(account, name)?).ok()
+    }
+    pub fn keep_own(&self, account: &str, name: &str, value: &impl Serialize) {
+        let text = serde_json::to_string(value).expect("what a person wrote is plain data");
+        self.keep_own_text(account, name, &text);
+    }
+    /// The same for what is JSON already, and whether it is on the computer now: whoever hands it over keeps it otherwise.
+    pub(crate) fn own_text(&self, account: &str, name: &str) -> Option<String> {
+        self.with(|file| {
             file.query_row(
                 "SELECT value FROM own WHERE account = ?1 AND name = ?2",
                 [account, name],
                 |row| row.get(0),
             )
             .optional()
-        })??;
-        serde_json::from_str(&text).ok()
+        })?
     }
-    pub fn keep_own(&self, account: &str, name: &str, value: &impl Serialize) {
-        let text = serde_json::to_string(value).expect("what a person wrote is plain data");
-        self.with(|file| {
+    pub(crate) fn keep_own_text(&self, account: &str, name: &str, text: &str) -> bool {
+        let kept = self.with(|file| {
             file.execute(
                 "INSERT INTO own VALUES (?1, ?2, ?3) ON CONFLICT DO UPDATE SET value = excluded.value",
-                [account, name, &text],
+                [account, name, text],
             )
         });
+        kept.is_some()
     }
     pub fn drop_own(&self, account: &str, name: &str) {
         self.with(|file| {

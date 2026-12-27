@@ -91,8 +91,7 @@ pub struct Hub {
 }
 impl EventEmitter<News> for Hub {}
 
-/// What waits to be sent is kept as a person's own under a name that begins so.
-pub const UNSENT: &str = "unsent/";
+pub use ows_client::store::UNSENT;
 /// The first and the longest wait before the workspace is asked whether it answers again.
 const PAUSE: (Duration, Duration) = (Duration::from_secs(5), Duration::from_secs(300));
 

@@ -7,6 +7,7 @@ pub mod api;
 pub mod dictation;
 pub mod disk;
 pub mod follow;
+pub mod gate;
 pub mod handover;
 pub mod http;
 pub mod kept;

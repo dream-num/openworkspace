@@ -73,7 +73,7 @@ impl fmt::Display for CallError {
 pub type Answer<T> = Result<T, CallError>;
 
 /// The session's `Set-Cookie`. It has no `Debug`, so that no log can hold it.
-pub struct ViewCookie(String);
+pub struct ViewCookie(pub(crate) String);
 impl ViewCookie {
     pub fn header(&self) -> &str {
         &self.0
@@ -82,6 +82,8 @@ impl ViewCookie {
 
 /// How long a connection may bring nothing before it counts as broken.
 pub(crate) const STALLED: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 60 });
+/// How long a page waits for a connection.
+const CONNECT: Duration = Duration::from_secs(8);
 
 /// The workspace, as the person who is signed in. Cheap to clone.
 #[derive(Clone)]
@@ -382,6 +384,32 @@ impl Api {
         body: SendBody<'_>,
     ) -> Answer<Response<Body>> {
         self.send_for(request, body, None)
+    }
+
+    /// Whatever the workspace says to a question of its page, as it is: the page understands a refusal itself. `patience`
+    /// is for one that there is another answer to. Fails only where nothing answered.
+    pub(crate) fn pass_on(
+        &self,
+        agent: &Agent,
+        asked: ureq::http::request::Builder,
+        body: SendBody<'_>,
+        patience: Option<Duration>,
+    ) -> Result<Response<Body>, ()> {
+        let asked = match self.cookie() {
+            Some(cookie) => asked.header("Cookie", cookie),
+            None => asked,
+        };
+        let waits = Some(patience.unwrap_or(STALLED));
+        let request = agent
+            .configure_request(asked.body(body).map_err(drop)?)
+            .allow_non_standard_methods(true)
+            .timeout_global(None)
+            .timeout_connect(Some(patience.unwrap_or(CONNECT)))
+            .timeout_recv_response(waits)
+            .timeout_per_read(waits)
+            .timeout_per_write(Some(STALLED))
+            .build();
+        agent.run(request).map_err(drop)
     }
 
     /// The same with the longest its answer may take to arrive, for one that is silent in between.

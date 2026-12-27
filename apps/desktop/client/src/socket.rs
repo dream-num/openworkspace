@@ -15,14 +15,9 @@ use tungstenite::{Message, WebSocket, client::IntoClientRequest, error::Error, h
 const CONNECT: Duration = Duration::from_secs(8);
 const ANSWER: Duration = Duration::from_secs(10);
 
-/// Opens a socket at a route of the workspace, and answers it with the protocol the server chose. Reading and
-/// writing give up after ten seconds.
-pub fn open(
-    api: &Api,
-    route: &str,
-    protocols: &[&str],
-) -> Result<(WebSocket<Stream>, String), Box<dyn std::error::Error>> {
-    let address = api.address().at(route);
+/// A stream to the workspace's own host, encrypted as its address says.
+pub(crate) fn connect(api: &Api) -> Result<Stream, Box<dyn std::error::Error>> {
+    let address = api.address().at("/");
     let url = url::Url::parse(&address)?;
     let (host, port) = (
         url.host_str().ok_or("no host")?.trim_matches(['[', ']']),
@@ -40,7 +35,7 @@ pub fn open(
     tcp.set_nodelay(true)?;
     tcp.set_read_timeout(Some(ANSWER))?;
     tcp.set_write_timeout(Some(ANSWER))?;
-    let stream = if url.scheme() == "https" {
+    Ok(if url.scheme() == "https" {
         let config = rustls::ClientConfig::with_platform_verifier()?;
         let name = ServerName::try_from(host.to_owned())?;
         Stream::Secure(Box::new(StreamOwned::new(
@@ -49,7 +44,18 @@ pub fn open(
         )))
     } else {
         Stream::Plain(tcp)
-    };
+    })
+}
+
+/// Opens a socket at a route of the workspace, and answers it with the protocol the server chose. Reading and
+/// writing give up after ten seconds.
+pub fn open(
+    api: &Api,
+    route: &str,
+    protocols: &[&str],
+) -> Result<(WebSocket<Stream>, String), Box<dyn std::error::Error>> {
+    let address = api.address().at(route);
+    let stream = connect(api)?;
     let mut request = address
         .replacen("http", "ws", 1)
         .as_str()

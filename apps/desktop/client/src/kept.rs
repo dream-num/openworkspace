@@ -44,6 +44,13 @@ impl Kept {
         }))
     }
 
+    pub(crate) fn store(&self) -> &Store {
+        &self.0.store
+    }
+    pub(crate) fn account(&self) -> &str {
+        &self.0.account
+    }
+
     fn now(&self) -> u64 {
         self.0.began.elapsed().as_millis() as u64
     }
@@ -72,13 +79,7 @@ impl Kept {
         match &answer {
             Ok(text) => {
                 self.found();
-                for file in protected(name, text) {
-                    self.drop_content(&file);
-                }
-                let kept = without_what_vanishes(id, text);
-                self.0
-                    .store
-                    .keep_bytes(&self.0.account, name, kept.as_bytes());
+                self.heard(id, name, text);
             }
             Err(error) if out_of_reach(error) => {
                 self.0.lost.store(self.now() + LOST_MS, Relaxed);
@@ -96,10 +97,24 @@ impl Kept {
         answer
     }
 
+    /// Keeps an answer, and heeds what it says of others that are kept.
+    pub(crate) fn heard(&self, id: &str, name: &str, text: &str) {
+        for file in protected(name, text) {
+            self.drop_content(&file);
+        }
+        let kept = without_what_vanishes(id, text);
+        let store = &self.0.store;
+        store.keep_bytes(&self.0.account, name, kept.as_bytes());
+    }
+
     /// Throws away what a file holds and how it looks, of every version.
-    fn drop_content(&self, file: &str) {
-        let begins = format!("bytes /workspace-api/files/{file}/");
-        self.0.store.drop_answers(&self.0.account, &begins);
+    pub(crate) fn drop_content(&self, file: &str) {
+        for begins in [
+            format!("bytes /workspace-api/files/{file}/"),
+            crate::gate::names_of(file),
+        ] {
+            self.0.store.drop_answers(&self.0.account, &begins);
+        }
     }
 
     /// The last answer kept, without asking.
