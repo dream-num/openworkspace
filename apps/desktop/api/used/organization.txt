@@ -1,6 +1,8 @@
 organization.adminscope.list
 organization.audience.list
+organization.department.get
 organization.department.list
+organization.department.members
 organization.group.add
 organization.group.browse
 organization.group.create

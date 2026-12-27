@@ -203,6 +203,8 @@ export const addressBookCardSchema: JsonSchema = {
       },
     },
     notes: str,
+    bio: { type: "string", description: "For a person: their short personal bio or signature." },
+    organizationName: { type: "string", description: "For a person: the display name of the organization." },
     groups: { type: "array", items: { type: "object", required: ["id", "name"], properties: { id: str, name: str } } },
     timeZone: str,
     manager: { type: "object", required: ["id", "name"], properties: { id: str, name: str } },
