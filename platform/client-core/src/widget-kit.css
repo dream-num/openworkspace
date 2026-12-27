@@ -30,9 +30,10 @@
 }
 
 .wk { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; color: var(--wk-on); font-family: var(--ow-font-family-display); }
-.wk :is(p, h3, ul, ol, dl, dd) { margin: 0; padding: 0; list-style: none; }
-.wk a:not(.ow-ui-btn) { color: inherit; text-decoration: none; }
-.wk :is(a, button):focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+/* Person cards stay inside the trigger's DOM subtree even when shown in the top layer. */
+.wk :is(p, h3, ul, ol, dl, dd):not(:where(.pc-popup *)) { margin: 0; padding: 0; list-style: none; }
+.wk a:not(.ow-ui-btn, :where(.pc-popup *)) { color: inherit; text-decoration: none; }
+.wk :is(a, button):not(:where(.pc-popup *)):focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
 
 /* Surfaces. The card belongs to the desk; a widget only says which one it wants. */
 .wd-body:has(> .wk[data-flush]) { padding: 0; }
