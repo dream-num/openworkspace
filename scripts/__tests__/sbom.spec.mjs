@@ -443,7 +443,9 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   // The native matrix supplies one package directory and a standalone binary per target.
   assert.match(yaml, /pattern: engine-\*\n\s+path: engines\/dist\n\s+merge-multiple: true/);
   assert.match(yaml, /for package in engines\/dist\/\*\/; do\n\s+npm pack "\.\/\$package" --pack-destination dist\/release/);
-  assert.match(yaml, /sha256sum .* \*\.tgz \*\.node > SHA256SUMS/);
+  // The packages of the desktop client and their signed description stand in the same list, where there are any.
+  assert.match(yaml, /sha256sum .* \*\.tgz \*\.node \\\n\s+open-workspace-\*-\{macos,windows,linux\}-\* desktop\.json\* > SHA256SUMS/);
+  assert.match(yaml, /dist\/release\/open-workspace-\*-\{macos,windows,linux\}-\* \\\n/);
 
   // Deterministic tar.gz without wall-clock gzip headers.
   assert.match(yaml, /GZIP=-n|--use-compress-program=["']gzip -n["']/);
