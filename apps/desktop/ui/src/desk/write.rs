@@ -1,6 +1,7 @@
 //! One line to write in place: a reply, a new to-do, a better title. Enter sends, Escape gives up.
 
 use super::{Frame, Tints, u};
+use crate::tip::Tip;
 use crate::{
     Named, Paints,
     parts::{row, symbol},
@@ -9,10 +10,7 @@ use gpui::{
     App, AppContext, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
     IntoElement, KeyDownEvent, Render, Role, SharedString, Subscription, Window, prelude::*, px,
 };
-use gpui_component::{
-    input::{Input, InputEvent, InputState},
-    tooltip::Tooltip,
-};
+use gpui_component::input::{Input, InputEvent, InputState};
 use std::{cell::Cell, rc::Rc};
 
 /// What the person did with the line.
@@ -246,7 +244,7 @@ impl Render for Write {
                     .flex_none()
                     .justify_center()
                     .size(u(button))
-                    .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+                    .tip(said)
                     .when(live, |button| {
                         button
                             .when(!tints.sample, |button| button.tab_index(0))

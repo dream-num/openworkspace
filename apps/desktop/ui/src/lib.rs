@@ -35,6 +35,7 @@ pub mod palette;
 pub mod pane;
 pub mod parts;
 pub mod passage;
+pub mod pen;
 pub mod people;
 pub mod pick;
 pub mod picture;
@@ -50,6 +51,7 @@ pub mod setup;
 pub mod switch;
 pub mod telephone;
 pub mod texts;
+pub mod tip;
 #[cfg(feature = "testing")]
 pub mod tour;
 pub mod voice;

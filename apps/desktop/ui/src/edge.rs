@@ -2,6 +2,7 @@
 //! with the arrows as well, and two clicks or Enter take it back to where it was at first. How far it goes says
 //! [`Limits`]. The page's is `platform/client-core/src/ui/Splitter.tsx`.
 
+use crate::tip::Tip;
 use crate::{
     Words,
     parts::{Pressed, row},
@@ -10,7 +11,6 @@ use gpui::{
     App, AppContext, ClickEvent, EmptyView, Hsla, KeyDownEvent, Orientation, Pixels, Role,
     SharedString, Stateful, div, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 
 /// How wide an edge is where one takes it. Half of it lies on either side of the line it stands on.
 pub const GRIP: f32 = 8.;
@@ -96,7 +96,7 @@ pub fn edge<T: 'static>(
         .justify_center()
         .pressed(ink)
         .cursor_col_resize()
-        .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+        .tip(hint)
         .child(
             div()
                 .h_full()

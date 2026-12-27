@@ -2,6 +2,7 @@
 //! The measures are those of the page's `platform/client-core/src/widget-kit.css`.
 
 use super::{Frame, Tints, pretty::pretty, u};
+use crate::tip::Tip;
 use crate::{
     Look, Named, Paints, Words,
     cut::{cut, cut_in},
@@ -12,7 +13,6 @@ use gpui::{
     AnyElement, App, ClickEvent, Div, ElementId, Hsla, Role, SharedString, Stateful, Window, div,
     prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 
 /// What the cards stand on: one flat tone. What is on it brings the color.
 pub fn ground(cx: &App) -> Hsla {
@@ -149,7 +149,7 @@ pub fn icon_act(
         .border_1()
         .border_color(gpui::transparent_black())
         .text_color(soft)
-        .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+        .tip(hint)
         .when(off, |button| button.opacity(0.4))
         .when(!off, |button| {
             button
@@ -415,7 +415,7 @@ pub fn check(
         .flex_none()
         .justify_center()
         .size(u(size.max(32.)))
-        .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+        .tip(said)
         .when(!busy && !tints.sample, |check| check.tab_index(0))
         .when(!busy, |check| check.cursor_pointer())
         .child(

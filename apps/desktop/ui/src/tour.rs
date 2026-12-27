@@ -471,6 +471,46 @@ impl Tour {
         let at = self.wait(name).center();
         self.move_to(at, None);
     }
+    /// Whoever is named at `place` opens their card where the pointer rests, and it goes with the pointer to `away`; a
+    /// press leaves it open.
+    pub fn knows(&mut self, place: &str, name: &str, away: &str) {
+        let card = &format!("card {name}");
+        self.hover(place);
+        self.wait(card);
+        self.pass(Duration::from_millis(400));
+        self.shot("rests");
+        self.hover(away);
+        self.wait_gone(card);
+        self.click(place);
+        self.wait(card);
+        self.hover(away);
+        self.pass(Duration::from_millis(600));
+        assert!(self.sees(card), "it was pressed for");
+        self.keys("escape");
+        self.wait_gone(card);
+    }
+    /// Takes a day of the third week, which every month has whole, out of the calendar under the date field `name`.
+    pub fn some_day(&mut self, name: &str) {
+        const SOON: Duration = Duration::from_millis(500);
+        self.click(name);
+        self.pass(SOON);
+        let field = self.wait(name);
+        let tall = self.update(|window, _| window.viewport_size().height) - px(8.);
+        let today = self.update(|_, cx| crate::When::clock(cx).now().date());
+        let first = today.first_of_month();
+        let before = first.weekday().to_sunday_zero_offset() as f32;
+        let weeks = ((before + f32::from(first.days_in_month() as u8)) / 7.).ceil();
+        // The calendar hangs on what is in the frame of the field, over or under it.
+        let (over, under) = (field.center().y - px(12.), field.center().y + px(12.));
+        let high = px(80. + 28. * weeks);
+        let top = if under + high <= tall {
+            (under + px(4.)).min(tall - high)
+        } else {
+            over - px(4.) - high
+        };
+        self.click_at(point(field.left() + px(83.), top + px(138.)));
+        self.pass(SOON);
+    }
     /// Rests the mouse on a place within something, such as a window on a picture of the screen.
     pub fn hover_at(&mut self, at: Point<Pixels>) {
         self.move_to(at, None);

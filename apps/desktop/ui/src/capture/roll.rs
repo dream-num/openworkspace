@@ -8,6 +8,7 @@ use super::{
     in_call,
     live::{Live, Way},
 };
+use crate::tip::Tip;
 use crate::{
     Named, Words,
     parts::{glyph, row},
@@ -18,7 +19,7 @@ use gpui::{
     ParentElement, Render, SharedString, Styled, Subscription, Task, Window, WindowBounds,
     WindowKind, WindowOptions, div, point, prelude::*, px, rgb, rgba, size,
 };
-use gpui_component::{Root, tooltip::Tooltip};
+use gpui_component::Root;
 use std::{sync::Arc, time::Duration};
 
 /// How often it is looked at how far it is.
@@ -439,7 +440,7 @@ impl Render for Bar {
                 .cursor_pointer()
                 .hover(|button| button.bg(rgba(0xffffff1f)))
                 .aria_label(label.clone())
-                .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+                .tip(label)
                 .child(glyph(icon))
                 // A press on it does not take hold of the window.
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

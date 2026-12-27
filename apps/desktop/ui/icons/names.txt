@@ -70,6 +70,8 @@ folder-fill
 folder_special-fill
 folder_zip-fill
 format_bold
+format_clear
+format_h2
 format_italic
 format_list_bulleted
 format_list_numbered
@@ -78,6 +80,7 @@ forum
 forum-fill
 forward_to_inbox
 fullscreen
+fullscreen_exit
 group
 group-fill
 hard_drive

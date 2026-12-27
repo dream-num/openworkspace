@@ -239,10 +239,15 @@ impl From<PeopleItem> for Card {
 }
 
 impl Card {
-    /// What it is read and kept by: who has no id is known by an address.
-    pub(super) fn key(&self) -> Option<&str> {
+    /// What it is read by: who has no id is known by an address.
+    pub(super) fn asks(&self) -> Option<&str> {
         let id = Some(self.id.as_str()).filter(|id| !id.is_empty());
         id.or(self.email.as_deref())
+    }
+    /// What tells it from another one. A name alone is enough to show.
+    pub(super) fn key(&self) -> Option<&str> {
+        let name = Some(self.name.as_ref()).filter(|name: &&str| !name.is_empty());
+        self.asks().or(name)
     }
     /// Somebody, as a place that names them knows them.
     pub fn person(id: impl Into<String>, name: impl Into<String>) -> Self {

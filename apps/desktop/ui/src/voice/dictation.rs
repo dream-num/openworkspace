@@ -6,7 +6,7 @@
 use super::{Heard, Held, Mute, RATE, silence, sound, wav};
 use crate::{
     CallError, Calls, Named, Paints, Words, Workspace,
-    parts::{Waits, icon_button, quiet, row, toast_note},
+    parts::{Waits, hinted_button, icon_button, large, quiet, row, toast_note},
     when,
 };
 use futures_channel::mpsc;
@@ -25,6 +25,8 @@ use std::collections::VecDeque;
 
 /// The bars of the level while one speaks, and how much sound each stands for.
 const LEVELS: usize = 32;
+/// How much each bar of the assistant's small meter moves.
+const WEIGHTS: [f32; 5] = [0.45, 0.85, 1., 0.72, 0.52];
 const PIECE: usize = RATE as usize / 25;
 /// What is louder than this is speech, for the silence that ends it.
 const LOUD: f32 = 0.018;
@@ -293,7 +295,7 @@ impl Dictation {
         for piece in self.rest.drain(..whole).as_slice().chunks(PIECE) {
             let level = wav::level(piece);
             self.levels.pop_front();
-            self.levels.push_back((0.14 + level.sqrt() * 2.).min(1.));
+            self.levels.push_back(level);
             if level > LOUD {
                 self.loud = Some(self.spoken);
             }
@@ -417,13 +419,16 @@ impl Dictation {
     }
     fn button(&self, name: &'static str, icon: &str, text: &str, cx: &Context<Self>) -> Button {
         let id: (&'static str, EntityId) = (name, cx.entity_id());
-        icon_button(id, icon, cx.text(text))
+        let button = icon_button(id, icon, cx.text(text));
+        button.when(self.may_send && self.is_busy(), |button| {
+            button.size(px(32.))
+        })
     }
 }
 
 /// The level before anything was heard.
 fn still() -> VecDeque<f32> {
-    VecDeque::from([0.14; LEVELS])
+    VecDeque::from([0.; LEVELS])
 }
 
 impl Render for Dictation {
@@ -437,9 +442,12 @@ impl Render for Dictation {
                 _ => None,
             };
             let why = self.forbidden.clone().or(none).or(state);
-            let button = self.button("dictate", self.icon(), self.label(), cx);
+            let label = cx.text(self.label());
+            let hint = why.clone().unwrap_or_else(|| label.clone());
+            let id: (&'static str, EntityId) = ("dictate", cx.entity_id());
+            let button = hinted_button(id, self.icon(), label, hint);
             let button = match why {
-                Some(why) => button.disabled(true).tooltip(why),
+                Some(_) => button.disabled(true),
                 None => button
                     .disabled(!self.is_there())
                     .on_click(cx.listener(|this, _, window, cx| this.toggle(window, cx))),
@@ -450,24 +458,35 @@ impl Render for Dictation {
         let microphone = self
             .button("dictate", self.icon(), "ui.voice.wordsReview", cx)
             .selected(true)
+            .when(self.may_send, |button| {
+                let icon = large("mic").size(px(24.));
+                button
+                    .bg(paint.primary_container)
+                    .icon(icon.text_color(paint.on_primary_container))
+            })
             .disabled(last)
             .on_click(cx.listener(|this, _, window, cx| {
                 this.finish(this.ends_with_sending(), window, cx);
             }))
             .named("dictate");
-        let bars = self.levels.iter().map(|level| {
+        let bar = |level: f32| {
             div()
-                .flex_1()
-                .h(relative(*level))
+                .h(relative(level.min(1.)))
                 .rounded(px(2.))
                 .bg(paint.primary)
-        });
-        let meter = row()
-            .flex_none()
-            .w(px(120.))
-            .h(px(32.))
-            .gap(px(2.))
-            .children(bars);
+        };
+        let meter = if self.may_send {
+            // The assistant's is small and shows the moment, that of a message what was said until now.
+            let now = self.levels.back().copied().unwrap_or_default();
+            let bars = WEIGHTS.map(|weight| bar(0.18 + now * 5. * weight).w(px(3.)));
+            let meter = row().h(px(22.)).px(px(4.)).gap(px(3.));
+            meter.children(bars)
+        } else {
+            let levels = self.levels.iter();
+            let bars = levels.map(|level| bar(0.14 + level.sqrt() * 2.).flex_1());
+            let meter = row().w(px(120.)).h(px(32.)).gap(px(2.));
+            meter.children(bars)
+        };
         let time = quiet(when::length((self.spoken / RATE as usize) as i64), cx).flex_none();
         // What was understood last matters most: what is too long loses its beginning.
         let words = if self.words.is_empty() {
@@ -488,13 +507,24 @@ impl Render for Dictation {
                 .child(words.child(self.words.clone()))
                 .named("dictate-words")
         };
+        // What was understood stands over the assistant's bar, and what it does under it.
+        let (over, beside, under) = match (self.may_send, self.words.is_empty()) {
+            (false, _) => (None, Some(words), None),
+            (true, false) => (Some(words.flex_none().w_full()), Some(div().flex_1()), None),
+            (true, true) => {
+                let said = words.flex_none().w_full();
+                let said = said.text_size(px(12.)).line_height(px(16.));
+                (None, Some(div().flex_1()), Some(said))
+            }
+        };
         let forget = self
             .button("dictate-forget", "close", "ui.voice.forget", cx)
             .on_click(cx.listener(|this, _, window, cx| this.forget(window, cx)))
             .named("dictate-forget");
+        let stop = if self.may_send { "stop" } else { "stop-fill" };
         let stop = self
-            .button("dictate-stop", "stop-fill", "ui.voice.wordsReview", cx)
-            .text_color(paint.error)
+            .button("dictate-stop", stop, "ui.voice.wordsReview", cx)
+            .when(!self.may_send, |button| button.text_color(paint.error))
             .loading(last)
             .disabled(last)
             .on_click(cx.listener(|this, _, window, cx| this.finish(false, window, cx)))
@@ -518,12 +548,14 @@ impl Render for Dictation {
                 }
                 cx.stop_propagation();
             }))
+            .children(over)
             .child(microphone)
-            .child(meter)
+            .child(meter.flex_none())
             .child(time)
-            .child(words)
+            .children(beside)
             .child(forget)
             .child(stop)
             .children(send)
+            .children(under)
     }
 }

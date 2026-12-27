@@ -1,6 +1,7 @@
 //! The parts every app is drawn with. They follow the client's one arrangement: a list on the left in the palette's
 //! own color, and the content on the right. What `gpui-component` has is used as it is; these are what it has not.
 
+use crate::tip::Tip;
 use crate::{
     look::{Look, Paints, contrast, of_person, over},
     palette::AVATARS,
@@ -314,16 +315,23 @@ pub fn switch(id: impl Into<ElementId>, _: &App) -> Switch {
 /// A button that is only an icon: its label is read aloud and shown on hover.
 pub fn icon_button(id: impl Into<ElementId>, icon: &str, label: impl Into<SharedString>) -> Button {
     let label = label.into();
+    hinted_button(id, icon, label.clone(), label)
+}
+/// The same where more is shown on hover than the name that is read, such as its keys.
+pub fn hinted_button(
+    id: impl Into<ElementId>,
+    icon: &str,
+    label: impl Into<SharedString>,
+    hint: impl Into<SharedString>,
+) -> Button {
     base_button(id)
         .ghost()
         .size(px(28.))
         // A button with a child, such as the tour's name, has the padding of one with words.
         .p_0()
         .icon(glyph(icon))
-        .accessibility_label(label.clone())
-        .tooltip(label)
-        // Over the button it would cover the title or the field the button belongs to.
-        .tooltip_placement(gpui_component::Placement::Bottom)
+        .accessibility_label(label)
+        .tip(hint)
 }
 /// The same with a mark that has colors of its own.
 pub fn icon_mark(
@@ -338,8 +346,7 @@ pub fn icon_mark(
         .p_0()
         .child(mark)
         .accessibility_label(label.clone())
-        .tooltip(label)
-        .tooltip_placement(gpui_component::Placement::Bottom)
+        .tip(label)
 }
 /// The same where there is little room, such as in a line of a list or in a chip.
 pub fn tiny_icon_button(
@@ -375,8 +382,7 @@ pub fn bar_mark(
         .p_0()
         .child(mark)
         .accessibility_label(label.clone())
-        .tooltip(label)
-        .tooltip_placement(gpui_component::Placement::Bottom);
+        .tip(label);
     on_ground(button, cx.paint().on_chrome, cx)
 }
 
@@ -1314,7 +1320,8 @@ impl RenderOnce for DialogHead {
 
 /// A line of a form or of details: what it is, and what it holds.
 pub fn field(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
-    column().gap(px(4.)).child(quiet(label, cx)).child(value)
+    let label = quiet(label, cx).text_size(px(13.));
+    column().gap(px(4.)).child(label).child(value)
 }
 
 /// A part of a page: what it is, what it means, and what it holds.

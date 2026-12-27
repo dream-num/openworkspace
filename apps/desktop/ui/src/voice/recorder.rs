@@ -5,7 +5,7 @@
 use super::{Clip, Heard, Held, Mute, Player, RATE, silence, sound, wav};
 use crate::{
     CallError, Named, Paints, Words,
-    parts::{Waits, icon_button, quiet, row, toast_note},
+    parts::{Waits, hinted_button, icon_button, quiet, row, toast_note},
     when,
 };
 use futures_channel::mpsc;
@@ -296,9 +296,12 @@ impl Render for Recorder {
         if self.phase == Phase::Idle {
             let none = sound(cx).is_none().then(|| cx.text("ui.voice.notHere"));
             let why = self.forbidden.clone().or(none);
-            let button = self.button("voice-record", "mic", "ui.voice.record", cx);
+            let label = cx.text("ui.voice.record");
+            let hint = why.clone().unwrap_or_else(|| label.clone());
+            let id: (&'static str, EntityId) = ("voice-record", cx.entity_id());
+            let button = hinted_button(id, "mic", label, hint);
             let button = match why {
-                Some(why) => button.disabled(true).tooltip(why),
+                Some(_) => button.disabled(true),
                 None => button.on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
             };
             return line.child(button.named("voice-record"));

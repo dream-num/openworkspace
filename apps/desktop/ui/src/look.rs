@@ -170,7 +170,8 @@ impl Look {
             roles.primary = hsla(colors.primary);
             roles.primary_foreground = hsla(colors.on_primary);
             roles.secondary = hsla(colors.surface_hover);
-            roles.secondary_foreground = hsla(colors.on_surface);
+            // The ink of a button that is an icon alone, as the page's. Under the pointer it has that of the text.
+            roles.secondary_foreground = hsla(colors.on_surface_variant);
             roles.muted = hsla(colors.surface_hover);
             roles.muted_foreground = hsla(colors.on_surface_variant);
             roles.accent = hsla(colors.state_hover);
@@ -189,8 +190,8 @@ impl Look {
             theme.apply_semantic_tokens(&tokens);
             // The primary button has roles of its own beside the shared ones.
             theme.button_primary = hsla(colors.primary);
-            theme.button_primary_hover = hsla(colors.primary).opacity(0.92);
-            theme.button_primary_active = hsla(colors.primary).opacity(0.86);
+            theme.button_primary_hover = over(hsla(colors.primary), 0.92, gpui::black());
+            theme.button_primary_active = over(hsla(colors.primary), 0.86, gpui::black());
             theme.button_primary_foreground = hsla(colors.on_primary);
             // A button of no variant is the page's outlined one: a line around the surface, and a row's color under the
             // pointer. The components' own `outline()` mixes these from the line's color, which is far too dark: no
@@ -199,8 +200,8 @@ impl Look {
             theme.button_foreground = hsla(colors.on_surface);
             // What destroys is filled, as on the page: the components' pale one looks as if it could not be pressed.
             theme.button_danger = hsla(colors.error);
-            theme.button_danger_hover = hsla(colors.error).opacity(0.92);
-            theme.button_danger_active = hsla(colors.error).opacity(0.86);
+            theme.button_danger_hover = over(hsla(colors.error), 0.92, gpui::black());
+            theme.button_danger_active = over(hsla(colors.error), 0.86, gpui::black());
             theme.button_danger_foreground = hsla(colors.on_error);
             // A dialog lies over the page as a menu does. What the components take for it is said nowhere else.
             theme.tokens.background = paint.raised().into();

@@ -4,6 +4,7 @@ use super::{
     ACCENT, Annotator, BAR, CHOSEN, FAINT, INK, LINE, ON_ACCENT, ON_CHOSEN, ROUND,
     model::{COLOURS, Tool, WIDTHS, whole},
 };
+use crate::tip::Tip;
 use crate::{
     Named, Words,
     parts::{glyph, row},
@@ -12,7 +13,7 @@ use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement, SharedString, Stateful, Styled, Window,
     div, prelude::*, px, rgb, rgba,
 };
-use gpui_component::{Sizable, spinner::Spinner, tooltip::Tooltip};
+use gpui_component::{Sizable, spinner::Spinner};
 
 pub(super) struct Shown {
     pub tool: Tool,
@@ -159,7 +160,7 @@ fn button(
         })
         .role(gpui::accesskit::Role::Button)
         .aria_label(label.clone())
-        .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+        .tip(label)
 }
 fn gap() -> Div {
     div()

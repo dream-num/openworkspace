@@ -7,6 +7,7 @@ use super::{
     detail::{Detail, Read, sees_departments},
     known, leave, name,
 };
+use crate::tip::Tip;
 use crate::{
     Named, Paints, Words, Workspace,
     cut::cut,
@@ -16,7 +17,7 @@ use crate::{
     workspace::{Calls, open, open_in_browser},
 };
 use gpui::{
-    AnyElement, ClickEvent, ClipboardItem, Context, Div, ElementId, FocusHandle, Role,
+    AnyElement, App, ClickEvent, ClipboardItem, Context, Div, ElementId, FocusHandle, Role,
     SharedString, Stateful, Task, Window, div, prelude::*, px, relative,
 };
 use gpui_component::{
@@ -48,6 +49,29 @@ pub struct Shown {
     /// They are being kept among the contacts, or are there now.
     keeps: Option<bool>,
     _ticks: Task<()>,
+}
+
+/// Where somebody was found, such as the directory or a contact, on the ground that this source has.
+pub fn source(source: &str, cx: &App) -> Option<Div> {
+    let paint = cx.paint();
+    let (ground, ink) = match source {
+        "directory" => (paint.primary_container, paint.on_primary_container),
+        "contact" | "label" => (paint.secondary_container, paint.on_secondary_container),
+        "external" => (paint.surface_tonal, paint.primary),
+        _ => (paint.surface_container, paint.on_surface_variant),
+    };
+    let words = cx.language().text_if(&format!("ui.who.source.{source}"))?;
+    let badge = div()
+        .flex_none()
+        .h(px(18.))
+        .px(px(6.))
+        .rounded(px(9.))
+        .bg(ground)
+        .text_color(ink)
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .font_weight(crate::MEDIUM);
+    Some(badge.child(words))
 }
 
 impl Shown {
@@ -86,7 +110,7 @@ impl Shown {
     }
 
     fn read_card(&mut self, cx: &mut Context<Self>) {
-        let Some(id) = self.card.key().map(str::to_owned) else {
+        let Some(id) = self.card.asks().map(str::to_owned) else {
             return;
         };
         if let Some(kept) = Lately::here(cx).card(&id) {
@@ -255,38 +279,13 @@ impl Shown {
 
     fn draw_head(&self, cx: &mut Context<Self>) -> Div {
         let (card, paint) = (&self.card, cx.paint());
-        let badge = |ground, ink| {
-            div()
-                .flex_none()
-                .h(px(18.))
-                .px(px(6.))
-                .rounded(px(9.))
-                .bg(ground)
-                .text_color(ink)
-                .text_size(px(12.))
-                .line_height(px(18.))
-                .font_weight(crate::MEDIUM)
-        };
         let state = if card.former() {
             let words = former(card.erased());
             Some(gone(cx.text(words), cx))
         } else {
-            let (container, on) = (paint.surface_container, paint.on_surface_variant);
-            card.source
-                .as_deref()
-                .filter(|_| card.kind != Kind::Group)
-                .and_then(|source| {
-                    let (ground, ink) = match source {
-                        "directory" => (paint.primary_container, paint.on_primary_container),
-                        "contact" | "label" => {
-                            (paint.secondary_container, paint.on_secondary_container)
-                        }
-                        "external" => (paint.surface_tonal, paint.primary),
-                        _ => (container, on),
-                    };
-                    let words = cx.language().text_if(&format!("ui.who.source.{source}"))?;
-                    Some(badge(ground, ink).child(words))
-                })
+            let source = card.source.as_deref();
+            let source = source.filter(|_| card.kind != Kind::Group);
+            source.and_then(|source| self::source(source, cx))
         };
         let agent = (card.kind == Kind::Agent).then(|| mark(cx.text("ui.who.ai"), cx));
         let called = row()
@@ -701,8 +700,7 @@ impl Shown {
             .rounded(px(18.))
             .icon(symbol(icon).min_size(px(size)))
             .accessibility_label(label.clone())
-            .tooltip(label)
-            .tooltip_placement(gpui_component::Placement::Bottom)
+            .tip(label)
     }
 
     /// A group's have words: there are few of them, and they are for many people at once.

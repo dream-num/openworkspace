@@ -13,13 +13,14 @@ mod draw;
 
 pub use card::{Card, Kind, Link, Member};
 
-use crate::{look::Paints, workspace::Hub};
+use crate::{look::Paints, texts::Given, workspace::Hub};
 use draw::Shown;
+pub use draw::source;
 use gpui::{
-    AnyElement, App, Bounds, BoxShadow, Context, DispatchPhase, ElementId, Entity, FocusHandle,
-    Global, HitboxBehavior, IntoElement, MouseDownEvent, MouseMoveEvent, Pixels, Point, Render,
-    RenderOnce, Role, ScrollEvent, SharedString, Size, Subscription, Task, Window, WindowId,
-    anchored, canvas, deferred, div, point, prelude::*, px,
+    AnyElement, App, Bounds, BoxShadow, Context, DispatchPhase, Div, ElementId, Entity,
+    FocusHandle, Global, HitboxBehavior, IntoElement, MouseDownEvent, MouseMoveEvent, Pixels,
+    Point, Render, RenderOnce, Role, ScrollEvent, SharedString, Size, Subscription, Task, Window,
+    WindowId, anchored, canvas, deferred, div, point, prelude::*, px,
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
 
@@ -42,6 +43,8 @@ struct At {
     name: Bounds<Pixels>,
     /// The list that the name is in, where the card must not lie over it.
     list: Option<Bounds<Pixels>>,
+    /// The name says each time it is drawn that it is there, as [`region`] does. Its card goes with it.
+    told: bool,
 }
 impl At {
     /// Where a card of this size stands: under the name, over it where there is no room, or beside the list.
@@ -114,6 +117,33 @@ pub fn chip(id: impl Into<ElementId>, card: Card, size: f32, cx: &App) -> Known 
     }
 }
 
+/// A sentence with somebody in it, such as "Requested by Ada": `who` stands where the text `id` has what it calls
+/// `name`. `more` is what else it is given. Where there is no room it goes on in the next line.
+pub fn told(
+    id: &str,
+    name: &str,
+    who: impl IntoElement,
+    more: Vec<(&str, Given)>,
+    cx: &App,
+) -> Div {
+    const PLACE: &str = "\u{1}";
+    let mut given = vec![(name, Given::from(PLACE))];
+    given.extend(more);
+    let said = crate::Words::text_with(cx, id, &given);
+    let (before, after) = said.split_once(PLACE).unwrap_or((&said, ""));
+    let words = |words: &str| {
+        let words = words.trim().to_owned();
+        (!words.is_empty()).then(|| div().min_w_0().child(words))
+    };
+    crate::parts::row()
+        .min_w_0()
+        .flex_wrap()
+        .gap_x(px(4.))
+        .children(words(before))
+        .child(who)
+        .children(words(after))
+}
+
 /// The line around what the keyboard is on, which moves nothing.
 fn ring(cx: &App) -> Vec<BoxShadow> {
     let ring = BoxShadow::new(px(0.), px(0.), cx.paint().focus_ring);
@@ -179,7 +209,12 @@ impl RenderOnce for Known {
                     leave(window, cx);
                     return then(window, cx);
                 }
-                press(&card, place.get(), event.is_keyboard(), window, cx);
+                let at = At {
+                    name: place.get(),
+                    list: None,
+                    told: true,
+                };
+                press_at(&card, at, event.is_keyboard(), window, cx);
             })
             .child(self.shown)
             .child(rests)
@@ -205,9 +240,13 @@ pub fn rests_beside(card: Card, list: Place) -> impl IntoElement {
     region(Rc::new(card), Place::default(), false, Some(list))
 }
 fn region(card: Rc<Card>, place: Place, pressed: bool, list: Option<Place>) -> impl IntoElement {
+    let here = card.clone();
     canvas(
-        move |bounds, window, _| {
+        move |bounds, window, cx| {
             place.set(bounds);
+            if let Some(layer) = known_layer(window, cx) {
+                layer.read(cx).is_there(&here, bounds, cx);
+            }
             window.insert_hitbox(bounds, HitboxBehavior::Normal)
         },
         move |bounds, hitbox, window, _| {
@@ -215,8 +254,12 @@ fn region(card: Rc<Card>, place: Place, pressed: bool, list: Option<Place>) -> i
             window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
                 let rests = phase == DispatchPhase::Bubble && event.pressed_button.is_none();
                 if rests && over.is_hovered(window) {
-                    let list = list.as_ref().map(|list| list.get());
-                    rest(&card, At { name: bounds, list }, window, cx);
+                    let at = At {
+                        name: bounds,
+                        list: list.as_ref().map(|list| list.get()),
+                        told: true,
+                    };
+                    rest(&card, at, window, cx);
                 }
             });
             if !pressed {
@@ -240,6 +283,7 @@ pub fn over(card: &Card, at: Bounds<Pixels>, window: &mut Window, cx: &mut App) 
         At {
             name: at,
             list: None,
+            told: false,
         },
         window,
         cx,
@@ -254,37 +298,42 @@ fn rest(card: &Card, at: At, window: &mut Window, cx: &mut App) {
 }
 /// Opens the card of somebody who is named at `at`, to stay until a press elsewhere, or closes it again.
 pub fn press(card: &Card, at: Bounds<Pixels>, keyboard: bool, window: &mut Window, cx: &mut App) {
+    let at = At {
+        name: at,
+        list: None,
+        told: false,
+    };
+    press_at(card, at, keyboard, window, cx);
+}
+fn press_at(card: &Card, at: At, keyboard: bool, window: &mut Window, cx: &mut App) {
     if card.key().is_none() {
         return;
     }
     let layer = Layer::of(window, cx);
-    let at = At {
-        name: at,
-        list: None,
-    };
     layer.update(cx, |layer, cx| layer.press(card, at, keyboard, window, cx));
+}
+/// The cards of the window, where one was opened in it before.
+fn known_layer(window: &Window, cx: &App) -> Option<Entity<Layer>> {
+    let layers = cx.try_global::<Layers>()?;
+    let here = window.window_handle().window_id();
+    layers.0.get(&here).cloned()
 }
 /// Closes all cards of the window, as before something else opens.
 pub fn leave(window: &mut Window, cx: &mut App) {
-    let known = cx.try_global::<Layers>();
-    let known = known.and_then(|layers| layers.0.get(&window.window_handle().window_id()));
-    if let Some(layer) = known.cloned() {
+    if let Some(layer) = known_layer(window, cx) {
         layer.update(cx, |layer, cx| layer.close(0, window, cx));
     }
 }
 /// Whether a card is open in the window.
 pub fn is_open(window: &Window, cx: &App) -> bool {
-    let known = cx.try_global::<Layers>();
-    let known = known.and_then(|layers| layers.0.get(&window.window_handle().window_id()));
-    known.is_some_and(|layer| !layer.read(cx).open.is_empty())
+    known_layer(window, cx).is_some_and(|layer| !layer.read(cx).open.is_empty())
 }
 /// Whether the pointer is on a card. What closes for a press elsewhere, as a list that is open, asks this first: a card
 /// of somebody in it is a part of it.
 pub fn is_on(window: &Window, cx: &App) -> bool {
-    let known = cx.try_global::<Layers>();
-    let known = known.and_then(|layers| layers.0.get(&window.window_handle().window_id()));
     let at = window.mouse_position();
-    known.is_some_and(|layer| layer.read(cx).open.iter().any(|open| open.holds(at, cx)))
+    known_layer(window, cx)
+        .is_some_and(|layer| layer.read(cx).open.iter().any(|open| open.holds(at, cx)))
 }
 /// Where the cards of a window are drawn: once in it, over all else.
 pub fn layer(window: &Window, cx: &mut App) -> Entity<Layer> {
@@ -314,6 +363,8 @@ struct Open {
     beside: Place,
     /// It was pressed for, or pressed on: the pointer may go anywhere.
     stays: bool,
+    /// The name was drawn since the last look.
+    there: Cell<bool>,
 }
 impl Open {
     fn holds(&self, at: Point<Pixels>, cx: &App) -> bool {
@@ -352,6 +403,24 @@ impl Layer {
             // A list may have moved by a little since.
             open.shown.read(cx).is_of(card) && open.at.name.intersects(&at.name)
         })
+    }
+
+    /// Whose name was just drawn, and where: a list may name them too, at another place, and a new message moves all
+    /// names by a little.
+    fn is_there(&self, card: &Card, at: Bounds<Pixels>, cx: &App) {
+        for open in &self.open {
+            let apart = at.origin - open.at.name.origin;
+            let near = apart.x.abs() < px(48.) && apart.y.abs() < px(240.);
+            if near && !open.there.get() && open.shown.read(cx).is_of(card) {
+                open.there.set(true);
+            }
+        }
+    }
+    /// The first card whose name was not drawn again, as after a page or a dialog gave its place to another.
+    fn alone(&self) -> Option<usize> {
+        let gone = |open: &Open| open.at.told && !open.there.replace(false);
+        let gone: Vec<_> = self.open.iter().map(gone).collect();
+        gone.into_iter().position(|gone| gone)
     }
 
     fn rest(&mut self, card: &Card, at: At, window: &Window, cx: &mut Context<Self>) {
@@ -432,6 +501,7 @@ impl Layer {
             card: Place::default(),
             beside: Place::default(),
             stays: false,
+            there: Cell::new(true),
         });
         if self._keys.is_none() {
             self._keys = Some(self.listen(window, cx));
@@ -554,7 +624,15 @@ impl Render for Layer {
         let layer = cx.weak_entity();
         let hears = canvas(
             |_, _, _| {},
-            move |_, _, window, _| {
+            move |_, _, window, cx| {
+                // Everything of the frame was laid out by now, in dialogs too.
+                let gone = layer.read_with(cx, |layer, _| layer.alone());
+                if let Ok(Some(from)) = gone {
+                    let layer = layer.clone();
+                    window.defer(cx, move |window, cx| {
+                        let _ = layer.update(cx, |layer, cx| layer.close(from, window, cx));
+                    });
+                }
                 let (moves, scrolls, presses) = (layer.clone(), layer.clone(), layer);
                 window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
                     if phase == DispatchPhase::Capture {
@@ -677,6 +755,7 @@ mod tests {
             let at = At {
                 name: name(x, y),
                 list: None,
+                told: false,
             };
             at.place(size(px(WIDE), px(high)), room)
         };
@@ -699,6 +778,7 @@ mod tests {
             let at = At {
                 name,
                 list: Some(list),
+                told: false,
             };
             at.place(size(px(WIDE), px(300.)), room)
         };
