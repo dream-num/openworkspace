@@ -14,6 +14,7 @@ Every document of the project, what it answers, and the rules for keeping them. 
 | How does one part work in detail | [design/](design/) | The detail of one architecture section, target like the architecture. So far: [permissions on files and documents](design/permissions.md), [automation and the standards for agents](design/automation.md), [Copilot](design/copilot.md), [Sites](design/sites.md), [a replaceable interface](design/interface.md), [interface packs execution plan](design/interface-packs.md), [globalization](design/globalization.md), [clients: phones and native apps](design/clients.md), [several machines](design/cluster.md), [models](design/models.md), [voice input](design/voice-input.md), [the agent as a call participant, and the space agent](design/agent-host.md) |
 | What is one part, and what is its plan | The `README.md` in the part's directory, all listed in [AGENTS.md](../AGENTS.md#map) | The plan of that part: what it owns, offers and depends on, and its steps |
 | Which Business Plus features have implementation and browser evidence | [Business Plus matrix](parity/business-plus.md) and [its acceptance requirements](requirements-business-plus.md) | The release baseline, verified in `pnpm check` |
+| Which project management practices would help teams using Projects | [Projects comparison and proposed trials](parity/projects.md) | Research against a named snapshot. The [module guide](../modules/projects/README.md) describes current behavior. |
 | What is built next, and what counts as done | [roadmap.md](roadmap.md) | Work packages and their status, and the one list of what is left to the second phase |
 | What has to be in place before and during the work, who provides it, and where every part stands | [preparation.md](preparation.md) | The owner's steps, accounts and services, machines, open decisions |
 | What license covers Open Workspace source code and notices | [LICENSE](../LICENSE) and [NOTICE](../NOTICE) | Apache-2.0 source license ([decision 0085](decisions/0085-apache-2-license.md)); Univer SDK packages are licensed separately ([decision 0007](decisions/0007-development-license.md)) |
@@ -204,6 +205,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0144](decisions/0144-formats-follow-language.md) | Dates and numbers follow a person's interface language until somebody chooses a format region |
 | [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier and what knowledge, memory, skills or flows it leaves behind. The product is an agentic workspace, no longer a record of decisions |
 | [0148](decisions/0148-mail-services.md) | Domain services, primary mailboxes and independent delivery settings |
+| [0149](decisions/0149-project-work.md) | Keep task identity across Chat, Calendar, Tasks and project views |
 
 ## Rules
 

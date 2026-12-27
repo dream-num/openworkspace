@@ -2,6 +2,7 @@
 
 | Area | Acceptance evidence |
 | --- | --- |
+| MOD-01, AGF-011, AGF-018 · project fields, saved views, board moves, task handoff and scoped calendar | [Browser workflows](../../tests/project-work.spec.ts), [filtered plan writes](server/project-plan.test.ts), [directory pagination](server/project-service.test.ts), [both databases](../../apps/api/src/projects.test.ts) |
 | Private automatic progress, differences, risks and permission changes | [Reader scenario](../../tests/project-context.spec.ts), [discussion extracts](server/project-digest.test.ts) and [HTTP and MCP](../../apps/api/src/projects.test.ts) |
 | Goals, shared calendar access, baseline comparison, milestone membership, dependencies, drag and resize, cross-type evidence | [Browser workflow](../../tests/project-planning.spec.ts), [civil time tests](client/task-schedule.test.ts), [both engines](../../apps/api/src/projects.test.ts) |
 | Creating a calendar event while scrolling (COM-07), busy Calendar and Gantt views, mobile layouts, month boundaries and overflow | [Browser schedule](../../tests/project-schedule.spec.ts) and [day spans](client/project-month.test.ts) |
@@ -28,3 +29,11 @@
 - Exercise the full optional integration matrix in an organization with mail, Chat, calendar, approvals and workflows. Test both a manager and a participant with restricted source access.
 - Check both interface packs and the distinct Shared drives route. Verify a copied workflow with an expired recipient or a restricted file remains disabled until reviewed.
 - Require a separate approved access process for restricted audit retrieval. Retention alone supplies no reading permission.
+
+## Project updates and coordination checks
+
+- Exercise member-only preference versions, restricted approvals and signed-in task comments through [HTTP and MCP](../../apps/api/src/projects.test.ts).
+- Exercise cross-device layouts, handoffs, personal portfolios, confirmed tasks, intake workflows and weekly drafts through [project work](../../tests/project-work.spec.ts) and [project updates](../../tests/project-delivery.spec.ts).
+- Verify model citations against [known excerpts](server/project-actions.test.ts).
+- Verify portfolio load, stage checks, guarded paste, source deduplication, layout reuse, schedule previews and disabled weekly drafts in [coordination](../../tests/project-coordination.spec.ts).
+- Verify the [program channels](../../apps/api/src/project-channels.test.ts) and both database engines. Cover stale values, private rules and previous approval versions.
