@@ -7,12 +7,12 @@ use super::{
     words,
 };
 use gpui::{Context, Div, Role, SharedString, Stateful, div, prelude::*};
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Words,
     cut::cut,
     desk::{Tints, Write, says, title, u},
     parts::{column, row, symbol},
+    tip::Tip,
 };
 
 impl Agenda {
@@ -235,7 +235,7 @@ impl Agenda {
             .child(
                 self.title("event", event, cx)
                     .flex_1()
-                    .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
+                    .tip(whole.clone())
                     .child(cut(event.title.clone()))
                     .named(format!("event {}", event.title)),
             )
@@ -255,7 +255,7 @@ impl Agenda {
                     .cursor_pointer()
                     .bg(gpui::white())
                     .text_color(tints.tile)
-                    .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+                    .tip(said.clone())
                     .on_click(cx.listener(move |tile, _, window, cx| tile.enter(&room, window, cx)))
                     .child(symbol("videocam").size(u(16.)))
                     .named("join")

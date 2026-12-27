@@ -2,11 +2,11 @@
 
 use crate::{
     details::Details,
+    facts::fact,
     form::{Form, GOOGLE_GUEST},
-    times::line,
 };
 use gpui::{Context, Div, Window, div, prelude::*, px};
-use gpui_component::{Disableable, Selectable, button::ButtonVariants};
+use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::{
     calendar::event_get::Event,
     contacts::{
@@ -14,26 +14,32 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
-    parts::{Worded, chip, column, quiet, row, small_button, symbol},
+    Calls, MEDIUM, Named, Paints, Words, Workspace,
+    parts::{
+        Worded, button, chip, column, held, quiet, row, small_button, symbol, tiny_icon_button,
+    },
     people::person,
     pick::Someone,
+    who::{self, Card},
 };
+
+/// How large the face of a guest is.
+const GUEST: f32 = 32.;
 
 impl Form {
     /// Guests who are members of the organization, by id and name.
-    pub(crate) fn people(&self, cx: &gpui::App) -> Vec<(String, String)> {
-        let chosen = self.guests.read(cx).chosen().iter();
+    pub(crate) fn people(&self) -> Vec<(String, String)> {
+        let chosen = self.guests.iter();
         chosen
             .filter(|one| matches!(one.kind.as_str(), "person" | "agent"))
             .map(|one| (one.id.clone(), one.name.clone()))
             .collect()
     }
     /// The guests as the server takes them: members, groups and agents by id, and others by their address.
-    pub(crate) fn invited(&self, cx: &gpui::App) -> (Vec<String>, Vec<String>) {
+    pub(crate) fn invited(&self) -> (Vec<String>, Vec<String>) {
         let google = self.calendar.starts_with("google-");
         let (mut guests, mut outside) = (vec![], vec![]);
-        for one in self.guests.read(cx).chosen() {
+        for one in &self.guests {
             match one.kind.as_str() {
                 "group" if one.id.starts_with("group:") => guests.push(one.id.clone()),
                 "group" => guests.push(format!("group:{}", one.id)),
@@ -48,12 +54,9 @@ impl Form {
     /// A label becomes its members. A contact and an address become the member who has it, and stay an address where
     /// nobody has.
     pub(crate) fn settle_guests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let people = self.people(cx);
-        self.words.update(cx, |words, _| words.name(people));
+        self.settle_names(cx);
         let open: Vec<_> = self
             .guests
-            .read(cx)
-            .chosen()
             .iter()
             .filter(|one| {
                 one.kind == "label"
@@ -124,27 +127,67 @@ impl Form {
                             ..Default::default()
                         });
                     }
-                    this.guests.update(cx, |guests, cx| {
-                        let mut chosen = guests.chosen().to_vec();
-                        let at = chosen.iter().position(|one| one.id == asked.id);
-                        let Some(at) = at else { return };
-                        chosen.remove(at);
+                    let at = this.guests.iter().position(|one| one.id == asked.id);
+                    if let Some(at) = at {
+                        this.guests.remove(at);
                         for one in found {
-                            if !chosen.iter().any(|other| other.id == one.id) {
-                                chosen.push(one);
+                            if !this.guests.iter().any(|other| other.id == one.id) {
+                                this.guests.push(one);
                             }
                         }
-                        guests.set(chosen, cx);
-                    });
+                    }
                     this.settle_names(cx);
                     this.follow_times(window, cx);
                 },
             );
         }
     }
+    /// Whoever comes is offered in the description, and no second time as a guest.
     pub(crate) fn settle_names(&mut self, cx: &mut Context<Self>) {
-        let people = self.people(cx);
+        let people = self.people();
         self.words.update(cx, |words, _| words.name(people));
+        let mut there = vec![Workspace::of(cx).me.user.id.clone()];
+        there.extend(self.guests.iter().map(|one| one.id.clone()));
+        self.finder.update(cx, |finder, _| finder.leave_out(there));
+    }
+
+    /// Who is invited so far.
+    pub(crate) fn draw_invited(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if self.guests.is_empty() {
+            return None;
+        }
+        let rows: Vec<_> = self
+            .guests
+            .iter()
+            .enumerate()
+            .map(|(at, one)| {
+                let label = cx.text_with("ui.people.remove", &[("name", (&one.name).into())]);
+                let without = tiny_icon_button(("without", at), "close", label)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.guests.remove(at);
+                        this.settle_names(cx);
+                        this.follow_times(window, cx);
+                    }))
+                    .named(format!("without {}", one.name));
+                let who = match one.card() {
+                    Some(card) => who::chip(("invited", at), card, 28., cx).into_any_element(),
+                    None => row()
+                        .gap(px(8.))
+                        .child(one.face(28., cx))
+                        .child(div().min_w_0().child(ows_ui::cut::cut(one.name.clone())))
+                        .into_any_element(),
+                };
+                row()
+                    .relative()
+                    .h(px(40.))
+                    .gap(px(8.))
+                    .child(div().flex().flex_1().min_w_0().child(who))
+                    .child(without)
+                    .named(format!("chosen {}", one.name))
+            })
+            .collect();
+        let list = div().id("invited").max_h(px(240.)).overflow_y_scroll();
+        Some(div().child(list.child(column().children(rows))))
     }
 }
 
@@ -175,73 +218,72 @@ impl Details {
                         .map_or_else(|| cx.text("calendar.agent.attendingLabel"), Into::into),
                     Some(response) => cx.text(&format!("calendar.response.{response}")),
                 };
+                let said = if response == Some("agent") {
+                    let badge = cx.text("calendar.agent.badge");
+                    row()
+                        .gap(px(4.))
+                        .text_size(px(12.))
+                        .child(chip(
+                            badge,
+                            paint.primary_container,
+                            paint.on_primary_container,
+                        ))
+                        .child(said)
+                } else {
+                    quiet(said, cx).flex_none()
+                };
                 let note = given.and_then(|one| one.decline_message.clone());
-                row()
+                let card = Card::person(&one.id, &name).picture(one.picture.clone());
+                let face = person(&one.id, name.clone(), one.picture.clone(), GUEST, cx).plain();
+                let face = div()
                     .relative()
-                    .gap(px(12.))
-                    .py(px(4.))
-                    .child(
-                        div()
-                            .relative()
-                            .child(person(&one.id, name.clone(), one.picture.clone(), 24., cx))
-                            .children(mark.map(|(icon, ink)| {
-                                row()
-                                    .absolute()
-                                    .right(px(-4.))
-                                    .bottom(px(-3.))
-                                    .size(px(14.))
-                                    .border_1()
-                                    .border_color(paint.surface)
-                                    .justify_center()
-                                    .rounded_full()
-                                    .bg(ink)
-                                    .text_color(paint.surface)
-                                    .child(symbol(icon).size(px(10.)))
-                            })),
-                    )
-                    .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .child(
-                                // The answer is read with the name it belongs to.
-                                row()
-                                    .gap(px(8.))
-                                    .child(
-                                        div()
-                                            .min_w_0()
-                                            .truncate()
-                                            .child(ows_ui::cut::cut(name.clone())),
-                                    )
-                                    .children((response == Some("agent")).then(|| {
-                                        chip(
-                                            cx.text("calendar.agent.badge"),
-                                            paint.tertiary_container,
-                                            paint.on_surface,
-                                        )
-                                    }))
-                                    .child(quiet(said, cx).flex_none()),
-                            )
-                            .children(note.map(|note| quiet(note, cx))),
-                    )
+                    .flex_none()
+                    .child(who::known("face", card.clone(), face))
+                    .children(mark.map(|(icon, ink)| {
+                        row()
+                            .absolute()
+                            .right(px(-2.))
+                            .bottom(px(-2.))
+                            .size(px(16.))
+                            .border_2()
+                            .border_color(paint.surface)
+                            .justify_center()
+                            .rounded_full()
+                            .bg(ink)
+                            .text_color(paint.surface)
+                            .child(symbol(icon).size(px(12.)))
+                    }));
+                let called = row()
+                    .relative()
+                    .min_w_0()
+                    .child(who::name("name", card, cx))
+                    .named(format!("who {name}"));
+                row()
+                    .id(gpui::SharedString::from(one.id.clone()))
+                    .relative()
+                    .flex_wrap()
+                    .gap_x(px(6.))
+                    .py(px(2.))
+                    .child(row().min_w_0().gap(px(8.)).child(face).child(called))
+                    .child(said)
+                    // What they wrote stands under their name.
+                    .children(note.map(|note| quiet(note, cx).w_full().pl(px(GUEST + 6.))))
                     .named(format!("guest {name}"))
             })
             .collect();
         let addresses = outside.into_iter().map(|address| {
-            row()
+            div()
                 .relative()
-                .gap(px(12.))
-                .py(px(4.))
-                .child(symbol("mail").flex_none().size(px(20.)))
-                .child(div().flex_1().min_w_0().child(address.clone()))
+                .py(px(2.))
+                .child(address.clone())
                 .named(format!("outside {address}"))
         });
         let count = cx.text_with("calendar.guestCount", &[("count", count.into())]);
         let body = column()
-            .child(div().py(px(4.)).child(count))
-            .children(rows)
-            .children(addresses);
-        Some(line("group", body, cx))
+            .child(div().pb(px(4.)).child(count))
+            .children(addresses)
+            .children(rows);
+        Some(fact("group", body, cx))
     }
 
     pub(crate) fn draw_rooms(&self, event: &Event, cx: &Context<Self>) -> Option<Div> {
@@ -250,29 +292,27 @@ impl Details {
         let rooms: Vec<_> = rooms
             .iter()
             .map(|room| {
-                let mut name = vec![room.name.clone()];
-                name.extend(room.building_name.clone());
-                name.extend(room.floor.clone());
-                let ink = if room.status == "accepted" {
-                    paint.success
+                let mut name = room.name.clone();
+                for (before, more) in [(" \u{b7} ", &room.building_name), (" ", &room.floor)] {
+                    if let Some(more) = more {
+                        name = format!("{name}{before}{more}");
+                    }
+                }
+                let (ground, ink) = if room.status == "accepted" {
+                    (paint.secondary_container, paint.on_secondary_container)
                 } else {
-                    paint.error
+                    (paint.error_container, paint.on_error_container)
                 };
                 let status = cx.text(&format!("calendar.resource.status.{}", room.status));
                 row()
-                    .gap(px(8.))
-                    .child(div().min_w_0().child(name.join(" · ")))
-                    .child(
-                        div()
-                            .flex_none()
-                            .text_size(px(12.))
-                            .text_color(ink)
-                            .child(status),
-                    )
+                    .flex_wrap()
+                    .gap(px(6.))
+                    .py(px(2.))
+                    .child(div().min_w_0().child(name))
+                    .child(chip(status, ground, ink))
             })
             .collect();
-        let rooms = column().py(px(4.)).gap(px(4.)).children(rooms);
-        Some(line("computer", rooms, cx))
+        Some(fact("computer", column().gap(px(4.)).children(rooms), cx))
     }
 
     /// The question whether they take part, for whom is invited.
@@ -292,11 +332,9 @@ impl Details {
         };
         let answers = ["accepted", "declined", "tentative", "agent"].map(|choice| {
             let on = self.answer.as_deref() == Some(choice);
-            small_button(choice)
-                .map(|button| if on { button.primary() } else { button })
-                .selected(on)
+            held(button(choice), on, cx)
                 .disabled(self.sending || (choice == "agent" && denied.is_some()))
-                .worded(cx.text(&format!("calendar.response.{choice}")))
+                .label(cx.text(&format!("calendar.response.{choice}")))
                 .on_click(cx.listener(move |this, _, window, cx| this.answer(choice, window, cx)))
                 .named(format!("answer {choice}"))
         });
@@ -337,16 +375,25 @@ impl Details {
             column()
                 .relative()
                 .flex_none()
-                .gap(px(10.))
-                .px(px(20.))
-                .py(px(12.))
+                .mx(px(8.))
+                .gap(px(12.))
+                .pl(px(26.))
+                .pr(px(24.))
+                .pt(px(12.))
+                .pb(px(32.))
                 .border_t_1()
-                .border_color(paint.outline_variant)
+                .border_color(paint.divider_soft)
                 .child(
                     row()
                         .flex_wrap()
                         .gap(px(8.))
-                        .child(div().pr(px(6.)).child(cx.text("calendar.going")))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w(px(72.))
+                                .font_weight(MEDIUM)
+                                .child(cx.text("calendar.going")),
+                        )
                         .children(answers),
                 )
                 .children(denied.map(|id| quiet(cx.text(id), cx)))

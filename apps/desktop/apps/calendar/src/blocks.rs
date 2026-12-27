@@ -246,8 +246,8 @@ impl Calendar {
             .cursor_ns_resize()
             .on_mouse_down(
                 MouseButton::Left,
+                // The event hears the press as well: one that moves nothing opens it.
                 cx.listener(move |this, event: &MouseDownEvent, _, cx| {
-                    cx.stop_propagation();
                     this.press_thing(held.clone(), true, event.position, cx);
                 }),
             )

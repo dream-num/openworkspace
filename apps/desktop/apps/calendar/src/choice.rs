@@ -15,7 +15,7 @@ pub fn choice<T: Clone + PartialEq + 'static>(
     enabled: bool,
     choose: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
 ) -> AnyElement {
-    let as_it_is = |button| button;
+    let as_it_is = |button: Button, value| button.label(value).dropdown_caret(true);
     offered(
         id.into(),
         label.into(),
@@ -35,8 +35,10 @@ pub fn select<T: Clone + PartialEq + 'static>(
     enabled: bool,
     choose: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
 ) -> AnyElement {
-    let drawn = |button: Button| {
+    let drawn = |button: Button, value| {
         button
+            .label(value)
+            .dropdown_caret(true)
             .h(px(36.))
             .px(px(12.))
             .text_size(px(14.))
@@ -52,7 +54,7 @@ pub fn select<T: Clone + PartialEq + 'static>(
         drawn,
     )
 }
-/// The same with a button that is `drawn` in its own way.
+/// The same with a button that is `drawn` around what is chosen in its own way.
 pub fn offered<T: Clone + PartialEq + 'static>(
     id: SharedString,
     label: SharedString,
@@ -60,7 +62,7 @@ pub fn offered<T: Clone + PartialEq + 'static>(
     chosen: &T,
     enabled: bool,
     choose: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
-    drawn: impl FnOnce(Button) -> Button,
+    drawn: impl FnOnce(Button, SharedString) -> Button,
 ) -> AnyElement {
     let shown = options
         .iter()
@@ -72,10 +74,8 @@ pub fn offered<T: Clone + PartialEq + 'static>(
         .max_w_full()
         .named(id.clone())
         .child(
-            drawn(small_button(id.clone()))
-                .label(shown)
+            drawn(small_button(id.clone()), shown)
                 .accessibility_label(label)
-                .dropdown_caret(true)
                 .disabled(!enabled)
                 .dropdown_menu(move |menu, _, _| {
                     let menu = menu.scrollable(true).max_h(px(320.));

@@ -1,10 +1,10 @@
-//! The fields of the event's form, which all have the same quiet line around them, and the color of the focus while they
-//! are written in: as low as a line of words beside the week, and as high as all fields of the client in the full form.
+//! The fields of the event's form: filled, without a line, and white with the line of the focus while they are written in.
+//! In the card beside the week some lie bare on it until then.
 
 use crate::model::{COLORS, color};
 use gpui::{
-    AnyElement, App, Div, Entity, FocusHandle, Focusable, Hsla, MouseButton, Pixels, SharedString,
-    Stateful, Window, div, prelude::*, px,
+    AnyElement, App, Div, ElementId, Entity, FocusHandle, Focusable, FontWeight, Hsla, MouseButton,
+    Pixels, ScrollEvent, ScrollHandle, SharedString, Stateful, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Sizable, StyledExt,
@@ -17,19 +17,31 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints,
     look::over,
-    parts::{Worded, glyph, row, small_button, symbol},
+    parts::{bare, button, holds, row, symbol},
     pick::People,
 };
 
-/// How far such a field stands out to the left, so that its words begin where the words over it do.
-pub const OUT: f32 = 8.;
-
-/// How high a field of the small form is, and one of the full form.
+/// How high a field of a list on the left is, and one of the event's form.
 pub const LOW: f32 = 28.;
 pub const HIGH: f32 = 36.;
 /// The room beside the words of a field.
-fn inset(high: f32) -> f32 {
-    if high > LOW { 12. } else { OUT }
+pub const IN: f32 = 10.;
+/// What the field of a choice has more behind its triangle, which stands beside the words.
+pub const BEHIND: f32 = 32.;
+
+/// Whether a field is seen before it is written in.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Look {
+    Filled,
+    Bare,
+    /// With a line around it: a choice on the small card.
+    Lined,
+}
+
+/// The ground of a field that can be pressed, under the pointer.
+fn hovered(cx: &App) -> Hsla {
+    let paint = cx.paint();
+    over(paint.on_surface, 0.06, paint.surface_container)
 }
 
 /// How wide a word is in a field, for one that is no wider than what it shows.
@@ -41,18 +53,27 @@ pub fn wide(text: &SharedString, window: &Window) -> Pixels {
     line.width
 }
 
-/// The place of a field.
-pub fn place(id: &'static str, writes: bool, cx: &App) -> Stateful<Div> {
+/// The place of a field. The line lies inside of it, so that nothing moves when it comes.
+pub fn place(id: &'static str, writes: bool, look: Look, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
         .relative()
-        .rounded(px(6.))
-        .border_1()
-        .border_color(if writes {
-            paint.focus_ring
-        } else {
-            paint.soft_line()
+        .h(px(HIGH))
+        .rounded(px(4.))
+        .border_2()
+        .when(look == Look::Lined, |field| {
+            field.rounded(px(6.)).border_1()
+        })
+        .border_color(match look {
+            _ if writes => paint.primary,
+            Look::Lined => paint.outline,
+            _ => gpui::transparent_black(),
+        })
+        .map(|field| match look {
+            _ if writes || look == Look::Lined => field.bg(paint.surface),
+            Look::Filled => field.bg(paint.surface_container),
+            _ => field.hover(|field| field.bg(paint.state_hover)),
         })
 }
 
@@ -60,39 +81,59 @@ pub fn place(id: &'static str, writes: bool, cx: &App) -> Stateful<Div> {
 pub fn text(
     id: &'static str,
     state: &Entity<InputState>,
-    high: f32,
+    look: Look,
     window: &Window,
     cx: &App,
 ) -> Div {
     let writes = state.focus_handle(cx).is_focused(window);
     let field = Input::new(state)
         .appearance(false)
-        .h(px(high - 2.))
-        .px(px(inset(high) - 1.))
+        .h(px(HIGH - 4.))
+        .px(px(IN - 2.))
         .py_0()
         .text_size(px(14.));
     div()
         .relative()
-        .ml(px(-OUT))
-        .child(place(id, writes, cx).h(px(high)).child(field))
+        .child(place(id, writes, look, cx).child(field))
         .named(id)
 }
 
-/// The title of what is made or changed: the largest words of the form, over a line of their own that is as wide as the
-/// fields under it.
-pub fn title(
-    id: &'static str,
-    state: &Entity<InputState>,
-    high: f32,
-    window: &Window,
-    cx: &App,
-) -> Div {
+/// The title of an event, over a line of its own.
+pub fn headline(id: &'static str, state: &Entity<InputState>, window: &Window, cx: &App) -> Div {
     let paint = cx.paint();
     let writes = state.focus_handle(cx).is_focused(window);
     let field = Input::new(state)
         .appearance(false)
         .h(px(32.))
-        .px(px(inset(high)))
+        .p_0()
+        .text_size(px(22.))
+        .line_height(px(28.))
+        .font_weight(FontWeight::NORMAL);
+    // The line is one point, and two while it is written in: it grows upwards.
+    let line = div()
+        .absolute()
+        .bottom_0()
+        .left_0()
+        .right_0()
+        .h(px(if writes { 2. } else { 1. }))
+        .bg(if writes { paint.primary } else { paint.outline });
+    div()
+        .relative()
+        .pb(px(5.))
+        .child(field)
+        .child(line)
+        .named(id)
+}
+
+/// The title of a booking page: the largest words of its form, over a line of their own that is as wide as the fields
+/// under it.
+pub fn title(id: &'static str, state: &Entity<InputState>, window: &Window, cx: &App) -> Div {
+    let paint = cx.paint();
+    let writes = state.focus_handle(cx).is_focused(window);
+    let field = Input::new(state)
+        .appearance(false)
+        .h(px(32.))
+        .px(px(8.))
         .py_0()
         .text_size(px(20.))
         .line_height(px(28.))
@@ -102,7 +143,7 @@ pub fn title(
         });
     div()
         .relative()
-        .ml(px(-OUT))
+        .ml(px(-8.))
         .pb(px(4.))
         .border_b_1()
         .border_color(if writes {
@@ -114,12 +155,29 @@ pub fn title(
         .named(id)
 }
 
+/// A sign at the right of a field, over whatever the component draws there.
+fn sign(icon: &str, writes: bool, cx: &App) -> Div {
+    let paint = cx.paint();
+    row()
+        .absolute()
+        .right(px(6.))
+        .top(px(6.))
+        .size(px(20.))
+        .justify_center()
+        .bg(if writes {
+            paint.surface
+        } else {
+            paint.surface_container
+        })
+        .text_color(paint.on_surface_variant)
+        .child(symbol(icon).size(px(16.)))
+}
+
 /// A date, with the days to choose from under it.
 pub fn date(
     id: &'static str,
     state: &Entity<DatePickerState>,
     label: SharedString,
-    high: f32,
     window: &Window,
     cx: &App,
 ) -> Div {
@@ -130,40 +188,27 @@ pub fn date(
         .cleanable(false)
         .accessibility_label(label)
         .text_size(px(14.));
-    let (field, room) = (place(id, writes, cx).h(px(high)), inset(high) - OUT);
-    // The component's own sign is much smaller than those of the lines.
-    let sign = row()
-        .absolute()
-        .right(px(room + 5.))
-        .top(px((high - 22.) / 2.))
-        .size(px(20.))
-        .justify_center()
-        .bg(cx.paint().surface)
-        .text_color(cx.paint().on_surface_variant)
-        .child(symbol("calendar_month").size(px(16.)));
-    let field = field.w(px(152. + 2. * room)).px(px(room));
-    let field = field.child(picker).child(sign);
+    let field = place(id, writes, Look::Filled, cx)
+        .w(px(158.))
+        .child(picker)
+        .child(sign("calendar_month", writes, cx));
     div().relative().flex_none().child(field).named(id)
 }
 
 /// A time of the day.
-pub fn time(
-    id: &'static str,
-    state: &Entity<TimeFieldState>,
-    high: f32,
-    window: &Window,
-    cx: &App,
-) -> Div {
-    let line = cx.paint().soft_line();
+pub fn time(id: &'static str, state: &Entity<TimeFieldState>, window: &Window, cx: &App) -> Div {
     let writes = state.focus_handle(cx).is_focused(window);
     let field = TimeField::new(state)
         .small()
-        .h(px(high))
-        .px(px(inset(high) - OUT))
+        .h(px(HIGH - 4.))
+        .px_0()
         .text_size(px(14.))
-        .rounded(px(6.))
-        .bg(gpui::transparent_black())
-        .when(!writes, |field| field.border_color(line));
+        .border_0()
+        .bg(gpui::transparent_black());
+    let field = place(id, writes, Look::Filled, cx)
+        .w(px(120.))
+        .child(field)
+        .child(sign("schedule", writes, cx));
     div().relative().flex_none().child(field).named(id)
 }
 
@@ -205,9 +250,9 @@ pub fn people(
                     row()
                         .w_full()
                         .h(px(high))
-                        .px(px(inset(high)))
+                        .px(px(if high > LOW { IN } else { 8. }))
                         .gap(px(8.))
-                        .rounded(px(6.))
+                        .rounded(px(if high > LOW { 4. } else { 6. }))
                         .border_1()
                         .border_color(on.line)
                         .cursor_text()
@@ -224,16 +269,46 @@ pub fn people(
         }))
 }
 
-/// A choice in words, with the others in a menu.
+/// A choice, with the others in a menu.
 pub fn choice<T: Clone + PartialEq + 'static>(
     id: impl Into<SharedString>,
     label: impl Into<SharedString>,
     options: Vec<(T, SharedString)>,
     chosen: &T,
     enabled: bool,
-    high: f32,
     choose: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
+    cx: &App,
 ) -> AnyElement {
+    choice_as(
+        Look::Filled,
+        id,
+        label,
+        options,
+        chosen,
+        enabled,
+        choose,
+        cx,
+    )
+}
+/// The same in the look of its place.
+#[allow(clippy::too_many_arguments)]
+pub fn choice_as<T: Clone + PartialEq + 'static>(
+    look: Look,
+    id: impl Into<SharedString>,
+    label: impl Into<SharedString>,
+    options: Vec<(T, SharedString)>,
+    chosen: &T,
+    enabled: bool,
+    choose: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
+    cx: &App,
+) -> AnyElement {
+    let (ground, hover) = (cx.paint().surface_container, hovered(cx));
+    let filled = ButtonCustomVariant::new(cx)
+        .color(ground)
+        .foreground(cx.paint().on_surface)
+        .hover(hover)
+        .active(hover);
+    let surface = cx.paint().surface;
     crate::choice::offered(
         id.into(),
         label.into(),
@@ -241,11 +316,15 @@ pub fn choice<T: Clone + PartialEq + 'static>(
         chosen,
         enabled,
         choose,
-        move |button| {
-            // Between lines of words a frame would stand out; among fields it is one of them.
-            let button = button.when(high <= LOW, |button| button.ghost());
-            let button = button.h(px(high)).px(px(inset(high)));
-            button.text_size(px(14.)).font_normal()
+        move |button, value| {
+            let button = holds(button.h(px(HIGH)).text_size(px(14.)), value);
+            if look == Look::Lined {
+                // A button of no variant has the line.
+                return button.bg(surface).rounded(px(6.)).px(px(15.));
+            }
+            // The component draws a fifth of the look's color while the pointer is elsewhere: it is named again.
+            let button = button.custom(filled).bg(ground).rounded(px(4.));
+            button.pl(px(IN)).pr(px(IN + BEHIND))
         },
     )
 }
@@ -256,15 +335,17 @@ pub fn hue(
     state: &Entity<ColorPickerState>,
     now: Hsla,
     label: SharedString,
-    high: f32,
     cx: &App,
 ) -> Div {
     let paint = cx.paint();
+    let hover = hovered(cx);
     // The room for the dot belongs to what is pressed.
-    let more = glyph("keyboard_arrow_down")
-        .ml(px(inset(high) + 19.))
-        .mr(px(inset(high) - 3.))
-        .my(px((high - 20.) / 2.));
+    let more = symbol("keyboard_arrow_down")
+        .size(px(16.))
+        .text_color(paint.on_surface_variant)
+        .ml(px(31.))
+        .mr(px(9.))
+        .my(px((HIGH - 16.) / 2.));
     let picker = ColorPicker::new(state)
         .small()
         .icon(more)
@@ -272,41 +353,39 @@ pub fn hue(
         .featured_colors(COLORS.iter().map(|hex| color(hex)).collect());
     let dot = div()
         .absolute()
-        .left(px(inset(high) - 1.))
-        .top(px((high - 16.) / 2.))
-        .size(px(14.))
+        .left(px(9.))
+        .top(px((HIGH - 18.) / 2.))
+        .size(px(18.))
         .rounded_full()
         .bg(now);
     div()
         .relative()
         .flex_none()
-        .h(px(high))
-        .rounded(px(6.))
-        .border_1()
-        .border_color(paint.soft_line())
-        .hover(|field| field.bg(paint.state_hover))
+        .w(px(56.))
+        .h(px(HIGH))
+        .overflow_hidden()
+        .rounded(px(4.))
+        .bg(paint.surface_container)
+        .hover(|field| field.bg(hover))
         .child(picker)
         .child(dot)
         .named(id)
 }
 
-/// What can be added or opened here. It has a ground and no line, which tells it from what is written in or chosen.
-pub fn act(id: &'static str, label: impl Into<SharedString>, high: f32, cx: &App) -> Button {
-    let paint = cx.paint();
-    let ground = |share| over(paint.primary, share, paint.surface);
-    let look = ButtonCustomVariant::new(cx)
-        .color(ground(0.09))
-        .foreground(paint.primary)
-        .hover(ground(0.15))
-        .active(ground(0.2));
-    small_button(id)
-        .custom(look)
-        // The component draws a fifth of the look's color while the pointer is elsewhere: it is named again.
-        .bg(ground(0.09))
-        .h(px(high))
-        .px(px(inset(high)))
-        .text_size(px(14.))
-        .font_normal()
-        .text_color(paint.primary)
-        .worded(label)
+/// What can be added or opened here, in words alone.
+pub fn act(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
+    bare(button(id), cx).px(px(IN)).label(label)
+}
+
+/// For hours that scroll within a form that does too: the wheel moves the inner one until it is at its end.
+pub fn inner_first(
+    scroll: &ScrollHandle,
+) -> impl Fn(&ScrollEvent, &mut Window, &mut App) + 'static {
+    let scroll = scroll.clone();
+    move |_, _, cx| {
+        let (at, most) = (scroll.offset().y, scroll.max_offset().y);
+        if at < px(0.) && at > -most {
+            cx.stop_propagation();
+        }
+    }
 }

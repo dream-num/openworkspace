@@ -6,7 +6,7 @@ use ows_api::{
     calendar::{EventCreateInput, EventGet, EventGetInput},
     todos::{ItemCreate, ItemCreateInput, ItemDelete, ItemDeleteInput, item_create::Planned},
 };
-use ows_ui::{Language, When, tour::Tour};
+use ows_ui::{Language, tour::Tour};
 
 fn moves(how: (&str, Language), hour: i8) {
     let Some(mut tour) = open("calendar-moves", how) else {
@@ -120,21 +120,19 @@ fn repeats(how: (&str, Language), hour: f32) {
     tour.click(&weekly);
     tour.wait("interval");
     tour.shot("rule");
-    let today = tour.update(|_, cx| cx.clock().now().date());
-    let other = (today.weekday().to_monday_zero_offset() + 1) % 7;
-    let names = tour.names();
-    let chips: Vec<_> = names
-        .iter()
-        .filter(|name| name.starts_with("day-chip "))
-        .collect();
-    assert_eq!(chips.len(), 7, "{other}");
-    let next = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"][other as usize];
-    tour.click(&format!("day-chip {next}"));
-    tour.shot("rule-days");
+    // Every second week.
+    tour.click("interval");
+    tour.keys("secondary-a");
+    tour.write("2");
+    tour.shot("rule-interval");
     tour.click("save");
     tour.wait_gone("form");
     let all = found(&mut tour, &title);
-    assert!(all.len() >= 8, "{}", all.len());
+    let input = EventGetInput {
+        event: all[0].event.clone(),
+    };
+    let rule = ask::<EventGet>(&mut tour, &input).recurrence;
+    assert!(rule.is_some_and(|rule| rule.contains("INTERVAL=2")));
     tour.keys("m");
     tour.shot("series");
     let names = tour.names();
@@ -143,6 +141,8 @@ fn repeats(how: (&str, Language), hour: f32) {
         .filter(|name| **name == format!("event {title}"));
     assert!(shown.count() >= 1);
 
+    // What was said last stands over the end of the last week for a while.
+    tour.pass(std::time::Duration::from_secs(6));
     tour.click(&format!("event {title}"));
     tour.wait("details-repeats");
     tour.shot("series-details");

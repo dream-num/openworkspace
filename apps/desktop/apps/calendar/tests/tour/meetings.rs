@@ -39,7 +39,7 @@ fn meeting(how: (&str, Language), hour: f32) {
     tour.shot("find");
     tour.click("tab-suggest");
     tour.shot("suggest");
-    tour.click("tab-find");
+    tour.click("tab-details");
     tour.click("event-color");
     tour.shot("colors");
     tour.keys("escape");
@@ -59,6 +59,7 @@ fn meeting(how: (&str, Language), hour: f32) {
         .expect("Grace is invited");
     tour.click(&format!("event {title}"));
     tour.wait("guest Grace Hopper");
+    tour.knows("who Grace Hopper", "Grace Hopper", "title");
     tour.shot("answered");
     tour.keys("escape");
     drop_event(&mut tour, &event);

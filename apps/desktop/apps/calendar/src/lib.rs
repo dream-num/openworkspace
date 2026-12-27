@@ -14,6 +14,7 @@ mod facts;
 mod fields;
 mod files;
 mod form;
+mod free;
 mod guests;
 mod helper;
 mod hours;
@@ -45,6 +46,7 @@ mod tasks;
 mod times;
 mod tones;
 mod turn;
+mod wide;
 mod words;
 
 use drag::{Drag, Ghost};
@@ -185,6 +187,7 @@ pub struct Calendar {
     ghost: Option<Ghost>,
     ghost_title: Option<SharedString>,
     float: Option<stage::Float>,
+    dialog: Option<stage::Middle>,
     full: Option<stage::Full>,
     /// A link that waits for the calendars.
     link: Option<Route>,
@@ -247,6 +250,7 @@ impl Calendar {
             ghost: None,
             ghost_title: None,
             float: None,
+            dialog: None,
             full: None,
             link: None,
             trouble: None,
@@ -699,6 +703,7 @@ mod tests {
                 include_str!("fields.rs"),
                 include_str!("files.rs"),
                 include_str!("form.rs"),
+                include_str!("free.rs"),
                 include_str!("guests.rs"),
                 include_str!("helper.rs"),
                 include_str!("hours.rs"),
@@ -725,6 +730,7 @@ mod tests {
                 include_str!("tasks.rs"),
                 include_str!("times.rs"),
                 include_str!("turn.rs"),
+                include_str!("wide.rs"),
                 include_str!("words.rs"),
             ],
             &["calendar."],

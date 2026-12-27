@@ -1,10 +1,10 @@
 //! What the server says of events and to-dos, as the calendar draws it.
 
-use crate::layout::{Placed, add_days, minutes_from};
+use crate::layout::{Placed, add_days, days_between, minutes_from};
 use gpui::{App, Hsla, Rgba, SharedString};
 use jiff::{
     Timestamp,
-    civil::{Date, DateTime, Weekday},
+    civil::{self, Date, DateTime, Weekday},
     tz::TimeZone,
 };
 use ows_api::{
@@ -15,7 +15,7 @@ use ows_api::{
     },
     todos::item_list::Item,
 };
-use ows_ui::{When, Words, when::Clock};
+use ows_ui::{When, Words, texts::Language, when::Clock};
 
 /// An occurrence with where it stands.
 #[derive(Clone, Debug)]
@@ -101,12 +101,120 @@ pub fn title_of(it: &Occurrence, cx: &App) -> SharedString {
     }
 }
 
-/// When something is, in one line: its dates where it lasts all day, else its day and times on the person's clock.
+/// When something is, in one line: its dates where it lasts all day, else its day and times on the person's clock. The
+/// years are said where there are two of them.
 pub fn when_text(placed: &Placed, clock: &Clock) -> String {
-    match placed.dates {
-        Some((first, last)) if first == last => clock.day_of(first),
-        Some((first, last)) => clock.dates(first, last),
-        None => clock.span(placed.start.as_millisecond(), placed.end.as_millisecond()),
+    moment_text(placed, None, clock)
+}
+fn moment_text(placed: &Placed, zone: Option<&str>, clock: &Clock) -> String {
+    let (from, to) = (
+        clock.zone.to_datetime(placed.start),
+        clock.zone.to_datetime(placed.end),
+    );
+    let (first, last) = placed.dates.unwrap_or((from.date(), to.date()));
+    let years = first.year() != last.year();
+    let english = clock.language == Language::English;
+    let day = |day: Date| {
+        let name = weekday_name(day, clock);
+        match (english, years) {
+            (true, _) => {
+                let year = if years { ", %Y" } else { "" };
+                format!("{name}, {}", day.strftime(&format!("%B %-d{year}")))
+            }
+            // A single date is written with its characters, and what has times or an end with strokes.
+            (_, false) if placed.dates.is_some() && first == last => {
+                format!("{}{name}", day.strftime("%-m\u{6708}%-d\u{65e5}"))
+            }
+            (_, false) => format!("{}{name}", day.strftime("%-m/%-d")),
+            (_, true) => format!("{}{name}", day.strftime("%Y/%-m/%-d")),
+        }
+    };
+    if placed.dates.is_some() {
+        return match (first == last, english || years) {
+            (true, _) => day(first),
+            (_, true) => format!("{} \u{2013} {}", day(first), day(last)),
+            _ => format!("{}\u{81f3}{}", day(first), day(last)),
+        };
+    }
+    let zone = zone.unwrap_or_default();
+    let said = if first == last {
+        let times = clock.times(from.time(), to.time());
+        if english {
+            format!("{}, {times} {zone}", day(first))
+        } else {
+            let times = times.replace(" \u{2013} ", "\u{2013}");
+            format!("{} {zone} {times}", day(first))
+        }
+    } else {
+        let part = |at: DateTime| {
+            let (day, time) = (day(at.date()), clock.times(at.time(), at.time()));
+            let time = time.rsplit(" \u{2013} ").next().unwrap_or_default();
+            if english {
+                format!("{day} at {time} {zone}")
+            } else {
+                format!("{day} {zone} {time}")
+            }
+        };
+        format!("{} \u{2013} {}", part(from).trim_end(), part(to))
+    };
+    // Without a zone its place is empty.
+    said.replace("  ", " ").trim_end().to_owned()
+}
+
+/// One of two times to choose between, with its year and the person's time zone. `None` where it is no time.
+pub fn appointment_text(start: &str, end: &str, clock: &Clock) -> Option<String> {
+    if let (Ok(first), Ok(end)) = (start.parse::<Date>(), end.parse::<Date>()) {
+        let placed = Placed {
+            start: Timestamp::UNIX_EPOCH,
+            end: Timestamp::UNIX_EPOCH,
+            dates: Some((first, add_days(end, -1))),
+        };
+        return Some(when_text(&placed, clock));
+    }
+    let (start, end): (Timestamp, Timestamp) = (start.parse().ok()?, end.parse().ok()?);
+    let (from, to) = (clock.zone.to_datetime(start), clock.zone.to_datetime(end));
+    let english = clock.language == Language::English;
+    let name = clock.zone.iana_name().unwrap_or_default();
+    let zone = |at| zone_name(name, &clock.zone, at, english);
+    let day = |at: DateTime| {
+        let form = if english { "%b %-d, %Y" } else { "%Y/%-m/%-d" };
+        at.strftime(form).to_string()
+    };
+    let say = |at: DateTime, times: &str, zone: String| {
+        if english {
+            format!("{}, {times} {zone}", day(at))
+        } else {
+            format!("{} {zone} {times}", day(at))
+        }
+    };
+    if from.date() == to.date() {
+        return Some(say(from, &clock.times(from.time(), to.time()), zone(start)));
+    }
+    let (first, last) = (clock.time_as(from.time()), clock.time_as(to.time()));
+    let (first, last) = (say(from, &first, zone(start)), say(to, &last, zone(end)));
+    Some(format!("{first} \u{2013} {last}"))
+}
+
+/// What a time zone is called behind a time: `UTC`, `EST` where that is known, and else `GMT+8`.
+fn zone_name(name: &str, zone: &TimeZone, at: Timestamp, english: bool) -> String {
+    if matches!(name, "UTC" | "Etc/UTC") {
+        return "UTC".into();
+    }
+    const KNOWN: [&str; 12] = [
+        "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT", "AKST", "AKDT", "HST", "HDT",
+    ];
+    let there = zone.to_offset_info(at);
+    let short = there.abbreviation();
+    let american = name.starts_with("America/") || name.starts_with("Pacific/Honolulu");
+    if english && american && KNOWN.contains(&short) {
+        return short.to_owned();
+    }
+    let minutes = there.offset().seconds() / 60;
+    let sign = if minutes < 0 { '-' } else { '+' };
+    match (minutes.abs() / 60, minutes.abs() % 60) {
+        (0, 0) if english => "GMT".into(),
+        (hours, 0) => format!("GMT{sign}{hours}"),
+        (hours, rest) => format!("GMT{sign}{hours}:{rest:02}"),
     }
 }
 
@@ -120,6 +228,8 @@ pub fn own_time_text(time: &Time, placed: &Placed, cx: &App) -> Option<SharedStr
     {
         return None;
     }
+    let english = clock.language == Language::English;
+    let short = zone_name(name, &zone, placed.start, english);
     let there = Clock {
         zone,
         ..clock.clone()
@@ -127,8 +237,8 @@ pub fn own_time_text(time: &Time, placed: &Placed, cx: &App) -> Option<SharedStr
     Some(cx.text_with(
         "calendar.details.ownTime",
         &[
-            ("zone", name.replace('_', " ").into()),
-            ("time", when_text(placed, &there).into()),
+            ("zone", name.clone().into()),
+            ("time", moment_text(placed, Some(&short), &there).into()),
         ],
     ))
 }
@@ -198,7 +308,7 @@ pub struct Rule {
     pub days: Vec<String>,
     pub count: Option<u32>,
     pub until: Option<String>,
-    rest: Vec<(String, String)>,
+    pub(crate) rest: Vec<(String, String)>,
 }
 impl Rule {
     pub fn parse(text: &str) -> Option<Self> {
@@ -253,6 +363,32 @@ impl Rule {
     }
 }
 
+/// The name of the day of the week in full, as a sentence has it.
+pub fn weekday_name(day: Date, clock: &Clock) -> String {
+    if clock.language == Language::English {
+        return day.strftime("%A").to_string();
+    }
+    format!("\u{661f}\u{671f}{}", clock.weekday(day.weekday(), true))
+}
+/// `Sun, Dec 27` over the hours of a day, and with the whole name where there is room for it.
+pub fn day_text(day: Date, whole: bool, clock: &Clock) -> String {
+    let name = if whole {
+        weekday_name(day, clock)
+    } else {
+        clock.weekday(day.weekday(), false)
+    };
+    if clock.language == Language::English {
+        format!("{name}, {}", clock.date_of(day))
+    } else {
+        format!("{}{name}", clock.date_of(day))
+    }
+}
+/// `9:00 AM \u{2013} 10:00 AM`, `9:00 \u{2013} 10:00`: a time that is being chosen has both of its ends as each is said
+/// alone.
+pub fn from_to(start: civil::Time, end: civil::Time, clock: &Clock) -> String {
+    format!("{} \u{2013} {}", clock.time_as(start), clock.time_as(end))
+}
+
 /// How an event repeats, in words: `Weekly on Monday`, with how many weeks apart and when it ends.
 pub fn repeat_text(rule: &str, from: Date, cx: &App) -> SharedString {
     let clock = cx.clock();
@@ -297,7 +433,7 @@ pub fn repeat_text(rule: &str, from: Date, cx: &App) -> SharedString {
     let mut text = match choice {
         Some((id, _)) if rule.interval == 1 => cx.text_with(
             &format!("calendar.repeat.{id}"),
-            &[("day", clock.weekday(from.weekday(), false).into())],
+            &[("day", weekday_name(from, clock).into())],
         ),
         _ if days.is_empty() => every(),
         _ => cx.text_with(
@@ -328,12 +464,153 @@ pub fn repeat_text(rule: &str, from: Date, cx: &App) -> SharedString {
     text
 }
 
+/// The first days that a rule of the form comes to. What repeats within a day names that day.
+pub fn next_dates(rule: &Rule, first: Date, most: usize) -> Vec<Date> {
+    let most = rule.count.map_or(most, |count| most.min(count as usize));
+    if matches!(rule.every.as_str(), "MINUTELY" | "HOURLY") {
+        return vec![first];
+    }
+    let every = rule.interval.max(1) as i32;
+    let monday = |day: Date| add_days(day, -i32::from(day.weekday().to_monday_zero_offset()));
+    let months = |day: Date| i32::from(day.year()) * 12 + i32::from(day.month());
+    let is_on = |day: &Date| {
+        let (day, name) = (*day, rule_day(day.weekday()));
+        let days = days_between(first, day);
+        match rule.every.as_str() {
+            "DAILY" => days % every == 0,
+            "WEEKLY" => {
+                let on = rule.days.iter().any(|known| known == name);
+                let same = rule.days.is_empty() && day.weekday() == first.weekday();
+                (on || same) && days_between(monday(first), monday(day)) / 7 % every == 0
+            }
+            "MONTHLY" => {
+                let nth = (day.day() - 1) / 7 + 1;
+                let is_last = add_days(day, 7).month() != day.month();
+                let on = rule.days.iter().any(|known| {
+                    known == name
+                        || *known == format!("{nth}{name}")
+                        || (is_last && *known == format!("-1{name}"))
+                });
+                let same = rule.days.is_empty() && day.day() == first.day();
+                (on || same) && (months(day) - months(first)) % every == 0
+            }
+            _ => {
+                let same = (day.month(), day.day()) == (first.month(), first.day());
+                same && i32::from(day.year() - first.year()) % every == 0
+            }
+        }
+    };
+    let last = rule.last();
+    (0..366 * 9)
+        .map(|by| add_days(first, by))
+        .take_while(|day| last.is_none_or(|last| *day <= last))
+        .filter(is_on)
+        .take(most)
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn day(text: &str) -> Date {
         text.parse().unwrap()
+    }
+
+    #[test]
+    fn the_first_days_of_a_rule_are_told() {
+        let dates = |rule: &str, first: &str| -> Vec<String> {
+            let dates = next_dates(&Rule::parse(rule).unwrap(), day(first), 3);
+            dates.iter().map(Date::to_string).collect()
+        };
+        assert_eq!(
+            dates("FREQ=WEEKLY;INTERVAL=2;BYDAY=WE", "2026-12-30"),
+            ["2026-12-30", "2027-01-13", "2027-01-27"]
+        );
+        assert_eq!(
+            dates("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;COUNT=2", "2027-01-01"),
+            ["2027-01-01", "2027-01-04"]
+        );
+        assert_eq!(
+            dates("FREQ=MONTHLY;BYDAY=-1WE", "2026-12-30"),
+            ["2026-12-30", "2027-01-27", "2027-02-24"]
+        );
+        assert_eq!(
+            dates("FREQ=DAILY;UNTIL=20261231", "2026-12-30"),
+            ["2026-12-30", "2026-12-31"]
+        );
+        assert_eq!(
+            dates("FREQ=MONTHLY", "2026-12-31"),
+            ["2026-12-31", "2027-01-31", "2027-03-31"]
+        );
+    }
+
+    #[test]
+    fn a_time_reads_as_on_the_page() {
+        let clock = |language, twelve_hours| Clock {
+            language,
+            twelve_hours,
+            zone: TimeZone::fixed(jiff::tz::Offset::constant(9)),
+            first_day: Weekday::Sunday,
+            fixed: None,
+        };
+        let english = clock(Language::English, true);
+        let chinese = clock(Language::Chinese, false);
+        let timed = |start: &str, end: &str| Placed {
+            start: start.parse().unwrap(),
+            end: end.parse().unwrap(),
+            dates: None,
+        };
+        let morning = timed("2026-12-28T00:00:00Z", "2026-12-28T00:30:00Z");
+        let night = timed("2026-12-28T13:00:00Z", "2026-12-28T17:00:00Z");
+        assert_eq!(
+            when_text(&morning, &english),
+            "Monday, December 28, 9:00 \u{2013} 9:30 AM"
+        );
+        assert_eq!(
+            when_text(&morning, &chinese),
+            "12/28\u{661f}\u{671f}\u{4e00} 09:00\u{2013}09:30"
+        );
+        assert_eq!(
+            moment_text(&morning, Some("GMT+9"), &english),
+            "Monday, December 28, 9:00 \u{2013} 9:30 AM GMT+9"
+        );
+        assert_eq!(
+            moment_text(&morning, Some("GMT+9"), &chinese),
+            "12/28\u{661f}\u{671f}\u{4e00} GMT+9 09:00\u{2013}09:30"
+        );
+        assert_eq!(
+            when_text(&night, &english),
+            "Monday, December 28 at 10:00 PM \u{2013} Tuesday, December 29 at 2:00 AM"
+        );
+        assert_eq!(
+            when_text(&night, &chinese),
+            "12/28\u{661f}\u{671f}\u{4e00} 22:00 \u{2013} 12/29\u{661f}\u{671f}\u{4e8c} 02:00"
+        );
+        let whole = |first: &str, last: &str| Placed {
+            dates: Some((day(first), day(last))),
+            ..morning
+        };
+        assert_eq!(
+            when_text(&whole("2026-12-28", "2026-12-28"), &chinese),
+            "12\u{6708}28\u{65e5}\u{661f}\u{671f}\u{4e00}"
+        );
+        assert_eq!(
+            when_text(&whole("2026-12-28", "2026-12-30"), &chinese),
+            "12/28\u{661f}\u{671f}\u{4e00}\u{81f3}12/30\u{661f}\u{671f}\u{4e09}"
+        );
+        assert_eq!(
+            when_text(&whole("2026-12-28", "2027-01-02"), &english),
+            "Monday, December 28, 2026 \u{2013} Saturday, January 2, 2027"
+        );
+        let short = |name: &str, english| {
+            zone_name(name, &TimeZone::get(name).unwrap(), morning.start, english)
+        };
+        assert_eq!(short("UTC", true), "UTC");
+        assert_eq!(short("America/New_York", true), "EST");
+        assert_eq!(short("America/New_York", false), "GMT-5");
+        assert_eq!(short("Asia/Kolkata", true), "GMT+5:30");
+        assert_eq!(short("Europe/London", true), "GMT");
     }
 
     #[test]

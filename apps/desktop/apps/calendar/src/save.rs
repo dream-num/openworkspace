@@ -7,7 +7,6 @@ use crate::{
     slot::Slot,
 };
 use gpui::{AppContext, Context, IntoElement, ParentElement, SharedString, Styled, Window, px};
-use gpui_component::radio::{Radio, RadioGroup};
 use jiff::civil::DateTime;
 use ows_api::{
     calendar::{
@@ -23,6 +22,7 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Named, Words, Workspace,
     parts::{Ask, column},
+    radio::{Radio, RadioGroup},
 };
 
 /// Asks which occurrences are meant, and goes on with the answer.
@@ -49,7 +49,7 @@ pub fn ask_scope(
                     RadioGroup::vertical("scope")
                         .children(radios)
                         .selected_index(Some(*shown.read(cx)))
-                        .on_change(move |at, _, cx| {
+                        .on_click(move |at, _, cx| {
                             marked.update(cx, |marked, cx| {
                                 *marked = *at;
                                 cx.notify();
@@ -229,7 +229,7 @@ impl Form {
         let zone = self.times.read(cx).time_zone(cx);
         let (start, end) = now.slot.instants(&zone)?;
         let me = &Workspace::of(cx).me.user.id;
-        let invitees = self.people(cx).into_iter().map(|(id, _)| id);
+        let invitees = self.people().into_iter().map(|(id, _)| id);
         let short = |text: &str, most: usize| text.chars().take(most).collect::<String>();
         Some(MeetingCreateInput {
             title: Some(short(&now.title, 200)).filter(|title| !title.is_empty()),

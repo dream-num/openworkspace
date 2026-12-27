@@ -11,8 +11,7 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, button::ButtonVariants, checkbox::Checkbox, input::InputState,
-    scroll::ScrollableElement,
+    Disableable, button::ButtonVariants, input::InputState, scroll::ScrollableElement,
 };
 use jiff::Timestamp;
 use ows_api::calendar::{
@@ -25,7 +24,9 @@ use ows_api::calendar::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Off, Paints, When, Words, open_link,
+    Calls, Loaded, MEDIUM, Named, Off, Paints, When, Words,
+    checkbox::Checkbox,
+    open_link,
     parts::{
         Waits, Worded, banner, button, chip, column, confirm, failed, field, glyph, icon_button,
         input, quiet, row, small_button, waiting_rows,

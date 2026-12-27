@@ -4,7 +4,7 @@ use crate::dialogs::{CalendarsChanged, problem_text, show};
 use gpui::{
     AppContext, Context, Entity, EventEmitter, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, checkbox::Checkbox, scroll::ScrollableElement};
+use gpui_component::{Disableable, scroll::ScrollableElement};
 use jiff::Timestamp;
 use ows_api::calendar::{
     MailPreferenceGet, MailPreferenceGetInput, MailPreferenceGetOutput, MailPreferenceSet,
@@ -12,6 +12,7 @@ use ows_api::calendar::{
 };
 use ows_ui::{
     Calls, Loaded, Named, When, Words,
+    checkbox::Checkbox,
     parts::{button, column, failed, glyph, quiet, row, toast, waiting_rows},
 };
 

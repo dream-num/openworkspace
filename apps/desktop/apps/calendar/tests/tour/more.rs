@@ -39,6 +39,7 @@ fn offers(how: (&str, Language), hour: i8) {
         .call::<EventCreate>(&event)
         .expect("Grace plans something");
 
+    beside(tour, "discover");
     tour.click("discover");
     tour.wait("discover-search");
     tour.click("discover-search");
@@ -46,10 +47,11 @@ fn offers(how: (&str, Language), hour: i8) {
     tour.wait(&format!("subscribe {name}"));
     tour.shot("offered");
     tour.click(&format!("subscribe {name}"));
-    tour.wait(&format!("calendar {name}"));
+    tour.pass(Duration::from_millis(700));
     tour.shot("followed");
     tour.click("done");
     tour.wait_gone("discover-search");
+    beside(tour, &format!("calendar {name}"));
     let shown = format!("event {title}");
     tour.wait(&shown);
     tour.shot("on-the-days");
@@ -67,6 +69,7 @@ fn offers(how: (&str, Language), hour: i8) {
     tour.shot("read-only");
     tour.keys("escape");
     // Followed no longer, it goes from the days.
+    beside(tour, "discover");
     tour.click("discover");
     tour.wait("discover-search");
     tour.pass(Duration::from_millis(500));

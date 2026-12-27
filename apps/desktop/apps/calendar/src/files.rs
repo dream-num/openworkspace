@@ -1,7 +1,7 @@
 //! What is attached to an event: files of the Drive that are there, and notes that are made for it.
 
 use crate::{
-    calm::{self, OUT},
+    calm::{self, HIGH},
     form::Form,
 };
 use gpui::{
@@ -10,6 +10,7 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
+    button::ButtonVariants,
     input::{InputEvent, InputState},
 };
 use ows_api::{
@@ -19,7 +20,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, kind, open,
     parts::{
-        Ask, column, empty, failed, input, quiet, row, symbol, tiny_icon_button, waiting_rows,
+        Ask, button, column, empty, failed, input, quiet, row, symbol, tiny_icon_button,
+        waiting_rows,
     },
 };
 use std::time::Duration;
@@ -221,6 +223,7 @@ impl Form {
         if !services.drive && self.files.is_empty() {
             return None;
         }
+        let paint = cx.paint();
         let files: Vec<_> = self
             .files
             .iter()
@@ -232,18 +235,20 @@ impl Form {
                 let route = Route::of(["file", id.as_str()]);
                 row()
                     .relative()
-                    .gap(px(6.))
-                    .h(px(28.))
-                    .pl(px(8.))
-                    .rounded(px(6.))
-                    .bg(cx.paint().surface_container)
-                    .child(symbol("description").size(px(16.)))
+                    .gap(px(8.))
+                    .min_h(px(HIGH))
+                    .pl(px(12.))
+                    .pr(px(4.))
+                    .rounded(px(8.))
+                    .bg(paint.surface_container)
                     .child(
                         div()
                             .id(("attached", at))
-                            .max_w(px(260.))
+                            .flex_1()
+                            .min_w_0()
                             .truncate()
                             .cursor_pointer()
+                            .text_color(paint.primary)
                             .child(ows_ui::cut::cut(name.clone()))
                             .on_click(move |_, window, cx| open(route.clone(), window, cx)),
                     )
@@ -258,36 +263,33 @@ impl Form {
                     .named(format!("attached {name}"))
             })
             .collect();
-        Some(
-            column()
-                .gap(px(6.))
-                .child(
-                    row()
-                        .flex_wrap()
-                        .gap(px(8.))
-                        .ml(px(-OUT))
-                        .children(services.documents.then(|| {
-                            calm::act(
-                                "make-notes",
-                                cx.text("calendar.meetingNotes"),
-                                self.high(),
-                                cx,
-                            )
-                            .disabled(self.saving)
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.make_notes(window, cx)),
-                            )
-                            .named("make-notes")
-                        }))
-                        .children(services.drive.then(|| {
-                            calm::act("attach", cx.text("calendar.attachFile"), self.high(), cx)
-                                .on_click(
-                                    cx.listener(|this, _, window, cx| this.ask_files(window, cx)),
-                                )
-                                .named("attach")
-                        })),
-                )
-                .children(files),
-        )
+        let notes = services.documents.then(|| {
+            // It makes something of its own beside the event: a line of dashes, where a file has a ground.
+            button("make-notes")
+                .h(px(28.))
+                .ghost()
+                .text_color(paint.on_surface)
+                .px(px(10.))
+                .border_1()
+                .border_dashed()
+                .border_color(paint.outline)
+                .rounded_full()
+                .label(cx.text("calendar.meetingNotes"))
+                .disabled(self.saving)
+                .on_click(cx.listener(|this, _, window, cx| this.make_notes(window, cx)))
+                .named("make-notes")
+        });
+        let attach = services.drive.then(|| {
+            calm::act("attach", cx.text("calendar.attachFile"), cx)
+                .on_click(cx.listener(|this, _, window, cx| this.ask_files(window, cx)))
+                .named("attach")
+        });
+        let ways = row()
+            .flex_wrap()
+            .gap(px(8.))
+            .children(notes)
+            .children(attach);
+        let body = column().gap(px(6.)).child(ways).children(files);
+        Some(self.line("attach_file", body, cx))
     }
 }

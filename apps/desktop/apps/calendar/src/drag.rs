@@ -106,6 +106,12 @@ impl Calendar {
         at: Point<Pixels>,
         cx: &mut Context<Self>,
     ) {
+        // Its edge, which lies in it, heard the same press before.
+        let by_edge =
+            |drag: &Drag| drag.from == at && matches!(drag.what, What::Held { longer: true, .. });
+        if !longer && self.drag.as_ref().is_some_and(by_edge) {
+            return;
+        }
         self.press(What::Held { held, longer }, at, cx);
     }
     fn press(&mut self, what: What, at: Point<Pixels>, cx: &mut Context<Self>) {

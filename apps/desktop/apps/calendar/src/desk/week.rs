@@ -13,13 +13,13 @@ use gpui::{
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window,
     canvas, div, point, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use jiff::civil::Date;
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     cut::cut,
     desk::{Tints, Write, mixed, says, shade, u},
     parts::{column, row},
+    tip::Tip,
 };
 
 /// How wide the hours beside the days are.
@@ -180,7 +180,7 @@ impl Agenda {
                 .py(u(2.))
                 .rounded(u(6.))
                 .bg(ground(event.color, tints, cx))
-                .tooltip(move |window, cx| Tooltip::new(all.clone()).build(window, cx))
+                .tip(all.clone())
                 .child(says(event.title.clone(), 1, 13., 20.))
                 .named(format!("event {}", event.title))
             }))
@@ -392,9 +392,7 @@ impl Agenda {
             .shadow(vec![if to.is_some() { lifted } else { around }])
             .overflow_hidden()
             .when(to.is_some(), |event| event.cursor_grabbing())
-            .when(self.held.is_none(), |place| {
-                place.tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
-            })
+            .when(self.held.is_none(), |place| place.tip(whole.clone()))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener({

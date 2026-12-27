@@ -1,12 +1,13 @@
-//! What stands over the days or instead of them, and how it is opened and closed: a card beside its place, and a form,
-//! a search or the booking pages in place of the days.
+//! What stands over the days or instead of them, and how it is opened and closed: a card beside its place, a form as a
+//! dialog, and a form, a search or the booking pages in place of the days.
 
 use crate::{
     Calendar,
     details::{Details, Left},
     dialogs::{CalendarsChanged, Discover, NewCalendar},
     drag::Ghost,
-    form::{Form, Kind, MEETING, Meet, Said, Start},
+    form::{Form, Kind, Meet, Said, Stand, Start, USUAL_MEETING},
+    hours::{HOUR, noted},
     insights::Insights,
     layout,
     mail::FromMail,
@@ -16,10 +17,11 @@ use crate::{
     slot::{Slot, next_start},
 };
 use gpui::{
-    AnyElement, AnyView, App, AppContext, Context, Entity, MouseButton, Pixels, Point,
-    SharedString, Subscription, Window, anchored, deferred, div, point, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Bounds, Context, Entity, MouseButton, MouseMoveEvent,
+    MouseUpEvent, Pixels, Point, SharedString, Subscription, Window, anchored, canvas, deferred,
+    div, point, prelude::*, px,
 };
-use gpui_component::WindowExt;
+use gpui_component::{WindowExt, dialog::DialogId};
 use jiff::civil::Date;
 use ows_api::calendar::event_get::Event;
 use ows_ui::{
@@ -27,7 +29,7 @@ use ows_ui::{
     parts::{confirm, toast},
     pick::Someone,
 };
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 /// A card over the days, beside what it is about.
 pub(crate) struct Float {
@@ -35,11 +37,36 @@ pub(crate) struct Float {
     /// The left and right edge of what it is about, and where it begins.
     beside: (f32, f32),
     top: f32,
+    /// Where it is drawn, and where to the person moved it.
+    drawn: Rc<Cell<Bounds<Pixels>>>,
+    moved: Option<Point<Pixels>>,
+    /// Where in it the pointer has hold of it.
+    held: Option<Point<Pixels>>,
     _heard: Subscription,
+}
+impl Float {
+    fn new(body: Card, beside: (f32, f32), top: f32, heard: Subscription) -> Self {
+        Self {
+            body,
+            beside,
+            top,
+            drawn: Rc::default(),
+            moved: None,
+            held: None,
+            _heard: heard,
+        }
+    }
 }
 enum Card {
     Form(Entity<Form>),
     Details(Entity<Details>),
+}
+
+/// A form in the middle of the window.
+pub(crate) struct Middle {
+    form: Entity<Form>,
+    id: DialogId,
+    _heard: Subscription,
 }
 
 type Back = Rc<dyn Fn(&mut Window, &mut App) -> bool>;
@@ -74,9 +101,13 @@ impl Full {
     }
 }
 
-const DETAILS: f32 = 440.;
-const FORM: f32 = 528.;
-const FINDING: f32 = 940.;
+const DETAILS: f32 = 496.;
+/// What stays free around a card that is as high as the window.
+pub const MARGIN: f32 = 16.;
+/// The most and the least the card of the form takes, where its place leaves room.
+const FORM: (f32, f32) = (700., 448.);
+/// What it takes besides while it shows who is free.
+const LANES: f32 = 420.;
 
 impl Calendar {
     /// The edges of the day a place of the window is on.
@@ -106,13 +137,27 @@ impl Calendar {
         matches!(card, Some(Card::Details(details)) if details.read(cx).shown.it.id == id)
     }
 
+    /// Where a card begins: at the top of what begins at this minute of the day, or where it was pressed.
+    fn top_of(&self, starts: Option<i32>, at: Point<Pixels>) -> f32 {
+        let hours = self.places.hours.get();
+        let starts = starts.filter(|_| self.view.has_hours() && hours.contains(&at));
+        let there = starts.map(|minutes| hours.top() + px(minutes as f32 / 60. * HOUR));
+        let there = there.filter(|there| *there <= at.y).unwrap_or(at.y);
+        f32::from(there).max(MARGIN)
+    }
+
     pub(crate) fn draw_float(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let float = self.float.as_ref()?;
         let paint = cx.paint();
         let (view, width): (AnyView, f32) = match &float.body {
             Card::Form(form) => {
                 let wide = form.read(cx).finding && form.read(cx).kind != Kind::Task;
-                (form.clone().into(), if wide { FINDING } else { FORM })
+                let room = ows_ui::frame::inner(window);
+                let (left, right) = float.beside;
+                let beside = (left - f32::from(room.left())).max(f32::from(room.right()) - right);
+                let width = (beside - 28.).clamp(FORM.1, FORM.0);
+                let width = if wide { FORM.1 + LANES } else { width };
+                (form.clone().into(), width)
             }
             Card::Details(details) => (details.clone().into(), DETAILS),
         };
@@ -120,17 +165,20 @@ impl Calendar {
         let width = width.min(f32::from(room.size.width) - 32.);
         let sides = (f32::from(room.left()), f32::from(room.right()));
         let left = layout::beside(float.beside, width, sides);
+        let at = float.moved.unwrap_or(point(px(left), px(float.top)));
+        let drawn = float.drawn.clone();
         let card = div()
+            .relative()
             .w(px(width))
             .occlude()
-            .rounded(px(12.))
-            .border_1()
-            .border_color(paint.outline_variant)
-            .bg(paint.surface)
+            .rounded(px(28.))
+            .bg(paint.surface_tonal)
             .text_color(paint.on_surface)
             .shadow_xl()
             .overflow_hidden()
-            .child(view);
+            .child(view)
+            .child(noted(move |bounds| drawn.set(bounds)))
+            .children(float.held.map(|held| Self::draw_hold(held, cx)));
         // What is outside of the card closes it, and hears nothing else.
         let ground = div()
             .occlude()
@@ -149,8 +197,8 @@ impl Calendar {
                 .child(
                     deferred(
                         anchored()
-                            .position(point(px(left), px(float.top)))
-                            .snap_to_window_with_margin(px(12.))
+                            .position(at)
+                            .snap_to_window_with_margin(px(MARGIN))
                             .child(card),
                     )
                     .with_priority(1),
@@ -159,9 +207,43 @@ impl Calendar {
         )
     }
 
+    /// Follows the pointer that has hold of a card, wherever it is.
+    fn draw_hold(held: Point<Pixels>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let this = cx.entity();
+        let follow = move |_, _, window: &mut Window, _: &mut App| {
+            let moving = this.clone();
+            window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
+                if phase.capture() {
+                    let at = event.dragging().then(|| event.position - held);
+                    moving.update(cx, |this, cx| this.move_card(at, cx));
+                }
+            });
+            window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
+                if phase.capture() {
+                    this.update(cx, |this, cx| this.move_card(None, cx));
+                }
+            });
+        };
+        canvas(|_, _, _| (), follow).absolute().size_0()
+    }
+    /// The card goes there, or is let go.
+    fn move_card(&mut self, at: Option<Point<Pixels>>, cx: &mut Context<Self>) {
+        if let Some(float) = &mut self.float {
+            match at {
+                Some(at) => float.moved = Some(at),
+                None => float.held = None,
+            }
+            cx.notify();
+        }
+    }
+
     /// Closes what is open, without a question.
     pub(crate) fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let card = self.float.take().is_some();
+        let dialog = self.dialog.take();
+        let card = self.float.take().is_some() || dialog.is_some();
+        if let Some(dialog) = dialog {
+            window.close_dialog_by_id(dialog.id, cx);
+        }
         if card || self.full.is_some() {
             window.focus(&self.focus, cx);
         }
@@ -175,15 +257,16 @@ impl Calendar {
     }
     /// Closes what is open, after asking where something was written.
     pub(crate) fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let form = match (&self.float, &self.full) {
-            (
-                Some(Float {
-                    body: Card::Form(form),
-                    ..
-                }),
-                _,
-            ) => Some(form),
-            (_, Some(full)) => full.form.as_ref(),
+        // The shell may have closed the dialog, as it does for another place.
+        let dialog = self.dialog.as_ref();
+        let dialog = dialog.filter(|_| window.has_active_dialog(cx));
+        let form = match (dialog, &self.float, &self.full) {
+            (Some(dialog), ..) => Some(&dialog.form),
+            (_, Some(float), _) => match &float.body {
+                Card::Form(form) => Some(form),
+                Card::Details(_) => None,
+            },
+            (_, _, Some(full)) => full.form.as_ref(),
             _ => None,
         };
         if !form.is_some_and(|form| form.read(cx).is_dirty(cx)) {
@@ -243,9 +326,14 @@ impl Calendar {
                     this.read_days(cx);
                 }
                 Said::Closed => this.leave(window, cx),
+                Said::Held(at) => {
+                    if let Some(float) = &mut this.float {
+                        float.held = Some(*at - float.drawn.get().origin);
+                        cx.notify();
+                    }
+                }
                 Said::InFull => {
-                    this.float = None;
-                    this.show_form(form.clone(), window, cx);
+                    this.show_page(form.clone(), window, cx);
                 }
                 Said::Changed => this.follow_form(form, cx),
                 Said::WorkLocation => {
@@ -259,18 +347,34 @@ impl Calendar {
             }
         })
     }
-    pub(crate) fn show_form(
-        &mut self,
-        form: Entity<Form>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn show_page(&mut self, form: Entity<Form>, window: &mut Window, cx: &mut Context<Self>) {
         let heard = self.hear_form(&form, window, cx);
         self.float = None;
         self.ghost = None;
         self.full = Some(Full {
             form: Some(form.clone()),
             ..Full::of(form, heard)
+        });
+        cx.notify();
+    }
+    /// The form as a dialog, over whatever is shown.
+    fn show_dialog(&mut self, form: Entity<Form>, window: &mut Window, cx: &mut Context<Self>) {
+        let heard = self.hear_form(&form, window, cx);
+        self.float = None;
+        self.ghost = None;
+        let this = cx.entity();
+        // The dialog is being drawn or answers a key while it asks: what that leads to waits until it is done.
+        let leave = move |window: &mut Window, cx: &mut App| {
+            let this = this.clone();
+            window.defer(cx, move |window, cx| {
+                this.update(cx, |this, cx| this.leave(window, cx));
+            });
+        };
+        let id = Form::show(&form, leave, window, cx);
+        self.dialog = Some(Middle {
+            form,
+            id,
+            _heard: heard,
         });
         cx.notify();
     }
@@ -327,16 +431,16 @@ impl Calendar {
         let form = self.new_form(start, window, cx);
         let heard = self.hear_form(&form, window, cx);
         self.ghost = Some(ghost);
-        self.float = Some(Float {
-            body: Card::Form(form),
-            beside: self.column_of(position),
-            top: (f32::from(position.y) - 160.).max(12.),
-            _heard: heard,
-        });
+        let starts = match &self.ghost {
+            Some(Ghost::Hours { start, .. }) => Some(*start),
+            _ => None,
+        };
+        let (beside, top) = (self.column_of(position), self.top_of(starts, position));
+        self.float = Some(Float::new(Card::Form(form), beside, top, heard));
         cx.notify();
     }
 
-    /// Something new out of the menu: the full form opens, at the next half hour or in the morning of the shown day.
+    /// Something new out of the menu: the dialog opens, for the morning of the shown day.
     pub(crate) fn create(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
         self.create_with(kind, vec![], Meet::Unsaid, window, cx);
     }
@@ -351,60 +455,25 @@ impl Calendar {
         if !self.may_create() {
             return;
         }
-        let now = cx.clock().now().datetime();
-        let (day, start) = next_start(self.date, now);
-        let slot = match kind {
-            Kind::OutOfOffice => Slot::of(self.date.max(now.date()), (9 * 60, 17 * 60)),
-            _ if meet == Meet::Wanted => Slot::of(day, (start, start + crate::form::USUAL_MEETING)),
-            _ => Slot::of(day, (start, start + 60)),
+        // A meeting that was asked for by a link is meant to begin soon.
+        let slot = if meet == Meet::Wanted {
+            let (day, start) = next_start(self.date, cx.clock().now().datetime());
+            Slot::of(day, (start, start + USUAL_MEETING))
+        } else {
+            Slot::of(self.date, (9 * 60, 10 * 60))
         };
         self.close(window, cx);
         let start = Start {
             kind,
-            guests: if guests.is_empty() {
-                self.met.read(cx).chosen().to_vec()
-            } else {
-                guests
-            },
+            guests,
             calendar: self.only.clone(),
             meet,
-            full: true,
+            stand: Stand::Middle,
             ..Start::at(slot, Self::zone_name(cx))
         };
         let form = self.new_form(start, window, cx);
-        self.show_form(form, window, cx);
+        self.show_dialog(form, window, cx);
     }
-    /// Another event like one that is there, at the same time.
-    fn copy(&mut self, event: &Event, slot: Slot, window: &mut Window, cx: &mut Context<Self>) {
-        let me = Workspace::of(cx).me.user.id.clone();
-        let guests = event.attendees.iter().filter(|one| one.id != me);
-        let guests = guests
-            .map(|one| crate::form::someone(&one.id, one.name.as_deref(), one.picture.clone()))
-            .collect();
-        let lines = event.description_lines.iter().flatten();
-        let has_meeting = event.attachments.iter().any(|one| one.r#type == MEETING);
-        let start = Start {
-            title: event.title.clone(),
-            meet: if has_meeting {
-                Meet::Wanted
-            } else {
-                Meet::None
-            },
-            location: event.location.clone().unwrap_or_default(),
-            description: (
-                lines.map(crate::marks::alike).collect(),
-                event.description.clone().unwrap_or_default(),
-            ),
-            guests,
-            calendar: Some(event.calendar.clone()),
-            full: true,
-            ..Start::at(slot, Self::zone_name(cx))
-        };
-        let form = self.new_form(start, window, cx);
-        form.update(cx, |form, cx| form.take_after(event, window, cx));
-        self.show_form(form, window, cx);
-    }
-
     /// Opens an event beside where it was pressed, by the id of its occurrence.
     pub(crate) fn look_at(
         &mut self,
@@ -428,6 +497,9 @@ impl Calendar {
         let marked = self.marked.as_ref() == Some(&shown.it.id);
         self.float = None;
         let calendar = self.calendar(&shown.it.calendar).cloned();
+        let start = Self::zone(cx).to_datetime(shown.placed.start);
+        let timed = shown.placed.dates.is_none();
+        let starts = timed.then(|| layout::minutes_from(start.date(), start));
         let details = cx.new(|cx| Details::new(shown, calendar.as_ref(), marked, window, cx));
         let heard = cx.subscribe_in(
             &details,
@@ -445,19 +517,10 @@ impl Calendar {
                     this.close(window, cx);
                     this.edit((**event).clone(), occurrence, *with_meeting, window, cx);
                 }
-                Left::Copy(event) => {
-                    let slot = details.read(cx).slot(cx);
-                    this.close(window, cx);
-                    this.copy(event, slot, window, cx);
-                }
             },
         );
-        self.float = Some(Float {
-            body: Card::Details(details),
-            beside: self.column_of(position),
-            top: (f32::from(position.y) - 120.).max(12.),
-            _heard: heard,
-        });
+        let (beside, top) = (self.column_of(position), self.top_of(starts, position));
+        self.float = Some(Float::new(Card::Details(details), beside, top, heard));
         cx.notify();
     }
     fn edit(
@@ -470,7 +533,7 @@ impl Calendar {
     ) {
         let calendars = self.calendars.ready().cloned().unwrap_or_default();
         let form = cx.new(|cx| Form::of(event, occurrence, &calendars, with_meeting, window, cx));
-        self.show_form(form, window, cx);
+        self.show_dialog(form, window, cx);
     }
 
     /// Where a day stands in the window, for a card that no press opened.

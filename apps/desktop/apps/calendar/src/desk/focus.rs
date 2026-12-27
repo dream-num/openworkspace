@@ -13,7 +13,6 @@ use gpui::{
     Context, Div, Entity, IntoElement, Render, Role, SharedString, Subscription, Window, div,
     prelude::*,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Loaded, MEDIUM, Named, When, Words,
     desk::{
@@ -22,6 +21,7 @@ use ows_ui::{
     },
     open,
     parts::{column, row, wide as words_wide},
+    tip::Tip,
 };
 
 /// Today and the next five working days.
@@ -387,7 +387,7 @@ impl Focus {
                         .cursor_pointer()
                         .hover(move |day| day.bg(fill))
                         .focus_visible(move |day| day.bg(fill))
-                        .tooltip(move |window, cx| Tooltip::new(does.clone()).build(window, cx))
+                        .tip(does.clone())
                         .on_click(cx.listener(move |tile, _, window, cx| {
                             if let Some(kept) = &kept {
                                 tile.release(kept, window, cx);

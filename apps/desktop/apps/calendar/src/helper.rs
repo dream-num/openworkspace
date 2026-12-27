@@ -1,27 +1,27 @@
 //! Help with finding a time: one that suits both of two people, and a few the workspace's model suggests for a request
 //! in words, with a room where one is wanted.
 
-use crate::form::Form;
+use crate::{
+    calm::{self, Look},
+    form::Form,
+};
 use gpui::{
-    AppContext, Context, Div, Entity, EventEmitter, Render, SharedString, Window, div, prelude::*,
-    px,
+    AppContext, Context, Div, Entity, EventEmitter, FontWeight, Render, SharedString, Window, div,
+    prelude::*, px,
 };
-use gpui_component::{
-    Sizable,
-    button::{Button, ButtonVariants},
-    checkbox::Checkbox,
-    input::InputState,
-};
-use jiff::{Timestamp, tz::TimeZone};
+use gpui_component::{Disableable, input::InputState};
+use jiff::Timestamp;
 use ows_api::calendar::{
     AiSchedule, AiScheduleInput, AiScheduleOutput, SchedulingSuggest, SchedulingSuggestInput,
     SchedulingSuggestOutput, ai_schedule::Suggestion,
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
-    parts::{Waits, Worded, column, quiet, row, small_button, small_input},
+    Calls, MEDIUM, Named, Paints, When, Words,
+    checkbox::Checkbox,
+    parts::{button, column, quiet, row, tonal},
     pieces::star,
+    when::Clock,
 };
 
 /// Said when a time is taken: the instants, a title for what has none, and a room.
@@ -121,41 +121,36 @@ impl Helper {
         cx.notify();
     }
 
-    fn span(
-        &self,
-        start: &str,
-        end: &str,
-        cx: &Context<Self>,
-    ) -> Option<(Timestamp, Timestamp, SharedString)> {
-        let (start, end) = (
-            start.parse::<Timestamp>().ok()?,
-            end.parse::<Timestamp>().ok()?,
-        );
+    /// The clock of the zone the event is in.
+    fn clock(&self, cx: &Context<Self>) -> Clock {
         let mut clock = cx.clock().clone();
-        if let Ok(zone) = TimeZone::get(&self.wish.zone) {
-            clock.zone = zone;
-        }
-        let text = clock.span(start.as_millisecond(), end.as_millisecond());
-        Some((start, end, text.into()))
+        clock.place(&self.wish.zone);
+        clock
+    }
+    fn span(&self, start: &str, end: &str) -> Option<(Timestamp, Timestamp)> {
+        Some((start.parse().ok()?, end.parse().ok()?))
     }
 
-    fn draw_simple(&self, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn draw_simple(&self, cx: &mut Context<Self>) -> Div {
+        let words = |text: SharedString| div().py(px(4.)).child(text);
         let said = match &self.simple {
-            None => None,
-            Some(Err(error)) => Some(quiet(cx.problem(error), cx)),
+            None => self
+                .waiting
+                .then(|| words(cx.text("calendar.checkingTime"))),
+            Some(Err(error)) => Some(words(cx.problem(error))),
             Some(Ok(answer)) if answer.state == "noCommonTime" => {
-                Some(quiet(cx.text("calendar.noJointOpening"), cx))
+                Some(words(cx.text("calendar.noJointOpening")))
             }
             Some(Ok(answer)) => {
                 let (start, end) = (answer.start.as_deref(), answer.end.as_deref());
-                let span = self.span(start.unwrap_or_default(), end.unwrap_or_default(), cx);
+                let span = self.span(start.unwrap_or_default(), end.unwrap_or_default());
                 Some(match span {
-                    None => quiet(cx.text("calendar.noAvailability"), cx),
-                    Some((start, end, text)) => row().flex_wrap().gap(px(8.)).child(text).child(
-                        Button::new("use-time")
-                            .link()
-                            .xsmall()
-                            .label(cx.text("calendar.useTime"))
+                    None => words(cx.text("calendar.noAvailability")),
+                    Some((start, end)) => {
+                        let clock = self.clock(cx);
+                        let say = |at: Timestamp| clock.time(at.as_millisecond());
+                        let given = [("start", say(start).into()), ("end", say(end).into())];
+                        let take = calm::act("use-time", cx.text("calendar.useTime"), cx)
                             .on_click(cx.listener(move |_, _, _, cx| {
                                 cx.emit(Taken {
                                     start,
@@ -164,23 +159,21 @@ impl Helper {
                                     room: None,
                                 });
                             }))
-                            .named("use-time"),
-                    ),
+                            .named("use-time");
+                        row()
+                            .flex_wrap()
+                            .gap_x(px(4.))
+                            .child(cx.text_with("calendar.suggestedTime", &given))
+                            .child(take)
+                    }
                 })
             }
         };
-        column()
-            .gap(px(6.))
-            .child(
-                row().child(
-                    small_button("suggest-time")
-                        .loading(self.waiting)
-                        .worded(cx.text("calendar.suggestTime"))
-                        .on_click(cx.listener(|this, _, _, cx| this.suggest(cx)))
-                        .named("suggest-time"),
-                ),
-            )
-            .children(said)
+        let suggest = calm::act("suggest-time", cx.text("calendar.suggestTime"), cx)
+            .loading(self.waiting)
+            .on_click(cx.listener(|this, _, _, cx| this.suggest(cx)))
+            .named("suggest-time");
+        column().child(row().child(suggest)).children(said)
     }
 
     fn draw_slot(
@@ -191,7 +184,10 @@ impl Helper {
         cx: &mut Context<Self>,
     ) -> Option<Div> {
         let paint = cx.paint();
-        let (start, end, text) = self.span(&one.start, &one.end, cx)?;
+        let (start, end) = self.span(&one.start, &one.end)?;
+        let text = self
+            .clock(cx)
+            .span(start.as_millisecond(), end.as_millisecond());
         let room = one.room.as_ref().map(|room| {
             cx.text_with(
                 "calendar.ai.roomRecommended",
@@ -208,39 +204,43 @@ impl Helper {
             title.cloned(),
             one.room.as_ref().map(|room| room.id.clone()),
         );
+        let says = column()
+            .flex_1()
+            .min_w_0()
+            .gap(px(2.))
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .child(div().font_weight(FontWeight::BOLD).child(text))
+            .child(one.reason.clone())
+            .children(room.map(|room| quiet(room, cx)));
+        let take = calm::act(("use-slot", at), cx.text("calendar.ai.useSlot"), cx)
+            .on_click(cx.listener(move |_, _, _, cx| {
+                cx.emit(Taken {
+                    start,
+                    end,
+                    title: title.clone(),
+                    room: room_id.clone(),
+                });
+            }))
+            .named(format!("use-slot {at}"));
         Some(
-            column()
-                .gap(px(2.))
-                .p(px(12.))
+            row()
+                .flex_wrap()
+                .gap(px(8.))
+                .px(px(10.))
+                .py(px(8.))
                 .rounded(px(8.))
                 .border_1()
                 .border_color(paint.outline_variant)
-                .child(div().child(text))
-                .child(quiet(one.reason.clone(), cx))
-                .children(room.map(|room| quiet(room, cx)))
-                .child(
-                    row().child(
-                        Button::new(("use-slot", at))
-                            .link()
-                            .xsmall()
-                            .label(cx.text("calendar.ai.useSlot"))
-                            .on_click(cx.listener(move |_, _, _, cx| {
-                                cx.emit(Taken {
-                                    start,
-                                    end,
-                                    title: title.clone(),
-                                    room: room_id.clone(),
-                                });
-                            }))
-                            .named(format!("use-slot {at}")),
-                    ),
-                ),
+                .bg(paint.surface)
+                .child(says)
+                .child(take),
         )
     }
 }
 
 impl Render for Helper {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let found = match &self.clever {
             None => vec![],
@@ -259,56 +259,42 @@ impl Render for Helper {
                     .collect()
             }
         };
-        let simple = self.wish.simple.then(|| self.draw_simple(cx));
+        let room = Checkbox::new("need-room")
+            .checked(self.room)
+            .label(cx.text("calendar.ai.needRoom"))
+            .on_change(cx.listener(|this, on: &bool, _, cx| {
+                this.room = *on;
+                cx.notify();
+            }));
         column()
-            .gap(px(10.))
-            .children(simple)
-            .child(
-                column()
-                    .gap(px(8.))
-                    .p(px(12.))
-                    .rounded(px(8.))
-                    .bg(paint.surface_container)
-                    .child(
-                        row()
-                            .gap(px(6.))
-                            .child(star(16.))
-                            .child(cx.text("calendar.ai.title")),
-                    )
-                    .child(
-                        div()
-                            .relative()
-                            .child(small_input(&self.words, cx))
-                            .named("wish"),
-                    )
-                    .child(
-                        div()
-                            .relative()
-                            .child(
-                                Checkbox::new("need-room")
-                                    .checked(self.room)
-                                    .label(cx.text("calendar.ai.needRoom"))
-                                    .on_change(cx.listener(|this, on: &bool, _, cx| {
-                                        this.room = *on;
-                                        cx.notify();
-                                    })),
-                            )
-                            .named("need-room"),
-                    )
-                    .child(
-                        row().child(
-                            small_button("find-slots")
-                                .primary()
-                                .loading(self.waiting)
-                                .waits(self.waiting, cx)
-                                .worded(cx.text("calendar.ai.findSlots"))
-                                .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
-                                .named("find-slots"),
-                        ),
-                    )
-                    .children(found),
-            )
             .relative()
+            .gap(px(8.))
+            .p(px(12.))
+            .rounded(px(12.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_tonal)
+            .child(
+                row()
+                    .gap(px(6.))
+                    .text_size(px(13.))
+                    .line_height(px(18.))
+                    .font_weight(MEDIUM)
+                    .child(star(16.))
+                    .child(cx.text("calendar.ai.title")),
+            )
+            .child(calm::text("wish", &self.words, Look::Filled, window, cx))
+            .child(div().relative().child(room).named("need-room"))
+            .child(
+                tonal(button("find-slots"), cx)
+                    .w_full()
+                    .loading(self.waiting)
+                    .disabled(self.waiting)
+                    .label(cx.text("calendar.ai.findSlots"))
+                    .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
+                    .named("find-slots"),
+            )
+            .children(found)
             .named("helper")
     }
 }
@@ -317,7 +303,7 @@ impl Form {
     pub(crate) fn wish(&self, cx: &gpui::App) -> Wish {
         let times = self.times.read(cx);
         let slot = times.slot();
-        let (guests, outside) = self.invited(cx);
+        let (guests, outside) = self.invited();
         let minutes = slot
             .range()
             .map_or(0, |(start, end)| i64::from(end - start));
@@ -327,7 +313,7 @@ impl Form {
             && slot.first == slot.last
             && outside.is_empty()
             && guests.len() == 1
-            && self.people(cx).len() == 1
+            && self.people().len() == 1
             && own.is_some_and(|one| one.primary);
         Wish {
             guests,

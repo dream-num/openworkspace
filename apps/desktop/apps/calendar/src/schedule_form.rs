@@ -1,7 +1,7 @@
 //! Draws the form of a booking page, with the week it makes beside it.
 
 use crate::{
-    calm::{self, LOW},
+    calm,
     choice::choice,
     dialogs::problem_text,
     periods::{WORKDAY, another},
@@ -13,12 +13,13 @@ use gpui::{
     AnyElement, App, Context, Div, Entity, Render, SharedString, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, Sizable, button::ButtonVariants, checkbox::Checkbox, input::InputState,
-    scroll::ScrollableElement, select::Select,
+    Disableable, Sizable, button::ButtonVariants, input::InputState, scroll::ScrollableElement,
+    select::Select,
 };
 use jiff::civil::Weekday;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
+    checkbox::Checkbox,
     parts::{
         Waits, Worded, column, field, heading, icon_button, input, main_head, quiet, row,
         small_button, small_input, tiny_icon_button,
@@ -532,7 +533,6 @@ impl Render for Schedule {
             .child(div().pl(px(WORDS)).child(calm::title(
                 "schedule-title",
                 &self.title,
-                LOW,
                 window,
                 cx,
             )))

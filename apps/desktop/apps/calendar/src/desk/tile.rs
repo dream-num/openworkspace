@@ -21,7 +21,6 @@ use gpui::{
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
     menu::DropdownMenu,
-    tooltip::Tooltip,
 };
 use jiff::{civil::Date, tz::TimeZone};
 use ows_ui::{
@@ -31,6 +30,7 @@ use ows_ui::{
     },
     open, open_link,
     parts::{base_button, menu_words, row, symbol, wide as words_wide},
+    tip::Tip,
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -350,7 +350,7 @@ impl Agenda {
             .text_color(tints.soft)
             .hover(move |button| button.bg(tints.press).text_color(tints.on))
             .focus_visible(move |button| button.opacity(1.).bg(tints.press).text_color(tints.on))
-            .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+            .tip(said.clone())
             .child(symbol(icon).size(u(18.)))
             .named(id)
     }

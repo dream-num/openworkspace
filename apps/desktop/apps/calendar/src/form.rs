@@ -1,17 +1,17 @@
-//! An event or a to-do as it is written: one form, small beside its place among the days, and in full over them. What
-//! is typed in the small one goes on in the full one.
+//! An event or a to-do as it is written: one form, whether it stands as a card beside its place among the days, as a
+//! dialog or in their place. What is typed goes with it from one to the other.
 
 use crate::{
+    free::Free,
     lanes::{Lanes, SlotChosen},
-    marks,
     model::iso,
     slot::Slot,
     times::{Times, TimesChanged},
     words::Words,
 };
 use gpui::{
-    AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, ScrollHandle, SharedString,
-    Subscription, Window,
+    AppContext, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable, Pixels, Point,
+    ScrollHandle, SharedString, Subscription, Window,
 };
 use gpui_component::{
     color_picker::{ColorPickerEvent, ColorPickerState},
@@ -28,6 +28,7 @@ use ows_api::{
         external_account_list::Account,
         resource_list::Resource,
     },
+    meet::{MeetingGet, MeetingGetInput},
     rtc::{ServiceGet, ServiceGetInput},
     todos::{ListList, ListListInput, list_list::List},
 };
@@ -35,6 +36,7 @@ use ows_ui::{
     Calls, Words as _, Workspace,
     pick::{Chosen, People, Someone},
 };
+use std::{cell::Cell, rc::Rc};
 
 /// How long a meeting is that is made with a click, and how long one may last where the server names no limit.
 pub const USUAL_MEETING: i32 = 30;
@@ -74,10 +76,24 @@ impl Kind {
     }
 }
 
+/// Where the form stands, and with it how much of it is seen at once.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Stand {
+    /// A card beside its place among the days.
+    #[default]
+    Beside,
+    /// A dialog, for what is made without a place and for what is changed.
+    Middle,
+    /// In place of the days, behind "More options" of the card.
+    Page,
+}
+
 /// What the form tells the calendar.
 pub enum Said {
     Saved(SharedString),
     Closed,
+    /// Its head was taken hold of at this place, to move the card.
+    Held(Point<Pixels>),
     /// It wants all the room.
     InFull,
     /// Its time or its title changed.
@@ -132,7 +148,7 @@ pub struct Start {
     pub rule: Option<String>,
     pub guests: Vec<Someone>,
     pub meet: Meet,
-    pub full: bool,
+    pub stand: Stand,
     /// The event that is changed: it does not stand in its own way.
     pub event: Option<String>,
 }
@@ -149,7 +165,7 @@ impl Start {
             rule: None,
             guests: vec![],
             meet: Meet::Unsaid,
-            full: false,
+            stand: Stand::Beside,
             event: None,
         }
     }
@@ -160,7 +176,7 @@ impl Start {
 pub struct Content {
     pub title: String,
     pub location: String,
-    pub words: String,
+    pub words: Vec<Line>,
     pub calendar: String,
     pub kind: Kind,
     pub decline: bool,
@@ -190,16 +206,22 @@ pub struct Clocks {
 
 pub struct Form {
     pub(crate) kind: Kind,
-    pub(crate) full: bool,
+    pub(crate) stand: Stand,
     /// What is changed, and which of its occurrences was opened.
     pub(crate) event: Option<(Event, Option<Occurrence>)>,
     pub(crate) before: Option<Content>,
     pub(crate) title: Entity<InputState>,
     pub(crate) times: Entity<Times>,
     pub(crate) times_open: bool,
-    pub(crate) guests: Entity<People>,
+    /// The time that was offered, until another is chosen.
+    offered: Option<Slot>,
+    pub(crate) guests: Vec<Someone>,
+    /// Finds the next guest, and is empty again once one is taken.
+    pub(crate) finder: Entity<People>,
     pub(crate) location: Entity<InputState>,
     pub(crate) words: Entity<Words>,
+    /// The card has one line for the description until something is written in it.
+    pub(crate) words_open: bool,
     pub(crate) calendars: Vec<Shared>,
     pub(crate) calendar: String,
     pub(crate) colors: Entity<ColorPickerState>,
@@ -215,6 +237,8 @@ pub struct Form {
     pub(crate) decline_note: Entity<InputState>,
     pub(crate) permissions: GuestPermissions,
     pub(crate) meet: Meet,
+    /// The code of the meeting that belongs to it.
+    pub(crate) code: Option<String>,
     /// The meeting that was made for it when saving failed after that.
     pub(crate) made: Option<String>,
     pub(crate) longest: i32,
@@ -223,7 +247,11 @@ pub struct Form {
     pub(crate) rooms: Vec<Resource>,
     pub(crate) booked: Vec<String>,
     pub(crate) lanes: Entity<Lanes>,
+    /// The person's own hours, while nobody else is asked.
+    pub(crate) free: Entity<Free>,
     pub(crate) finding: bool,
+    /// The history of the event is unfolded.
+    pub(crate) telling: bool,
     pub(crate) lists: Vec<List>,
     pub(crate) list: String,
     pub(crate) clocks: Option<Clocks>,
@@ -236,6 +264,8 @@ pub struct Form {
     pub(crate) problem: Option<SharedString>,
     pub(crate) asked_rooms: String,
     pub(crate) scroll: ScrollHandle,
+    /// Where the guests stand in a narrow dialog, under the rest.
+    pub(crate) below: Rc<Cell<Bounds<Pixels>>>,
     pub(crate) focus: FocusHandle,
     _heard: Vec<Subscription>,
 }
@@ -286,7 +316,9 @@ impl Form {
             .or_else(|| writable.first().map(|one| one.id.clone()))
             .unwrap_or_default();
         let own = writable.iter().find(|one| one.id == calendar);
+        // The dialog offers none by itself, as the page's does.
         let reminder = own.and_then(|one| one.default_reminder_minutes);
+        let reminder = reminder.filter(|_| start.stand != Stand::Middle);
         let field = |id: &str, value: &str, window: &mut Window, cx: &mut Context<Self>| {
             let (hint, value) = (cx.text(id), value.to_owned());
             cx.new(|cx| {
@@ -306,11 +338,12 @@ impl Form {
         let (zone, rule) = (start.zone, start.rule);
         let times = cx.new(|cx| Times::new(start.slot, &zone, rule.as_deref(), window, cx));
         let here = times.read(cx).time_zone(cx);
+        let offered = start.stand == Stand::Middle && start.event.is_none();
+        let offered = offered.then_some(start.slot);
         let lanes = cx.new(|cx| Lanes::new(start.slot, here, start.event, cx));
         let me = Workspace::of(cx).me.user.id.clone();
         let hint = cx.text("calendar.addGuests");
-        let chosen = start.guests;
-        let guests = cx.new(|cx| {
+        let finder = cx.new(|cx| {
             People::new(hint, window, cx)
                 .finds(
                     &["person", "group", "agent", "label"],
@@ -325,17 +358,20 @@ impl Form {
                     ],
                 )
                 .addresses()
+                .patient()
                 .without([me])
-                .having(chosen)
         });
         let colors = cx.new(|cx| ColorPickerState::new(window, cx));
+        let free = cx.new(|cx| Free::new(start.slot, cx));
         let helper = cx.new(|cx| crate::helper::Helper::new(window, cx));
         let heard = vec![
-            cx.subscribe(&title, |_, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    cx.emit(Said::Changed);
-                }
+            cx.subscribe_in(&title, window, |this, _, event, window, cx| match event {
+                InputEvent::Change => cx.emit(Said::Changed),
+                InputEvent::PressEnter { .. } => this.save(window, cx),
+                _ => {}
             }),
+            cx.subscribe_in(&location, window, Self::hear_enter),
+            cx.subscribe_in(&decline_note, window, Self::hear_enter),
             cx.subscribe_in(&minutes, window, |this, field, event, _, cx| {
                 if matches!(event, InputEvent::Change)
                     && let Ok(minutes @ 0..=10_080) = field.read(cx).value().trim().parse()
@@ -347,9 +383,19 @@ impl Form {
                 this.clocks = None;
                 this.follow_times(window, cx);
             }),
-            cx.subscribe_in(&guests, window, |this, _, _: &Chosen, window, cx| {
+            cx.subscribe_in(&finder, window, |this, finder, _: &Chosen, window, cx| {
+                let chosen = finder.update(cx, |finder, cx| {
+                    let chosen = finder.chosen().to_vec();
+                    finder.clear(window, cx);
+                    chosen
+                });
+                this.guests.extend(chosen);
                 this.settle_guests(window, cx);
                 this.follow_times(window, cx);
+            }),
+            cx.subscribe_in(&free, window, |this, _, chosen: &SlotChosen, window, cx| {
+                this.times
+                    .update(cx, |times, cx| times.choose(chosen.0, window, cx));
             }),
             cx.subscribe_in(
                 &lanes,
@@ -368,15 +414,18 @@ impl Form {
         ];
         let mut this = Self {
             kind: start.kind,
-            full: start.full,
+            stand: start.stand,
             event: None,
             before: None,
             title,
             times,
-            times_open: start.full,
-            guests,
+            times_open: false,
+            offered,
+            guests: start.guests,
+            finder,
             location,
             words,
+            words_open: false,
             calendars: writable,
             calendar,
             colors,
@@ -391,17 +440,20 @@ impl Form {
             decline_note,
             permissions: GuestPermissions {
                 modify: false,
-                invite: start.full,
+                invite: start.stand == Stand::Page,
                 see_list: true,
             },
             meet: start.meet,
+            code: None,
             made: None,
             longest: LONGEST_MEETING,
             files: vec![],
             rooms: vec![],
             booked: vec![],
             lanes,
+            free,
             finding: false,
+            telling: false,
             lists: vec![],
             list: String::new(),
             clocks: None,
@@ -414,6 +466,7 @@ impl Form {
             problem: None,
             asked_rooms: String::new(),
             scroll: ScrollHandle::new(),
+            below: Rc::default(),
             focus: cx.focus_handle(),
             _heard: heard,
         };
@@ -422,6 +475,19 @@ impl Form {
         this.follow_times(window, cx);
         this.title.update(cx, |title, cx| title.focus(window, cx));
         this
+    }
+
+    /// Enter in a field of one line saves, as in the page's form.
+    fn hear_enter(
+        &mut self,
+        _: &Entity<InputState>,
+        event: &InputEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if matches!(event, InputEvent::PressEnter { .. }) {
+            self.save(window, cx);
+        }
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
@@ -450,6 +516,15 @@ impl Form {
                 this.longest = longest.map_or(LONGEST_MEETING, |longest| longest as i32);
             });
         }
+        if let Meet::Attached(id) = &self.meet {
+            let input = MeetingGetInput {
+                meeting: Some(id.clone()),
+                ..Default::default()
+            };
+            cx.call::<MeetingGet>(input, |this, answer, _| {
+                this.code = answer.ok().map(|one| one.meeting.code);
+            });
+        }
         cx.call::<ExternalAccountList>(ExternalAccountListInput {}, |this, answer, _| {
             let accounts = answer.map(|one| one.accounts).unwrap_or_default();
             this.accounts = accounts.into_iter().filter(|one| one.can_write).collect();
@@ -460,10 +535,15 @@ impl Form {
     pub(crate) fn follow_times(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         let times = self.times.read(cx);
         let (slot, zone) = (times.slot(), times.time_zone(cx));
-        let guests = self.people(cx);
-        if !guests.is_empty() || self.finding || self.full {
+        let guests = self.people();
+        if !self.guests.is_empty() || self.finding {
             self.lanes
                 .update(cx, |lanes, cx| lanes.follow(slot, zone.clone(), guests, cx));
+        }
+        if self.finding {
+            let (calendar, zone) = (self.calendar.clone(), zone.clone());
+            self.free
+                .update(cx, |free, cx| free.follow(slot, zone, calendar, cx));
         }
         self.read_rooms(slot, &zone, cx);
         cx.emit(Said::Changed);
@@ -511,7 +591,7 @@ impl Form {
                 usual
                     && self.kind == Kind::Event
                     && self.services.meet
-                    && !self.guests.read(cx).chosen().is_empty()
+                    && !self.guests.is_empty()
                     && self.fits_meeting(cx)
             }
         }
@@ -528,13 +608,13 @@ impl Form {
 
     pub(crate) fn content(&self, cx: &gpui::App) -> Content {
         let times = self.times.read(cx);
-        let (guests, outside) = self.invited(cx);
+        let (guests, outside) = self.invited();
         let text = |field: &Entity<InputState>| field.read(cx).value().trim().to_owned();
         let permissions = &self.permissions;
         Content {
             title: text(&self.title),
             location: text(&self.location),
-            words: marks::write(&self.words.read(cx).lines(cx)),
+            words: self.words.read(cx).lines(cx),
             calendar: self.calendar.clone(),
             kind: self.kind,
             decline: self.decline,
@@ -561,7 +641,7 @@ impl Form {
             None => {
                 !self.title.read(cx).value().trim().is_empty()
                     || self.words.read(cx).changed(cx)
-                    || !self.guests.read(cx).chosen().is_empty()
+                    || !self.guests.is_empty()
             }
         }
     }
@@ -569,6 +649,9 @@ impl Form {
     pub(crate) fn turn_kind(&mut self, kind: Kind, cx: &mut Context<Self>) {
         self.kind = kind;
         self.problem = None;
+        if kind == Kind::OutOfOffice {
+            self.decline = true;
+        }
         self.times.update(cx, |times, cx| {
             times.repeats = kind != Kind::Task;
             cx.notify();
@@ -578,7 +661,9 @@ impl Form {
     }
     pub(crate) fn add_meeting(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.meet = Meet::Wanted;
-        if !self.fits_meeting(cx) {
+        // The hour that was offered is long for a meeting. A time that was chosen stays.
+        let slot = self.times.read(cx).slot();
+        if self.offered == Some(slot) && !slot.all_day && slot.first == slot.last {
             self.shorten(window, cx);
         }
         cx.notify();
@@ -595,11 +680,11 @@ impl Form {
         self.finding = on;
         self.follow_times(window, cx);
     }
-    /// Takes more room, and what was typed along.
+    /// Takes the place of the days, and what was typed along.
     pub(crate) fn go_full(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.full = true;
-        self.times_open = true;
-        self.settings_open = true;
+        self.stand = Stand::Page;
+        self.permissions.invite = true;
+        self.finding = false;
         cx.emit(Said::InFull);
         self.follow_times(window, cx);
     }

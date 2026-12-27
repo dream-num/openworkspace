@@ -14,7 +14,7 @@ use ows_api::calendar::{InsightsGet, InsightsGetInput, InsightsGetOutput};
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
     parts::{column, empty, failed, field, input, quiet, row, waiting_rows},
-    people::person,
+    who::{self, Card},
 };
 use std::time::Duration;
 
@@ -197,12 +197,18 @@ impl Insights {
                 row()
                     .gap(px(12.))
                     .py(px(4.))
-                    .child(person(&one.id, one.name.clone(), None, 24., cx))
                     .child(
-                        div()
+                        row()
+                            .relative()
                             .flex_1()
-                            .truncate()
-                            .child(ows_ui::cut::cut(one.name.clone())),
+                            .min_w_0()
+                            .child(who::chip(
+                                SharedString::from(one.id.clone()),
+                                Card::person(&one.id, &one.name),
+                                22.,
+                                cx,
+                            ))
+                            .named(format!("met {}", one.name)),
                     )
                     .child(quiet(format!("{} · {count}", hours(one.minutes, cx)), cx))
             })

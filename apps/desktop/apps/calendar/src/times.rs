@@ -1,31 +1,34 @@
 //! The part of a form that says when: days, hours, the time zone, and how it repeats.
 
 use crate::{
-    calm::{self, LOW, OUT, choice},
-    model::{RULE_DAYS, Rule, instant, repeat_choices, repeat_text, rule_day},
+    calm::{self, HIGH, LOW, Look, choice},
+    form::Stand,
+    model::{
+        Rule, day_text, from_to, instant, next_dates, repeat_choices, repeat_text, weekday_name,
+    },
     slot::Slot,
 };
 use gpui::{
-    AppContext, Context, Div, Entity, EventEmitter, Focusable, Render, Role, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, AppContext, Context, Div, Entity, EventEmitter, Focusable, Render, Role,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::time_field::{HourCycle, TimeFieldEvent, TimeFieldState};
 use gpui_component::{
     Sizable,
     calendar::Date as Picked,
-    checkbox::Checkbox,
     date_picker::{DatePickerEvent, DatePickerState},
-    input::{Input, InputEvent, InputState},
+    input::{InputEvent, InputState},
     select::{SearchableVec, Select, SelectEvent, SelectState},
 };
 use jiff::{
-    civil::{Date, Time, Weekday},
+    civil::{Date, Time},
     tz::{self, TimeZone},
 };
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{column, input, quiet, row, small_input, symbol},
-    pick::{Day, date_field},
+    checkbox::Checkbox,
+    parts::{column, quiet, row, symbol},
+    pick::date_field,
 };
 
 /// How a series ends.
@@ -47,9 +50,10 @@ pub struct Times {
     rule: Option<Rule>,
     /// A to-do has no repetition here, and an occurrence that is changed alone has none of its own.
     pub repeats: bool,
-    /// The space between its lines, which is that of the form it stands in.
-    pub gap: f32,
-    pub high: f32,
+    /// Where the form stands, which says how its fields are arranged.
+    pub stand: Stand,
+    /// Whether it asks when the repetition ends: for a meeting that is made here.
+    pub ends: bool,
     first: Entity<DatePickerState>,
     last: Entity<DatePickerState>,
     start: Entity<TimeFieldState>,
@@ -125,7 +129,7 @@ impl Times {
         let end = time_field(slot.end, window, cx);
         let interval = number(rule.as_ref().map_or(1, |rule| rule.interval), window, cx);
         let count = number(
-            rule.as_ref().and_then(|rule| rule.count).unwrap_or(10),
+            rule.as_ref().and_then(|rule| rule.count).unwrap_or(2),
             window,
             cx,
         );
@@ -198,8 +202,8 @@ impl Times {
             zone: zone.to_owned(),
             rule,
             repeats: true,
-            gap: 8.,
-            high: LOW,
+            stand: Stand::Beside,
+            ends: false,
             first,
             last,
             start,
@@ -298,7 +302,7 @@ impl Times {
                 }
             }
             Ending::After => {
-                let count = self.count.read(cx).value().trim().parse().unwrap_or(10);
+                let count = self.count.read(cx).value().trim().parse().unwrap_or(2);
                 if let Some(rule) = &mut self.rule {
                     (rule.count, rule.until) = (Some(count), None);
                 }
@@ -320,32 +324,44 @@ impl Times {
         let clock = cx.clock();
         let slot = self.slot;
         let days = if slot.first == slot.last {
-            clock.day_of(slot.first)
+            day_text(slot.first, true, clock)
         } else {
             clock.dates(slot.first, slot.last)
         };
         let hours = if slot.all_day {
             cx.text("calendar.allDay").to_string()
         } else {
-            clock.times(slot.start, slot.end)
+            from_to(slot.start, slot.end, clock)
         };
-        let join = |parts: [&str; 2]| {
-            cx.text_with(
-                "calendar.metPlace",
-                &[("name", parts[0].into()), ("place", parts[1].into())],
-            )
+        // Dates and hours have their spaces already: a text of the catalog would put more between them in Chinese.
+        let join = |one: &str, other: &str| SharedString::from(format!("{one} \u{b7} {other}"));
+        let under = if self.repeats {
+            let repeats = match self.rule() {
+                Some(rule) => repeat_text(&rule, slot.first, cx),
+                None => cx.text("calendar.repeat.none"),
+            };
+            join(&self.zone, &repeats)
+        } else {
+            self.zone.clone().into()
         };
-        let under = match self.rule() {
-            Some(rule) if self.repeats => join([&self.zone, &repeat_text(&rule, slot.first, cx)]),
-            _ => self.zone.clone().into(),
-        };
-        (join([&days, &hours]), under)
+        (join(&days, &hours), under)
     }
 
-    fn draw_repeat(&self, cx: &mut Context<Self>) -> Div {
-        let day = cx.clock().weekday(self.slot.first.weekday(), false);
+    /// The rule without how often of it and until when, as the menu offers it.
+    fn base(&self) -> Option<String> {
+        let rule = self.rule.clone()?;
+        let rule = Rule {
+            interval: 1,
+            count: None,
+            until: None,
+            ..rule
+        };
+        Some(rule.write())
+    }
+    fn draw_repeat(&self, cx: &mut Context<Self>) -> AnyElement {
+        let day = weekday_name(self.slot.first, cx.clock());
         let known = repeat_choices(self.slot.first, !self.slot.all_day);
-        let now = self.rule();
+        let now = self.base();
         let mut options: Vec<_> = known
             .iter()
             .map(|(id, rule)| {
@@ -362,150 +378,181 @@ impl Times {
             options.push((now.clone(), repeat_text(rule, self.slot.first, cx)));
         }
         let this = cx.entity();
-        let menu = choice(
+        calm::choice_as(
+            self.look(),
             "repeat",
             cx.text("calendar.repeat"),
             options,
             &now,
             true,
-            self.high,
             move |rule, window, cx| this.update(cx, |this, cx| this.repeat(rule, window, cx)),
-        );
-        div().child(menu)
+            cx,
+        )
     }
 
-    /// A number, in a field as high as those beside it.
-    fn number(&self, field: &Entity<InputState>, cx: &gpui::App) -> Input {
-        if self.high > LOW {
-            input(field, cx)
-        } else {
-            small_input(field, cx)
-        }
-    }
-
-    /// A rule in parts: every so many, on which days, and until when.
-    fn draw_rule(&self, rule: &Rule, cx: &mut Context<Self>) -> Div {
+    /// Every how many days, weeks or months.
+    fn draw_interval(&self, rule: &Rule, window: &Window, cx: &Context<Self>) -> Div {
         let count = i64::from(rule.interval);
-        let units = ["MINUTELY", "HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"];
-        let units: Vec<_> = units
-            .iter()
-            .skip(if self.slot.all_day { 2 } else { 0 })
-            .map(|unit| {
-                let given = [("unit", (*unit).into()), ("count", count.into())];
-                (
-                    (*unit).to_owned(),
-                    cx.text_with("calendar.repeatUnit", &given),
-                )
-            })
-            .collect();
-        let this = cx.entity();
-        let every = row()
+        let given = [
+            ("unit", rule.every.as_str().into()),
+            ("count", count.into()),
+        ];
+        let field = calm::text("interval", &self.interval, Look::Filled, window, cx);
+        row()
             .gap(px(8.))
-            .child(quiet(cx.text("calendar.repeatInterval"), cx))
-            .child(
-                div()
-                    .relative()
-                    .w(px(56.))
-                    .child(self.number(&self.interval, cx))
-                    .named("interval"),
-            )
-            .child(choice(
-                "unit",
-                cx.text("calendar.repeatInterval"),
-                units,
-                &rule.every,
-                true,
-                self.high,
-                move |every, _, cx| {
-                    this.update(cx, |this, cx| {
-                        let first = this.slot.first.weekday();
-                        if let Some(rule) = &mut this.rule {
-                            rule.days = if every == "WEEKLY" {
-                                vec![rule_day(first).to_owned()]
-                            } else {
-                                vec![]
-                            };
-                            rule.every = every;
-                        }
-                        cx.emit(TimesChanged);
-                        cx.notify();
-                    });
-                },
-            ));
+            .child(cx.text("calendar.repeatInterval"))
+            .child(field.w(px(72.)))
+            .child(cx.text_with("calendar.repeatUnit", &given))
+    }
+
+    /// Until when, or how many times.
+    fn draw_ending(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let endings = [
-            (Ending::Never, "calendar.project.noEnd"),
             (Ending::On, "calendar.project.byDate"),
             (Ending::After, "calendar.project.byCount"),
+            (Ending::Never, "calendar.project.noEnd"),
         ];
         let endings = endings.map(|(ending, id)| (ending, cx.text(id))).to_vec();
         let (this, ending) = (cx.entity(), self.ending());
-        let end = row()
+        let label = cx.text("calendar.project.end");
+        let until = (ending == Ending::On).then(|| {
+            let label = cx.text("calendar.project.byDate");
+            calm::date("until", &self.until, label, window, cx)
+        });
+        let count = (ending == Ending::After)
+            .then(|| calm::text("count", &self.count, Look::Filled, window, cx).w(px(72.)));
+        row()
             .gap(px(8.))
-            .child(quiet(cx.text("calendar.project.end"), cx))
             .child(choice(
                 "ending",
-                cx.text("calendar.project.end"),
+                label,
                 endings,
                 &ending,
                 true,
-                self.high,
                 move |ending, window, cx| {
                     this.update(cx, |this, cx| this.end_by(ending, window, cx));
                 },
+                cx,
             ))
-            .children((ending == Ending::On).then(|| {
-                div()
-                    .relative()
-                    .w(px(150.))
-                    .child({
-                        let day = Day::new(&self.until).cleanable(false);
-                        if self.high > LOW { day } else { day.small() }
-                    })
-                    .named("until")
-            }))
-            .children((ending == Ending::After).then(|| {
-                div()
-                    .relative()
-                    .w(px(64.))
-                    .child(self.number(&self.count, cx))
-                    .named("count")
-            }));
-        column()
-            .gap(px(8.))
-            .child(every)
-            .children((rule.every == "WEEKLY").then(|| self.draw_rule_days(rule, cx)))
-            .child(end)
+            .children(until)
+            .children(count)
+    }
+    /// The first days it comes to.
+    fn preview(&self, cx: &Context<Self>) -> Option<SharedString> {
+        let clock = cx.clock();
+        let dates = next_dates(self.rule.as_ref()?, self.slot.first, 3);
+        let dates: Vec<_> = dates.into_iter().map(|day| clock.date_of(day)).collect();
+        let dates = Some(dates.join(" \u{b7} ")).filter(|dates| !dates.is_empty())?;
+        let given = [("dates", dates.as_str().into())];
+        Some(cx.text_with("calendar.project.preview", &given))
     }
 
-    fn draw_rule_days(&self, rule: &Rule, cx: &mut Context<Self>) -> Div {
-        let clock = cx.clock();
-        let first = clock.first_day.to_monday_zero_offset();
-        let days: Vec<_> = (0..7)
-            .filter_map(|at| Weekday::from_monday_zero_offset((first + at) % 7).ok())
-            .map(|day| {
-                let name = RULE_DAYS[day.to_monday_zero_offset() as usize];
-                let on = rule.days.iter().any(|known| known == name);
-                let (text, label) = (clock.weekday(day, true), clock.weekday(day, false));
-                day_chip(name, text, label, on, cx).on_click(cx.listener(move |this, _, _, cx| {
-                    if let Some(rule) = &mut this.rule {
-                        if let Some(at) = rule.days.iter().position(|known| known == name) {
-                            // A week without a day would not repeat at all.
-                            if rule.days.len() > 1 {
-                                rule.days.remove(at);
-                            }
-                        } else {
-                            rule.days.push(name.to_owned());
-                            let place =
-                                |day: &String| RULE_DAYS.iter().position(|known| known == day);
-                            rule.days.sort_by_key(place);
-                        }
-                    }
-                    cx.emit(TimesChanged);
-                    cx.notify();
-                }))
-            })
-            .collect();
-        row().gap(px(6.)).children(days)
+    /// The start and the end, one under the other.
+    fn draw_ends(&self, window: &Window, cx: &Context<Self>) -> Div {
+        let paint = cx.paint();
+        let timed = !self.slot.all_day;
+        // Both days begin where the longer of the two words ends.
+        let words = ["calendar.lanes.start", "calendar.lanes.end"];
+        let wide = words.map(|id| calm::wide(&cx.text(id), window) * (13. / 14.));
+        let wide = wide[0].max(wide[1]).ceil() + px(2.);
+        let line = |id: &str, date: Div, time: Option<Div>| {
+            let label = div()
+                .w(wide)
+                .flex_none()
+                .text_size(px(13.))
+                .text_color(paint.on_surface_variant)
+                .child(cx.text(id));
+            row()
+                .gap(px(10.))
+                .child(row().gap(px(8.)).child(label).child(date))
+                .children(time)
+        };
+        let date = |name: &'static str, id: &str, state: &Entity<DatePickerState>| {
+            calm::date(name, state, cx.text(id), window, cx)
+        };
+        let time = |name: &'static str, state: &Entity<TimeFieldState>| {
+            timed.then(|| calm::time(name, state, window, cx))
+        };
+        let wrong = self.slot.range().is_none().then(|| {
+            div()
+                .relative()
+                .text_size(px(12.))
+                .text_color(paint.error)
+                .child(cx.text("calendar.endsBefore"))
+                .named("ends-before")
+        });
+        column()
+            .gap(px(8.))
+            .child(line(
+                "calendar.lanes.start",
+                date("first", "calendar.startDate", &self.first),
+                time("start", &self.start),
+            ))
+            .child(line(
+                "calendar.lanes.end",
+                date("last", "calendar.endDate", &self.last),
+                time("end", &self.end),
+            ))
+            .children(wrong)
+    }
+    fn draw_whole(&self, cx: &mut Context<Self>) -> Div {
+        let whole = Checkbox::new("all-day")
+            .checked(self.slot.all_day)
+            .label(cx.text("calendar.allDay"))
+            .on_change(cx.listener(|this, on: &bool, window, cx| {
+                this.slot.all_day = *on;
+                let too_often = |rule: &Rule| matches!(rule.every.as_str(), "MINUTELY" | "HOURLY");
+                if *on && this.rule.as_ref().is_some_and(too_often) {
+                    this.rule = None;
+                }
+                if !*on && this.slot.range().is_none() {
+                    this.slot = Slot::of(this.slot.first, (9 * 60, 10 * 60));
+                }
+                this.show(window, cx);
+            }));
+        let whole = div().relative().child(whole).named("all-day");
+        row().h(px(HIGH)).child(whole)
+    }
+    /// Its choices have a line around them on the small card, and are filled where there is more room.
+    fn look(&self) -> Look {
+        if self.stand == Stand::Beside {
+            Look::Lined
+        } else {
+            Look::Filled
+        }
+    }
+    fn draw_zone(&self, window: &Window, cx: &Context<Self>) -> Option<Div> {
+        if self.slot.all_day {
+            return None;
+        }
+        let paint = cx.paint();
+        // The triangle stands beside the name of the zone, whatever that is.
+        let zone = SharedString::from(self.zone.clone());
+        let writes = self.zones.focus_handle(cx).contains_focused(window, cx);
+        // With a line around it nothing stands behind the triangle.
+        let lined = self.look() == Look::Lined;
+        let behind = if lined { 6. } else { calm::BEHIND };
+        let field = calm::place("zone", writes, self.look(), cx)
+            .w(calm::wide(&zone, window) + px(44. + behind))
+            .when(lined, |field| field.pl(px(6.)))
+            .child(
+                row().w_full().child(
+                    Select::new(&self.zones)
+                        .small()
+                        .appearance(false)
+                        .pr(px(behind))
+                        .icon(
+                            symbol("arrow_drop_down")
+                                .min_size(px(16.))
+                                .text_color(paint.on_surface_variant),
+                        )
+                        .menu_width(px(280.))
+                        .text_size(px(14.))
+                        .accessibility_label(cx.text("calendar.timeZone")),
+                ),
+            )
+            .named("time-zone");
+        Some(div().flex_none().child(field))
     }
 }
 
@@ -547,18 +594,20 @@ pub fn day_chip(
         .named(format!("day-chip {name}"))
 }
 
-/// Where the words of a form's lines begin, beside the icons.
+/// Where the words of a card's lines begin, beside the icons.
 pub const WORDS: f32 = 36.;
+/// The same in a form that has more room.
+pub const FAR: f32 = 40.;
 
-/// A part of a form with the icon that says what it is.
+/// A part of a card with the icon that says what it is.
 pub fn line(icon: &str, body: impl IntoElement, cx: &gpui::App) -> Div {
-    line_of(LOW, icon, body, cx)
+    line_of(LOW, WORDS, icon, body, cx)
 }
-/// The same beside fields that are `high`.
-pub fn line_of(high: f32, icon: &str, body: impl IntoElement, cx: &gpui::App) -> Div {
+/// The same beside fields that are `high`, whose words begin `at`.
+pub fn line_of(high: f32, at: f32, icon: &str, body: impl IntoElement, cx: &gpui::App) -> Div {
     row()
         .items_start()
-        .gap(px(WORDS - 20.))
+        .gap(px(at - 20.))
         .child(
             row().h(px(high)).flex_none().child(
                 symbol(icon)
@@ -569,117 +618,53 @@ pub fn line_of(high: f32, icon: &str, body: impl IntoElement, cx: &gpui::App) ->
         .child(div().flex_1().min_w_0().child(body))
 }
 
-/// The same for words alone, which stand beside the middle of the icon.
-pub fn told(icon: &str, body: impl IntoElement, cx: &gpui::App) -> Div {
-    line(icon, div().py(px(4.)).child(body), cx)
+/// A part of the form where that has more room.
+fn far(icon: &str, body: impl IntoElement, cx: &gpui::App) -> Div {
+    line_of(HIGH, FAR, icon, body, cx)
 }
 
 impl Render for Times {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
-        let all_day = self.slot.all_day;
-        let date = |name: &'static str, id: &str, state: &Entity<DatePickerState>| {
-            calm::date(name, state, cx.text(id), self.high, window, cx)
-        };
-        let time = |name: &'static str, state: &Entity<TimeFieldState>| {
-            calm::time(name, state, self.high, window, cx)
-        };
-        let wrong = self.slot.range().is_none();
-        let first = row()
-            .gap(px(self.gap / 2.))
-            .child(date("first", "calendar.startDate", &self.first))
-            .children((!all_day).then(|| time("start", &self.start)));
-        let last = row()
-            .gap(px(self.gap / 2.))
-            .children((!all_day).then(|| time("end", &self.end)))
-            .child(date("last", "calendar.endDate", &self.last));
-        let whole = Checkbox::new("all-day")
-            .checked(all_day)
-            .label(cx.text("calendar.allDay"))
-            .on_change(cx.listener(|this, on: &bool, window, cx| {
-                this.slot.all_day = *on;
-                let too_often = |rule: &Rule| matches!(rule.every.as_str(), "MINUTELY" | "HOURLY");
-                if *on && this.rule.as_ref().is_some_and(too_often) {
-                    this.rule = None;
-                }
-                if !*on && this.slot.range().is_none() {
-                    this.slot = Slot::of(this.slot.first, (9 * 60, 10 * 60));
-                }
-                this.show(window, cx);
-            }));
-        // The arrow stands beside the name of the zone, whatever that is.
-        let zone = SharedString::from(self.zone.clone());
-        let zones = (!all_day).then(|| {
-            let field = row()
-                .id("zone")
-                .relative()
-                .items_center()
-                .h(px(self.high))
-                .px(px((self.high - LOW) / 2.))
-                .w(calm::wide(&zone, window) + px(42. + self.high - LOW))
-                .rounded(px(6.))
-                .border_1()
-                .border_color(paint.soft_line())
-                .hover(|zone| zone.bg(paint.state_hover))
-                // As high as the component draws it, so that its words stand in the middle.
-                .child(
-                    div().w_full().h(px(LOW)).mt(px(1.)).child(
-                        Select::new(&self.zones)
-                            .small()
-                            .appearance(false)
-                            .menu_width(px(280.))
-                            .text_size(px(14.))
-                            .accessibility_label(cx.text("calendar.timeZone")),
-                    ),
-                )
-                .named("time-zone");
-            div().child(field)
-        });
-        let days = column()
-            .gap(px(4.))
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap_x(px(8.))
-                    .gap_y(px(8.))
-                    .ml(px(-OUT))
-                    .child(first)
-                    .child(quiet("\u{2013}", cx))
-                    .child(last)
-                    .child(
-                        row()
-                            .h(px(self.high))
-                            .pl(px(OUT))
-                            .child(div().relative().child(whole).named("all-day")),
-                    ),
-            )
-            .children(wrong.then(|| {
-                div()
-                    .relative()
-                    .text_size(px(12.))
-                    .text_color(paint.error)
-                    .child(cx.text("calendar.endsBefore"))
-                    .named("ends-before")
-            }));
-        // How often, and by which clock.
+        let ends = self.draw_ends(window, cx);
+        let whole = self.draw_whole(cx);
+        let zone = self.draw_zone(window, cx);
         let repeat = self.repeats.then(|| self.draw_repeat(cx));
-        let icon = if self.repeats { "repeat" } else { "language" };
-        let more = row()
-            .flex_wrap()
-            .gap(px(8.))
-            .ml(px(-OUT))
+        let around = || row().flex_wrap().gap(px(8.));
+        if self.stand == Stand::Beside {
+            let more = around().gap(px(10.));
+            let more = more.child(whole).children(zone).children(repeat);
+            return column().gap(px(8.)).child(ends).child(more);
+        }
+        let rule = self.rule.clone().filter(|_| self.repeats);
+        let interval = rule.as_ref();
+        let interval = interval.map(|rule| self.draw_interval(rule, window, cx));
+        let ending = rule.filter(|_| self.ends);
+        let preview = ending.is_some().then(|| self.preview(cx)).flatten();
+        let ending = ending.map(|_| self.draw_ending(window, cx));
+        let repeat = around()
+            .child(whole)
             .children(repeat)
-            .children(zones);
-        let rule = self.repeats.then_some(self.rule.as_ref()).flatten();
-        let rule = rule.map(|rule| self.draw_rule(rule, cx));
-        let more = (self.repeats || !all_day).then(|| {
-            let body = column().gap(px(8.)).child(more).children(rule);
-            line_of(self.high, icon, body, cx)
-        });
-        column()
-            .gap(px(self.gap))
-            .child(line_of(self.high, "schedule", days, cx))
-            .children(more)
+            .children(interval)
+            .children(ending)
+            .children(preview.map(|dates| {
+                let dates = quiet(dates, cx).relative().w_full();
+                dates.named("upcoming")
+            }));
+        if self.stand == Stand::Page {
+            let when = around().items_start().gap_x(px(48.));
+            return column()
+                .gap(px(10.))
+                .child(when.child(ends).children(zone))
+                .child(repeat);
+        }
+        row()
+            .flex_wrap()
+            .items_start()
+            .gap_x(px(12.))
+            .gap_y(px(8.))
+            .child(far("schedule", ends, cx).w(px(376.)))
+            .children(zone.map(|zone| far("language", zone, cx).flex_none()))
+            .child(far("repeat", repeat, cx).max_w_full())
     }
 }
 impl Focusable for Times {

@@ -5,11 +5,10 @@ use crate::{
     form::{FILE, MEETING},
     model::Shown,
     save::ask_scope,
-    slot::Slot,
 };
 use gpui::{
-    AppContext, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, ScrollHandle,
-    SharedString, Subscription, Window, prelude::*, px,
+    AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, ScrollHandle, SharedString,
+    Subscription, Window, prelude::*, px,
 };
 use gpui_component::input::{InputState, TextareaState};
 use jiff::Timestamp;
@@ -28,7 +27,7 @@ use ows_api::{
     meet::{MeetingGet, MeetingGetInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Route, When, Words, Workspace, open,
+    Calls, Loaded, Named, Route, Words, Workspace, open,
     parts::{Ask, column, field, toast, toast_problem},
     pick::People,
 };
@@ -38,8 +37,6 @@ pub enum Left {
     Closed,
     /// Change it; with a video meeting, where one is to be added.
     Edit(Box<Event>, bool),
-    /// Make another like it.
-    Copy(Box<Event>),
     Done(SharedString),
 }
 
@@ -60,6 +57,8 @@ pub struct Details {
     pub(crate) clash_note: Option<SharedString>,
     pub(crate) reminder: Option<i64>,
     pub(crate) own_reminder: bool,
+    /// The history of the event is unfolded.
+    pub(crate) telling: bool,
     pub(crate) minutes: Entity<InputState>,
     /// A link leads here.
     pub(crate) marked: bool,
@@ -113,6 +112,7 @@ impl Details {
             clash_note: None,
             reminder: None,
             own_reminder: false,
+            telling: false,
             minutes,
             marked,
             scroll: ScrollHandle::new(),
@@ -501,14 +501,6 @@ impl Details {
             window.defer(cx, move |window, cx| open(route, window, cx));
         }
     }
-    pub(crate) fn copy_link(&self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(Ok(code)) = &self.code {
-            let address = Workspace::of(cx).api.address();
-            let link = format!("{address}/{}", Route::of(["meet", code.as_str()]));
-            cx.write_to_clipboard(ClipboardItem::new_string(link));
-            toast(cx.text("calendar.schedule.copied"), window, cx);
-        }
-    }
 
     /// What a guest may change of an event of someone else: its words, where the host lets guests do that, and more
     /// guests.
@@ -617,24 +609,5 @@ impl Details {
                 window,
                 cx,
             );
-    }
-
-    /// Where the same event would stand again.
-    pub(crate) fn slot(&self, cx: &gpui::App) -> Slot {
-        match self.shown.placed.dates {
-            Some((first, last)) => Slot::days(first, last),
-            None => {
-                let zone = &cx.clock().zone;
-                let start = zone.to_datetime(self.shown.placed.start);
-                let end = zone.to_datetime(self.shown.placed.end);
-                Slot {
-                    first: start.date(),
-                    last: end.date(),
-                    start: start.time(),
-                    end: end.time(),
-                    all_day: false,
-                }
-            }
-        }
     }
 }

@@ -2,17 +2,20 @@
 //! all of them. A drag draws another, moves it, or pulls an edge.
 
 use crate::{
+    calm::inner_first,
+    form::Stand,
     hours::noted,
     layout::{DAY, SHORTEST, add_days, snap},
+    model::{day_text, from_to},
     slot::{Lane, Slot, attendance, meet, minutes_of, openings},
 };
 use gpui::{
-    Bounds, Context, Div, EventEmitter, FocusHandle, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Pixels, Render, Role, ScrollHandle, SharedString, Window, canvas,
-    div, point, prelude::*, px,
+    App, Bounds, Context, Div, EventEmitter, FocusHandle, Hsla, KeyDownEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Render, Role, ScrollHandle, SharedString,
+    Window, canvas, div, pattern_slash, point, prelude::*, px,
 };
 use gpui_component::{
-    Sizable,
+    Disableable, Sizable,
     button::{Button, ButtonVariants},
     scroll::ScrollableElement,
 };
@@ -20,18 +23,37 @@ use jiff::{Timestamp, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput, freebusy_query::Calendar as Busy};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, When, Words, Workspace,
-    parts::{column, icon_button, row, symbol, tiny_button, waiting},
-    people::person,
+    parts::{Worded, column, icon_button, row, small_button, symbol, waiting},
     when::offset,
+    who::{self, Card},
 };
 use std::{cell::Cell, rc::Rc};
 
-const HOUR: f32 = 44.;
-const GUTTER: f32 = 64.;
+const HOUR: f32 = 52.;
+const GUTTER: f32 = 60.;
 /// The room for the scroll bar beside the last lane.
 const BAR: f32 = 12.;
 /// The least a lane is wide, with a time or a name in it.
-const NARROW: f32 = 84.;
+const NARROW: f32 = 112.;
+
+/// What stands over the hours: the day, and who is free.
+pub const OVER: f32 = 72.;
+
+/// How high the hours are with the names over them: the dialog keeps its button in sight.
+pub fn high_of(stand: Stand, window: &Window) -> f32 {
+    let room = f32::from(ows_ui::frame::inner(window).size.height);
+    if stand == Stand::Page {
+        (room - 436.).max(320.)
+    } else {
+        (room - 476.).clamp(256., 522.)
+    }
+}
+
+/// The thin lines between the hours and the people.
+fn line_ink(cx: &App) -> Hsla {
+    let paint = cx.paint();
+    ows_ui::look::over(paint.outline, 0.28, paint.surface)
+}
 
 /// Said when another time was chosen.
 pub struct SlotChosen(pub Slot);
@@ -55,6 +77,11 @@ pub struct Lanes {
     failed: bool,
     asked: String,
     pull: Option<(Pull, (i32, i32), i32, i32)>,
+    /// The first lane that is seen, where not all have room, and the one whose conflict was asked for.
+    from: usize,
+    located: Option<usize>,
+    /// How high the box with the hours is, where its place does not say it.
+    pub high: Option<f32>,
     bounds: Rc<Cell<Bounds<Pixels>>>,
     scroll: ScrollHandle,
     focus: FocusHandle,
@@ -78,6 +105,9 @@ impl Lanes {
             failed: false,
             asked: String::new(),
             pull: None,
+            from: 0,
+            located: None,
+            high: None,
             bounds: Rc::default(),
             scroll: ScrollHandle::new(),
             focus: cx.focus_handle(),
@@ -94,10 +124,38 @@ impl Lanes {
         self.slot.range().filter(|_| !self.slot.all_day)
     }
 
-    /// The room it needs for everyone who has a lane.
-    pub fn least(&self) -> f32 {
-        let lanes = self.lanes.len() as f32;
-        (lanes * NARROW + GUTTER + BAR + 34.).clamp(296., 560.)
+    /// How many lanes have room, as they were last drawn.
+    fn fits(&self) -> usize {
+        let wide = f32::from(self.bounds.get().size.width);
+        if wide <= 0. {
+            return usize::MAX;
+        }
+        ((wide / NARROW) as usize).max(1)
+    }
+    /// The first of those that are seen: no room is left where there are more before it.
+    fn first(&self) -> usize {
+        self.from.min(self.lanes.len().saturating_sub(self.fits()))
+    }
+    fn pass(&mut self, on: bool, cx: &mut Context<Self>) {
+        let (from, by) = (self.first(), self.fits());
+        self.from = if on {
+            from + by
+        } else {
+            from.saturating_sub(by)
+        };
+        cx.notify();
+    }
+    /// Shows whoever is busy at the time, one after the other.
+    fn locate(&mut self, cx: &mut Context<Self>) {
+        let Some(range) = self.slot.range() else {
+            return;
+        };
+        let conflicts = attendance(&self.lanes, range).0;
+        let next = conflicts.iter().find(|at| Some(**at) > self.located);
+        self.located = next.or(conflicts.first()).copied();
+        self.from = self.located.unwrap_or(0);
+        self.show_time();
+        cx.notify();
     }
 
     /// Takes the time and the guests of the form, and asks who is busy where that is another question.
@@ -109,6 +167,9 @@ impl Lanes {
         cx: &mut Context<Self>,
     ) {
         let moved = slot.range() != self.slot.range();
+        if moved {
+            self.located = None;
+        }
         (self.slot, self.zone) = (slot, zone);
         self.people = guests;
         if moved && self.pull.is_none() {
@@ -198,27 +259,36 @@ impl Lanes {
             return None;
         }
         let (conflicts, free, unknown) = attendance(&self.lanes, range);
-        let say = |id: &str, count: usize| cx.text_with(id, &[("count", count.into())]);
+        let clash = !conflicts.is_empty();
+        let say = |id: &str, count: usize, ink: Hsla| {
+            row()
+                .id(SharedString::from(id.to_owned()))
+                .relative()
+                .gap(px(5.))
+                .text_color(ink)
+                .child(div().size(px(7.)).rounded_full().bg(ink))
+                .child(cx.text_with(id, &[("count", count.into())]))
+        };
+        let ink = if clash { paint.error } else { paint.success };
+        let clashes = say("calendar.lanes.conflicts", conflicts.len(), ink);
+        let clashes = clashes.when(clash, |clashes| {
+            clashes
+                .role(Role::Button)
+                .tab_index(0)
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, _, cx| this.locate(cx)))
+        });
+        let unknown =
+            (unknown > 0).then(|| say("calendar.lanes.unknown", unknown, paint.on_surface_variant));
         Some(
             row()
                 .flex_wrap()
-                .gap(px(10.))
+                .gap(px(12.))
+                .min_h(px(22.))
                 .text_size(px(12.))
-                .child(
-                    div()
-                        .text_color(if conflicts.is_empty() {
-                            paint.success
-                        } else {
-                            paint.error
-                        })
-                        .child(say("calendar.lanes.conflicts", conflicts.len())),
-                )
-                .child(div().child(say("calendar.lanes.free", free)))
-                .children((unknown > 0).then(|| {
-                    div()
-                        .text_color(paint.on_surface_variant)
-                        .child(say("calendar.lanes.unknown", unknown))
-                }))
+                .child(clashes.named("conflicts"))
+                .child(say("calendar.lanes.free", free, paint.success))
+                .children(unknown)
                 .children(self.failed.then(|| {
                     Button::new("retry-lanes")
                         .link()
@@ -265,60 +335,72 @@ impl Lanes {
         let paint = cx.paint();
         let clock = cx.clock();
         let say = |minutes: i32| crate::layout::at_minutes(self.slot.first, minutes).time();
-        let blocks: Vec<_> =
-            lane.busy
-                .iter()
-                .flatten()
-                .filter_map(|(start, end)| {
-                    let (top, bottom) = ((*start).max(0), (*end).min(DAY));
-                    let clash = range.is_some_and(|range| meet((*start, *end), range));
-                    (top < bottom).then(|| {
-                        div()
-                            .absolute()
-                            .left_0()
-                            .right_0()
-                            .top(px(top as f32 / 60. * HOUR + 1.))
-                            .h(px((bottom - top) as f32 / 60. * HOUR - 2.))
-                            .px(px(8.))
-                            .when(bottom - top >= 30, |block| block.py(px(4.)))
-                            .rounded(px(4.))
-                            .overflow_hidden()
-                            .text_size(px(11.))
-                            .line_height(px(16.))
-                            .map(|block| {
-                                if clash {
-                                    block
-                                        .bg(paint.error_container)
-                                        .text_color(paint.on_error_container)
-                                } else {
-                                    block
-                                        .bg(paint.surface_container_high)
-                                        .text_color(paint.on_surface_variant)
-                                }
-                            })
-                            .child(
-                                row().gap(px(6.)).child(cx.text("calendar.busy")).child(
-                                    div().truncate().child(clock.times(say(*start), say(*end))),
-                                ),
-                            )
-                    })
+        let blocks: Vec<_> = lane
+            .busy
+            .iter()
+            .flatten()
+            .filter_map(|(start, end)| {
+                let (top, bottom) = ((*start).max(0), (*end).min(DAY));
+                let clash = range.is_some_and(|range| meet((*start, *end), range));
+                let bar = if clash { paint.error } else { paint.outline };
+                (top < bottom).then(|| {
+                    div()
+                        .absolute()
+                        .left(px(4.))
+                        .right(px(4.))
+                        .top(px(top as f32 / 60. * HOUR + 1.))
+                        .h(px((bottom - top) as f32 / 60. * HOUR - 2.))
+                        .pl(px(8.))
+                        .pr(px(6.))
+                        .when(bottom - top >= 30, |block| block.py(px(4.)))
+                        .rounded(px(6.))
+                        .overflow_hidden()
+                        .text_size(px(11.))
+                        .line_height(px(16.))
+                        .bg(paint.surface_container)
+                        .text_color(paint.on_surface_variant)
+                        .when(clash, |block| {
+                            let hatch = pattern_slash(paint.error.opacity(0.15), 3., 5.);
+                            block.child(div().absolute().inset_0().bg(hatch))
+                        })
+                        .child(
+                            div()
+                                .absolute()
+                                .left_0()
+                                .top_0()
+                                .bottom_0()
+                                .w(px(3.))
+                                .bg(bar),
+                        )
+                        .child(
+                            row()
+                                .relative()
+                                .gap(px(6.))
+                                .child(cx.text("calendar.busy"))
+                                .child(div().truncate().child(clock.times(say(*start), say(*end)))),
+                        )
                 })
-                .collect();
+            })
+            .collect();
         div()
             .relative()
             .flex_1()
-            .min_w(px(NARROW))
+            .min_w_0()
             .h_full()
-            .when(at > 0, |lane| {
-                lane.border_l_1().border_color(paint.divider_soft)
-            })
+            .when(at > 0, |lane| lane.border_l_1().border_color(line_ink(cx)))
             .when(lane.busy.is_none() && !self.waiting, |lane| {
                 lane.bg(paint.surface_container.opacity(0.6))
             })
             .children(blocks)
     }
 
-    fn draw_person(&self, lane: &Lane, range: Option<(i32, i32)>, cx: &Context<Self>) -> Div {
+    fn draw_person(
+        &self,
+        at: usize,
+        lane: &Lane,
+        range: Option<(i32, i32)>,
+        cx: &Context<Self>,
+    ) -> Div {
         let paint = cx.paint();
         let state = range
             .filter(|_| !self.waiting)
@@ -329,26 +411,31 @@ impl Lanes {
                 }
                 Some(_) => ("calendar.lanes.state.free", paint.success),
             });
-        row()
+        let id = SharedString::from(format!("whose {}", lane.id));
+        let card = Card::person(&lane.id, &lane.name);
+        let located = self.located == Some(at);
+        column()
             .flex_1()
-            .min_w(px(NARROW))
-            .gap(px(8.))
+            .min_w_0()
+            .min_h(px(58.))
+            .justify_center()
             .px(px(8.))
-            .py(px(8.))
-            .child(person(&lane.id, lane.name.clone(), None, 24., cx))
-            .child(
-                column()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .text_size(px(12.))
-                            .child(ows_ui::cut::cut(lane.name.clone())),
-                    )
-                    .children(state.map(|(id, ink)| {
-                        div().text_size(px(11.)).text_color(ink).child(cx.text(id))
-                    })),
-            )
+            .py(px(6.))
+            .border_l_1()
+            .border_color(line_ink(cx))
+            .when(located, |head| head.bg(paint.error.opacity(0.09)))
+            .child(row().min_w_0().child(who::chip(id, card, 26., cx)))
+            .children(state.map(|(id, ink)| {
+                let me = (at == 0).then(|| cx.text("calendar.lanes.me"));
+                let said = format!("{}{}", me.unwrap_or_default(), cx.text(id));
+                // Under the name.
+                div()
+                    .pl(px(32.))
+                    .text_size(px(11.))
+                    .line_height(px(16.))
+                    .text_color(ink)
+                    .child(said)
+            }))
             .relative()
             .named(format!("lane {}", lane.name))
     }
@@ -356,13 +443,24 @@ impl Lanes {
     fn draw_band(&self, (start, end): (i32, i32), cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let bottom = end.min(DAY);
+        // Each end has a handle in the middle, and is taken along all its line.
         let edge = |pull: Pull| {
-            div()
+            row()
                 .absolute()
                 .left_0()
                 .right_0()
-                .h(px(8.))
+                .h(px(10.))
+                .justify_center()
                 .cursor_ns_resize()
+                .child(
+                    div()
+                        .w(px(36.))
+                        .h(px(6.))
+                        .rounded_full()
+                        .border_1()
+                        .border_color(paint.surface)
+                        .bg(paint.primary),
+                )
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, event: &MouseDownEvent, _, cx| {
@@ -371,28 +469,14 @@ impl Lanes {
                     }),
                 )
         };
-        // Over the lanes of several people the words would lie on theirs.
-        let says = (self.lanes.len() < 2 && end - start >= 30).then(|| {
-            let at = |minutes| crate::layout::at_minutes(self.slot.first, minutes).time();
-            div()
-                // With the band's line, where the words of the others begin.
-                .px(px(6.))
-                .py(px(2.))
-                .text_size(px(11.))
-                .line_height(px(16.))
-                .font_weight(MEDIUM)
-                .text_color(paint.primary)
-                .child(cx.clock().times(at(start), at(end)))
-        });
         div()
             .absolute()
             .left_0()
             .right_0()
             .top(px(start as f32 / 60. * HOUR))
-            // What follows does not touch it.
-            .h(px((bottom - start).max(SHORTEST) as f32 / 60. * HOUR - 1.))
-            .rounded(px(4.))
-            .border_2()
+            .h(px((bottom - start).max(SHORTEST) as f32 / 60. * HOUR))
+            .border_t_2()
+            .border_b_2()
             .border_color(paint.primary)
             .bg(paint.primary.opacity(0.12))
             .cursor_grab()
@@ -403,37 +487,33 @@ impl Lanes {
                     this.press(Pull::Move, event.position.y, cx);
                 }),
             )
-            .children(says)
-            .child(edge(Pull::Start).top_0())
-            .children((end <= DAY).then(|| edge(Pull::End).bottom_0()))
+            .child(edge(Pull::Start).top(px(-6.)))
+            .children((end <= DAY).then(|| edge(Pull::End).bottom(px(-6.))))
             .named("band")
     }
 
+    /// Takes what a drag came to, once the button is let go.
+    fn release(&mut self, _: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if let Some(range) = self.pulled() {
+            self.pull = None;
+            self.choose(Slot::of(self.slot.first, range), cx);
+        }
+    }
+    /// Follows a drag wherever the pointer goes.
     fn draw_heard(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         self.pull?;
         let this = cx.entity();
         let heard = canvas(
             |_, _, _| {},
             move |_, _, window, _| {
-                let moving = this.clone();
                 window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
                     if phase.bubble() {
-                        moving.update(cx, |this, cx| {
+                        this.update(cx, |this, cx| {
                             let at = this.minute(event.position.y);
                             if let Some(pull) = &mut this.pull {
                                 pull.3 = at;
                             }
                             cx.notify();
-                        });
-                    }
-                });
-                window.on_mouse_event(move |event: &MouseUpEvent, phase, _, cx| {
-                    if phase.bubble() && event.button == MouseButton::Left {
-                        this.update(cx, |this, cx| {
-                            if let Some(range) = this.pulled() {
-                                this.pull = None;
-                                this.choose(Slot::of(this.slot.first, range), cx);
-                            }
                         });
                     }
                 });
@@ -476,8 +556,10 @@ impl Lanes {
             .enumerate()
             .map(|(at, range)| {
                 let slot = Slot::of(self.slot.first, range);
-                tiny_button(("opening", at))
-                    .label(clock.times(slot.start, slot.end))
+                small_button(("opening", at))
+                    .worded(from_to(slot.start, slot.end, clock))
+                    .rounded_full()
+                    .text_color(cx.paint().primary)
                     .on_click(cx.listener(move |this, _, _, cx| this.choose(slot, cx)))
                     .named(format!("opening {at}"))
             })
@@ -486,7 +568,9 @@ impl Lanes {
             row()
                 .flex_wrap()
                 .gap(px(6.))
+                .min_h(px(34.))
                 .text_size(px(12.))
+                .text_color(cx.paint().on_surface_variant)
                 .child(symbol("schedule").size(px(16.)))
                 .child(cx.text("calendar.lanes.suggestions"))
                 .children(buttons),
@@ -503,11 +587,9 @@ impl Render for Lanes {
         let zone = SharedString::from(offset(&self.zone, midnight));
         let period = range.map(|range| {
             let slot = Slot::of(self.slot.first, range);
-            clock.times(slot.start, slot.end)
+            from_to(slot.start, slot.end, clock)
         });
-        let day = clock.day_of(self.slot.first);
-        // Who is free and when all are is asked once someone else comes.
-        let with_others = !self.people.is_empty();
+        let day = day_text(self.slot.first, false, clock);
         let hours: Vec<_> = (1..24)
             .map(|hour| {
                 row()
@@ -537,19 +619,47 @@ impl Render for Lanes {
                     .on_click(cx.listener(|this, _, _, cx| this.turn(1, cx)))
                     .named("lanes-after"),
             )
-            .children(
-                period.map(|period| div().px(px(8.)).text_color(paint.primary).child(period)),
+            .children(period.map(|period| {
+                div()
+                    .ml(px(4.))
+                    .px(px(10.))
+                    .py(px(6.))
+                    .rounded(px(8.))
+                    .bg(paint.primary.opacity(0.09))
+                    .text_color(paint.primary)
+                    .child(period)
+            }));
+        let (first, fits) = (self.first(), self.fits());
+        let more = first.saturating_add(fits) < self.lanes.len();
+        let head = head.when(first > 0 || more, |head| {
+            let pass = |name: &'static str, icon: &str, id: &str, on: bool, may: bool| {
+                icon_button(name, icon, cx.text(id))
+                    .disabled(!may)
+                    .on_click(cx.listener(move |this, _, _, cx| this.pass(on, cx)))
+                    .named(name)
+            };
+            let before = pass(
+                "lanes-prior",
+                "chevron_left",
+                "calendar.lanes.prior",
+                false,
+                first > 0,
             );
-        let people: Vec<_> = self
-            .lanes
-            .iter()
-            .map(|lane| self.draw_person(lane, range, cx))
+            let after = pass(
+                "lanes-more",
+                "chevron_right",
+                "calendar.lanes.more",
+                true,
+                more,
+            );
+            head.child(div().flex_1()).child(before).child(after)
+        });
+        let seen = || self.lanes.iter().enumerate().skip(first).take(fits);
+        let people: Vec<_> = seen()
+            .map(|(at, lane)| self.draw_person(at, lane, range, cx))
             .collect();
-        let lanes: Vec<_> = self
-            .lanes
-            .iter()
-            .enumerate()
-            .map(|(at, lane)| self.draw_lane(at, lane, range, cx))
+        let lanes: Vec<_> = seen()
+            .map(|(at, lane)| self.draw_lane(at - first, lane, range, cx))
             .collect();
         let bounds = self.bounds.clone();
         let ring = paint.primary;
@@ -560,7 +670,7 @@ impl Render for Lanes {
                 .right_0()
                 .top(px(hour as f32 * HOUR))
                 .h(px(1.))
-                .bg(paint.divider_soft)
+                .bg(line_ink(cx))
         });
         let grid = div()
             .id("lanes-grid")
@@ -584,35 +694,42 @@ impl Render for Lanes {
                     this.press(Pull::Draw, event.position.y, cx);
                 }),
             )
+            .on_mouse_up(MouseButton::Left, cx.listener(Self::release))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(Self::release))
             .named("lanes-grid");
         column()
-            .size_full()
+            .w_full()
+            .when(self.high.is_none(), |lanes| lanes.h_full())
             .gap(px(8.))
             .child(head)
-            .children(with_others.then(|| self.summary(cx)).flatten())
-            .children(with_others.then(|| self.draw_openings(cx)).flatten())
+            .children(self.summary(cx))
             .child(if self.waiting && self.lanes.is_empty() {
                 waiting(cx).into_any_element()
             } else {
                 column()
-                    .flex_1()
-                    .min_h_0()
+                    .map(|hours| match self.high {
+                        Some(high) => hours.h(px(high)),
+                        None => hours.flex_1().min_h_0(),
+                    })
                     .border_1()
-                    .border_color(paint.outline_variant)
-                    .rounded(px(8.))
+                    .border_color(line_ink(cx))
+                    .rounded(px(12.))
+                    .bg(paint.surface)
                     .overflow_hidden()
                     .child(
                         row()
                             .flex_none()
+                            .items_stretch()
                             .pr(px(BAR))
+                            .rounded_t(px(11.))
+                            .bg(paint.surface_container)
                             .border_b_1()
-                            .border_color(paint.outline_variant)
+                            .border_color(line_ink(cx))
                             .child(
                                 row()
                                     .w(px(GUTTER))
                                     .flex_none()
-                                    .justify_end()
-                                    .pr(px(8.))
+                                    .justify_center()
                                     .text_size(px(11.))
                                     .text_color(paint.on_surface_variant)
                                     .child(zone),
@@ -630,6 +747,7 @@ impl Render for Lanes {
                                     .size_full()
                                     .overflow_y_scroll()
                                     .track_scroll(&self.scroll)
+                                    .on_scroll(inner_first(&self.scroll))
                                     .child(
                                         row()
                                             .items_stretch()
@@ -649,6 +767,7 @@ impl Render for Lanes {
                     )
                     .into_any_element()
             })
+            .children(self.draw_openings(cx))
             .children(self.draw_heard(cx))
     }
 }

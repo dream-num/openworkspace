@@ -1,5 +1,5 @@
-//! What an event holds: its meeting, its notes and files, who sees it, its own time zone and reminder; a copy of it;
-//! a series that changes from one day on; and what the days leave out.
+//! What an event holds: its meeting, its notes and files, who sees it, its own time zone and reminder; a
+//! series that changes from one day on; and what the days leave out.
 
 use super::*;
 use ows_api::calendar::{EventGet, EventGetInput};
@@ -9,6 +9,16 @@ fn read(tour: &mut Tour, event: &str) -> Event {
         event: event.to_owned(),
     };
     ask::<EventGet>(tour, &input)
+}
+
+/// How the notes of a meeting are called where they are attached.
+fn notes(language: Language, title: &str) -> String {
+    match language {
+        Language::Chinese => {
+            format!("attached \u{4f1a}\u{8bae}\u{8bb0}\u{5f55} \u{2013} {title}")
+        }
+        Language::English => format!("attached Meeting notes \u{2013} {title}"),
+    }
 }
 
 /// The notes were made with the event and carry its title. The other files are the person's, and stay.
@@ -58,7 +68,11 @@ fn facts(how: (&str, Language), hour: i8) {
     tour.wait("tab-find");
     tour.click("add-meet");
     tour.wait("no-meet");
+    // What is attached stands at the end, under the foot of the dialog.
+    tour.scroll("visibility", 400.);
     tour.click("make-notes");
+    tour.wait(&notes(how.1, &title));
+    tour.scroll("visibility", 400.);
     tour.wait("detach 0");
     tour.click("attach");
     tour.wait("confirm");
@@ -101,30 +115,13 @@ fn facts(how: (&str, Language), hour: i8) {
     tour.wait("join");
     tour.wait("open-file 0");
     tour.shot("after");
-    tour.click("copy-meeting");
-    tour.shot("copied");
     tour.click("join");
     tour.pass(Duration::from_millis(600));
     let opened = tour.opened();
     assert!(opened.iter().any(|one| one.contains("meet")), "{opened:?}");
 
-    // Another of the same, on the same day.
-    tour.wait("duplicate");
-    tour.click("duplicate");
-    tour.wait("event-title");
-    tour.shot("copy");
-    tour.click("save");
-    tour.wait_gone("form");
-    let both = found(tour, &title);
-    assert_eq!(both.len(), 2);
-    for one in both {
-        let own = read(tour, &one.event);
-        assert_eq!(own.visibility, "private", "a copy is as private");
-        drop_event(tour, &one.event);
-        if one.event == event {
-            remove_notes(tour, &own, &title);
-        }
-    }
+    drop_event(tour, &event);
+    remove_notes(tour, &saved, &title);
 }
 
 #[test]
@@ -209,9 +206,6 @@ fn views(how: (&str, Language)) {
     let title = own("zone");
     go(tour, "#/calendar?create=event");
     tour.wait("event-title");
-    if tour.sees("more-options") {
-        tour.click("more-options");
-    }
     tour.wait("tab-find");
     tour.click("event-title");
     tour.write(&title);
@@ -276,9 +270,6 @@ fn whole(how: (&str, Language)) {
     let title = own("whole");
     go(tour, "#/calendar?create=event");
     tour.wait("event-title");
-    if tour.sees("more-options") {
-        tour.click("more-options");
-    }
     tour.wait("tab-find");
     tour.click("event-title");
     tour.write(&title);
@@ -308,7 +299,8 @@ fn whole(how: (&str, Language)) {
     tour.click("edit");
     tour.wait("reminder-minutes");
     tour.shot("again");
-    tour.click("close-form");
+    tour.pass(Duration::from_millis(400));
+    tour.keys("escape");
     tour.wait_gone("form");
     drop_event(tour, &event.id);
 

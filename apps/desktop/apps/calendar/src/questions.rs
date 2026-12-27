@@ -2,9 +2,10 @@
 
 use crate::{choice::choice, schedule::Schedule, words::offer};
 use gpui::{AppContext, Context, Div, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, Sizable, checkbox::Checkbox, input::InputState};
+use gpui_component::{Disableable, Sizable, input::InputState};
 use ows_ui::{
     Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{
         Ask, Worded, column, field, icon_button, input, quiet, row, small_button, tiny_icon_button,
     },

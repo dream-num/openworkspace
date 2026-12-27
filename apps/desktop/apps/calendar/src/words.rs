@@ -1,56 +1,146 @@
 //! Writing a description with marks, and drawing one.
 
-use crate::marks::{addresses, has_marks, is_link, plain, read, write};
+use crate::marks::{addresses, is_link, plain};
 use gpui::{
-    AppContext, Context, Div, Entity, Focusable, FontStyle, FontWeight, HighlightStyle,
-    InteractiveText, Render, SharedString, StyledText, UnderlineStyle, Window, div, prelude::*, px,
+    Anchor, AppContext, Context, Div, Entity, FontStyle, FontWeight, HighlightStyle,
+    InteractiveText, KeyDownEvent, Modifiers, MouseButton, Render, Role, SharedString, StyledText,
+    Subscription, UnderlineStyle, Window, anchored, deferred, div, point, prelude::*, px,
 };
 use gpui_component::{
     button::Button,
-    input::{InputState, Textarea, TextareaState},
-    menu::DropdownMenu,
+    input::{Enter, Escape, InputState, MoveDown, MoveUp},
 };
-use ows_api::calendar::event_create::DescriptionLine as Line;
+use ows_api::calendar::event_create::{DescriptionLine as Line, Run};
 use ows_ui::{
     Named, Paints, Words as _, open_link,
-    parts::{Ask, Worded, column, glyph, input, menu_words, row, small_button, tiny_icon_button},
+    parts::{
+        Ask, Worded, column, glyph, held, icon_button, input, lifted, row, small_button, symbol,
+    },
+    pen::{self, Act, List, Look, Mark, Pen, To, Wrote},
+    people::person,
 };
 
-pub struct Words {
-    text: Entity<TextareaState>,
-    /// Who may be named with `@`: their name and their id.
+/// How high the list of who may be named grows.
+const HIGH: f32 = 280.;
+
+/// Who may be named, once somebody typed `@`.
+struct Offers {
+    /// Where the sign stands.
+    at: usize,
     people: Vec<(String, String)>,
-    before: String,
+    chosen: usize,
+}
+
+pub struct Words {
+    pen: Entity<Pen>,
+    /// Who may be named with `@`: their id and their name.
+    people: Vec<(String, String)>,
+    before: Vec<Line>,
+    offers: Option<Offers>,
     /// How high the field is at least, where there is room for more than it holds.
     pub least: f32,
+    _heard: Subscription,
+}
+
+/// The lines of the server as those of the field.
+fn shown(lines: &[Line]) -> Vec<pen::Line> {
+    let run = |run: &Run| {
+        let link = run.href.clone().filter(|address| is_link(address));
+        let person = run.person.clone().map(|id| To::Person(id.into()));
+        let look = Look {
+            bold: run.bold == Some(true),
+            italic: run.italic == Some(true),
+            underline: run.underline == Some(true),
+            heading: false,
+            to: person.or(link.map(|address| To::Link(address.into()))),
+        };
+        (run.text.clone(), look)
+    };
+    let lines = lines.iter().map(|line| pen::Line {
+        list: line.list.as_deref().map(|list| match list {
+            "ordered" => List::Numbers,
+            _ => List::Dots,
+        }),
+        runs: line.runs.iter().map(run).collect(),
+    });
+    lines.collect()
+}
+fn kept(lines: Vec<pen::Line>) -> Vec<Line> {
+    let on = |on: bool| on.then_some(true);
+    let run = |(text, look): (String, Look)| Run {
+        text,
+        bold: on(look.bold),
+        italic: on(look.italic),
+        underline: on(look.underline),
+        href: match &look.to {
+            Some(To::Link(address)) => Some(address.to_string()),
+            _ => None,
+        },
+        person: match look.to {
+            Some(To::Person(id)) => Some(id.to_string()),
+            _ => None,
+        },
+    };
+    let mut lines: Vec<_> = lines
+        .into_iter()
+        .map(|line| Line {
+            list: line.list.map(|list| {
+                let name = match list {
+                    List::Dots => "bullet",
+                    List::Numbers => "ordered",
+                };
+                name.to_owned()
+            }),
+            runs: line.runs.into_iter().map(run).collect(),
+        })
+        .collect();
+    // Nothing is said by empty lines at the end.
+    while lines.last().is_some_and(|line| {
+        line.list.is_none() && line.runs.iter().all(|run| run.text.trim().is_empty())
+    }) {
+        lines.pop();
+    }
+    lines
+}
+
+/// Where the `@` stands that somebody writes a name behind, and what is written of it.
+fn asked(before: &str) -> Option<(usize, &str)> {
+    let at = before.rfind('@')?;
+    let begins = before[..at].chars().next_back();
+    let name = &before[at + 1..];
+    let fits = begins.is_none_or(char::is_whitespace) && !name.contains(char::is_whitespace);
+    fits.then_some((at, name))
 }
 
 impl Words {
     pub fn new(lines: &[Line], text: &str, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let before = if has_marks(lines) {
-            write(lines)
-        } else {
-            text.to_owned()
+        let plain = |line: &str| pen::Line {
+            runs: vec![(line.to_owned(), Look::default())],
+            ..Default::default()
         };
-        // Someone who is named in it already stays named.
-        let named = lines.iter().flat_map(|line| &line.runs).filter_map(|run| {
-            let name = run.text.strip_prefix('@')?;
-            Some((name.to_owned(), run.person.clone()?))
-        });
-        let people = named.collect();
+        let lines = match lines.is_empty() {
+            true => text.split('\n').map(plain).collect(),
+            false => shown(lines),
+        };
         let hint = cx.text("calendar.addDescription");
-        let value = before.clone();
-        let text = cx.new(|cx| {
-            TextareaState::new(window, cx)
-                .auto_grow(2, 10)
-                .placeholder(hint)
-                .default_value(value)
+        let label = hint.clone();
+        let pen = cx.new(|cx| Pen::new(&lines, (2, 10), label, hint, window, cx));
+        let heard = cx.subscribe(&pen, |this: &mut Self, _, event: &Wrote, cx| match event {
+            Wrote::Changed => this.offer(cx),
+            Wrote::Left => {
+                this.offers = None;
+                cx.notify();
+            }
         });
+        cx.observe(&pen, |_, _, cx| cx.notify()).detach();
+        let before = kept(pen.read(cx).lines());
         Self {
-            text,
-            people,
+            pen,
+            people: vec![],
             before,
+            offers: None,
             least: 0.,
+            _heard: heard,
         }
     }
     /// Who is invited, and may be named.
@@ -62,67 +152,67 @@ impl Words {
         }
     }
     pub fn changed(&self, cx: &gpui::App) -> bool {
-        *self.text.read(cx).value() != *self.before
+        self.lines(cx) != self.before
+    }
+    pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
+        self.pen.update(cx, |pen, cx| pen.focus(window, cx));
     }
     pub fn plain(&self, cx: &gpui::App) -> String {
         plain(&self.lines(cx))
     }
     pub fn lines(&self, cx: &gpui::App) -> Vec<Line> {
-        read(self.text.read(cx).value().trim_end(), &self.people)
+        kept(self.pen.read(cx).lines())
     }
 
-    /// Puts signs around what is selected, or where the cursor is.
-    fn mark(&mut self, before: &str, after: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.text.update(cx, |text, cx| {
-            let chosen = text.selected_value();
-            let start = text.selected_range().start;
-            text.replace(format!("{before}{chosen}{after}"), window, cx);
-            let from = start + before.len();
-            text.set_selected_range(from..from + chosen.len(), cx);
-            text.focus(window, cx);
+    fn act(&mut self, act: Act, window: &mut Window, cx: &mut Context<Self>) {
+        self.pen.update(cx, |pen, cx| {
+            if act == Act::Clear {
+                pen.unlink(window, cx);
+            }
+            pen.act(act, window, cx);
         });
     }
-    /// Makes the lines that are selected a list, or lines again.
-    fn list(&mut self, numbered: bool, window: &mut Window, cx: &mut Context<Self>) {
-        self.text.update(cx, |field, cx| {
-            let text = field.value().to_string();
-            let chosen = field.selected_range();
-            let start = text[..chosen.start].rfind('\n').map_or(0, |at| at + 1);
-            let end = text[chosen.end..]
-                .find('\n')
-                .map_or(text.len(), |at| chosen.end + at);
-            let lines: Vec<_> = text[start..end].split('\n').collect();
-            let plain = |line: &str| {
-                let rest = line.strip_prefix("- ").or_else(|| {
-                    let (number, rest) = line.split_once(". ")?;
-                    number
-                        .bytes()
-                        .all(|byte| byte.is_ascii_digit())
-                        .then_some(rest)
-                });
-                rest.map(str::to_owned)
-            };
-            let whole = lines.iter().all(|line| plain(line).is_some());
-            let lines: Vec<_> = lines
-                .iter()
-                .enumerate()
-                .map(|(at, line)| {
-                    let words = plain(line).unwrap_or_else(|| (*line).to_owned());
-                    match (whole, numbered) {
-                        (true, _) => words,
-                        (false, true) => format!("{}. {words}", at + 1),
-                        (false, false) => format!("- {words}"),
-                    }
-                })
-                .collect();
-            field.set_selected_range(start..end, cx);
-            field.replace(lines.join("\n"), window, cx);
-            field.focus(window, cx);
+
+    /// Looks at what is written before the cursor, and offers whose name it may become.
+    fn offer(&mut self, cx: &mut Context<Self>) {
+        let before = self.pen.read(cx).before();
+        self.offers = asked(before).and_then(|(at, name)| {
+            let name = name.to_lowercase();
+            let fits = |one: &&(String, String)| one.1.to_lowercase().contains(&name);
+            let people: Vec<_> = self.people.iter().filter(fits).cloned().collect();
+            (!people.is_empty()).then_some(Offers {
+                at,
+                people,
+                chosen: 0,
+            })
         });
+        cx.notify();
+    }
+    fn walk(&mut self, by: isize, cx: &mut Context<Self>) {
+        if let Some(offers) = &mut self.offers {
+            let count = offers.people.len() as isize;
+            offers.chosen = (offers.chosen as isize + by).rem_euclid(count) as usize;
+            cx.stop_propagation();
+            cx.notify();
+        }
+    }
+    /// Names whom the list has at `at`, or whoever is chosen in it.
+    fn take(&mut self, at: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(mut offers) = self.offers.take() else {
+            return;
+        };
+        let (id, name) = offers.people.swap_remove(at.unwrap_or(offers.chosen));
+        self.pen.update(cx, |pen, cx| {
+            pen.choose_from(offers.at, cx);
+            pen.lead(&format!("@{name}"), To::Person(id.into()), window, cx);
+            pen.go_on(" ", window, cx);
+        });
+        self.offers = None;
+        cx.notify();
     }
 
     fn ask_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let chosen = self.text.read(cx).selected_value();
+        let (chosen, address) = self.pen.update(cx, |pen, cx| pen.begin_link(cx));
         let (say_text, say_address) = (
             cx.text("calendar.schedule.linkText"),
             cx.text("calendar.schedule.address"),
@@ -132,9 +222,13 @@ impl Words {
                 .placeholder(say_text)
                 .default_value(chosen)
         });
-        let address = cx.new(|cx| InputState::new(window, cx).placeholder(say_address));
+        let address = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder(say_address)
+                .default_value(address)
+        });
         let (shown_label, shown_address) = (label.clone(), address.clone());
-        let this = cx.entity();
+        let pen = self.pen.clone();
         let ask = Ask::new(
             cx.text("calendar.schedule.link"),
             cx.text("calendar.schedule.apply"),
@@ -158,127 +252,184 @@ impl Words {
                     return false;
                 }
                 let label = label.read(cx).value().trim().to_owned();
-                let label = if label.is_empty() {
-                    address.clone()
-                } else {
-                    label
+                let label = match label.is_empty() {
+                    true => address.clone(),
+                    false => label,
                 };
-                this.update(cx, |this, cx| {
-                    this.text.update(cx, |text, cx| {
-                        text.replace(format!("[{label}]({address})"), window, cx);
-                    });
-                });
+                let to = To::Link(address.into());
+                pen.update(cx, |pen, cx| pen.lead(&label, to, window, cx));
                 true
             },
             window,
             cx,
         );
     }
+
+    /// The list under the field while a name is written.
+    fn offered(&self, window: &Window, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+        let offers = self.offers.as_ref()?;
+        let line = self.pen.read(cx).stands_at(offers.at, cx)?;
+        // Low in the window the list stands over the line.
+        let below = window.viewport_size().height - line.bottom() > px(HIGH + 12.);
+        let paint = cx.paint();
+        let rows = offers.people.iter().enumerate().map(|(at, (id, name))| {
+            row()
+                .id(at)
+                .role(Role::ListBoxOption)
+                .aria_selected(at == offers.chosen)
+                .relative()
+                .flex_none()
+                .gap(px(10.))
+                .px(px(12.))
+                .h(px(44.))
+                .cursor_pointer()
+                .when(at == offers.chosen, |row| row.bg(paint.state_hover))
+                .hover(|row| row.bg(paint.state_hover))
+                .child(person(id, name.clone(), None, 32., cx).plain())
+                .child(div().min_w_0().truncate().child(name.clone()))
+                // The field keeps the focus: losing it would close the list before the click arrives.
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |this, _, window, cx| {
+                        cx.stop_propagation();
+                        window.prevent_default();
+                        this.take(Some(at), window, cx);
+                    }),
+                )
+                .named(format!("mention {name}"))
+        });
+        let list = column()
+            .id("mentions")
+            .role(Role::ListBox)
+            .aria_label(cx.text("calendar.guests"))
+            .occlude()
+            .w(px(320.))
+            .max_h(px(HIGH))
+            .overflow_y_scroll()
+            .py(px(6.))
+            .bg(paint.surface)
+            .border_1()
+            .border_color(paint.outline_variant)
+            .rounded(px(12.))
+            .shadow(lifted())
+            .children(rows);
+        let (corner, at) = match below {
+            true => (Anchor::TopLeft, line.bottom_left() + point(px(0.), px(4.))),
+            false => (Anchor::BottomLeft, line.origin - point(px(0.), px(4.))),
+        };
+        let list = anchored().anchor(corner).position(at).child(list);
+        Some(deferred(list).with_priority(1))
+    }
 }
 
 impl Render for Words {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let handle = self.text.focus_handle(cx);
-        let writes = handle.is_focused(window);
-        let sign = |name: &'static str, icon: &str, id: &str, sign: &'static str| {
-            tiny_icon_button(name, icon, cx.text(id))
-                .on_click(cx.listener(move |this, _, window, cx| this.mark(sign, sign, window, cx)))
-                .named(name)
+        let writes = self.pen.read(cx).writes(window, cx);
+        let acts = [
+            ("bold", "format_bold", "bold", Act::Mark(Mark::Bold)),
+            ("italic", "format_italic", "italic", Act::Mark(Mark::Italic)),
+            (
+                "underline",
+                "format_underlined",
+                "underline",
+                Act::Mark(Mark::Underline),
+            ),
+            (
+                "numbers",
+                "format_list_numbered",
+                "numbered",
+                Act::List(List::Numbers),
+            ),
+            (
+                "bullets",
+                "format_list_bulleted",
+                "bullets",
+                Act::List(List::Dots),
+            ),
+        ];
+        let tool = |name: &'static str, icon: &str, text: &str, cx: &gpui::App| {
+            icon_button(name, icon, cx.text(&format!("calendar.schedule.{text}")))
+                .icon(symbol(icon).min_size(px(18.)))
         };
-        let people = (!self.people.is_empty()).then(|| {
-            let (this, people) = (cx.entity(), self.people.clone());
-            div().relative().named("mention").child(
-                tiny_icon_button(
-                    "mention",
-                    "alternate_email",
-                    cx.text("calendar.mentionGuest"),
-                )
-                .dropdown_menu(move |menu, _, _| {
-                    people.iter().fold(menu, |menu, (name, _)| {
-                        let (this, name) = (this.clone(), name.clone());
-                        menu.item(
-                            menu_words(format!("mention {name}"), name.clone()).on_click(
-                                move |_, window, cx| {
-                                    this.update(cx, |this, cx| {
-                                        this.mark(&format!("@{name} "), "", window, cx);
-                                    });
-                                },
-                            ),
-                        )
-                    })
-                }),
-            )
+        let acts = acts.map(|(name, icon, text, act)| {
+            let on = writes && self.pen.read(cx).is_on(act);
+            held(tool(name, icon, text, cx), on, cx)
+                .on_click(cx.listener(move |this, _, window, cx| this.act(act, window, cx)))
+                .named(name)
         });
+        let mut looks = Vec::from(acts);
+        let lists = looks.split_off(3);
+        let line = || {
+            div()
+                .w(px(1.))
+                .h(px(20.))
+                .mx(px(2.5))
+                .bg(paint.outline_variant)
+        };
+        let link = tool("link", "link", "link", cx)
+            .on_click(cx.listener(|this, _, window, cx| this.ask_link(window, cx)));
+        let clear = tool("clear", "format_clear", "clear", cx)
+            .on_click(cx.listener(|this, _, window, cx| this.act(Act::Clear, window, cx)));
+        let pen = self.pen.clone();
         column()
-            .rounded(px(8.))
-            .border_1()
-            .border_color(if writes {
-                paint.focus_ring
-            } else {
-                paint.soft_line()
+            .relative()
+            .rounded(px(4.))
+            .bg(match writes {
+                true => paint.state_hover,
+                false => paint.surface_container,
+            })
+            .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.walk(-1, cx)))
+            .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.walk(1, cx)))
+            .capture_action(cx.listener(|this, _: &Enter, window, cx| {
+                if this.offers.is_some() {
+                    this.take(None, window, cx);
+                    cx.stop_propagation();
+                }
+            }))
+            .capture_action(cx.listener(|this, _: &Escape, _, cx| {
+                if this.offers.take().is_some() {
+                    cx.stop_propagation();
+                    cx.notify();
+                }
+            }))
+            .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                let key = &event.keystroke;
+                if key.key == "k" && key.modifiers == Modifiers::secondary_key(cx) {
+                    this.ask_link(window, cx);
+                    cx.stop_propagation();
+                }
+            }))
+            .when(writes, |frame| {
+                let line = div().absolute().bottom_0().left_0().right_0().h(px(2.));
+                frame.child(line.rounded_b(px(4.)).bg(paint.primary))
             })
             .child(
                 row()
                     .gap(px(2.))
-                    .px(px(2.))
+                    .px(px(16.))
                     .pt(px(4.))
                     .text_color(paint.on_surface_variant)
-                    .child(sign("bold", "format_bold", "calendar.schedule.bold", "**"))
-                    .child(sign(
-                        "italic",
-                        "format_italic",
-                        "calendar.schedule.italic",
-                        "_",
-                    ))
-                    .child(sign(
-                        "underline",
-                        "format_underlined",
-                        "calendar.schedule.underline",
-                        "__",
-                    ))
-                    .child(
-                        tiny_icon_button(
-                            "numbers",
-                            "format_list_numbered",
-                            cx.text("calendar.schedule.numbered"),
-                        )
-                        .on_click(cx.listener(|this, _, window, cx| this.list(true, window, cx)))
-                        .named("numbers"),
-                    )
-                    .child(
-                        tiny_icon_button(
-                            "bullets",
-                            "format_list_bulleted",
-                            cx.text("calendar.schedule.bullets"),
-                        )
-                        .on_click(cx.listener(|this, _, window, cx| this.list(false, window, cx)))
-                        .named("bullets"),
-                    )
-                    .child(
-                        tiny_icon_button("link", "link", cx.text("calendar.schedule.link"))
-                            .on_click(cx.listener(|this, _, window, cx| this.ask_link(window, cx)))
-                            .named("link"),
-                    )
-                    .children(people),
+                    .children(looks)
+                    .child(line())
+                    .children(lists)
+                    .child(line())
+                    .child(link.named("link"))
+                    .child(clear.named("clear")),
             )
             .child(
                 div()
                     .id("room")
                     .relative()
                     .min_h(px(self.least))
+                    .px(px(16.))
+                    .pt(px(4.))
+                    .pb(px(14.))
                     .cursor_text()
                     // The field is as high as its words: a click under them writes on all the same.
-                    .on_click(move |_, window, cx| handle.focus(window, cx))
-                    // The words begin where those of the other fields do, which have more room in the full form.
-                    .child(
-                        div().ml(px(if self.least > 0. { 1. } else { -3. })).child(
-                            Textarea::new(&self.text)
-                                .appearance(false)
-                                .px_0()
-                                .text_size(px(14.)),
-                        ),
-                    )
+                    .on_click(move |_, window, cx| pen.update(cx, |pen, cx| pen.focus(window, cx)))
+                    .child(self.pen.clone())
+                    .children(self.offered(window, cx))
                     .named("description"),
             )
     }
@@ -353,7 +504,7 @@ pub fn draw(name: &'static str, lines: &[Line], cx: &gpui::App) -> Div {
                 .child(div().flex_1().min_w_0().child(text))
         })
         .collect();
-    column().gap(px(2.)).children(lines)
+    column().children(lines)
 }
 
 /// A small button with an icon and words, for what a form offers.
@@ -361,4 +512,49 @@ pub fn offer(name: &'static str, icon: &str, label: impl Into<SharedString>) -> 
     small_button(name)
         .icon(glyph(icon).size(px(16.)))
         .worded(label)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_description_comes_back_as_it_was() {
+        let run = |text: &str| Run {
+            text: text.into(),
+            ..Default::default()
+        };
+        let lines = vec![
+            Line {
+                list: None,
+                runs: vec![
+                    run("See "),
+                    Run {
+                        href: Some("https://example.com".into()),
+                        bold: Some(true),
+                        ..run("the page")
+                    },
+                    Run {
+                        person: Some("grace".into()),
+                        ..run("@Grace Hopper")
+                    },
+                ],
+            },
+            Line {
+                list: Some("ordered".into()),
+                runs: vec![run("First")],
+            },
+        ];
+        assert_eq!(kept(shown(&lines)), lines);
+        let empty = [&lines[..], &[Line::default(), Line::default()]].concat();
+        assert_eq!(kept(shown(&empty)), lines);
+    }
+
+    #[test]
+    fn a_name_is_asked_for_behind_its_sign() {
+        assert_eq!(asked("with @Gra"), Some((5, "Gra")));
+        assert_eq!(asked("@"), Some((0, "")));
+        assert_eq!(asked("me@example"), None);
+        assert_eq!(asked("@Grace is"), None);
+    }
 }

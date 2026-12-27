@@ -1,6 +1,7 @@
 //! The views, and events from their making to their end.
 
 use crate::{DARK, LIGHT, ask, at, found, open, own};
+use gpui::{point, px};
 use ows_api::calendar::{EventGet, EventGetInput};
 use ows_ui::{Language, tour::Tour};
 
@@ -39,6 +40,96 @@ fn views_dark_in_english() {
     views(DARK);
 }
 
+/// A description with every mark: what is typed looks as it will be read, and is kept so.
+fn described(how: (&str, Language), day: i32) {
+    let Some(mut tour) = open("calendar-described", how) else {
+        return;
+    };
+    let title = own("words");
+    let spot = at(&mut tour, day, 5.);
+    tour.click_at(spot);
+    tour.wait("event-title");
+    tour.write(&title);
+    tour.click("more-options");
+    tour.wait("tab-find");
+    tour.click("guests");
+    tour.write("Grace");
+    tour.wait("found Grace Hopper");
+    tour.click("found Grace Hopper");
+    tour.bring("description");
+    tour.click("description");
+    tour.write("Bring ");
+    tour.keys("secondary-b");
+    tour.write("the plan");
+    tour.keys("secondary-b");
+    tour.write(", ask @gra");
+    tour.wait("mention Grace Hopper");
+    tour.shot("mentions");
+    tour.keys("enter");
+    tour.write("and see ");
+    tour.click("link");
+    tour.wait("link-address");
+    tour.write("our notes");
+    tour.click("link-address");
+    tour.write("https://example.com/notes");
+    tour.shot("link");
+    tour.keys("enter");
+    tour.wait_gone("link-address");
+    tour.keys("enter");
+    tour.click("numbers");
+    tour.write("Numbers");
+    tour.keys("enter");
+    tour.write("Dates");
+    tour.shot("words");
+    tour.click("save");
+    tour.wait_gone("form");
+    let made = found(&mut tour, &title);
+    let input = EventGetInput {
+        event: made[0].event.clone(),
+    };
+    let event = ask::<EventGet>(&mut tour, &input);
+    let lines = event.description_lines.unwrap_or_default();
+    let words = |line: usize| -> Vec<_> {
+        let runs = lines[line].runs.iter();
+        runs.map(|run| run.text.trim()).collect()
+    };
+    assert_eq!(
+        words(0),
+        [
+            "Bring",
+            "the plan",
+            ", ask",
+            "@Grace Hopper",
+            "and see",
+            "our notes"
+        ]
+    );
+    assert_eq!(lines[0].runs[1].bold, Some(true));
+    assert!(lines[0].runs[3].person.is_some());
+    let address = lines[0].runs[5].href.as_deref();
+    assert_eq!(address, Some("https://example.com/notes"));
+    assert_eq!((words(1), words(2)), (vec!["Numbers"], vec!["Dates"]));
+    assert_eq!(lines[2].list.as_deref(), Some("ordered"));
+    tour.click(&format!("event {title}"));
+    tour.wait("details-words");
+    tour.shot("read");
+    tour.click("delete");
+    tour.wait("confirm");
+    tour.click("confirm");
+    tour.wait_gone(&format!("event {title}"));
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn described_light_in_chinese() {
+    described(LIGHT, 3);
+}
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn described_dark_in_english() {
+    described(DARK, 4);
+}
+
 /// An event from an empty place of the week to its end: made with the small form, moved, changed in full, deleted.
 fn event(how: (&str, Language), hour: f32) {
     let Some(mut tour) = open("calendar-event", how) else {
@@ -50,6 +141,13 @@ fn event(how: (&str, Language), hour: f32) {
     tour.wait("event-title");
     tour.write(&title);
     tour.shot("small");
+    // The card goes where its head is drawn to, and keeps what was typed.
+    let head = tour.wait("card-head");
+    let from = head.center();
+    let to = from + point(px(-90.), px(-30.));
+    tour.drag_between(from, to, |_| {});
+    let there = tour.wait("card-head");
+    assert!((there.origin.x - head.origin.x + px(90.)).abs() < px(2.));
     tour.click("times");
     tour.click("options");
     tour.shot("small-open");
@@ -60,7 +158,9 @@ fn event(how: (&str, Language), hour: f32) {
     let made = found(&mut tour, &title);
     assert_eq!(made.len(), 1);
 
-    tour.click(&format!("event {title}"));
+    // Its edge, which makes it longer, opens it as well where it is only pressed.
+    let made_at = tour.wait(&format!("event {title}"));
+    tour.click_at(point(made_at.center().x, made_at.bottom() - px(3.)));
     tour.wait("details-title");
     tour.wait("edit");
     tour.shot("details");

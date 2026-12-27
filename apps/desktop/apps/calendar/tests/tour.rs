@@ -24,6 +24,8 @@ use std::{
 mod bookings;
 #[path = "tour/calendars.rs"]
 mod calendars;
+#[path = "tour/dialog.rs"]
+mod dialog;
 #[path = "tour/events.rs"]
 mod events;
 #[path = "tour/facts.rs"]
@@ -103,7 +105,17 @@ fn at(tour: &mut Tour, day: i32, hour: f32) -> Point<Pixels> {
     // The week has room on one side of today at least.
     let day = within(tour, day);
     let date = today.saturating_add(jiff::Span::new().days(day));
-    let column = tour.wait(&format!("day {date}"));
+    let name = format!("day {date}");
+    let mut column = tour.wait(&name);
+    // What lasts all day may come later, and moves the hours down.
+    loop {
+        tour.pass(Duration::from_millis(400));
+        let now = tour.wait(&name);
+        if now == column {
+            break;
+        }
+        column = now;
+    }
     point(column.center().x, column.top() + px(48. * hour))
 }
 
@@ -144,6 +156,22 @@ fn drop_event(tour: &mut Tour, event: &str) {
         ..Default::default()
     };
     ask::<EventDelete>(tour, &input);
+}
+/// Something at the side, whose list is as long as the person has calendars.
+fn beside(tour: &mut Tour, name: &str) {
+    // The list has to be there first.
+    let me = tour.update(|_, cx| Workspace::of(cx).me.user.name.clone());
+    tour.wait(&format!("calendar {me}"));
+    for step in 0..60 {
+        if tour.sees(name) {
+            return;
+        }
+        if let Some(over) = tour.first("calendar ") {
+            tour.scroll(&over, if step < 30 { 200. } else { -200. });
+        }
+        tour.pass(Duration::from_millis(60));
+    }
+    tour.wait(name);
 }
 /// The day within this week that lies `days` from today, or as far before it where the week ends.
 fn within(tour: &mut Tour, days: i32) -> i32 {

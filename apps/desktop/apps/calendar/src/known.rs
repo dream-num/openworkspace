@@ -1,7 +1,7 @@
-//! The form of an event that is there already, to change it or to begin another like it.
+//! The form of an event that is there already, to change it.
 
 use crate::{
-    form::{FILE, Form, Kind, MEETING, Meet, Start, someone},
+    form::{FILE, Form, Kind, MEETING, Meet, Stand, Start, someone},
     marks,
     model::own_dates,
     slot::Slot,
@@ -85,7 +85,7 @@ impl Form {
             rule: event.recurrence.clone(),
             guests,
             meet,
-            full: true,
+            stand: Stand::Middle,
             event: Some(event.id.clone()),
             ..Start::at(slot, zone)
         };
@@ -97,7 +97,6 @@ impl Form {
         this.decline = event.auto_decline.unwrap_or(true);
         let rooms = event.resources.iter().flatten();
         this.booked = rooms.map(|one| one.id.clone()).collect();
-        this.settings_open = true;
         this.event = Some((event, occurrence));
         let mut before = this.content(cx);
         before.meet = matches!(this.meet, Meet::Attached(_));
@@ -108,13 +107,8 @@ impl Form {
         this
     }
 
-    /// What an event is besides its words, its time and who comes. A copy has it too: what was private stays so.
-    pub(crate) fn take_after(
-        &mut self,
-        event: &Event,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    /// What an event is besides its words, its time and who comes.
+    fn take_after(&mut self, event: &Event, window: &mut Window, cx: &mut Context<Self>) {
         self.color = event.color.clone();
         self.busy = Some(event.busy);
         self.visibility = event.visibility.clone();

@@ -7,7 +7,7 @@ use crate::{
     model::{COLORS, color, ink_on},
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FontWeight, Render, Role,
+    AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, FontWeight, Render, Role,
     SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
@@ -32,6 +32,7 @@ use ows_ui::{
     },
     people::person,
     pick::{Chosen, People},
+    who::{self, Card},
 };
 use std::path::PathBuf;
 
@@ -56,6 +57,19 @@ pub struct Sharing {
     note: Option<SharedString>,
     _heard: Vec<Subscription>,
 }
+/// How large the face of whoever has the calendar is.
+const FACE: f32 = 32.;
+/// That face, which opens their card. The name beside it is words.
+fn face_of(
+    at: impl Into<gpui::ElementId>,
+    (id, name): (&str, &str),
+    picture: Option<String>,
+    cx: &App,
+) -> who::Known {
+    let face = person(id, name.to_owned(), picture.clone(), FACE, cx).plain();
+    who::known(at, Card::person(id, name).picture(picture), face)
+}
+
 impl EventEmitter<SharingSaid> for Sharing {}
 
 impl Sharing {
@@ -426,11 +440,10 @@ impl Sharing {
                         row()
                             .gap(px(10.))
                             .py(px(4.))
-                            .child(person(
-                                &list.owner.id,
-                                owner.clone(),
+                            .child(face_of(
+                                "owner",
+                                (&list.owner.id, &owner),
                                 list.owner.picture.clone(),
-                                28.,
                                 cx,
                             ))
                             .child(div().flex_1().truncate().child(ows_ui::cut::cut(owner)))
@@ -518,10 +531,10 @@ impl Sharing {
     ) -> Div {
         let name = name.cloned().unwrap_or_else(|| subject.id.clone());
         let face = if subject.kind == "user" {
-            person(&subject.id, name.clone(), None, 28., cx).into_any_element()
+            face_of(("who", at), (&subject.id, &name), None, cx).into_any_element()
         } else {
             row()
-                .size(px(28.))
+                .size(px(FACE))
                 .justify_center()
                 .child(symbol("group").size(px(20.)))
                 .into_any_element()

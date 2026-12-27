@@ -1,11 +1,12 @@
 //! Calendars as a whole: made, named, shared, written to a file and deleted, and what stands beside the days.
 
-use crate::{DARK, LIGHT, ask, go, open, own};
+use crate::{DARK, LIGHT, ask, beside, go, open, own};
 use ows_api::calendar::{
     AccessList, AccessListInput, CalendarList, CalendarListInput, WorklocationList,
     WorklocationListInput, calendar_list::Calendar,
 };
 use ows_ui::{Language, When, tour::Tour};
+use std::time::Duration;
 
 fn calendars(tour: &mut Tour) -> Vec<Calendar> {
     ask::<CalendarList>(tour, &CalendarListInput {})
@@ -17,12 +18,14 @@ fn calendar(how: (&str, Language)) {
         return;
     };
     let name = own("plan");
+    beside(&mut tour, "new-calendar");
     tour.click("new-calendar");
     tour.wait("calendar-name");
     tour.write(&name);
     tour.shot("new");
     tour.click("confirm");
-    tour.wait(&format!("calendar {name}"));
+    tour.wait_gone("confirm");
+    beside(&mut tour, &format!("calendar {name}"));
     let mut all = calendars(&mut tour).into_iter();
     let made = all.find(|one| one.name == name).expect("it is made");
 
@@ -35,7 +38,15 @@ fn calendar(how: (&str, Language)) {
     tour.keys("secondary-a");
     tour.write(&renamed);
     tour.click("rename");
-    tour.wait(&format!("calendar {renamed}"));
+    let mut other = false;
+    for _ in 0..100 {
+        other = calendars(&mut tour).iter().any(|one| one.name == renamed);
+        if other {
+            break;
+        }
+        tour.pass(Duration::from_millis(100));
+    }
+    assert!(other, "it has the other name");
     tour.click("color #8e24aa");
     tour.click("share-with");
     tour.write("Grace");
@@ -103,7 +114,7 @@ fn elsewhere((_, language): (&str, Language)) -> &'static str {
 }
 
 /// Where the person works, what others offer to see, and how their time was spent.
-fn beside(how: (&str, Language), days: i32) {
+fn day(how: (&str, Language), days: i32) {
     let Some(mut tour) = open("calendar-beside", how) else {
         return;
     };
@@ -143,7 +154,8 @@ fn beside(how: (&str, Language), days: i32) {
     assert!(list.people.iter().all(|one| one.locations.is_empty()));
 
     // What was said last stands over the end of the side for a while.
-    tour.pass(std::time::Duration::from_secs(6));
+    tour.pass(Duration::from_secs(6));
+    beside(&mut tour, "discover");
     tour.click("discover");
     tour.wait("discover-search");
     tour.shot("discover");
@@ -158,10 +170,10 @@ fn beside(how: (&str, Language), days: i32) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn beside_light_in_chinese() {
-    beside(LIGHT, 7);
+    day(LIGHT, 7);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn beside_dark_in_english() {
-    beside(DARK, 8);
+    day(DARK, 8);
 }
