@@ -6,7 +6,7 @@ use ows_web::testing::{Stage, Stages, browsed, play};
 use serde_json::{Value, json};
 use std::{
     io::{Read, Write},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub(crate) async fn at(stages: &Stages, look: &str, language: Language) -> Stage {
@@ -70,18 +70,32 @@ pub(crate) fn text_of(api: &Api, id: &str) -> String {
 }
 /// Opens a file, and goes on in its window.
 pub(crate) async fn file(client: &Stage, id: &str) -> Stage {
-    client.apart(Route::of(["file", id])).await
+    let stage = client.apart(Route::of(["file", id])).await;
+    patient(&stage, is_uncovered).await;
+    stage
 }
 
-/// Waits until the outline of a file has gone. Until then it takes the clicks, and what is in the page takes none.
+/// Gives a busy computer the seconds of `OWS_TOUR_PATIENCE`, before the stage's own wait for the same begins.
+pub(crate) async fn patient(stage: &Stage, done: impl Fn() -> bool) {
+    let longest = std::env::var("OWS_TOUR_PATIENCE").ok();
+    let longest = longest.and_then(|said| said.parse().ok()).unwrap_or(0);
+    let begun = Instant::now();
+    while !done() && begun.elapsed().as_secs() < longest {
+        // The outline goes with a frame of the window, which nothing else asks for here.
+        stage.draws_after(Duration::from_millis(250)).await;
+    }
+}
+
+/// Whether the outline of a file has gone. Until then it takes the clicks, and what is in the page takes none.
+fn is_uncovered() -> bool {
+    let covered = ["outline", "outline-fades"].map(Stands::place);
+    Stands::place("page").is_some() && covered.iter().all(Option::is_none)
+}
 pub(crate) async fn uncovered(stage: &Stage) {
+    patient(stage, is_uncovered).await;
     let shown = "the file without its outline";
     stage
-        .until(shown, async || {
-            let covered = ["outline", "outline-fades"].map(Stands::place);
-            let there = Stands::place("page").is_some();
-            (there && covered.iter().all(Option::is_none)).then_some(())
-        })
+        .until(shown, async || is_uncovered().then_some(()))
         .await;
 }
 
@@ -401,6 +415,10 @@ pub fn main() {
         run!(words cells others turns timed kept);
         use super::bars::bars;
         run!(bars);
+        use super::chosen::{
+            boards, boxes, elsewhere, grid, pictures, shapes, slides, tables, texts,
+        };
+        run!(shapes texts tables grid slides pictures boxes boards elsewhere);
         use super::linked::linked;
         run!(linked);
     });

@@ -11,13 +11,11 @@ use gpui::{
     InteractiveElement, IntoElement, ParentElement, Render, Role, StatefulInteractiveElement,
     Styled, Subscription, Window, anchored, deferred, div, prelude::FluentBuilder, px,
 };
-use gpui_component::{
-    input::{Escape, InputEvent, InputState, MoveDown, MoveUp},
-    tooltip::Tooltip,
-};
+use gpui_component::input::{Escape, InputEvent, InputState, MoveDown, MoveUp};
 use ows_ui::{
     Named, Paints, Words,
     parts::{quiet, row},
+    tip::Tip,
 };
 use ows_web::{
     WebPage,
@@ -27,6 +25,8 @@ use ows_web::{
 #[derive(Clone, Debug, PartialEq)]
 pub enum Found {
     Entry(String),
+    /// Something that opens: the page draws what is in it, all of it or the one entry that was found there.
+    Panel(String),
     Nothing,
 }
 
@@ -102,7 +102,11 @@ impl Find {
     fn take(&self, at: usize, cx: &mut Context<Self>) {
         let item = self.found.as_ref().and_then(|found| found.get(at));
         if let Some(item) = item.filter(|item| item.off.is_none()) {
-            cx.emit(Found::Entry(item.id.clone()));
+            let id = item.id.clone();
+            cx.emit(match item.panel {
+                Some(_) => Found::Panel(id),
+                None => Found::Entry(id),
+            });
         }
     }
     fn walk(&mut self, by: isize, cx: &mut Context<Self>) {
@@ -151,9 +155,7 @@ impl Find {
                     .text_color(end)
                     .child(path)
             }))
-            .when_some(off, |line, why| {
-                line.tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
-            })
+            .when_some(off, |line, why| line.tip(why))
             .on_hover(cx.listener(move |this, over: &bool, _, cx| {
                 if *over && this.chosen != at {
                     this.chosen = at;

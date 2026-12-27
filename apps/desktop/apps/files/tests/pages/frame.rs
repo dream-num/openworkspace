@@ -1,6 +1,9 @@
 //! The menus, the toolbar and the name of an editor, which the client draws, over the document that the page draws.
 
-use super::walk::{api, at, call, file, language, make, text_of, trash, uncovered, upload};
+use super::{
+    bars::copy,
+    walk::{api, at, call, file, language, make, text_of, trash, uncovered, upload},
+};
 use ows_client::Api;
 use ows_ui::{Route, Workspace, apart, tour::Stands};
 use ows_web::testing::{OnPage, Stage, Stages};
@@ -248,24 +251,12 @@ pub(crate) async fn others(stages: &Stages) {
         stage.wait(&format!("name {name}")).await;
         if kind == "pdf" {
             // It is shown first, without a frame, and edited as a copy when the person says so. The copy is a file of
-            // its own, and has a window of its own.
+            // its own.
             uncovered(&stage).await;
-            let page = stage.page().await;
-            for button in [
-                "[data-testid=drive-preview-edit-btn]:not(:disabled)",
-                "[data-testid=drive-edit-copy-dialog] button.primary:not(:disabled)",
-            ] {
-                page.click(&format!("document.querySelector('{button}')"))
-                    .await;
-            }
-            let there = || {
-                let places = client.places();
-                places.into_iter().find(|place| place.part(1) != Some(&id))
-            };
-            let copy = client.until("the copy", async || there()).await;
-            let before = std::mem::replace(&mut stage, client.turn_to(&copy).await);
+            let made = copy(&stage.page().await).await;
+            let before = std::mem::replace(&mut stage, file(&client, &made).await);
             before.close();
-            copied = copy.part(1).map(str::to_owned);
+            copied = Some(made);
         }
         stage.wait("acts").await;
         let page = stage.page().await;

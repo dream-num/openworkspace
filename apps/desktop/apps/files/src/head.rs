@@ -15,12 +15,12 @@ use gpui::{
 use gpui_component::{
     input::{Escape, InputEvent, InputState},
     menu::{DropdownMenu, PopupMenu, PopupMenuItem},
-    tooltip::Tooltip,
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words, Workspace, apart, kind,
     parts::{bar_button, column, icon_button, main_head, menu_item, row},
     pieces::mark,
+    tip::Tip,
     workspace::open_in_browser,
 };
 use ows_web::{WebPage, Zoom, frame::Command};
@@ -296,7 +296,7 @@ impl File {
                     .truncate()
                     .child(ows_ui::cut::cut(name.clone())),
             )
-            .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
+            .tip(whole)
             .when(can, |name| {
                 name.occlude()
                     .cursor_text()

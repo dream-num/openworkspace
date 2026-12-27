@@ -7,8 +7,14 @@
 #[path = "pages/bars.rs"]
 mod bars;
 #[cfg(target_os = "macos")]
+#[path = "pages/chosen.rs"]
+mod chosen;
+#[cfg(target_os = "macos")]
 #[path = "pages/frame.rs"]
 mod frame;
+#[cfg(target_os = "macos")]
+#[path = "pages/hands.rs"]
+mod hands;
 #[cfg(target_os = "macos")]
 #[path = "pages/linked.rs"]
 mod linked;

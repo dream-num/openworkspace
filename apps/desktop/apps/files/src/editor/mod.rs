@@ -382,6 +382,11 @@ impl Editor {
                 let heard =
                     cx.subscribe_in(&find, window, |this, _, found, window, cx| match found {
                         Found::Entry(id) => this.tell(Command::Run { id: id.clone() }, window, cx),
+                        Found::Panel(id) => {
+                            let left = this.lists.borrow().first().map(|list| list.left());
+                            let left = left.unwrap_or(window.mouse_position().x);
+                            this.panel(Place::Menu, id.clone(), left, window, cx)
+                        }
                         Found::Nothing => this.close(window, cx),
                     });
                 find.focus_handle(cx).focus(window, cx);
@@ -505,7 +510,10 @@ impl Editor {
             Kind::Menu {
                 panel: Some(Panel::Page),
                 ..
-            } => self.panel(Place::Tool, id, window, cx),
+            } => {
+                let left = window.mouse_position().x - px(24.);
+                self.panel(Place::Tool, id, left, window, cx)
+            }
             Kind::Menu { layout, .. } => {
                 self.ask(at, Place::Tool, id, layout, with_keys, window, cx)
             }
@@ -513,10 +521,16 @@ impl Editor {
         }
     }
 
-    /// Something of the page's under the pointer.
-    fn panel(&mut self, place: Place, id: String, window: &mut Window, cx: &mut Context<Self>) {
-        let x = window.mouse_position().x - self.lies.get().left() - px(24.);
-        let x = f32::from(x).max(0.);
+    /// Something of the page's, which begins at this place of the window.
+    fn panel(
+        &mut self,
+        place: Place,
+        id: String,
+        left: Pixels,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let x = f32::from(left - self.lies.get().left()).max(0.);
         self.tell(Command::Panel { place, id, x }, window, cx);
     }
 
@@ -657,7 +671,17 @@ impl Editor {
                     cx,
                 );
             }
-            (Chose::Panel(id), _) => self.panel(place, id.clone(), window, cx),
+            (Chose::Panel(id), _) => {
+                // Under the pointer, or where the menu begins that was gone through with the keys.
+                let pointer = window.mouse_position();
+                let left = {
+                    let lists = self.lists.borrow();
+                    let pressed = lists.iter().any(|list| list.contains(&pointer));
+                    let last = lists.last().filter(|_| !pressed);
+                    last.map_or(pointer.x - px(24.), |list| list.left())
+                };
+                self.panel(place, id.clone(), left, window, cx)
+            }
             (Chose::Beside(by), At::Menu(id)) => {
                 let menus: Vec<_> = {
                     let head = &self.page.read(cx).frame().head;

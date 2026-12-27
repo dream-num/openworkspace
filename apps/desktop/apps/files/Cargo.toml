@@ -20,6 +20,13 @@ ows-shell = { workspace = true, features = ["testing"] }
 ows-web = { workspace = true, features = ["testing"] }
 serde_json.workspace = true
 
+# Keys and presses that the windows of `ows-web` do not make themselves.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSApplication", "NSEvent", "NSResponder", "NSView", "NSWindow"] }
+objc2-foundation = "0.3"
+raw-window-handle = "0.6"
+
 # A real window on the main thread, for what the page draws.
 [[test]]
 name = "pages"

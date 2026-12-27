@@ -28,6 +28,7 @@ use ows_ui::{
     cut::cut,
     open,
     parts::{Pressed, Worded, base_button, column, row, symbol, wide},
+    tip::Tip,
     workspace::open_link,
 };
 use std::{collections::BTreeSet, time::Duration};
@@ -290,7 +291,7 @@ impl Linked {
             .p_0()
             .rounded_full()
             .accessibility_label(label.clone())
-            .when(!has_words, |button| button.tooltip(label))
+            .when(!has_words, |button| button.tip(label))
             .child(
                 row()
                     .gap(px(5.))

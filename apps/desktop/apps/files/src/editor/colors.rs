@@ -6,13 +6,11 @@ use gpui::{
     InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Rgba, Role, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Window, div, prelude::FluentBuilder, px,
 };
-use gpui_component::{
-    input::{InputEvent, InputState},
-    tooltip::Tooltip,
-};
+use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
     Named, Paints,
     parts::{column, row},
+    tip::Tip,
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -49,7 +47,10 @@ impl Colors {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let typed = cx.new(|cx| InputState::new(window, cx).placeholder("#000000"));
+        // The color that is there stands in the field until another is typed, as the square beside it shows.
+        let is = value.as_deref().and_then(color);
+        let is = is.unwrap_or_else(|| "#000000".into());
+        let typed = cx.new(|cx| InputState::new(window, cx).placeholder(is));
         let _typing = cx.subscribe_in(&typed, window, |_, typed, event, _, cx| {
             if let InputEvent::PressEnter { .. } = event
                 && let Some(color) = color(&typed.read(cx).value())
@@ -159,7 +160,7 @@ impl Render for Colors {
                     })
                     .when(is_value || chosen, |cell| cell.shadow(ring.clone()))
                     .hover(move |cell| cell.shadow(ringed))
-                    .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                    .tip(tip)
                     .on_click(cx.listener(move |_, _, _, cx| {
                         cx.emit(Took::Color(taken.clone()));
                     }))

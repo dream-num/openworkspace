@@ -12,10 +12,10 @@ use gpui::{
     ScrollHandle, SharedString, StatefulInteractiveElement, Styled, Task, Window, anchored, canvas,
     deferred, div, point, prelude::FluentBuilder, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     parts::{column, row},
+    tip::Tip,
 };
 use ows_web::frame::{Choice, Entry, Frame, Item, Layout, Panel};
 use std::{cell::Cell, collections::HashMap, rc::Rc, sync::Arc, time::Duration};
@@ -399,7 +399,8 @@ impl Menu {
             Shown::Entries(entries, Layout::List) => {
                 let room = ows_ui::frame::inner(window).size.height - px(96.);
                 let (least, most) = match self.wears {
-                    Wears::Menu => (260., 720.),
+                    // As high as there is room: with a shape chosen, Format has more than 24 lines.
+                    Wears::Menu => (260., f32::INFINITY),
                     Wears::List(least) => (least.max(120.), 420.),
                     Wears::Popover => (210., 420.),
                 };
@@ -593,9 +594,7 @@ impl Menu {
             this.levels[level].chosen = Some(at);
             this.activate(level, cx);
         }))
-        .when_some(why, |line, why| {
-            line.tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
-        })
+        .when_some(why, |line, why| line.tip(why))
         .when(open, |line| line.child(self.beside(level + 1, window, cx)))
         .named(name)
         .into_any_element()
@@ -727,7 +726,7 @@ impl Menu {
                 this.levels[level].chosen = Some(at);
                 this.activate(level, cx);
             }))
-            .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+            .tip(tip)
             .named(item.id.clone())
             .into_any_element()
     }

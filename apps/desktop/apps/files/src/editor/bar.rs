@@ -14,13 +14,13 @@ use gpui::{
 use gpui_component::{
     Disableable,
     button::{ButtonCustomVariant, ButtonVariants},
-    tooltip::Tooltip,
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words, kind,
     look::over,
     parts::{base_button, row, wide},
     people::person,
+    tip::Tip,
 };
 use ows_web::frame::{Command, Head, Named as Person, Saving, Tool};
 
@@ -317,9 +317,7 @@ impl Editor {
                 .text_color(paint.on_surface_variant)
                 .children(icon)
                 .child(words(badge.text.clone()).font_weight(MEDIUM))
-                .when(!hint.is_empty(), |badge| {
-                    badge.tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
-                })
+                .when(!hint.is_empty(), |badge| badge.tip(hint))
                 .into_any_element()
         });
         let badges: Vec<_> = badges.collect();
@@ -427,7 +425,7 @@ impl Editor {
             .text_color(paint.on_surface_variant)
             .children(own(icon, 18., self.frame(cx), cx))
             .children(says)
-            .tooltip(move |window, cx| Tooltip::new(text.clone()).build(window, cx));
+            .tip(text);
         Some(state.into_any_element())
     }
 

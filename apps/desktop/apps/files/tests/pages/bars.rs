@@ -131,22 +131,31 @@ const BOARD: &[Step] = &[
     Press(&["menu all", "own.star"]),
 ];
 
-/// Opens an uploaded PDF as a copy that can be edited, as a person does. The copy is a file of its own.
-async fn copy(client: &Stage) -> String {
-    let page = client.page().await;
-    let before = page.run("return location.hash").await;
+/// Makes a copy of an uploaded PDF that can be edited, as a person does in the page that shows it. The copy is a file of
+/// its own. The page has no window to open it in and offers a link for another tab, which the walk reads and does not
+/// press.
+pub(crate) async fn copy(page: &OnPage<'_>) -> String {
     for button in [
         "[data-testid=drive-preview-edit-btn]:not(:disabled)",
-        "[data-testid=drive-edit-copy-dialog] button.primary:not(:disabled)",
+        "[data-testid=drive-edit-copy-confirm]:not(:disabled)",
     ] {
         page.click(&format!("document.querySelector('{button}')"))
             .await;
     }
-    client.wait("acts").await;
-    let page = client.page().await;
-    page.wait(&format!("location.hash !== '{before}'")).await;
-    let copy = page.run("return location.hash").await;
+    let link = "document.querySelector('.dv-copy-dialog a[target=_blank]')";
+    page.wait(link).await;
+    let copy = page
+        .run(&format!("return {link}.getAttribute('href')"))
+        .await;
+    page.click("document.querySelector('.dv-copy-dialog .dialog-actions button')")
+        .await;
     copy.trim_start_matches("#/file/").to_owned()
+}
+/// Opens a file in the client's window and waits for its page.
+pub(crate) async fn opens(client: &Stage, id: &str) {
+    let place = Route::of(["file", id]);
+    client.update(|window, cx| ows_ui::open(place, window, cx));
+    uncovered(client).await;
 }
 
 async fn press(client: &Stage, names: &[&str]) {
@@ -205,13 +214,14 @@ pub(crate) async fn bars(stages: &Stages) {
             }
             _ => {}
         }
-        let place = Route::of(["file", &id]);
-        client.update(|window, cx| ows_ui::open(place, window, cx));
-        uncovered(&client).await;
+        opens(&client, &id).await;
         let copied = match kind {
-            "pdf" => Some(copy(&client).await),
+            "pdf" => Some(copy(&client.page().await).await),
             _ => None,
         };
+        if let Some(copy) = &copied {
+            opens(&client, copy).await;
+        }
         client.wait("acts").await;
         let page = client.page().await;
         page.wait(

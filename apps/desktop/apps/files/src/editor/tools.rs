@@ -15,13 +15,14 @@ use gpui::{
     ParentElement, SharedString, Styled, Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
-    Disableable, Placement,
+    Disableable,
     button::Button,
     input::{InputEvent, InputState},
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     parts::{column, row, wide},
+    tip::Tip,
 };
 use ows_web::frame::{Command, Frame, Kind, Stand, Tool, Value};
 
@@ -710,5 +711,5 @@ pub(super) fn tipped(
     if open {
         return button;
     }
-    button.tooltip(whole).tooltip_placement(Placement::Bottom)
+    button.tip(whole)
 }
