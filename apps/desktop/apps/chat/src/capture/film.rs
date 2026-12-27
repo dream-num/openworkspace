@@ -9,7 +9,7 @@ use ows_client::transfer;
 use ows_ui::{
     Paints, Workspace,
     capture::{Scrap, film::Player},
-    parts::{glyph, row},
+    parts::{large, row},
     work,
 };
 use std::{
@@ -69,7 +69,7 @@ impl Shown {
             .rounded_full()
             .bg(paint.primary)
             .text_color(paint.on_primary)
-            .child(glyph("progress_activity").size(px(24.)));
+            .child(large("progress_activity").size(px(24.)));
         let bar = div()
             .absolute()
             .left_0()

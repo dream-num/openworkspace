@@ -24,8 +24,8 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, When, Words,
     parts::{
-        Worded, button, chip, column, confirm, failed, field, input, quiet, row, small_button,
-        switch, symbol, toast_problem, waiting,
+        Waits, Worded, button, chip, column, confirm, failed, field, input, quiet, row,
+        small_button, switch, symbol, toast_problem, waiting,
     },
     people::{self, Face},
     pieces::star,
@@ -653,7 +653,7 @@ impl Render for SpaceAgent {
             button("save-agent")
                 .primary()
                 .label(label)
-                .disabled(self.busy || nobody)
+                .waits(self.busy || nobody, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
         });
         column()

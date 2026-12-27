@@ -22,7 +22,9 @@ use ows_api::chat;
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace, open,
-    parts::{Parts, Worded, button, column, glyph, quiet, row, small_button, symbol, tiny_button},
+    parts::{
+        Parts, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol, tiny_button,
+    },
     people,
 };
 use serde::Deserialize;
@@ -334,7 +336,7 @@ impl Timeline {
         let send = button(SharedString::from(format!("send {}", draft.request)))
             .primary()
             .label(cx.text(send))
-            .disabled(busy)
+            .waits(busy, cx)
             .on_click(decide("approve"));
         let name = div()
             .text_size(px(12.))

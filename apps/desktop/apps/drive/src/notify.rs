@@ -4,9 +4,7 @@ use crate::{Drive, file::File};
 use gpui::{
     AppContext, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt, button::Button, button::ButtonVariants, radio::Radio,
-};
+use gpui_component::{WindowExt, button::Button, button::ButtonVariants, radio::Radio};
 use ows_api::notifications::{
     SubscriptionGet, SubscriptionGetInput, SubscriptionSet, SubscriptionSetInput,
 };
@@ -14,7 +12,7 @@ use ows_ui::{
     Calls, Named, Route, Words,
     fields::{hint, problem},
     open,
-    parts::{button, column, row, toast},
+    parts::{Waits, button, column, row, toast},
 };
 
 const COMMENTS: [&str; 3] = ["all", "yours", "none"];
@@ -161,7 +159,7 @@ impl Render for Notify {
                         button("save")
                             .primary()
                             .label(cx.text("drive.notify.ok"))
-                            .disabled(self.waiting || self.saving)
+                            .waits(self.waiting || self.saving, cx)
                             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
                             .named("save"),
                     ),

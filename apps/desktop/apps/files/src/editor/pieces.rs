@@ -3,8 +3,8 @@
 
 use super::Lies;
 use gpui::{
-    AnyElement, App, BoxShadow, Div, ElementId, Entity, Hsla, InteractiveElement, IntoElement,
-    ParentElement, SharedString, Stateful, Styled, div, prelude::FluentBuilder, px,
+    AnyElement, App, Div, ElementId, Entity, Hsla, InteractiveElement, IntoElement, ParentElement,
+    SharedString, Stateful, Styled, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
     Icon,
@@ -14,7 +14,7 @@ use gpui_component::{
 use ows_ui::{
     MEDIUM, Paints,
     look::{Look, over},
-    parts::{base_button, column, row, symbol},
+    parts::{base_button, column, row, shade, sized, symbol},
     pieces::soft_tile,
 };
 use ows_web::frame::Frame;
@@ -188,7 +188,7 @@ pub(crate) fn tile(name: &str, color: Hsla, size: f32, cx: &App) -> Div {
         .border_1()
         .border_color(color.opacity(0.16))
         .text_color(over(color, 0.82, shade))
-        .child(symbol(name).size(px(sign)))
+        .child(sized(name, sign))
 }
 
 /// A field without a ground or a line: what it stands in has them.
@@ -208,10 +208,7 @@ pub(super) fn popup(cx: &App) -> Div {
     } else {
         paint.surface
     };
-    let shadow = |y: f32, share: f32, blur: f32| {
-        // Half of what the page says: it means where the shadow ends, and the framework how it fades.
-        BoxShadow::new(px(0.), px(y), gpui::black().opacity(share)).blur_radius(px(blur / 2.))
-    };
+    let shadow = |y: f32, share: f32, blur: f32| shade(y, blur, gpui::black().opacity(share));
     column()
         .relative()
         .occlude()

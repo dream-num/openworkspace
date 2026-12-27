@@ -17,8 +17,8 @@ use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Loaded, MEDIUM, Named, When, Words,
     desk::{
-        Act, Frame, Size, Tile, Tints, act, body, does, figure, head, note, problem, text, title,
-        u, waits,
+        Act, Frame, Size, Tile, Tints, act, body, does, figure_beside, head, note, problem, text,
+        title, u, waits,
     },
     open,
     parts::{column, row, wide as words_wide},
@@ -233,7 +233,7 @@ impl Focus {
             } else {
                 place.items_center().gap(u(16.))
             };
-            place.child(figure(hours, wide, &frame)).child(
+            place.child(figure_beside(hours, wide, &frame)).child(
                 column()
                     .min_w_0()
                     .child(if narrow {

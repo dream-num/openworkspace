@@ -18,7 +18,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{button, column, field, quiet, row, tiny_icon_button},
+    parts::{Waits, button, column, field, quiet, row, tiny_icon_button},
 };
 use std::collections::HashSet;
 
@@ -395,7 +395,7 @@ impl Render for Forward {
                 .primary()
                 .label(cx.text(label))
                 .loading(self.busy)
-                .disabled(self.busy || refused || self.chosen.is_empty())
+                .waits(self.busy || refused || self.chosen.is_empty(), cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     if review {
                         this.send(window, cx);

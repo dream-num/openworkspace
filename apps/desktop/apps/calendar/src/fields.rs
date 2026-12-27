@@ -8,7 +8,7 @@ use crate::{
 };
 use gpui::{Context, Div, Entity, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
-    Disableable, Selectable, Sizable,
+    Selectable, Sizable,
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
     input::InputState,
@@ -16,7 +16,9 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Worded, column, input, quiet, row, small_button, small_input, tiny_icon_button},
+    parts::{
+        Waits, Worded, column, input, quiet, row, small_button, small_input, tiny_icon_button,
+    },
     pieces::{segment, segments},
 };
 
@@ -581,7 +583,10 @@ impl Form {
             .primary()
             .min_w(px(72.))
             .loading(self.saving)
-            .disabled(self.saving || self.over_limit(cx) || self.calendar.is_empty())
+            .waits(
+                self.saving || self.over_limit(cx) || self.calendar.is_empty(),
+                cx,
+            )
             .worded(cx.text("calendar.save"))
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
             .named("save")

@@ -21,7 +21,7 @@ use ows_api::{chat, todos};
 use ows_client::{Api, transfer};
 use ows_ui::{
     Calls, Language, Named, Paints, When, Words, Workspace, enter, open, open_link,
-    parts::{Parts, Worded, column, quiet, row, small_button, symbol, tiny_button},
+    parts::{Parts, Worded, column, large, quiet, row, small_button, symbol, tiny_button},
     people,
     voice::Player,
 };
@@ -191,7 +191,7 @@ pub fn call(post: &Post, notice: &Notice, layout: &Layout, cx: &App) -> AnyEleme
         .rounded(px(20.))
         .bg(paint.surface)
         .child(
-            symbol(if huddle { "headphones" } else { "videocam" })
+            large(if huddle { "headphones" } else { "videocam" })
                 .size(px(24.))
                 .flex_none()
                 .text_color(sign),

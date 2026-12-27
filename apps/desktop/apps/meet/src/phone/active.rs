@@ -22,7 +22,7 @@ use ows_calls::engine::DeviceKind;
 use ows_ui::{
     Named, Paints, When, Words,
     fields::{Offer, panel, problem, select},
-    parts::{button, column, field, glyph, quiet, row, symbol},
+    parts::{Waits, button, column, field, glyph, quiet, row, symbol},
     people::person,
     when::length,
 };
@@ -714,7 +714,7 @@ impl Render for Transfer {
                             .primary()
                             .icon(glyph("arrow_outward").size(px(18.)))
                             .label(cx.text("meet.phone.transfer"))
-                            .disabled(!ready)
+                            .waits(!ready, cx)
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let change = Change::Transfer(this.to.clone());
                                 this.phone.update(cx, |phone, cx| phone.change(change, cx));

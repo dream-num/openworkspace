@@ -11,7 +11,6 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
     scroll::ScrollableElement,
@@ -29,7 +28,7 @@ use ows_ui::{
     cited::Answered,
     fields::Days,
     open,
-    parts::{button, card, column, empty, failed, input, row, symbol, waiting_rows},
+    parts::{Waits, button, card, column, empty, failed, input, row, symbol, waiting_rows},
     passage::FILE,
     pick::{Chosen, People},
     pieces::{ground, middle, page_title},
@@ -507,7 +506,7 @@ impl Render for Search {
                 button("run")
                     .primary()
                     .label(cx.text("knowledge.search.run"))
-                    .disabled(self.line(cx).is_empty())
+                    .waits(self.line(cx).is_empty(), cx)
                     .on_click(cx.listener(|this, _, window, cx| this.enter(window, cx)))
                     .named("run"),
             );

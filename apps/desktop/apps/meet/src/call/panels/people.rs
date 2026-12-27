@@ -22,7 +22,10 @@ use ows_api::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{button, column, confirm, glyph, icon_button, input, menu_item, quiet, row, symbol},
+    parts::{
+        button, column, confirm, glyph, icon_button, input, menu_danger, menu_item, quiet, row,
+        symbol,
+    },
     people,
 };
 
@@ -434,14 +437,17 @@ impl People {
                                 let (act, room, of) = (*act, room.clone(), of.clone());
                                 let hosting = hosting.clone();
                                 let id = format!("act {}", text.rsplit('.').next().unwrap_or(text));
-                                menu.item(menu_item(id, icon, cx.text(text)).on_click(
-                                    move |_, window, cx| match act {
-                                        Act::Floor => hosting.update(cx, |hosting, cx| {
-                                            hosting.give_floor(&of.id, window, cx);
-                                        }),
-                                        _ => self::act(&room, act, &of, window, cx),
-                                    },
-                                ))
+                                let item = if matches!(act, Act::Remove) {
+                                    menu_danger(id, icon, cx.text(text), cx)
+                                } else {
+                                    menu_item(id, icon, cx.text(text))
+                                };
+                                menu.item(item.on_click(move |_, window, cx| match act {
+                                    Act::Floor => hosting.update(cx, |hosting, cx| {
+                                        hosting.give_floor(&of.id, window, cx);
+                                    }),
+                                    _ => self::act(&room, act, &of, window, cx),
+                                }))
                             })
                         },
                     ))

@@ -8,12 +8,12 @@ use gpui::{
 use gpui_component::{
     button::Button,
     input::{InputState, Textarea, TextareaState},
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
 };
 use ows_api::calendar::event_create::DescriptionLine as Line;
 use ows_ui::{
     Named, Paints, Words as _, open_link,
-    parts::{Ask, Worded, column, glyph, input, row, small_button, tiny_icon_button},
+    parts::{Ask, Worded, column, glyph, input, menu_words, row, small_button, tiny_icon_button},
 };
 
 pub struct Words {
@@ -197,13 +197,15 @@ impl Render for Words {
                 .dropdown_menu(move |menu, _, _| {
                     people.iter().fold(menu, |menu, (name, _)| {
                         let (this, name) = (this.clone(), name.clone());
-                        menu.item(PopupMenuItem::new(name.clone()).on_click(
-                            move |_, window, cx| {
-                                this.update(cx, |this, cx| {
-                                    this.mark(&format!("@{name} "), "", window, cx);
-                                });
-                            },
-                        ))
+                        menu.item(
+                            menu_words(format!("mention {name}"), name.clone()).on_click(
+                                move |_, window, cx| {
+                                    this.update(cx, |this, cx| {
+                                        this.mark(&format!("@{name} "), "", window, cx);
+                                    });
+                                },
+                            ),
+                        )
                     })
                 }),
             )

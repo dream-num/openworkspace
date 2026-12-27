@@ -7,7 +7,6 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
     button::{Button, ButtonVariants},
     input::InputState,
     scroll::ScrollableElement,
@@ -16,8 +15,8 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, Words,
     parts::{
-        Worded, avatar, button, chip, column, field, glyph, heading, icon_button, input, main_head,
-        row, small_button, symbol,
+        Waits, Worded, avatar, button, chip, column, field, glyph, heading, icon_button, input,
+        large, main_head, row, small_button, symbol,
     },
     pick::choice_button,
 };
@@ -61,7 +60,7 @@ impl Editor {
                     .rounded_full()
                     .bg(cx.paint().secondary_container)
                     .text_color(cx.paint().on_secondary_container)
-                    .child(symbol("add").size(px(32.)))
+                    .child(large("add").size(px(32.)))
                     .into_any_element()
             } else {
                 avatar(name, picture, 72.).into_any_element()
@@ -396,7 +395,7 @@ impl Render for Editor {
                     .primary()
                     .worded(cx.text("contacts.save"))
                     .loading(self.saving)
-                    .disabled(!may_save)
+                    .waits(!may_save, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
                     .named("save"),
             );

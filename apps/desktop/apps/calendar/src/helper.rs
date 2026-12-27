@@ -7,7 +7,7 @@ use gpui::{
     px,
 };
 use gpui_component::{
-    Disableable, Sizable,
+    Sizable,
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
     input::InputState,
@@ -20,7 +20,7 @@ use ows_api::calendar::{
 use ows_client::CallError;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{Worded, column, quiet, row, small_button, small_input},
+    parts::{Waits, Worded, column, quiet, row, small_button, small_input},
     pieces::star,
 };
 
@@ -300,7 +300,7 @@ impl Render for Helper {
                             small_button("find-slots")
                                 .primary()
                                 .loading(self.waiting)
-                                .disabled(self.waiting)
+                                .waits(self.waiting, cx)
                                 .worded(cx.text("calendar.ai.findSlots"))
                                 .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                                 .named("find-slots"),

@@ -21,7 +21,8 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
     fields::{Offer, hint, problem, select, tick},
     parts::{
-        Worded, chip, column, field as line, quiet, row, small_button, small_input, tiny_button,
+        Waits, Worded, chip, column, field as line, quiet, row, small_button, small_input,
+        tiny_button,
     },
 };
 use serde_json::{Map, Value};
@@ -397,7 +398,7 @@ impl Labels {
         let save = small_button("save-label")
             .primary()
             .worded(cx.text("drive.labels.apply"))
-            .disabled(self.busy)
+            .waits(self.busy, cx)
             .on_click(cx.listener(|this, _, _, cx| this.save(cx)))
             .named("save-label");
         Some(

@@ -20,7 +20,7 @@ use ows_api::meet::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        Worded, button, card, chip, column, failed, glyph, icon_button, input, quiet, row,
+        Waits, Worded, button, card, chip, column, failed, glyph, icon_button, input, quiet, row,
         small_button, waiting_rows,
     },
     pick::choice_button,
@@ -267,7 +267,7 @@ impl Questions {
         let sends = button("ask-question")
             .primary()
             .label(cx.text("meet.interaction.qaPost"))
-            .disabled(empty || self.doing.busy)
+            .waits(empty || self.doing.busy, cx)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)))
             .named("ask-question");
         column()

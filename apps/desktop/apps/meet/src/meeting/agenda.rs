@@ -24,7 +24,7 @@ use ows_api::meet::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        Ask, button, chip, column, failed, glyph, icon_button, input, quiet, row, symbol,
+        Ask, Waits, button, chip, column, failed, glyph, icon_button, input, quiet, row, symbol,
         toast_problem, waiting_rows,
     },
     pick::{People, Someone},
@@ -534,7 +534,7 @@ impl AgendaPane {
                         button("add-item")
                             .primary()
                             .label(cx.text("meet.agenda.add"))
-                            .disabled(empty || wrong || self.busy)
+                            .waits(empty || wrong || self.busy, cx)
                             .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)))
                             .named("add-item"),
                     ),

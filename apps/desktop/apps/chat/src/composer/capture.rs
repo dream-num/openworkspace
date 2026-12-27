@@ -25,7 +25,7 @@ use ows_ui::{
         roll::{self, Ended, Review, Roll, Step},
         sources,
     },
-    parts::{button, column, glyph, icon_button, menu_item, quiet, row, toast_note},
+    parts::{button, column, glyph, icon_button, menu_choice, menu_item, quiet, row, toast_note},
     when, work,
 };
 
@@ -162,8 +162,7 @@ impl Composer {
                 });
                 menu = menu.item(item);
             }
-            let tick = if hides { "check" } else { "" };
-            let hide = menu_item("capture-without-us", tick, cx.text("chat.capture.hideUs"));
+            let hide = menu_choice("capture-without-us", cx.text("chat.capture.hideUs"), hides);
             menu.separator().item(hide.on_click(move |_, _, cx| {
                 Workspace::of(cx).store.choose(WITHOUT_US, &!hides);
             }))

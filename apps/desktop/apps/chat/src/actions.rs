@@ -21,7 +21,7 @@ use gpui_component::{Disableable, menu::PopupMenu};
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace, open,
-    parts::{icon_button, lifted, menu_item, row, toast, toast_problem},
+    parts::{icon_button, lifted, menu_danger, menu_item, row, toast, toast_problem},
 };
 use std::time::Duration;
 
@@ -396,7 +396,7 @@ impl Timeline {
             return;
         };
         let (offers, view) = (self.offers(&post, cx), cx.entity());
-        let menu = PopupMenu::build(window, cx, |menu, _, _| {
+        let menu = PopupMenu::build(window, cx, |menu, _, cx| {
             offers
                 .into_iter()
                 .filter(|group| !group.is_empty())
@@ -408,7 +408,12 @@ impl Timeline {
                             Some(why) => format!("{} \u{b7} {why}", offer.label).into(),
                             None => offer.label,
                         };
-                        let item = menu_item(offer.name, offer.icon, label).disabled(disabled);
+                        let item = if act == Act::Remove {
+                            menu_danger(offer.name, offer.icon, label, cx)
+                        } else {
+                            menu_item(offer.name, offer.icon, label)
+                        };
+                        let item = item.disabled(disabled);
                         menu.item(item.on_click(move |_, window, cx| {
                             view.update(cx, |this, cx| this.act(act, &id, window, cx));
                         }))

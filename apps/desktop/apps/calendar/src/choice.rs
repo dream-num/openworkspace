@@ -1,12 +1,11 @@
 //! A button that shows what is chosen and offers the rest, for the calendar's forms.
 
 use gpui::{AnyElement, App, IntoElement, SharedString, Styled, Window, div, prelude::*, px};
-use gpui_component::{
-    Disableable, StyledExt,
-    button::Button,
-    menu::{DropdownMenu, PopupMenuItem},
+use gpui_component::{Disableable, StyledExt, button::Button, menu::DropdownMenu};
+use ows_ui::{
+    Named,
+    parts::{menu_choice, small_button},
 };
-use ows_ui::{Named, parts::small_button};
 
 pub fn choice<T: Clone + PartialEq + 'static>(
     id: impl Into<SharedString>,
@@ -82,15 +81,10 @@ pub fn offered<T: Clone + PartialEq + 'static>(
                     let menu = menu.scrollable(true).max_h(px(320.));
                     options.iter().fold(menu, |menu, (value, text)| {
                         let (choose, value) = (choose.clone(), value.clone());
-                        let (shown, read) = (text.clone(), text.clone());
                         let name = format!("{id} {text}");
                         menu.item(
-                            PopupMenuItem::element(move |_, _| {
-                                div().relative().child(shown.clone()).named(name.clone())
-                            })
-                            .accessibility_label(read)
-                            .checked(value == chosen)
-                            .on_click(move |_, window, cx| choose(value.clone(), window, cx)),
+                            menu_choice(name, text.clone(), value == chosen)
+                                .on_click(move |_, window, cx| choose(value.clone(), window, cx)),
                         )
                     })
                 }),

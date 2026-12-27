@@ -12,7 +12,7 @@ use gpui::{
 };
 use ows_ui::{
     MEDIUM, Named, Words,
-    desk::{Act, act, figure, note, says, u},
+    desk::{Act, act, figure_beside, note, says, u},
     parts::{column, row},
 };
 use std::rc::Rc;
@@ -88,11 +88,9 @@ impl Messages {
         let words = (!compact).then(|| {
             let words = column().min_w_0().items_start().gap(u(4.));
             if count > 0 {
-                return words.child(figure(number, 120., &self.frame)).child(note(
-                    cx.text("chat.desk.unread"),
-                    1,
-                    &tints,
-                ));
+                return words
+                    .child(figure_beside(number, 120., &self.frame))
+                    .child(note(cx.text("chat.desk.unread"), 1, &tints));
             }
             let name = says(talk.name.clone(), 1, 14., 20.).font_weight(MEDIUM);
             words

@@ -21,7 +21,7 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Words,
     fields::{Offer, hint, problem, select, tick},
-    parts::{Worded, column, field, icon_button, row, small_button},
+    parts::{Waits, Worded, column, field, icon_button, row, small_button},
     people::person,
     pick::{Chosen, People},
 };
@@ -588,7 +588,7 @@ impl Render for Governance {
                     small_button("save-rules")
                         .primary()
                         .worded(cx.text("drive.teamDrives.governance.save"))
-                        .disabled(self.busy)
+                        .waits(self.busy, cx)
                         .on_click(cx.listener(|this, _, _, cx| this.save(cx)))
                         .named("save-rules"),
                 ),

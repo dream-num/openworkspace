@@ -14,7 +14,7 @@ use ows_api::{chat, todos};
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Worded, icon_button, quiet, row, small_button, symbol},
+    parts::{Waits, Worded, icon_button, quiet, row, small_button, symbol},
     people,
 };
 
@@ -230,7 +230,7 @@ impl Timeline {
                 .primary()
                 .worded(cx.text("chat.tasks.addToMine"))
                 .loading(busy)
-                .disabled(busy)
+                .waits(busy, cx)
                 .on_click(change.clone().listener(cx))
                 .named(format!("take {title}"))
         });

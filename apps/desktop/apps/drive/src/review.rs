@@ -22,8 +22,8 @@ use ows_ui::{
     markdown::markdown,
     open,
     parts::{
-        Worded, card, chip, column, confirm, glyph, quiet, row, small_button, small_input, symbol,
-        tiny_button,
+        Waits, Worded, card, chip, column, confirm, glyph, quiet, row, small_button, small_input,
+        symbol, tiny_button,
     },
     people::person,
 };
@@ -241,7 +241,7 @@ impl Review {
                             small_button("request-approval")
                                 .primary()
                                 .worded(text)
-                                .disabled(self.busy || refused)
+                                .waits(self.busy || refused, cx)
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     this.said = None;
                                     let file = this.file.clone();

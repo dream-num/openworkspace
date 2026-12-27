@@ -11,7 +11,7 @@ use image::{Frame, RgbaImage};
 use ows_calls::engine::Shareable;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Ask, column, quiet, row, symbol, toast},
+    parts::{Ask, column, large, quiet, row, toast},
 };
 use std::sync::Arc;
 
@@ -114,7 +114,7 @@ impl Choose {
                             Some(picture) => {
                                 frame.child(img(picture).size_full().object_fit(ObjectFit::Contain))
                             }
-                            None => frame.child(symbol("computer").size(px(32.))),
+                            None => frame.child(large("computer").size(px(32.))),
                         }),
                 )
                 .child(

@@ -26,7 +26,7 @@ use ows_ui::{
     fields::problem,
     kind::mark,
     open_link,
-    parts::{Worded, column, quiet, row, small_button},
+    parts::{Waits, Worded, column, quiet, row, small_button},
     route::encode,
 };
 use serde::Deserialize;
@@ -377,7 +377,7 @@ impl Answers {
         let send = small_button("send-reply")
             .primary()
             .worded(cx.text("chat.feed.reply"))
-            .disabled(self.busy || empty)
+            .waits(self.busy || empty, cx)
             .on_click(cx.listener({
                 let field = field.clone();
                 move |this, _, window, cx| {

@@ -10,14 +10,13 @@ use gpui::{
     Window, div, px,
 };
 use gpui_component::{
-    Disableable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
 };
 use ows_api::meet::{AgentAsk, AgentAskInput};
 use ows_ui::{
     Named, Route, Words, beside,
-    parts::{button, column, input, quiet, row},
+    parts::{Waits, button, column, input, quiet, row},
 };
 
 /// The longest question the server takes.
@@ -122,7 +121,7 @@ impl Used {
             .primary()
             .label(cx.text("meet.sources.askSend"))
             .loading(self.doing.busy)
-            .disabled(empty || held || self.doing.busy)
+            .waits(empty || held || self.doing.busy, cx)
             .on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
             .named("ask-agent");
         column()

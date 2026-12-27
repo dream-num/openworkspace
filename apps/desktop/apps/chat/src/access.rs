@@ -6,14 +6,14 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
+    WindowExt,
     button::ButtonVariants,
     radio::{Radio, RadioGroup},
 };
 use ows_api::chat;
 use ows_ui::{
     CallError, Calls, Named, Words,
-    parts::{button, column, framed, quiet, row, toast_problem},
+    parts::{Waits, button, column, framed, quiet, row, toast_problem},
     pick::choice_button,
 };
 
@@ -89,7 +89,7 @@ fn ask<V: 'static>(
         let agree = button("confirm")
             .primary()
             .label(cx.text(label))
-            .disabled(access.read(cx).busy)
+            .waits(access.read(cx).busy, cx)
             .on_click(move |_, window, cx| {
                 let grant = asked.read(cx).grant(&room);
                 let (asked, goes) = (asked.clone(), goes.clone());

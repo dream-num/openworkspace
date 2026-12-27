@@ -18,7 +18,7 @@ use jiff::civil::Date;
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     cut::cut,
-    desk::{Tints, Write, mixed, says, u},
+    desk::{Tints, Write, mixed, says, shade, u},
     parts::{column, row},
 };
 
@@ -379,13 +379,7 @@ impl Agenda {
             spread_radius: px(1.),
             inset: false,
         };
-        let lifted = BoxShadow {
-            color: cx.paint().on_surface.opacity(0.26),
-            offset: point(px(0.), px(6.)),
-            blur_radius: px(18.),
-            spread_radius: px(0.),
-            inset: false,
-        };
+        let lifted = shade(6., 18., gpui::black().opacity(0.26));
         let [card, strip] = edged(4., 8., edge, own);
         link(group.clone(), whole.clone(), tints.sample)
             .group(group.clone())
@@ -442,7 +436,6 @@ impl Agenda {
             .child(strip)
             .child(
                 column_of(short)
-                    .when(past, |words| words.text_color(tints.soft))
                     .when(named, |words| {
                         words.child(div().font_weight(MEDIUM).child(cut(event.title.clone())))
                     })

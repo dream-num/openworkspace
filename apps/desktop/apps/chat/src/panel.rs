@@ -18,7 +18,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, When, Words, Workspace, open,
     parts::{
-        Parts, Worded, column, empty, failed, glyph, icon_button, menu_item, quiet, row,
+        Parts, Worded, column, empty, failed, glyph, icon_button, menu_words, quiet, row,
         small_button, toast_problem, waiting,
     },
     people::person,
@@ -200,7 +200,7 @@ impl Panel {
                 let button = button.small().dropdown_menu(move |menu, _, _| {
                     acts.iter().fold(menu, |menu, (act, label)| {
                         let (view, member, act) = (view.clone(), member.clone(), act.clone());
-                        let entry = menu_item(format!("member {act}"), "", label.clone());
+                        let entry = menu_words(format!("member {act}"), label.clone());
                         menu.item(entry.on_click(move |_, window, cx| {
                             view.update(cx, |this, cx| this.change(&member, &act, window, cx));
                         }))

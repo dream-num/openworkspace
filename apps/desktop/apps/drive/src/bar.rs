@@ -21,8 +21,8 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, When, Words, Workspace,
     parts::{
-        Worded, banner, column, glyph, heading, icon_button, main_head, menu_item, quiet, row,
-        small_button, symbol,
+        Worded, banner, column, glyph, heading, icon_button, main_head, menu_choice, menu_item,
+        quiet, row, small_button, symbol,
     },
     pieces::{segment, segments},
 };
@@ -623,14 +623,12 @@ impl Drive {
                             .dropdown_menu(move |menu, _, _| {
                                 offered.iter().fold(menu, |menu, (by, text)| {
                                     let (view, by) = (view.clone(), *by);
-                                    let icon = if by == sort.by { "check" } else { "" };
-                                    menu.item(menu_item(by.name(), icon, text.clone()).on_click(
-                                        move |_, _, cx| {
-                                            view.update(cx, |this, cx| {
-                                                this.sort_by(Sort::new(by), cx);
-                                            });
-                                        },
-                                    ))
+                                    let item = menu_choice(by.name(), text.clone(), by == sort.by);
+                                    menu.item(item.on_click(move |_, _, cx| {
+                                        view.update(cx, |this, cx| {
+                                            this.sort_by(Sort::new(by), cx);
+                                        });
+                                    }))
                                 })
                             }),
                     )

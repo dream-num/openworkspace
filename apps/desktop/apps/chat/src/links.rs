@@ -20,8 +20,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, open, open_link,
     parts::{
-        Parts, Worded, column, menu_item, quiet, row, small_button, symbol, tiny_button,
-        toast_problem,
+        Parts, Worded, column, menu_choice, menu_item, quiet, row, small_button, symbol,
+        tiny_button, toast_problem,
     },
     picture::picture,
 };
@@ -248,10 +248,13 @@ impl Timeline {
         };
         let roles = ROLES.map(|role| {
             let label = cx.text(&format!("chat.cardAccess.can.{role}"));
-            menu_item(format!("access {role}"), "", label)
-                .checked(role_now.as_deref() == Some(role))
-                .disabled(why.is_some())
-                .on_click(set(Some(role)))
+            menu_choice(
+                format!("access {role}"),
+                label,
+                role_now.as_deref() == Some(role),
+            )
+            .disabled(why.is_some())
+            .on_click(set(Some(role)))
         });
         let remove = role_now.is_some().then(|| {
             let label = cx.text(match self.room.kind() {

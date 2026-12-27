@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open as go,
-    parts::{button, column, empty, input, quiet, row, symbol},
+    parts::{Waits, button, column, empty, input, quiet, row, symbol},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -243,7 +243,7 @@ impl Render for Question {
         let ask = button("ask-agent")
             .primary()
             .label(cx.text("chat.spaceQuestion.ask"))
-            .disabled(!ready)
+            .waits(!ready, cx)
             .loading(self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
             .named("ask-agent");

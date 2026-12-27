@@ -16,7 +16,7 @@ use ows_calls::engine::Track;
 use ows_ui::{
     Named, Paints, Words,
     fields::problem,
-    parts::{button, column, glyph, quiet, row, switch, symbol},
+    parts::{button, column, large, quiet, row, sized, switch, symbol},
     pick::small_choice_button,
     pieces::{choice, group, tab, tabs},
 };
@@ -101,7 +101,7 @@ impl EffectsPanel {
                     .justify_center()
                     .gap(px(8.))
                     .text_color(paint.on_surface_variant)
-                    .child(symbol("videocam_off").size(px(24.)))
+                    .child(large("videocam_off").size(px(24.)))
                     .child(cx.text("meet.green.cameraOff")),
             ),
         }
@@ -183,7 +183,7 @@ impl EffectsPanel {
             // The panel itself has the colour of a surface, so this one lies on it.
             .bg(paint.on_surface.opacity(0.07))
             .text_color(paint.on_surface)
-            .child(symbol(icon).size(px(size)));
+            .child(sized(icon, size));
         self.tile(mode, (SQUARE, SQUARE), inside.into_any_element(), cx)
     }
 
@@ -204,7 +204,7 @@ impl EffectsPanel {
             .p(px(RING))
             .child(
                 button("own-background")
-                    .icon(glyph("image").size(px(24.)))
+                    .icon(large("image").size(px(24.)))
                     .size_full()
                     .p_0()
                     .rounded(px(8.))

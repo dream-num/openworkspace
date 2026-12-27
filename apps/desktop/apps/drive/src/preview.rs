@@ -29,8 +29,8 @@ use ows_ui::{
     fields::{hint, problem},
     markdown::markdown,
     parts::{
-        Worded, banner, button, chip, column, failed, glyph, heading, icon_button, main_head,
-        quiet, row, signed, small_button, symbol, waiting,
+        Waits, Worded, banner, button, chip, column, failed, glyph, heading, icon_button, large,
+        main_head, quiet, row, signed, small_button, symbol, waiting,
     },
     passage::Passage,
     when,
@@ -224,7 +224,7 @@ impl Preview {
                         .primary()
                         .icon(glyph("edit"))
                         .worded(cx.text("drive.preview.edit"))
-                        .disabled(!can_copy)
+                        .waits(!can_copy, cx)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             ask_for_copy(&this.file, first, window, cx);
                         }))
@@ -333,7 +333,7 @@ impl Preview {
             .justify_center()
             .gap(px(12.))
             .child(if self.is_forbidden() {
-                symbol("lock").size(px(48.)).into_any_element()
+                large("lock").size(px(48.)).into_any_element()
             } else {
                 self.file.mark(56., cx).into_any_element()
             })
@@ -542,7 +542,7 @@ impl Preview {
                 let play = button("play")
                     .primary()
                     .label(text)
-                    .disabled(self.fetching)
+                    .waits(self.fetching, cx)
                     .on_click(cx.listener(|this, _, _, cx| this.play(cx)))
                     .named("play")
                     .into_any_element();

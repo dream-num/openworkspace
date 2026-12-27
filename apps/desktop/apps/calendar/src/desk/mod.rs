@@ -28,7 +28,7 @@ pub fn widgets() {
         Widget {
             id: concat!("calendar", ".agenda"),
             app: "calendar",
-            icon: None,
+            icon: "calendar_month",
             color: COLOR,
             label: "calendar.widget.agenda.label",
             about: "calendar.widget.agenda.description",
@@ -37,7 +37,7 @@ pub fn widgets() {
         Widget {
             id: concat!("calendar", ".focus"),
             app: "calendar",
-            icon: Some("schedule"),
+            icon: "schedule",
             color: COLOR,
             label: "calendar.widget.focus.label",
             about: "calendar.widget.focus.description",

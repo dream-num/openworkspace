@@ -36,7 +36,7 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Named, Paints, When, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
-    parts::{button, column, confirm, field, icon_button, quiet, row, symbol, toast},
+    parts::{Waits, button, column, confirm, field, icon_button, quiet, row, symbol, toast},
     people::person,
     pick::{Chosen, People},
 };
@@ -478,7 +478,7 @@ impl Render for Approving {
             let on = button("send")
                 .primary()
                 .label(lacking.action(cx))
-                .disabled(self.busy)
+                .waits(self.busy, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
                 .named("send");
             let body = lacking.draw(
@@ -553,7 +553,7 @@ impl Render for Approving {
         let on = button("send")
             .primary()
             .label(cx.text("drive.approvals.sendRequest"))
-            .disabled(self.busy || self.approvers.is_empty())
+            .waits(self.busy || self.approvers.is_empty(), cx)
             .on_click(cx.listener(|this, _, window, cx| this.check(window, cx)))
             .named("send");
         column()

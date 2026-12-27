@@ -21,12 +21,12 @@ use crate::{
 use gpui::{
     AppContext, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
 };
-use gpui_component::Disableable;
+
 use gpui_component::button::ButtonVariants;
 use ows_api::meet::meeting_get::{Lobby, Meeting};
 use ows_ui::{
     Named, Route, When, Words, Workspace, open,
-    parts::{button, column, glyph, icon_button, quiet, row},
+    parts::{Waits, button, column, glyph, icon_button, quiet, row},
     people::person,
 };
 
@@ -94,7 +94,7 @@ impl Detail {
                     .primary()
                     .icon(glyph("videocam").size(px(18.)))
                     .label(cx.text("meet.home.joinNow"))
-                    .disabled(!on)
+                    .waits(!on, cx)
                     .on_click(move |_, window, cx| join(&at, window, cx))
                     .named("join-meeting"),
             )

@@ -11,7 +11,7 @@ use gpui::{
     px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
+    WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
 };
@@ -19,7 +19,7 @@ use jiff::civil::Date;
 use ows_ui::{
     Named, When, Words,
     fields::{Days, Offer, panel, select, tick},
-    parts::{button, column, field, glyph, input, row},
+    parts::{Waits, button, column, field, glyph, input, row},
 };
 
 /// The first and the last day of a query, which keeps the day after the last.
@@ -395,7 +395,7 @@ impl Render for Range {
                     button("apply-days")
                         .primary()
                         .label(cx.text("drive.search.apply"))
-                        .disabled(!chosen)
+                        .waits(!chosen, cx)
                         .on_click(cx.listener(|this, _, window, cx| {
                             let days = before(this.days.read(cx));
                             window.close_dialog(cx);

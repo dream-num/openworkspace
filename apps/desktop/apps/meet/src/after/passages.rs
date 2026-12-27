@@ -6,12 +6,13 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Role,
     SharedString, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, input::TextareaState};
+use gpui_component::{button::ButtonVariants, input::TextareaState};
 use ows_api::transcription::{TranscriptEdit, TranscriptEditInput, transcript_get::Segment};
 use ows_ui::{
     Calls, Named, Paints, Words,
     parts::{
-        Worded, chip, column, field, glyph, icon_button, quiet, row, small_button, toast_problem,
+        Waits, Worded, chip, column, field, glyph, icon_button, quiet, row, small_button,
+        toast_problem,
     },
     people::person,
     pick::{People, Someone},
@@ -340,7 +341,7 @@ impl Speech {
                             .icon(glyph("check").size(px(16.)))
                             .worded(cx.text("meet.minutes.save"))
                             .loading(correcting.busy)
-                            .disabled(unsaid)
+                            .waits(unsaid, cx)
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.save_correction(window, cx);
                             }))

@@ -13,7 +13,8 @@ pub fn entries(
 ) -> PopupMenu {
     let backgrounds = Backgrounds::of(cx);
     let blurs = backgrounds.read(cx).mode() == "blur";
-    let blur = menu_item("quick-blur", "blur_on", cx.text("meet.effects.blur")).checked(blurs);
+    let sign = if blurs { "check" } else { "blur_on" };
+    let blur = menu_item("quick-blur", sign, cx.text("meet.effects.blur")).checked(blurs);
     let all = menu_item("all effects", "image", cx.text("meet.panel.effects"));
     menu.item(blur.on_click(move |_, _, cx| {
         backgrounds.update(cx, Backgrounds::turn_blur);

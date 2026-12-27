@@ -26,7 +26,7 @@ use ows_ui::{
     fields::problem,
     open_link,
     parts::{
-        Worded, avatar, card, column, empty, failed, icon_button, quiet, row, small_button,
+        Waits, Worded, avatar, card, column, empty, failed, icon_button, quiet, row, small_button,
         waiting_rows,
     },
     passage::FILE,
@@ -402,7 +402,7 @@ impl Activity {
                             .child(
                                 small("send-answer", "drive.feed.reply", cx)
                                     .primary()
-                                    .disabled(empty || self.busy)
+                                    .waits(empty || self.busy, cx)
                                     .on_click(cx.listener(|this, _, _, cx| this.answer(cx)))
                                     .named("send-answer"),
                             )

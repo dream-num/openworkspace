@@ -11,10 +11,7 @@ use gpui::{
     SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
-    button::ButtonVariants,
-    input::InputState,
-    menu::{DropdownMenu, PopupMenuItem},
+    Disableable, WindowExt, button::ButtonVariants, input::InputState, menu::DropdownMenu,
     scroll::ScrollableElement,
 };
 use ows_api::{
@@ -30,8 +27,8 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, files,
     parts::{
-        Worded, button, column, confirm, failed, field, glyph, icon_button, input, quiet, row,
-        small_button, symbol, waiting_rows,
+        Worded, button, column, confirm, failed, field, glyph, icon_button, input, menu_words,
+        quiet, row, small_button, symbol, waiting_rows,
     },
     people::person,
     pick::{Chosen, People},
@@ -493,17 +490,18 @@ impl Sharing {
                     .dropdown_menu(move |menu, _, _| {
                         free.iter().fold(menu, |menu, one| {
                             let (this, id) = (this.clone(), one.id.clone());
-                            menu.item(PopupMenuItem::new(one.name.clone()).on_click(
-                                move |_, window, cx| {
-                                    let subject = Subject {
-                                        id: id.clone(),
-                                        kind: AUDIENCE.into(),
-                                    };
-                                    this.update(cx, |this, cx| {
-                                        this.give(subject, "freeBusy".into(), window, cx);
-                                    });
-                                },
-                            ))
+                            menu.item(
+                                menu_words(format!("audience {}", one.name), one.name.clone())
+                                    .on_click(move |_, window, cx| {
+                                        let subject = Subject {
+                                            id: id.clone(),
+                                            kind: AUDIENCE.into(),
+                                        };
+                                        this.update(cx, |this, cx| {
+                                            this.give(subject, "freeBusy".into(), window, cx);
+                                        });
+                                    }),
+                            )
                         })
                     }),
             ),

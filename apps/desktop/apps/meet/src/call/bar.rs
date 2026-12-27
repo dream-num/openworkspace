@@ -21,7 +21,7 @@ use ows_calls::{
 };
 use ows_ui::{
     Named, Words,
-    parts::{Ask, button, column, menu_item, quiet, row, symbol},
+    parts::{Ask, button, column, menu_item, menu_line, quiet, row, symbol},
 };
 
 /// The emojis a call knows (`platform/core/src/call.ts`, `REACTION_EMOJIS`).
@@ -62,11 +62,8 @@ fn shown_item(
     };
     let read = SharedString::from(format!("{text}: {why}"));
     PopupMenuItem::element(move |_, cx| {
-        row()
-            .relative()
-            .gap(px(8.))
+        menu_line()
             .py(px(4.))
-            .child(symbol(icon).size(px(18.)))
             .child(
                 column()
                     .max_w(px(280.))
@@ -76,6 +73,7 @@ fn shown_item(
             .named(format!("{name} off"))
     })
     .accessibility_label(read)
+    .icon(symbol(icon).size(px(18.)))
     .disabled(true)
 }
 

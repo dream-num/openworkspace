@@ -11,7 +11,7 @@ use ows_ui::{
     Named, Paints, Words,
     drive::Shelf,
     kind,
-    parts::{Worded, button, column, framed, icon_button, quiet, row, small_button},
+    parts::{Waits, Worded, button, column, framed, icon_button, quiet, row, small_button},
 };
 use std::rc::Rc;
 
@@ -178,7 +178,7 @@ impl Render for Enclose {
                 button("send-files")
                     .primary()
                     .label(sends)
-                    .disabled(shut)
+                    .waits(shut, cx)
                     .on_click(cx.listener(|this, _, _, cx| this.take(true, cx)))
                     .named("send-files"),
             );

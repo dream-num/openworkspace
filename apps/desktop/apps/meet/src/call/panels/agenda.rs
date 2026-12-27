@@ -24,7 +24,7 @@ use ows_api::{
 };
 use ows_ui::{
     Named, Words,
-    parts::{Worded, button, column, glyph, input, quiet, row, small_button},
+    parts::{Waits, Worded, button, column, glyph, input, quiet, row, small_button},
     people,
 };
 
@@ -187,7 +187,7 @@ impl Agenda {
         let sends = button("instruct")
             .primary()
             .label(cx.text("meet.agenda.send"))
-            .disabled(empty || self.doing.busy)
+            .waits(empty || self.doing.busy, cx)
             .on_click(cx.listener(|this, _, window, cx| this.instruct(window, cx)))
             .named("instruct");
         Some(

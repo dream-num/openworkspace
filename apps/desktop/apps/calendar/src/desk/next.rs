@@ -148,7 +148,6 @@ impl Agenda {
                 };
                 row()
                     .min_w_0()
-                    .mt(u(3.))
                     .gap(u(10.))
                     .child(self.time(next, &tints, tints.soft, cx))
                     .children(more.map(|more| {

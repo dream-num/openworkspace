@@ -24,7 +24,7 @@ use ows_ui::{
         Device, Made, Show, Wish,
         roll::{self, Ended, Review, Roll, Step, rolls},
     },
-    parts::{Worded, button, framed, glyph, menu_item, quiet, row, small_button, waiting},
+    parts::{Waits, Worded, button, framed, glyph, menu_choice, quiet, row, small_button, waiting},
     when, work,
 };
 use std::time::Duration;
@@ -212,8 +212,7 @@ impl Video {
         let menu = Button::dropdown_menu(button, move |menu: PopupMenu, _, _| {
             all.iter().fold(menu, |menu, (id, label)| {
                 let (roll, chosen) = (roll.clone(), id.clone());
-                let tick = if *id == now { "check" } else { "" };
-                let item = menu_item(format!("device {label}"), tick, label.clone());
+                let item = menu_choice(format!("device {label}"), label.clone(), *id == now);
                 menu.item(item.on_click(move |_, _, cx| {
                     let mut wish = roll.read(cx).wish.clone();
                     set(&mut wish, chosen.clone(), cx);
@@ -344,7 +343,7 @@ impl Video {
                     .primary()
                     .label(cx.text(send))
                     .loading(self.sending)
-                    .disabled(self.sending)
+                    .waits(self.sending, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
                     .named("video-send");
                 line.child(words.flex_1().min_w_0())

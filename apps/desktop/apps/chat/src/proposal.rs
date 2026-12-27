@@ -13,7 +13,7 @@ use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox};
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace, open_link,
-    parts::{Worded, chip, column, glyph, quiet, row, small_button},
+    parts::{Waits, Worded, chip, column, glyph, quiet, row, small_button},
     pick::choice_button,
 };
 
@@ -155,7 +155,7 @@ impl Timeline {
                 small_button(SharedString::from(format!("confirm {id} {slot_now}")))
                     .primary()
                     .worded(cx.text("chat.meeting.confirm"))
-                    .disabled(busy)
+                    .waits(busy, cx)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let input = chat::MeetingConfirmInput {
                             conversation: this.room.id.clone(),

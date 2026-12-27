@@ -15,7 +15,7 @@ use ows_api::meet::{AssistantAsk, AssistantAskInput, assistant_ask::Reply};
 use ows_ui::{
     Calls, Named, Paints, When, Words,
     markdown::markdown,
-    parts::{button, card, column, glyph, input, quiet, row},
+    parts::{Waits, button, card, column, glyph, input, quiet, row},
 };
 
 /// What it does at one press. The answers are the person's alone.
@@ -125,7 +125,7 @@ impl Assistant {
             .primary()
             .label(cx.text("meet.sources.askSend"))
             .loading(self.asked == Some("ask"))
-            .disabled(empty || self.asked.is_some())
+            .waits(empty || self.asked.is_some(), cx)
             .on_click(cx.listener(|this, _, window, cx| this.ask("ask", window, cx)))
             .named("ask-assistant");
         column()

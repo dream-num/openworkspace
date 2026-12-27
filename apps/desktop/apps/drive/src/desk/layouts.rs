@@ -495,18 +495,23 @@ impl Recent {
         cx: &mut Context<Self>,
     ) -> Div {
         let paper = Paper::of(file);
-        let whole = column()
-            .flex_1()
-            .min_h_0()
-            .relative()
-            .overflow_hidden()
-            // A table begins at the edge of the paper.
-            .when(how.bare && paper != Paper::Sheet, |art| art.pt(u(15.)));
+        // Words and a picture keep off the edge where no name stands over them. A table and a drawing begin at it.
+        let above = if how.bare && paper != Paper::Sheet {
+            15.
+        } else {
+            0.
+        };
+        let whole = column().flex_1().min_h_0().relative().overflow_hidden();
         let own = (file.preview.as_deref())
             .filter(|words| words.starts_with("data:image/") && !file.is_protected());
         let kept = file.cover().or_else(|| own.map(str::to_owned));
         if let Some(cover) = kept.and_then(|path| picture(&path, window, cx)) {
-            let cover = cover.absolute().top_0().left_0().w_full().min_h_full();
+            let cover = cover
+                .absolute()
+                .top(u(above))
+                .left_0()
+                .w_full()
+                .min_h_full();
             return whole.child(cover.object_fit(ObjectFit::Cover));
         }
         let read = how.read.filter(|_| paper.reads(file));
@@ -518,7 +523,7 @@ impl Recent {
                 .child(file.mark(drawn(52., window), cx)),
             (Paper::Slide, Some(_)) => {
                 let lines = lines_of(file);
-                whole.child(slide(&lines, colors, how)).child(
+                whole.pt(u(above)).child(slide(&lines, colors, how)).child(
                     div()
                         .flex_1()
                         .min_h_0()
@@ -527,7 +532,7 @@ impl Recent {
                 )
             }
             (Paper::Sheet, Some(most)) => whole.child(table(file, most, colors, how)),
-            (_, Some(_)) => whole.child(prose(file, colors, how)),
+            (_, Some(_)) => whole.pt(u(above)).child(prose(file, colors, how)),
             (_, None) => whole.child(drawing::drawing(file, paper, colors, tints)),
         }
     }

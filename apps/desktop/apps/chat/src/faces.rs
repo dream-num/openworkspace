@@ -97,7 +97,7 @@ pub fn cover(
         .justify_center()
         .gap(px(gap))
         .rounded(px(size * 0.25))
-        .bg(cx.paint().surface_container_high)
+        .bg(cx.paint().surface_tonal)
         .children(rows.iter().map(|count| {
             let faces = people.by_ref().take(*count).map(|one| {
                 let face = if one.state.as_deref() == Some("departed") {

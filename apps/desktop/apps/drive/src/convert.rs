@@ -10,7 +10,7 @@ use gpui::{
     px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
+    WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
     radio::Radio,
@@ -19,7 +19,7 @@ use ows_ui::{
     Answer, Calls, Named, Route, Words,
     fields::{panel, problem},
     open,
-    parts::{button, column, field, input, row},
+    parts::{Waits, button, column, field, input, row},
     said::{Kind, Said},
 };
 use serde_json::{Value, json};
@@ -205,7 +205,7 @@ impl Render for Copying {
                             } else {
                                 "drive.copyDialog.confirm"
                             }))
-                            .disabled(self.busy || empty)
+                            .waits(self.busy || empty, cx)
                             .on_click(cx.listener(|this, _, window, cx| this.make(window, cx)))
                             .named("make-copy"),
                     ),

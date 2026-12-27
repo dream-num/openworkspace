@@ -10,7 +10,7 @@ use ows_api::organization::{
     group_join::Request, group_members_expanded::Member as Reached,
 };
 use ows_ui::{
-    parts::{Worded, small_button},
+    parts::{Waits, Worded, small_button},
     pick::small_choice_button,
 };
 
@@ -203,7 +203,7 @@ impl Members {
                                 "groups.app.approve",
                             )
                             .primary()
-                            .disabled(fixed)
+                            .waits(fixed, cx)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.decide(&yes, true, window, cx)
                             }))

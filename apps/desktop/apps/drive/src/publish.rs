@@ -6,7 +6,7 @@ use gpui::{
     AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::TextareaState};
+use gpui_component::{WindowExt, button::ButtonVariants, input::TextareaState};
 use ows_api::drive::{
     DriveList, DriveListInput, LabelDefinitionList, LabelDefinitionListInput, PublishRequest,
     PublishRequestInput, drive_get::Drive as Target, label_definition_list::Definition,
@@ -16,7 +16,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
     fields::{Offer, hint, panel, problem, select},
     open,
-    parts::{button, column, field, quiet, row, symbol, waiting},
+    parts::{Waits, button, column, field, quiet, row, symbol, waiting},
 };
 
 struct Publishing {
@@ -303,7 +303,7 @@ impl Render for Publishing {
                     button("send")
                         .primary()
                         .label(text)
-                        .disabled(self.busy || self.target.is_empty())
+                        .waits(self.busy || self.target.is_empty(), cx)
                         .on_click(cx.listener(|this, _, _, cx| this.send(cx)))
                         .named("send"),
                 ),

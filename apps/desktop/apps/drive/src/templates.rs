@@ -5,7 +5,7 @@ use crate::Drive;
 use gpui::{
     AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
+use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::{
     drive::PolicyCreationGetOutput as Creation,
     office::{
@@ -18,7 +18,7 @@ use ows_ui::{
     fields::{panel, problem},
     kind::look,
     open,
-    parts::{Worded, column, empty, failed, quiet, row, small_button, waiting_rows},
+    parts::{Waits, Worded, column, empty, failed, quiet, row, small_button, waiting_rows},
     pieces::soft_tile,
 };
 
@@ -134,7 +134,7 @@ impl Templates {
                 small_button(SharedString::from(format!("use {id}")))
                     .primary()
                     .worded(cx.text("drive.orgTemplates.use"))
-                    .disabled(self.busy || refusal.is_some())
+                    .waits(self.busy || refusal.is_some(), cx)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.make(id.clone(), window, cx);
                     }))

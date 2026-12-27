@@ -11,7 +11,7 @@ use ows_api::chat::message_get::Card;
 use ows_ui::{
     Named, Paints, Route, Words, Workspace, beside,
     look::over,
-    parts::{Parts, column, quiet, row, symbol, tiny_icon_button, toast},
+    parts::{Parts, column, large, quiet, row, sized, symbol, tiny_icon_button, toast},
     people,
     picture::picture,
     pieces::{app_color, app_symbol, mark},
@@ -272,7 +272,7 @@ fn unpictured(card: &Card, (icon, color): (&str, Hsla), size: f32, cx: &App) -> 
             )
             .into_any_element();
     }
-    let sign = symbol(icon).size(px(size)).flex_none();
+    let sign = sized(icon, size).flex_none();
     ground
         .bg(gpui::white())
         .child(sign.text_color(over(color, 0.55, gpui::white())))
@@ -540,7 +540,7 @@ fn shut_in(
             .bg(paint.surface_container)
             .border_b_1()
             .border_color(paint.outline_variant)
-            .child(symbol("lock").size(px(48.)))
+            .child(large("lock").size(px(48.)))
             .text_color(paint.on_surface_variant)
     });
     frame(id, false, cx)

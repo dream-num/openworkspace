@@ -19,7 +19,9 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Worded, button, card, chip, column, glyph, input, quiet, row, small_button, symbol},
+    parts::{
+        Waits, Worded, button, card, chip, column, glyph, input, quiet, row, small_button, symbol,
+    },
 };
 use std::ops::RangeInclusive;
 
@@ -235,7 +237,7 @@ impl Rooms {
             )
             .primary()
             .icon(glyph("send").size(px(16.)))
-            .disabled(empty || self.doing.busy)
+            .waits(empty || self.doing.busy, cx)
             .named("tell-rooms");
         let soon = |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
             this.close(Some(COUNTDOWN), window, cx);

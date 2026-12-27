@@ -11,7 +11,7 @@ use gpui_component::{Disableable, button::Button, scroll::ScrollableElement};
 use ows_ui::{
     Named, Route, Words, kind,
     look::over,
-    parts::{button, column, glyph, row, symbol},
+    parts::{button, column, glyph, large, row, symbol},
     pieces::mark,
     when::length,
     workspace::open_in_browser,
@@ -340,7 +340,7 @@ impl Presented {
             .p(px(24.))
             .text_center()
             .child(
-                symbol("lock")
+                large("lock")
                     .size(px(32.))
                     .text_color(paint.on_surface_variant),
             )

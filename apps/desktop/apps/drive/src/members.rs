@@ -11,7 +11,7 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window,
     div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
+use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::{
     drive::{
         DriveGet, DriveGetInput, DriveMemberAdd, DriveMemberAddInput, DriveMemberRemove,
@@ -28,7 +28,7 @@ use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
-    parts::{Worded, button, chip, column, quiet, row, small_button, symbol, waiting},
+    parts::{Waits, Worded, button, chip, column, quiet, row, small_button, symbol, waiting},
     people::person,
     pieces::{segment, segments},
     when,
@@ -428,7 +428,7 @@ impl Managing {
                     small_button("add-member")
                         .primary()
                         .worded(cx.text("drive.teamDrives.addMember"))
-                        .disabled(self.busy || self.who.is_empty())
+                        .waits(self.busy || self.who.is_empty(), cx)
                         .on_click(cx.listener(|this, _, _, cx| this.add(cx)))
                         .named("add-member"),
                 ),

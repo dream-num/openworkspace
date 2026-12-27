@@ -17,7 +17,7 @@ use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants, menu::DropdownMenu};
+use gpui_component::{WindowExt, button::ButtonVariants, menu::DropdownMenu};
 use ows_api::{
     Capability,
     drive::{AccessGrant, AccessRevoke, AccessSettingsUpdate},
@@ -30,7 +30,7 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
-    parts::{button, column, glyph, icon_button, menu_item, quiet, row, symbol, waiting},
+    parts::{button, column, glyph, icon_button, menu_words, quiet, row, symbol, waiting},
     pick::{Chosen, People, Someone, group_name},
 };
 use serde_json::json;
@@ -544,7 +544,7 @@ impl Render for Share {
                                         ..Default::default()
                                     };
                                     let name = format!("choose {}", role.name);
-                                    menu.item(menu_item(name, "", role.name.clone()).on_click(
+                                    menu.item(menu_words(name, role.name.clone()).on_click(
                                         move |_, _, cx| {
                                             people.update(cx, |people, cx| {
                                                 let mut chosen = people.chosen().to_vec();

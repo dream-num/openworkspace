@@ -11,9 +11,9 @@ use crate::{
 use gpui::{App, Context, Entity, Hsla, SharedString, Window, prelude::*, px};
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
 use ows_ui::{
-    Named, Words,
+    Words,
     kind::look,
-    parts::{menu_item, row, symbol},
+    parts::{menu_item, menu_words, symbol},
     workspace::open_in_browser,
 };
 use std::rc::Rc;
@@ -481,14 +481,5 @@ fn kind_item(
     (icon, color): (&'static str, Hsla),
     text: SharedString,
 ) -> PopupMenuItem {
-    let read = text.clone();
-    PopupMenuItem::element(move |_, _| {
-        row()
-            .relative()
-            .gap(px(10.))
-            .child(symbol(icon).size(px(18.)).flex_none().text_color(color))
-            .child(text.clone())
-            .named(name.clone())
-    })
-    .accessibility_label(read)
+    menu_words(name, text).icon(symbol(icon).size(px(18.)).text_color(color))
 }

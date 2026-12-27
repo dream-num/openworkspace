@@ -38,7 +38,7 @@ use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Words,
     parts::{
-        HEAD, Worded, chip, column, glyph, heading, icon_button, quiet, row, small_button, symbol,
+        HEAD, Worded, chip, column, glyph, heading, icon_button, large, quiet, row, small_button,
     },
 };
 use std::time::Duration;
@@ -222,7 +222,7 @@ pub fn framed(
         .child(
             row()
                 .gap(px(8.))
-                .child(symbol(icon).size(px(22.)))
+                .child(large(icon).size(px(22.)))
                 .child(heading(cx.text(title))),
         )
         .child(div().relative().child(close));

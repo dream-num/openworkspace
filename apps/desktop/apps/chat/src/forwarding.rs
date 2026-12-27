@@ -22,7 +22,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, Words, open,
-    parts::{Parts, button, column, failed, icon_button, input, quiet, row, waiting},
+    parts::{Parts, Waits, button, column, failed, icon_button, input, quiet, row, waiting},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -607,7 +607,7 @@ impl Forwarding {
             .primary()
             .label(cx.text(label))
             .loading(self.busy)
-            .disabled(self.busy || !ready)
+            .waits(self.busy || !ready, cx)
             .on_click(cx.listener(|this, _, window, cx| this.create(window, cx)))
             .named("rule-enable");
         column()

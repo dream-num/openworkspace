@@ -4,13 +4,13 @@
 use gpui::{
     AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, input::InputState};
+use gpui_component::{button::ButtonVariants, input::InputState};
 use ows_api::drive::{AccessRequest, AccessRequestInput, access_request::Access as Request};
 use ows_ui::{
     Calls, Named, Route, Words,
     fields::{Offer, problem, select},
     open,
-    parts::{button, column, field, heading, input, quiet, row, symbol},
+    parts::{Waits, button, column, field, heading, input, large, quiet, row},
     people::person,
 };
 
@@ -79,7 +79,7 @@ impl Render for Asking {
         let part = column()
             .w(px(420.))
             .gap(px(16.))
-            .child(symbol("lock").size(px(32.)))
+            .child(large("lock").size(px(32.)))
             .child(heading(cx.text(title)));
         if let Some(asked) = &self.asked {
             let required = asked.required_approvals.unwrap_or(1);
@@ -159,7 +159,7 @@ impl Render for Asking {
                         button("ask")
                             .primary()
                             .label(cx.text("drive.askAccess.ask"))
-                            .disabled(self.busy)
+                            .waits(self.busy, cx)
                             .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                             .named("ask"),
                     ),

@@ -20,8 +20,8 @@ use jiff::civil::Weekday;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{
-        Worded, column, field, heading, icon_button, input, main_head, quiet, row, small_button,
-        small_input, tiny_icon_button,
+        Waits, Worded, column, field, heading, icon_button, input, main_head, quiet, row,
+        small_button, small_input, tiny_icon_button,
     },
     pick::Day,
 };
@@ -289,7 +289,7 @@ impl Schedule {
                     .child(
                         small_button("copy-apply")
                             .primary()
-                            .disabled(to.is_empty())
+                            .waits(to.is_empty(), cx)
                             .worded(cx.text("calendar.schedule.apply"))
                             .on_click(
                                 cx.listener(|this, _, window, cx| this.copy_hours(window, cx)),

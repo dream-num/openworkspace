@@ -10,7 +10,7 @@ use gpui::{
     AnyElement, AppContext, Context, Div, Entity, EventEmitter, IntoElement, ParentElement, Render,
     SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
+use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::{
     meet::{CallStart, CallStartInput},
     rtc::{CallList, CallListInput, call_list::Call},
@@ -18,7 +18,7 @@ use ows_api::{
 use ows_ui::{
     Calls as _, Loaded, Named, Paints, When, Words, Workspace,
     parts::{
-        Worded, button, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
+        Waits, Worded, button, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
         small_button, symbol, toast_problem, waiting_rows,
     },
     people::person,
@@ -274,7 +274,7 @@ impl Calls {
                 .icon(glyph("call").size(px(18.)))
                 .label(label)
                 .loading(self.calling)
-                .disabled(chosen == 0 || !on)
+                .waits(chosen == 0 || !on, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.call(window, cx)))
                 .named("call")
         });

@@ -14,12 +14,13 @@ use super::{
 };
 use crate::layout::{add_days, month_days};
 use gpui::{
-    AppContext, Bounds, Context, ElementId, Entity, FocusHandle, FontWeight, Hsla, IntoElement,
-    Pixels, Render, Role, SharedString, Stateful, Subscription, Window, div, prelude::*, px,
+    Anchor, AppContext, Bounds, Context, ElementId, Entity, FocusHandle, FontWeight, Hsla,
+    IntoElement, Pixels, Render, Role, SharedString, Stateful, Subscription, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
     tooltip::Tooltip,
 };
 use jiff::{civil::Date, tz::TimeZone};
@@ -29,7 +30,7 @@ use ows_ui::{
         Act, Actions, Frame, Size, Tile, Tints, Write, Wrote, act, body, problem, says, u, waits,
     },
     open, open_link,
-    parts::{base_button, row, symbol, wide as words_wide},
+    parts::{base_button, menu_words, row, symbol, wide as words_wide},
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -219,14 +220,7 @@ impl Agenda {
             .accessibility_label(label)
             .tab_stop(!self.frame.sample)
             .child(said)
-            .dropdown_menu(move |menu, _, cx| {
-                let item = |name: &'static str, text: SharedString| {
-                    let read = text.clone();
-                    PopupMenuItem::element(move |_, _| {
-                        div().relative().child(text.clone()).named(name)
-                    })
-                    .accessibility_label(read)
-                };
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
                 let shift = |days: i32, minutes: i64| {
                     let (tile, event) = (tile.clone(), event.clone());
                     move |_: &gpui::ClickEvent, window: &mut Window, cx: &mut gpui::App| {
@@ -241,15 +235,20 @@ impl Agenda {
                     cx.text_with("calendar.desk.later", &[("minutes", minutes.into())])
                 };
                 let (tile, route) = (tile.clone(), event.route.clone());
-                menu.item(item("later-15", later(15)).on_click(shift(0, 15)))
-                    .item(item("later-30", later(30)).on_click(shift(0, 30)))
-                    .item(item("next-day", cx.text("calendar.desk.nextDay")).on_click(shift(1, 0)))
+                menu.item(menu_words("later-15", later(15)).on_click(shift(0, 15)))
+                    .item(menu_words("later-30", later(30)).on_click(shift(0, 30)))
+                    .item(
+                        menu_words("next-day", cx.text("calendar.desk.nextDay"))
+                            .on_click(shift(1, 0)),
+                    )
                     .separator()
-                    .item(item("open-event", cx.text("calendar.desk.open")).on_click(
-                        move |_, window, cx| {
-                            tile.update(cx, |tile, cx| tile.go(route.clone(), window, cx));
-                        },
-                    ))
+                    .item(
+                        menu_words("open-event", cx.text("calendar.desk.open")).on_click(
+                            move |_, window, cx| {
+                                tile.update(cx, |tile, cx| tile.go(route.clone(), window, cx));
+                            },
+                        ),
+                    )
             });
         div().relative().flex_none().child(menu).named(name)
     }

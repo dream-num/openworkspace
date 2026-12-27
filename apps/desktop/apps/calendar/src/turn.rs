@@ -15,7 +15,8 @@ use jiff::civil::Date;
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
     parts::{
-        Worded, icon_button, main_head, menu_item, row, small_button, symbol, tiny_icon_button,
+        Worded, check, icon_button, main_head, menu_choice, menu_item, menu_line, row,
+        small_button, symbol, tiny_icon_button,
     },
 };
 
@@ -225,8 +226,7 @@ impl Calendar {
                         let read = text.clone();
                         menu = menu.item(
                             PopupMenuItem::element(move |_, cx| {
-                                row()
-                                    .relative()
+                                menu_line()
                                     .w(px(190.))
                                     .justify_between()
                                     .child(text.clone())
@@ -239,6 +239,7 @@ impl Calendar {
                                     .named(format!("view {}", one.name()))
                             })
                             .accessibility_label(read)
+                            .icon(check(one == view))
                             .checked(one == view)
                             .on_click(move |_, window, cx| {
                                 this.update(cx, |this, cx| this.turn(one, this.date, window, cx));
@@ -248,14 +249,7 @@ impl Calendar {
                     menu = menu.separator();
                     let switch = |name: &'static str, id: &str, on: bool, change: fn(&mut Self)| {
                         let this = this.clone();
-                        let text = cx.text(id);
-                        let read = text.clone();
-                        PopupMenuItem::element(move |_, _| {
-                            div().relative().child(text.clone()).named(name)
-                        })
-                        .accessibility_label(read)
-                        .checked(on)
-                        .on_click(move |_, _, cx| {
+                        menu_choice(name, cx.text(id), on).on_click(move |_, _, cx| {
                             this.update(cx, |this, cx| {
                                 change(this);
                                 this.keep(cx);

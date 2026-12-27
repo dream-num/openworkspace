@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Look, Named, Paints, When, Words,
-    desk::{self, Tints, shaded, u},
+    desk::{self, Tints, turned, u},
     open,
     parts::{row, symbol},
     people::person,
@@ -36,18 +36,12 @@ impl Messages {
         } else {
             (0.06, 0.11)
         };
-        // The page turns the app's green a little, by 9 and by 7 degrees of OKLCH. These are the same in HSL.
-        let turned = |by: f32| Hsla {
-            h: (self.frame.color.h + by / 360.).fract(),
-            ..self.frame.color
-        };
+        let app = self.frame.color;
         Inks {
             quiet: on.opacity(quiet),
             hover: on.opacity(hover),
-            own: shaded(turned(14.), |light, chroma| {
-                (light.min(0.5), chroma.min(0.105))
-            }),
-            mark: shaded(turned(11.5), |light, chroma| {
+            own: turned(app, 9., |light, chroma| (light.min(0.5), chroma.min(0.105))),
+            mark: turned(app, 7., |light, chroma| {
                 (light.clamp(0.58, 0.64), chroma.min(0.14))
             }),
         }
@@ -80,10 +74,8 @@ pub fn when(at: i64, cx: &App) -> SharedString {
 pub fn named_with(id: &str, name: &str, cx: &App) -> SharedString {
     cx.text_with(id, &[("name", name.into())])
 }
-/// A shadow of the page: `0 <down> <blur>`, of which `strong` is seen.
 fn shadow(down: f32, blur: f32, strong: f32) -> Vec<BoxShadow> {
-    let black = gpui::black().opacity(strong);
-    vec![BoxShadow::new(px(0.), px(down), black).blur_radius(px(blur))]
+    vec![desk::shade(down, blur, gpui::black().opacity(strong))]
 }
 /// What lies over a bubble: on the card's ground, with a fine line and a shadow.
 pub fn floating(tints: &Tints) -> Div {
@@ -198,7 +190,8 @@ impl Messages {
         let (likes, marks) = (talk.clone(), talk.clone());
         let like = icon_act(
             "chat-desk-like",
-            div().text_size(u(20.)).line_height(u(24.)).child(LIKE),
+            // The Mac draws it larger here than a browser does its 20.
+            div().text_size(u(18.)).line_height(u(24.)).child(LIKE),
             cx.text("chat.desk.like"),
             size,
             self.busy,

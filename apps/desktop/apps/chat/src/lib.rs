@@ -116,7 +116,7 @@ pub fn entry() -> Entry {
     ows_ui::desk::offer(&[ows_ui::desk::Widget {
         id: "chat.messages",
         app: "chat",
-        icon: None,
+        icon: "chat",
         color: 0x188038ff,
         label: "chat.widget.messages.label",
         about: "chat.widget.messages.description",

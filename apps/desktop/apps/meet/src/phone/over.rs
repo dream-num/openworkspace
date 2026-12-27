@@ -22,7 +22,7 @@ use ows_ui::{
     Named, Paints, Route, Words,
     fields::problem,
     open,
-    parts::{button, column, glyph, row, symbol},
+    parts::{button, column, glyph, large, row},
 };
 use std::time::Duration;
 
@@ -170,7 +170,7 @@ impl Over {
                             .rounded_full()
                             .bg(paint.primary_container)
                             .text_color(paint.on_primary_container)
-                            .child(symbol("call").size(px(24.))),
+                            .child(large("call").size(px(24.))),
                     )
                     .child(
                         column()

@@ -20,7 +20,9 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
-    parts::{button, card, chip, column, failed, glyph, input, quiet, row, symbol, waiting_rows},
+    parts::{
+        Waits, button, card, chip, column, failed, glyph, input, quiet, row, symbol, waiting_rows,
+    },
 };
 use std::collections::HashMap;
 
@@ -421,7 +423,7 @@ impl Polls {
             button("vote")
                 .primary()
                 .label(cx.text(text))
-                .disabled(marked.is_empty() || self.doing.busy)
+                .waits(marked.is_empty() || self.doing.busy, cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let input = PollVoteInput {
                         call: this.call(cx),

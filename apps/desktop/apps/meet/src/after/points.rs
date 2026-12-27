@@ -13,7 +13,6 @@ use gpui::{
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
     button::ButtonVariants,
     date_picker::{DatePickerEvent, DatePickerState},
     input::TextareaState,
@@ -26,7 +25,8 @@ use ows_api::minutes::{
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open,
     parts::{
-        Worded, card, chip, column, field, icon_button, quiet, row, small_button, toast_problem,
+        Waits, Worded, card, chip, column, field, icon_button, quiet, row, small_button,
+        toast_problem,
     },
     pick::{Day, People, Someone, date_field},
 };
@@ -403,7 +403,7 @@ impl Minutes {
                             .primary()
                             .worded(cx.text("meet.minutes.save"))
                             .loading(draft.busy)
-                            .disabled(unsaid || stale)
+                            .waits(unsaid || stale, cx)
                             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
                             .named("save-point"),
                     )

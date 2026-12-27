@@ -14,7 +14,7 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace,
-    parts::{Worded, column, quiet, row, small_button, symbol},
+    parts::{Waits, Worded, column, quiet, row, small_button, symbol},
 };
 
 /// What a poll or a question may be answered with: at most ten, each a line of its own.
@@ -255,7 +255,7 @@ impl Timeline {
             small_button(SharedString::from(format!("cast {}", poll.id)))
                 .primary()
                 .worded(cx.text("chat.poll.castVote"))
-                .disabled(busy || options.is_empty())
+                .waits(busy || options.is_empty(), cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.vote(&poll, options.clone(), window, cx)
                 }))

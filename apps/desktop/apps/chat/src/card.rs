@@ -10,7 +10,7 @@ use ows_api::chat;
 use ows_client::transfer;
 use ows_ui::{
     Named, Paints, Route, Words, Workspace, files, open,
-    parts::{column, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem},
+    parts::{column, large, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem},
     picture::picture,
     voice::Player,
     when, work,
@@ -238,7 +238,7 @@ fn film(
         .rounded_full()
         .bg(paint.primary)
         .shadow(lifted())
-        .child(symbol("play_arrow-fill").size(px(24.)))
+        .child(large("play_arrow-fill").size(px(24.)))
         .text_color(paint.on_primary);
     let size = file.size.map(|size| {
         div()
