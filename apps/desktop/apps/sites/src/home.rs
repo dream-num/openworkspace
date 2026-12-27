@@ -1,36 +1,35 @@
 //! The sites a person has: which ones the side shows, the way to start one, the list, and the chosen one beside it.
 
-use crate::{
-    Sites, copy_link, cover, place,
-    recent::{Owner, Sort},
-    seen,
-    start::{GAP, Grid, high},
-};
+use crate::{Sites, copy_link, cover, place, recent::SORT, seen};
 use gpui::{
-    Anchor, AnyElement, App, Context, Div, Entity, FontWeight, KeyDownEvent, ObjectFit, Pixels,
-    Role, SharedString, Size, Stateful, Window, div, prelude::*, px, size,
+    Anchor, AnyElement, App, Context, Div, Entity, ObjectFit, Role, SharedString, Stateful, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
-    button::{Button, ButtonVariants},
+    button::ButtonVariants,
     menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMenuItem},
-    scroll::ScrollableElement,
-    v_virtual_list,
 };
 use ows_api::sites::project_list::Project as Site;
 use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, Workspace, beside, lists,
     marks::app_mark,
     parts::{
-        Waits, Worded, column, empty, failed, heading, holds, icon_button, large, main_head,
-        measured, menu_choice, menu_danger, menu_item, menu_words, row, side, side_head, side_row,
-        side_section, small_button, symbol, waiting_rows,
+        Waits, Worded, column, empty, failed, heading, icon_button, main_head, measured,
+        menu_danger, menu_item, side, side_head, side_row, side_section, small_button, symbol,
+        waiting_rows,
     },
     picture::picture,
     pieces::{finder, star},
+    start::{
+        EDGE, Grid, Start, Starts, high,
+        recent::{
+            Owner, Row, Says, Sort, draw_card, draw_layout, draw_line, draw_owner, draw_page,
+            draw_sort, draw_title, rows, strip,
+        },
+    },
     tip::Tip,
     workspace::open_in_browser,
 };
-use std::{ops::Range, rc::Rc};
 
 const VIEWS: [(&str, &str); 3] = [
     ("all", "app-sites"),
@@ -38,35 +37,8 @@ const VIEWS: [(&str, &str); 3] = [
     ("visible", "visibility"),
 ];
 const STATES: [(&str, &str); 2] = [("published", "language"), ("draft", "draft")];
-/// The space beside what the page holds.
-pub const EDGE: f32 = 16.;
-/// The heights of what stands under each other: only what is seen is drawn. `FOOT` is what a card says under its
-/// picture.
-const TITLE: f32 = 52.;
-const SECTION: f32 = 40.;
-const LINE: f32 = 44.;
-const FOOT: f32 = 65.;
-const STATE: f32 = 320.;
-/// The columns of a line behind the name, and how little room leaves them out.
-const COLUMN: f32 = 156.;
-const NARROW: f32 = 600.;
 /// Under which name the client keeps whether sites stand in lines.
 pub const IN_LINES: &str = "sites in lines";
-/// And whether the templates are not shown over them.
-pub const NO_TEMPLATES: &str = "sites without templates";
-
-/// What stands under each other on the first page.
-enum Row {
-    Start,
-    Title,
-    Space(f32),
-    Cards(Range<usize>),
-    Section(&'static str),
-    Line(usize),
-    /// What stands in the place of the sites where there are none.
-    State,
-}
-
 fn belongs(site: &Site, view: &str) -> bool {
     match view {
         "mine" => site.access.can_edit,
@@ -88,9 +60,9 @@ impl Sites {
             .primary()
             .icon(symbol("add").size(px(16.)))
             .worded(cx.text("sites.create"))
-            .waits(self.refusal.is_some(), cx)
-            .when_some(self.refusal.clone(), |make, reason| make.tip(reason))
-            .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
+            .waits(self.start.refusal().is_some(), cx)
+            .when_some(self.start.refusal(), |make, reason| make.tip(reason))
+            .on_click(cx.listener(|this, _, window, cx| Start::make_blank(this, window, cx)))
             .named("make");
         // The assistant builds a site with the person, where the workspace has one.
         let helps = beside::all(cx).iter().any(|one| one.id == "copilot");
@@ -152,133 +124,36 @@ impl Sites {
     }
     /// The line over the sites: whose they are, how they stand and in which order.
     fn draw_title(&self, width: f32, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
         let searches = !self.search.read(cx).value().trim().is_empty();
         let title = match searches {
-            true => cx.text("sites.searchResults"),
+            true => cx.text("ui.start.searchResults"),
             false => cx.text("sites.recent"),
         };
-        let title = div()
-            .min_w_0()
-            .mr(px(20.))
-            .text_size(px(15.))
-            .line_height(px(22.))
-            .font_weight(FontWeight::BOLD)
-            .child(ows_ui::cut::cut(title));
-        let columns = self.in_lines && width >= NARROW;
-        let owner = self.draw_owner(cx);
-        let by = columns.then(|| {
-            div()
-                .flex_none()
-                .w(px(COLUMN))
-                .font_weight(ows_ui::MEDIUM)
-                .text_color(paint.on_surface_variant)
-                .child(self.sort.text(cx))
-        });
-        let tools = row()
-            .flex_none()
-            .gap(px(4.))
-            .child(self.draw_layout(cx))
-            .child(self.draw_sort(cx))
-            // Without the templates there is no line of theirs for it.
-            .children(self.no_templates.then(|| self.draw_templates_menu(cx)));
-        row()
-            .w_full()
-            .h(px(TITLE))
-            .px(px(EDGE))
-            .bg(paint.surface)
-            .map(|line| match columns {
-                true => line
-                    .child(title.flex_1())
-                    .child(div().flex_none().w(px(COLUMN)).child(owner)),
-                false => line
-                    .child(title)
-                    .child(row().flex_1().justify_end().mr(px(16.)).child(owner)),
-            })
-            .children(by)
-            .child(tools)
-    }
-    fn draw_owner(&self, cx: &mut Context<Self>) -> Div {
-        let (this, owner) = (cx.entity(), self.owner);
-        let button = holds(small_button("owner").ghost(), owner.text(cx))
-            .ml(px(-10.))
-            .pl(px(10.))
-            .pr(px(8.))
-            .font_weight(ows_ui::MEDIUM)
-            .text_color(cx.paint().on_surface_variant)
-            .dropdown_menu(move |menu, _, cx| {
-                Owner::ALL.into_iter().fold(menu, |menu, one| {
-                    let this = this.clone();
-                    let name = format!("owner {}", one.name());
-                    let item = menu_choice(name, one.text(cx), one == owner);
-                    menu.item(item.on_click(move |_, _, cx| {
-                        this.update(cx, |this, cx| {
-                            this.owner = one;
-                            cx.notify();
-                        });
-                    }))
-                })
-            });
-        place("owner", button)
-    }
-    fn draw_sort(&self, cx: &mut Context<Self>) -> Div {
-        let (this, sort) = (cx.entity(), self.sort);
-        let button = tool("sort", "sort_by_alpha", cx.text("sites.sort"))
-            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
-                Sort::ALL.into_iter().fold(menu, |menu, one| {
-                    let this = this.clone();
-                    let name = format!("sort {}", one.name());
-                    let item = menu_choice(name, one.text(cx), one == sort);
-                    menu.item(item.on_click(move |_, _, cx| {
-                        this.update(cx, |this, cx| {
-                            this.sort = one;
-                            one.keep(cx);
-                            cx.notify();
-                        });
-                    }))
-                })
-            });
-        place("sort", button)
-    }
-    /// Whether sites stand as cards or in lines: the button names the other.
-    fn draw_layout(&self, cx: &mut Context<Self>) -> Div {
-        let (name, icon, text) = match self.in_lines {
-            true => ("layout cards", "grid_view", "sites.layoutCards"),
-            false => ("layout lines", "format_list_bulleted", "sites.layoutLines"),
+        let owner = draw_owner(self.owner, |this: &mut Self, owner| this.owner = owner, cx);
+        let layout = |this: &mut Self, in_lines, cx: &App| {
+            this.in_lines = in_lines;
+            Workspace::of(cx).store.choose(IN_LINES, &in_lines);
         };
-        let button = tool("layout", icon, cx.text(text)).on_click(cx.listener(|this, _, _, cx| {
-            this.in_lines = !this.in_lines;
-            Workspace::of(cx).store.choose(IN_LINES, &this.in_lines);
-            cx.notify();
-        }));
-        place(name, button)
-    }
-    /// The way to take the templates off the page, and to get them back.
-    pub(crate) fn draw_templates_menu(&self, cx: &mut Context<Self>) -> Div {
-        let (this, hidden) = (cx.entity(), self.no_templates);
-        let button = icon_button("templates", "more_vert", cx.text("sites.moreOptions"))
-            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
-                let item = match hidden {
-                    true => menu_choice("show-templates", cx.text("sites.showTemplates"), false),
-                    false => menu_words("hide-templates", cx.text("sites.hideTemplates")),
-                };
-                let this = this.clone();
-                menu.item(item.on_click(move |_, _, cx| {
-                    this.update(cx, |this, cx| {
-                        this.no_templates = !hidden;
-                        this.whole_gallery = false;
-                        Workspace::of(cx).store.choose(NO_TEMPLATES, &!hidden);
-                        cx.notify();
-                    });
-                }))
-            });
-        place("templates", button)
+        let sort = |this: &mut Self, sort: Sort, cx: &App| {
+            this.sort = sort;
+            sort.keep(SORT, cx);
+        };
+        let mut tools = vec![
+            draw_layout(self.in_lines, layout, cx).into_any_element(),
+            draw_sort(self.sort, sort, cx).into_any_element(),
+        ];
+        // Without the templates there is no line of theirs for it.
+        if self.start.is_away() {
+            tools.push(Start::draw_menu(self, cx).into_any_element());
+        }
+        let by = self.in_lines.then(|| self.sort.text(cx));
+        draw_title(title, None, owner, by, tools, (width, EDGE), cx)
     }
     /// The sites at the left of the one that is open.
     pub(crate) fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
         let title = cx.text(&format!("sites.view.{}", self.view));
         let make = icon_button("make", "add", cx.text("sites.create"))
-            .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
+            .on_click(cx.listener(|this, _, window, cx| Start::make_blank(this, window, cx)))
             .named("make");
         let head = self.lists.head(|this| &mut this.lists, title, make, cx);
         let sites = self.listed(cx);
@@ -355,7 +230,7 @@ impl Sites {
     }
 
     pub(crate) fn template_of(&self, site: &Site) -> Option<&str> {
-        self.files.get(&site.id)?.template.as_deref()
+        self.files.get(&site.id)?.template_id.as_deref()
     }
 
     pub(crate) fn draw_side(&self, cx: &mut Context<Self>) -> Div {
@@ -401,103 +276,35 @@ impl Sites {
 
     fn draw_page(&self, width: f32, cx: &mut Context<Self>) -> AnyElement {
         let words = self.search.read(cx).value().trim().to_lowercase();
-        let starts = self.view == "all" && words.is_empty() && !self.no_templates;
+        let starts = self.view == "all" && words.is_empty() && !self.start.is_away();
         let mut sites = self.listed(cx);
-        sites.retain(|site| self.is_of(site, self.owner));
+        sites.retain(|site| {
+            let file = self.files.get(&site.id);
+            self.owner.has(file.map(|file| file.is_mine()))
+        });
         let grid = Grid::of(width);
-        let rows = self.rows(&sites, starts, grid.cards, cx);
-        let heights: Rc<Vec<Size<Pixels>>> = Rc::new(
-            rows.iter()
-                .map(|row| {
-                    let height = match row {
-                        // As high as it was drawn: what the gallery holds has lines of its own.
-                        Row::Start if self.start_high > px(0.) => {
-                            return size(px(0.), self.start_high);
-                        }
-                        Row::Start => grid.strip(),
-                        Row::Title => TITLE,
-                        Row::Space(space) => *space,
-                        Row::Cards(_) => high(grid.card) + FOOT + GAP,
-                        Row::Section(_) => SECTION,
-                        Row::Line(_) => LINE,
-                        Row::State => STATE,
-                    };
-                    size(px(0.), px(height))
-                })
-                .collect(),
+        let rows = rows(
+            starts,
+            sites.len(),
+            (!self.in_lines).then_some(grid.cards),
+            // By their names they stand under no day.
+            |at| (self.sort != Sort::Title).then(|| self.section_of(&sites[at], cx)),
         );
-        let list = v_virtual_list(
-            cx.entity(),
-            "sites",
-            heights,
-            move |this, range, window, cx| {
-                range
-                    .map(|at| match &rows[at] {
-                        Row::Start => {
-                            let measured = measured(
-                                |this: &mut Self, room, cx| {
-                                    if (this.start_high - room.height).abs() > px(0.5) {
-                                        this.start_high = room.height;
-                                        cx.notify();
-                                    }
-                                },
-                                cx,
-                            );
-                            let start = this.draw_start(width, window, cx).child(measured);
-                            column().w_full().child(start).into_any_element()
-                        }
-                        Row::Title => this.draw_title(width, cx).into_any_element(),
-                        Row::Space(_) => div().into_any_element(),
-                        Row::Section(name) => div()
-                            .h(px(SECTION))
-                            .px(px(EDGE + 12.))
-                            .text_size(px(13.))
-                            .line_height(px(36.))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(cx.paint().on_surface_variant)
-                            .child(cx.text(&format!("sites.section.{name}")))
-                            .into_any_element(),
-                        Row::Cards(shown) => {
-                            let cards: Vec<_> = sites[shown.clone()]
-                                .iter()
-                                .map(|site| this.draw_card(site, grid.card, window, cx))
-                                .collect();
-                            row()
-                                .w_full()
-                                .items_start()
-                                .px(px(EDGE))
-                                .gap(px(GAP))
-                                .children(cards)
-                                .into_any_element()
-                        }
-                        Row::Line(at) => div()
-                            .px(px(EDGE))
-                            .child(this.draw_line(&sites[*at], width, cx))
-                            .into_any_element(),
-                        Row::State => {
-                            let state = this.state(&sites, cx);
-                            column().h(px(STATE)).children(state).into_any_element()
-                        }
-                    })
-                    .collect::<Vec<_>>()
-            },
-        )
-        .track_scroll(&self.scroll)
-        .pb(px(24.));
-        div()
-            .id("sites")
-            .size_full()
-            .child(list)
-            .on_key_down(|event: &KeyDownEvent, window, cx| {
-                match event.keystroke.key.as_str() {
-                    "down" => window.focus_next(cx),
-                    "up" => window.focus_prev(cx),
-                    _ => return,
-                }
-                cx.stop_propagation();
-            })
-            .vertical_scrollbar(&self.scroll)
-            .into_any_element()
+        let draw = move |this: &Self,
+                         row: &Row,
+                         at: usize,
+                         window: &mut Window,
+                         cx: &mut Context<Self>| match row {
+            Row::Title => this.draw_title(width, cx).into_any_element(),
+            Row::Cards(_) => this.draw_card(&sites[at], grid.card, window, cx),
+            Row::Line(_) => this.draw_line(&sites[at], width, cx),
+            _ => div()
+                .children(this.state(&sites, cx))
+                .size_full()
+                .into_any_element(),
+        };
+        let measures = (width, high(grid.card), strip(self.tiles(width)));
+        draw_page(self, rows, measures, &self.scroll, draw, cx)
     }
 
     /// What stands in the place of the sites where there are none.
@@ -523,7 +330,7 @@ impl Sites {
                     return Some(empty.named("empty").into_any_element());
                 }
                 let clear = small_button("clear-search")
-                    .worded(cx.text("sites.clearSearch"))
+                    .worded(cx.text("ui.start.clearSearch"))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.search
                             .update(cx, |field, cx| field.set_value("", window, cx));
@@ -536,34 +343,6 @@ impl Sites {
             }
             Loaded::Ready(_) => None,
         }
-    }
-
-    fn rows(&self, sites: &[Site], starts: bool, many: usize, cx: &App) -> Vec<Row> {
-        let mut rows = vec![];
-        if starts {
-            rows.push(Row::Start);
-        }
-        rows.push(Row::Title);
-        if sites.is_empty() {
-            rows.push(Row::State);
-        } else if self.in_lines {
-            rows.push(Row::Space(6.));
-            let mut section = None;
-            for (at, site) in sites.iter().enumerate() {
-                // By their names they stand under no day.
-                let own = (self.sort != Sort::Title).then(|| self.section_of(site, cx));
-                if own != section {
-                    rows.extend(own.map(Row::Section));
-                    section = own;
-                }
-                rows.push(Row::Line(at));
-            }
-        } else {
-            rows.push(Row::Space(8.));
-            let shown = |at: usize| Row::Cards(at..(at + many).min(sites.len()));
-            rows.extend((0..sites.len()).step_by(many).map(shown));
-        }
-        rows
     }
 
     fn is_chosen(&self, site: &Site, cx: &App) -> bool {
@@ -607,8 +386,6 @@ impl Sites {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let paint = cx.paint();
-        let chosen = self.is_chosen(site, cx);
         let version = site.updated_at.unwrap_or_default() as i64;
         let sheet = match picture(&cover_of(&site.id, version), window, cx) {
             Some(picture) => div().size_full().child(
@@ -620,75 +397,14 @@ impl Sites {
             ),
             None => cover::drawn(self.template_of(site), width - 2., (7., 0.)),
         };
-        let card = column()
-            .id(SharedString::from(site.id.clone()))
-            .flex_none()
-            .w(px(width))
-            .h(px(high(width) + FOOT))
-            .rounded(px(8.))
-            .border_1()
-            .border_color(if chosen {
-                paint.primary
-            } else {
-                paint.card_outline
-            })
-            .map(|card| {
-                if chosen {
-                    card.bg(paint.primary_container)
-                        .text_color(paint.on_primary_container)
-                } else {
-                    card.bg(paint.card)
-                        .hover(|card| card.border_color(paint.primary))
-                }
-            })
-            .focus_visible(|card| card.border_color(paint.focus_ring))
-            .child(
-                div()
-                    .flex_none()
-                    .w_full()
-                    .h(px(high(width) - 1.))
-                    .overflow_hidden()
-                    .border_b_1()
-                    .border_color(paint.divider_soft)
-                    .child(sheet.rounded_t(px(7.))),
-            )
-            .child(
-                column()
-                    .relative()
-                    .flex_1()
-                    .pl(px(12.))
-                    .pr(px(8.))
-                    .pt(px(12.))
-                    .child(self.draw_name(site, cx))
-                    .child(
-                        row()
-                            .h(px(24.))
-                            .pt(px(2.))
-                            .pr(px(32.))
-                            .gap(px(6.))
-                            .child(app_mark("sites", 20., cx))
-                            .child(
-                                div()
-                                    .min_w_0()
-                                    .text_size(px(12.))
-                                    .line_height(px(20.))
-                                    .text_color(paint.on_surface_variant)
-                                    .child(ows_ui::cut::cut(self.happened(site, cx))),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .absolute()
-                            .right(px(6.))
-                            .bottom(px(8.))
-                            .child(self.draw_more(site, cx)),
-                    ),
-            );
+        let says = self.says(site, self.happened(site, cx), cx);
+        let card = draw_card(says, sheet, (width, high(width)), cx);
         self.active(card, site, cx)
     }
 
-    /// The name. Under the pointer it says whether the site is out and where, which stands in its details as well.
-    fn draw_name(&self, site: &Site, cx: &App) -> Stateful<Div> {
+    /// What a card and a line show. Under the pointer the name says whether the site is out and where, which stands in
+    /// its details as well.
+    fn says(&self, site: &Site, when: SharedString, cx: &mut Context<Self>) -> Says {
         let state = match site.published {
             Some(_) => cx.text("sites.published"),
             None => cx.text("sites.draft"),
@@ -697,75 +413,23 @@ impl Sites {
             Some(address) => format!("/s/{address}").into(),
             None => cx.text("sites.noAddress"),
         };
-        let says = SharedString::from(format!("{state} \u{b7} {address}"));
-        div()
-            .id("name")
-            .min_w_0()
-            .line_height(px(18.))
-            .font_weight(ows_ui::MEDIUM)
-            .child(ows_ui::cut::cut(site.name.clone()))
-            .tip(says)
+        let about = SharedString::from(format!("{state} \u{b7} {address}"));
+        Says {
+            id: site.id.clone().into(),
+            name: Says::name(site.name.clone()).tip(about).into_any_element(),
+            mark: app_mark("sites", 20., cx),
+            when,
+            more: self.draw_more(site, cx).into_any_element(),
+            chosen: self.is_chosen(site, cx),
+        }
     }
 
     fn draw_line(&self, site: &Site, width: f32, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let chosen = self.is_chosen(site, cx);
-        let owner = match self.files.get(&site.id) {
-            Some(file) if file.mine => cx.text("sites.me"),
-            Some(file) => file.owner.clone().into(),
-            None => SharedString::default(),
-        };
-        let column_of = |text: SharedString| {
-            div()
-                .flex_none()
-                .w(px(COLUMN))
-                .pr(px(8.))
-                .text_color(paint.on_surface_variant)
-                .child(ows_ui::cut::cut(text))
-        };
-        let owner = (width >= NARROW).then(|| column_of(owner));
-        let line = row()
-            .id(SharedString::from(site.id.clone()))
-            .h(px(LINE))
-            .w_full()
-            .pl(px(12.))
-            .rounded(px(6.))
-            .when(!chosen, |line| {
-                line.hover(|line| line.bg(paint.state_hover))
-            })
-            .when(chosen, |line| {
-                line.bg(paint.primary_container)
-                    .text_color(paint.on_primary_container)
-            })
-            .focus_visible(|line| line.bg(paint.state_hover))
-            .child(app_mark("sites", 20., cx))
-            .child(
-                row()
-                    .flex_1()
-                    .min_w_0()
-                    .pl(px(14.))
-                    .pr(px(8.))
-                    .child(self.draw_name(site, cx)),
-            )
-            .children(owner)
-            .child(column_of(self.when(site, cx)))
-            .child(
-                row()
-                    .flex_none()
-                    .w(px(64.))
-                    .pr(px(8.))
-                    .justify_end()
-                    .child(self.draw_more(site, cx)),
-            );
+        let owner = self.files.get(&site.id).map(|file| file.owner(cx));
+        let says = self.says(site, self.when(site, cx), cx);
+        let line = draw_line(says, owner.unwrap_or_default(), width, cx);
         self.active(line, site, cx)
     }
-}
-
-/// A button of the line over the sites, in the page's larger size.
-fn tool(id: &'static str, icon: &str, label: SharedString) -> Button {
-    icon_button(id, icon, label)
-        .size(px(32.))
-        .icon(large(icon).min_size(px(24.)))
 }
 
 /// The picture the workspace makes of a site as its draft stood then.

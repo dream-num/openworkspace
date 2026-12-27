@@ -7,83 +7,28 @@ use crate::{
     soft::soft,
 };
 use gpui::{
-    AnyElement, App, Context, Div, Hsla, PathBuilder, SharedString, Stateful, Window, canvas, div,
-    hsla, point, prelude::*, px, rgb,
+    AnyElement, App, Context, Div, Hsla, SharedString, Window, div, hsla, prelude::*, px, rgb,
 };
-use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox};
-use ows_api::{
-    forms::{FormCreate, FormCreateInput, TemplatesList, TemplatesListInput, TemplatesListOutput},
-    office::{TemplateBuiltinGalleryOutput, template_builtin_gallery::Category},
+use gpui_component::{button::ButtonVariants, checkbox::Checkbox};
+use ows_api::forms::{
+    FormCreate, FormCreateInput, TemplatesList, TemplatesListInput, TemplatesListOutput,
 };
 use ows_ui::{
-    Calls, Named, Paints, Route, Words,
-    parts::{
-        Worded, button, column, framed, icon_button, input, lifted, quiet, row, symbol,
-        toast_problem,
+    Calls, Named, Route, Words,
+    parts::{Worded, button, column, input, quiet, row, symbol, toast_problem},
+    pieces::star,
+    start::{
+        GAP, Grid, NAMES, Shown, card, eye, high, is_hidden, kind_of, kinds, lines, new_mark,
+        over_card, pills,
     },
-    pieces::{pill, star},
 };
 use serde_json::Value;
 
 /// The head over the templates, and from which width on it is one line.
 const HEAD: f32 = 40.;
 const ROOMY: f32 = 960.;
-/// What stands under the picture of a template.
-const NAMES: f32 = 46.;
-
-/// The space between what stands beside each other.
-pub const GAP: f32 = 16.;
-/// The least room a template needs, and a card of a form, and the most that is good for a card.
-const TILE: f32 = 140.;
-const CARD: f32 = 226.;
-const WIDEST: f32 = 360.;
-
-/// How the page is divided. Each card takes the room of two templates, so that both stand on the same lines. Where that
-/// would be too much for one, as many cards as fit share the width.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Grid {
-    pub tiles: usize,
-    pub tile: f32,
-    pub cards: usize,
-    pub card: f32,
-}
-impl Grid {
-    pub fn of(width: f32) -> Self {
-        let fit = |least: f32| (((width + GAP) / (least + GAP)) as usize).max(1);
-        // Half pixels are what a screen can draw: the last one ends where the last one of the other line does.
-        let wide =
-            |many: usize| ((width - GAP * (many - 1) as f32) * 2. / many as f32).floor() / 2.;
-        let tiles = fit(TILE).clamp(2, 8);
-        let tile = wide(tiles);
-        let pair = tile * 2. + GAP;
-        let (cards, card) = if tiles.is_multiple_of(2) && pair <= WIDEST {
-            (tiles / 2, pair)
-        } else {
-            let cards = fit(CARD);
-            (cards, wide(cards))
-        };
-        Self {
-            tiles,
-            tile,
-            cards,
-            card,
-        }
-    }
-}
-/// How high a frame of this width is. All pictures are four to three and are shown whole, inside a line of one pixel.
-pub fn high(width: f32) -> f32 {
-    (width - 2.) * 0.75 + 2.
-}
-/// Templates one beside the other, and the next ones under them.
-fn lines(tiles: usize, mut cards: Vec<AnyElement>) -> Div {
-    let mut lines = column().gap(px(GAP));
-    while !cards.is_empty() {
-        let rest = cards.split_off(tiles.min(cards.len()));
-        lines = lines.child(row().items_start().gap(px(GAP)).children(cards));
-        cards = rest;
-    }
-    lines
-}
+/// How wide the picture of a template is where it is looked at.
+const LOOK: f32 = 422.;
 
 /// What the gallery shows of a template.
 pub struct Template {
@@ -163,7 +108,6 @@ impl Forms {
     /// The templates of the first page, or those of the gallery that are looked for.
     fn offered(&self, cx: &App) -> Vec<&Template> {
         let kinds = self.kinds(cx);
-        let own = |template: &Template| kind_of(&self.gallery, template);
         // A kind that is gone shows them all again.
         let chosen = self.kind.as_ref().filter(|_| self.whole_gallery);
         let chosen = chosen.filter(|id| kinds.iter().any(|(one, _)| one == *id));
@@ -172,50 +116,25 @@ impl Forms {
             false => String::new(),
         };
         let shown = |template: &&Template| {
-            let id = own(template);
+            let id = self.kind_of(template);
             let name = kinds.iter().find(|(one, _)| *one == id);
             let name = name
                 .map(|(_, name)| name.to_lowercase())
                 .unwrap_or_default();
-            !self.gallery.hidden.contains(&template.id)
+            !is_hidden(&self.gallery, &template.id)
                 && chosen.is_none_or(|chosen| *chosen == id)
                 && (template.named(cx).to_lowercase().contains(&words) || name.contains(&words))
         };
         self.templates.iter().filter(shown).collect()
     }
-    /// The kinds the shown templates are of, in the order of the page: the administrators' where they say it, and
-    /// otherwise as the kinds come in the list.
+    fn kind_of(&self, template: &Template) -> String {
+        kind_of(&self.gallery, &template.id, &template.category)
+    }
+    /// The kinds the shown templates are of, in the order of the page.
     fn kinds(&self, cx: &App) -> Vec<(String, SharedString)> {
-        let usual = |name: &str| cx.text(&format!("forms.category.{name}"));
-        let mut usuals: Vec<&str> = vec![];
-        for template in &self.templates {
-            if !usuals.contains(&template.category.as_str()) {
-                usuals.push(&template.category);
-            }
-        }
-        let shown = self.templates.iter();
-        let shown: Vec<_> = shown
-            .filter(|one| !self.gallery.hidden.contains(&one.id))
-            .collect();
-        let mut kinds: Vec<(i64, String, SharedString)> = vec![];
-        for template in &shown {
-            let id = kind_of(&self.gallery, template);
-            if kinds.iter().any(|(_, own, _)| *own == id) {
-                continue;
-            }
-            let group = self.gallery.categories.iter().find(|one| one.id == id);
-            let (place, name) = match group {
-                Some(group) => (group.position.unwrap_or(100), named(group, cx)),
-                None => {
-                    let at = usuals.iter().position(|one| *one == template.category);
-                    let place = 1000 + at.unwrap_or_default() as i64 * 10;
-                    (place, usual(&template.category))
-                }
-            };
-            kinds.push((place, id, name));
-        }
-        kinds.sort_by_key(|(place, ..)| *place);
-        kinds.into_iter().map(|(_, id, name)| (id, name)).collect()
+        let all = self.templates.iter();
+        let all = all.map(|one| (one.id.as_str(), one.category.as_str()));
+        kinds(&self.gallery, all, cx)
     }
 
     /// The height of what [`Self::draw_start`] draws, for the list it stands in.
@@ -260,7 +179,7 @@ impl Forms {
         let shown = offered.into_iter().take(most);
         cards.extend(shown.map(|template| self.draw_template(template, grid.tile, cx)));
         let none = cards.is_empty().then(|| {
-            quiet(cx.text("forms.templates.noMatches"), cx)
+            quiet(cx.text("ui.start.noMatches"), cx)
                 .h(px(36.))
                 .relative()
                 .named("no-templates")
@@ -296,7 +215,7 @@ impl Forms {
         };
         let gallery = (!self.templates.is_empty()).then(|| {
             soft(button("gallery"), cx)
-                .worded(cx.text("forms.templateGallery"))
+                .worded(cx.text("ui.start.gallery"))
                 .child(symbol(icon).size(px(18.)))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.whole_gallery = !this.whole_gallery;
@@ -384,26 +303,12 @@ impl Forms {
 
     /// The words that are looked for among the templates, and their kinds.
     fn draw_filters(&self, cx: &mut Context<Self>) -> Div {
-        let label = cx.text("forms.templates.search");
+        let label = cx.text("ui.start.search");
         let seek = soft(input(&self.seek, cx), cx).aria_label(label);
         let kinds = self.kinds(cx);
         let chosen = self.kind.clone();
         let chosen = chosen.filter(|id| kinds.iter().any(|(one, _)| one == id));
-        let all = (None, cx.text("forms.templates.allTypes"));
-        let kinds = kinds.into_iter().map(|(id, name)| (Some(id), name));
-        let pills = std::iter::once(all).chain(kinds).map(|(id, name)| {
-            let own = id.clone();
-            let key = id.as_deref().unwrap_or("all");
-            let key = key.trim_start_matches(USUAL).to_owned();
-            pill(SharedString::from(format!("kind {key}")), chosen == id, cx)
-                .label(name)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.kind = own.clone();
-                    cx.notify();
-                }))
-                .named(format!("kind {key}"))
-        });
-        let pills: Vec<_> = pills.collect();
+        let pills = pills(kinds, &chosen, |this: &mut Self, kind| this.kind = kind, cx);
         row()
             .h(px(36.))
             .gap(px(8.))
@@ -429,50 +334,27 @@ impl Forms {
         let Some(template) = self.templates.iter().find(|one| one.id == id) else {
             return;
         };
-        let (about, view) = (self.about_template(template, cx), cx.entity());
-        let (title, input, id) = (template.named(cx), template.makes(cx), id.to_owned());
-        window.open_dialog(cx, move |dialog, _, cx| {
-            let of = view.read(cx);
-            let shown = of.templates.iter().find(|one| one.id == id);
-            let sheet = shown.map(|one| one.cover.draw(420.));
-            let sheet = div()
-                .mx_auto()
-                .w(px(422.))
-                .h(px(high(422.)))
-                .overflow_hidden()
-                .rounded(px(8.))
-                .border_1()
-                .border_color(cx.paint().outline_variant)
-                .children(sheet);
-            let close = button("cancel")
-                .ghost()
-                .label(cx.text("forms.action.close"))
-                .on_click(|_, window, cx| window.close_dialog(cx));
-            let (maker, input) = (view.clone(), input.clone());
-            let make = button("confirm")
-                .primary()
-                .label(cx.text("forms.templates.use"))
-                .on_click(move |_, window, cx| {
-                    window.close_dialog(cx);
-                    maker.update(cx, |this, cx| this.make(input.clone(), window, cx));
-                });
-            framed(dialog, title.clone(), 620.)
-                .child(
-                    column()
-                        .gap(px(16.))
-                        .child(quiet(about.clone(), cx))
-                        .child(sheet)
-                        .named("template-look"),
-                )
-                .footer(
-                    row()
-                        .w_full()
-                        .gap(px(8.))
-                        .justify_end()
-                        .child(div().relative().child(close).named("cancel"))
-                        .child(div().relative().child(make).named("confirm")),
-                )
-        });
+        let shown = Shown {
+            name: template.named(cx),
+            about: self.about_template(template, cx),
+            more: vec![],
+            frame: (LOOK, high(LOOK)),
+            refused: false,
+        };
+        let (drawn, maker) = (cx.entity(), cx.entity());
+        let (input, id) = (template.makes(cx), id.to_owned());
+        shown.show(
+            move |_, cx| {
+                let all = &drawn.read(cx).templates;
+                let shown = all.iter().find(|one| one.id == id);
+                div().children(shown.map(|one| one.cover.draw(LOOK - 2.)))
+            },
+            move |window, cx| {
+                maker.update(cx, |this, cx| this.make(input.clone(), window, cx));
+            },
+            window,
+            cx,
+        );
     }
 
     pub(crate) fn make_blank(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -489,11 +371,12 @@ impl Forms {
             .size_full()
             .items_center()
             .justify_center()
+            .rounded(px(7.))
             .child(new_mark(56.));
         // The whole gallery says nothing under it, as on the page.
         let about = (!self.whole_gallery).then(|| cx.text("forms.blankLead"));
         let about = about.unwrap_or_default();
-        card("blank", sheet, (title, about), width, cx)
+        card("blank", sheet, (title, about), (width, high(width)), cx)
             .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
             .named("template blank")
             .into_any_element()
@@ -501,7 +384,7 @@ impl Forms {
 
     /// What kind of template it is, and how much it asks.
     fn about_template(&self, template: &Template, cx: &App) -> SharedString {
-        let id = kind_of(&self.gallery, template);
+        let id = self.kind_of(template);
         let kinds = self.kinds(cx);
         let kind = kinds.into_iter().find(|(one, _)| *one == id);
         let kind = kind.map(|(_, name)| name).unwrap_or_default();
@@ -514,44 +397,29 @@ impl Forms {
     fn draw_template(&self, template: &Template, width: f32, cx: &mut Context<Self>) -> AnyElement {
         let input = template.makes(cx);
         let about = self.about_template(template, cx);
-        let sheet = template.cover.draw(width - 2.);
+        let sheet = template.cover.draw(width - 2.).rounded(px(7.));
         let name = template.named(cx);
         let look = self.whole_gallery.then(|| {
-            let words = &[("name", name.as_ref().into())];
-            let label = cx.text_with("forms.templates.preview", words);
             let id = template.id.clone();
-            let look = soft(
-                icon_button(
-                    SharedString::from(format!("look {id}")),
-                    "visibility",
-                    label,
-                ),
-                cx,
-            )
-            .size(px(32.))
-            .border_1()
-            .bg(cx.paint().surface)
-            .on_click(cx.listener({
+            let look = cx.listener({
                 let id = id.clone();
                 move |this, _, window, cx| this.look_at(&id, window, cx)
-            }));
-            div()
-                .absolute()
-                .top(px(6.))
-                .right(px(6.))
-                .occlude()
-                .opacity(0.)
-                .group_hover("template", |look| look.opacity(1.))
-                .child(look)
-                .named(format!("look {id}"))
+            });
+            over_card(&id, eye(&id, &name, cx).on_click(look))
         });
-        card(&template.id, sheet, (name, about), width, cx)
-            .on_click(cx.listener(move |this, _, window, cx| {
-                this.make(input.clone(), window, cx);
-            }))
-            .children(look)
-            .named(format!("template {}", template.id))
-            .into_any_element()
+        card(
+            template.id.clone(),
+            sheet,
+            (name, about),
+            (width, high(width)),
+            cx,
+        )
+        .on_click(cx.listener(move |this, _, window, cx| {
+            this.make(input.clone(), window, cx);
+        }))
+        .children(look)
+        .named(format!("template {}", template.id))
+        .into_any_element()
     }
 }
 impl Template {
@@ -577,127 +445,6 @@ fn said(id: &str, part: &str, words: &str, cx: &App) -> SharedString {
     }
 }
 
-/// Before the name of a kind that no administrator made.
-const USUAL: &str = "default:";
-/// The kind of a template: the group administrators put it in, or its own.
-fn kind_of(gallery: &TemplateBuiltinGalleryOutput, template: &Template) -> String {
-    // The last group that names it has it, as on the page.
-    let mut groups = gallery.categories.iter().rev();
-    let group = groups.find(|group| group.starter_ids.contains(&template.id));
-    match group {
-        Some(group) => group.id.clone(),
-        None => format!("{USUAL}{}", template.category),
-    }
-}
-/// What a group is called: a kind of the product in the reader's language, with whose it is.
-fn named(group: &Category, cx: &App) -> SharedString {
-    let name = match &group.default_category {
-        Some(usual) if *usual == group.name => cx.text(&format!("forms.category.{usual}")),
-        _ => group.name.clone().into(),
-    };
-    let whose = match &group.department_name {
-        Some(department) => department.clone().into(),
-        None => cx.text(match group.scope.as_str() {
-            "deployment" => "forms.templates.scope.deployment",
-            "department" => "forms.templates.scope.department",
-            _ => "forms.templates.scope.organization",
-        }),
-    };
-    format!("{name} \u{b7} {whose}").into()
-}
-
-/// The sign of what is new, in the colors of the workspace: `NewMark` of the page.
-fn new_mark(size: f32) -> gpui::Canvas<()> {
-    let parts: [(u32, &[(f32, f32)]); 4] = [
-        (
-            0xfd8b3f,
-            &[(0., 23.5), (24., 23.5), (24., 32.5), (0., 32.5)],
-        ),
-        (
-            0x02b6ca,
-            &[(23.5, 32.), (32.5, 32.), (32.5, 56.), (23.5, 56.)],
-        ),
-        (
-            0x5c99ff,
-            &[(23.5, 23.5), (56., 23.5), (56., 32.5), (23.5, 32.5)],
-        ),
-        (
-            0xb37af6,
-            &[(23.5, 0.), (32.5, 0.), (32.5, 23.5), (23.5, 32.5)],
-        ),
-    ];
-    canvas(
-        |_, _, _| (),
-        move |place, (), window, _| {
-            for (color, corners) in parts {
-                let at = |(x, y): (f32, f32)| {
-                    let one = size / 56.;
-                    place.origin + point(px(x * one), px(y * one))
-                };
-                let mut path = PathBuilder::fill();
-                path.move_to(at(corners[0]));
-                for corner in &corners[1..] {
-                    path.line_to(at(*corner));
-                }
-                path.close();
-                if let Ok(path) = path.build() {
-                    window.paint_path(path, rgb(color));
-                }
-            }
-        },
-    )
-    .size(px(size))
-}
-
-/// A picture with its name under it, on the ground of the page.
-fn card(
-    id: &str,
-    sheet: Div,
-    (name, about): (SharedString, SharedString),
-    width: f32,
-    cx: &App,
-) -> Stateful<Div> {
-    let paint = cx.paint();
-    column()
-        .id(SharedString::from(id.to_owned()))
-        .role(gpui::Role::Button)
-        .aria_label(name.clone())
-        .tab_index(0)
-        .group("template")
-        .relative()
-        .flex_none()
-        .w(px(width))
-        .cursor_pointer()
-        .child(
-            div()
-                .h(px(high(width)))
-                .overflow_hidden()
-                .rounded(px(8.))
-                .border_1()
-                .border_color(paint.card_outline)
-                .bg(paint.card)
-                .group_hover("template", |sheet| {
-                    sheet.border_color(paint.primary).shadow(lifted())
-                })
-                .child(sheet.rounded(px(7.))),
-        )
-        .child(
-            column()
-                .h(px(NAMES))
-                .pt(px(6.))
-                .child(
-                    div()
-                        .truncate()
-                        .text_size(px(13.))
-                        .line_height(px(20.))
-                        .font_weight(ows_ui::MEDIUM)
-                        .child(ows_ui::cut::cut(name)),
-                )
-                .child(quiet(about, cx).truncate()),
-        )
-        .focus_visible(|card| card.rounded(px(8.)).bg(paint.state_hover))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -721,17 +468,5 @@ mod tests {
                 assert!(texts[&id].is_string(), "{id}");
             }
         }
-    }
-
-    #[test]
-    fn cards_stand_on_the_lines_of_the_templates() {
-        let grid = Grid::of(1074.);
-        assert_eq!((grid.tiles, grid.cards), (6, 3));
-        assert_eq!(grid.card, grid.tile * 2. + GAP);
-        // Two templates of a narrow window would be too much for one card.
-        let narrow = Grid::of(785.);
-        assert_eq!((narrow.tiles, narrow.cards), (5, 3));
-        assert_eq!((Grid::of(700.).tiles, Grid::of(700.).cards), (4, 2));
-        assert_eq!((Grid::of(400.).tiles, Grid::of(60.).cards), (2, 1));
     }
 }

@@ -1,19 +1,15 @@
-//! The templates the organization published for sites, beside those of the product. The page's `TemplateRow.tsx`.
+//! The templates the organization published for a kind of file, beside those of the product.
 
-use crate::{
-    Sites, cover,
-    start::{Shown, card, high},
+use super::{
+    Shown, card, eye,
+    gallery::{Start, Starts, whose},
+    over_card,
 };
+use crate::{Calls, Named, Paints, Words, parts::row, pick::choice_button, picture::picture};
 use gpui::{AnyElement, App, Context, Div, ObjectFit, SharedString, Window, div, prelude::*, px};
 use ows_api::office::{
     TemplateOrgCover, TemplateOrgCoverInput, TemplateOrgList, TemplateOrgListInput, TemplateOrgUse,
     TemplateOrgUseInput, template_org_list::Org as Template,
-};
-use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
-    parts::{row, toast_problem},
-    pick::choice_button,
-    picture::picture,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -26,7 +22,7 @@ const SCOPES: [&str; 3] = ["deployment", "organization", "department"];
 const WAITS: (u64, u64) = (1, 15);
 
 #[derive(Default)]
-pub struct Organization {
+pub struct Published {
     templates: Vec<Template>,
     /// Whether they are shown in the place of the product's.
     pub shown: bool,
@@ -35,17 +31,6 @@ pub struct Organization {
     /// The pictures that came, and the templates one was asked for.
     pictures: HashMap<String, SharedString>,
     asked: HashSet<String>,
-}
-impl Organization {
-    pub fn is_empty(&self) -> bool {
-        self.templates.is_empty()
-    }
-    /// Those that are for the chosen people.
-    fn scoped(&self) -> impl Iterator<Item = &Template> {
-        let chosen = self.scope.as_deref();
-        let all = self.templates.iter();
-        all.filter(move |one| chosen.is_none_or(|scope| scope == scope_of(one)))
-    }
 }
 
 fn scope_of(template: &Template) -> &str {
@@ -63,36 +48,61 @@ fn key(template: &Template) -> String {
 }
 /// What stands under its name: its category, and whose it is.
 fn about(template: &Template, cx: &App) -> SharedString {
-    let whose = match &template.department_name {
-        Some(department) => department.clone().into(),
-        None => cx.text(&format!("sites.templates.scope.{}", scope_of(template))),
-    };
+    let whose = whose(template.department_name.as_deref(), scope_of(template), cx);
     format!("{} \u{b7} {whose}", template.category).into()
 }
 
-impl Sites {
-    pub(crate) fn read_templates(&self, cx: &mut Context<Self>) {
+/// The picture of a template in a frame of this size, once it is there.
+fn kept(
+    data: Option<&SharedString>,
+    (width, high): (f32, f32),
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<Div> {
+    let picture = picture(data?, window, cx)?;
+    let picture = picture
+        .w(px(width - 2.))
+        .h(px(high - 2.))
+        .rounded(px(7.))
+        .object_fit(ObjectFit::Cover);
+    Some(div().size_full().child(picture))
+}
+
+impl Published {
+    pub fn is_empty(&self) -> bool {
+        self.templates.is_empty()
+    }
+    /// Those that are for the chosen people.
+    fn scoped(&self) -> impl Iterator<Item = &Template> {
+        let chosen = self.scope.as_deref();
+        let all = self.templates.iter();
+        all.filter(move |one| chosen.is_none_or(|scope| scope == scope_of(one)))
+    }
+
+    pub fn read<V: Starts>(&self, kind: &str, cx: &mut Context<V>) {
         let input = TemplateOrgListInput {
-            kind: Some("site".into()),
+            kind: Some(kind.into()),
             ..Default::default()
         };
-        cx.read::<TemplateOrgList>("site", input, |this, answer, cx| {
+        cx.read::<TemplateOrgList>(kind, input, |view, answer, cx| {
             if let Ok(templates) = answer {
-                this.organization.templates = templates;
-                this.organization.shown &= !this.organization.is_empty();
+                let this = &mut view.start_mut().published;
+                this.shown &= !templates.is_empty();
+                this.templates = templates;
                 cx.notify();
             }
         });
     }
 
     /// The product's templates or the organization's. There is no choice without any of the organization.
-    pub(crate) fn draw_sources(&self, cx: &mut Context<Self>) -> Option<Div> {
-        if self.organization.is_empty() {
+    pub fn draw_tabs<V: Starts>(view: &V, cx: &mut Context<V>) -> Option<Div> {
+        let this = &view.start().published;
+        if this.is_empty() {
             return None;
         }
         let paint = cx.paint();
-        let sources = [("general", false), ("organization", true)].map(|(name, own)| {
-            let shown = self.organization.shown == own;
+        let tabs = [("general", false), ("organization", true)].map(|(name, own)| {
+            let shown = this.shown == own;
             let count = own.then(|| {
                 row()
                     .justify_center()
@@ -103,7 +113,7 @@ impl Sites {
                     .bg(paint.surface)
                     .text_color(paint.on_surface)
                     .text_size(px(11.))
-                    .child(self.organization.templates.len().to_string())
+                    .child(this.templates.len().to_string())
             });
             row()
                 .id(name)
@@ -116,7 +126,7 @@ impl Sites {
                 .rounded(px(6.))
                 .cursor_pointer()
                 .text_size(px(13.))
-                .font_weight(ows_ui::MEDIUM)
+                .font_weight(crate::MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .map(|tab| match shown {
                     true => tab.bg(paint.primary).text_color(paint.on_primary),
@@ -124,49 +134,44 @@ impl Sites {
                         .hover(|tab| tab.bg(paint.state_hover))
                         .focus_visible(|tab| tab.bg(paint.state_hover)),
                 })
-                .child(cx.text(&format!("sites.templates.{name}")))
+                .child(cx.text(&format!("ui.start.{name}")))
                 .children(count)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.organization.shown = own;
-                    this.look_anew(window, cx);
+                .on_click(cx.listener(move |view, _, window, cx| {
+                    let start = view.start_mut();
+                    start.published.shown = own;
+                    start.look_anew(window, cx);
+                    cx.notify();
                 }))
                 .named(format!("templates {name}"))
         });
-        Some(row().flex_none().gap(px(4.)).mr(px(2.)).children(sources))
+        Some(row().flex_none().gap(px(4.)).mr(px(2.)).children(tabs))
     }
 
     /// Whom the shown templates are published for.
-    pub(crate) fn draw_scope(&self, cx: &mut Context<Self>) -> Div {
-        let of = |scope: &str| {
-            let mut all = self.organization.templates.iter();
-            all.any(|one| scope_of(one) == scope)
-        };
+    pub fn draw_scope<V: Starts>(view: &V, cx: &mut Context<V>) -> Div {
+        let this = &view.start().published;
+        let of = |scope: &str| this.templates.iter().any(|one| scope_of(one) == scope);
         let there = SCOPES.into_iter().filter(|scope| of(scope));
         let there = there.map(|scope| {
-            let text = cx.text(&format!("sites.templates.scope.{scope}"));
+            let text = cx.text(&format!("ui.start.scope.{scope}"));
             (Some(scope.to_owned()), text)
         });
-        let all = (None, cx.text("sites.templates.allScopes"));
+        let all = (None, cx.text("ui.start.allScopes"));
         let choices = std::iter::once(all).chain(there).collect();
-        let this = cx.entity();
-        choice_button(
-            "scope",
-            &self.organization.scope,
-            choices,
-            move |scope, _, cx| {
-                this.update(cx, |this, cx| {
-                    this.organization.scope = scope;
-                    this.kind = None;
-                    cx.notify();
-                });
-            },
-        )
+        let view = cx.entity();
+        choice_button("scope", &this.scope, choices, move |scope, _, cx| {
+            view.update(cx, |view, cx| {
+                let start = view.start_mut();
+                (start.published.scope, start.kind) = (scope, None);
+                cx.notify();
+            });
+        })
     }
 
     /// The kinds of the templates for those people, as they come.
-    pub(crate) fn kinds_of_organization(&self, cx: &App) -> Vec<(String, SharedString)> {
+    pub fn kinds(&self, cx: &App) -> Vec<(String, SharedString)> {
         let mut kinds: Vec<(String, SharedString)> = vec![];
-        for template in self.organization.scoped() {
+        for template in self.scoped() {
             let id = kind_of(template);
             if !kinds.iter().any(|(one, _)| *one == id) {
                 kinds.push((id, about(template, cx)));
@@ -176,17 +181,16 @@ impl Sites {
     }
 
     /// Their cards, at most `most`. `words` and `kind` are what is looked for in the gallery.
-    pub(crate) fn draw_organization(
-        &self,
+    pub fn draw<V: Starts>(
+        view: &V,
         (words, kind): (&str, Option<&str>),
         most: usize,
-        width: f32,
+        frame: (f32, f32),
         window: &mut Window,
-        cx: &mut Context<Self>,
+        cx: &mut Context<V>,
     ) -> Vec<AnyElement> {
-        let shown: Vec<_> = self
-            .organization
-            .scoped()
+        let all = view.start().published.scoped();
+        let shown: Vec<_> = all
             .filter(|one| kind.is_none_or(|kind| kind == kind_of(one)))
             .filter(|one| {
                 let says = [&one.title, &one.description, about(one, cx).as_ref()]
@@ -199,82 +203,71 @@ impl Sites {
             .collect();
         shown
             .into_iter()
-            .map(|template| self.draw_published(template, width, window, cx))
+            .map(|template| Self::draw_card(view, template, frame, window, cx))
             .collect()
     }
 
-    fn draw_published(
-        &self,
+    fn draw_card<V: Starts>(
+        view: &V,
         template: Template,
-        width: f32,
+        frame: (f32, f32),
         window: &mut Window,
-        cx: &mut Context<Self>,
+        cx: &mut Context<V>,
     ) -> AnyElement {
-        if !self.organization.asked.contains(&key(&template)) {
+        let start = view.start();
+        if !start.published.asked.contains(&key(&template)) {
             let asked = template.clone();
-            cx.defer_in(window, move |this, _, cx| {
-                if this.organization.asked.insert(key(&asked)) {
-                    this.read_picture(asked, WAITS.0, cx);
+            cx.defer_in(window, move |view, _, cx| {
+                if view.start_mut().published.asked.insert(key(&asked)) {
+                    Self::read_picture(asked, WAITS.0, cx);
                 }
             });
         }
         let says = (template.title.clone().into(), about(&template, cx));
-        let id = SharedString::from(template.id.clone());
-        let sheet = self.sheet_of(&template, width - 2., window, cx);
+        let known = start.published.pictures.get(&key(&template));
+        let sheet = kept(known, frame, window, cx)
+            .unwrap_or_else(|| view.unseen(&template.preview, frame, cx));
         let title = template.title.clone();
-        let look = self.whole_gallery.then(|| {
+        let look = start.whole.then(|| {
             let of = template.clone();
-            self.draw_look(&title, &template.id, cx, move |this, window, cx| {
-                this.look_at_published(&of, window, cx);
-            })
+            let look = cx.listener(move |view, _, window, cx| Self::look_at(view, &of, window, cx));
+            over_card(&template.id, eye(&template.id, &title, cx).on_click(look))
         });
-        let card = card(id, sheet, says, width, cx).children(look);
-        let id = template.id;
-        self.starts(card, cx, move |this, window, cx| {
-            this.make_published(&id, window, cx);
-        })
-        .named(format!("template {title}"))
-        .into_any_element()
+        let card = card(template.id.clone(), sheet, says, frame, cx).children(look);
+        start
+            .offers(card, cx, move |view, window, cx| {
+                Self::make(view, &template.id, window, cx);
+            })
+            .named(format!("template {title}"))
+            .into_any_element()
     }
-    fn sheet_of(&self, template: &Template, width: f32, window: &mut Window, cx: &mut App) -> Div {
-        let known = self.organization.pictures.get(&key(template));
-        match known.and_then(|data| picture(data, window, cx)) {
-            Some(picture) => div().size_full().child(
-                picture
-                    .size_full()
-                    .rounded(px(7.))
-                    .object_fit(ObjectFit::Cover),
-            ),
-            None => cover::drawn(None, width, (7., 7.)),
-        }
-    }
-
     /// Asks for the picture of a template, and again as long as the workspace is making it and the templates are shown.
-    fn read_picture(&mut self, template: Template, wait: u64, cx: &mut Context<Self>) {
+    fn read_picture<V: Starts>(template: Template, wait: u64, cx: &mut Context<V>) {
         let input = TemplateOrgCoverInput {
             id: template.id.clone(),
             version: template.version,
             managed_only: None,
         };
-        cx.call::<TemplateOrgCover>(input, move |this, answer, cx| {
+        cx.call::<TemplateOrgCover>(input, move |view, answer, cx| {
             let Ok(answer) = answer else {
                 return;
             };
             match (answer.state.as_str(), answer.image) {
                 ("ready", Some(image)) => {
-                    let pictures = &mut this.organization.pictures;
+                    let pictures = &mut view.start_mut().published.pictures;
                     pictures.insert(key(&template), image.into());
                     cx.notify();
                 }
                 ("queued", _) => {
-                    cx.spawn(async move |this, cx| {
+                    cx.spawn(async move |view, cx| {
                         let timer = cx.background_executor().timer(Duration::from_secs(wait));
                         timer.await;
-                        let _ = this.update(cx, |this, cx| {
-                            if this.organization.shown {
-                                this.read_picture(template, (wait * 2).min(WAITS.1), cx);
+                        let _ = view.update(cx, |view, cx| {
+                            let this = &mut view.start_mut().published;
+                            if this.shown {
+                                Self::read_picture(template, (wait * 2).min(WAITS.1), cx);
                             } else {
-                                this.organization.asked.remove(&key(&template));
+                                this.asked.remove(&key(&template));
                             }
                         });
                     })
@@ -285,61 +278,42 @@ impl Sites {
         });
     }
 
-    fn look_at_published(
-        &mut self,
-        template: &Template,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn look_at<V: Starts>(view: &V, template: &Template, window: &mut Window, cx: &mut Context<V>) {
         let more = [&template.preview, &template.description];
         let more = more.into_iter().filter(|text| !text.trim().is_empty());
-        let (of, view, id) = (template.clone(), cx.entity(), template.id.clone());
+        let (frame, of) = (view.look(window), template.clone());
         let shown = Shown {
             name: template.title.clone().into(),
             about: about(template, cx),
             more: more.map(|text| text.clone().into()).collect(),
+            frame,
+            refused: view.start().refusal().is_some(),
         };
-        self.show(
-            shown,
-            move |width, window, cx| {
-                let known = view.read(cx).organization.pictures.get(&key(&of)).cloned();
-                match known.and_then(|data| picture(&data, window, cx)) {
-                    Some(picture) => div().size_full().child(
-                        picture
-                            .w(px(width - 2.))
-                            .h(px(high(width) - 2.))
-                            .rounded(px(7.))
-                            .object_fit(ObjectFit::Cover),
-                    ),
-                    None => cover::drawn(None, width - 2., (7., 7.)),
-                }
+        let (drawn, maker, id) = (cx.entity(), cx.entity(), template.id.clone());
+        shown.show(
+            move |window, cx| {
+                let pictures = &drawn.read(cx).start().published.pictures;
+                let known = pictures.get(&key(&of)).cloned();
+                let sheet = kept(known.as_ref(), frame, window, cx);
+                sheet.unwrap_or_else(|| drawn.read(cx).unseen(&of.preview, frame, cx))
             },
-            move |this, window, cx| this.make_published(&id, window, cx),
+            move |window, cx| {
+                maker.update(cx, |view, cx| Self::make(view, &id, window, cx));
+            },
             window,
             cx,
         );
     }
 
-    /// Makes a site of a published template and opens its editor.
-    fn make_published(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        if self.making {
-            return;
-        }
-        self.making = true;
+    /// Makes a file of a published template and opens its editor.
+    fn make<V: Starts>(view: &mut V, id: &str, window: &mut Window, cx: &mut Context<V>) {
         let input = TemplateOrgUseInput {
             id: id.to_owned(),
             ..Default::default()
         };
-        cx.call_in::<TemplateOrgUse>(window, input, |this, answer, window, cx| {
-            this.making = false;
-            match answer {
-                Ok(site) => {
-                    Workspace::expect_file(&site.id, &site.name, "site", cx);
-                    ows_ui::open(ows_ui::Route::of(["file", &site.id]), window, cx);
-                }
-                Err(error) => toast_problem(&error, window, cx),
-            }
-            this.read(cx);
+        Start::begin(view, window, cx, move |api| {
+            let file = api.call::<TemplateOrgUse>(&input)?;
+            Ok((file.id, file.name))
         });
     }
 }
@@ -356,7 +330,7 @@ mod tests {
             scope: scope.map(str::to_owned),
             ..Default::default()
         };
-        let mut all = Organization {
+        let mut all = Published {
             templates: vec![of("t1", None), of("t2", Some("department"))],
             ..Default::default()
         };

@@ -6,9 +6,7 @@ use crate::{
     access::is_open,
     by, copy_link, cover,
     home::{cover_of, preview_of},
-    published_at,
-    start::high,
-    with,
+    published_at, with,
 };
 use gpui::{
     AnyElement, App, Context, Div, FontWeight, IntoElement, ObjectFit, ParentElement, Pixels,
@@ -32,6 +30,7 @@ use ows_ui::{
         small_button, symbol, tiny_icon_button, toast, toast_problem, waiting,
     },
     picture::picture,
+    start::high,
 };
 
 /// The space beside the picture in the details, and the most the picture grows to.
@@ -211,7 +210,7 @@ impl Detail {
             None => {
                 let sites = self.sites.upgrade();
                 let file = sites.and_then(|sites| sites.read(cx).files.get(&project.id).cloned());
-                let template = file.and_then(|file| file.template);
+                let template = file.and_then(|file| file.template_id);
                 cover::drawn(template.as_deref(), wide - 2., (7., 7.))
             }
         };

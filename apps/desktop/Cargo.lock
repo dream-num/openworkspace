@@ -6613,6 +6613,7 @@ dependencies = [
  "ows-mail",
  "ows-meet",
  "ows-notices",
+ "ows-office",
  "ows-projects",
  "ows-security",
  "ows-shell",
@@ -6814,6 +6815,19 @@ dependencies = [
  "ows-shell",
  "ows-ui",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ows-office"
+version = "0.1.0"
+dependencies = [
+ "gpui",
+ "gpui-component",
+ "ows-api",
+ "ows-client",
+ "ows-shell",
+ "ows-ui",
  "serde_json",
 ]
 

@@ -115,7 +115,7 @@ impl Forms {
             let hint = cx.text(hint);
             cx.new(|cx| InputState::new(window, cx).placeholder(hint))
         };
-        let seek = field("forms.templates.search", window, cx);
+        let seek = field("ui.start.search", window, cx);
         let describe = field("forms.home.aiPromptPlaceholder", window, cx);
         let typed = |field: &Entity<InputState>, cx: &mut Context<Self>| {
             cx.subscribe(field, |_, _, event, cx| {

@@ -4,7 +4,7 @@ use crate::{
     Forms,
     cover::{self, Cover},
     place, place_of,
-    start::{GAP, Grid, color, high},
+    start::color,
 };
 use gpui::{
     AnyElement, App, Context, Div, FontWeight, Hsla, KeyDownEvent, ObjectFit, Pixels, Role,
@@ -29,6 +29,7 @@ use ows_ui::{
     },
     picture::picture,
     pieces::{finder, segment, segments, soft_tile},
+    start::{GAP, Grid, high},
     tip::Tip,
     workspace::open_in_browser,
 };

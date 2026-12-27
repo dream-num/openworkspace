@@ -37,6 +37,7 @@ ows-knowledge = { path = "../apps/knowledge" }
 ows-mail = { path = "../apps/mail" }
 ows-meet = { path = "../apps/meet" }
 ows-notices = { path = "../apps/notices" }
+ows-office = { path = "../apps/office" }
 ows-projects = { path = "../apps/projects" }
 ows-security = { path = "../apps/security" }
 ows-shell = { path = "../shell" }

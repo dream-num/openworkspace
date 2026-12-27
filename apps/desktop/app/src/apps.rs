@@ -8,7 +8,7 @@ pub fn all() -> Vec<Entry> {
     // Files open from every app, and have no place on the rail.
     ows_files::offer();
     // Those that stand on the rail at first come in the page's order (`interfaces/slack/arrange/navigation.ts`).
-    vec![
+    let mut all = vec![
         ows_workbench::entry(),
         ows_chat::entry(),
         ows_drive::entry(),
@@ -32,5 +32,10 @@ pub fn all() -> Vec<Entry> {
         ows_agents::connect(),
         ows_agents::learning(),
         ows_security::entry(),
-    ]
+    ];
+    // What Office makes stands after the files, as in the page's list of all apps.
+    let files = all.iter().position(|entry| entry.id == "drive");
+    let after = files.map_or(all.len(), |at| at + 1);
+    all.splice(after..after, ows_office::entries());
+    all
 }

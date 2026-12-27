@@ -51,6 +51,7 @@ pub mod report;
 pub mod route;
 pub mod said;
 pub mod setup;
+pub mod start;
 pub mod switch;
 pub mod telephone;
 pub mod texts;
