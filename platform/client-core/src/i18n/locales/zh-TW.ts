@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "標示為已完成",
   "workspace.attention.defaultText.approve": "核准",
   "workspace.attention.defaultText.decline": "拒絕",
+  "workspace.attention.defaultText.reject": "拒絕",
   "workspace.decline": "拒絕",
   "workspace.attention.defaultText.confirm": "確認",
   "workspace.account.confirmPassword": "確認",

@@ -273,7 +273,7 @@ export function attentionText(t: Translate, item: Partial<Pick<AttentionItemView
 const attentionDefaults: Record<string, string> = {
   "Action: drive.file.update": "updateFile",
   "Action: approvals.request.decide": "decideApproval",
-  Approve: "approve", Decline: "decline", Confirm: "confirm", Discard: "discard", "Open request": "openRequest",
+  Approve: "approve", Decline: "decline", Reject: "reject", Confirm: "confirm", Discard: "discard", "Open request": "openRequest",
   "Mark completed": "markCompleted",
   Accept: "accept", "Open in app": "openApp", "Undo change": "undo",
   "Compare changes": "compareChanges",

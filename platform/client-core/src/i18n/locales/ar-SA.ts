@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "وضع علامة مكتمل",
   "workspace.attention.defaultText.approve": "موافقة",
   "workspace.attention.defaultText.decline": "رفض",
+  "workspace.attention.defaultText.reject": "رفض",
   "workspace.decline": "رفض",
   "workspace.attention.defaultText.confirm": "تأكيد",
   "workspace.account.confirmPassword": "تأكيد",

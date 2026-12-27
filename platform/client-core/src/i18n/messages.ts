@@ -202,6 +202,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "Mark completed",
   "workspace.attention.defaultText.approve": "Approve",
   "workspace.attention.defaultText.decline": "Decline",
+  "workspace.attention.defaultText.reject": "Reject",
   "workspace.attention.defaultText.confirm": "Confirm",
   "workspace.attention.defaultText.discard": "Discard",
   "workspace.attention.defaultText.openRequest": "Open request",

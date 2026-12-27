@@ -50,6 +50,24 @@ test("a decision is made in its tile, the next one takes its place, and the head
   }
 });
 
+test("a decision written in English has both its answers in the reader's language", async ({ page, request }) => {
+  const title = `Raise the test budget ${Date.now()}`;
+  const answer = (id: string, label: string) => ({ id, label, capability: "notifications.attention.act", fingerprint: title });
+  const { preferences: { uiLocale } } = await preferences(request);
+  await capability(request, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: uiLocale.version } } });
+  const { ids } = await tool(request, "notifications_attention_create", {
+    kind: "admin.incident.open", title, level: "P1", decision: true, actions: [{ ...answer("confirm", "Approve"), primary: true }, answer("discard", "Reject")],
+  }) as { ids: string[] };
+  try {
+    await open(page, request, ["notifications.decisions", "medium"]);
+    const decisions = tile(page, "notifications.decisions");
+    await expect(decisions.getByRole("button", { name: "\u6279\u51c6", exact: true })).toBeVisible();
+    await expect(decisions.getByRole("button", { name: "\u62d2\u7edd", exact: true })).toBeVisible();
+  } finally {
+    await tool(request, "notifications_notification_remove", { ids });
+  }
+});
+
 test("a to-do is finished, dated, renamed and added where it stands, and each can be undone", async ({ page, request }) => {
   const stamp = Date.now();
   const title = "Check figures " + stamp;

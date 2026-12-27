@@ -202,6 +202,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "标记为已完成",
   "workspace.attention.defaultText.approve": "批准",
   "workspace.attention.defaultText.decline": "拒绝",
+  "workspace.attention.defaultText.reject": "拒绝",
   "workspace.attention.defaultText.confirm": "确认",
   "workspace.attention.defaultText.discard": "丢弃",
   "workspace.attention.defaultText.openRequest": "打开请求",

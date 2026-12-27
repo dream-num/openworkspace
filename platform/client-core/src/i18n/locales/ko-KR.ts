@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "완료로 표시",
   "workspace.attention.defaultText.approve": "승인",
   "workspace.attention.defaultText.decline": "거절",
+  "workspace.attention.defaultText.reject": "거절",
   "workspace.decline": "거절",
   "workspace.attention.defaultText.confirm": "확인",
   "workspace.account.confirmPassword": "확인",

@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "علامت‌گذاری به‌عنوان تکمیل‌شده",
   "workspace.attention.defaultText.approve": "تأیید",
   "workspace.attention.defaultText.decline": "رد",
+  "workspace.attention.defaultText.reject": "رد",
   "workspace.decline": "رد",
   "workspace.attention.defaultText.confirm": "تأیید",
   "workspace.account.confirmPassword": "تأیید",

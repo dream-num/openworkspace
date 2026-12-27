@@ -10,11 +10,12 @@ use serde_json::Value;
 pub const PENDING_CHANGE: &str = "copilot.pending_change";
 
 /// Sentences the server and older records hold in English, and their texts.
-const SENTENCES: [(&str, &str); 25] = [
+const SENTENCES: [(&str, &str); 26] = [
     ("Action: drive.file.update", "updateFile"),
     ("Action: approvals.request.decide", "decideApproval"),
     ("Approve", "approve"),
     ("Decline", "decline"),
+    ("Reject", "reject"),
     ("Confirm", "confirm"),
     ("Discard", "discard"),
     ("Open request", "openRequest"),
@@ -387,6 +388,9 @@ mod tests {
         let say = |text| sentence(Language::English, text).to_string();
         assert_eq!(say("Action: mail.message.send"), "Send an email");
         assert_eq!(say("Approve"), "Approve");
+        for word in ["Approve", "Decline", "Reject"] {
+            assert_ne!(sentence(Language::Chinese, word), word);
+        }
         assert_eq!(say("notes.txt"), "notes.txt");
         let label = |input| capability(Language::English, "drive.folder.create", None, input);
         let drive = serde_json::json!({ "name": "x", "project": true });

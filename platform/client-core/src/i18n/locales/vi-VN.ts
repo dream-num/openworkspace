@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "Đánh dấu hoàn tất",
   "workspace.attention.defaultText.approve": "Phê duyệt",
   "workspace.attention.defaultText.decline": "Từ chối",
+  "workspace.attention.defaultText.reject": "Từ chối",
   "workspace.decline": "Từ chối",
   "workspace.attention.defaultText.confirm": "Xác nhận",
   "workspace.account.confirmPassword": "Xác nhận",

@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "Tandai selesai",
   "workspace.attention.defaultText.approve": "Setujui",
   "workspace.attention.defaultText.decline": "Tolak",
+  "workspace.attention.defaultText.reject": "Tolak",
   "workspace.decline": "Tolak",
   "workspace.attention.defaultText.confirm": "Konfirmasi",
   "workspace.account.confirmPassword": "Konfirmasi",

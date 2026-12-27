@@ -243,6 +243,7 @@
   "notices.detail.defaultText.openDocument": "打开文档",
   "notices.detail.defaultText.openRequest": "打开请求",
   "notices.detail.defaultText.pendingChanges": "待确认的改动",
+  "notices.detail.defaultText.reject": "拒绝",
   "notices.detail.defaultText.reopenDecision": "如果条件发生变化，可重新打开已作出的决策。",
   "notices.detail.defaultText.requestEffect": "批准或拒绝这项待处理的请求。",
   "notices.detail.defaultText.undo": "撤销更改",

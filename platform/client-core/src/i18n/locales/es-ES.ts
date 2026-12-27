@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "Marcar como completada",
   "workspace.attention.defaultText.approve": "Aprobar",
   "workspace.attention.defaultText.decline": "Rechazar",
+  "workspace.attention.defaultText.reject": "Rechazar",
   "workspace.decline": "Rechazar",
   "workspace.attention.defaultText.confirm": "Confirmar",
   "workspace.account.confirmPassword": "Confirmar",

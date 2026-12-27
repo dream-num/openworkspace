@@ -243,6 +243,7 @@
   "notices.detail.defaultText.openDocument": "Open document",
   "notices.detail.defaultText.openRequest": "Open request",
   "notices.detail.defaultText.pendingChanges": "Pending changes",
+  "notices.detail.defaultText.reject": "Reject",
   "notices.detail.defaultText.reopenDecision": "Decided decisions can be reopened if conditions change.",
   "notices.detail.defaultText.requestEffect": "Approve or decline this pending request.",
   "notices.detail.defaultText.undo": "Undo change",

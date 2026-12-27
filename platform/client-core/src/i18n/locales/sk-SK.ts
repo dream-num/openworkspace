@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "Označiť ako dokončené",
   "workspace.attention.defaultText.approve": "Schváliť",
   "workspace.attention.defaultText.decline": "Odmietnuť",
+  "workspace.attention.defaultText.reject": "Odmietnuť",
   "workspace.decline": "Odmietnuť",
   "workspace.attention.defaultText.confirm": "Potvrdiť",
   "workspace.account.confirmPassword": "Potvrdiť",

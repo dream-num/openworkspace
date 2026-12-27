@@ -1957,6 +1957,7 @@ export default {
   "workspace.attention.defaultText.markCompleted": "Отметить как выполненное",
   "workspace.attention.defaultText.approve": "Одобрить",
   "workspace.attention.defaultText.decline": "Отклонить",
+  "workspace.attention.defaultText.reject": "Отклонить",
   "workspace.decline": "Отклонить",
   "workspace.attention.defaultText.confirm": "Подтвердить",
   "workspace.account.confirmPassword": "Подтвердить",
