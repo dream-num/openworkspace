@@ -378,6 +378,8 @@ interface PersonNameProps {
   embedded?: boolean;
   /** Keep the profile on hover and focus while the row has its own primary action. */
   onActivate?: () => void;
+  /** Selection state when the primary action is a toggle. */
+  pressed?: boolean;
   /** Allow a scrolling list to keep its controls and the active row clear of a top-layer preview. */
   positionCard?: (trigger: HTMLElement, card: { left: number; top: number; width: number; height: number }) => CSSProperties | undefined;
   fitViewport?: boolean;
@@ -399,7 +401,7 @@ export function PersonName(props: PersonNameProps) {
   return <PersonTrigger key={JSON.stringify([scope, props.id])} {...props}/>;
 }
 
-function PersonTrigger({ id, entry, label, embedded, onActivate, positionCard, fallbackCard, className = "", style, children, fitViewport = true, defer, chip }: PersonNameProps) {
+function PersonTrigger({ id, entry, label, embedded, onActivate, pressed, positionCard, fallbackCard, className = "", style, children, fitViewport = true, defer, chip }: PersonNameProps) {
   const t = useT();
   const popup = useId();
   const [card, setCard] = useState<RichPersonCard | null | undefined>();
@@ -523,6 +525,7 @@ function PersonTrigger({ id, entry, label, embedded, onActivate, positionCard, f
     onMouseLeave={() => { if (!pinned.current) later(false, CLOSE_AFTER); }}>
     <span ref={trigger} role={embedded ? "img" : "button"} className="pc-trigger" aria-label={label ?? (embedded || chip?.avatarOnly ? name : undefined)}
       tabIndex={embedded ? undefined : 0} aria-haspopup={embedded || onActivate ? undefined : "dialog"} aria-expanded={embedded || onActivate ? undefined : shown} aria-controls={open && resolvedCard ? popup : undefined}
+      aria-pressed={onActivate && !embedded ? pressed : undefined}
       onMouseDown={(event) => {
         if (trigger.current?.closest('[role="option"]')) {
           event.preventDefault();
