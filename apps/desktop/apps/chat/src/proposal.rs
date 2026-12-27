@@ -9,10 +9,12 @@ use crate::{
 use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement, SharedString, Styled, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace, open_link,
+    Calls, Named, Paints, Words, Workspace,
+    checkbox::Checkbox,
+    open_link,
     parts::{Waits, Worded, chip, column, glyph, quiet, row, small_button},
     pick::choice_button,
     tip::Tip,

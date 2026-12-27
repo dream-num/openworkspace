@@ -6,12 +6,13 @@ use gpui::{
 };
 use gpui_component::{
     WindowExt,
-    checkbox::Checkbox,
     input::{InputState, TextareaState},
 };
 use ows_api::Capability;
 use ows_ui::{
-    Calls, Named, Off, Paints, Route, Words, open,
+    Calls, Named, Off, Paints, Route, Words,
+    checkbox::Checkbox,
+    open,
     parts::{Ask, banner, column, field, input, pointed, row, toast_problem},
     pick::choice_button,
 };

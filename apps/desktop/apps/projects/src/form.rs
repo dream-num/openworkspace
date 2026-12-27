@@ -9,7 +9,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable, WindowExt,
-    checkbox::Checkbox,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState, TextareaState},
 };
@@ -20,7 +19,9 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Off, Paints, Route, When, Words, Workspace, open,
+    Calls, Named, Off, Paints, Route, When, Words, Workspace,
+    checkbox::Checkbox,
+    open,
     parts::{Ask, Pressed, column, field, input, pointed, quiet, row, toast, toast_problem},
     pick::{Day, People, date_field, time_button},
 };

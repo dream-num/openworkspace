@@ -5,13 +5,13 @@ use gpui::{
     App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
-use gpui_component::{
-    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, input::InputState,
-};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::projects::project_get::{Discussion, Project};
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words, Workspace, open,
+    Calls, Named, Paints, Route, When, Words, Workspace,
+    checkbox::Checkbox,
+    open,
     parts::{Ask, Worded, column, field, pointed, quiet, row, small_button, toast, toast_problem},
 };
 use serde_json::{Value, json};

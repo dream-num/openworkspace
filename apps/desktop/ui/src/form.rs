@@ -2,6 +2,7 @@
 //! workspace took what was sent, and says why where it did not.
 
 use crate::{
+    checkbox::Checkbox,
     cut::cut,
     look::Paints,
     parts::{Ask, Named, area, button, column, glyph, input, quiet, row, switch, symbol},
@@ -17,7 +18,6 @@ use gpui::{
 use gpui_component::{
     WindowExt,
     calendar::Date as Chosen,
-    checkbox::Checkbox,
     date_picker::DatePickerState,
     input::{InputState, TextareaState},
     scroll::ScrollableElement,

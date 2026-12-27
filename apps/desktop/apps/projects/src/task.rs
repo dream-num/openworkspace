@@ -14,14 +14,14 @@ use gpui::{
     px,
 };
 use gpui_component::{
-    Disableable, Selectable, WindowExt, checkbox::Checkbox, date_picker::DatePickerState,
-    input::InputState,
+    Disableable, Selectable, WindowExt, date_picker::DatePickerState, input::InputState,
 };
 use jiff::civil::{Date, DateTime};
 use ows_api::projects::project_get::Project;
 use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Named, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{Ask, Worded, column, field, quiet, row, small_button, toast, toast_problem},
     pick::{Day, choice_button, date_field},
 };

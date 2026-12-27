@@ -8,9 +8,10 @@ use crate::{
     sources::GROUP,
 };
 use gpui::{App, Context, Entity, IntoElement, Render, SharedString, Window, prelude::*, px};
-use gpui_component::{Disableable, WindowExt, checkbox::Checkbox, input::InputState};
+use gpui_component::{Disableable, WindowExt, input::InputState};
 use ows_ui::{
     Calls, Words, Workspace,
+    checkbox::Checkbox,
     parts::{Ask, column, field, pointed, quiet, row, toast},
     pick::choice_button,
 };

@@ -6,11 +6,12 @@ use crate::{
     model::{Attachment, Request, RequestGet},
 };
 use gpui::{Context, Entity, IntoElement, Render, SharedString, Window, prelude::*, px};
-use gpui_component::{Disableable, checkbox::Checkbox};
+use gpui_component::Disableable;
 use ows_api::{Capability, Value, approvals as api};
 use ows_client::{Api, api::Answer};
 use ows_ui::{
     Calls, Loaded, Named, Words,
+    checkbox::Checkbox,
     parts::{Worded, column, failed, field, pointed, quiet, row, small_button, waiting_rows},
     pick::choice_button,
 };

@@ -3,12 +3,12 @@
 use gpui::{
     App, AppContext, Context, Entity, FontWeight, IntoElement, Render, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, input::InputState,
-};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::{Value, projects::project_report_generate::Report};
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, Words, open_link,
+    Calls, MEDIUM, Named, Paints, Words,
+    checkbox::Checkbox,
+    open_link,
     parts::{
         Ask, Pressed, button, column, field, glyph, pointed, quiet, row, symbol, toast_problem,
     },

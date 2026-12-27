@@ -11,15 +11,17 @@ use gpui::{
     px, size,
 };
 use gpui_component::{
-    Disableable, button::ButtonVariants, checkbox::Checkbox, menu::DropdownMenu,
-    scroll::ScrollableElement, v_virtual_list,
+    Disableable, button::ButtonVariants, menu::DropdownMenu, scroll::ScrollableElement,
+    v_virtual_list,
 };
 use ows_api::contacts::{
     ContactHide, ContactHideInput, ContactList, ContactListInput, ContactUpdate, ContactUpdateInput,
 };
 use ows_ui::cut::cut;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open,
+    Calls, Loaded, Named, Paints, Route, Words,
+    checkbox::Checkbox,
+    open,
     parts::{
         Worded, avatar, button, empty, failed, glyph, icon_button, menu_item, row, small_button,
         symbol, toast, toast_problem, waiting_rows,

@@ -14,7 +14,6 @@ use gpui::{
 use gpui_component::{
     Disableable, Selectable, Sizable,
     button::{Button, ButtonVariants},
-    checkbox::Checkbox,
     menu::DropdownMenu,
 };
 use ows_ui::{
@@ -25,6 +24,7 @@ use ows_ui::{
         roll::{self, Ended, Review, Roll, Step},
         sources,
     },
+    checkbox::Checkbox,
     parts::{button, column, glyph, icon_button, menu_choice, menu_item, quiet, row, toast_note},
     tip::Tip,
     when, work,

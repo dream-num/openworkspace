@@ -14,11 +14,10 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, Div, FontWeight, Hsla, IntoElement, Pixels, Role,
     SharedString, Size, div, linear_color_stop, linear_gradient, prelude::*, px, size,
 };
-use gpui_component::{
-    checkbox::Checkbox, scroll::ScrollableElement, skeleton::Skeleton, v_virtual_list,
-};
+use gpui_component::{scroll::ScrollableElement, skeleton::Skeleton, v_virtual_list};
 use ows_ui::{
     Named, Paints, When, Words,
+    checkbox::Checkbox,
     cut::{self, Said},
     parts::{avatar, chip, column, failed, icon_button, row, symbol, waiting_rows},
     who::Knows,

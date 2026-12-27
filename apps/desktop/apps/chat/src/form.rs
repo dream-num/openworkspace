@@ -7,7 +7,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable, WindowExt, calendar,
-    checkbox::Checkbox,
     date_picker::DatePickerState,
     input::{InputState, TextareaState},
 };
@@ -16,6 +15,7 @@ use ows_api::Capability;
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{Ask, column, field, input, quiet, row},
     people,
     pick::{self, People, Someone, choice_field},

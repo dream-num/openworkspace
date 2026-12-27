@@ -7,10 +7,12 @@ use gpui::{
     AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, Subscription,
     Window, div, px,
 };
-use gpui_component::{Disableable, WindowExt, checkbox::Checkbox};
+use gpui_component::{Disableable, WindowExt};
 use ows_api::{Capability, chat};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, open,
+    Calls, Loaded, Named, Paints, When, Words,
+    checkbox::Checkbox,
+    open,
     parts::{column, field, icon_button, quiet, row, symbol, toast_problem},
     pick::choice_button,
     radio::Radio,

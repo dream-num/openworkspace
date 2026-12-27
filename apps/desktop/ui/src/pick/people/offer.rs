@@ -2,6 +2,7 @@
 
 use super::{Found, People, Someone, group_name, stands};
 use crate::{
+    checkbox::Checkbox,
     look::Paints,
     parts::{Named, column, lifted, row, waiting},
     who,
@@ -11,7 +12,6 @@ use gpui::{
     AnyElement, App, Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Role,
     SharedString, Styled, Window, deferred, div, prelude::*, px,
 };
-use gpui_component::{Sizable, checkbox::Checkbox};
 
 /// The list is there only while the field has the focus: whatever dialog is open is its own, and it stands over that
 /// one.
@@ -237,7 +237,6 @@ impl People {
             .children(source.and_then(|source| who::source(source, cx)));
         let with_below = offer.direct.clone().map(|(id, direct)| {
             Checkbox::new(("below", at))
-                .small()
                 .label(cx.text("ui.people.includeBelow"))
                 .checked(!direct)
                 .on_click(cx.listener(move |this, _, _, cx| {

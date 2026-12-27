@@ -14,9 +14,10 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, Div, IntoElement, Pixels, SharedString, Size, Window,
     div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_ui::{
     Loaded, Named, Paints, Route, Words,
+    checkbox::Checkbox,
     pane::Room,
     parts::{
         Worded, banner, button, column, empty, failed, glyph, heading, icon_button, icon_mark,

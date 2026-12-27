@@ -10,11 +10,11 @@ use gpui::{AnyElement, App, Context, Div, SharedString, div, prelude::*, px};
 use gpui_component::{
     Disableable, Selectable,
     button::{Button, ButtonVariants},
-    checkbox::Checkbox,
     scroll::ScrollableElement,
 };
 use ows_ui::{
     Loaded, Named, Paints, Route, When, Words,
+    checkbox::Checkbox,
     formatted::formatted,
     lists,
     money::money,

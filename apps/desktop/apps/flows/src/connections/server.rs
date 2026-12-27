@@ -6,10 +6,12 @@ use gpui::{
     AppContext, Context, Div, Entity, IntoElement, Render, Role, SharedString, Window, div,
     prelude::*, px,
 };
-use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox, input::InputState};
+use gpui_component::{WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::automation::ConnectorAdd;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace, open_link,
+    Calls, Named, Paints, Words, Workspace,
+    checkbox::Checkbox,
+    open_link,
     parts::{Ask, button, column, field, glyph, quiet, row, symbol},
     pick::choice_button,
 };

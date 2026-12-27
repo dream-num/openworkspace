@@ -11,10 +11,12 @@ use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, Render, SharedString, Styled,
     Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{button::ButtonVariants, checkbox::Checkbox, scroll::ScrollableElement};
+use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::{chat, todos};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
+    Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    checkbox::Checkbox,
+    open,
     parts::{
         Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, signed,
         small_button, toast_problem, waiting,

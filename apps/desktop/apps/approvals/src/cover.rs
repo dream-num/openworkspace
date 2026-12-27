@@ -8,10 +8,10 @@ use gpui::{
     App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render, Subscription, Window,
     div, prelude::*, px,
 };
-use gpui_component::checkbox::Checkbox;
 use ows_api::approvals as api;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{column, pointed, quiet, row},
     pick::{Chosen, People, Someone},
 };

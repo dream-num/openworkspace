@@ -9,10 +9,11 @@ use crate::told::Told;
 use gpui::{
     AppContext, Context, Div, Entity, SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, checkbox::Checkbox};
+use gpui_component::Disableable;
 use ows_api::Capability;
 use ows_ui::{
     Named, Words,
+    checkbox::Checkbox,
     parts::{column, row},
     pick::{Chosen as Picked, People, Someone},
     who::{self, Card},

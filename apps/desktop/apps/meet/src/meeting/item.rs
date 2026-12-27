@@ -7,7 +7,6 @@ use gpui::{
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    checkbox::Checkbox,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState},
 };
@@ -18,6 +17,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Named, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{Worded, card, chip, column, field, input, quiet, row, small_button, symbol},
     pick::{Day, People, Someone, choice_button, date_field},
 };

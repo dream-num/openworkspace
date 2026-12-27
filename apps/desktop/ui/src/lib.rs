@@ -10,6 +10,7 @@ pub mod board;
 pub mod capture;
 pub mod cards;
 pub mod cells;
+pub mod checkbox;
 pub mod cited;
 pub mod clear;
 pub mod collect;

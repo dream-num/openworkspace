@@ -12,7 +12,6 @@ use gpui::{
 };
 use gpui_component::{
     button::{Button, ButtonVariants},
-    checkbox::Checkbox,
     scroll::ScrollableElement,
 };
 use ows_api::contacts::{
@@ -21,7 +20,9 @@ use ows_api::contacts::{
 };
 use ows_ui::cut::cut;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, Workspace, open_link,
+    Calls, Loaded, Named, Paints, When, Words, Workspace,
+    checkbox::Checkbox,
+    open_link,
     parts::{
         Worded, avatar, banner, card, column, empty, failed, glyph, quiet, row, small_button,
         toast, toast_problem, waiting_rows,

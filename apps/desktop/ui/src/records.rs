@@ -2,6 +2,7 @@
 //! the rest of a long list as it is asked for. Rows are drawn while they are in sight, so that thousands stay smooth.
 
 use crate::{
+    checkbox::Checkbox,
     files,
     look::Paints,
     parts::{
@@ -19,7 +20,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
     menu::DropdownMenu,
 };

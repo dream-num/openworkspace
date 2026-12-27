@@ -10,7 +10,6 @@ use gpui::{
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
     scroll::ScrollableElement,
 };
@@ -26,7 +25,9 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, SettingsPart, Words, Workspace, inside,
+    Calls, Loaded, Named, Paints, SettingsPart, Words, Workspace,
+    checkbox::Checkbox,
+    inside,
     parts::{
         Worded, button, column, failed, glyph, quiet, row, small_button, small_input, switch,
         symbol, toast, toast_problem, waiting_rows,

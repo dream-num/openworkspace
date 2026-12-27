@@ -11,11 +11,11 @@ use gpui::{AnyElement, App, Context, Div, SharedString, div, prelude::*, px};
 use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
-    checkbox::Checkbox,
 };
 use ows_api::Value;
 use ows_ui::{
     Named, Off, Paints, Words,
+    checkbox::Checkbox,
     cut::cut,
     money::number,
     parts::{button, column, glyph, input, pointed, quiet, row, tiny_icon_button},

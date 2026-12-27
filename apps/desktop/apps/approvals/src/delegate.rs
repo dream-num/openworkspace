@@ -18,7 +18,6 @@ use gpui_component::{
     Disableable, WindowExt,
     button::{Button, ButtonVariants},
     calendar::Date as Picked,
-    checkbox::Checkbox,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState},
 };
@@ -26,6 +25,7 @@ use jiff::{ToSpan, civil::Date};
 use ows_api::approvals as api;
 use ows_ui::{
     Calls, Loaded, Named, Off, Paints, Route, When, Words,
+    checkbox::Checkbox,
     money::money,
     open,
     parts::{

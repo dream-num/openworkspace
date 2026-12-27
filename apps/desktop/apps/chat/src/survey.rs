@@ -13,12 +13,12 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputState, TextareaState},
 };
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
+    checkbox::Checkbox,
     parts::{Ask, Worded, column, field, icon_button, input, quiet, row, small_button, symbol},
     pick::choice_button,
     radio::Radio,

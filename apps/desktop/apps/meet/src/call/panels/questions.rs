@@ -9,7 +9,6 @@ use gpui::{
 use gpui_component::{
     Disableable,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, InputState, TextareaState},
 };
 use ows_api::meet::{
@@ -19,6 +18,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{
         Waits, Worded, button, card, chip, column, failed, glyph, icon_button, input, quiet, row,
         small_button, waiting_rows,

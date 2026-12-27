@@ -14,12 +14,12 @@ use gpui::{
 use gpui_component::{
     Selectable, WindowExt,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
 };
 use ows_api::approvals as api;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
+    checkbox::Checkbox,
     cut::cut,
     money::money,
     open,

@@ -147,7 +147,10 @@ pub fn told(
 /// The line around what the keyboard is on, which moves nothing.
 fn ring(cx: &App) -> Vec<BoxShadow> {
     let ring = BoxShadow::new(px(0.), px(0.), cx.paint().focus_ring);
-    vec![ring.spread_radius(px(2.))]
+    let mut ring = ring.spread_radius(px(2.));
+    // One outside would fill the ground under what has none.
+    ring.inset = true;
+    vec![ring]
 }
 
 #[derive(IntoElement)]

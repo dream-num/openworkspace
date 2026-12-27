@@ -2,6 +2,7 @@
 //! tick, two days; and the dialog such fields stand in.
 
 use crate::{
+    checkbox::Checkbox,
     look::Paints,
     parts::{Named, button, column, field, framed, holds, menu_choice, quiet, row},
     pick::Day,
@@ -11,9 +12,7 @@ use gpui::{
     AnyView, App, AppContext, Context, Div, Entity, IntoElement, Role, SharedString, Window, div,
     prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt, checkbox::Checkbox, date_picker::DatePickerState, menu::DropdownMenu,
-};
+use gpui_component::{Disableable, WindowExt, date_picker::DatePickerState, menu::DropdownMenu};
 use jiff::civil::Date;
 use std::rc::Rc;
 

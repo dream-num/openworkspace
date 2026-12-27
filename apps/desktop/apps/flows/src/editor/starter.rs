@@ -13,9 +13,10 @@ use crate::{
     words,
 };
 use gpui::{AppContext, Context, Div, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, WindowExt, checkbox::Checkbox};
+use gpui_component::{Disableable, WindowExt};
 use ows_ui::{
     Named, Words,
+    checkbox::Checkbox,
     parts::{column, row},
 };
 use serde_json::{Map, Value, json};

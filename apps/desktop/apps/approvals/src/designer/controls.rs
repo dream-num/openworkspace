@@ -12,11 +12,11 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
-    checkbox::Checkbox,
     input::{InputEvent, InputState, TextareaState},
 };
 use ows_ui::{
     Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{Pressed, area, column, input, pointed, row, symbol},
     pick::{Chosen, People, Someone, choice_field},
 };

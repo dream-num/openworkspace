@@ -4,9 +4,9 @@ use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
 };
-use gpui_component::{checkbox::Checkbox, scroll::ScrollableElement};
+use gpui_component::{scroll::ScrollableElement};
 use ows_sync::remote::{Entry, Id, MINE, Remote, Sort};
-use ows_ui::{
+use ows_ui::{checkbox::Checkbox, 
     Answer, Loaded, Named, Paints, Words,
     parts::{column, failed, quiet, row, symbol, waiting_rows},
     pieces::{app_color, ink_of},

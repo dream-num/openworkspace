@@ -16,12 +16,13 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
 };
 use ows_api::chat;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, Words, open,
+    Answer, Calls, Loaded, Named, Paints, Route, Words,
+    checkbox::Checkbox,
+    open,
     parts::{Parts, Waits, button, column, failed, icon_button, input, quiet, row, waiting},
 };
 use serde::Deserialize;

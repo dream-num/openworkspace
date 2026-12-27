@@ -12,12 +12,11 @@ use gpui::{
     AnyElement, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
     Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, input::TextareaState,
-};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::TextareaState};
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{Waits, button, column, field, quiet, row, tiny_icon_button},
 };
 use std::collections::HashSet;

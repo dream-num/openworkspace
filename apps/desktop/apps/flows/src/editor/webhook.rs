@@ -20,7 +20,6 @@ use gpui::{
 use gpui_component::{
     Disableable, Sizable,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, InputState, Textarea, TextareaState},
 };
 use ows_api::Capability;
@@ -29,6 +28,7 @@ use ows_api::automation::{
 };
 use ows_ui::{
     CallError, Calls, Loaded, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{Waits, button, column, confirm, failed, glyph, row, symbol, waiting_rows},
 };
 use serde_json::{Value, json};

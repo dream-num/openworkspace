@@ -8,12 +8,12 @@ use gpui::{
 };
 use gpui_component::{
     Disableable, Selectable,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
     scroll::ScrollableElement,
 };
 use ows_ui::{
     Named, Paints, Words,
+    checkbox::Checkbox,
     cut::cut,
     parts::{
         Ask, Worded, button, column, icon_button, input, quiet, row, small_button, symbol, tonal,

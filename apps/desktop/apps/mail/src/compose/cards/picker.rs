@@ -3,7 +3,6 @@
 use super::Hit;
 use gpui::{AppContext, Context, Render, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
     scroll::ScrollableElement,
 };
@@ -11,6 +10,7 @@ use ows_api::mail::{UploadPrepare, UploadPrepareInput};
 use ows_client::transfer::{self, Destination, media_type};
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    checkbox::Checkbox,
     files::choose,
     kind,
     parts::{button, column, empty, failed, input, quiet, row, waiting},

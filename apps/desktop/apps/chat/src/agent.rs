@@ -14,14 +14,13 @@ use gpui::{
     AnyElement, App, Context, Entity, FontWeight, IntoElement, ParentElement, Render, SharedString,
     Styled, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, scroll::ScrollableElement,
-};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use notes::Notes;
 use ows_api::chat;
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{
         Waits, Worded, button, chip, column, confirm, failed, field, input, quiet, quiet_cut, row,
         small_button, switch, symbol, toast_problem, waiting,

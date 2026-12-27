@@ -6,13 +6,13 @@ use crate::Mail;
 use crate::known::Condition;
 use gpui::{AnyElement, App, Context, Entity, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
-    Disableable, button::ButtonVariants, checkbox::Checkbox, date_picker::DatePickerState,
-    input::InputState,
+    Disableable, button::ButtonVariants, date_picker::DatePickerState, input::InputState,
 };
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_api::mail::MessageSearchInput;
 use ows_ui::{
     Named, Off, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{HEAD, bare, button, column, icon_button, input, quiet, row},
     pick::{Day, choice_field, date_field},
     pieces::finder,

@@ -12,7 +12,6 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     button::{Button, ButtonVariants},
-    checkbox::Checkbox,
     date_picker::DatePickerState,
     input::{InputEvent, InputState},
     progress::Progress,
@@ -21,6 +20,7 @@ use jiff::civil::Date;
 use ows_api::projects::project_get::{Dependency, Milestone, Plan, Project};
 use ows_ui::{
     Named, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{
         Ask, Pressed, button, card, column, field, glyph, icon_button, input, pointed, quiet, row,
         small_input, symbol, toast,
