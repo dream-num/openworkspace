@@ -58,9 +58,9 @@ for (const viewport of chatViewports) {
           expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("im:message:send_as_bot");
         }
         await main.getByText("Advanced settings", { exact: true }).click();
-        const pairing = main.getByRole("checkbox", { name: /Receive messages from paired/ });
+        const pairing = main.getByRole("switch", { name: /Receive messages from paired/ });
         await expect(pairing).not.toBeChecked();
-        // The server confirms the change before the checkbox and generated manifest update.
+        // The server confirms the change before the switch and generated manifest update.
         await pairing.click();
         await expect(pairing).toBeChecked();
         await expect(main.locator(".id-permissions")).toContainText([slack ? "groups:history" : "im:message.group_msg", slack ? "message.groups" : "im.message.recalled_v1"]);
