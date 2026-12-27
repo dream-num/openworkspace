@@ -1,5 +1,6 @@
 // Chat's messages in Chinese (ICU MessageFormat), translated from messages.ts.
 export default {
+  "chat.tasks.addProject": "添加到项目",
   "chat.secretary.pick": "我的秘书 · 当前会话可见请求",
   "chat.secretary.groupSettings": "群聊设置",
   "chat.secretary.policy": "群成员都能看到提问。只有提问者能查看草稿并确认发送。",

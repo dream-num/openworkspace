@@ -7,14 +7,15 @@ import { appById, type AppPageProps, type ScheduleSurfaceProps } from "@open-wor
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import type { ManagedBooking } from "@open-workspace/calendar-contracts/booking";
 import { BookingManagement } from "./BookingManagement";
-import { useSession } from "@open-workspace/client-core/account";
+import { useFeatureSuite, useSession } from "@open-workspace/client-core/account";
+import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { Popover } from "@open-workspace/client-core/shell";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { composing } from "@open-workspace/client-core/text";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
-import { scheduleProjectId } from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT, isProjectContentChange, scheduleProjectId, type ProjectRecord } from "@open-workspace/core/projects";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import {
@@ -191,6 +192,29 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const [calendars, setCalendars] = useState<CalendarView[]>([]);
   const scope = inline?.scope ?? searchParams.get("projectCalendar") ?? "";
   const projectCalendar = scheduleProjectId(scope) ? calendars.find(entry => entry.id === scope) : undefined;
+  const projectsEnabled = useFeatureSuite(FEATURE_SUITES.projectsCore);
+  const projectId = projectsEnabled && !inline && projectCalendar ? scheduleProjectId(scope) : undefined;
+  const [sources, setSources] = useState<{ projectId: string; items: Set<string>; events: Set<string>; calendars: Set<string> }>();
+  const [revision, refresh] = useState(0);
+  const refreshSources = () => refresh(value => value + 1);
+  useLiveEvents(projectId ? ["projects.project.*", "authorization.access.changed"] : [], event => {
+    if (isProjectContentChange(event)) return;
+    if (event.type.startsWith("projects.project.") && event.subject && event.subject !== projectId) return;
+    refreshSources();
+  }, refreshSources);
+  useEffect(() => {
+    setSources(undefined);
+    if (!projectId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void callCapability<ProjectRecord>("projects.project.get", { projectId }, { signal }).then(project => {
+      if (signal.aborted) return;
+      const ids = (type: string) => new Set(project.bindings.filter(b => b.resource.type === type).map(b => b.resource.id));
+      setSources({ projectId, items: ids("todos.item"), events: ids(DISCUSSION_EVENT), calendars: ids("calendar.calendar") });
+    }, () => { if (!signal.aborted) setSources(undefined); });
+    return () => controller.abort();
+  }, [projectId, revision]);
+  const linked = sources?.projectId === projectId ? sources : undefined;
   // A standalone reminder has no project. Never fall back to the personal calendar for a missing project.
   const destination = request?.kind === "create" && !scope ? calendars.find(entry => entry.primary && entry.owner.id === me) : projectCalendar;
   const target = inline?.writable !== false && (destination?.access === "write" || destination?.access === "manage") ? destination.id : undefined;
@@ -544,12 +568,14 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     window.addEventListener("focus", refresh);
     return () => { alive = false; window.clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [mirroredCalendars]);
-  useLiveEvents(["calendar.*", "projects.project.*", "authorization.access.changed"], () => {
+  useLiveEvents(["calendar.*", "projects.project.*", "authorization.access.changed"], event => {
+    if (isProjectContentChange(event)) return;
     if (soon.current !== undefined) return;
     soon.current = window.setTimeout(() => { soon.current = undefined; loadNow.current(); loadCalendars(); loadLocationsNow.current(); }, 150);
   });
   const todosSoon = useRef<number>(undefined);
-  useLiveEvents(["todos.*", "projects.project.*", "authorization.access.changed"], () => {
+  useLiveEvents(["todos.*", "projects.project.*", "authorization.access.changed"], event => {
+    if (isProjectContentChange(event)) return;
     if (todosSoon.current !== undefined) return;
     todosSoon.current = window.setTimeout(() => { todosSoon.current = undefined; loadTodosNow.current(); }, 150);
   }, loadTodos);
@@ -571,9 +597,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const hidden = projectCalendar ? new Set(calendars.filter(c => c.id !== projectCalendar.id).map(c => c.id)) : unchecked;
   const primary = overlay ? calendars.find(entry => entry.primary)?.id : undefined;
   const inScope = (entry: Occurrence) => entry.calendar === scope || inline?.calendarIds.has(entry.calendar) || inline?.eventIds.has(entry.event);
-  const shown = inline ? occurrences.filter(entry => inScope(entry) || entry.calendar === primary)
+  const shown = inline ? occurrences.filter(entry => inScope(entry) && (!inline.matchingEvents || inline.matchingEvents.has(entry.event)) || entry.calendar === primary)
     .map(entry => inline.writable && inScope(entry) ? entry : { ...entry, canEdit: false })
-    : occurrences.filter(occurrence => projectCalendar ? occurrence.calendar === projectCalendar.id : occurrence.invited || !unchecked.has(occurrence.calendar));
+    : occurrences.filter(occurrence => projectCalendar ? occurrence.calendar === projectCalendar.id || linked?.events.has(occurrence.event) || linked?.calendars.has(occurrence.calendar) : occurrence.invited || !unchecked.has(occurrence.calendar));
   const busyBlocks = [...others.flatMap((other) => (other.answer?.busy ?? []).map((span, index) => ({ id: `${other.id}/${index}`, who: other.name, ...span }))),
     ...shared.flatMap((answer) => (answer.busy ?? []).map((span, index) => ({ id: `${answer.calendar}/${index}`, who: calendars.find((calendar) => calendar.id === answer.calendar)?.name ?? answer.calendar, ...span })))];
   const toLocal = (at: Instant) => time.toLocal(at, zone);
@@ -587,13 +613,13 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     setDialog(undefined); setSnack(message); load(); loadLocations(); loadTodos(); };
   const shownTodos = todos.filter(todo => {
     if (!showDone && todo.state === "done") return false;
-    if (inline) return todo.list === scope || inline.itemIds.has(todo.id);
-    if (projectCalendar) return todo.list === projectCalendar.id;
+    if (inline) return inline.matchingTasks ? inline.matchingTasks.has(todo.id) : todo.list === scope || inline.itemIds.has(todo.id);
+    if (projectCalendar) return todo.list === projectCalendar.id || linked?.items.has(todo.id);
     if (unchecked.has(todo.list)) return false;
     // A space's board is readable by everyone in it. Only my work belongs on my calendar by default.
     if (todo.owner.id === me) return true;
     if (todo.following) return showFollowed;
-    if (spaceIdOfTodoList(todo.list)) return false;
+    if (spaceIdOfTodoList(todo.list) || scheduleProjectId(todo.list)) return false;
     return showFollowed || !todo.related.some(person => person.id === me);
   });
   const failed = (failure: unknown) => setProblem(failure instanceof Error ? failure.message : String(failure));
@@ -669,7 +695,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     <button type="button" className="cal-round small" aria-label={t(`calendar.previous.${place.view}`)} title={t(`calendar.previous.${place.view}`)} onClick={() => go({ date: step(place, -1) })}><ChevronLeft size={20}/></button>
     <button type="button" className="cal-round small" aria-label={t(`calendar.next.${place.view}`)} title={t(`calendar.next.${place.view}`)} onClick={() => go({ date: step(place, 1) })}><ChevronRight size={20}/></button>
     <h1 className="cal-period">{title}</h1>
-    {!inline && <>{projectCalendar && <button className="cal-project-filter" type="button" onClick={() => { location.hash = calendarHref; }}
+    {!inline && <>{projectId && <a className="cal-text-button" href={"#/projects/p/" + encodeURIComponent(projectId) + "?section=progress"}>
+      {t("calendar.tasks.openProject")}<ExternalLink size={16}/></a>}
+    {projectCalendar && <button className="cal-project-filter" type="button" onClick={() => { location.hash = calendarHref; }}
       title={t("calendar.project.all")}><bdi>{projectCalendar.name}</bdi><X size={16}/></button>}
     <button ref={findButton} type="button" className="cal-round cal-search-button" aria-label={t("workspace.search")} title={t("workspace.search")} onClick={() => { location.hash = routeOf(place) + "?search="; }}><Search size={24}/></button>
     <Popover label={t("workspace.settings")} icon={<Settings size={24}/>} className="cal-settings-menu">

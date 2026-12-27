@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "إضافة إلى المشروع",
   "chat.paste.options": "خيارات اللصق",
   "chat.paste.keep": "الاحتفاظ بالتنسيق",
   "chat.paste.all": "الاحتفاظ بالنص والمرفقات",

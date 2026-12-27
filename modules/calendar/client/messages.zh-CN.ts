@@ -1,5 +1,7 @@
 // Calendar's messages in Simplified Chinese.
 export default {
+  "calendar.tasks.addProject": "添加到项目",
+  "calendar.tasks.openProject": "打开项目",
   "calendar.mail.category.invite": "邀请",
   "calendar.mail.category.flight": "航班",
   "calendar.mail.category.hotel": "酒店",

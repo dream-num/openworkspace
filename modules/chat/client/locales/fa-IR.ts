@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "افزودن به پروژه",
   "chat.paste.options": "گزینه‌های جای‌گذاری",
   "chat.paste.keep": "حفظ قالب‌بندی",
   "chat.paste.all": "حفظ متن و پیوست‌ها",

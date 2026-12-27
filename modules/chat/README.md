@@ -78,6 +78,8 @@ A [personal secretary](DESIGN.md#personal-secretary-replies-wsa-030-agp-031) can
 
 Ask for a rich message card to prepare a short announcement with a title, introduction, key points and links from the conversation. The [private preview and posted card](../../docs/ui/chat.md#reviewing-a-personal-secretary-reply) share the same layout. A recipient's access determines the available actions and cover. Sending the card does not share the underlying resources.
 
+A space task's **Add to project** action uses the optional project picker. It links the task to the selected project under existing access. A project reader who can see the task can follow the link back to the conversation. Linking does not post a message, change the task list or add space members.
+
 ## Owns
 
 - Conversations as resources of the workspace, with messages, members and rooms behind a provider

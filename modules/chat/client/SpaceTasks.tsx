@@ -1,3 +1,4 @@
+import { useTaskProjectPicker } from "@open-workspace/client-core/project-communication";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { ChatPerson, ConversationView, SpaceTodoBoardItem, SpaceTodoBoardView } from "@open-workspace/chat-contracts";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
@@ -9,7 +10,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Check, CircleCheck, EllipsisVertical, MessageSquare, Trash2, ChevronDown, ChevronRight, Clock3, Link as LinkIcon, Lock, Users, X } from "@open-workspace/client-core/ui/icons";
+import { FolderKanban, Check, CircleCheck, EllipsisVertical, MessageSquare, Trash2, ChevronDown, ChevronRight, Clock3, Link as LinkIcon, Lock, Users, X } from "@open-workspace/client-core/ui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ConfirmDialog } from "./Dialogs";
 import { Avatar, personCardOf } from "./Message";
@@ -36,6 +37,7 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
   onClose(): void; onMention?(person: ChatPerson, item: string): Promise<void>;
 }) {
   const t = useT();
+  const addToProject = useTaskProjectPicker();
   const inHome = useHomePane();
   const locale = useLocale();
   // Due dates are calendar days and should never shift with the viewer's time zone.
@@ -135,6 +137,9 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
           <span className="ch-task-person-name">{owner.id === me ? t("chat.tasks.mine") : name}</span>
         </PersonName>
         <div className="ch-task-actions">
+          {addToProject && board && !waiting && <button type="button" disabled={busy} className="ch-icon-button"
+            title={t("chat.tasks.addProject")} aria-label={t("chat.tasks.addProject")} onClick={() => addToProject(item, board.list)}>
+            <FolderKanban size={18}/></button>}
           {onMention && person && <button type="button" {...actions.button("mention:" + item.id)} className="ch-icon-button" title={t("chat.tasks.discuss")} aria-label={t("chat.tasks.discuss")}
             onClick={() => void act("mention:" + item.id, () => onMention(person, item.id), true)}><MessageSquare size={18}/></button>}
           {mine && <button type="button" disabled={busy} className="ch-icon-button" aria-label={t("chat.tasks.remove")} title={t("chat.tasks.remove")}

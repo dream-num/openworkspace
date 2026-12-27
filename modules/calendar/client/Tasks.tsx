@@ -1,3 +1,7 @@
+import { useFeatureSuite } from "@open-workspace/client-core/account";
+import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
+import { useTaskProjectPicker } from "@open-workspace/client-core/project-communication";
+import { isProjectContentChange, scheduleProjectId } from "@open-workspace/core/projects";
 import { SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -12,7 +16,7 @@ import { composing } from "@open-workspace/client-core/text";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import {
   AlignLeft, CalendarDays, Check, ChevronDown, ChevronRight, Clock3,
-  EllipsisVertical, Flag, GripVertical, ListChecks, Pencil, Plus, Repeat, Star, StarFilled, Trash2, X,
+  EllipsisVertical, FolderKanban, Flag, GripVertical, ListChecks, Pencil, Plus, Repeat, Star, StarFilled, Trash2, X,
 } from "@open-workspace/client-core/ui/icons";
 import { knowledgeCapabilities, type KnowledgePassage } from "@open-workspace/core/knowledge";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
@@ -79,7 +83,8 @@ export function useTasksView({ active, me, zone, item, list, anchor, passage, on
   }, [active, zone]);
   useEffect(load, [load]);
   const soon = useRef<number>(undefined);
-  useLiveEvents(active ? ["todos.*"] : [], () => {
+  useLiveEvents(active ? ["todos.*", "projects.project.*", "authorization.access.changed"] : [], event => {
+    if (isProjectContentChange(event)) return;
     if (soon.current !== undefined) return;
     soon.current = window.setTimeout(() => { soon.current = undefined; load(); }, 150);
   }, load);
@@ -197,16 +202,16 @@ export function useTasksView({ active, me, zone, item, list, anchor, passage, on
       case "today": return todo.state === "open" && dayOf(todo) === today;
       case "upcoming": return todo.state === "open" && (dayOf(todo) ?? "") > today;
       case "undated": return todo.state === "open" && !todo.due;
-      case "assigned": return todo.assignedTo?.id === me || (todo.owner.id === me && Boolean(todo.assignedBy) && todo.assignedBy?.id !== me);
+      case "assigned": return (todo.owner.id === me && !!scheduleProjectId(todo.list)) || todo.assignedTo?.id === me || (todo.owner.id === me && Boolean(todo.assignedBy) && todo.assignedBy?.id !== me);
       case "shared": return todo.owner.id !== me && todo.related.some((person) => person.id === me);
       case "starred": return todo.state === "open" && todo.starred;
       case "done": return todo.state === "done";
       default: return false;
     }
   };
-  // My Tasks also shows the caller's space work. Both rows act on the same record.
+  // My Tasks projects the same record as its project or space.
   const inList = (todo: Todo, list: TodoList) => todo.list === list.id
-    || (list.primary && list.owner.id === me && (todo.owner.id === me || todo.following === true) && Boolean(spaceIdOfTodoList(todo.list)));
+    || (list.primary && list.owner.id === me && (todo.owner.id === me || todo.following === true) && Boolean(spaceIdOfTodoList(todo.list) || scheduleProjectId(todo.list)));
   const counts = (list: TodoList) => top.filter((todo) => inList(todo, list) && todo.state === "open").length;
   const toggle = (id: string) => {
     const next = new Set(hidden);
@@ -390,6 +395,24 @@ function sortTodos(todos: Todo[], mode: SortMode, locale: string): Todo[] {
   }
 }
 
+function ProjectTaskActions({ todo, close }: { todo: Todo; close(): void }) {
+  const t = useT();
+  const enabled = useFeatureSuite(FEATURE_SUITES.projectsCore);
+  const addToProject = useTaskProjectPicker();
+  const project = scheduleProjectId(todo.list);
+  if (!enabled) return null;
+  return <>
+    {project && <button type="button" role="menuitem" onClick={() => {
+      close();
+      location.hash = "#/projects/p/" + encodeURIComponent(project) + "?section=progress&task=" + encodeURIComponent(todo.id);
+    }}><FolderKanban size={16}/>{t("calendar.tasks.openProject")}</button>}
+    {addToProject && <button type="button" role="menuitem" onClick={() => {
+      close();
+      addToProject(todo, todo.list);
+    }}><FolderKanban size={16}/>{t("calendar.tasks.addProject")}</button>}
+  </>;
+}
+
 function ListCard({ list, allLists, listNameOf, name, todos, stepsOf, highlightedTaskId, highlightedListId, zone, today, me, onOpen, onChanged, onFail }: {
   list?: TodoList; allLists: TodoList[]; listNameOf: (list: TodoList) => string; name: string; todos: Todo[];
   stepsOf: (todo: Todo) => Todo[]; highlightedTaskId?: string; highlightedListId?: string; zone: TimeZoneId; today: PlainDate; me: string;
@@ -418,6 +441,30 @@ function ListCard({ list, allLists, listNameOf, name, todos, stepsOf, highlighte
   const [dragged, setDragged] = useState<string>();
   const addTitleRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const taskOptions = useRef<HTMLDivElement>(null);
+
+  // A task near the bottom can have many destinations. Keep the menu in the row's focus scope.
+  useLayoutEffect(() => {
+    const menu = taskOptions.current;
+    const anchor = menu?.parentElement;
+    if (!menu || !anchor) return;
+    const place = () => {
+      const rect = anchor.getBoundingClientRect();
+      const bounds = anchor.closest(".cal-board")?.getBoundingClientRect();
+      const above = rect.top - Math.max(bounds?.top ?? 0, 0) - 12;
+      const below = Math.min(bounds?.bottom ?? innerHeight, innerHeight) - rect.bottom - 12;
+      const up = menu.scrollHeight > below && above > below;
+      menu.dataset.above = String(up);
+      menu.style.maxHeight = Math.max(0, up ? above : below) + "px";
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [taskMenuId]);
 
   useEffect(() => {
     if (!menuOpen && !taskMenuId) return;
@@ -587,7 +634,8 @@ function ListCard({ list, allLists, listNameOf, name, todos, stepsOf, highlighte
             onClick={() => setTaskMenuId(menuHere ? undefined : todo.id)}>
             <EllipsisVertical size={16}/>
           </button>
-          {menuHere && <div className="cal-context-menu" role="menu" aria-label={t("calendar.tasks.taskOptions")}>
+          {menuHere && <div ref={taskOptions} className="cal-context-menu" role="menu" aria-label={t("calendar.tasks.taskOptions")}>
+            {!step && <ProjectTaskActions todo={todo} close={() => setTaskMenuId(undefined)}/>}
             {!step && todo.access !== "read" && <button type="button" role="menuitem" onClick={() => { setTaskMenuId(undefined); setExpandedId(todo.id); }}>
               <Pencil size={16} aria-hidden/><span>{t("calendar.tasks.editInline")}</span>
             </button>}

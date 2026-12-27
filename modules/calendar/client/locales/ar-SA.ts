@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "إضافة إلى المشروع",
+  "calendar.tasks.openProject": "فتح المشروع",
   "calendar.desk.free": "متفرغ",
   "calendar.desk.left": "{date}. {count, plural, =0 {لا أحداث متبقية اليوم} one {بقي حدث واحد اليوم} two {بقي حدثان اليوم} few {بقيت # أحداث اليوم} many {بقي # حدثًا اليوم} other {بقي # حدث اليوم}}",
   "calendar.desk.more": "{count} أخرى",
