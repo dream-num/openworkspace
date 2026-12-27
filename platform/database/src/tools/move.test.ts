@@ -1669,6 +1669,8 @@ async function seeded() {
     version: 0,
   }, 0);
   const goalRepo = sqliteProjects(database);
+  const portfolio = { id: "launch", name: "Releases", projects: ["goal-move-1"] };
+  assert.ok(await goalRepo.savePersonal("default", "u-ada", "home", 0, JSON.stringify({ portfolios: [portfolio] })));
   await goalRepo.insertGoal(
     {
       id: "goal-move-1",
@@ -1949,6 +1951,7 @@ function expectedTables() {
     { table: "workspace_policies", rows: 1 },
     { table: "decision_policy_pins", rows: 1 },
     { table: "policy_user_views", rows: 1 },
+    { table: "project_preferences", rows: 1 },
     { table: "decision_goals", rows: 1 },
     { table: "decision_goal_participants", rows: 1 },
     { table: "decision_goal_bindings", rows: 1 },
@@ -2029,6 +2032,11 @@ test("a moved installation reads the same in PostgreSQL, and every table has its
   assert.deepEqual(await postgresProjectInitiationPolicy(target).get("default"), await sqliteProjectInitiationPolicy(source).get("default"));
   assert.deepEqual(await postgresProjectMaterials(target).find("default", "goal-move-1", "bind-move-1"),
     await sqliteProjectMaterials(source).find("default", "goal-move-1", "bind-move-1"));
+  const preferences = await sqliteProjects(source).personal("default", "u-ada", "home");
+  assert.ok(preferences);
+  assert.deepEqual(await postgresProjects(target).personal("default", "u-ada", "home"),
+    { version: preferences.version, payload: preferences.payload });
+  assert.equal(await postgresProjects(target).personal("default", "u-grace", "home"), undefined);
   assert.deepEqual(await postgresProjects(target).getGoal("default", "goal-move-1"), await sqliteProjects(source).getGoal("default", "goal-move-1"));
   assert.deepEqual(movedTargets.find(row => row.id === "target-hook")?.secrets, { address: { ref: "secret:00000000-0000-4000-8000-000000000004" }, signingSecret: { ref: "secret:00000000-0000-4000-8000-000000000005" } });
   assert.equal(movedTargets.find(row => row.id === "target-hook")?.addressKey, "a".repeat(64));
