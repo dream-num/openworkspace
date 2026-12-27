@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openAccountSettings } from "./support/workspace";
-import { openAdminPage } from "./support/admin";
+import { filterUsers, openAdminPage } from "./support/admin";
 import { api, closeAccounts, PAGE, prepareAccounts, signInAs, workIn } from "./support/accounts";
 
 /*
@@ -158,6 +158,7 @@ test.describe.serial("accounts of the workspace's own", () => {
 
   test("an administrator's recovery link signs the member in once, to choose a new password (ACT-04)", async ({ browser }) => {
     const hedy = await users(browser);
+    await filterUsers(hedy, address);
     const row = hedy.getByRole("table", { name: "Users" }).getByRole("row", { name: new RegExp(name) });
     await row.getByRole("button", { name: /More actions for/ }).click();
     await hedy.getByRole("menuitem", { name: "Recovery link" }).click();

@@ -8,18 +8,35 @@ export async function openSettingChoices(row: Locator) {
   return panel;
 }
 
-/** Other scenarios can grow the shared test directory past the inline select threshold. */
-export async function chooseAdminMember(field: Locator, email: string, name: string) {
+/**
+ * Picks from a list of people or groups. The accounts server keeps the members and groups earlier files added, and a
+ * list of more than 20 is a search field instead of a select. It is also a short select until it has loaded.
+ */
+async function choose(field: Locator, query: string, label: string) {
+  const page = field.page();
+  const offered = field.getByRole("option", { name: label, exact: true });
+  const search = field.and(page.locator("input"));
+  await expect(offered.or(search).first()).toBeAttached();
   await expect(field).toBeEnabled();
-  if (await field.evaluate(node => node instanceof HTMLSelectElement)) {
-    await field.selectOption({ label: `${name} (${email})` });
+  if (!await search.count()) {
+    await field.selectOption({ label });
     return;
   }
-  await field.fill(email);
-  const option = field.page().getByRole("listbox").getByRole("option").filter({ hasText: email });
-  await expect(option).toContainText(name);
+  await field.fill(query);
+  const option = page.getByRole("listbox").getByRole("option").filter({ hasText: query });
+  await expect(option).toHaveCount(1);
   await option.click();
-  await expect(field).toHaveValue(`${name} (${email})`);
+  await expect(field).toHaveValue(label);
+}
+
+export const chooseAdminMember = (field: Locator, email: string, name: string) => choose(field, email, `${name} (${email})`);
+
+/** The group's name must not be part of another group's. */
+export const chooseAdminGroup = (field: Locator, name: string) => choose(field, name, name);
+
+/** Finds someone in Directory > Users, which shows 20 people at a time. */
+export async function filterUsers(page: Page, query: string) {
+  await page.getByRole("searchbox", { name: "Filter users by name or email" }).fill(query);
 }
 
 /** Conversation IDs determine the order, so a newly created space can be on any page. */
