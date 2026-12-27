@@ -2264,7 +2264,9 @@ test("RTC-014, RTC-063, RTC-064: Chat keeps one call across picture-in-picture, 
     await expect(ada.getByRole("button", { name: "More options", exact: true })).toBeVisible();
     await ada.getByRole("button", { name: "More options", exact: true }).click();
     await ada.getByRole("button", { name: "Turn on meeting sounds" }).click();
+    await ada.getByRole("button", { name: "More options", exact: true }).click();
     await expect(ada.getByRole("button", { name: "Mute meeting sounds" })).toBeVisible();
+    await ada.keyboard.press("Escape");
     expect(joins).toHaveLength(1);
     await other.getByRole("button", { name: "Leave call" }).click();
     await expect(other).toHaveCount(0);
