@@ -157,6 +157,13 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   expect(named(await client.menu("format"), "format.table")!.off).toBeTruthy();
   await client.tell({ do: "table", in: "menu", id: "insert.table", rows: 2, columns: 3 });
   await expect.poll(async () => named(await client.menu("format"), "format.table")!.off, { timeout: 20_000 }).toBeUndefined();
+  // The toolbar follows what is selected: in a table it has the fill, the lines and what changes the rows.
+  const shown = async () => (await client.heard()).tools.groups.flat().map((one) => one.id);
+  await expect.poll(shown).toEqual(expect.arrayContaining(["tool.fill", "tool.stroke", "tool.line-width", "tool.line-dash", "format.table.design"]));
+  await client.tell({ do: "choose", id: "tool.fill", value: "#00ff00" });
+  await expect.poll(async () => String((await client.state("tool.fill")).value).toLowerCase()).toBe("#00ff00");
+  await client.tell({ do: "pick", id: "tool.line-width", item: "tool.line-width.3" });
+  await expect.poll(async () => named(await client.list("tool.line-width"), "tool.line-width.3")!.checked).toBe(true);
 
   // What only the page can show stands under the frame's button, inside the page, and goes with Escape.
   const shapes = named(insert, "insert.drawing") ?? flat(insert).find((entry) => entry.panel === "page");
