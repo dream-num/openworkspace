@@ -58,3 +58,19 @@ export async function waitForCollaborationFlush(
     await new Promise((resolve) => setTimeout(resolve, pollMs));
   }
 }
+
+/** How long closing a document waits for its last changes to be sent, where they can be. */
+const SENDS = 3000;
+/**
+ * Whether a document may be closed with changes that only the client has. At once without a network. With one they are
+ * sent first, so that the others see them now, unless that takes long.
+ */
+export function leaving(isOffline: () => boolean) {
+  let asked = 0, last = 0;
+  return (now = Date.now()) => {
+    // It is asked again and again while somebody waits. After a pause it is about another time of leaving.
+    if (now - last > 1000) asked = now;
+    last = now;
+    return isOffline() || now - asked > SENDS;
+  };
+}

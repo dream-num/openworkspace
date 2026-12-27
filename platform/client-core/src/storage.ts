@@ -190,6 +190,14 @@ export async function updateFile(id: string, patch: FilePatch) {
   notify();
 }
 
+/**
+ * Notes that the person opened a file, for the lists of recent ones. Nothing they do depends on it: a file that was kept
+ * opens without a network too, where this cannot be noted, and that is no error to show them.
+ */
+export function noteOpened(id: string): void {
+  void updateFile(id, { openedAt: Date.now() }).catch((error: unknown) => console.warn("The opening was not noted", error));
+}
+
 export async function saveContent(id: string, snapshot: unknown, preview: string) {
   await (await store()).save(id, snapshot, preview);
   notify();

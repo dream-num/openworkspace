@@ -19,7 +19,7 @@ import { filesPlace } from "../storage";
  * - `agent`: the page works for an app, as a browser agent's page does, and the action is the person's own.
  * - `selection`: the action applies only when a matching element (such as a table) is selected.
  */
-export type UnavailableReason = "plugin" | "server" | "offline" | "files" | "planned" | "unsupported" | "pages" | "pageless" | "local" | "access" | "organization" | "agent" | "selection";
+export type UnavailableReason = "plugin" | "server" | "offline" | "files" | "planned" | "unsupported" | "pages" | "pageless" | "local" | "kept" | "access" | "organization" | "agent" | "selection";
 
 export interface MenuAction<C> {
   id: string;
@@ -93,6 +93,7 @@ const reasons: Record<UnavailableReason, string> = {
   access: "workspace.askForAccess",
   organization: "workspace.unavailable.organization",
   agent: "workspace.unavailable.agent",
+  kept: "workspace.unavailable.kept",
   selection: "workspace.unavailable.selection",
 };
 

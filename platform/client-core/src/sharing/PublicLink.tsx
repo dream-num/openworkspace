@@ -1,4 +1,5 @@
 import { displayDate } from "../model";
+import { workspaceLink } from "../server";
 import { useEffect, useState } from "react";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@open-workspace/core/accounts";
 import { callCapability } from "../capabilities";
@@ -48,7 +49,7 @@ export function PublicLink({ id }: { id: string }) {
         const expiresAt = Date.now() + Number(days) * 86_400_000;
         const result = await callCapability<Policy>("drive.publiclink.create", { id, hash, expiresAt, ...(password ? { password } : {}) });
         setPolicy(result);
-        setUrl(location.origin + location.pathname + "#/public-files/" + token);
+        setUrl(workspaceLink(location.pathname + "#/public-files/" + token));
       } else {
         setPolicy(await callCapability<Policy>("drive.publiclink.revoke", { id }));
         setUrl("");

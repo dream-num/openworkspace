@@ -12,7 +12,7 @@ import { can, formatBytes, type Kind } from "@open-workspace/client-core/model";
 import { currentPack } from "@open-workspace/client-core/interface";
 import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
 import { download, errorText, FileDialog, Popover, ProductIcon } from "@open-workspace/client-core/shell";
-import { readUpload, updateFile } from "@open-workspace/client-core/storage";
+import { noteOpened, readUpload, updateFile } from "@open-workspace/client-core/storage";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { editorsFor, isOfficePreviewable, officeFormatLabel, pdfForPreview, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import { EditCopyDialog } from "./EditCopyDialog";
@@ -130,11 +130,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
     }), "editor");
   }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace, restricted, broken]);
 
-  useEffect(() => {
-    let live = true;
-    void updateFile(file.id, { openedAt: Date.now() }).catch((error: unknown) => { if (live) setError(errorText(error)); });
-    return () => { live = false; };
-  }, [file.id]);
+  useEffect(() => noteOpened(file.id), [file.id]);
 
   const act = (operation: () => Promise<unknown>) => { setError(""); void operation().catch((error: unknown) => setError(errorText(error))); };
 

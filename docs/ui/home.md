@@ -34,7 +34,7 @@ Import is a workspace addition. In Chrome at 320 × 740, the Sheets heading had 
 | Card ⋮ › Rename | Renames | |
 | Card ⋮ › Remove | Moves to Trash | Drive's Trash restores it |
 | Card ⋮ › Open in new tab | Opens in a new tab | |
-| Card ⋮ › Available offline | Toggle switch (defaults to off on server; disabled off for protected files; disabled on in local mode) | Stores per-browser offline availability for ordinary server files; local workspaces keep all files on the device |
+| Card ⋮ › Available offline | Toggle switch (defaults to off on server; disabled off for protected files; disabled on in local mode, and in the desktop client on macOS, which keeps every file that was opened unless it is protected) | Stores per-browser offline availability for ordinary server files; local workspaces keep all files on the device |
 | Drawer › Settings | Language, showing templates, converting uploads, where files are kept | The same dialog as in Drive. "Convert uploads" is the setting of that name in Google Drive |
 | Drawer › Help & Feedback | Shortcuts, where files are kept, a link to Univer's documentation | There is no feedback channel |
 | Drawer › Drive | Goes to Drive's home `#/` | Drive's launcher leads back to each product's home page |

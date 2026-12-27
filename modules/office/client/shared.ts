@@ -11,6 +11,7 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { sharingHere } from "@open-workspace/client-core/storage";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { isFileOffline, toggleFileOffline } from "@open-workspace/client-core/home/offline";
+import { behindClient } from "@open-workspace/client-core/server";
 import type { MenuAction, MenuEntry, MenuGroup, UnavailableReason } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry, ToolMenuAction } from "@open-workspace/client-core/ui/Toolbar";
 import type { EditorContext, EditorSession } from "./session";
@@ -207,7 +208,7 @@ export function fileMenu<S extends EditorSession>({
       // A local workspace is always available offline; on a server each non-protected file is toggled individually.
       { id: "file.offline", label: "Make available offline",
         checked: ({ file, server }) => !server ? true : Boolean(file && isFileOffline(file.id, file.protected)),
-        blocked: ({ file, server }) => !server ? "local" : file?.protected ? "access" : false,
+        blocked: ({ file, server }) => !server ? "local" : file?.protected ? "access" : behindClient ? "kept" : false,
         run: ({ file }) => { if (file) toggleFileOffline(file.id, file.protected); } },
       "separator",
       { id: "file.details", label: "Details", run: ({ app }) => app.details() },

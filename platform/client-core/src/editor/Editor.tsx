@@ -28,7 +28,7 @@ import { CHANGED_ELSEWHERE, contentRevision, type DraftReason, type FileDraft } 
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import {
   createFile, discardDraft, discardFreshFile, draftAsCopy, draftOf, duplicateFile, fileAsNow, filesChanged, filesPlace, isFreshFile, keepDraft, keepFreshFile, listFiles,
-  markFreshFile, openForCollaboration, readContent, readDraft, saveContent, sharingHere, updateFile,
+  markFreshFile, noteOpened, openForCollaboration, readContent, readDraft, saveContent, sharingHere, updateFile,
 } from "../storage";
 import { entryLabel, isAvailable, menuTexts, reasonFor, reasonText, shortcutText, type MenuAction, type MenuEntry, type MenuGroup } from "../ui/menu";
 import { arrangeEditor } from "./arrangement";
@@ -41,7 +41,7 @@ import { currentPack, loadSkinPart } from "../interface";
 import { download, FileDialog, Popover, ProductIcon } from "../shell";
 import { ShareButton, useSharing } from "../sharing";
 import { useOfflineFiles } from "../home/offline";
-import { serverStatus, workspaceLink } from "../server";
+import { behindClient, serverStatus, workspaceLink } from "../server";
 import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
 import { useFileImport, useImportNotice } from "./use-file-import";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
@@ -509,7 +509,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
       const collaboration = engine?.collaboration;
       // Changes the server has not kept as a draft yet go with the tab: no storage of the browser holds them.
       const notKept = unsavedRef.current?.live && unsavedRef.current.place !== "kept";
-      if (notKept || (!held && (version > committed || collaboration?.pending() || collaboration?.pendingCache?.()))) {
+      if (notKept || (!held && (version > committed || (collaboration?.pending() && !collaboration.mayLeave?.()) || collaboration?.pendingCache?.()))) {
         event.preventDefault();
         event.returnValue = true;
       }
@@ -654,9 +654,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
         unwatch = () => { stopFollowing(); stopWatching?.(); };
       }
       if (!alive || discardingIdRef.current === entry.id) return;
-      void updateFile(entry.id, { openedAt: Date.now() }).catch((error: unknown) => {
-        if (alive && discardingIdRef.current !== entry.id) setActionError(error instanceof Error ? error.message : String(error));
-      });
+      noteOpened(entry.id);
     }).catch((error: unknown) => {
       if (discardingIdRef.current === entry.id) return;
       // The reason stays in the console too, with where it came from, for whoever looks into it.
@@ -918,7 +916,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   const parts = context && view ? findEntry(view.searchable.flatMap((group) => group.entries), "file.parts") : undefined;
   const comments = context && view ? findEntry(view.searchable.flatMap((group) => group.entries), "view.comments") : undefined;
   const status = busy ? t(busy) : saveState === "saved" ? t(filesPlace().saved) : saveState === "saving" ? t("workspace.saving")
-    : saveState === "connecting" ? t("workspace.connecting") : t("workspace.retrySave");
+    : saveState === "connecting" ? t(behindClient && !file.protected ? "workspace.keptHere" : "workspace.connecting") : t("workspace.retrySave");
   const owner = appOfKind(kind);
   const home = returnTo ? `#${returnTo.route}` : owner ? `#/${owner.id}` : back;
   const messages = owner ? messagesOf(owner) : "workspace";

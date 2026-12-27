@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { flushCollaborationCache, waitForCollaborationFlush } from "./collaboration-cache.ts";
+import { flushCollaborationCache, waitForCollaborationFlush, leaving } from "./collaboration-cache.ts";
 
 test("a save drains writes scheduled during an earlier acknowledgement and ignores other users' remaining writes", async () => {
   const tasks = new Map([["user/unit", 1], ["other/unit", 2]]);
@@ -81,4 +81,16 @@ test("offline collaboration flushes the local cache and lets navigation leave im
     waitForCollaborationFlush({ status: () => "conflict", pending: () => false, cache, cacheKey: "user/unit" }, { allowOffline: true, timeoutMs: 200, pollMs: 5 }),
     /conflict/,
   );
+});
+
+test("a document whose changes the desktop client keeps closes at once without a network, and with one after they had time to go", () => {
+  let offline = true;
+  const may = leaving(() => offline);
+  assert.equal(may(0), true);
+  offline = false;
+  assert.equal(may(100), false);
+  for (let now = 200; now <= 3000; now += 100) assert.equal(may(now), false, String(now));
+  assert.equal(may(3200), true);
+  // Somebody stayed and went on writing. The next time they leave, it has its time again.
+  assert.equal(may(20_000), false);
 });

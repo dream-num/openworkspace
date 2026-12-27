@@ -1,4 +1,5 @@
 import { SelectControl } from "../ui/Select";
+import { workspaceLink } from "../server";
 import { useEffect, useId, useState } from "react";
 import type { SendingRole } from "@open-workspace/core/file-sending";
 import type { Department } from "@open-workspace/core/departments";
@@ -63,7 +64,7 @@ export function SendPanel({ item, busy, setBusy, onClose }: {
   const reply = access === "reply";
   const attached = reply ? undefined : file;
   const link = reply ? publication?.reply : publication?.manage;
-  const text = [note.trim(), link && location.origin + "/" + link].filter(Boolean).join("\n");
+  const text = [note.trim(), link && workspaceLink("/" + link)].filter(Boolean).join("\n");
   const granting = access !== "unchanged" && access !== "reply";
   const blocked = busy || (granting && !roles.includes(access)) || !sender || sender.workspace !== principal?.workspace?.id || sender.user !== principal?.user.id || (reply ? !link : !file) || !target?.id;
   useEffect(() => {

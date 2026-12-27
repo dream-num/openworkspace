@@ -177,6 +177,11 @@ export interface CollaborationState {
   pending(): boolean;
   /** Whether the local recovery state for this document still has to be written before unloading. */
   pendingCache?(): boolean;
+  /**
+   * Whether what waits to be sent may be left behind, asked when somebody closes the document: the desktop client has it
+   * on the computer and sends it later, the document open or not.
+   */
+  mayLeave?(): boolean;
   /** Opens the editor's version history, where the person may see versions. */
   history?(): unknown;
   /**

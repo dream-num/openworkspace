@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "../account";
+import { workspaceLink } from "../server";
 import { appById, kindById, turnedOff, type DeliveryItem } from "../apps";
 import { useT } from "../i18n";
 import type { WorkspaceFile } from "../model";
@@ -73,9 +74,9 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
         setNotice(t("workspace.send.unpublished"));
         return;
       }
-      const link = publication?.reply && location.origin + "/" + publication.reply;
+      const link = publication?.reply && workspaceLink("/" + publication.reply);
       if (action === "copy") {
-        const url = link || (file && location.origin + "/d/" + file.id);
+        const url = link || (file && workspaceLink("/d/" + file.id));
         if (!url) return;
         await navigator.clipboard.writeText(url);
         setNotice(t("workspace.share.linkCopied"));

@@ -1,4 +1,4 @@
-import { workspaceOrigin } from "../server";
+import { workspaceLink } from "../server";
 import { SelectControl } from "../ui/Select";
 import { LoadingBar } from "../ui/LoadingBar";
 import { appById, kindById, turnedOff, type DeliveryItem } from "../apps";
@@ -93,7 +93,7 @@ function CopyLink({ file, publication }: { file: WorkspaceFile; publication: boo
   }, [result]);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(location.origin + "/d/" + file.id);
+      await navigator.clipboard.writeText(workspaceLink("/d/" + file.id));
       setResult("copied");
     } catch { setResult("failed"); }
   }
