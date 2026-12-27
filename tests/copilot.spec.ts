@@ -306,7 +306,11 @@ test("sharing opens a read-only permission review as an unsent draft", async ({ 
   await composer(page).fill("Keep this draft");
   await ask();
   await expect(composer(page)).toHaveValue("Keep this draft");
-  await script([{ text: "Review recorded." }]);
+  await script([
+    { toolCalls: [{ name: "read_workspace_context", arguments: { source: "skills", query: "sharing-permissions" } }] },
+    { toolCalls: [{ name: "workspace_skills_get", arguments: { name: "sharing-permissions" } }] },
+    { text: "Review recorded." },
+  ]);
   await composer(page).fill(draft);
   await composer(page).press("Enter");
   await expect(panel(page).getByText("Review recorded.", { exact: true })).toBeVisible();
