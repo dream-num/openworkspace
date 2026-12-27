@@ -163,6 +163,11 @@ impl Sites {
     fn rename(&mut self, site: &Site, window: &mut Window, cx: &mut Context<Self>) {
         let name = site.name.clone();
         let input = cx.new(|cx| InputState::new(window, cx).default_value(name));
+        // The name that is there is written over, unless one goes on from it.
+        input.update(cx, |input, cx| {
+            input.focus(window, cx);
+            input.select_all(window, cx);
+        });
         let (shown, this, id) = (input.clone(), cx.entity(), site.id.clone());
         Ask::new(cx.text("sites.rename"), cx.text("sites.save"))
             .width(420.)

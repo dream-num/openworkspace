@@ -130,6 +130,11 @@ impl Home {
     fn rename(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
         let name = file.name.clone();
         let field = cx.new(|cx| InputState::new(window, cx).default_value(name));
+        // The name that is there is written over, unless one goes on from it.
+        field.update(cx, |field, cx| {
+            field.focus(window, cx);
+            field.select_all(window, cx);
+        });
         let (shown, this, id) = (field.clone(), cx.entity(), file.id.clone());
         Ask::new(cx.text("office.rename"), cx.text("office.ok"))
             .width(420.)

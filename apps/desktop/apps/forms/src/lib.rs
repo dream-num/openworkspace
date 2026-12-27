@@ -208,6 +208,11 @@ impl Forms {
     fn rename(&mut self, form: &Form, window: &mut Window, cx: &mut Context<Self>) {
         let title = form.title.clone();
         let input = cx.new(|cx| InputState::new(window, cx).default_value(title));
+        // The name that is there is written over, unless one goes on from it.
+        input.update(cx, |input, cx| {
+            input.focus(window, cx);
+            input.select_all(window, cx);
+        });
         let (shown, this, id) = (input.clone(), cx.entity(), form.id.clone());
         Ask::new(cx.text("forms.rename"), cx.text("forms.save"))
             .width(420.)
