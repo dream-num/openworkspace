@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "File upload",
+  "drive.nearby.off": "Your organization does not allow taking files from computers nearby.",
   "drive.approvals.categoryUnavailable": "Business categories are unavailable. Clear the category and try again.",
 };

@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "フォルダ",
   "drive.creation.kind.upload": "ファイルのアップロード",
+  "drive.nearby.off": "組織により、近くのパソコンからのファイル取得は許可されていません。",
   "drive.approvals.categoryUnavailable": "業務カテゴリを利用できません。カテゴリをクリアしてもう一度お試しください。"
 };

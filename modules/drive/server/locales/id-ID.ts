@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "Upload file",
+  "drive.nearby.off": "Organisasi Anda tidak mengizinkan pengambilan file dari komputer di sekitar.",
   "drive.approvals.categoryUnavailable": "Kategori bisnis tidak tersedia. Hapus kategori dan coba lagi."
 };

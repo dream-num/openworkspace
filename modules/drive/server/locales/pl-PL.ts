@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "Prześlij plik",
+  "drive.nearby.off": "Twoja organizacja nie zezwala na pobieranie plików z pobliskich komputerów.",
   "drive.approvals.categoryUnavailable": "Kategorie biznesowe są niedostępne. Usuń kategorię i spróbuj ponownie."
 };

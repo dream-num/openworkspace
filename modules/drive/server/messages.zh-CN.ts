@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF 文件",
   "drive.creation.kind.folder": "文件夹",
   "drive.creation.kind.upload": "上传文件",
+  "drive.nearby.off": "你的组织不允许从附近的电脑获取文件。",
   "drive.approvals.categoryUnavailable": "暂时无法使用业务分类，请清除所选分类后重试。",
 };

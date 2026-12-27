@@ -13,6 +13,8 @@ export type TransportRequest = Pick<IncomingMessage, "headers"> & { socket?: Par
 export interface RequestTransport {
   encrypted: boolean;
   via: TransportChannel;
+  /** The address the request came from, as `clientIpAddress` reads it. Set where a caller is identified, and shown to nobody. */
+  from?: string;
 }
 
 export const principalTransport = Symbol("principal transport");
@@ -112,6 +114,27 @@ export function clientIpAddress(
     if (!trustedProxy(hops[i])) return hops[i];
   }
   return hops[0] ?? peerIp;
+}
+
+const OWN_NETWORKS = parseTrustedProxies([
+  "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16", "100.64.0.0/10", "::1", "fc00::/7", "fe80::/10",
+]);
+
+/**
+ * Which network a caller is in, as far as the address says that this server sees them at: the public address that an
+ * office or a home shares, the first 64 bits of an IPv6 address, or `own` for whoever is in a network of this
+ * server's. Two callers with the same answer may be in one network, and two with different ones are not known to be.
+ */
+export function networkOf(address: string | undefined): string {
+  const parsed = normalizePeer(address ?? "");
+  if (!parsed) return "unknown";
+  if (OWN_NETWORKS(address)) return "own";
+  if (parsed.family === "ipv4" || parsed.mappedIpv4) return parsed.mappedIpv4 ?? parsed.ip;
+  const [head, tail] = parsed.ip.split("%")[0].split("::");
+  const numbers = (part: string | undefined) => part ? part.split(":").map((number) => Number.parseInt(number, 16)) : [];
+  const first = numbers(head);
+  if (tail !== undefined) first.push(...Array<number>(Math.max(0, 8 - first.length - numbers(tail).length)).fill(0), ...numbers(tail));
+  return `${first.slice(0, 4).map((number) => number.toString(16)).join(":")}::/64`;
 }
 
 /**

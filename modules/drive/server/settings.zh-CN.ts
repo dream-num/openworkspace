@@ -58,4 +58,8 @@ export default {
     label: "允许新建的文件类型",
     description: "允许成员新建或上传的文件类型列表：doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群组只能收紧组织的范围。",
   },
+  "files.nearbyComputers": {
+    label: "允许从附近的电脑获取文件",
+    description: "允许桌面客户端从同一网络内同事的电脑获取已同步的文件，而不必从服务器下载。每个人在自己的电脑上开启。每个文件都由服务器逐一许可，只给有权下载的人，传输全程加密。",
+  },
 } satisfies Record<string, SettingTranslation>;

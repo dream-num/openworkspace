@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Priečinok",
   "drive.creation.kind.upload": "Nahrať súbor",
+  "drive.nearby.off": "Vaša organizácia nepovoľuje preberanie súborov z počítačov v okolí.",
   "drive.approvals.categoryUnavailable": "Kategórie činností nie sú k dispozícii. Vymažte kategóriu a skúste to znova."
 };

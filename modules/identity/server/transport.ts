@@ -6,7 +6,7 @@ import {
 } from "@open-workspace/core/transport";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { parseTrustedProxies, principalTransport, requestTransport, type RequestTransport, type TransportRequest, type WithTransport } from "@open-workspace/server-core/transport";
+import { clientIpAddress, parseTrustedProxies, principalTransport, requestTransport, type RequestTransport, type TransportRequest, type WithTransport } from "@open-workspace/server-core/transport";
 
 /*
  * Encrypted connections policy (BP18; ADP-030): refuses sign-ins and API calls that did not arrive over TLS when an
@@ -32,7 +32,7 @@ export interface TransportPolicy {
 export function createTransportPolicy(configuration: ConfigurationService | undefined, trustedProxies: readonly string[] = []): TransportPolicy {
   const isTrusted = parseTrustedProxies(trustedProxies);
   const proxies = [...trustedProxies];
-  const of = (request: TransportRequest | undefined) => requestTransport(request, isTrusted);
+  const of = (request: TransportRequest | undefined): RequestTransport => ({ ...requestTransport(request, isTrusted), ...(request ? { from: clientIpAddress(request, isTrusted) } : {}) });
   async function required(workspace: string): Promise<boolean> {
     if (!configuration) return false;
     try {
@@ -58,8 +58,8 @@ export function transportCapabilityList(policy: TransportPolicy): Capability[] {
         throw new WorkspaceError("forbidden", "Only the organization's owners and administrators can view the encrypted connections posture.");
       }
       const required = await policy.required(context.workspace);
-      const currentRequest = (context as WithTransport)[principalTransport] ?? { encrypted: false, via: "none" };
-      return { required, currentRequest, trustedProxies: [...policy.trustedProxies] };
+      const { encrypted, via } = (context as WithTransport)[principalTransport] ?? { encrypted: false, via: "none" as const };
+      return { required, currentRequest: { encrypted, via }, trustedProxies: [...policy.trustedProxies] };
     },
   }];
 }

@@ -18,6 +18,10 @@ export const blobOf = (id: string, content: StoredContent | undefined) => conten
 /** A key never used before, for new bytes of a file. */
 export const newBlobKey = (id: string) => `${id}.${randomUUID()}`;
 
+/** Where the hashes of an object's blocks are kept (blocks.ts): beside it, and only for as long as it is there. */
+export const sumsOf = (key: string) => `${key}${SUMS}`;
+const SUMS = ".sums";
+
 /** How long bytes nothing names are left before the sweep takes them: a day, longer than any change takes to commit. */
 export const SWEEP_GRACE = 24 * 60 * 60 * 1000;
 
@@ -114,9 +118,10 @@ export async function sweepBlobs(options: { repository: FilesRepository; blobs: 
   let removed = 0;
   let batch: string[] = [];
   const settle = async () => {
-    const named = new Set(await repository.referencedBlobs(batch));
+    const bytes = (key: string) => key.endsWith(SUMS) ? key.slice(0, -SUMS.length) : key;
+    const named = new Set(await repository.referencedBlobs([...new Set(batch.map(bytes))]));
     for (const key of batch) {
-      if (named.has(key)) continue;
+      if (named.has(bytes(key))) continue;
       await blobs.remove(key);
       removed += 1;
     }

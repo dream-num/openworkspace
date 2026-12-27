@@ -59,6 +59,10 @@ export default {
       label: "允許建立的檔案類型",
       description: "啟用檔案建立功能時，成員可建立或上傳的類型包括 doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群組只能縮小機構允許的範圍。",
     },
+    "files.nearbyComputers": {
+      label: "允許從附近的電腦取得檔案",
+      description: "允許桌面用戶端從同一網路內同事的電腦取得已同步的檔案，而不必從伺服器下載。每個人在自己的電腦上開啟。每個檔案都由伺服器逐一許可，只提供給有權下載的人，傳輸過程全程加密。",
+    },
   },
   "zh-HK": {
     "files.publicLinks": {
@@ -116,6 +120,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "允許建立的檔案類型",
       description: "啟用檔案建立功能時，成員可建立或上載的類型包括 doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群組只可收窄機構允許的範圍。",
+    },
+    "files.nearbyComputers": {
+      label: "允許從附近的電腦取得檔案",
+      description: "允許桌面版用戶端從同一網絡內同事的電腦取得已同步的檔案，而毋須從伺服器下載。每個人在自己的電腦上開啟。每個檔案都由伺服器逐一許可，只提供給有權下載的人，傳輸過程全程加密。",
     },
   },
   "ja-JP": {
@@ -175,6 +183,10 @@ export default {
       label: "作成を許可するファイルの種類",
       description: "作成が有効な場合、メンバーが作成またはアップロードできる種類は doc、smartdoc、sheet、slide、base、board、pdf、folder、upload です。グループは組織の許可範囲を狭めることのみできます。",
     },
+    "files.nearbyComputers": {
+      label: "近くのパソコンからのファイル取得を許可",
+      description: "デスクトップ版クライアントが、サーバーからダウンロードする代わりに、同じネットワーク内の同僚のパソコンから同期済みファイルを取得できるようにします。各ユーザーが自分のパソコンで有効にします。サーバーは、ダウンロード権限のあるユーザーにのみファイルごとに許可し、転送は暗号化されます。",
+    },
   },
   "ko-KR": {
     "files.publicLinks": {
@@ -232,6 +244,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "생성할 수 있는 파일 형식",
       description: "파일 생성이 켜져 있을 때 구성원이 만들거나 업로드할 수 있는 형식은 doc, smartdoc, sheet, slide, base, board, pdf, folder, upload입니다. 그룹은 조직의 허용 범위를 좁힐 수만 있습니다.",
+    },
+    "files.nearbyComputers": {
+      label: "주변 컴퓨터에서 파일 가져오기 허용",
+      description: "데스크톱 클라이언트가 서버에서 다운로드하는 대신 같은 네트워크에 있는 동료의 컴퓨터에서 동기화된 파일을 가져올 수 있도록 합니다. 각자 자신의 컴퓨터에서 켭니다. 서버는 다운로드 권한이 있는 사람에게만 파일별로 허용하며 전송은 암호화됩니다.",
     },
   },
   "fr-FR": {
@@ -291,6 +307,10 @@ export default {
       label: "Types de fichiers dont la création est autorisée",
       description: "Si la création est activée, les membres peuvent créer ou importer les types autorisés parmi doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Un groupe peut seulement restreindre la liste de l’organisation.",
     },
+    "files.nearbyComputers": {
+      label: "Autoriser la récupération de fichiers depuis les ordinateurs proches",
+      description: "Permet au client de bureau de récupérer un fichier synchronisé sur l'ordinateur d'un collègue du même réseau au lieu de le télécharger. Chacun l'active sur son propre ordinateur. Le serveur n'autorise chaque fichier qu'aux personnes qui peuvent le télécharger, et le transfert est chiffré.",
+    },
   },
   "de-DE": {
     "files.publicLinks": {
@@ -348,6 +368,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "Zulässige Dateitypen beim Erstellen",
       description: "Bei aktivierter Dateierstellung können Mitglieder folgende Typen erstellen oder hochladen: doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Gruppen können die Liste der Organisation nur einschränken.",
+    },
+    "files.nearbyComputers": {
+      label: "Dateien von Computern in der Nähe erlauben",
+      description: "Der Desktop-Client darf eine synchronisierte Datei vom Computer eines Kollegen im selben Netzwerk holen, statt sie herunterzuladen. Jede Person schaltet dies auf ihrem eigenen Computer ein. Der Server erlaubt jede Datei nur Personen, die sie herunterladen dürfen, und die Übertragung ist verschlüsselt.",
     },
   },
   "es-ES": {
@@ -407,6 +431,10 @@ export default {
       label: "Tipos de archivo que se pueden crear",
       description: "Si la creación está activada, los miembros pueden crear o subir los tipos permitidos entre doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Un grupo solo puede restringir la lista de la organización.",
     },
+    "files.nearbyComputers": {
+      label: "Permitir obtener archivos de ordenadores cercanos",
+      description: "Permite que el cliente de escritorio obtenga un archivo sincronizado del ordenador de un compañero de la misma red en lugar de descargarlo. Cada persona lo activa en su propio ordenador. El servidor autoriza cada archivo solo a quien puede descargarlo y la transferencia está cifrada.",
+    },
   },
   "ca-ES": {
     "files.publicLinks": {
@@ -464,6 +492,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "Tipus de fitxer que es poden crear",
       description: "Amb la creació activada, els membres poden crear o pujar els tipus permesos entre doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Un grup només pot restringir la llista de l’organització.",
+    },
+    "files.nearbyComputers": {
+      label: "Permet obtenir fitxers d'ordinadors propers",
+      description: "Permet que el client d'escriptori obtingui un fitxer sincronitzat de l'ordinador d'un company de la mateixa xarxa en lloc de baixar-lo. Cadascú ho activa al seu ordinador. El servidor autoritza cada fitxer només a qui el pot baixar i la transferència està xifrada.",
     },
   },
   "it-IT": {
@@ -523,6 +555,10 @@ export default {
       label: "Tipi di file che è consentito creare",
       description: "Se la creazione è attiva, i membri possono creare o caricare i tipi consentiti tra doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Un gruppo può solo restringere l’elenco dell’organizzazione.",
     },
+    "files.nearbyComputers": {
+      label: "Consenti di prendere file dai computer vicini",
+      description: "Consente al client desktop di prendere un file sincronizzato dal computer di un collega nella stessa rete invece di scaricarlo. Ognuno lo attiva sul proprio computer. Il server autorizza ogni file solo a chi può scaricarlo e il trasferimento è crittografato.",
+    },
   },
   "pt-BR": {
     "files.publicLinks": {
@@ -580,6 +616,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "Tipos de arquivo permitidos para criação",
       description: "Com a criação ativada, os membros podem criar ou enviar os tipos permitidos entre doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Um grupo só pode restringir a lista da organização.",
+    },
+    "files.nearbyComputers": {
+      label: "Permitir obter arquivos de computadores próximos",
+      description: "Permite que o cliente para computador obtenha um arquivo sincronizado do computador de um colega na mesma rede em vez de baixá-lo. Cada pessoa ativa isso no próprio computador. O servidor autoriza cada arquivo somente a quem pode baixá-lo, e a transferência é criptografada.",
     },
   },
   "ru-RU": {
@@ -639,6 +679,10 @@ export default {
       label: "Типы файлов, которые можно создавать",
       description: "При включённом создании файлов участники могут создавать или загружать разрешённые типы из списка doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Группа может только сузить список организации.",
     },
+    "files.nearbyComputers": {
+      label: "Разрешить получать файлы с компьютеров поблизости",
+      description: "Позволяет настольному клиенту получать синхронизированный файл с компьютера коллеги в той же сети вместо скачивания с сервера. Каждый включает это на своём компьютере. Сервер разрешает каждый файл только тем, кто может его скачать, а передача шифруется.",
+    },
   },
   "pl-PL": {
     "files.publicLinks": {
@@ -696,6 +740,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "Typy plików dozwolone przy tworzeniu",
       description: "Przy włączonym tworzeniu plików członkowie mogą tworzyć lub przesyłać dozwolone typy z listy doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Grupa może tylko zawęzić listę organizacji.",
+    },
+    "files.nearbyComputers": {
+      label: "Zezwalaj na pobieranie plików z pobliskich komputerów",
+      description: "Pozwala klientowi na komputery pobrać zsynchronizowany plik z komputera współpracownika w tej samej sieci zamiast z serwera. Każda osoba włącza to na własnym komputerze. Serwer zezwala na każdy plik tylko osobom, które mogą go pobrać, a transfer jest szyfrowany.",
     },
   },
   "sk-SK": {
@@ -755,6 +803,10 @@ export default {
       label: "Typy súborov povolené pri vytváraní",
       description: "Ak je vytváranie súborov zapnuté, členovia môžu vytvárať alebo nahrávať povolené typy zo zoznamu doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Skupina môže zoznam organizácie iba zúžiť.",
     },
+    "files.nearbyComputers": {
+      label: "Povoliť preberanie súborov z počítačov v okolí",
+      description: "Umožňuje počítačovému klientovi prevziať synchronizovaný súbor z počítača kolegu v rovnakej sieti namiesto sťahovania zo servera. Každý si to zapína na vlastnom počítači. Server povolí každý súbor iba tomu, kto si ho smie stiahnuť, a prenos je šifrovaný.",
+    },
   },
   "id-ID": {
     "files.publicLinks": {
@@ -812,6 +864,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "Jenis file yang boleh dibuat",
       description: "Saat pembuatan file aktif, anggota dapat membuat atau mengunggah jenis yang diizinkan dari doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Grup hanya dapat mempersempit daftar organisasi.",
+    },
+    "files.nearbyComputers": {
+      label: "Izinkan mengambil file dari komputer di sekitar",
+      description: "Izinkan klien desktop mengambil file yang disinkronkan dari komputer rekan kerja di jaringan yang sama, bukan mengunduhnya. Setiap orang mengaktifkannya di komputernya sendiri. Server mengizinkan setiap file hanya untuk orang yang boleh mengunduhnya, dan transfernya dienkripsi.",
     },
   },
   "vi-VN": {
@@ -871,6 +927,10 @@ export default {
       label: "Loại tệp được phép tạo",
       description: "Khi bật tính năng tạo tệp, thành viên có thể tạo hoặc tải lên các loại được phép trong danh sách doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Nhóm chỉ được thu hẹp danh sách của tổ chức.",
     },
+    "files.nearbyComputers": {
+      label: "Cho phép lấy tệp từ máy tính ở gần",
+      description: "Cho phép ứng dụng máy tính lấy tệp đã đồng bộ từ máy tính của đồng nghiệp trong cùng mạng thay vì tải xuống. Mỗi người tự bật trên máy tính của mình. Máy chủ chỉ cho phép từng tệp đối với người có quyền tải xuống và quá trình truyền được mã hóa.",
+    },
   },
   "ar-SA": {
     "files.publicLinks": {
@@ -929,6 +989,10 @@ export default {
       label: "أنواع الملفات المسموح بإنشائها",
       description: "عند تفعيل إنشاء الملفات، يمكن للأعضاء إنشاء الأنواع المسموحة أو رفعها من القائمة doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. لا يمكن للمجموعة إلا تقييد قائمة المؤسسة.",
     },
+    "files.nearbyComputers": {
+      label: "السماح بأخذ الملفات من أجهزة الكمبيوتر القريبة",
+      description: "يتيح لعميل سطح المكتب أخذ ملف متزامن من جهاز كمبيوتر زميل على الشبكة نفسها بدلاً من تنزيله. يفعّل كل شخص ذلك على جهازه. لا يسمح الخادم بكل ملف إلا لمن يحق له تنزيله، ويكون النقل مشفّراً.",
+    },
   },
   "fa-IR": {
     "files.publicLinks": {
@@ -986,6 +1050,10 @@ export default {
     "files.allowedCreationKinds": {
       label: "انواع فایل مجاز برای ایجاد",
       description: "وقتی ایجاد فایل فعال است، اعضا می‌توانند انواع مجاز از فهرست doc, smartdoc, sheet, slide, base, board, pdf, folder, upload را ایجاد یا بارگذاری کنند. گروه فقط می‌تواند فهرست سازمان را محدودتر کند.",
+    },
+    "files.nearbyComputers": {
+      label: "اجازه دریافت فایل از رایانه‌های نزدیک",
+      description: "به برنامه دسکتاپ اجازه می‌دهد فایل همگام‌شده را به‌جای بارگیری، از رایانه همکاری در همان شبکه دریافت کند. هر شخص آن را در رایانه خود روشن می‌کند. سرور هر فایل را فقط برای کسی مجاز می‌کند که اجازه بارگیری آن را دارد و انتقال رمزگذاری می‌شود.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

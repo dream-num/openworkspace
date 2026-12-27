@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Dossier",
   "drive.creation.kind.upload": "Importer un fichier",
+  "drive.nearby.off": "Votre organisation n’autorise pas la récupération de fichiers depuis les ordinateurs proches.",
   "drive.approvals.categoryUnavailable": "Les catégories d’activité sont indisponibles. Effacez la catégorie et réessayez."
 };
