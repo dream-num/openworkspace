@@ -10,6 +10,8 @@
 .ca-row > :is(.text-button,.ow-ui-btn) { justify-self: start; margin: 0; }
 .ca-row > span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .ca-row .ow-ui-field { max-width: 400px; }
+.ca-row > span .text-button { margin: 0; }
+.ca-row .id-linked-platform { display: flex; align-items: center; gap: 8px; }
 .ca-row h3 { margin: 0; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
 .ca-row p { margin: 0; }
 .ca-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; background: var(--ow-color-surface-container-low); border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-8); padding: 4px; }
