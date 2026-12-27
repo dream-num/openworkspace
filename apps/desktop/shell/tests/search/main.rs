@@ -91,6 +91,18 @@ fn found(tour: &Tour) -> Vec<String> {
     names.filter(|name| name.starts_with("found ")).collect()
 }
 
+/// Waits until this stands before everything else that was found. The kinds are asked for one by one, and on a busy
+/// computer the last of them comes when nothing seems to wait any more.
+fn leads(tour: &mut Tour, name: &str) {
+    for _ in 0..60 {
+        if tour.first("found ").as_deref() == Some(name) {
+            return;
+        }
+        tour.pass(Duration::from_millis(100));
+    }
+    assert_eq!(tour.first("found ").as_deref(), Some(name));
+}
+
 /// Waits until the conversations are known: where the person was last stands over the ten apps then.
 fn places_known(tour: &mut Tour) {
     for _ in 0..100 {
@@ -119,7 +131,7 @@ fn everything(look: &str, language: Language) {
     tour.write("globex");
     tour.wait("all messages");
     settled(&mut tour);
-    assert_eq!(tour.first("found ").as_deref(), Some(ROOM));
+    leads(&mut tour, ROOM);
     tour.shot("all");
     // The same words again are not asked for again.
     gate.asked("chat.message.search");
@@ -260,7 +272,7 @@ fn kinds(look: &str, language: Language) {
     write(&mut tour, "grace hopper");
     tour.wait("found Grace Hopper");
     settled(&mut tour);
-    assert_eq!(tour.first("found ").as_deref(), Some("found Grace Hopper"));
+    leads(&mut tour, "found Grace Hopper");
     tour.keys("right");
     tour.shot("someone");
     if tour.sees("way mail") {

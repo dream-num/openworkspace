@@ -1,8 +1,9 @@
 //! Everything that happened, the mentions, the stars, the threads and the search.
 
-use crate::{Sample, ask, calls::led, open, tours};
+use crate::{Sample, ask, open, tours};
 use ows_ui::Language;
 use serde_json::{Value, json};
+use std::time::Duration;
 
 tours!(lists);
 
@@ -34,7 +35,9 @@ fn lists(look: &str, language: Language, mark: &str) {
     tour.wait("own-agent");
     tour.shot("home");
     tour.click("own-agent");
-    led(&mut tour, "#/chat/agent");
+    // The assistant's app draws it, which this walk has not. The lists stay beside it, and no browser opens.
+    tour.pass(Duration::from_millis(300));
+    assert!(tour.opened().is_empty() && tour.sees("own-agent"));
     // The notice of the mention comes in its own time and lies over the buttons of Home: it comes and goes first.
     tour.until("the mention", |_| {
         let mentions = ask(&sample.me, "chat.mention.list", json!({ "limit": 5 }));
