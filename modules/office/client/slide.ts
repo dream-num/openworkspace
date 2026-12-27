@@ -18,15 +18,15 @@ import {
 } from "@univerjs-pro/slides";
 import type { FSlide } from "@univerjs-pro/slides/facade";
 import { UniverSlidesChartPlugin } from "@univerjs-pro/slides-chart";
-import { UniverSlidesChartUIPlugin } from "@univerjs-pro/slides-chart-ui";
+import { OpenSlideChartPanelOperation, UniverSlidesChartUIPlugin } from "@univerjs-pro/slides-chart-ui";
 import { UniverSlidesPrintPlugin } from "@univerjs-pro/slides-print";
 import { UniverSlidesTablePlugin } from "@univerjs-pro/slides-table";
-import { UniverSlidesTableUIPlugin } from "@univerjs-pro/slides-table-ui";
+import { SlideTableSelectionService, UniverSlidesTableUIPlugin } from "@univerjs-pro/slides-table-ui";
 import { UniverSlidesThreadCommentUIPlugin } from "@univerjs-pro/slides-thread-comment-ui";
 import { EndSlideTextEditingCommand, hasActiveSlideTextEditor, ISlideDrawingStateService, ISlideRulerStateService, UniverSlidesUIPlugin } from "@univerjs-pro/slides-ui";
 import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
 import {
-  AlignCenterCommand, AlignLeftCommand, AlignRightCommand, DeleteLeftCommand, DocSelectAllCommand, getStyleInTextRange,
+  AlignCenterCommand, AlignLeftCommand, AlignRightCommand, DeleteLeftCommand, DocSelectAllCommand,
   SetInlineFormatBoldCommand, SetInlineFormatFontFamilyCommand, SetInlineFormatFontSizeCommand, SetInlineFormatItalicCommand,
   SetInlineFormatStrikethroughCommand, SetInlineFormatTextColorCommand, SetInlineFormatUnderlineCommand, UniverDocsUIPlugin,
 } from "@univerjs/docs-ui";
@@ -67,8 +67,10 @@ import { watchPermissionAlerts } from "./permission-alerts";
 import { editorLocale, markContentLanguage } from "./locale";
 import { editorTheme, syncEditorTheme } from "./theme";
 import { capability, providerId } from "@open-workspace/client-core/surface";
-import { selectionTools, type SelectionTools } from "./SelectionMenu";
-import type { EditorSession, MountEditor } from "./session";
+import { paragraphAlignment, selectionTextStyle, selectionTools, shapeFormatTabs, type SelectionTools } from "./SelectionMenu";
+import type { EditorSession, MountEditor, SelectionFormat } from "./session";
+import { selectedTable } from "./slide-table-format";
+import { formatShapeText } from "./shapes";
 import { shapeTexts } from "./mention-shapes";
 import { phoneFor, registerForPhone } from "./phone";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
@@ -277,6 +279,8 @@ export interface SlideSession extends EditorSession, SelectionTools {
   // Selection state on the active slide, used to enable/disable context-dependent menus and toolbar controls.
   pageSizePreset: () => SlidePageSizePresetEnum | undefined;
   setPageSize: (preset: SlidePageSizePresetEnum) => void;
+  tableSelection: () => ReturnType<typeof selectedTable>;
+  editChart: () => unknown;
   selectedImage: () => { unitId: string; subUnitId: string; drawingId: string } | undefined;
   selectedCount: () => number;
   selectedGroupCount: () => number;
@@ -473,6 +477,10 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       const ids = selectedIds();
       if (ids.length === 1) return deck.getActiveSlide()?.getData().elements[ids[0]];
     }
+    function tableSelection() {
+      const element = selectedElement();
+      if (element?.type === PageElementTypeEnum.Table) return selectedTable(injector, file.id, element.tableId);
+    }
     function selectedTexts() {
       const slide = deck.getActiveSlide();
       return slide ? selectedIds().flatMap((id) => {
@@ -486,7 +494,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       const ids = selectedIds();
       return slide.getGroups().filter((group) => ids.includes(group.getId())).length;
     };
-    const hasTextTarget = () => isEditingText() || selectedTexts().some((text) => Boolean(text.getRichText()));
+    const hasTextTarget = () => isEditingText() || Boolean(tableSelection()) || selectedTexts().some((text) => Boolean(text.getRichText()));
     const hasTextParagraphs = () => isEditingText()
       || selectedTexts().some((text) => Boolean(text.getRichText()?.getData().body?.paragraphs?.length));
     const canInsertLink = () => {
@@ -494,7 +502,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       const ranges = docSelections.getTextRanges();
       return Boolean(ranges?.length && !ranges[0].collapsed);
     };
-    function readSelectionFormat() {
+    function readSelectionFormat(): SelectionFormat {
       const doc = activeTextDoc();
       if (doc) {
         const range = docSelections.getActiveTextRange();
@@ -503,7 +511,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const body = doc.getBody();
         if (body) {
           const activeRange = range ?? activeRanges[0] ?? { startOffset: 0, endOffset: 0, collapsed: true };
-          const text = getStyleInTextRange(body, activeRange, { ff: "Arial", fs: 18, ...doc.getDocumentStyle().textStyle });
+          const text = selectionTextStyle(body, activeRange, { ff: "Arial", fs: 18, ...doc.getDocumentStyle().textStyle });
           const paragraphs = activeRanges.length > 0
             ? BuildTextUtils.range.getParagraphsInRanges(activeRanges, body.paragraphs ?? [], body.dataStream ?? "")
             : [];
@@ -520,12 +528,15 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
             font: text.ff ?? undefined,
             size: text.fs ?? undefined,
             textColor: text.cl?.rgb ?? undefined,
+            align: paragraphAlignment(paragraphStyle?.horizontalAlign),
             lineSpacing,
             spaceAbove: paragraphStyle?.spaceAbove?.v ?? DEFAULT_DOCUMENT_PARAGRAPH_SPACE_ABOVE,
             spaceBelow: paragraphStyle?.spaceBelow?.v ?? DEFAULT_DOCUMENT_PARAGRAPH_SPACE_BELOW,
           };
         }
       }
+      const table = tableSelection();
+      if (table) return table.read();
       const data = selectedTexts()[0]?.getRichText()?.getData();
       if (!data) return {};
       const paragraphStyle = data.body?.paragraphs?.find((paragraph) => paragraph.paragraphStyle)?.paragraphStyle
@@ -619,9 +630,35 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       },
     };
 
-    const tools = selectionTools(injector);
+    const tools = selectionTools(injector, container, injector.get(SlideTableSelectionService));
+    function selectedShape() {
+      const { selectedIds, activeEditingId } = drawings.getSnapshot();
+      const editing = isEditingText();
+      // The inline shape editor can keep a single drawing selected without setting activeEditingId.
+      let id = editing ? activeEditingId : null;
+      if (!id) {
+        if (selectedIds.length !== 1 || !tools.selectionTab(shapeFormatTabs.slide)) return;
+        id = selectedIds[0];
+      }
+      const shape = deck.getActiveSlide()?.getShape(id);
+      if (shape && !shape.isSmartArt()) return { shape, editing };
+    }
     const session: SlideSession = {
       selectionTab: tools.selectionTab,
+      selectedShape,
+      tableSelection,
+      selectedObject: () => {
+        if (session.selectedImage()) return "image";
+        if (tools.selectionTab("slides-ui.ribbon.chartFormat")) return "chart";
+        if (tableSelection()) return "table";
+        if (selectedIds().length && !hasTextTarget()) return "drawing";
+      },
+      formatShortcut: key => {
+        if (selectedShape()) return formatShapeText(session, key);
+        if (!hasTextTarget()) return;
+        if (key === "left" || key === "center" || key === "right") return session.formatText({ align: key });
+        return session.formatText({ [key]: !readSelectionFormat()[key] });
+      },
       api, injector: univer.__getInjector(), commands: commandBridge(univer),
       proofread,
       overlay: ({ file: currentFile, flush }) => createElement(SlideSpellingPanel, { file: currentFile, flush, session, controls: proofread }),
@@ -837,6 +874,12 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         prepareSave();
         deck.setPageSize({ preset });
       },
+      editChart: () => {
+        const slide = deck.getActiveSlide();
+        if (slide && tools.selectionTab("slides-ui.ribbon.chartFormat")) {
+          return session.commands.execute(OpenSlideChartPanelOperation.id, { unitId: file.id, subUnitId: slide.getId(), drawingId: selectedIds()[0] });
+        }
+      },
       selectedImage: () => {
         const slide = deck.getActiveSlide();
         if (slide && selectedElement()?.type === PageElementTypeEnum.Image) {
@@ -890,7 +933,12 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         return drawings.selectDrawings({ unitId: file.id, subUnitId: slide.getId() }, copies);
       },
       formatText: async (style) => {
-        if (isEditingText()) {
+        const editing = isEditingText();
+        if (!editing || style.valign) {
+          const table = tableSelection();
+          if (table) return table.apply(session, style);
+        }
+        if (editing) {
           let ran = false;
           if (style.bold !== undefined) ran = Boolean(await api.executeCommand(SetInlineFormatBoldCommand.id)) || ran;
           if (style.italic !== undefined) ran = Boolean(await api.executeCommand(SetInlineFormatItalicCommand.id)) || ran;
@@ -903,9 +951,8 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
           if (style.align === "center") ran = Boolean(await api.executeCommand(AlignCenterCommand.id)) || ran;
           if (style.align === "right") ran = Boolean(await api.executeCommand(AlignRightCommand.id)) || ran;
           if (style.valign) {
-            const editingId = drawings.getSnapshot().activeEditingId;
-            const shape = editingId ? deck.getActiveSlide()?.getShape(editingId) : undefined;
-            if (shape && "getText" in shape) {
+            const shape = selectedShape()?.shape;
+            if (shape) {
               shape.getText().setVerticalAlign(vertical[style.valign]);
               ran = true;
             }
@@ -1005,13 +1052,18 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       group: () => {
         const slide = deck.getActiveSlide();
         const elements = selectedElements();
-        return slide && elements.length > 1 ? slide.group(elements) : false;
+        if (!slide || elements.length < 2) return false;
+        const group = slide.group(elements);
+        // The Facade changes the model, but the selection still contains the individual children.
+        drawings.selectDrawings({ unitId: file.id, subUnitId: slide.getId() }, [group.getId()]);
+        return true;
       },
       ungroup: () => {
         const slide = deck.getActiveSlide();
         const groups = slide?.getGroups().filter((group) => selectedIds().includes(group.getId())) ?? [];
         if (!slide || !groups.length) return false;
-        groups.forEach((group) => slide.ungroup(group));
+        const released = groups.flatMap(group => slide.ungroup(group));
+        drawings.selectDrawings({ unitId: file.id, subUnitId: slide.getId() }, released.map(element => element.getId()));
         return true;
       },
     };

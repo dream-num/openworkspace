@@ -15,7 +15,8 @@ import { commandBridge, packLanguage, univerLocale, watermarkControl } from "./c
 import { watchPermissionAlerts } from "./permission-alerts";
 import { editorLocale, markContentLanguage } from "./locale";
 import { editorTheme, syncEditorTheme } from "./theme";
-import { selectionTools, type SelectionTools } from "./SelectionMenu";
+import { inlineTextFormat, selectionTools, shapeFormatTabs, type SelectionTools } from "./SelectionMenu";
+import { focusedObject, focusedShape, formatShapeText } from "./shapes";
 import type { EditorSession, MountEditor } from "./session";
 import { capability, providerId } from "@open-workspace/client-core/surface";
 import { IDrawingManagerService } from "@univerjs/drawing";
@@ -147,6 +148,7 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
     if (options.readOnly) workbook.setEditable(false);
 
     const injector = univer.__getInjector();
+    const tools = selectionTools(injector, container);
     let altColorsOpen = false;
     const altColorsListeners = new Set<() => void>();
     let proofreadOpen = false;
@@ -248,8 +250,14 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
     };
 
     const session: SheetSession = {
-      ...selectionTools(injector),
+      ...tools,
+      formatShortcut: key => formatShapeText(session, key),
+      isCellEditing: () => workbook.isCellEditing(),
+      selectedObject: () => focusedObject(injector, file.id),
+      selectedShape: () => tools.selectionTab(shapeFormatTabs.sheet) && focusedShape(injector, file.id, (id, sheetId) => workbook.getSheetBySheetId(sheetId)?.getShape(id)),
       api: univerAPI, workbook, injector, commands: commandBridge(univer),
+      // The Facade calls right alignment "normal".
+      alignRange: value => workbook.getActiveRange()?.setHorizontalAlignment(value === "right" ? "normal" : value),
       canConvertToTable,
       alternatingColors,
       proofread,
@@ -361,6 +369,8 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
       watermark: watermarkControl(univerAPI),
       // Like Google Sheets, the toolbar reflects the active cell rather than scanning the whole selection.
       selectionFormat: () => {
+        const inline = inlineTextFormat(injector);
+        if (inline) return { ...inline, size: inline.size ?? 11 };
         const style = workbook.getActiveRange()?.getCellStyleData();
         return {
           bold: Boolean(style?.bl), italic: Boolean(style?.it),

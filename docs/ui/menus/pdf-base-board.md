@@ -26,7 +26,7 @@ The menu structure follows this application's Docs and Slides, plus the SDK's PD
 | Insert | List › Bulleted list, Numbered list | Available | 3×2 visual preset grids for all 12 `PdfListPresetId` values via `PdfInsertListCommand` | Inserts list with chosen preset |
 | Insert | Table | Available | Interactive `TableGridPicker` panel (`11×5` up to `20×20`) calling `PdfInsertTableCommand` | Inserts table with chosen dimensions |
 | Insert | Page | Available | `PdfInsertPageCommand` | Pages 1 → 2 |
-| Format | Text | Active inline text editor | Format preserves the text selection while the plugin handles text style, font, color and list commands. | Bold survives reopening. |
+| Format | Text | Active inline text editor | Format preserves the text selection while the plugin handles text style, font, color and list commands. Subscript and superscript are disabled because PDF drops changes to the baseline of existing text. | Bold survives reopening. Baseline shortcuts leave the selection unchanged. |
 | Format | Align › Left, Center, Right, Justified | Available (selection-gated) | Aligns selected text boxes (`textAnchor` + paragraph `align`; Left/Center/Right) and story-backed paragraphs, lists, and table cells (`UPDATE_PARAGRAPH_STYLE`; all four) | Verified |
 | Format | Table › Table theme, Vertical alignment and Cell background | Available | The SDK theme gallery acts on the selected table. Alignment and fill require a selected cell. | Header theme, bottom alignment and red fill persist |
 | Format | Image › Replace image | Selected editable image | The SDK replaces the asset in the original object. | The image kept its position and dimensions. |

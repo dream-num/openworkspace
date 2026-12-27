@@ -3,19 +3,21 @@ import { can } from "@open-workspace/client-core/model";
 import { sharingHere } from "@open-workspace/client-core/storage";
 import { translateEntry } from "./translation-entry";
 import {
-  Baseline, Bold, Image, ImagePlus, Italic, Link, MessageSquarePlus, PaintRoller, Play, Plus, Presentation, Printer,
+  Baseline, Bold, ChartColumn, Crop, Image, ImagePlus, Italic, Link, MessageSquarePlus, PaintBucket, PaintRoller, Pencil, Play, Plus, Presentation, Printer,
   SlidersHorizontal, Slideshow, Square, TransitionSlide, Type, Underline, UnfoldVertical, Upload,
 } from "@open-workspace/client-core/ui/icons";
 import { SlidePageSizePresetEnum } from "@univerjs-pro/slides";
 import { OpenSlideImageCropOperation, SlideCopySelectionOperation, SlideCutSelectionOperation } from "@univerjs-pro/slides-ui";
 import { BulletListCommand, CheckListCommand, OrderListCommand } from "@univerjs/docs-ui";
 import { PasteCommand } from "@univerjs/ui";
-import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
+import type { MenuAction, MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
-import { ribbonActions, selectionMenu } from "./SelectionMenu";
+import { ribbonActions, selectionMenu, shapeFormatTabs } from "./SelectionMenu";
 import type { EditorContext } from "./session";
 import { characterEntries } from "./NativeMenu";
 import { ShapeGallery } from "./ShapeGallery";
+import { lineTools } from "./line-tools";
+import { shapeFormatEntries, shapeTools } from "./shapes";
 import { smartArtDesignEntry } from "./SlideSmartArtMenu";
 import { smartArtEntry } from "./SmartArtGallery";
 import { TableGridPicker } from "./TableGridPicker";
@@ -90,6 +92,22 @@ const toggle = (key: "bold" | "italic" | "underline" | "strikethrough") => ({ se
   session.formatText({ [key]: !session.selectionFormat?.()[key] } as TextFormat);
 const formatText = (style: TextFormat) => ({ session }: Context) => session.formatText(style);
 const alignOnPage = (edge: PageEdge) => ({ session }: Context) => session.alignOnPage(edge);
+
+const grouping: MenuAction<Context>[] = [
+  { id: "arrange.group", label: "Group", shortcut: "Mod+Alt+G", ...needsTwoObjects, run: ({ session }) => session.group() },
+  { id: "arrange.ungroup", label: "Ungroup", shortcut: "Mod+Alt+Shift+G", ...needsGroup, run: ({ session }) => session.ungroup() },
+];
+
+// The SDK removes its single-shape tab for a group or a selection of several objects.
+function shapeMenu(): MenuAction<Context> {
+  const shape = selectionMenu<SlideSession>("format.shape", "Shape", shapeFormatTabs.slide);
+  const showGrouping = ({ session }: Context) => session.selectedCount() > 1 || session.selectedGroupCount() > 0;
+  return {
+    ...shape,
+    blocked: context => showGrouping(context) ? !can(context.file, "canEdit") && "access" : shape.blocked?.(context),
+    panel: (context, close, render) => showGrouping(context) ? render(grouping) : shape.panel?.(context, close, render),
+  };
+}
 
 const insertImage = async ({ session }: Context) => {
   const source = await pickImage();
@@ -205,7 +223,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
       { id: "insert.slide", label: "New slide", shortcut: "Ctrl+M", run: ({ session }) => session.addSlide() },
       unavailable("insert.slide-numbers", "Slide numbers", "unsupported"),
     ] },
-    { id: "format", label: "Format", entries: [
+    { id: "format", label: "Format", entries: shapeFormatEntries(session, [
       { id: "format.text", label: "Text", ...needsTextTarget, children: [
         { id: "format.text.bold", label: "Bold", shortcut: "Mod+B", checked: ({ format }) => Boolean(format.bold), run: toggle("bold") },
         { id: "format.text.italic", label: "Italic", shortcut: "Mod+I", checked: ({ format }) => Boolean(format.italic), run: toggle("italic") },
@@ -256,7 +274,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
       ] },
       "separator",
       selectionMenu("format.table", "Table", "slides-table-ui.ribbon.tableDesign"),
-      selectionMenu("format.shape", "Shape", "slides-ui.ribbon.shapeFormat"),
+      shapeMenu(),
       selectionMenu("format.chart", "Chart", "slides-ui.ribbon.chartFormat"),
       {
         id: "format.image", label: "Image", blocked: ({ session }) => !session.selectedImage() && "selection",
@@ -272,7 +290,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
       "separator",
       command("format.options", "Format options", commands.formatOptions, needsSelection),
       unavailable("format.clear", "Clear formatting", "unsupported", "Mod+\\"),
-    ] },
+    ], ["format.spacing", "format.lists", "format.smart-art", "format.options"]) },
     { id: "slide", label: "Slide", entries: [
       { id: "slide.new", label: "New slide", shortcut: "Ctrl+M", run: ({ session }) => session.addSlide() },
       "separator",
@@ -319,8 +337,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
         { id: "arrange.rotate.vertical", label: "Flip vertically", run: ({ session }) => session.flip("vertical") },
       ] },
       "separator",
-      { id: "arrange.group", label: "Group", shortcut: "Mod+Alt+G", ...needsTwoObjects, run: ({ session }) => session.group() },
-      { id: "arrange.ungroup", label: "Ungroup", shortcut: "Mod+Alt+Shift+G", ...needsGroup, run: ({ session }) => session.ungroup() },
+      ...grouping,
     ] },
     { id: "tools", label: "Tools", entries: [
       {
@@ -339,11 +356,11 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
 }
 
 // The order and the entries follow the Google Slides toolbar: tools as icons, then Background and Transition as words.
-// Text controls activate once a text box or text-bearing shape is selected or edited.
+// A selected shape can be styled before the first character is typed.
 // Theme defaults apply to inherited styles. Existing explicit fills stay intact.
 export function toolbar(session: SlideSession): ToolEntry<Context>[] {
   const run = (target: CommandRef, params?: object) => commandRun(session, target, params);
-  return [
+  const common: ToolEntry<Context>[] = [
     { type: "button", id: "tool.slide", label: "New slide", icon: Plus, run: ({ session }) => session.addSlide() },
     "separator",
     ...historyTools<SlideSession>(),
@@ -367,6 +384,44 @@ export function toolbar(session: SlideSession): ToolEntry<Context>[] {
       }),
     },
     "separator",
+  ];
+  const comment: ToolEntry<Context> = { type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, shortcut: "Mod+Alt+M", run: run(commands.comment) };
+  const shape = shapeTools(session);
+  const target = session.selectedObject?.();
+  if (!shape && target === "image") {
+    return [...common, comment, "separator", {
+      type: "button", id: "format.image.crop", label: "Crop", icon: Crop, showLabel: true,
+      run: () => session.commands.execute(OpenSlideImageCropOperation.id, session.selectedImage()),
+    }];
+  }
+  if (!shape && target === "chart") {
+    return [...common, comment, "separator", {
+      type: "button", id: "tool.edit-chart", label: "Edit chart", icon: ChartColumn, showLabel: true, run: session.editChart,
+    }];
+  }
+  if (!shape && target === "drawing") return [...common, comment];
+  if (!shape && !session.hasTextTarget()) {
+    return [
+      ...common, comment, "separator",
+      { type: "button", id: "tool.background", label: "Background", icon: Image, showLabel: true, run: run(commands.background) },
+      "separator",
+      { type: "button", id: "tool.transition", label: "Transition", icon: TransitionSlide, showLabel: true, run: run(commands.transition) },
+    ];
+  }
+  const tableTools: ToolEntry<Context>[] = target === "table" ? [
+    { type: "color", id: "tool.fill", label: "Fill color", icon: PaintBucket,
+      value: () => session.tableSelection()?.read().fill, run: (_, fill) => session.tableSelection()?.apply(session, { fill }) },
+    { type: "color", id: "tool.stroke", label: "Line color", icon: Pencil,
+      value: () => session.tableSelection()?.read().stroke, run: (_, stroke) => session.tableSelection()?.apply(session, { stroke }) },
+    ...lineTools<Context>({
+      width: () => session.tableSelection()?.read().width, dash: () => session.tableSelection()?.read().dash,
+      setWidth: width => session.tableSelection()?.apply(session, { width }),
+      setDash: dash => session.tableSelection()?.apply(session, { dash }),
+    }),
+    "separator",
+  ] : [];
+  const formatting: ToolEntry<Context>[] = shape?.formatting ?? [
+    ...tableTools,
     { type: "select", id: "tool.font", label: "Font family", placeholder: "Font", options: fontOptions, width: 55, ...needsTextTarget,
       value: ({ format }) => format.font, run: ({ session }, font) => session.formatText({ font }) },
     "separator",
@@ -378,6 +433,15 @@ export function toolbar(session: SlideSession): ToolEntry<Context>[] {
     { type: "button", id: "tool.underline", label: "Underline", icon: Underline, shortcut: "Mod+U", ...needsTextTarget, active: ({ format }) => Boolean(format.underline), run: toggle("underline") },
     { type: "color", id: "tool.color", label: "Text color", icon: Baseline, ...needsTextTarget,
       value: ({ format }) => format.textColor, run: ({ session }, color) => session.formatText({ color }) },
+  ];
+  return [
+    ...common,
+    ...formatting,
+    "separator",
+    { type: "button", id: "tool.link", label: "Insert link", icon: Link, shortcut: "Mod+K", ...needsLinkSelection, run: run(commands.link) },
+    comment,
+    "separator",
+    ...(shape?.alignment ?? []),
     { type: "menu", id: "tool.spacing", label: "Line & paragraph spacing", icon: UnfoldVertical, ...needsTextParagraphs, entries: [
       ...lineSpacings.map((item) => ({
         id: `tool.spacing.${item.id}`, label: item.label, ...("literal" in item ? { literal: true } : {}),
@@ -406,13 +470,6 @@ export function toolbar(session: SlideSession): ToolEntry<Context>[] {
         run: ({ session: current }: Context) => current.commands.execute(commands.paragraph),
       },
     ] },
-    "separator",
-    { type: "button", id: "tool.link", label: "Insert link", icon: Link, shortcut: "Mod+K", ...needsLinkSelection, run: run(commands.link) },
-    { type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, shortcut: "Mod+Alt+M", run: run(commands.comment) },
-    "separator",
-    { type: "button", id: "tool.background", label: "Background", icon: Image, showLabel: true, run: run(commands.background) },
-    "separator",
-    { type: "button", id: "tool.transition", label: "Transition", icon: TransitionSlide, showLabel: true, run: run(commands.transition) },
   ];
 }
 

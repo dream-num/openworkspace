@@ -37,7 +37,7 @@ Compared with Google Docs, whose menu structure was read from the live product o
 | Insert | Break › Column break | Available | `docs.operation.insert-column-break`, paged format only | Written |
 | Insert | Break › Section break (next page, continuous, next column, even page, odd page) | Available | `docs.operation.insert-section-break`, paged format only | The additional three break types survive a reload. |
 | Insert | Break › Page break | Disabled | Not in the SDK | |
-| Insert | Page elements › Table of contents | Available | Automatic (`doc.operation.insert-table-of-contents`) and Custom (`doc.operation.open-table-of-contents-dialog`), paged format only | Verified |
+| Insert | Page elements › Table of contents | Available | Both Automatic and Custom use `doc.operation.insert-table-of-contents` in paged documents. Custom opens the insertion options before adding the table. | Verified |
 | Insert | Page elements › Header, Footer | Available | `doc.command.open-header-footer-panel`, paged format only | `headers` and `footers` are 1 each |
 | Insert | Page elements › Inline caption, Cross-reference, Table of captions | Available | `docs.operation.open-reference-dialog` (`caption`, `crossReference`, `figures`), paged format only | Verified |
 | Insert | Page elements › Watermark | Disabled | Univer Docs does not support document-level page watermarks yet | |
