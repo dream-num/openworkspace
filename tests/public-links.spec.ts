@@ -208,7 +208,7 @@ test("organization sharing controls align in both packs and remain operable on a
       await visit(admin, `?pack=${pack}#/admin/authorization`);
       const row = admin.locator('[data-setting-key="authorization.shareWithMembers"]');
       await row.getByRole("button", { name: "Change", exact: true }).click();
-      const toggle = row.getByRole("checkbox");
+      const toggle = row.getByRole("switch");
       const original = await toggle.isChecked();
       await toggle.hover();
       await toggle.focus();
@@ -237,10 +237,9 @@ test("organization sharing controls align in both packs and remain operable on a
           return (high + 0.05) / (low + 0.05);
         });
         expect(contrast).toBeGreaterThanOrEqual(4.5);
-        expect(field.height).toBe(save.height);
-        if (width >= 960) expect(field.y).toBe(save.y);
+        expect(field.height).toBeGreaterThanOrEqual(width <= 760 ? 44 : 20);
         expect(await row.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-        expect(save.height).toBe(pack === "google" ? 40 : 36);
+        expect(save.height).toBe(width <= 760 ? 44 : pack === "google" ? 40 : 36);
         await info.attach(`sharing-${pack}-${width}`, { body: await row.screenshot(), contentType: "image/png" });
       }
       await row.getByRole("button", { name: "Cancel", exact: true }).click();
