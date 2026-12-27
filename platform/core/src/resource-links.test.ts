@@ -116,3 +116,8 @@ test("sanitizeResolvedCard strips all private metadata from restricted cards", (
     canRequestAccess: true,
   });
 });
+
+test("a link in a sentence of Chinese ends before its comma", () => {
+  const found = extractResourceLinks("\u89c1 https://work.example.test/#/file/f1\uff0c\u8bf7\u770b\u3002", "https://work.example.test", declarations);
+  assert.deepEqual(found.map(link => [link.url, link.ref.id]), [["https://work.example.test/#/file/f1", "f1"]]);
+});

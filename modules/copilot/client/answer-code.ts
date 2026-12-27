@@ -1,3 +1,5 @@
+import { SENTENCE_ENDS } from "@open-workspace/core/resource-links";
+
 /** Keep unescaped prices from consuming the next math delimiter. Never rewrite a code example. */
 function prices(line: string) {
   return line.replace(/`+[^`]*`+|(?<![\\$])\$(?=\d)/g, (token, offset) => {
@@ -6,6 +8,13 @@ function prices(line: string) {
     if (end < 0 || /\d/.test(line[end + 1]) || /\s/.test(line[end - 1])) return "\\$";
     return token;
   });
+}
+
+const address = new RegExp(`\`+[^\`]*\`+|(\\]\\(\\s*|[\\[<])?(https?:\\/\\/[^\\s<>"'\`*${SENTENCE_ENDS}]+)(\\**[${SENTENCE_ENDS}])?`, "gi");
+
+/** Markdown takes what follows a bare address up to the next space into it, and Chinese writes none after a comma. */
+function addresses(line: string) {
+  return line.replace(address, (token, before?: string, link?: string, end?: string) => !before && link && end ? `<${link}>${end}` : token);
 }
 
 /** Some models use plain disclosure tags despite the prompt. Accept just this exact text-only pair. */
@@ -62,7 +71,7 @@ export function recoverControl(text: string, prompt: string) {
 export function answerMarkdown(source: string, cited = false) {
   // An isolated notebook citation such as [1] is also a valid JSON array.
   const text = fenceJson(source, cited);
-  if (!text.includes("$") && !text.includes("<details>")) return text;
+  if (!/\$|<details>|https?:\/\//i.test(text)) return text;
   const lines = text.split("\n");
   let fence = "";
   let start = 0;
@@ -78,7 +87,7 @@ export function answerMarkdown(source: string, cited = false) {
       fence = "";
       start = i + 1;
     } else if (!fence && !/^ {4}/.test(lines[i])) {
-      lines[i] = prices(lines[i]);
+      lines[i] = addresses(prices(lines[i]));
     }
   }
   if (start < lines.length) {

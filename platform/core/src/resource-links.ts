@@ -335,7 +335,13 @@ export function matchResourceLink(
   return undefined;
 }
 
-const URL_IN_TEXT = /https?:\/\/[^\s<>"'`)\]]+/gi;
+/**
+ * What ends an address where Chinese or Japanese is written: its commas, stops, brackets and quotes. No space follows
+ * them, and an address that was copied has them in `%` signs. For a class of a regular expression.
+ */
+export const SENTENCE_ENDS = "\\u3002\\uff0c\\u3001\\uff1b\\uff1a\\uff01\\uff1f\\u2026\\uff08\\uff09\\u201c\\u201d\\u2018\\u2019\\u300a-\\u300f\\u3010\\u3011";
+
+const URL_IN_TEXT = new RegExp(`https?:\\/\\/[^\\s<>"'\`)\\]${SENTENCE_ENDS}]+`, "gi");
 const MARKDOWN_LINK = /\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/gi;
 
 function trimTrailingPunctuation(raw: string): string {

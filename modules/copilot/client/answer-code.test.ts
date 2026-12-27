@@ -74,3 +74,10 @@ test("existing fences, broken data, prose and inline code keep their meaning", (
     assert.equal(fenceJson(text), text);
   }
 });
+
+test("a bare address ends where a sentence of Chinese goes on, and nowhere else is one touched", () => {
+  const link = "https://code.example.test/o/r/issues/128";
+  assert.equal(answerMarkdown(`\u5df2\u5efa ${link}\uff0c\u5e26\u6807\u7b7e\u3002\n**${link}**\uff1a\u89c1\uff08${link}\uff09`),
+    `\u5df2\u5efa <${link}>\uff0c\u5e26\u6807\u7b7e\u3002\n**<${link}>**\uff1a\u89c1\uff08<${link}>\uff09`);
+  for (const same of [`See ${link}, please.`, `[${link}\uff0c](${link})`, `[issue](${link}\uff0c)`, `<${link}>\uff0c`, `\`${link}\uff0c\``, `\`\`\`\n${link}\uff0c\n\`\`\``]) assert.equal(answerMarkdown(same), same);
+});

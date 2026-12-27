@@ -689,22 +689,6 @@ mod tests {
             let read: Vec<_> = read.iter().map(as_the_page_has_it).collect();
             let mut expected = case["blocks"].clone();
             without_signs(&mut expected);
-            // The page takes the comma and the stop behind an address into it. That is no address, so they part here.
-            if case["name"] == "an address beside letters without spaces" {
-                let (one, two) = (
-                    "https://example.com/a",
-                    "https://example.com/\u{8def}\u{5f84}",
-                );
-                let link = |link: &str| json!({ "type": "link", "href": link, "text": link });
-                let said = |text: &str| json!({ "type": "text", "text": text });
-                expected[0]["children"] = json!([
-                    said("\u{770b}"),
-                    link(one),
-                    said("\u{ff0c}\u{8bf7}\u{770b} "),
-                    link(two),
-                    said("\u{3002}"),
-                ]);
-            }
             assert_eq!(Value::from(read), expected, "{}", case["name"]);
         }
     }

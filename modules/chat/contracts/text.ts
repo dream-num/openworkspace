@@ -1,6 +1,7 @@
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import { mentionRefSchema, type MentionRef } from "@open-workspace/core/mention";
+import { SENTENCE_ENDS } from "@open-workspace/core/resource-links";
 
 /*
  * A message's text and how it is shown (CHAT-010, CHAT-015). The text is kept as people type it, with the marks of
@@ -54,7 +55,7 @@ export const EVERYONE = "@all";
 /** The longest message, in characters: Google Chat's limit is 4,096 (support.google.com/chat/answer/7651360). */
 export const MESSAGE_LIMIT = 4096;
 
-const LINK = /\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]}]/g;
+const LINK = new RegExp(`\\bhttps?:\\/\\/[^\\s<>"'\`${SENTENCE_ENDS}]+[^\\s<>"'\`.,;:!?)\\]}${SENTENCE_ENDS}]`, "g");
 
 /** The same Markdown destinations recognized by the link preview. Keep labels on a single line. */
 export function namedLinks(text: string) {
