@@ -5,14 +5,20 @@
 //! The microphone and the speaker are behind [`Sound`]: the program names this computer's with [`use_sound`], and a
 //! tour has a stand-in without asking, so that it never opens a real one.
 
+pub mod cues;
 mod dictation;
+mod hold;
 mod player;
 #[cfg(feature = "testing")]
 pub mod pretended;
 mod recorder;
+pub mod rim;
+pub mod shortcut;
+pub mod summon;
 mod wav;
 
 pub use dictation::{Dictated, Dictation};
+pub use hold::Act;
 pub use player::{Player, silence, speaks};
 pub use recorder::{Recorded, Recorder};
 pub use wav::level;
@@ -20,7 +26,7 @@ pub use wav::level;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use futures_channel::oneshot;
 use gpui::{App, Global};
-use std::{any::Any, sync::Arc, time::Duration};
+use std::{any::Any, cell::Cell, marker::PhantomData, sync::Arc, time::Duration};
 
 /// How many values a second a recording has.
 pub const RATE: u32 = 16_000;
@@ -108,6 +114,27 @@ pub trait Sound: Send + Sync {
 pub trait Playing: Send {
     /// How far it is, and nothing once it is over.
     fn at(&self) -> Option<Duration>;
+}
+
+thread_local! {
+    static BUSY: Cell<usize> = const { Cell::new(0) };
+}
+/// Somebody speaks to something in the client for as long as this is there: nothing else begins to listen then.
+pub struct Busy(PhantomData<*const ()>);
+impl Busy {
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
+        BUSY.set(BUSY.get() + 1);
+        Self(PhantomData)
+    }
+}
+impl Drop for Busy {
+    fn drop(&mut self) {
+        BUSY.set(BUSY.get() - 1);
+    }
+}
+pub fn is_busy() -> bool {
+    BUSY.get() > 0
 }
 
 /// Reads recordings, on any thread: WAV files, and what the devices can read besides.

@@ -10,7 +10,11 @@ use other::{Other, meeting};
 use ows_calls::{contract::Source, local::Control, session::Phase};
 use ows_client::{Address, Api, Client, testing::Relay};
 use ows_shell::testing::tour;
-use ows_ui::{Language, Route, tour::Tour};
+use ows_ui::{
+    Language, Route,
+    tour::Tour,
+    voice::cues::{Cue, heard},
+};
 use serde_json::{Value, json};
 use std::{
     path::PathBuf,
@@ -85,6 +89,13 @@ fn enter(tour: &mut Tour, link: &str) {
     tour.keys("enter");
 }
 
+/// This and nothing else is heard, and once, however many windows show the call.
+fn hears(tour: &mut Tour, cue: Cue) {
+    let first = tour.until("it is heard", |_| Some(heard()).filter(|it| !it.is_empty()));
+    tour.pass(Duration::from_millis(700));
+    assert_eq!((first, heard()), (vec![cue], vec![]));
+}
+
 /// A meeting of two from the lobby to its end.
 fn meet(look: &str, language: Language) {
     let Some(place) = Workspace::known() else {
@@ -124,6 +135,9 @@ fn meet(look: &str, language: Language) {
     tour.pass(Duration::from_millis(1500));
     tour.shot("two");
 
+    // Grace was there before her: she hears that she is in, and nothing of the other.
+    assert_eq!(heard(), [Cue::Join]);
+
     // What Ada sends reaches Grace.
     grace.sees(Source::Camera, "grace sees ada");
 
@@ -141,6 +155,7 @@ fn meet(look: &str, language: Language) {
         "rtc.participant.hand",
         json!({ "call": grace.id, "raised": true }),
     );
+    hears(&mut tour, Cue::Hand);
     tour.click("people");
     tour.wait("lower-all");
     tour.shot("people");
@@ -157,17 +172,25 @@ fn meet(look: &str, language: Language) {
     grace.call.toggle(Control::Microphone);
     tour.wait_gone(&format!("muted {}", grace.participant));
 
-    tour.click("chat");
     let text = "The agenda is in the invitation.";
     grace.asks(
         "meet.message.post",
         json!({ "call": grace.id, "text": text }),
     );
+    hears(&mut tour, Cue::Chat);
+    tour.click("chat");
     tour.click("message");
     tour.write("Thank you, I have it open.");
     tour.keys("enter");
     tour.pass(Duration::from_millis(1200));
     tour.shot("chat");
+    // Whoever reads what is written needs no sound for it.
+    grace.asks(
+        "meet.message.post",
+        json!({ "call": grace.id, "text": "Until then." }),
+    );
+    tour.pass(Duration::from_millis(1200));
+    assert_eq!(heard(), []);
 
     tour.click("host");
     tour.click("lock off");
@@ -204,6 +227,21 @@ fn meet(look: &str, language: Language) {
     tour.click("more");
     tour.pass(Duration::from_millis(300));
     tour.shot("more");
+    // The sounds can be turned off, and a hand is then seen alone.
+    let raises = |up: bool| {
+        let input = json!({ "call": grace.id, "raised": up });
+        grace.asks("rtc.participant.hand", input);
+    };
+    tour.click("more sounds");
+    raises(true);
+    tour.pass(Duration::from_millis(1200));
+    assert_eq!(heard(), []);
+    raises(false);
+    tour.click("more");
+    tour.pass(Duration::from_millis(300));
+    tour.shot("more-silent");
+    tour.click("more sounds");
+    tour.click("more");
     tour.click("more layout");
     tour.pass(Duration::from_millis(600));
     tour.shot("speaker");
@@ -237,6 +275,13 @@ fn meet(look: &str, language: Language) {
     tour.wait(&seen);
     tour.pass(Duration::from_millis(900));
     tour.shot("window");
+    raises(true);
+    hears(&mut tour, Cue::Hand);
+    raises(false);
+    tour.click("sounds");
+    tour.pass(Duration::from_millis(300));
+    tour.shot("window-silent");
+    tour.click("sounds");
     // Closing it leaves no call: the app shows it again.
     tour.update(ows_ui::frame::close);
     tour.turn_to(0);
@@ -255,6 +300,7 @@ fn meet(look: &str, language: Language) {
     tour.shot("hang-up");
     tour.click("confirm");
     tour.wait("over meet.ended.left");
+    hears(&mut tour, Cue::Leave);
     tour.shot("left");
     // The dialog is still on its way out, and would take the press.
     tour.pass(Duration::from_millis(500));
@@ -401,18 +447,21 @@ fn an_incoming_call() {
     let first = rings();
     tour.wait("ring");
     tour.pass(Duration::from_millis(400));
+    assert_eq!(heard(), [Cue::Ring]);
     tour.shot("rings");
     tour.click("decline");
     tour.wait_gone("ring");
     tour.pass(Duration::from_millis(600));
     // The call of two is over when one of them does not want it.
     assert_eq!(read(&first)["call"]["state"], "ended");
+    heard();
     let second = rings();
     tour.click("accept");
     tour.wait("leave");
     tour.wait("microphone off");
     tour.pass(Duration::from_millis(900));
     assert_eq!(read(&second)["call"]["state"], "active");
+    assert_eq!(heard(), [Cue::Ring, Cue::Join]);
     tour.shot("answered");
     tour.click("leave");
     let _ = grace.call_value("rtc.call.end", &json!({ "call": second }));

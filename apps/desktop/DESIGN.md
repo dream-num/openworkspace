@@ -246,6 +246,16 @@ What this looks like on a real Windows or Linux desktop has not been seen yet. O
 - **What the person decides**: which folders are kept, and which of the folders in them are not (`without`); names that are not synced (`ignore.rs`), which keep new files on their side and remove nothing that is synced already; the fastest upload and download; and a pause for an hour, until the next morning, or until they go on.
 - **Files that are fetched when they are opened** wait for the system's own way. On macOS that is a File Provider extension, a program of its own in the package that needs an app group and a provisioning profile, and so the project's signing. On Windows it is the Cloud Files API. A stand-in that only looks like a file would be read as empty by other programs, so until then a folder is either kept or left out, and what is left out is listed as only in Drive. What touches the disk is behind the trait `Files` for that. The marks in Finder and in Explorer come with the same extensions.
 
+## Talking to the agent, and sounds
+
+A person holds a key or the star in the client's bar, says what they want, and lets go: their agent has it. The rules are the page's `createVoiceHoldController`, written again without a window and a clock (`ui/src/voice/hold.rs`) and held to the page's own tests.
+
+- **The key is heard in the client's windows alone.** No other program's keys are read, and the system is asked for nothing. On macOS the client looks at its own events before they reach a window (`sound/src/keys.rs`): it tells the right Option key from the left one, and hears the key while an editor has the focus. On Windows the side is asked of the system. On Linux either key of a pair counts. On these two an editor keeps its keys, and the settings say so.
+- **Every way out drops what was said, except letting go**: Escape, another window in front, a client that is hidden. Only the system's question for the microphone may take the focus.
+- **The capsule** (`apps/copilot/src/summon.rs`) shows the words as they are understood and names what is open, which goes to the agent with them. The words are tidied, sent, or left in the field for the person, as they chose.
+- **A page inside the client leaves this to it**, as it leaves ringing and urgent notices: the client tells the page before it starts that it stands in the client (`inDesktop` of `platform/client-core/src/desktop.ts`).
+- **The sounds are made, not kept.** The three packs are the scores of the page's `sound.ts`, put together in Rust (`ui/src/voice/cues`). The organization chooses the pack; whether it sounds is the person's choice on this computer.
+
 ## Calls and meetings
 
 `ows-calls` is the page's side of a call (`modules/meet/client/call`), rule by rule, against the same media server and the same signaling. `ows-engine` gives it devices, encoders and connections. The call goes on while the person works in other apps.
@@ -354,3 +364,4 @@ The scenarios of the other packages are written here when their package starts.
 - The project's own signing: a Developer ID and a notary key for macOS, a certificate or a signing service for Windows, and the release key. Until the owner sets them, releases carry no desktop packages ([README](README.md#releases)).
 - A notice to the person when a computer was connected, and a list of their own computers on the account page. Until then an administrator lists and ends sessions in Admin › Security › Session control.
 - What Windows and Linux need to draw video without converting each picture on the processor. DT2 measures it.
+- Holding a key to talk on Windows and Linux: the code for both is there and has not run. A window of its own, beside the client's, has neither the star nor the capsule yet.

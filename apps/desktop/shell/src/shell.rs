@@ -40,6 +40,7 @@ use ows_ui::{
     pieces,
     quiet::Quiet,
     texts::Language,
+    voice::summon::{self, Summon},
     when::Clock,
     workspace::{Here, Me, Opened, open_in_browser, overs, speak},
 };
@@ -778,7 +779,18 @@ impl Shell {
             .map(|one| {
                 let open = self.beside == Some(one.id);
                 let name = (one.name)(cx);
+                // The star can be held too, and one speaks to the agent.
+                let is_star = one.id == summon::PANEL;
+                let hint = summon::shown(cx).hint.filter(|_| is_star);
+                let says = hint.map_or(name.clone(), |hint| format!("{name} · {hint}").into());
+                let mark = match is_star {
+                    true => summon::star(20., cx),
+                    false => pieces::app_mark(one.id, 20., cx),
+                };
                 let turn = cx.listener(move |_, _: &ClickEvent, _, cx| {
+                    if is_star && Summon::was_held(cx) {
+                        return;
+                    }
                     Workspace::now(cx).update(cx, |now, cx| {
                         now.beside = (!open).then_some(one.id);
                         cx.notify();
@@ -790,9 +802,12 @@ impl Shell {
                     .rounded(px(6.))
                     .when(open, |button| button.bg(on.opacity(0.2)))
                     .child(
-                        bar_mark(one.id, pieces::app_mark(one.id, 20., cx), name, cx)
+                        bar_mark(one.id, mark, says, cx)
+                            .accessibility_label(name)
                             .on_click(turn),
                     )
+                    .children(is_star.then(|| summon::frame(6., cx)).flatten())
+                    .children(is_star.then(|| summon::holds(cx)))
                     .named(format!("beside {}", one.id))
             })
             .collect()
@@ -1151,7 +1166,7 @@ impl Render for Shell {
             At::Settings => Some(self.settings.clone().into_any_element()),
             At::All => None,
         };
-        column()
+        summon::hears(column(), cx)
             .key_context(CONTEXT)
             .on_action(cx.listener(|this, _: &Find, window, cx| this.find(window, cx)))
             .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {

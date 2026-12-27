@@ -1,10 +1,12 @@
 //! How the person speaks to Copilot and how it answers aloud. Dictation is in the browser. What is set here holds
 //! there as well.
 
-use crate::setting::{WIDE, setting, settings, tick, under};
+mod shortcut;
+
+use crate::setting::{WIDE, setting, settings, under};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, px,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement,
+    Role, SharedString, Styled, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -14,12 +16,15 @@ use ows_api::{
     copilot::{SpeechGet, SpeechGetInput, SpeechGetOutput, SpeechSet, SpeechSetInput},
     models::{VoiceGet, VoiceGetInput, VoiceGetOutput, VoiceSet, VoiceSetInput},
 };
+use ows_client::Api;
 use ows_ui::{
-    Named, Route, Words,
+    MEDIUM, Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, note},
+    checkbox::Checkbox,
+    cut::cut,
     fields::hint,
-    parts::{Off, column, field, input},
+    parts::{Off, column, field, input, row, symbol, toast},
     pick::choice_field,
     workspace::open_in_browser,
 };
@@ -33,6 +38,9 @@ pub struct Voice {
     language: Entity<InputState>,
     /// The language that is kept, once it is read.
     kept: Option<String>,
+    /// The shortcut is being pressed, and what was pressed last can be none.
+    records: Option<shortcut::Records>,
+    refused: bool,
 }
 
 impl Voice {
@@ -61,6 +69,8 @@ impl Voice {
         Self {
             language,
             kept: None,
+            records: None,
+            refused: false,
         }
     }
 }
@@ -78,8 +88,11 @@ fn set(
     window: &mut Window,
     cx: &mut Context<Board<Voice>>,
 ) {
-    board.act("copilot.settings.voice.saved", window, cx, move |api| {
-        api.call::<VoiceSet>(&input)
+    let work = move |api: &Api| api.call::<VoiceSet>(&input);
+    board.act_then(window, cx, work, |_, _, window, cx| {
+        toast(cx.text("copilot.settings.voice.saved"), window, cx);
+        // The workspace has no event for it, and the star would still name the key of before.
+        crate::summon::again(cx);
     });
 }
 
@@ -127,6 +140,7 @@ impl Sheet for Voice {
         }
         let parts = vec![
             dictation(board, &read.voice, cx),
+            shortcut::draw(board, &read.voice, cx),
             reading_aloud(board, &read.speech, cx),
         ];
         Body::Parts(vec![settings(parts, cx)])
@@ -225,7 +239,7 @@ fn one<T: Clone + PartialEq + 'static>(
     if !may {
         let set = choices.iter().find(|(one, _)| one == value);
         let set = set.map(|(_, name)| name.clone()).unwrap_or_default();
-        return press_off(name, set);
+        return settled(name, set, cx);
     }
     let board = cx.entity();
     choice_field(name, value, choices, move |value, window, cx| {
@@ -234,9 +248,26 @@ fn one<T: Clone + PartialEq + 'static>(
     })
     .into_any_element()
 }
-fn press_off(name: &'static str, words: SharedString) -> AnyElement {
-    let button = ows_ui::board::press_said(name, words);
-    button.w_full().disabled(true).into_any_element()
+/// The same where nothing can be chosen now, as the page draws it.
+fn settled(name: &'static str, words: SharedString, cx: &App) -> AnyElement {
+    let paint = cx.paint();
+    row()
+        .id(name)
+        .role(Role::ComboBox)
+        .aria_label(words.clone())
+        .w_full()
+        .h(px(36.))
+        .pl(px(12.))
+        .pr(px(10.))
+        .gap(px(8.))
+        .rounded(px(4.))
+        .border_1()
+        .border_color(paint.outline)
+        .bg(paint.surface_container)
+        .text_color(paint.on_surface_disabled)
+        .child(div().flex_1().min_w_0().child(cut(words)))
+        .child(symbol("arrow_drop_down").size(px(16.)).flex_none())
+        .into_any_element()
 }
 
 fn reading_aloud(
@@ -255,12 +286,59 @@ fn reading_aloud(
     let may = speech.may.read_aloud;
     let words = "copilot.read.always";
     let off = board.busy || !may;
-    let always = tick("read-aloud", words, speech.read_aloud, off, choose, cx);
-    let locked = (!may).then(|| under(hint(cx.text("copilot.read.locked"), cx)));
+    let locked = (!may).then_some("copilot.read.locked");
+    let always = toggle(
+        "read-aloud",
+        words,
+        locked,
+        speech.read_aloud,
+        off,
+        choose,
+        cx,
+    );
     let title = cx.text("copilot.settings.voice.readingTitle");
     let lead = cx.text("copilot.settings.voice.readingIntro");
     setting("volume_up", title, Some(lead), vec![], cx)
-        .child(under(always))
-        .children(locked)
+        .child(under(always.max_w(px(440.)).mt(px(10.))))
         .into_any_element()
+}
+
+/// Something that is on or off in a line of its own, with what it does under its name.
+fn toggle(
+    name: &'static str,
+    text: &str,
+    lead: Option<&str>,
+    on: bool,
+    off: bool,
+    set: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Div {
+    let paint = cx.paint();
+    let lead = lead.map(|lead| {
+        div()
+            .font_weight(FontWeight::NORMAL)
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .text_color(paint.on_surface_variant)
+            .child(cx.text(lead))
+    });
+    let tick = Checkbox::new(name)
+        .label(cx.text(text))
+        .checked(on)
+        .disabled(off)
+        .on_change(set)
+        .gap(px(10.))
+        .px(px(14.))
+        .py(px(12.))
+        .children(lead);
+    div()
+        .relative()
+        .w_full()
+        .rounded(px(12.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .bg(paint.surface)
+        .font_weight(MEDIUM)
+        .child(tick)
+        .named(name)
 }

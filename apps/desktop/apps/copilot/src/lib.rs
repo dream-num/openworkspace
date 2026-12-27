@@ -64,6 +64,7 @@ mod skills;
 mod sources;
 mod spoken;
 mod steps;
+mod summon;
 mod talk;
 mod tasks;
 mod turn;
@@ -167,6 +168,7 @@ pub fn begin(cx: &mut gpui::App) {
 pub fn agent() -> Entry {
     texts();
     ows_ui::workspace::over(calls::ringing);
+    ows_ui::workspace::over(summon::capsule);
     Entry {
         id: "agent",
         name: "copilot.own.name",

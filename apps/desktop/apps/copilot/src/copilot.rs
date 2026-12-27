@@ -10,6 +10,7 @@ use crate::{
     past::Past,
     pdf::Pdf,
     scheduled::Scheduled,
+    summon::deliver,
     talk::Talk,
     tasks::{self, Tasks},
     ways::Ways,
@@ -340,6 +341,7 @@ impl Page for Copilot {
             let route = if part == "search" { &new } else { route };
             self.talk
                 .update(cx, |talk, cx| talk.converse(route, window, cx));
+            deliver(&self.talk, window, cx);
         }
         cx.notify();
     }

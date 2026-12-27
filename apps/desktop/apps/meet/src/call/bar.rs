@@ -22,6 +22,7 @@ use ows_calls::{
 use ows_ui::{
     Named, Words,
     parts::{Ask, button, column, menu_item, menu_line, quiet, row, symbol},
+    voice::cues::{Channel, Cues},
 };
 
 /// The emojis a call knows (`platform/core/src/call.ts`, `REACTION_EMOJIS`).
@@ -48,6 +49,20 @@ fn room_for(width: f32) -> usize {
     // What the controls in the middle take, with the bar's own edges.
     let taken = if width < WIDE { 484. } else { 640. };
     ((width - taken) / 2. / 48.).max(0.) as usize
+}
+
+/// Whether what happens in a call is heard, as the button that turns it: its name, its icon and its text.
+pub(super) fn sounds(cx: &mut App) -> (&'static str, &'static str, &'static str) {
+    match Cues::of(cx).read(cx).is_on(Channel::Meet) {
+        true => ("sounds", "notifications", "meet.sound.mute"),
+        false => ("sounds", "notifications_off", "meet.sound.unmute"),
+    }
+}
+pub(super) fn turn_sounds(cx: &mut App) {
+    Cues::of(cx).update(cx, |cues, cx| {
+        let on = cues.is_on(Channel::Meet);
+        cues.turn(Channel::Meet, !on, cx);
+    });
 }
 
 /// A line of a menu, with the reason under it where it cannot be chosen.
@@ -344,6 +359,7 @@ impl CallView {
                 }
                 None => menu,
             };
+            let sounds = (!apart).then(|| sounds(cx));
             let now = room.read(cx);
             let mut items = vec![];
             if width < WIDE {
@@ -380,6 +396,8 @@ impl CallView {
             } else {
                 ("window", "picture_in_picture_alt", "meet.window.open")
             });
+            // In a window of its own its head has it.
+            items.extend(sounds);
             if now.may("call.end") {
                 items.push(("end", "call_end", "meet.hangup.end"));
             }
@@ -413,6 +431,7 @@ impl CallView {
             "captions" => room.update(cx, Room::toggle_captions),
             "hand" => room.update(cx, Room::hand),
             "layout" => self.toggle_layout(cx),
+            "sounds" => turn_sounds(cx),
             "window" if self.apart => bring_back(cx),
             "window" => open_apart(cx),
             "end" => room.update(cx, |room, cx| room.leave(true, cx)),

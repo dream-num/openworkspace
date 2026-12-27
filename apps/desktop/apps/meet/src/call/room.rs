@@ -3,6 +3,7 @@
 
 mod before;
 mod breakout;
+mod cues;
 mod does;
 mod interpreted;
 mod live;
@@ -14,7 +15,7 @@ pub mod translated;
 pub use before::There;
 pub use breakout::Rooms;
 
-use self::{breakout::Main, interpreted::Interpreter, seat::Seat};
+use self::{breakout::Main, cues::Sounds, interpreted::Interpreter, seat::Seat};
 use super::{
     Desk,
     joining::{self, At, Joined, Way},
@@ -159,6 +160,7 @@ pub struct Room {
     on: Vec<Control>,
     choice: Choice,
     began: Instant,
+    sounds: Sounds,
     _told: Option<Task<()>>,
     _ticks: Task<()>,
     _followed: [Subscription; 2],
@@ -236,10 +238,12 @@ impl Room {
             on: vec![],
             choice: Choice::default(),
             began: Instant::now(),
+            sounds: Sounds::default(),
             _told: None,
             _ticks: ticks,
             _followed: followed,
         };
+        Self::sound(cx);
         match pressed.filter(|_| !room.is_meeting()) {
             Some(pressed) => room.press(pressed, cx),
             None => room.look(cx),

@@ -11,6 +11,7 @@ flip_to_front
 folder_open
 folder_special
 insert_chart
+keyboard
 keyboard_arrow_up
 mic_off
 pause_circle

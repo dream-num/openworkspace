@@ -22,18 +22,19 @@ use ows_ui::{
     Calls as _, Named, Paints, Words, enter, open,
     parts::{button, column, glyph, row, toast_problem},
     people::person,
+    voice::cues::{Cue, Cues, ring},
 };
 use std::time::{Duration, SystemTime};
 
-/// How often the chime of an incoming call sounds.
-const CHIME: Duration = Duration::from_millis(2500);
+/// How often it is looked whether the time to answer is over.
+const LOOKS: Duration = Duration::from_secs(1);
 
 pub struct Over {
     desk: Entity<Desk>,
     window: AnyWindowHandle,
     rings: Vec<Invitation>,
-    /// The call the chime sounds for, as long as it rings.
-    chimes: Option<(String, Task<()>)>,
+    /// The call it rings for, as long as it does.
+    sounds: Option<(String, [Task<()>; 2])>,
     agent: Option<String>,
     sends: bool,
     _subscriptions: Vec<Subscription>,
@@ -44,6 +45,8 @@ pub fn ringing(window: &mut Window, cx: &mut App) -> AnyView {
     super::view::keys(cx);
     // The client may have gone to another workspace, or another person signed in. A call of the one before is over.
     super::leave_all(cx);
+    // Whoever calls first is heard as the organization wants it.
+    Cues::of(cx);
     cx.new(|cx| Over::new(window, cx)).into()
 }
 
@@ -56,7 +59,7 @@ impl Over {
             desk,
             window: window.window_handle(),
             rings: vec![],
-            chimes: None,
+            sounds: None,
             agent: None,
             sends: false,
             _subscriptions: vec![seen, followed],
@@ -86,11 +89,11 @@ impl Over {
     /// Sounds, and tells whoever looks elsewhere.
     fn ring(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let now = self.rings.first().cloned();
-        let known = self.chimes.as_ref().map(|(call, _)| call.clone());
+        let known = self.sounds.as_ref().map(|(call, _)| call.clone());
         if known.as_deref() == now.as_ref().map(|it| it.call.as_str()) {
             return;
         }
-        self.chimes = None;
+        self.sounds = None;
         self.agent = None;
         let Some(now) = now else {
             return;
@@ -105,17 +108,10 @@ impl Over {
                 over.agent = answer.map(|answer| answer.agent_name.unwrap_or_default());
             },
         );
-        // A second call does not sound over the one the person is talking in.
-        let talks = self.desk.read(cx).room.clone();
-        let talks = talks.is_some_and(|room| room.read(cx).goes_on());
-        let engine = super::library(cx).filter(|_| !talks);
         let ends = now.expires_at;
-        let sounds = cx.spawn_in(window, async move |over, cx| {
+        let over = cx.spawn_in(window, async move |over, cx| {
             loop {
-                if let Some(engine) = engine.clone() {
-                    let _ = ows_ui::work::aside(move || engine.chime(None)).await;
-                }
-                cx.background_executor().timer(CHIME).await;
+                cx.background_executor().timer(LOOKS).await;
                 // It ends by itself when its time is over, even where no event says so.
                 let time = SystemTime::UNIX_EPOCH.elapsed().unwrap_or_default();
                 if time.as_millis() as i64 > ends + 500 {
@@ -127,7 +123,7 @@ impl Over {
                 }
             }
         });
-        self.chimes = Some((now.call, sounds));
+        self.sounds = Some((now.call, [ring(Cue::Ring, cx), over]));
     }
 
     fn name(ring: &Invitation, cx: &App) -> SharedString {

@@ -154,6 +154,7 @@ fn main() {
         texts();
         ows_shell::init();
         ows_ui::voice::use_sound(ows_sound::devices(), cx);
+        ows_ui::voice::summon::use_keys(ows_sound::keys(), cx);
         ows_ui::capture::use_capture(ows_capture::devices(), cx);
         ows_ui::capture::use_calls(ows_meet::call::goes_on, cx);
         ows_shell::keys(cx);
@@ -503,9 +504,10 @@ mod tests {
                 let is_known = known.is_none_or(|(_, places)| {
                     place.is_empty() || places.contains(&place.trim_matches('"'))
                 });
-                // Studio's own ways, the page's address of a decision, which has no place of its own there either, and
-                // what an agent was asked in a conversation, which stands after the conversation's id.
-                let excepted = ["place", "self.say(\"decisionId\")?", "&self.room"];
+                // Studio's own ways, one of them by a name of its own, the page's address of a decision, which has no
+                // place of its own there either, and what an agent was asked in a conversation, which stands after the
+                // conversation's id.
+                let excepted = ["place", "SKILLS", "self.say(\"decisionId\")?", "&self.room"];
                 if !is_known && !excepted.contains(&place) {
                     lost.insert(format!("{app}, {place} in {}", path.display()));
                 }

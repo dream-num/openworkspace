@@ -935,6 +935,8 @@
   "meet.share.unsupported": "This computer cannot share a screen here.",
   "meet.share.windows": "Windows",
   "meet.someone": "Someone",
+  "meet.sound.mute": "Mute meeting sounds",
+  "meet.sound.unmute": "Turn on meeting sounds",
   "meet.sources.agentHeld": "A host took over from the agent, so it is held and cannot answer right now.",
   "meet.sources.askPlaceholder": "Ask the meeting agent…",
   "meet.sources.askPrivatePlaceholder": "Ask the agent in private…",

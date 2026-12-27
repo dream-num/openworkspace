@@ -2,7 +2,7 @@
 //! long, delete, stop and send. What was stopped can be heard first, recorded again, deleted or sent. Nothing reaches
 //! the server before it is sent.
 
-use super::{Clip, Heard, Held, Mute, Player, RATE, silence, sound, wav};
+use super::{Busy, Clip, Heard, Held, Mute, Player, RATE, silence, sound, wav};
 use crate::{
     CallError, Named, Paints, Words,
     parts::{Waits, hinted_button, icon_button, quiet, row, toast_note},
@@ -60,7 +60,7 @@ pub struct Recorder {
     /// What of `heard` is in `levels` already.
     measured: usize,
     levels: VecDeque<f32>,
-    microphone: Option<Held>,
+    microphone: Option<(Held, Busy)>,
     /// Asked before the microphone was open.
     then: Option<Then>,
     clip: Option<(Clip, Entity<Player>)>,
@@ -163,7 +163,7 @@ impl Recorder {
     fn opened(&mut self, opened: Result<Held, Mute>, window: &mut Window, cx: &mut Context<Self>) {
         match opened {
             Ok(microphone) => {
-                self.microphone = Some(microphone);
+                self.microphone = Some((microphone, Busy::new()));
                 self.said = Some(cx.text("ui.voice.recording"));
                 self.turn_to(Phase::Recording, cx);
             }

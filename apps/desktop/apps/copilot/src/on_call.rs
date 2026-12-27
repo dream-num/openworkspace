@@ -29,7 +29,7 @@ use ows_client::{
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace,
     parts::{Waits, Worded, column, glyph, quiet, row, small_button, symbol},
-    voice::{Heard, Held, Mute, Player, RATE, level, silence, sound, speaks},
+    voice::{Busy, Heard, Held, Mute, Player, RATE, level, silence, sound, speaks},
 };
 use std::{collections::HashSet, time::Duration};
 
@@ -163,6 +163,8 @@ pub struct Live {
     /// The run that goes on, while what it tells is heard.
     follows: Option<(String, Task<()>)>,
     _changed: Subscription,
+    /// Nothing else listens while somebody talks here.
+    _busy: Busy,
 }
 
 impl Live {
@@ -189,6 +191,7 @@ impl Live {
             listens: Task::ready(()),
             follows: None,
             _changed: changed,
+            _busy: Busy::new(),
         };
         this.look(cx);
         this

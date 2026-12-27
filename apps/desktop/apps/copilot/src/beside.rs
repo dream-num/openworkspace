@@ -7,6 +7,7 @@ use crate::{
     frame::{Frame, is_member},
     mode::Mode,
     past::Past,
+    summon::deliver,
     talk::Talk,
     welcome::Welcome,
     who::Who,
@@ -472,6 +473,7 @@ impl Page for Panel {
                 self.talk
                     .update(cx, |talk, cx| talk.converse(route, window, cx));
                 self.look(View::Conversation, window, cx);
+                deliver(&self.talk, window, cx);
             }
             Some(_) if self.parts.go(route, window, cx) => self.look(View::Part, window, cx),
             Some(_) => {

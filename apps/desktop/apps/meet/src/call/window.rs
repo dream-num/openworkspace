@@ -1,15 +1,21 @@
 //! The call in a window of its own, which stays over the others while the person goes on working. Closing it never
 //! leaves the call: it goes back to the app.
 
-use super::{CallView, Desk, Room};
+use super::{
+    CallView, Desk, Room,
+    bar::{sounds, turn_sounds},
+    look::{Tone, round},
+};
 use gpui::{
     App, AppContext, Bounds, Context, Entity, Render, Window, WindowBounds, WindowKind,
     WindowOptions, point, prelude::*, px, size,
 };
 use gpui_component::{ActiveTheme, Root};
 use ows_ui::{
+    Named, Words,
     frame::{on_close, window_bar, window_options},
     parts::column,
+    voice::cues::Cues,
 };
 
 const SIZE: (f32, f32) = (480., 560.);
@@ -61,6 +67,8 @@ pub fn open_apart(cx: &mut App) {
         let view = cx.new(|cx| CallView::new(room.clone(), true, window, cx));
         let apart = cx.new(|cx: &mut Context<Apart>| {
             cx.observe(&room, |_, _, cx| cx.notify()).detach();
+            let cues = Cues::of(cx);
+            cx.observe(&cues, |_, _, cx| cx.notify()).detach();
             Apart { room, view }
         });
         cx.new(|cx| Root::new(apart, window, cx))
@@ -97,6 +105,9 @@ impl Render for Apart {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = super::look::dark(cx);
         let title = self.room.read(cx).title(cx);
+        let (id, icon, text) = sounds(cx);
+        let sounds = round(id, icon, cx.text(text), Tone::Bare, (32., 32.), cx)
+            .on_click(|_, _, cx| turn_sounds(cx));
         column()
             .size_full()
             .bg(paint.page)
@@ -105,14 +116,23 @@ impl Render for Apart {
             .text_size(px(14.))
             .line_height(px(20.))
             .child(
-                window_bar(40., paint.page, paint.on_surface).child(
-                    gpui::div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .font_weight(ows_ui::MEDIUM)
-                        .child(ows_ui::cut::cut(title)),
-                ),
+                window_bar(40., paint.page, paint.on_surface)
+                    .child(
+                        gpui::div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .font_weight(ows_ui::MEDIUM)
+                            .child(ows_ui::cut::cut(title)),
+                    )
+                    .child(
+                        gpui::div()
+                            .relative()
+                            .flex_none()
+                            .occlude()
+                            .child(sounds)
+                            .named("sounds"),
+                    ),
             )
             .child(gpui::div().flex_1().min_h_0().child(self.view.clone()))
     }

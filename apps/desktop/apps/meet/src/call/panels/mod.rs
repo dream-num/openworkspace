@@ -20,13 +20,14 @@ mod rooms;
 mod used;
 
 pub use agenda::Agenda;
+pub use chat::Chat;
 pub use hosting::{Hosting, told};
 pub use people::admit;
 pub use recording::Recording;
 
 use self::{
-    activities::Activities, assistant::Assistant, chat::Chat, host::Host, info::Info,
-    people::People, used::Used,
+    activities::Activities, assistant::Assistant, host::Host, info::Info, people::People,
+    used::Used,
 };
 use super::{Room, effects::EffectsPanel};
 use gpui::{

@@ -23,17 +23,14 @@ use ows_ui::{
     fields::problem,
     open,
     parts::{button, column, glyph, large, row},
+    voice::cues::{Cue, ring},
 };
-use std::time::Duration;
-
-/// How often the chime of a telephone sounds.
-const CHIME: Duration = Duration::from_millis(3500);
 
 pub struct Over {
     phone: Entity<Phone>,
     names: Entity<Names>,
-    /// The call the chime sounds for.
-    chimes: Option<(String, Task<()>)>,
+    /// The call it rings for.
+    sounds: Option<(String, Task<()>)>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -62,7 +59,7 @@ pub fn ringing(window: &mut Window, cx: &mut App) -> AnyView {
         Over {
             phone,
             names,
-            chimes: None,
+            sounds: None,
             _subscriptions: subscriptions,
         }
     });
@@ -82,24 +79,16 @@ impl Over {
         let peer = call.as_ref().and_then(|call| call.peer.clone());
         self.names.update(cx, |names, cx| names.want(peer, cx));
         let call = call.filter(|call| call.rings() && !call.other);
-        let known = self.chimes.as_ref().map(|(id, _)| id.as_str());
+        let known = self.sounds.as_ref().map(|(id, _)| id.as_str());
         if known == call.as_ref().map(|call| call.id.as_str()) {
             return;
         }
-        self.chimes = None;
+        self.sounds = None;
         let Some(call) = call else { return };
         if !window.is_window_active() {
             window.request_attention();
         }
-        // It does not sound over a call the person is talking in.
-        let engine = crate::call::library(cx).filter(|_| !crate::call::goes_on(cx));
-        let sounds = cx.spawn(async move |_, cx| {
-            while let Some(engine) = engine.clone() {
-                let _ = ows_ui::work::aside(move || engine.chime(None)).await;
-                cx.background_executor().timer(CHIME).await;
-            }
-        });
-        self.chimes = Some((call.id, sounds));
+        self.sounds = Some((call.id, ring(Cue::Ring, cx)));
     }
 
     fn draw_card(&self, call: &Call, cx: &mut Context<Self>) -> AnyElement {

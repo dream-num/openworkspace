@@ -79,6 +79,8 @@ impl Chat {
 
     pub fn open(&mut self, open: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.open = open;
+        let this = cx.weak_entity();
+        self.room.update(cx, |room, _| room.reads(this, open));
         if open {
             self.read = self.messages.ready().map_or(0, Vec::len);
             self.input.update(cx, |input, cx| input.focus(window, cx));

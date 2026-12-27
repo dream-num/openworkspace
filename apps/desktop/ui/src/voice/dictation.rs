@@ -3,7 +3,7 @@
 //! can fall back on the recognizer of its browser, which has no counterpart here: without a speech model the button is
 //! off and says why.
 
-use super::{Heard, Held, Mute, RATE, silence, sound, wav};
+use super::{Busy, Heard, Held, Mute, RATE, silence, sound, wav};
 use crate::{
     CallError, Calls, Named, Paints, Words, Workspace,
     parts::{Waits, hinted_button, icon_button, large, quiet, row, toast_note},
@@ -79,7 +79,7 @@ pub struct Dictation {
     words: SharedString,
     session: Session,
     speaker: Option<Speaker>,
-    microphone: Option<Held>,
+    microphone: Option<(Held, Busy)>,
     /// How many values were said, and what of them is in no level yet.
     spoken: usize,
     rest: Vec<i16>,
@@ -273,7 +273,7 @@ impl Dictation {
             hints: self.hints.clone(),
             ..Default::default()
         };
-        self.microphone = Some(microphone);
+        self.microphone = Some((microphone, Busy::new()));
         self.speaker = Some(listen(Workspace::of(cx).api.clone(), asked, move |told| {
             let _ = tell.unbounded_send(Came::Told(told));
         }));

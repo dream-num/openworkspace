@@ -2,7 +2,10 @@
 //! with what a conversation needs: this is for one person who speaks a message or hears one.
 
 pub mod access;
+mod keys;
 pub mod rate;
+
+pub use keys::keys;
 
 use cpal::{
     Device, Error, ErrorKind, FromSample, SampleFormat, SizedSample, Stream, SupportedStreamConfig,

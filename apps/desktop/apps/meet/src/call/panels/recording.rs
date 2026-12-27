@@ -81,6 +81,8 @@ impl Recording {
         if self.is_on() {
             self.lost = false;
         }
+        let records = matches!(self.state(), "starting" | "recording");
+        self.room.update(cx, |room, cx| room.records(records, cx));
         let now = self.taken().map(|it| &it.id);
         if let Some(gone) = went.filter(|went| Some(went) != now) {
             self.look_after(gone, cx);
