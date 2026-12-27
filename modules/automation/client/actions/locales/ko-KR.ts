@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "최대 50개 프로젝트의 작업을 찾습니다. 내 작업은 @me를 사용하세요. 각 작업은 한 번만 집계하며, 종속 작업을 이동하지 않고 변경에 따른 영향을 미리 볼 수 있습니다.",
+  "flows.actionDescription.projects.work.change": "단계, 우선순위 또는 사용자 지정 필드를 함께 업데이트합니다. 관련 없는 변경 사항을 유지하려면 각 필드의 이전 값을 함께 전송하세요.",
+  "flows.actionDescription.projects.work.check": "작업을 해당 단계로 이동하기 전에 담당자, 표시되는 차단 요소 및 누락된 필수 조건을 확인합니다.",
+  "flows.actionDescription.projects.preferences.get": "특정 프로젝트의 비공개 보기 및 고정된 탭 또는 홈 페이지의 컬렉션과 팔로우 항목을 읽습니다.",
+  "flows.actionDescription.projects.preferences.save": "마지막 버전을 기준으로 개인 보기 및 고정된 탭 또는 홈 페이지 컬렉션과 팔로우 항목을 저장합니다. 이 작업으로 액세스 권한이 부여되지는 않습니다.",
+  "flows.actionDescription.projects.project.actions": "토론, 고정된 메일 및 선택적 회의 요약에서 작업을 비공개로 제안합니다. 작업을 만들기 전에 검토하세요.",
   "flows.actionDescription.workbench.desk.get": "업무 홈에 있는 위젯과 순서, 크기, 추가할 수 있는 위젯을 보여 줍니다.",
   "flows.actionDescription.workbench.desk.restore": "업무 홈을 이전 버전이나 기본 배치로 되돌립니다.",
   "flows.actionDescription.workbench.desk.update": "앱 내용은 건드리지 않고 위젯을 추가하거나 제거하고 순서와 크기를 바꿉니다.",

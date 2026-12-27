@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "Preferenze personali di progetto salvate",
   "flows.event.workbench.desk.changed": "La mia scrivania dell'area di lavoro è cambiata",
   "flows.event.organization.starterpack.sharing": "Condivisione demo modificata",
   "flows.event.rtc.phone.configured": "Impostazioni della telefonia aziendale modificate",

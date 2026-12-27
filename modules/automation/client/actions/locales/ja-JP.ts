@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "最大50件のプロジェクトから作業を検索します。自分のタスクには @me を使用してください。各タスクは1回だけカウントされ、依存タスクを移動せずに変更の影響をプレビューできます。",
+  "flows.actionDescription.projects.work.change": "ステージ、優先度、カスタムフィールドをまとめて更新します。関係のない変更を保持するため、各フィールドの変更前の値を送信してください。",
+  "flows.actionDescription.projects.work.check": "タスクをステージへ移動する前に、連絡先、表示中のブロッカー、不足している要件を確認します。",
+  "flows.actionDescription.projects.preferences.get": "1つのプロジェクトの非公開ビューとピン留めタブ、またはホームページのコレクションとフォローを取得します。",
+  "flows.actionDescription.projects.preferences.save": "直前のバージョンを使用して、個人ビューとピン留めタブ、またはホームページのコレクションとフォローを保存します。これによりアクセス権が付与されることはありません。",
+  "flows.actionDescription.projects.project.actions": "ディスカッション、ピン留めされたメール、任意の会議サマリーからタスクを非公開で提案します。タスクを作成する前に内容を確認してください。",
   "flows.actionDescription.workbench.desk.get": "ワークベンチにあるウィジェットの順序とサイズ、追加できるウィジェットを表示します。",
   "flows.actionDescription.workbench.desk.restore": "ワークベンチを以前のバージョンまたは既定の配置に戻します。",
   "flows.actionDescription.workbench.desk.update": "ウィジェットを追加、削除したり、順序やサイズを変更したりします。アプリの内容には影響しません。",

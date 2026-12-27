@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "已保存个人项目偏好",
   "flows.event.admin.alert.raised": "触发管理警报",
   "flows.event.admin.alert.updated": "管理警报已更新",
   "flows.event.admin.appearance.changed": "外观设置已更改",

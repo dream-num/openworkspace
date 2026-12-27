@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "Preferensi proyek pribadi disimpan",
   "flows.event.workbench.desk.changed": "Meja saya di Ruang kerja berubah",
   "flows.event.organization.starterpack.sharing": "Setelan berbagi demo berubah",
   "flows.event.rtc.phone.configured": "Setelan telepon bisnis diubah",

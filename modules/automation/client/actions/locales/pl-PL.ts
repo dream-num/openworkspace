@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "Znajdź zadania w maksymalnie 50 projektach. Użyj @me dla swoich zadań. Policz każde zadanie raz i sprawdź wpływ zmiany na zadania zależne bez ich przesuwania.",
+  "flows.actionDescription.projects.work.change": "Zaktualizuj jednocześnie etap, priorytet lub pola niestandardowe. Prześlij poprzednią wartość każdego pola, aby zachować niepowiązane zmiany.",
+  "flows.actionDescription.projects.work.check": "Sprawdź osobę kontaktową, widoczne blokady i brakujące wymagania przed przeniesieniem zadania do etapu.",
+  "flows.actionDescription.projects.preferences.get": "Odczytaj swoje prywatne widoki i przypięte karty jednego projektu lub kolekcje i obserwowane na stronie głównej.",
+  "flows.actionDescription.projects.preferences.save": "Zapisz osobiste widoki i przypięte karty albo kolekcje i obserwowane ze strony głównej na podstawie ostatniej wersji. Nie nadaje to dostępu.",
+  "flows.actionDescription.projects.project.actions": "Prywatnie proponuj zadania na podstawie dyskusji, przypiętej poczty i opcjonalnego podsumowania spotkania. Sprawdź przed utworzeniem zadań.",
   "flows.actionDescription.workbench.desk.get": "Pokazuje widżety w Twoim obszarze roboczym, ich kolejność i rozmiar oraz te, które możesz dodać.",
   "flows.actionDescription.workbench.desk.restore": "Przywraca Twój obszar roboczy do wcześniejszej wersji lub do układu domyślnego.",
   "flows.actionDescription.workbench.desk.update": "Dodaje lub usuwa widżety albo zmienia ich kolejność i rozmiar, nie ruszając treści aplikacji.",

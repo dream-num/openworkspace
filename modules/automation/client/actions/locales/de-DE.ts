@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "Aufgaben in bis zu 50 Projekten finden. @me für eigene Aufgaben verwenden. Jede Aufgabe einmal zählen und die Auswirkungen einer Änderung auf abhängige Aufgaben in der Vorschau anzeigen, ohne sie zu verschieben.",
+  "flows.actionDescription.projects.work.change": "Phase, Priorität oder benutzerdefinierte Felder gemeinsam aktualisieren. Für jedes Feld den vorherigen Wert mitsenden, um unabhängige Änderungen beizubehalten.",
+  "flows.actionDescription.projects.work.check": "Ansprechperson, sichtbare Blocker und fehlende Anforderungen prüfen, bevor eine Aufgabe in eine Phase verschoben wird.",
+  "flows.actionDescription.projects.preferences.get": "Eigene private Ansichten und angeheftete Tabs für ein Projekt oder Sammlungen und gefolgte Elemente auf der Startseite lesen.",
+  "flows.actionDescription.projects.preferences.save": "Persönliche Ansichten und angeheftete Tabs oder Sammlungen und gefolgte Elemente auf der Startseite anhand der letzten Version speichern. Dies erteilt keinen Zugriff.",
+  "flows.actionDescription.projects.project.actions": "Aufgaben privat aus Diskussionen, angehefteten E-Mails und einer optionalen Meeting-Zusammenfassung vorschlagen. Vor dem Erstellen von Aufgaben prüfen.",
   "flows.actionDescription.workbench.desk.get": "Zeigt die Widgets deiner Arbeitsübersicht mit Reihenfolge und Größe sowie die Widgets, die du hinzufügen kannst.",
   "flows.actionDescription.workbench.desk.restore": "Setzt deine Arbeitsübersicht auf eine frühere Version oder die Standardanordnung zurück.",
   "flows.actionDescription.workbench.desk.update": "Fügt Widgets hinzu, entfernt sie oder ändert Reihenfolge und Größe, ohne Inhalte der Apps zu ändern.",

@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "Osobné predvoľby projektov uložené",
   "flows.event.workbench.desk.changed": "Môj stôl v pracovnom priestore sa zmenil",
   "flows.event.organization.starterpack.sharing": "Zdieľanie ukážky sa zmenilo",
   "flows.event.rtc.phone.configured": "Nastavenia firemnej telefónie sa zmenili",

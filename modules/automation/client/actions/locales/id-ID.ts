@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "Cari pekerjaan di hingga 50 proyek. Gunakan @me untuk tugas Anda. Hitung setiap tugas sekali dan pratinjau dampak perubahan pada tugas yang bergantung tanpa memindahkannya.",
+  "flows.actionDescription.projects.work.change": "Perbarui tahap, prioritas, atau bidang kustom sekaligus. Kirim nilai sebelumnya untuk setiap bidang agar perubahan yang tidak terkait tetap terjaga.",
+  "flows.actionDescription.projects.work.check": "Periksa kontak, penghambat yang terlihat, dan persyaratan yang belum terpenuhi sebelum memindahkan tugas ke suatu tahap.",
+  "flows.actionDescription.projects.preferences.get": "Baca tampilan pribadi dan tab yang disematkan untuk satu proyek, atau koleksi dan daftar yang Anda ikuti di beranda.",
+  "flows.actionDescription.projects.preferences.save": "Simpan tampilan pribadi dan tab yang disematkan, atau koleksi dan daftar yang diikuti di beranda menggunakan versi terakhir. Tindakan ini tidak memberikan akses.",
+  "flows.actionDescription.projects.project.actions": "Sarankan tugas secara pribadi dari diskusi, email yang disematkan, dan ringkasan rapat opsional. Tinjau sebelum membuat tugas.",
   "flows.actionDescription.workbench.desk.get": "Menampilkan widget di Ruang kerja Anda, urutan dan ukurannya, serta widget yang dapat ditambahkan.",
   "flows.actionDescription.workbench.desk.restore": "Mengembalikan Ruang kerja Anda ke versi sebelumnya atau ke tata letak default.",
   "flows.actionDescription.workbench.desk.update": "Menambah atau menghapus widget, atau mengubah urutan dan ukurannya, tanpa menyentuh isi aplikasi.",

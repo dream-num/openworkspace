@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "Cerca feina en fins a 50 projectes. Fes servir @me per a les teves tasques. Compta cada tasca una vegada i previsualitza l'impacte d'un canvi en les tasques dependents sense moure-les.",
+  "flows.actionDescription.projects.work.change": "Actualitza alhora la fase, la prioritat o els camps personalitzats. Envia el valor anterior de cada camp per conservar els canvis no relacionats.",
+  "flows.actionDescription.projects.work.check": "Comprova el contacte, els bloquejos visibles i els requisits que falten abans de moure una tasca a una fase.",
+  "flows.actionDescription.projects.preferences.get": "Llegeix les teves vistes privades i pestanyes fixades d'un projecte o les teves col·leccions i seguiments de la pàgina d'inici.",
+  "flows.actionDescription.projects.preferences.save": "Desa les vistes personals i les pestanyes fixades, o les col·leccions i els seguiments de la pàgina d'inici, fent servir la darrera versió. Això no concedeix accés.",
+  "flows.actionDescription.projects.project.actions": "Suggereix tasques en privat a partir de debats, correus fixats i un resum de reunió opcional. Revisa-les abans de crear-les.",
   "flows.actionDescription.workbench.desk.get": "Mostra els ginys del teu espai de treball, el seu ordre i mida, i els que hi pots afegir.",
   "flows.actionDescription.workbench.desk.restore": "Torna el teu espai de treball a una versió anterior o a la disposició predeterminada.",
   "flows.actionDescription.workbench.desk.update": "Afegeix o treu ginys, o en canvia l'ordre i la mida, sense tocar el contingut de les aplicacions.",

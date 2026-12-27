@@ -1,5 +1,11 @@
 // The English sources are the descriptions supplied by the capability registry.
 export default {
+  "flows.actionDescription.projects.work.query": "在最多 50 个项目中查找工作。用 @me 筛选自己的任务。汇总时任务只计一次，还可预览排期变化对后续任务的影响。",
+  "flows.actionDescription.projects.work.change": "一并更新任务阶段、优先级或自定义字段。为每个字段提供原值可保留他人对其他字段的修改。",
+  "flows.actionDescription.projects.work.check": "在移动任务前查看目标阶段的联系人、可见的阻塞任务和未满足的条件。",
+  "flows.actionDescription.projects.preferences.get": "按项目读取自己的视图和固定标签，或在首页读取自己的项目组合和关注项。",
+  "flows.actionDescription.projects.preferences.save": "用上次读取的版本保存个人视图和固定标签，或保存首页的项目组合和关注项。不会授予访问权限。",
+  "flows.actionDescription.projects.project.actions": "从关联讨论、置顶邮件和可选的会议摘要中提取仅自己可见的任务建议。确认后再创建任务。",
   "flows.actionDescription.admin.appearance.get": "读取本人的主题、配色和应用布局偏好。",
   "flows.actionDescription.admin.appearance.update": "调整个人主题、允许更改的配色及各界面的应用布局。",
   "flows.actionDescription.admin.brand.color.check": "检查指定颜色用作品牌色时的对比度。",

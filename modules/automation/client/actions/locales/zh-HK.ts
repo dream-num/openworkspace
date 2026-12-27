@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "在最多 50 個項目中搜尋工作。使用 @me 尋找你的任務。每項任務只計算一次，並可預覽變更對相依任務的影響，而無需移動它們。",
+  "flows.actionDescription.projects.work.change": "一併更新階段、優先次序或自訂欄位。傳送每個欄位的先前值，以保留無關的變更。",
+  "flows.actionDescription.projects.work.check": "將任務移至某個階段前，檢查聯絡人、可見阻礙項目及缺少的要求。",
+  "flows.actionDescription.projects.preferences.get": "讀取單一項目的私人檢視及已釘選分頁，或首頁上的收藏集及追蹤項目。",
+  "flows.actionDescription.projects.preferences.save": "使用最新版本儲存個人檢視及已釘選分頁，或首頁上的收藏集及追蹤項目。此操作不會授予存取權限。",
+  "flows.actionDescription.projects.project.actions": "根據討論、已釘選電郵及可選的會議摘要私下建議任務。建立任務前請先檢視。",
   "flows.actionDescription.workbench.desk.get": "查看你工作台上的小工具、次序和尺寸，以及還可加入的小工具。",
   "flows.actionDescription.workbench.desk.restore": "把你的工作台還原至較早版本，或還原預設佈局。",
   "flows.actionDescription.workbench.desk.update": "加入、移除小工具，或調整其次序和尺寸，不影響應用程式內的內容。",

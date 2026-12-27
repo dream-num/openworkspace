@@ -1,4 +1,10 @@
 export default {
+  "flows.actionDescription.projects.work.query": "Trova attività in un massimo di 50 progetti. Usa @me per le tue attività. Conta ogni attività una sola volta e visualizza in anteprima l'impatto di una modifica sulle attività dipendenti senza spostarle.",
+  "flows.actionDescription.projects.work.change": "Aggiorna insieme fase, priorità o campi personalizzati. Invia il valore precedente per ciascun campo per conservare le modifiche non correlate.",
+  "flows.actionDescription.projects.work.check": "Verifica il contatto, i blocchi visibili e i requisiti mancanti prima di spostare un'attività in una fase.",
+  "flows.actionDescription.projects.preferences.get": "Leggi le tue viste private e le schede fissate per un progetto oppure le tue raccolte e gli elementi seguiti nella home page.",
+  "flows.actionDescription.projects.preferences.save": "Salva viste personali e schede fissate oppure raccolte ed elementi seguiti della home page usando l'ultima versione. Questa azione non concede l'accesso.",
+  "flows.actionDescription.projects.project.actions": "Suggerisci attività in privato da discussioni, email fissate e un riepilogo facoltativo della riunione. Controlla prima di creare le attività.",
   "flows.actionDescription.workbench.desk.get": "Mostra i widget della tua area di lavoro, il loro ordine e le dimensioni, e quelli che puoi aggiungere.",
   "flows.actionDescription.workbench.desk.restore": "Riporta la tua area di lavoro a una versione precedente o alla disposizione predefinita.",
   "flows.actionDescription.workbench.desk.update": "Aggiunge o rimuove widget, o ne cambia ordine e dimensioni, senza toccare i contenuti delle app.",
