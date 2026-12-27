@@ -45,10 +45,9 @@ impl Drive {
             return;
         }
         let workspace = Workspace::of(cx);
-        let (store, account) = (&workspace.store, workspace.account());
-        let mut recent: Vec<String> = store.answer(&account, RECENT).unwrap_or_default();
+        let mut recent: Vec<String> = workspace.own(RECENT).unwrap_or_default();
         remember(&mut recent, query.to_string());
-        store.keep(&account, RECENT, &recent);
+        workspace.keep_own(RECENT, &recent);
         go(&Place::Search(query), window, cx);
     }
 
@@ -194,9 +193,7 @@ impl Finder {
         self.field.focus_handle(cx).focus(window, cx);
     }
     fn unfold(&mut self, cx: &mut Context<Self>) {
-        let workspace = Workspace::of(cx);
-        let recent = workspace.store.answer(&workspace.account(), RECENT);
-        self.recent = recent.unwrap_or_default();
+        self.recent = Workspace::of(cx).own(RECENT).unwrap_or_default();
         (self.open, self.at) = (true, None);
         cx.notify();
     }
@@ -335,9 +332,7 @@ impl Finder {
             Some(line) => self.recent.retain(|one| *one != line),
             None => self.recent.clear(),
         }
-        let workspace = Workspace::of(cx);
-        let account = workspace.account();
-        workspace.store.keep(&account, RECENT, &self.recent);
+        Workspace::of(cx).keep_own(RECENT, &self.recent);
         self.at = None;
         cx.notify();
     }

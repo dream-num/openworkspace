@@ -231,7 +231,7 @@ impl Timeline {
         });
         this._subscriptions.push(drafts);
         // One that was under way when the client ended may have arrived: sending it again under its id is safe.
-        let unsent: Option<Vec<Unsent>> = Workspace::of(cx).store.choice(&this.unsent_place());
+        let unsent: Option<Vec<Unsent>> = Workspace::of(cx).own(&this.unsent_place());
         this.unsent = unsent.unwrap_or_default();
         this.deliver_all(cx);
         this.read(message, window, cx);

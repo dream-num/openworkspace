@@ -107,26 +107,30 @@ pub fn read(api: &Api, file: &File, version: Option<&str>) -> Answer<Content> {
     let path = path_of(file, version);
     Ok(match way_of(file) {
         Way::Markdown | Way::Text => {
-            let (_, content) = api.open(&path)?;
             let mut bytes = vec![];
-            content
-                .take(TEXT + 1)
-                .read_to_end(&mut bytes)
-                .map_err(|error| CallError::Unreadable(error.to_string()))?;
+            if file.bytes() as u64 <= TEXT {
+                bytes = api.small_file(&path, TEXT + 1)?.1;
+            } else {
+                let (_, content) = api.open(&path)?;
+                content
+                    .take(TEXT + 1)
+                    .read_to_end(&mut bytes)
+                    .map_err(|error| CallError::Unreadable(error.to_string()))?;
+            }
             let more = bytes.len() as u64 > TEXT;
             bytes.truncate(TEXT as usize);
             let text = String::from_utf8_lossy(&bytes);
             Content::Text(text.trim_start_matches('\u{feff}').to_owned(), more)
         }
         Way::Picture if file.bytes() as u64 <= WHOLE => {
-            let (kind, bytes) = api.bytes(&path, WHOLE)?;
+            let (kind, bytes) = api.small_file(&path, WHOLE)?;
             match picture::format(&kind, &bytes) {
                 Some(format) => Content::Picture(format, bytes),
                 None => Content::Nothing,
             }
         }
         Way::Pages if file.bytes() as u64 <= WHOLE => {
-            let (_, bytes) = api.bytes(&path, WHOLE)?;
+            let (_, bytes) = api.small_file(&path, WHOLE)?;
             pages::open(bytes).map_or(Content::Nothing, Content::Pages)
         }
         // Of an older version the workspace lists nothing.

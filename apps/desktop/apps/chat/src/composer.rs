@@ -164,7 +164,7 @@ impl Composer {
             height: Rc::default(),
             _subscriptions: vec![typed, moved, left, recorded],
         };
-        let kept: Option<Draft> = Workspace::of(cx).store.choice(&this.place());
+        let kept: Option<Draft> = Workspace::of(cx).own(&this.place());
         if let Some(kept) = kept {
             this.show(kept, window, cx);
         }
@@ -186,8 +186,11 @@ impl Composer {
             Some((_, before)) => before.clone(),
             None => self.draft(cx),
         };
-        let draft = Some(draft).filter(|draft| !draft.is_empty() || draft.quote.is_some());
-        Workspace::of(cx).store.choose(&self.place(), &draft);
+        if draft.is_empty() && draft.quote.is_none() {
+            Workspace::of(cx).drop_own(&self.place());
+        } else {
+            Workspace::of(cx).keep_own(&self.place(), &draft);
+        }
     }
 
     /// What is written now.

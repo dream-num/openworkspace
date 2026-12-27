@@ -108,13 +108,10 @@ impl Brief {
         ask_models(cx, |this: &mut Self, set_up| this.models = set_up);
         // The moment of this look is kept, never what was seen.
         let workspace = Workspace::of(cx);
-        let (account, name) = (
-            workspace.account(),
-            format!("project seen {}", goal.read(cx).id),
-        );
-        let looked = workspace.store.answer(&account, &name).unwrap_or(0);
+        let name = format!("project seen {}", goal.read(cx).id);
+        let looked = workspace.own(&name).unwrap_or(0);
         let now = cx.clock().now().timestamp().as_millisecond();
-        workspace.store.keep(&account, &name, &now);
+        workspace.keep_own(&name, &now);
         let version = goal.read(cx).ready().map_or(0, |goal| goal.version);
         let mut brief = Self {
             goal,

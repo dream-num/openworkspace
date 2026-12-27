@@ -1,10 +1,12 @@
 //! The shell around an app, for the app's own tour: the bar, the rail and the app, against a workspace that runs.
 
 mod desk;
+mod line;
 mod screens;
 pub mod system;
 pub use crate::search::compose;
 pub use desk::desk;
+pub use line::Line;
 pub use screens::screens;
 
 use crate::{Appearance, Begin, Shell};
@@ -37,7 +39,20 @@ pub fn tour_at(
     size: (f32, f32),
     entries: Vec<Entry>,
 ) -> Tour {
-    let shell = shell_at(address, cookie, look, language, entries);
+    let shell = shell_at(address, cookie, look, language, entries, Store::in_memory());
+    Tour::open(name, look, language, size, shell)
+}
+
+/// The same with what the client kept before, as when it is started again on the same computer.
+pub fn tour_again(
+    (address, cookie, store): (&str, &str, Store),
+    name: &str,
+    look: &str,
+    language: Language,
+    size: (f32, f32),
+    entries: Vec<Entry>,
+) -> Tour {
+    let shell = shell_at(address, cookie, look, language, entries, store);
     Tour::open(name, look, language, size, shell)
 }
 
@@ -59,7 +74,8 @@ pub fn shell(
     entries: Vec<Entry>,
 ) -> Option<impl FnOnce(&mut Window, &mut App) -> Entity<Shell> + use<>> {
     let (address, cookie) = Tour::at()?;
-    Some(shell_at(&address, &cookie, look, language, entries))
+    let store = Store::in_memory();
+    Some(shell_at(&address, &cookie, look, language, entries, store))
 }
 
 fn shell_at(
@@ -68,13 +84,13 @@ fn shell_at(
     look: &str,
     language: Language,
     entries: Vec<Entry>,
+    store: Store,
 ) -> impl FnOnce(&mut Window, &mut App) -> Entity<Shell> + use<> {
     crate::init();
     let address = Address::parse(address)
         .expect("the workspace has an address")
         .unencrypted();
     let api = Api::with_cookie(&Client::default(), address, cookie, language.tag());
-    let store = Store::in_memory();
     let (palette, mode) = look.split_once(':').expect("a palette and a mode");
     let kept = Appearance {
         palette: palette.to_owned(),

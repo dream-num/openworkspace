@@ -17,11 +17,11 @@ use gpui::{
 };
 use ows_api::Capability;
 use ows_client::{
-    Api, CallError, Store,
+    Api, CallError, Kept, Store,
     api::Answer,
     live::{self, Channel, Event, Live},
 };
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     cell::Cell,
     collections::{HashMap, HashSet},
@@ -83,9 +83,49 @@ pub struct Hub {
     pub online: bool,
     /// How often the connection came back.
     pub(crate) returns: usize,
+    /// What is looked for since an old answer was given: that the workspace answers again.
+    looks: Option<Task<()>>,
+    /// How long it waits before it looks.
+    pause: Duration,
     _channel: Option<Channel>,
 }
 impl EventEmitter<News> for Hub {}
+
+/// What waits to be sent is kept as a person's own under a name that begins so.
+pub const UNSENT: &str = "unsent/";
+/// The first and the longest wait before the workspace is asked whether it answers again.
+const PAUSE: (Duration, Duration) = (Duration::from_secs(5), Duration::from_secs(300));
+
+impl Hub {
+    /// Something on the screen is as it was the last time. It is read again once the workspace answers, which the live
+    /// channel says first; where that cannot be, as behind some proxies, the workspace is asked now and then.
+    fn is_old(&mut self, api: &Api, cx: &mut Context<Self>) {
+        if self.looks.is_some() {
+            return;
+        }
+        let (api, pause) = (api.fresh(), self.pause);
+        self.pause = (pause * 2).min(PAUSE.1);
+        self.looks = Some(cx.spawn(async move |hub, cx| {
+            loop {
+                cx.background_executor().timer(pause).await;
+                let api = api.clone();
+                let answer = work::aside(move || {
+                    api.get::<serde_json::Value>("/workspace-api/session")
+                        .is_ok()
+                });
+                if answer.await == Ok(true) {
+                    break;
+                }
+            }
+            let _ = hub.update(cx, |hub, cx| hub.is_back(cx));
+        }));
+    }
+    fn is_back(&mut self, cx: &mut Context<Self>) {
+        if self.looks.take().is_some() {
+            cx.emit(News::Reread);
+        }
+    }
+}
 
 type Open = Rc<dyn Fn(Route, &mut Window, &mut App)>;
 
@@ -134,9 +174,25 @@ impl Workspace {
             portraits,
         } = here;
         crate::apart::close_all(cx);
+        let account = account(&api, &me);
+        store.claim(&account);
+        let (say, mut old) = mpsc::unbounded();
+        let kept = Kept::new(store.clone(), account, move || {
+            let _ = say.unbounded_send(());
+        });
+        let api = api.keeping(kept.clone());
         let (tell, mut heard) = mpsc::unbounded();
         let channel = live::listen(api.clone(), move |live| tell.unbounded_send(live).is_ok());
+        let asks = api.clone();
         let hub = cx.new(|cx: &mut Context<Hub>| {
+            cx.spawn(async move |hub, cx| {
+                while old.next().await.is_some() {
+                    if hub.update(cx, |hub, cx| hub.is_old(&asks, cx)).is_err() {
+                        break;
+                    }
+                }
+            })
+            .detach();
             cx.spawn(async move |hub, cx| {
                 while let Some(live) = heard.next().await {
                     let told = hub.update(cx, |hub, cx| {
@@ -147,13 +203,20 @@ impl Workspace {
                             cx.emit(News::Online(online));
                             cx.notify();
                         }
+                        if let Live::Connected { .. } = live {
+                            kept.found();
+                            hub.pause = PAUSE.0;
+                        }
                         match live {
                             Live::Event(event) => cx.emit(News::Event(Rc::from(*event))),
                             Live::Reset | Live::Connected { resumed: false } => {
+                                hub.looks = None;
                                 cx.emit(News::Reread)
                             }
                             Live::Refused => cx.emit(News::SignedOut),
-                            Live::Lost | Live::Connected { resumed: true } => {}
+                            // The events that were missed follow, and what changed before them does not.
+                            Live::Connected { resumed: true } => hub.is_back(cx),
+                            Live::Lost => {}
                         }
                     });
                     if told.is_err() {
@@ -165,6 +228,8 @@ impl Workspace {
             Hub {
                 online: true,
                 returns: 0,
+                looks: None,
+                pause: PAUSE.0,
                 _channel: Some(channel),
             }
         });
@@ -249,16 +314,31 @@ impl Workspace {
 
     /// Whose answers these are in the store.
     pub fn account(&self) -> String {
-        let organization = self
-            .me
-            .workspace
-            .as_ref()
-            .map_or("", |workspace| &workspace.id);
-        format!("{} {} {organization}", self.api.address(), self.me.user.id)
+        account(&self.api, &self.me)
+    }
+    /// What the person wrote or arranged under a name and the workspace does not have. It outlives the client and every
+    /// cleaning, and goes when they sign out.
+    pub fn own<T: DeserializeOwned>(&self, name: &str) -> Option<T> {
+        self.store.own(&self.account(), name)
+    }
+    pub fn keep_own(&self, name: &str, value: &impl Serialize) {
+        self.store.keep_own(&self.account(), name, value);
+    }
+    pub fn drop_own(&self, name: &str) {
+        self.store.drop_own(&self.account(), name);
+    }
+    /// Whether something waits here to be sent, which signing out would lose.
+    pub fn is_waiting(&self) -> bool {
+        !self.store.owned(&self.account(), UNSENT).is_empty()
     }
     pub fn has(&self, module: &str) -> bool {
         self.modules.contains(module)
     }
+}
+
+fn account(api: &Api, me: &Me) -> String {
+    let organization = me.workspace.as_ref().map_or("", |here| &here.id);
+    format!("{} {} {organization}", api.address(), me.user.id)
 }
 
 /// Opens a place of the workspace: in the client where it has that place, and in the browser otherwise. A file opens in
@@ -527,14 +607,14 @@ pub trait Calls<V: 'static> {
     );
     /// Shows the last answer at once, and the new one when it comes: `then` may be called twice. When the view reads
     /// the same again, only the new one comes. `name` names the answer in the store, with whatever tells it from
-    /// others of the capability.
+    /// others of the capability. Every other read is kept too, and comes from the store where the workspace cannot be
+    /// reached; this one does not wait to find that out.
     fn read<C: Capability>(
         &mut self,
         name: &str,
         input: C::Input,
         then: impl FnMut(&mut V, Answer<C::Output>, &mut Context<V>) + 'static,
-    ) where
-        C::Output: Serialize;
+    );
     /// Reads again when something changed: `again` is called once for a burst of events whose kinds begin with one of
     /// `kinds`, and whenever something may have been missed. It lasts as long as what it answers is kept.
     fn follow(
@@ -686,30 +766,16 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
         name: &str,
         input: C::Input,
         mut then: impl FnMut(&mut V, Answer<C::Output>, &mut Context<V>) + 'static,
-    ) where
-        C::Output: Serialize,
-    {
-        let workspace = Workspace::of(self);
-        let (api, store, account) = (
-            workspace.api.clone(),
-            workspace.store.clone(),
-            workspace.account(),
-        );
-        let name = format!("{} {name}", C::ID);
-        let view = self.entity_id();
-        let first = self
-            .global_mut::<Workspace>()
-            .shown
-            .insert((view, name.clone()));
+    ) {
+        let api = Workspace::of(self).api.clone();
+        let name = name.to_owned();
+        let this = (self.entity_id(), format!("{} {name}", C::ID));
+        let first = self.global_mut::<Workspace>().shown.insert(this);
         let work = move |send: &mpsc::UnboundedSender<Found>| {
-            if first && let Some(kept) = store.answer::<C::Output>(&account, &name) {
-                let _ = send.unbounded_send(Box::new(Answer::Ok(kept)));
+            if first && let Some(last) = api.last::<C>(&name) {
+                let _ = send.unbounded_send(Box::new(Answer::Ok(last)));
             }
-            let answer = api.call::<C>(&input);
-            if let Ok(answer) = &answer {
-                store.keep(&account, &name, answer);
-            }
-            let _ = send.unbounded_send(Box::new(answer));
+            let _ = send.unbounded_send(Box::new(api.read::<C>(&name, &input)));
         };
         let then = move |view: &mut V, answer, cx: &mut Context<V>| {
             let answer: Answer<C::Output> = found(answer);

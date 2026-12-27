@@ -57,7 +57,8 @@ impl Means {
             data: Store::folder().join("sync").join(account),
             place: home.map(PathBuf::from).unwrap_or_default(),
             files: Arc::new(Disk::default()),
-            remote: Arc::new(Drive::new(workspace.api.clone())),
+            // What the folder does follows from what the workspace has now, and never from what it had.
+            remote: Arc::new(Drive::new(workspace.api.fresh())),
             picked: None,
         }
     }

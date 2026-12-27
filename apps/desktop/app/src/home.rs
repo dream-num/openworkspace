@@ -86,7 +86,7 @@ impl Home {
 
     /// Opens the workspace the person is connected to.
     fn enter(&mut self, connected: &Connected, window: &mut Window, cx: &mut Context<Self>) {
-        self.close(false, window, cx);
+        self.close(&Ended::SignedOut, window, cx);
         let api = Api::new(
             &self.services.client,
             connected.address.clone(),
@@ -153,15 +153,18 @@ impl Home {
         .detach();
     }
 
-    /// Ends what is open, and what of it this computer has, but where the person only `moves` to another organization
-    /// of theirs. Says whether anything was.
-    fn close(&mut self, moves: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    /// Ends what is open, and with it what this computer kept: all of it where the person signs out, and the answers of
+    /// the workspace where their session ended, while what they wrote and could not send waits for them. Where they only
+    /// move to another organization of theirs, everything stays. Says whether anything was open.
+    fn close(&mut self, ended: &Ended, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.shell.take().is_none() {
             return false;
         }
         let workspace = Workspace::of(cx);
-        if !moves {
-            self.store.forget(&workspace.account());
+        match ended {
+            Ended::SignOut => self.store.sign_out(&workspace.account()),
+            Ended::SignedOut => self.store.forget(&workspace.account()),
+            Ended::Moved(_) => {}
         }
         self.store.forget(&workspace.api.address().to_string());
         window.close_all_dialogs(cx);
@@ -171,8 +174,7 @@ impl Home {
     }
 
     fn leave(&mut self, ended: Ended, window: &mut Window, cx: &mut Context<Self>) {
-        let moves = matches!(ended, Ended::Moved(_));
-        if !self.close(moves, window, cx) {
+        if !self.close(&ended, window, cx) {
             return;
         }
         match ended {

@@ -34,16 +34,13 @@ fn first(all: &mut Vec<String>, one: String, most: usize) {
 impl Recent {
     pub fn read(cx: &App) -> Self {
         let workspace = Workspace::of(cx);
-        let (store, account) = (&workspace.store, workspace.account());
         Self {
-            words: store.answer(&account, SEARCHES).unwrap_or_default(),
-            places: store.answer(&account, VISITS).unwrap_or_default(),
+            words: workspace.own(SEARCHES).unwrap_or_default(),
+            places: workspace.own(VISITS).unwrap_or_default(),
         }
     }
     fn keep(&self, name: &str, all: &[String], cx: &App) {
-        let workspace = Workspace::of(cx);
-        let all = all.to_vec();
-        workspace.store.keep(&workspace.account(), name, &all);
+        Workspace::of(cx).keep_own(name, &all);
     }
 
     pub fn searched(&mut self, words: &str, cx: &App) {

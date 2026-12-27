@@ -33,7 +33,7 @@ impl Asset for Pictures {
             let (kind, bytes) = match place.path.strip_prefix("data:") {
                 _ if place.outside => api?.outside(&place.path, MOST).ok()?,
                 Some(carried) => carried_bytes(carried)?,
-                None => api?.bytes(&place.path, MOST).ok()?,
+                None => api?.small_file(&place.path, MOST).ok()?,
             };
             Some(Arc::new(Image::from_bytes(format(&kind, &bytes)?, bytes)))
         });

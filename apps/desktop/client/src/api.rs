@@ -1,7 +1,10 @@
 //! Calls as the person who is signed in. Each blocks; the application makes them off its main thread. The session's
 //! cookie goes to its own address alone, and a path never leaves that address.
 
-use crate::{Address, Client, Session};
+use crate::{
+    Address, Client, Session,
+    kept::{self, Kept},
+};
 use ows_api::Capability;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -83,11 +86,13 @@ pub(crate) const STALLED: Duration = Duration::from_secs(if cfg!(test) { 2 } els
 /// The workspace, as the person who is signed in. Cheap to clone.
 #[derive(Clone)]
 pub struct Api(Arc<Inner>);
+#[derive(Clone)]
 struct Inner {
     agent: Agent,
     address: Address,
     cookie: Option<String>,
     language: String,
+    kept: Option<Kept>,
 }
 
 impl fmt::Debug for Api {
@@ -109,6 +114,7 @@ impl Api {
             address,
             cookie: session.map(|session| session.cookie().to_owned()),
             language: language.into(),
+            kept: None,
         }))
     }
 
@@ -120,18 +126,34 @@ impl Api {
             address,
             cookie: Some(cookie.to_owned()),
             language: language.to_owned(),
+            kept: None,
         }))
     }
 
     /// The same, answered in another language.
     pub fn speaking(&self, language: &str) -> Self {
-        let inner = &self.0;
         Self(Arc::new(Inner {
-            agent: inner.agent.clone(),
-            address: inner.address.clone(),
-            cookie: inner.cookie.clone(),
             language: language.to_owned(),
+            ..Inner::clone(&self.0)
         }))
+    }
+    /// The same, which keeps what it reads and gives it again where the workspace cannot be reached.
+    pub fn keeping(&self, kept: Kept) -> Self {
+        Self(Arc::new(Inner {
+            kept: Some(kept),
+            ..Inner::clone(&self.0)
+        }))
+    }
+    /// The same without what was kept, for whoever acts on what it reads and not only shows it, as the sync folder.
+    pub fn fresh(&self) -> Self {
+        Self(Arc::new(Inner {
+            kept: None,
+            ..Inner::clone(&self.0)
+        }))
+    }
+    /// Where its answers are kept.
+    pub fn kept(&self) -> Option<&Kept> {
+        self.0.kept.as_ref()
     }
 
     pub fn address(&self) -> &Address {
@@ -151,6 +173,23 @@ impl Api {
 
     pub fn call<C: Capability>(&self, input: &C::Input) -> Answer<C::Output> {
         self.call_as(C::ID, input, None)
+    }
+
+    /// A read whose answer is kept under a name of its own, for an input that is another one each time, as one with the
+    /// time in it. Names of different things differ.
+    pub fn read<C: Capability>(&self, name: &str, input: &C::Input) -> Answer<C::Output> {
+        let body = body_of(C::ID, input)?;
+        json(C::ID, self.ask(C::ID, body, None, Some(named(C::ID, name))))
+    }
+    /// The answer that such a read had last, without asking.
+    pub fn last<C: Capability>(&self, name: &str) -> Option<C::Output> {
+        let kept = self.0.kept.as_ref()?;
+        json(C::ID, Ok(kept.last(C::ID, &named(C::ID, name))?)).ok()
+    }
+
+    /// The last answer of a plain route, without asking.
+    pub fn last_of<T: DeserializeOwned>(&self, path: &str) -> Option<T> {
+        json(path, Ok(self.0.kept.as_ref()?.last("", path)?)).ok()
     }
 
     /// A call that may be sent again after a break: the server carries it out once for one `key`.
@@ -178,12 +217,25 @@ impl Api {
         input: &impl Serialize,
         key: Option<&str>,
     ) -> Answer<T> {
-        let body = serde_json::to_vec(input)
-            .map_err(|error| CallError::Unreadable(format!("{id}: {error}")))?;
-        json(id, self.ask(id, body, key))
+        json(id, self.ask(id, body_of(id, input)?, key, None))
     }
     /// What stands from here on without an answer's type is there once, and not for every capability.
-    fn ask(&self, id: &str, body: Vec<u8>, key: Option<&str>) -> Answer<String> {
+    fn ask(
+        &self,
+        id: &str,
+        body: Vec<u8>,
+        key: Option<&str>,
+        name: Option<String>,
+    ) -> Answer<String> {
+        match &self.0.kept {
+            Some(kept) if key.is_none() && kept::may_be_kept(id, &body) => {
+                let name = name.unwrap_or_else(|| kept::name_of(id, &body));
+                kept.or_last(id, &name, || self.ask_it(id, body, None))
+            }
+            _ => self.ask_it(id, body, key),
+        }
+    }
+    fn ask_it(&self, id: &str, body: Vec<u8>, key: Option<&str>) -> Answer<String> {
         let path = format!("/workspace-api/capabilities/{id}");
         let mut request = self
             .request("POST", &path)
@@ -196,8 +248,15 @@ impl Api {
 
     /// One of the workspace's plain routes, such as `/workspace-api/session`.
     pub fn get<T: DeserializeOwned>(&self, path: &str) -> Answer<T> {
-        let answer = self.send(self.request("GET", path), SendBody::none());
-        json(path, answer.and_then(text))
+        let ask = || {
+            self.send(self.request("GET", path), SendBody::none())
+                .and_then(text)
+        };
+        let answer = match &self.0.kept {
+            Some(kept) if kept::is_kept_route(path) => kept.or_last("", path, ask),
+            _ => ask(),
+        };
+        json(path, answer)
     }
 
     pub fn post<T: DeserializeOwned>(&self, path: &str, input: &impl Serialize) -> Answer<T> {
@@ -246,15 +305,30 @@ impl Api {
 
     /// A small file at once, such as a picture, and its media type. `most` is the most bytes that are taken.
     pub fn bytes(&self, path: &str, most: u64) -> Answer<(String, Vec<u8>)> {
+        let answer = self.whole(path, most)?;
+        Ok((answer.kind, answer.bytes))
+    }
+    /// The same, kept for the time without a network as far as the server lets it: a portrait is, and so are the content
+    /// and the cover of a file that nothing protects, of which the server says so.
+    pub fn small_file(&self, path: &str, most: u64) -> Answer<(String, Vec<u8>)> {
+        let Some(kept) = &self.0.kept else {
+            return self.bytes(path, most);
+        };
+        kept.bytes_or_last(path, || self.whole(path, most))
+    }
+    fn whole(&self, path: &str, most: u64) -> Answer<kept::Bytes> {
         let mut response = self.send(self.request("GET", path), SendBody::none())?;
         let kind = header(&response, "content-type").unwrap_or_default();
+        let rule = header(&response, "cache-control").unwrap_or_default();
         let bytes = response
             .body_mut()
             .with_config()
             .limit(most)
             .read_to_vec()
             .map_err(|_| CallError::Unreadable(path.to_owned()))?;
-        Ok((kind, bytes))
+        let may = header(&response, "x-content-may-keep").as_deref() == Some("1")
+            || rule.contains("max-age") && !rule.contains("no-store");
+        Ok(kept::Bytes { kind, bytes, may })
     }
 
     /// A picture that lies outside of the workspace, as a form or a message names one. It is asked for as a browser
@@ -358,6 +432,14 @@ pub(crate) fn header(response: &Response<Body>, name: &str) -> Option<String> {
     Some(response.headers().get(name)?.to_str().ok()?.to_owned())
 }
 
+fn body_of(id: &str, input: &impl Serialize) -> Answer<Vec<u8>> {
+    serde_json::to_vec(input).map_err(|error| CallError::Unreadable(format!("{id}: {error}")))
+}
+/// The name of an answer that its reader names. `name_of` puts a `#` there.
+fn named(id: &str, name: &str) -> String {
+    format!("{id} {name}")
+}
+
 fn io_of(bytes: Vec<u8>) -> std::io::Cursor<Vec<u8>> {
     std::io::Cursor::new(bytes)
 }
@@ -408,6 +490,96 @@ mod tests {
         for header in ["cookie: ow_session=token\r\n", "accept-language: zh-CN\r\n"] {
             assert!(asked.contains(header), "{asked}");
         }
+    }
+
+    #[test]
+    fn what_was_read_comes_again_where_nothing_answers() {
+        use crate::Store;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let (api, asked) = api(vec![
+            answer("200 OK", "", r#"{"unread":3}"#),
+            answer(
+                "200 OK",
+                "Content-Type: image/png\r\nCache-Control: private, max-age=60\r\n",
+                "face",
+            ),
+            answer(
+                "200 OK",
+                "Content-Type: image/png\r\nCache-Control: private, no-store\r\nX-Content-May-Keep: 1\r\n",
+                "cover",
+            ),
+            answer(
+                "200 OK",
+                "Content-Type: image/png\r\nCache-Control: private, no-store\r\n",
+                "protected",
+            ),
+            answer("200 OK", "", "[1]"),
+            answer("200 OK", "", "[2]"),
+        ]);
+        let (store, told) = (Store::in_memory(), Arc::new(AtomicUsize::new(0)));
+        let old = told.clone();
+        let kept = Kept::new(store.clone(), "a 1".into(), move || {
+            old.fetch_add(1, Ordering::Relaxed);
+        });
+        let api = api.keeping(kept);
+        let input = NotificationCountInput::default();
+        assert_eq!(api.last::<NotificationCount>("bell"), None);
+        api.read::<NotificationCount>("bell", &input).unwrap();
+        api.small_file("/face", 100).unwrap();
+        api.small_file("/cover", 100).unwrap();
+        api.small_file("/protected", 100).unwrap();
+        api.get::<Value>("/workspace-api/files").unwrap();
+        api.get::<Value>("/workspace-api/files/a/content").unwrap();
+        assert_eq!(asked.iter().take(6).count(), 6);
+        // From here on nobody answers.
+        let unread = |answer: Answer<ows_api::notifications::NotificationCountOutput>| {
+            answer.map(|answer| answer.unread)
+        };
+        assert_eq!(unread(api.read::<NotificationCount>("bell", &input)), Ok(3));
+        assert_eq!(
+            api.small_file("/face", 100).unwrap(),
+            ("image/png".to_owned(), b"face".to_vec())
+        );
+        assert_eq!(api.get::<Value>("/workspace-api/files").unwrap()[0], 1);
+        assert_eq!(api.small_file("/cover", 100).unwrap().1, b"cover");
+        assert_eq!(told.load(Ordering::Relaxed), 4);
+        // What was not kept says so, and so does the workspace to whoever must not act on what was.
+        assert_eq!(
+            unread(api.call::<NotificationCount>(&input)),
+            Err(CallError::Offline)
+        );
+        assert!(api.small_file("/protected", 100).is_err());
+        assert!(api.get::<Value>("/workspace-api/files/a/content").is_err());
+        assert!(api.fresh().get::<Value>("/workspace-api/files").is_err());
+        assert_eq!(told.load(Ordering::Relaxed), 4);
+    }
+
+    #[test]
+    fn what_becomes_protected_leaves_the_computer() {
+        let file = |may: &str| answer("200 OK", &format!("Content-Type: text/plain\r\n{may}"), "x");
+        let may = "X-Content-May-Keep: 1\r\n";
+        let list = r#"[{"id":"b","protected":true},{"id":"c"}]"#;
+        let (api, _asked) = api(vec![
+            file(may),
+            file(may),
+            file(may),
+            file(""),
+            answer("200 OK", "", list),
+        ]);
+        let store = crate::Store::in_memory();
+        let api = api.keeping(Kept::new(store.clone(), "a 1".into(), || {}));
+        let path = |id: &str| format!("/workspace-api/files/{id}/content?v=1");
+        let held = || {
+            ["a", "b", "c"].map(|id| store.bytes("a 1", &format!("bytes {}", path(id))).is_some())
+        };
+        for id in ["a", "b", "c"] {
+            api.small_file(&path(id), 10).unwrap();
+        }
+        assert_eq!(held(), [true, true, true]);
+        // The content itself says so, and the list of files does.
+        api.small_file(&path("a"), 10).unwrap();
+        api.get::<Value>("/workspace-api/files").unwrap();
+        assert_eq!(held(), [false, false, true]);
     }
 
     #[test]

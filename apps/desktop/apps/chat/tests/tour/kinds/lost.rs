@@ -1,6 +1,7 @@
 //! A file on its way while the line to the workspace is cut: it says so, and goes when it is asked to again.
 
-use crate::{Sample, files, line::Line, open_at, tours};
+use crate::{Sample, files, open_at, tours};
+use ows_shell::testing::Line;
 use ows_ui::{Language, tour::Tour};
 use std::time::Duration;
 

@@ -28,12 +28,10 @@ fn name_of(template: &Template) -> String {
     )
 }
 fn read<T: serde::de::DeserializeOwned>(name: &str, cx: &App) -> Option<T> {
-    let workspace = Workspace::of(cx);
-    workspace.store.answer(&workspace.account(), name)
+    Workspace::of(cx).own(name)
 }
 fn write(name: &str, value: &impl Serialize, cx: &App) {
-    let workspace = Workspace::of(cx);
-    workspace.store.keep(&workspace.account(), name, value);
+    Workspace::of(cx).keep_own(name, value);
 }
 
 pub fn of(template: &Template, cx: &App) -> Option<Draft> {

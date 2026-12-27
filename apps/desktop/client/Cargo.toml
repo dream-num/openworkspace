@@ -29,8 +29,13 @@ url.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1", features = ["keychain"] }
 
-[target.'cfg(windows)'.dependencies]
-windows-native-keyring-store = "1"
-
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus-secret-service-keyring-store = { version = "2", features = ["crypto-rust"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-native-keyring-store = "1"
+windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
+
+[target.'cfg(unix)'.dependencies]
+# How much room a disk has, which the standard library does not tell.
+rustix = { version = "1.1", features = ["fs"] }

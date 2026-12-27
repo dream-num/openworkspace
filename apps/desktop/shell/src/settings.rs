@@ -191,9 +191,14 @@ impl Settings {
     /// Asks, and signs out of this computer.
     pub fn sign_out(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let this = cx.entity();
+        let lead = if Workspace::of(cx).is_waiting() {
+            "shell.account.signOut.waiting"
+        } else {
+            "shell.account.signOut.lead"
+        };
         confirm(
             cx.text("shell.account.signOut.title"),
-            cx.text("shell.account.signOut.lead"),
+            cx.text(lead),
             cx.text("shell.account.signOut"),
             false,
             move |window, cx| {

@@ -6489,6 +6489,7 @@ dependencies = [
  "keyring-core",
  "ows-api",
  "rusqlite",
+ "rustix 1.1.7",
  "rustls",
  "rustls-platform-verifier",
  "serde",
@@ -6498,6 +6499,7 @@ dependencies = [
  "ureq",
  "url",
  "windows-native-keyring-store",
+ "windows-sys 0.61.2",
  "zbus-secret-service-keyring-store",
 ]
 

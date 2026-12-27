@@ -42,9 +42,9 @@ pub fn ask(file: File, window: &mut Window, cx: &mut gpui::App) {
 
 /// Puts a file into what the person writes in a conversation, beside what is there.
 fn put(room: &str, file: &File, cx: &gpui::App) {
-    let store = &Workspace::of(cx).store;
+    let workspace = Workspace::of(cx);
     let name = format!("chat.draft/{room}/");
-    let kept = store.choice::<Option<Value>>(&name).flatten();
+    let kept = workspace.own::<Value>(&name);
     let kept = kept.filter(Value::is_object);
     let mut draft = kept.unwrap_or_else(|| json!({ "text": "" }));
     if !draft["files"].is_array() {
@@ -55,7 +55,7 @@ fn put(room: &str, file: &File, cx: &gpui::App) {
     {
         files.push(json!({ "id": file.id, "name": file.name, "kind": file.kind }));
     }
-    store.choose(&name, &Some(draft));
+    workspace.keep_own(&name, &draft);
 }
 
 impl Forward {

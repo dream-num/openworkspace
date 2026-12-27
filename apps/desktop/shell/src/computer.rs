@@ -19,6 +19,7 @@ use ows_ui::{
     pieces,
     said::{Kind, Said},
     texts::Given,
+    when::size,
     work,
     workspace::open_in_browser,
 };
@@ -56,6 +57,8 @@ pub struct Computer {
     /// None until it was looked up.
     command: Option<command_line::State>,
     updates: Entity<Updates>,
+    /// What the answers take that are kept for a time without a network, in bytes. None until it was looked up.
+    held: Option<u64>,
     _subscription: Subscription,
 }
 
@@ -67,10 +70,49 @@ impl Computer {
             starts: start_up::starts(),
             command: None,
             updates,
+            held: None,
             _subscription,
         };
         this.look(cx);
+        this.look_at_held(false, cx);
         this
+    }
+
+    /// Looks up what is kept, after it was thrown away where the person asked for that.
+    fn look_at_held(&mut self, clears: bool, cx: &mut Context<Self>) {
+        let store = Workspace::of(cx).store.clone();
+        self.held = None;
+        let held = work::aside(move || {
+            if clears {
+                store.clear();
+            }
+            store.held()
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(held) = held.await else { return };
+            let _ = this.update(cx, |this, cx| {
+                this.held = Some(held);
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn held_part(&self, cx: &mut Context<Self>) -> Div {
+        let title = cx.text("shell.computer.held");
+        let size = self.held.map(|held| size(held as i64));
+        let clear = small_button("clear")
+            .worded(cx.text("shell.computer.held.clear"))
+            .disabled(self.held.is_none_or(|held| held == 0))
+            .on_click(cx.listener(|this, _, _, cx| this.look_at_held(true, cx)))
+            .named("clear kept");
+        let control = row()
+            .gap(px(12.))
+            .children(size.map(|size| quiet(size, cx).named("kept")))
+            .child(clear);
+        let lead = Some(cx.text("shell.computer.held.lead"));
+        line(title, lead, control, "held", cx)
     }
 
     fn look(&mut self, cx: &mut Context<Self>) {
@@ -286,6 +328,7 @@ impl Render for Computer {
             line(keep, Some(keep_text(cx)), keeps, "switch keep", cx).into_any_element(),
         ];
         lines.extend(self.command_part(cx));
+        lines.push(self.held_part(cx).into_any_element());
         let version = self.update_part(cx).into_any_element();
         column()
             .gap(px(20.))

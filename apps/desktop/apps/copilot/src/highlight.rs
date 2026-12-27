@@ -52,9 +52,9 @@ fn place(id: &str, format: &str) -> Route {
 /// Puts words into what the person writes in a conversation, after what stands there. Nothing is sent. False where
 /// both together are more than a message holds.
 pub fn draft_in_chat(room: &str, thread: Option<&str>, words: &str, cx: &gpui::App) -> bool {
-    let store = &Workspace::of(cx).store;
+    let workspace = Workspace::of(cx);
     let name = format!("chat.draft/{room}/{}", thread.unwrap_or_default());
-    let kept = store.choice::<Option<Value>>(&name).flatten();
+    let kept = workspace.own::<Value>(&name);
     let mut draft = kept
         .filter(Value::is_object)
         .unwrap_or_else(|| json!({ "text": "" }));
@@ -71,7 +71,7 @@ pub fn draft_in_chat(room: &str, thread: Option<&str>, words: &str, cx: &gpui::A
         return false;
     }
     draft["text"] = text.into();
-    store.choose(&name, &Some(draft));
+    workspace.keep_own(&name, &draft);
     true
 }
 

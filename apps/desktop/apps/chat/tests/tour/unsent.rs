@@ -1,6 +1,7 @@
 //! What happens to a message while there is no line to the workspace, and what is written meanwhile.
 
-use crate::{Sample, line::Line, open_at, tours};
+use crate::{Sample, open_at, tours};
+use ows_shell::testing::Line;
 use ows_ui::{Language, tour::Tour};
 use std::time::Duration;
 

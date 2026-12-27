@@ -9,7 +9,7 @@ use crate::{
 };
 use gpui::{App, Context, Entity, Window};
 use ows_api::chat;
-use ows_ui::{Calls, Words, Workspace, parts::toast_problem};
+use ows_ui::{Calls, Words, Workspace, parts::toast_problem, workspace::UNSENT};
 use serde::{Deserialize, Serialize};
 
 /// A message on its way, or one that did not get through.
@@ -61,13 +61,17 @@ impl Timeline {
 
     pub fn unsent_place(&self) -> String {
         let thread = self.thread.as_deref().unwrap_or_default();
-        format!("chat.unsent/{}/{thread}", self.room.id)
+        format!("{UNSENT}chat/{}/{thread}", self.room.id)
     }
     /// What did not arrive yet outlives the client.
     pub fn keep_unsent(&self, cx: &App) {
-        if self.room.kind() != "ephemeral" {
-            let store = &Workspace::of(cx).store;
-            store.choose(&self.unsent_place(), &self.unsent);
+        if self.room.kind() == "ephemeral" {
+            return;
+        }
+        if self.unsent.is_empty() {
+            Workspace::of(cx).drop_own(&self.unsent_place());
+        } else {
+            Workspace::of(cx).keep_own(&self.unsent_place(), &self.unsent);
         }
     }
     pub fn drop_unsent(&mut self, id: &str, cx: &mut Context<Self>) {

@@ -15,6 +15,7 @@ use ows_ui::{
     inside::{self, Inside},
     said::{Kind, Said},
     tour::Tour,
+    workspace::UNSENT,
 };
 use serde_json::Value;
 
@@ -212,7 +213,21 @@ fn walk(look: &str, language: Language) {
     tour.click("settings notices");
     tour.shot("notices-settings");
     tour.click("settings computer");
+    tour.wait("kept");
     tour.shot("computer");
+    // Making room takes what can be read again, and leaves what the person has not sent yet.
+    let held = |tour: &mut Tour| tour.update(|_, cx| Workspace::of(cx).store.held());
+    let before = held(&mut tour);
+    assert!(before > 0);
+    let unsent = format!("{UNSENT}tour");
+    tour.update(|_, cx| Workspace::of(cx).keep_own(&unsent, &"a letter"));
+    tour.click("clear kept");
+    tour.until("room", |cx| {
+        (Workspace::of(cx).store.held() < before / 2).then_some(())
+    });
+    assert!(tour.update(|_, cx| Workspace::of(cx).is_waiting()));
+    tour.wait("kept");
+    tour.shot("computer-cleared");
     for (name, state) in [
         ("update-never", State::Never),
         (
@@ -237,6 +252,13 @@ fn walk(look: &str, language: Language) {
     tour.click("sign-out");
     tour.wait("confirm");
     tour.shot("sign-out");
+    tour.click("cancel");
+    tour.wait_gone("confirm");
+    // Whoever has nothing waiting is not warned.
+    tour.update(|_, cx| Workspace::of(cx).drop_own(&unsent));
+    tour.click("sign-out");
+    tour.wait("confirm");
+    tour.shot("sign-out-sent");
     tour.click("cancel");
     tour.wait_gone("confirm");
 }

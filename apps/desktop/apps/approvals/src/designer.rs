@@ -191,11 +191,7 @@ impl Designer {
         let kept_form = begin.design["formSchema"].clone();
         fields::write_out(&mut begin.design);
         let key = key_of(&begin.of);
-        let workspace = Workspace::of(cx);
-        let kept = workspace
-            .store
-            .answer::<Option<Draft>>(&workspace.account(), &key)
-            .flatten();
+        let kept = Workspace::of(cx).own::<Option<Draft>>(&key).flatten();
         let kept = kept.filter(|kept| kept.original == begin.design);
         let restored = kept.is_some();
         let (design, advanced) = kept.map_or((begin.design.clone(), begin.advanced), |kept| {
@@ -289,10 +285,7 @@ impl Designer {
             design: self.design.clone(),
             advanced: self.advanced,
         });
-        let workspace = Workspace::of(cx);
-        workspace
-            .store
-            .keep(&workspace.account(), &key_of(&self.of), &draft);
+        Workspace::of(cx).keep_own(&key_of(&self.of), &draft);
     }
     /// The steps of every route as they are now. The quick setup has no steps back.
     fn routes(&self) -> Vec<(String, Value)> {

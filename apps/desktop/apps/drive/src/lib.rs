@@ -109,7 +109,7 @@ pub fn entry() -> Entry {
 /// How many files the home shows at first.
 const HOME: usize = 14;
 /// The list of files in what the client keeps, and the layout among its choices.
-const KEPT: &str = "drive files";
+const FILES: &str = "/workspace-api/files";
 const GRID: &str = "files as cards";
 
 pub struct Drive {
@@ -227,10 +227,8 @@ impl Drive {
 
     /// The list as it was last, for the moment until the workspace answers, and for when it does not.
     fn read_kept(&mut self, cx: &mut Context<Self>) {
-        let workspace = Workspace::of(cx);
-        let (store, account) = (workspace.store.clone(), workspace.account());
         cx.work(
-            move |_| store.answer::<Vec<File>>(&account, KEPT),
+            |api| api.last_of::<Vec<File>>(FILES),
             |this, kept, cx| {
                 if let (Some(files), None) = (kept, this.catalog.ready()) {
                     this.take(Ok(files), cx);
@@ -240,17 +238,9 @@ impl Drive {
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        let workspace = Workspace::of(cx);
-        let (store, account) = (workspace.store.clone(), workspace.account());
         let turn = self.turn;
         cx.work(
-            move |api| {
-                let answer = api.get::<Vec<File>>("/workspace-api/files");
-                if let Ok(files) = &answer {
-                    store.keep(&account, KEPT, files);
-                }
-                answer
-            },
+            |api| api.get::<Vec<File>>(FILES),
             move |this, answer, cx| {
                 if this.turn == turn {
                     this.take(answer, cx);

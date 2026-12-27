@@ -359,10 +359,10 @@ impl Mail {
 }
 
 fn kept(cx: &gpui::App) -> Vec<Receipt> {
-    Workspace::of(cx).store.choice(KEPT).unwrap_or_default()
+    Workspace::of(cx).own(KEPT).unwrap_or_default()
 }
 fn keep(all: Vec<Receipt>, cx: &gpui::App) {
-    Workspace::of(cx).store.choose(KEPT, &all);
+    Workspace::of(cx).keep_own(KEPT, &all);
 }
 
 #[cfg(test)]

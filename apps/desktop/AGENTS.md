@@ -80,6 +80,8 @@ pub fn entry() -> Entry {
 
 - Add a capability's id to `api/used/<module>.txt` and run `pnpm desktop:api`. Its types are then `ows_api::<module>::<Noun><Verb>` with `Input` and `Output`, and what is inside of those stands in a module of the capability's own: `drive.file.search` answers `ows_api::drive::file_search::File`. No name changes when the client calls something else.
 - `cx.read::<C>(name, input, …)` for what a view shows: the kept answer first, then the new one. `cx.call::<C>` and `cx.call_in::<C>(window, …)` for everything else. `cx.work(|api| …, |view, answer, cx| …)` for several calls or files.
+- **Every read is kept for the time without a network**, by itself: an app shows what comes and does nothing else for it. An input that holds the time of now is another question each time, so such a read has a name of its own in `cx.read`. A capability whose answer must not lie on the computer, or misleads when it is old, goes into `api/not-kept.txt` with the reason. What acts on an answer, instead of showing it, asks with `api.fresh()`.
+- **What the person wrote and did not send** is `Workspace::keep_own`, under a name that begins with `workspace::UNSENT`, and `drop_own` once it is sent: signing out then warns of it, and clearing leaves it. `store.choose` is for what belongs to the computer, whoever is signed in.
 - `cx.follow(&["todos."], Self::read)` reads again when something changed. The kinds are the events' types or their beginnings, and `pnpm check` names one that no event of the server has.
 - A field that `null` clears is `Option<Option<T>>` in an input: `None` leaves it, `Some(None)` clears it.
 - Nothing blocks the main thread. Long blocking work, such as a file, is `work::apart`.

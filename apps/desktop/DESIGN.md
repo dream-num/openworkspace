@@ -74,7 +74,19 @@ The client calls capabilities, as programs do: `POST /workspace-api/capabilities
 
 **The live channel** is the page's own: a WebSocket at `/workspace-api/live`, one for the client. It resumes where it left off, and tells the apps to read again where it cannot. Events are hints: an app reads what it shows again, by the same rules as at first.
 
-**The store** is one SQLite file per computer: the last answers of what was read, by account, so that the client opens with what was there and then takes what is new, and shows it while the workspace cannot be reached. Signing out empties it. What the person wrote and could not send is kept by the app that sends it.
+**The store** is one SQLite file per computer (`client/src/store.rs`), for every app and by account, with three tables:
+
+| Table | Holds | Goes away |
+| --- | --- | --- |
+| `answers` | The last answer of everything that was read, and the small files that may be kept | By itself, by hand in the settings, and on signing out |
+| `own` | What the person wrote or arranged here: messages and mail that wait to be sent, drafts, the last searches | Once it was sent, and on signing out |
+| `choices` | The look, the widths and what else belongs to the computer | Never by itself |
+
+- **Every read is kept, and no app does anything for it.** Each call goes through `Api::ask`, and `client/src/kept.rs` keeps its answer there. Whether a capability only reads is taken from the server's description (`api/reads.txt`), so a new one is kept from its first day. `api/not-kept.txt` names the exceptions with their reasons: secrets, what works once, what is so at this moment, the words of a search, and the content of a file where the answer does not say whether it is protected.
+- **An old answer is replaced as soon as there is a new one.** Where nothing answers, the last answer comes at once, and for ten seconds nobody waits for a connection that is gone. The hub then asks after 5 seconds, and less often up to 5 minutes, or follows the live channel, and has every view read again once the workspace is back. What must not act on something old, as the sync folder, asks through `api.fresh()`.
+- **Protected files are never written to the computer.** A file's content and cover are kept only where the server sends `X-Content-May-Keep`, which it does for files under no protected place. A file that becomes protected loses its copy with the next list of files or the next time it is opened. Messages of an ephemeral conversation are not kept, and others no longer than they last.
+- **It keeps room for the rest.** The answers take at most a tenth of the disk and 10 GB, as in Firefox, and always leave 2 GB or a tenth of the disk free, as in Chrome. What was looked at longest ago goes first, and after 60 days without a look. The settings show the size and clear it. What was not sent yet is never cleared.
+- **Signing out** removes everything of the account, and says so before if something was not sent. A session that ended by itself removes the answers, and what was not sent waits for the same person.
 
 ## The shell
 
