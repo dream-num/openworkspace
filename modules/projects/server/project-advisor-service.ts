@@ -18,6 +18,7 @@ import type { ModelService } from "@open-workspace/server-core/models";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import { createActionSuggestions } from "./project-actions.ts";
 import { createDiscussionDigest } from "./project-digest.ts";
 import { PROJECT_BRIEF_USE } from "./project-model.ts";
 import {
@@ -435,6 +436,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
   }
 
   return {
+    actions: createActionSuggestions(options),
     digest: createDiscussionDigest(options),
     recordAdvisorFinding,
     listFindings,

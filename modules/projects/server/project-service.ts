@@ -1,12 +1,14 @@
-import { projectScheduleId, scheduleProjectId } from "@open-workspace/core/projects";
+import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
+import { defaultProjectWork, projectScheduleId, scheduleProjectId, type ProjectWork, type ProjectPlan, type HandoffCheck, type WorkRow, type ProjectPreferences, type ProjectPost } from "@open-workspace/core/projects";
 import type { ProjectSchedule, ProjectSchedules } from "@open-workspace/server-core/projects";
 import { scheduleFields, type ScheduleFields } from "./project-projection.ts";
-import { preparePlan, projectPlanFor, projectPlanWhere } from "./project-plan.ts";
+import { matchesProjectVersion, preparePlan, projectPlanFor, projectPlanWhere } from "./project-plan.ts";
 import { randomUUID } from "node:crypto";
 import { COMMUNICATION, type CommunicationSelection, type projectCommunication } from "./communication.ts";
 import type { Role, Subject } from "@open-workspace/core/access";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
 import {
   PROJECT_EVENTS,
@@ -106,6 +108,8 @@ export interface CreateProjectInput {
 }
 
 export interface UpdateProjectInput {
+  work?: ProjectWork;
+  post?: Pick<ProjectPost, "taskId" | "health" | "text" | "help" | "next" | "replyTo">;
   projectId: string;
   title?: string;
   summary?: string | null;
@@ -596,16 +600,17 @@ export function createProjectsService(options: ProjectsServiceOptions) {
   }
 
   function taskProjection(result: unknown, scheduleZone?: string) {
-    const { title, state, updatedAt, overdue, due, planned, version, access, owner, assignedTo, createdBy, source, list } = result as ProjectTaskSchedule & {
+    const { title, state, createdAt, completedAt, updatedAt, overdue, due, planned, version, access, owner, assignedTo, createdBy, source, list } = result as ProjectTaskSchedule & {
       title: string; list?: string; access?: string; owner?: ProjectTaskSchedule["assignee"]; assignedTo?: ProjectTaskSchedule["assignee"];
       source?: { type: string; id: string; available: boolean };
     };
     const person = assignedTo ?? owner;
     const taskSchedule = scheduleZone && state ? {
-      state, updatedAt, overdue, version, ...(list && scheduleProjectId(list) && { projectList: list }), editable: access === "manage" || access === "edit",
+      state, createdAt, completedAt, updatedAt, overdue, version, ...(list && { space: spaceIdOfTodoList(list) }),
+      ...(list && scheduleProjectId(list) && { projectList: list }), editable: access === "manage" || access === "edit",
       ...(person && { assignee: { id: person.id, name: person.name } }),
       ...(createdBy && { createdBy: { kind: createdBy.kind, id: createdBy.id, name: createdBy.name } }),
-      ...(source?.available && source.id && { source: { type: source.type, id: source.id } }),
+      ...(source?.available && source.id && { source: { type: source.type, id: source.id, anchor: source.anchor } }),
       ...(due && { due: { date: due.date, at: due.at, timeZone: due.timeZone } }),
       ...(planned && { planned: { startAt: planned.startAt, endAt: planned.endAt, timeZone: planned.timeZone } }),
     } : undefined;
@@ -985,7 +990,10 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       initialBindings.push(binding);
     }
 
-    const plan = input.plan && preparePlan(input.plan, initialBindings);
+    const plan = input.plan && preparePlan(input.plan, initialBindings, undefined, new Set([ownerId, ...participants.map(p => p.userId)]));
+    if (plan?.work?.gates?.length) {
+      throw new WorkspaceError("invalid_input", "Link the tasks and approvals before adding stage rules.");
+    }
     const stored: StoredProject = {
       id: projectId,
       workspaceId: context.workspace,
@@ -1041,8 +1049,10 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const limit = input.limit ?? 100;
     const userId = context.actor.kind === "system" ? undefined : context.actor.id;
     const query = input.query?.trim().toLowerCase();
+    const listing = !!input.cards && !input.suggest;
+    const cards: ProjectCard[] = [];
     const options = {
-      userId, query, sharedIds: [...shared], teamIds: [...team], recentIds: [...new Set(input.recentIds)],
+      userId, query, cards: listing, sharedIds: [...shared], teamIds: [...team], recentIds: [...new Set(input.recentIds)],
       memberId: input.memberId?.trim(), state: input.state, limit: limit + 1,
     };
     let after = input.suggestionCursor;
@@ -1053,11 +1063,12 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     // Never expose the id of a rejected candidate in the continuation.
     for (;;) {
       const page = await goalsRepository.suggestionPage(context.workspace, { ...options, after });
-      const owners = await directoryMap(context.workspace, page.map(row => row.ownerId));
+      const owners = listing ? undefined : await directoryMap(context.workspace, page.map(row => row.ownerId));
       for (const row of page) {
         const { id, title, state, ownerId, role, updatedAt } = row;
-        const owner = owners.get(ownerId)?.name;
-        if (query && !title.toLowerCase().includes(query) && !owner?.toLowerCase().includes(query)) continue;
+        const owner = owners?.get(ownerId)?.name;
+        const secondary = listing ? row.summary : owner;
+        if (query && !title.toLowerCase().includes(query) && !secondary?.toLowerCase().includes(query)) continue;
         const mine = userId === ownerId;
         if (userId && !mine && !role && !shared.has(id) && !team.has(ownerId)) continue;
         if (input.scope === "mine" && !mine && (!role || role === "observer")) continue;
@@ -1075,11 +1086,17 @@ export function createProjectsService(options: ProjectsServiceOptions) {
           throw error;
         }
         if (skip > 0) { skip--; continue; }
+        if (listing) {
+          if (cards.length === limit) return { goals: [], teamMembers: [], cards, nextCursor: last };
+          last = { updatedAt, id };
+          cards.push({ id, title, updatedAt: new Date(updatedAt).toISOString(), ...(row.summary && { summary: row.summary }) });
+          continue;
+        }
         if (suggestions.length === limit) return { goals: [], teamMembers: [], suggestions, nextCursor: last };
         last = { updatedAt, id };
         suggestions.push({ id, title, ownerId, owner, state, scope: mine ? "mine" : team.has(ownerId) && !role && !shared.has(id) ? "team" : "shared" });
       }
-      if (page.length < options.limit) return { goals: [], teamMembers: [], suggestions };
+      if (page.length < options.limit) return { goals: [], teamMembers: [], ...(listing ? { cards } : { suggestions }) };
       const tail = page[page.length - 1];
       after = { updatedAt: tail.updatedAt, id: tail.id };
     }
@@ -1113,6 +1130,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       ? await authorization.sharedWith(context, PROJECT_RESOURCE_TYPE).then((ids) => new Set(ids)).catch(() => new Set<string>())
       : new Set<string>();
     if (input.suggest && !related) return suggestionPage(context, input, sharedProjectIds, teamIds);
+    if (input.cards && !related) return { ...await suggestionPage(context, input, sharedProjectIds, teamIds), teamMembers };
     const callerIsAdmin = await isGoalAdmin(context);
 
     // Fetch direct participating goals; also scan workspace goals when caller has shared grants, manages a team, or queries a member.
@@ -1207,14 +1225,137 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     return res.goals;
   }
 
+  async function preferences(context: ExecutionContext, scope: string, update?: { version: number; value: ProjectPreferences }) {
+    assertNonGuestMember(context);
+    if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Personal settings require a member.");
+    const user = context.actor.id;
+    if (scope !== "home") await requireGoalAccess(context, scope, "read");
+    if (!update) {
+      const saved = await goalsRepository.personal(context.workspace, user, scope);
+      return { version: saved?.version ?? 0, value: saved ? JSON.parse(saved.payload) as ProjectPreferences : {} };
+    }
+    const { version, value } = update;
+    const payload = JSON.stringify(value);
+    if (payload.length > 500000 || value.defaultView && !value.views?.some(v => v.id === value.defaultView)) {
+      throw new WorkspaceError("invalid_input", "Check the size and default of the saved views.");
+    }
+    if (!await goalsRepository.savePersonal(context.workspace, user, scope, version, payload)) {
+      throw new WorkspaceError("precondition_failed", "Your views changed on another device. Reload before saving.");
+    }
+    await events.publish(context, PROJECT_EVENTS.preferencesSaved, { version: version + 1 }, { subject: user });
+    return { version: version + 1, value };
+  }
+
+  async function inspectStage(context: ExecutionContext, goal: StoredProject, plan: ProjectPlan,
+    visible: StoredGoalBinding[], row: WorkRow): Promise<HandoffCheck> {
+    const result: HandoffCheck = { reasons: [], fields: [], blocking: [] };
+    const work = plan.work;
+    const previous = goal.plan?.work?.rows.find(item => item.taskId === row.taskId)?.stage ?? "planned";
+    const registry = options.capabilities?.();
+    for (const rule of work?.gates ?? []) {
+      if (rule.stage !== row.stage || rule.taskId && rule.taskId !== row.taskId) continue;
+      if (rule.owner && (!result.owner || rule.taskId)) result.owner = rule.owner;
+      const add = (reason: HandoffCheck["reasons"][number]) => {
+        if (!result.reasons.includes(reason)) result.reasons.push(reason);
+      };
+      if (rule.from && rule.from !== previous) add("path");
+      const values = (id: string) => row.values.find(v => v.fieldId === id)?.values ?? [];
+      for (const id of rule.required ?? []) {
+        if (!values(id).length) {
+          add("fields");
+          if (!result.fields.includes(id)) result.fields.push(id);
+        }
+      }
+      const files = rule.field ? values(rule.field) : [];
+      if (rule.field && !files.length) add("file");
+      if (files.some(id => !visible.some(b => b.resourceType === "drive.file" && b.resourceId === id))) add("restricted");
+      if (rule.dependencies) {
+        for (const { before, after } of plan.dependencies) {
+          if (after !== row.taskId) continue;
+          if (!registry || !visible.some(b => b.resourceType === "todos.item" && b.resourceId === before)) {
+            add("restricted");
+            continue;
+          }
+          const item = await readForConfirmation(registry, "todos.item.get", { item: before }, context) as { state: string };
+          if (item.state !== "done") {
+            add("dependencies");
+            if (!result.blocking.includes(before)) result.blocking.push(before);
+          }
+        }
+      }
+      if (!rule.approval) continue;
+      if (!registry || !visible.some(b => b.resourceType === "approvals.request" && b.resourceId === rule.approval)) {
+        add("restricted");
+        continue;
+      }
+      const request = await readForConfirmation(registry, "approvals.request.get", { id: rule.approval }, context) as ApprovalRequestDetail;
+      if (request.status !== "approved") add("approval");
+      if (!files.length || result.reasons.includes("restricted")) continue;
+      const attachments = request.attachments.filter(a => files.includes(a.fileId) && a.versionNumber !== undefined);
+      if (files.some(id => !attachments.some(a => a.fileId === id))) add("version");
+      try { await approvalAttachments(context, registry, goal.id, attachments, true); }
+      catch (error) {
+        if (!(error instanceof WorkspaceError) || error.code !== "not_found") throw error;
+        add("version");
+      }
+    }
+    return result;
+  }
+
+  async function checkStage(context: ExecutionContext, projectId: string, taskId: string, stage: string) {
+    const { goal } = await requireGoalAccess(context, projectId, "read");
+    const visible = await visibleBindings(context, projectId);
+    if (!visible.some(b => b.resourceType === "todos.item" && b.resourceId === taskId) ||
+        !(goal.plan?.work ?? defaultProjectWork()).stages.some(s => s.id === stage)) {
+      throw new WorkspaceError("invalid_input", "Select a visible task and a project stage.");
+    }
+    if (!goal.plan?.work) return { reasons: [], fields: [], blocking: [] };
+    const row = goal.plan.work.rows.find(r => r.taskId === taskId) ?? { taskId, values: [] };
+    return inspectStage(context, goal, goal.plan, visible, { ...row, stage });
+  }
+
+  async function checkHandoffs(context: ExecutionContext, goal: StoredProject, plan: ProjectPlan, visible: StoredGoalBinding[]) {
+    const work = plan.work;
+    if (!work) return;
+    const owners = new Set((await goalsRepository.listParticipants(context.workspace, goal.id)).map(p => p.userId));
+    owners.add(goal.ownerId);
+    const gates = work.gates ?? [];
+    if (gates.length > 500 || new Set(gates.map(rule => JSON.stringify([rule.stage, rule.taskId]))).size !== gates.length) {
+      throw new WorkspaceError("invalid_input", "Use one rule per stage and scope.");
+    }
+    for (const rule of gates) {
+      const field = work.fields.find(f => f.id === rule.field);
+      if (rule.stage === "planned" || !work.stages.some(s => s.id === rule.stage) || rule.owner && !owners.has(rule.owner)
+        || rule.field && field?.kind !== "file" || rule.from && (rule.from === rule.stage || !work.stages.some(s => s.id === rule.from))
+        || rule.required?.some(id => !work.fields.some(f => f.id === id))) {
+        throw new WorkspaceError("invalid_input", "Check the selected stage, fields and owner.");
+      }
+    }
+    const prior = new Map(goal.plan?.work?.rows.map(row => [row.taskId, row.stage]));
+    const tasks = new Set(visible.filter(b => b.resourceType === "todos.item").map(b => b.resourceId));
+    for (const row of work.rows) {
+      if (!row.stage || !tasks.has(row.taskId) || prior.get(row.taskId) === row.stage) continue;
+      if (!gates.some(rule => rule.stage === row.stage)) continue;
+      const result = await inspectStage(context, goal, plan, visible, row);
+      if (result.reasons.length) throw new WorkspaceError("precondition_failed", "Check the required deliverable, dependencies and approval before moving this task.");
+    }
+  }
+
   async function updateGoal(
     context: ExecutionContext,
     input: UpdateProjectInput,
   ): Promise<ProjectRecord> {
-    const scheduling = input.plan && input.title === undefined && input.summary === undefined
+    if (input.work && (input.plan || input.expectedVersion === undefined)) {
+      throw new WorkspaceError("invalid_input", "Update work with the current project version and without a second plan.");
+    }
+    if (input.post && (!input.post.text.trim() || input.expectedVersion === undefined || input.work || input.plan ||
+      Boolean(input.post.health) === Boolean(input.post.taskId))) {
+      throw new WorkspaceError("invalid_input", "Choose a health update or a task comment with the current project version.");
+    }
+    const scheduling = (input.plan || input.work || input.post?.taskId) && input.title === undefined && input.summary === undefined
       && input.deadlineAt === undefined && input.state === undefined;
     const { goal, participants } = await requireGoalAccess(context, input.projectId, scheduling ? "collect" : "manage");
-    if (scheduling && (input.plan?.objective !== goal.plan?.objective || input.plan?.criteria !== goal.plan?.criteria)) {
+    if (scheduling && input.plan && (input.plan?.objective !== goal.plan?.objective || input.plan?.criteria !== goal.plan?.criteria)) {
       await requireGoalAccess(context, input.projectId, "manage");
     }
     const at = now();
@@ -1225,10 +1366,38 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     }
     const nextSummary = input.summary === undefined ? goal.summary : (input.summary?.trim() || null);
     const nextDeadline = input.deadlineAt === undefined ? goal.deadlineAt : parseDeadlineMs(input.deadlineAt);
-    const plan = input.plan ? preparePlan(input.plan, await visibleBindings(context, goal.id), goal.plan) : goal.plan;
+    let plan = goal.plan;
+    if (input.work || input.plan) {
+      const visible = await visibleBindings(context, goal.id);
+      const patch = input.plan ?? { ...projectPlanFor(plan ?? { milestones: [], dependencies: [] }, visible), work: input.work };
+      plan = preparePlan(patch, visible, goal.plan, new Set([goal.ownerId, ...participants.map(p => p.userId)]));
+      if (JSON.stringify(plan.work?.gates ?? []) !== JSON.stringify(goal.plan?.work?.gates ?? [])) {
+        await requireGoalAccess(context, input.projectId, "manage");
+        for (const gate of plan.work?.gates ?? []) {
+          if (gate.approval && !goal.plan?.work?.gates?.some(g => g.stage === gate.stage && g.taskId === gate.taskId && g.approval === gate.approval) && !visible.some(b => b.resourceType === "approvals.request" && b.resourceId === gate.approval)) {
+            throw new WorkspaceError("invalid_input", "Choose a readable approval linked to the project.");
+          }
+        }
+      }
+      if (plan.work?.gates?.length) await checkHandoffs(context, goal, plan, visible);
+    }
+    if (input.post) {
+      const { taskId } = input.post;
+      if (taskId && !(await visibleBindings(context, goal.id, undefined, undefined, "tasks")).some(b => b.resourceId === taskId)) {
+        throw new WorkspaceError("forbidden", "Choose a readable task in this project.");
+      }
+      if (input.post.replyTo && (!taskId || !plan?.posts?.some(p => p.id === input.post?.replyTo && p.taskId === taskId))) {
+        throw new WorkspaceError("invalid_input", "Reply to a comment on this task.");
+      }
+      if ((plan?.posts?.length ?? 0) >= 10000) throw new WorkspaceError("invalid_input", "This project has reached its update limit.");
+      const post = { ...input.post, text: input.post.text.trim(), author: context.actor.id, at: new Date(at).toISOString(), id: randomUUID() };
+      plan = { ...plan ?? { dependencies: [], milestones: [] }, posts: [...plan?.posts ?? [], post] };
+    }
     const nextState: ProjectState = input.state ?? goal.state;
     const fields: string[] = [];
     if (input.plan) fields.push("plan");
+    if (input.work) fields.push("work");
+    if (input.post) fields.push(input.post.taskId ? "comment" : "health");
     if (nextTitle !== goal.title) fields.push("title");
     if (nextSummary !== goal.summary) fields.push("summary");
     if (nextDeadline !== goal.deadlineAt) fields.push("deadlineAt");
@@ -1583,6 +1752,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     registry: CapabilityRegistry,
     projectId: string,
     requested: StartGoalApprovalInput["attachments"],
+    latestOnly = false,
   ) {
     if (!requested?.length) return [];
     const bindings = await goalsRepository.listBindings(context.workspace, projectId);
@@ -1604,13 +1774,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       }
       const version = history.versions.find(entry => entry.fileId === fileId && entry.versionNumber === versionNumber);
       if (!version) throw unavailable();
-      // Only Drive's recorded collaboration tag connects a save number to an Office revision.
-      const native = /^collab:(\d+)(?: ·|$)/.exec(version.note ?? "")?.[1];
-      const matches = pins.some(pin => {
-        if (pin.pinnedNativeRevision === null) return pin.pinnedRevision === String(version.contentRevision);
-        return native === String(pin.pinnedNativeRevision) && pin.pinnedRevision === "collab:" + native;
-      });
-      if (!matches) throw unavailable();
+      if (!matchesProjectVersion(pins, version, latestOnly)) throw unavailable();
       verified.push({ fileId, name: history.fileName, versionNumber });
     }
     return verified;
@@ -1680,7 +1844,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const saved = await goalsRepository.atomically(async store => {
       const plan = goal.plan && projectPlanWhere(goal.plan,
         id => binding.resourceType !== "todos.item" || binding.resourceId !== id,
-        (type, id) => binding.resourceType !== type || binding.resourceId !== id);
+        (type, id) => binding.resourceType !== type || binding.resourceId !== id,
+        id => binding.resourceType !== "drive.file" || binding.resourceId !== id);
       const updated = await store.updateGoal({ ...goal, plan, updatedAt: now() }, goal.version);
       if (!await store.deleteBinding(context.workspace, projectId, binding.resourceType, binding.resourceId, binding.id)) {
         throw new WorkspaceError("conflict", "This reference changed. Reload the project.");
@@ -2020,6 +2185,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
   return {
     createGoal,
     getGoal,
+    checkStage,
+    preferences,
     listGoals,
     listGoalsWithMeta,
     updateGoal,

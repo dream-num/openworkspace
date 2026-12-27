@@ -2,7 +2,7 @@ import { anchorQuoteOf } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { PROJECT_CAPABILITIES, projectCommunicationHref, type ProjectDigest, type ProjectSignal } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, projectCommunicationHref, type ProjectDigest, type ProjectActionSource, type ProjectSignal } from "@open-workspace/core/projects";
 import { fingerprintOf, readForConfirmation } from "@open-workspace/server-core/capabilities";
 import { PROJECT_BRIEF_USE } from "./project-model.ts";
 import type { GoalAdvisorServiceOptions } from "./project-advisor-service.ts";
@@ -106,6 +106,50 @@ export function projectSignals(sources: Source[], summaries?: Summary[]): Projec
   });
 }
 
+export async function discussionSources(options: GoalAdvisorServiceOptions, context: ExecutionContext, projectId: string, origins?: Map<string, ProjectActionSource>) {
+  const registry = options.capabilities?.();
+  const bindings = await options.goalsService.readableBindings(context, projectId, true);
+  const messages: Source[] = [];
+  const saved: Omit<ProjectSignal, "kind">[] = [];
+  let partial = false;
+  const rooms = new Set<string>();
+  for (const binding of bindings) {
+    if (binding.communication) {
+      const text = anchorQuoteOf(binding.communication.anchor)?.exact;
+      const href = projectCommunicationHref(binding.communication);
+      if (text && href?.startsWith("#/")) {
+        saved.push({ text: text.slice(0, 600), href, at: binding.addedAt });
+        const { resource, anchor } = binding.communication;
+        if (anchor.kind === "mailPart") origins?.set(href, { type: "mail.mailbox", id: anchor.mailboxId, anchor: { kind: "message", id: anchor.messageId } });
+        if (anchor.kind === "message") origins?.set(href, { type: "chat.conversation", id: anchor.conversation,
+          anchor: { kind: "message", id: resource.id, ...(anchor.thread && { thread: anchor.thread }) } });
+        if (anchor.kind === "comment") origins?.set(href, { type: "drive.file", id: resource.id });
+      }
+      continue;
+    }
+    if (binding.resourceType !== "chat.conversation" || !registry || rooms.has(binding.resourceId)) continue;
+    const conversation = binding.resourceId;
+    rooms.add(conversation);
+    try {
+      const room = await readForConfirmation(registry, "chat.conversation.get", { conversation, omitPreview: true }, context) as { kind: string };
+      if (room.kind !== "space" && room.kind !== "group") continue;
+      const page = await readForConfirmation(registry, "chat.message.list", { conversation, limit: 24, deferCards: true }, context) as { messages: Message[] };
+      if (page.messages.length >= 24) partial = true;
+      for (const m of page.messages) {
+        if (m.removed || m.ephemeral || m.expiresAt !== undefined || m.unavailable || m.notice || !m.text?.trim()) continue;
+        const text = m.text.trim().slice(0, 600);
+        const href = "#" + conversationRoute(conversation, undefined, m.id);
+        origins?.set(href, { type: "chat.conversation", id: conversation, anchor: { kind: "message", id: m.id } });
+        messages.push({ text, room: conversation, author: m.sender?.name, at: m.sentAt,
+          ...(m.sender?.kind === "person" && { authorId: m.sender.id, authorPicture: m.sender.picture }),
+          href });
+      }
+    } catch { partial = true; }
+  }
+  messages.sort((a, b) => b.at - a.at);
+  return { messages: messages.slice(0, 36), saved, partial: partial || messages.length > 36 };
+}
+
 export function createDiscussionDigest(options: GoalAdvisorServiceOptions) {
   const now = options.now ?? Date.now;
   const memo = new Map<string, { key: string; until: number; result: Promise<Summary[] | undefined> }>();
@@ -113,39 +157,7 @@ export function createDiscussionDigest(options: GoalAdvisorServiceOptions) {
     const registry = options.capabilities?.();
     const models = options.models?.();
     const locale = context.localization?.uiLocale ?? "en-US";
-    async function sources() {
-      const bindings = await options.goalsService.readableBindings(context, projectId, true);
-      const messages: Source[] = [];
-      const saved: Omit<ProjectSignal, "kind">[] = [];
-      let partial = false;
-      const rooms = new Set<string>();
-      for (const binding of bindings) {
-        if (binding.communication) {
-          const text = anchorQuoteOf(binding.communication.anchor)?.exact;
-          const href = projectCommunicationHref(binding.communication);
-          if (text && href?.startsWith("#/")) saved.push({ text: text.slice(0, 600), href, at: binding.addedAt });
-          continue;
-        }
-        if (binding.resourceType !== "chat.conversation" || !registry || rooms.has(binding.resourceId)) continue;
-        const conversation = binding.resourceId;
-        rooms.add(conversation);
-        try {
-          const room = await readForConfirmation(registry, "chat.conversation.get", { conversation, omitPreview: true }, context) as { kind: string };
-          if (room.kind !== "space" && room.kind !== "group") continue;
-          const page = await readForConfirmation(registry, "chat.message.list", { conversation, limit: 24, deferCards: true }, context) as { messages: Message[] };
-          if (page.messages.length >= 24) partial = true;
-          for (const m of page.messages) {
-            if (m.removed || m.ephemeral || m.expiresAt !== undefined || m.unavailable || m.notice || !m.text?.trim()) continue;
-            const text = m.text.trim().slice(0, 600);
-            messages.push({ text, room: conversation, author: m.sender?.name, at: m.sentAt,
-              ...(m.sender?.kind === "person" && { authorId: m.sender.id, authorPicture: m.sender.picture }),
-              href: "#" + conversationRoute(conversation, undefined, m.id) });
-          }
-        } catch { partial = true; }
-      }
-      messages.sort((a, b) => b.at - a.at);
-      return { messages: messages.slice(0, 36), saved, partial: partial || messages.length > 36 };
-    }
+    const sources = () => discussionSources(options, context, projectId);
     const input = await sources();
     const keyOf = (data: typeof input) => fingerprintOf(PROJECT_CAPABILITIES.digest,
       { actor: context.actor.id, workspace: context.workspace, projectId, locale, data });

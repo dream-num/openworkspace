@@ -2,6 +2,11 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ProjectPlan, TaskDiscussion } from "@open-workspace/core/projects";
 import { isPlainDate } from "@open-workspace/intl/time";
 import type { StoredGoalBinding } from "./project-repository.ts";
+import { prepareWork, visibleWork } from "./project-work.ts";
+
+function fileIds(rows: StoredGoalBinding[]) {
+  return new Set(rows.filter(row => row.resourceType === "drive.file").map(row => row.resourceId));
+}
 
 function taskIds(rows: StoredGoalBinding[]) {
   return new Set(rows.filter(row => row.resourceType === "todos.item").map(row => row.resourceId));
@@ -15,13 +20,22 @@ function references(rows: StoredGoalBinding[]) {
 
 export function projectPlanFor(plan: ProjectPlan, rows: StoredGoalBinding[]) {
   const tasks = taskIds(rows);
-  return projectPlanWhere(plan, id => tasks.has(id), references(rows));
+  const files = fileIds(rows);
+  const result = projectPlanWhere(plan, id => tasks.has(id), references(rows), id => files.has(id));
+  if (result.work?.gates) {
+    const approvals = new Set(rows.filter(row => row.resourceType === "approvals.request").map(row => row.resourceId));
+    result.work.gates = result.work.gates.map(rule => rule.approval && !approvals.has(rule.approval)
+      ? { ...rule, approval: "unavailable" } : rule);
+  }
+  return result;
 }
 
 export function projectPlanWhere(plan: ProjectPlan, keep: (id: string) => boolean,
-  visible: (type: TaskDiscussion["type"], id: string) => boolean = () => true): ProjectPlan {
+  visible: (type: TaskDiscussion["type"], id: string) => boolean = () => true, file: (id: string) => boolean = () => true): ProjectPlan {
   return {
     ...plan,
+    ...(plan.posts && { posts: plan.posts.filter(post => !post.taskId || keep(post.taskId)) }),
+    ...(plan.work && { work: visibleWork(plan.work, keep, file) }),
     ...(plan.discussions && { discussions: plan.discussions.filter(link => keep(link.taskId) && visible(link.type, link.id)) }),
     ...(plan.featuredEvents && { featuredEvents: plan.featuredEvents.filter(id => visible("calendar.event", id)) }),
     ...(plan.baselines && { baselines: plan.baselines.filter(item => keep(item.taskId)) }),
@@ -35,7 +49,7 @@ function invalid(message: string): never {
 }
 
 // Only the visible portion is replaced. A project manager may lack access to a contributor's tasks.
-export function preparePlan(input: ProjectPlan, rows: StoredGoalBinding[], previous?: ProjectPlan): ProjectPlan {
+export function preparePlan(input: ProjectPlan, rows: StoredGoalBinding[], previous?: ProjectPlan, members?: Set<string>): ProjectPlan {
   const tasks = taskIds(rows);
   const visible = references(rows);
   const readable = (link: TaskDiscussion) => tasks.has(link.taskId) && visible(link.type, link.id);
@@ -103,6 +117,37 @@ export function preparePlan(input: ProjectPlan, rows: StoredGoalBinding[], previ
     }
   }
   if (queue.length !== incoming.size) invalid("A task cannot depend on itself, directly or through another task.");
-  return { ...(discussions.length && { discussions }), ...(featuredEvents.length && { featuredEvents }),
+  const work = input.work ? prepareWork(input.work, tasks, fileIds(rows), previous?.work, members) : previous?.work;
+  if (input.work && work) {
+    const protectedRules = previous?.work?.gates?.filter(rule => rule.taskId && !tasks.has(rule.taskId)) ?? [];
+    if (work.gates?.some(rule => rule.taskId && !tasks.has(rule.taskId))) invalid("Choose a readable task for the rule.");
+    if (protectedRules.length) {
+      // Restore hidden rules in place so an ordinary cell edit cannot look like a policy change.
+      const next = [...work.gates ?? []];
+      previous?.work?.gates?.forEach((rule, index) => {
+        if (rule.taskId && !tasks.has(rule.taskId)) next.splice(index, 0, rule);
+      });
+      work.gates = next;
+    }
+  }
+  if (input.work && work?.gates) {
+    work.gates = work.gates.map(rule => {
+      if (rule.approval !== "unavailable") return rule;
+      const approval = previous?.work?.gates?.find(other => other.stage === rule.stage && other.taskId === rule.taskId)?.approval;
+      if (!approval) invalid("Select an approval linked to this project.");
+      return { ...rule, approval };
+    });
+  }
+  return { ...(previous?.posts && { posts: previous.posts }), ...(work && { work }), ...(discussions.length && { discussions }), ...(featuredEvents.length && { featuredEvents }),
     ...(baselines.length && { baselines }), objective: input.objective?.trim() || undefined, criteria: input.criteria?.trim() || undefined, milestones, dependencies };
+}
+// A review can cite a historical save. A handoff must match the newest revision pinned in this project.
+export function matchesProjectVersion(pins: StoredGoalBinding[], version: { contentRevision: string | number; note?: string | null }, latestOnly: boolean) {
+  const native = /^collab:(\d+)(?: ·|$)/.exec(version.note ?? "")?.[1];
+  if (latestOnly && pins.some(pin => pin.pinnedNativeRevision !== null
+    ? !native || pin.pinnedNativeRevision > Number(native)
+    : Number(pin.pinnedRevision) > Number(version.contentRevision))) return false;
+  return pins.some(pin => pin.pinnedNativeRevision === null
+    ? pin.pinnedRevision === String(version.contentRevision)
+    : native === String(pin.pinnedNativeRevision) && pin.pinnedRevision === "collab:" + native);
 }

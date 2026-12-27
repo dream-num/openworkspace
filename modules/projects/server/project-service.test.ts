@@ -226,6 +226,24 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.equal(ids.size, 0);
   });
 
+  it("searches and pages authorized cards past 200 results with tied timestamps", async () => {
+    const h = buildHarness(new Set(["ada", "bob"]));
+    const actor = ctx("ada");
+    const pilot = await h.goalsService.createGoal(actor, { title: "Pilot", summary: "RÉSUMÉ 50%_1" });
+    await h.goalsService.createGoal(ctx("bob"), { title: "Private result", summary: pilot.summary });
+    for (let i = 0; i < 200; i++) await h.goalsService.createGoal(actor, { title: "Release " + i });
+    const first = await h.goalsService.listGoalsWithMeta(actor, { cards: true, limit: 200 });
+    assert.equal(first.cards?.length, 200);
+    assert.ok(first.nextCursor);
+    const last = await h.goalsService.listGoalsWithMeta(actor, { cards: true, limit: 200, suggestionCursor: first.nextCursor });
+    assert.equal(last.cards?.length, 1);
+    assert.equal(last.nextCursor, undefined);
+    assert.equal(new Set([...first.cards!, ...last.cards!].map(card => card.id)).size, 201);
+    const match = await h.goalsService.listGoalsWithMeta(actor, { cards: true, query: "résumé 50%_" });
+    assert.deepEqual(match.cards?.map(card => card.id), [pilot.id]);
+    assert.equal(match.nextCursor, undefined);
+  });
+
   it("continues tied project suggestions without rereading earlier pages or trusting recent ids", async () => {
     const h = buildHarness(new Set(["ada", "bob"]));
     const actor = ctx("ada");
