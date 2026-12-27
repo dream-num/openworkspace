@@ -465,7 +465,7 @@ impl Render for Chart {
                             .flex_none()
                             .items_center()
                             .w(if zoom == 1. || room <= px(0.) {
-                                gpui::relative(1.).into()
+                                gpui::relative(1.)
                             } else {
                                 gpui::DefiniteLength::from(room * zoom)
                             })

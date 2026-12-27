@@ -180,9 +180,9 @@ struct Trashed {
     id: String,
 }
 impl Trashed {
-    /// Has the lists read again once the flow is back in them, which is a moment after its file is. `held` keeps this
+    /// Has the lists read again once the flow is back in them, which is a moment after its file is. `_held` keeps this
     /// until then.
-    fn seek(&mut self, tries: usize, held: Entity<Self>, cx: &mut Context<Self>) {
+    fn seek(&mut self, tries: usize, _held: Entity<Self>, cx: &mut Context<Self>) {
         let all = json!({ "format": "document" });
         cx.call::<Plain<automation::FlowList>>(all, move |gone, answer, cx| {
             let flows = answer.unwrap_or_default();
@@ -192,7 +192,7 @@ impl Trashed {
             } else if tries > 0 {
                 cx.spawn(async move |gone, cx| {
                     cx.background_executor().timer(SOON).await;
-                    let _ = gone.update(cx, |gone, cx| gone.seek(tries - 1, held, cx));
+                    let _ = gone.update(cx, |gone, cx| gone.seek(tries - 1, _held, cx));
                 })
                 .detach();
             }
