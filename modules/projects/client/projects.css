@@ -302,7 +302,7 @@
 @media (max-width: 560px) {
   .prj-page .ow-goal-indicator .popover-trigger > span { width: clamp(40px, calc(100vw - 267px), 165px); box-sizing: border-box; }
   .prj-page .ow-goal-indicator .popover-trigger > span > span + span { display: none; }
-  .prj-main .prj-tabs button { flex: 1 0 auto; padding-inline: 4px; font-size: 13px; }
+  .prj-main .prj-tabs button { flex: 1 0 auto; padding-inline: 2px; font-size: 13px; }
   .po-layout :is(.po-card, .dg-card, .prj-materials) { padding: 14px; }
   .po-main .po-files { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
   .prj-main:has(.prj-tabs) { padding-top: 8px; }

@@ -59,6 +59,9 @@ test("pinning changes only my tabs for this project and keeps the active page op
   await more.click();
   await expect(option("Pin Project updates")).toBeEnabled();
   await expect(strip).toHaveText(core);
+  await option("Project updates").click();
+  await expect(more).toHaveText("Project updates");
+  await expect(nav.getByRole("button", { name: "Communication" })).toBeInViewport({ ratio: 0.99 });
   await page.goto(path);
   await expect(strip).toHaveText([...core, "Project updates", "Stakeholders"]);
 });

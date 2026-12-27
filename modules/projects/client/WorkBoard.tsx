@@ -49,10 +49,8 @@ function QuickTask({ w, destination, before, adding, set }: {
   const input = useRef<HTMLInputElement>(null);
   const [title, change] = useState("");
   const close = () => { set(false); change(""); };
-  return adding ? <form className="pw-new" onSubmit={async e => {
-    e.preventDefault();
+  async function submit(again: boolean) {
     if (!title.trim() || w.busy) return;
-    const again = document.activeElement === input.current;
     if (!await w.create(title.trim(), destination, before)) return;
     if (!again) return close();
     change("");
@@ -60,11 +58,17 @@ function QuickTask({ w, destination, before, adding, set }: {
       input.current?.focus({ preventScroll: true });
       input.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
-  }}>
+  }
+  return adding ? <form className="pw-new" onSubmit={e => { e.preventDefault(); void submit(false); }}>
     <input ref={input} autoFocus value={title} placeholder={w.label("title")} aria-label={w.label("title")} readOnly={w.busy}
       onKeyDown={e => {
         if (composing(e)) return;
-        if (e.key === "Escape" || e.key === "Enter" && !title.trim()) { e.preventDefault(); close(); }
+        if (e.key === "Escape") { e.preventDefault(); close(); }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (title.trim()) void submit(true);
+          else close();
+        }
       }} onChange={e => change(e.target.value)}/>
     <div className="pw-inline">
       <button type="submit" className="psect-primary" disabled={w.busy || !title.trim()}>{w.label("addTask")}</button>

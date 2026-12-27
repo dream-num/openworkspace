@@ -326,6 +326,12 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await expect(page.locator(".pw-lane").last()).toContainText("Ready to publish");
   await expect(page.locator(".pw-drawer")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("board-inline.png"), animations: "disabled" });
+  const last = page.locator(".pw-lane").last();
+  await last.locator(".pw-add").click();
+  await last.locator(".pw-new input").fill("Publish the notes");
+  await last.locator('.pw-new button[type="submit"]').click();
+  await expect(last.locator(".pw-title")).toHaveText("Publish the notes");
+  await expect(last.locator(".pw-new input")).toHaveCount(0);
 });
 
 test("a long lane keeps its header visible while dragging, and the phone menu works without dragging", async ({ page, request, projects }) => {
