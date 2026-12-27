@@ -6,6 +6,7 @@ mod news;
 use crate::{
     actions::Held,
     arrange,
+    at_work::Windows,
     book::Book,
     catchup::CatchUp,
     composer::{Composer, Extra, Spoken},
@@ -124,6 +125,8 @@ pub struct Timeline {
     pub receipts: Receipts,
     /// What the agent can sum up of what was unread when the conversation was opened.
     pub catchup: Option<(Entity<CatchUp>, Subscription)>,
+    /// What a program on the person's computer does for them, under the messages that asked for it.
+    pub windows: Windows,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -223,6 +226,7 @@ impl Timeline {
             left_behind: None,
             receipts: Receipts::default(),
             catchup: None,
+            windows: Windows::default(),
             _subscriptions: vec![written, extra, spoken, live, back],
         };
         let drafts = cx.observe(&this.book, |this, _, cx| {
@@ -235,6 +239,7 @@ impl Timeline {
         this.unsent = unsent.unwrap_or_default();
         this.deliver_all(cx);
         this.read(message, window, cx);
+        this.follow_work(cx);
         this.watch_receipts(window, cx);
         this.watch_end(window, cx);
         this

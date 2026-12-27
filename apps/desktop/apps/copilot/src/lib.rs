@@ -7,6 +7,7 @@ mod answer;
 mod approvals;
 mod ask;
 mod asked;
+mod at_work;
 mod attach;
 mod background;
 mod beside;
@@ -15,6 +16,7 @@ mod calls;
 mod change;
 mod change_details;
 mod composer;
+mod computer;
 mod connected;
 mod desk;
 mod dictate;
@@ -79,6 +81,9 @@ mod wrong;
 mod copilot;
 mod own;
 
+/// The programs that the client's own ones are on this computer, for a walk through it.
+pub use computer::Means;
+
 use ows_ui::{
     Entry, Route,
     beside::Beside,
@@ -136,6 +141,8 @@ pub fn copilot() -> Entry {
         about: "copilot.widget.secretary.description",
         view: tile!(desk::Secretary),
     }]);
+    // Chat shows what the person's own program does for them, where they asked for it.
+    ows_ui::program::draws(at_work::draws);
     Entry {
         id: "copilot",
         name: "copilot.name",
@@ -146,8 +153,10 @@ pub fn copilot() -> Entry {
     }
 }
 
-/// Offers the person's own agent on a new computer. The client calls it once, when it starts.
+/// Offers the person's own agent on a new computer, and does the turns of the programs they connected on this one. The
+/// client calls it once, when it starts.
 pub fn begin(cx: &mut gpui::App) {
+    computer::begin(cx);
     SetupPart {
         id: "agent",
         name: "copilot.own.name",

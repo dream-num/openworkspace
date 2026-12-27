@@ -2,6 +2,7 @@
 //! It is read once, kept for the next start, and follows what changes.
 
 use crate::{
+    at_work,
     secretary::{self, Prepared},
     sections::GROUPS,
     style,
@@ -38,6 +39,8 @@ pub struct Book {
     pub emoji: Vec<String>,
     /// What the person's own secretary wrote for them to send or discard.
     pub prepared: Vec<Prepared>,
+    /// What programs on the person's computers do for them in the conversations that are open.
+    pub at_work: at_work::Open,
     /// Whether messages can be translated, and whether that happens by itself.
     pub translation: Option<translation::StatusGetOutput>,
     /// Whether one may write to people outside the organization, and have them in spaces.
@@ -90,6 +93,7 @@ impl Book {
             agents: vec![],
             emoji: vec![],
             prepared: vec![],
+            at_work: at_work::Open::default(),
             translation: None,
             guests: false,
             collects: false,

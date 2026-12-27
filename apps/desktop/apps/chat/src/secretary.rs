@@ -4,7 +4,7 @@
 use crate::{
     access, links, mention,
     place::RoomPlace,
-    resource, text,
+    resource, rich, text,
     timeline::Timeline,
     wire::{Post, Presentation, Room},
 };
@@ -160,6 +160,13 @@ fn asked(post: &Post) -> Option<(&chat::message_get::Mention, String)> {
     Some((mention, name.to_owned()))
 }
 
+/// Whether the person asked their own secretary with it.
+pub fn asks_own(room: &Room, post: &Post, cx: &App) -> bool {
+    let own = room.secretary.as_ref().zip(asked(post));
+    let own = own.is_some_and(|(own, (mention, _))| own.id == mention.r#ref.id);
+    own && post.is_mine(&Workspace::of(cx).me.user.id)
+}
+
 /// That a secretary was asked, as everyone sees it among the reactions: its face, and that it has the request. Each
 /// says whose secretary it is.
 pub fn received(post: &Post, cx: &App) -> Vec<AnyElement> {
@@ -228,9 +235,7 @@ pub fn received(post: &Post, cx: &App) -> Vec<AnyElement> {
 
 impl Timeline {
     fn draft_under(&self, post: &Post, cx: &App) -> Option<Prepared> {
-        let (mention, _) = asked(post)?;
-        let own = self.room.secretary.as_ref()?;
-        let mine = post.is_mine(&Workspace::of(cx).me.user.id) && own.id == mention.r#ref.id;
+        let mine = asks_own(&self.room, post, cx);
         let drafts = self.book.read(cx).prepared.iter();
         let mut here = drafts.filter(|draft| draft.input.message == post.id);
         here.next().filter(|_| mine).cloned()
@@ -285,9 +290,13 @@ impl Timeline {
             Some(shown.draw(&draft.request, &draft.cards, room, opens, window, cx))
         } else if only_links {
             None
-        } else {
-            // As it is written: it becomes a message only once it is sent.
+        } else if input.poll.is_some() || input.survey.is_some() {
             Some(div().child(draft.text.clone()).into_any_element())
+        } else {
+            // As it will stand in the conversation. It names nobody before it is sent.
+            let blocks = text::blocks(&draft.text, &[], false);
+            let words = rich::blocks(&draft.request, &blocks, &[], window, cx);
+            Some(words.into_any_element())
         };
         let mut lines: Parts = words.into_iter().collect();
         // One that is set as a whole has its links in it.

@@ -404,6 +404,7 @@ pub fn draw(
         .child(hung)
         .children(reactions(timeline, post, window, cx))
         .children(receipt)
+        .children(timeline.work_under(post, cx))
         .children(timeline.review(post, window, cx))
         .children(replies(timeline, post, cx))
         .named(format!("message {}", post.line(cx)));

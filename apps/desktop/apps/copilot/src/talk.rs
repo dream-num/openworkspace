@@ -3,6 +3,7 @@
 
 use crate::{
     composer::{Action, Composer, Message, Wish},
+    computer::{Answers, Start, or_none},
     mode::{self, Mode},
     notices::Notices,
     on_screen::{self, OnScreen},
@@ -26,9 +27,9 @@ use gpui::{
 use gpui_component::{input::InputEvent, scroll::ScrollableElement};
 use ows_api::{
     copilot::{
-        PersonalStart, PersonalStartInput, RunCancel, RunCancelInput, RunRead, RunReadInput,
-        RunStart, RunStartInput, RunSteer, RunSteerInput, SessionRead, SessionReadInput,
-        run_read::AdminReview, session_read,
+        DeviceList, DeviceListInput, DeviceStartInput, PersonalStart, PersonalStartInput,
+        RunCancel, RunCancelInput, RunRead, RunReadInput, RunStart, RunStartInput, RunSteer,
+        RunSteerInput, SessionRead, SessionReadInput, run_read::AdminReview, session_read,
     },
     workspace::{RequestDecide, RequestDecideInput},
 };
@@ -342,6 +343,15 @@ impl Talk {
         if let Some(run) = self.running().map(|row| row.turn.run.id.clone()) {
             return self.steer(run, message, window, cx);
         }
+        let answers = self.answers(&message, cx);
+        match &answers {
+            Answers::Unread => return self.asks_who_answers(message, window, cx),
+            // What was asked without the field is kept in it, and over it stands why.
+            Answers::Program(..) if self.composer.read(cx).is_barred(cx) => {
+                return self.gives_back(message, window, cx);
+            }
+            _ => {}
+        }
         let sources: Vec<_> = (message.sources.iter())
             .map(|source| source.selection(&message.prompt))
             .collect();
@@ -392,8 +402,8 @@ impl Talk {
                           cx: &mut Context<Self>| {
             this.begun(asked_in.as_deref(), answer, window, cx);
         };
-        match own {
-            Some(member_ticket) => {
+        match (own, answers) {
+            (Some(member_ticket), _) => {
                 let input = PersonalStartInput {
                     prompt: input.prompt,
                     session: input.session,
@@ -401,8 +411,69 @@ impl Talk {
                 };
                 cx.call_in::<PersonalStart>(window, input, begun);
             }
-            None => cx.call_in::<RunStart>(window, input, begun),
+            (None, Answers::Program(device, key)) => {
+                let input = DeviceStartInput {
+                    prompt: input.prompt,
+                    session: input.session,
+                    device: device.id,
+                    // It says that this is the computer of the program, which then needs no leave to be started.
+                    key: key.map(|key| key.say().to_owned()),
+                    attachments: input.attachments,
+                    context: input.context,
+                    ..Default::default()
+                };
+                cx.call_in::<Start>(window, input, begun);
+            }
+            (None, _) => cx.call_in::<RunStart>(window, input, begun),
         }
+    }
+
+    /// Who answers a question. What a shortcut of an app asks and what is about chosen sources goes to the
+    /// organization's model, which is given them under their own checks. So does what sets something up.
+    fn answers(&self, message: &Message, cx: &App) -> Answers {
+        let composer = self.composer.read(cx);
+        let bound = message.action.is_some()
+            || !message.sources.is_empty()
+            || self.sets_up().is_some()
+            || composer.asks_organization(cx);
+        match composer.answerer.computer() {
+            Some(computer) if !bound => computer.read(cx).answers(),
+            _ => Answers::Organization,
+        }
+    }
+    /// The question waits until it is known who answers it.
+    fn asks_who_answers(&mut self, message: Message, window: &mut Window, cx: &mut Context<Self>) {
+        let asked_in = self.session.clone();
+        self.pending = Some(message);
+        self.measure(cx);
+        cx.call_in::<DeviceList>(
+            window,
+            DeviceListInput {},
+            move |this, answer, window, cx| match or_none(answer) {
+                Ok(list) => {
+                    let computer = this.composer.read(cx).answerer.computer().cloned();
+                    if let Some(computer) = computer {
+                        computer.update(cx, |computer, cx| computer.takes(Ok(list), cx));
+                    }
+                    if this.session == asked_in
+                        && let Some(message) = this.pending.take()
+                    {
+                        this.send(message, window, cx);
+                    }
+                }
+                Err(error) => this.begun(asked_in.as_deref(), Err(error), window, cx),
+            },
+        );
+    }
+    /// Nothing the person wrote is lost.
+    fn gives_back(&mut self, message: Message, window: &mut Window, cx: &mut Context<Self>) {
+        self.composer.update(cx, |one, cx| {
+            one.give_back(message.sources, &message.prompt);
+            one.about = message.about;
+            one.add(&message.prompt, window, cx);
+            one.take_files(message.files, window, cx);
+        });
+        self.measure(cx);
     }
 
     /// The question is taken, or it is given back to the field.
@@ -426,6 +497,7 @@ impl Talk {
                 self.composer.update(cx, |one, _| {
                     one.session = Some(session.clone());
                     one.place = Default::default();
+                    one.answerer.asked();
                 });
                 self.takes(run, cx);
                 cx.emit(if began {
@@ -436,14 +508,13 @@ impl Talk {
             }
             Err(error) => {
                 self.problem = Some(error);
-                // Nothing the person wrote is lost.
                 if let Some(message) = message {
-                    self.composer.update(cx, |one, cx| {
-                        one.give_back(message.sources, &message.prompt);
-                        one.about = message.about;
-                        one.add(&message.prompt, window, cx);
-                        one.take_files(message.files, window, cx);
-                    });
+                    self.gives_back(message, window, cx);
+                }
+                // The computer can have gone away since it was last heard of.
+                let computer = self.composer.read(cx).answerer.computer().cloned();
+                if let Some(computer) = computer {
+                    computer.update(cx, |computer, cx| computer.read(cx));
                 }
             }
         }
@@ -780,8 +851,12 @@ impl Talk {
     /// The field, with what kept the last question over it and what to keep in mind under it.
     /// The way to what the app beside the panel does itself, such as Mail's questions about a mailbox.
     fn tool(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let now = self.composer.read(cx).beside.clone()?;
+        let composer = self.composer.read(cx);
+        let now = composer.beside.clone()?;
         let tool = now.read(cx).offered()?.tool.clone()?;
+        if composer.is_program_alone(cx) {
+            return None;
+        }
         let ink = cx.paint().primary;
         let line = crate::welcome::begin("beside-tool", cx)
             .w_full()
@@ -804,6 +879,7 @@ impl Talk {
         let even = self.beside.then(|| even(&notice, room, window));
         let notice = quiet(notice, cx).line_height(px(16.)).text_center();
         let notice = notice.when_some(even, |notice, wide| notice.max_w(wide));
+        let answerer = self.composer.update(cx, |one, cx| one.answerer_line(cx));
         column()
             .flex_none()
             .w_full()
@@ -813,6 +889,10 @@ impl Talk {
             .pt(px(6.))
             .gap(px(8.))
             .children(self.trouble(cx))
+            .children(answerer.map(|line| {
+                let line = div().w_full().child(line);
+                line.when(!self.beside, |line| line.max_w(px(crate::drawn::WIDTH)))
+            }))
             .children(self.tool(cx))
             .child(
                 div()

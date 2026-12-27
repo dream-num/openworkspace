@@ -102,7 +102,10 @@ impl Timeline {
         };
         cx.call::<SendPost>(input, move |this, answer, cx| {
             match answer {
-                Ok(post) => this.put(post),
+                Ok(post) => {
+                    this.sent_to_secretary(&post, cx);
+                    this.put(post);
+                }
                 Err(error) => {
                     let mut unsent = this.unsent.iter_mut();
                     if let Some(unsent) = unsent.find(|unsent| unsent.id == id) {

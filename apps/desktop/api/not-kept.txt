@@ -18,15 +18,17 @@ transcription.transcript.find
 transcription.transcript.get
 transcription.transcript.search
 
-# Secrets, and what works once.
+# Secrets, and what works once. A ticket for a computer nearby holds for a minute, for whoever may have the file then.
 mail.app.password.list
 models.key.get
 models.personal.get
 rtc.phone.prepare
 sites.preview.create
 
-# What is so at this moment. An old answer would say that somebody still calls.
+# What is so at this moment. An old answer would say that somebody still calls, or that a computer is still there.
 automation.dataconnection.test
+copilot.device.list
+copilot.device.work.list
 drive.upload.get
 meet.agenda.get
 meet.agent.get
@@ -43,7 +45,8 @@ rtc.network.check
 rtc.phone.status
 rtc.service.get
 
-# What is found out for one thing that is about to be done, and is asked again for the next.
+# What is found out for one thing that is about to be done, and is asked again for the next: also of which blocks the
+# version of a file is that is downloaded next.
 approvals.request.preview
 approvals.template.review
 approvals.template.simulate

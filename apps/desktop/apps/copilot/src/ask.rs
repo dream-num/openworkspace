@@ -4,6 +4,7 @@
 use crate::{
     acted::code,
     asked::broken,
+    computer::act_of,
     drawn::capability_title,
     notices::head,
     panel::{self, fold},
@@ -11,7 +12,7 @@ use crate::{
     turn,
 };
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, Role, Styled, div, prelude::*, px,
+    AnyElement, App, Context, Div, IntoElement, ParentElement, Role, Styled, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::copilot::run_read::Ask;
@@ -80,13 +81,33 @@ fn is_id(value: &str) -> bool {
 }
 
 /// What the call means for others, in a sentence.
-fn meaning(capability: &str, effect: &str) -> &'static str {
+pub fn meaning(capability: &str, effect: &str) -> &'static str {
     match (capability, effect) {
         (_, "destructive") => "copilot.ask.destructive",
         ("organization.invitation.create", _) => "copilot.ask.invitation",
         (_, "write") => "copilot.ask.write",
         _ => "copilot.ask.external",
     }
+}
+
+/// A sentence that ends in the way to the request's own page. The link goes on in the line of the words, so that they
+/// are put together from parts.
+pub fn and_request(words: &str, link: Option<&String>, id: &str, cx: &App) -> Div {
+    let link = link.cloned().unwrap_or_else(|| format!("#/requests/{id}"));
+    let mut words: Vec<_> = broken(words).into_iter().map(str::to_owned).collect();
+    if let Some(last) = words.last_mut() {
+        last.push(' ');
+    }
+    let open = panel::link("ask-open", None, cx.text("copilot.ask.open"), cx)
+        .font_weight(gpui::FontWeight::NORMAL)
+        .underline()
+        .on_click(move |_, window, cx| open_link(&link, window, cx))
+        .named("ask-open");
+    row()
+        .flex_wrap()
+        .text_color(cx.paint().on_surface_variant)
+        .children(words.into_iter().map(|part| div().child(part)))
+        .child(open)
 }
 
 /// The lines of what a call is given. Where there is little room a value stands under its name.
@@ -130,7 +151,10 @@ impl Talk {
             title,
             cx,
         );
+        // A program on the person's own computer asks for something there.
+        let act = act_of(&ask.capability, &input);
         let what = match folder(ask) {
+            _ if act.is_some() => act.as_ref().map(|act| act.asks(cx)).unwrap_or_default(),
             Some(name) => format!("{what} \u{b7} {name}").into(),
             None => what,
         };
@@ -159,31 +183,13 @@ impl Talk {
                 cx.notify();
             }))
             .named("ask-details");
-        let link = ask.link.clone();
-        let link = link.unwrap_or_else(|| format!("#/requests/{}", ask.id));
-        // The link goes on in the line of the words, so that they are put together from parts.
         let words = cx.text("copilot.ask.elsewhere");
-        let mut words: Vec<_> = broken(&words).into_iter().map(str::to_owned).collect();
-        if let Some(last) = words.last_mut() {
-            last.push(' ');
-        }
-        let words = words.into_iter().map(|part| div().child(part));
-        let elsewhere = row()
-            .flex_wrap()
+        let elsewhere = and_request(&words, ask.link.as_ref(), &ask.id, cx)
             .pt(px(8.))
             .border_t_1()
             .border_color(paint.outline_variant)
             .text_size(px(12.))
-            .line_height(px(22.))
-            .text_color(paint.on_surface_variant)
-            .children(words)
-            .child(
-                panel::link("ask-open", None, cx.text("copilot.ask.open"), cx)
-                    .font_weight(gpui::FontWeight::NORMAL)
-                    .underline()
-                    .on_click(move |_, window, cx| open_link(&link, window, cx))
-                    .named("ask-open"),
-            );
+            .line_height(px(22.));
         column()
             .id("ask")
             .relative()
@@ -208,17 +214,18 @@ impl Talk {
                     .font_weight(MEDIUM)
                     .child(what),
             )
-            .child(
-                div()
+            .child(match &act {
+                Some(act) => act.draw(cx),
+                None => div()
                     .text_color(paint.on_surface_variant)
                     .child(cx.text(meaning(&ask.capability, &ask.effect))),
-            )
+            })
             .child(
                 column()
                     .gap(px(4.))
                     .child(details)
                     .children(open.then(|| code(ask.capability.clone(), cx)))
-                    .children(open.then(|| given(&input, cx)).flatten()),
+                    .children((open && act.is_none()).then(|| given(&input, cx)).flatten()),
             )
             .child(
                 row()

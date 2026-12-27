@@ -276,7 +276,13 @@ impl Welcome {
             true => (of_app(self.app(cx).0), None),
             false => (about, seen),
         };
+        // What nobody would answer now is not offered. Over the field it says why.
+        let (alone, barred) = (composer.is_program_alone(cx), composer.is_barred(cx));
         let mut starts: Vec<_> = (about.into_iter())
+            .filter(|(_, action)| match action {
+                Some(_) => !alone,
+                None => !barred,
+            })
             .map(|(id, action)| self.ask(id, seen.clone(), action, cx))
             .collect();
         // What the app does itself, with what it has selected.

@@ -3,6 +3,7 @@
 
 use crate::{
     attach::{Attached, File},
+    computer::{Answerer, Computer},
     dictate::Dictates,
     mention::Offers,
     mode::Mode,
@@ -113,6 +114,9 @@ pub struct Composer {
     /// Whether the press that is on its way closed that menu, and whether it is on the button that opens it.
     pub just_closed: bool,
     pub closes: bool,
+    /// The program on one of the person's computers that answers in place of the organization's model, where there is
+    /// one.
+    pub answerer: Answerer,
     _subscriptions: Vec<Subscription>,
 }
 impl EventEmitter<Wish> for Composer {}
@@ -165,6 +169,7 @@ impl Composer {
             unread: (Some(false), Some(false)),
             just_closed: false,
             closes: false,
+            answerer: Answerer::default(),
             _subscriptions: vec![typed],
         };
         if *mode == Mode::Private {
@@ -181,6 +186,10 @@ impl Composer {
         let changed = cx.follow(kinds, Self::read);
         this._subscriptions.push(changed);
         if *mode == Mode::Open {
+            let computer = Computer::of(cx);
+            this._subscriptions
+                .push(cx.observe(&computer, |_, _, cx| cx.notify()));
+            this.answerer = Answerer::of(computer);
             this._subscriptions
                 .push(cx.observe_global::<Workspace>(Self::look_back));
             this.look_back(cx);
@@ -410,13 +419,13 @@ impl Composer {
 
     /// Whether what stands here can be sent now. A question that is on its way is waited for, and an answer that is
     /// being written takes words alone: until then everything stays where it is.
-    fn may_send(&self) -> bool {
+    fn may_send(&self, cx: &gpui::App) -> bool {
         let words_alone = self.files.is_empty() && self.sources.is_empty();
-        self.closed.is_none() && !self.sending && (!self.busy || words_alone)
+        self.closed.is_none() && !self.sending && (!self.busy || words_alone) && !self.is_barred(cx)
     }
 
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.may_send() {
+        if !self.may_send(cx) {
             return;
         }
         if let Some(message) = self.message(cx) {
@@ -468,7 +477,7 @@ impl Composer {
         {
             return row().children(voice).into_any_element();
         }
-        let ready = self.message(cx).is_some() && self.may_send();
+        let ready = self.message(cx).is_some() && self.may_send(cx);
         let send = if self.busy && !ready {
             let paint = cx.paint();
             let (ground, ink) = (paint.secondary_container, paint.on_secondary_container);
@@ -511,12 +520,15 @@ impl Composer {
         };
         // As on the page: what is added stands at the left, how it is said and sent at the right.
         row()
+            .relative()
             .min_h(px(ROUND))
             .justify_between()
+            .child(self.row_measured(cx))
             .child(row().children((!self.plain).then(|| self.plus(cx))))
             .child(
                 row()
                     .gap(px(6.))
+                    .children(self.answerer_button(cx))
                     .children(voice)
                     .child(div().relative().child(send)),
             )

@@ -144,6 +144,8 @@ copilot.approvals.get
 copilot.apps.status
 copilot.context.resolve
 copilot.dailyreport.get
+copilot.device.list
+copilot.device.work.list
 copilot.feedback.list
 copilot.feedback.preferences.get
 copilot.mail.answer

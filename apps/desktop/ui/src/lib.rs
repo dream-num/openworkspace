@@ -43,6 +43,7 @@ pub mod pick;
 pub mod picture;
 pub mod pieces;
 pub mod place;
+pub mod program;
 pub mod prose;
 pub mod quiet;
 pub mod radio;

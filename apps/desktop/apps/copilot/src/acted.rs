@@ -3,7 +3,7 @@
 
 use crate::{drawn::capability_title, panel::triangle, talk::Talk, turn::Part};
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, Role, SharedString, Styled, div,
+    AnyElement, App, Context, Hsla, IntoElement, ParentElement, Role, SharedString, Styled, div,
     prelude::*, px,
 };
 use gpui_component::{ActiveTheme, Sizable, spinner::Spinner};
@@ -14,8 +14,14 @@ use ows_ui::{
 };
 
 /// What a step does, in the words of the page.
-fn title_of(step: &Step, variant: &str, scoped: bool, cx: &App) -> SharedString {
-    let own = match step.capability.as_str() {
+pub fn step_words(
+    capability: &str,
+    title: &str,
+    variant: &str,
+    scoped: bool,
+    cx: &App,
+) -> SharedString {
+    let own = match capability {
         "office.document.create" => "copilot.step.createOffice",
         "office.document.export" => "copilot.step.exportOffice",
         "office.doc.read" => "copilot.step.readDoc",
@@ -32,11 +38,35 @@ fn title_of(step: &Step, variant: &str, scoped: bool, cx: &App) -> SharedString 
         "knowledge.passage.search" if scoped => "copilot.source.search",
         _ => "",
     };
+    // What a program did on the person's computer is said by the step itself, as the command it ran.
+    if capability == crate::computer::ACTS[0] && !title.is_empty() {
+        return title.to_owned().into();
+    }
     if own.is_empty() {
-        capability_title(&step.capability, variant, &step.title, cx)
+        capability_title(capability, variant, title, cx)
     } else {
         cx.text(own)
     }
+}
+
+/// How a step stands, as a sign and its color.
+pub fn sign(outcome: &str, cx: &App) -> (AnyElement, Hsla) {
+    let paint = cx.paint();
+    let (icon, ink) = match outcome {
+        "done" => ("check_circle", paint.success),
+        "waiting" => ("schedule", paint.on_surface_variant),
+        "conflict" => ("warning", paint.error),
+        "failed" | "refused" | "declined" => ("error", paint.error),
+        _ => ("error", paint.on_surface_variant),
+    };
+    let mark = if outcome == "running" {
+        Spinner::new().small().into_any_element()
+    } else {
+        symbol(icon).size(px(18.)).into_any_element()
+    };
+    // As wide as the others while it turns, so that the words beside it stay where they are.
+    let mark = row().size(px(18.)).flex_none().justify_center().child(mark);
+    (mark.into_any_element(), ink)
 }
 
 /// Why it ended as it did: what the person reads at once, and what stands with the name of the capability. What a tool
@@ -95,23 +125,12 @@ impl Talk {
             return None;
         };
         let paint = cx.paint();
-        let (icon, ink) = match step.outcome.as_str() {
-            "done" => ("check_circle", paint.success),
-            "waiting" => ("schedule", paint.on_surface_variant),
-            "conflict" => ("warning", paint.error),
-            "failed" | "refused" | "declined" => ("error", paint.error),
-            _ => ("error", paint.on_surface_variant),
-        };
-        let mark = if step.outcome == "running" {
-            Spinner::new().small().into_any_element()
-        } else {
-            symbol(icon).size(px(18.)).flex_none().into_any_element()
-        };
+        let (mark, ink) = sign(&step.outcome, cx);
         let word = cx.text(&format!("copilot.step.{}", step.outcome));
         let (reason, detail) = why(step, cx);
         let open = self.open.contains(&step.call);
         let call = step.call.clone();
-        let title = title_of(step, variant, scoped, cx);
+        let title = step_words(&step.capability, &step.title, variant, scoped, cx);
         let head = row()
             .id(("step", place))
             .relative()

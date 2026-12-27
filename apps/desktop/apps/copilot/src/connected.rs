@@ -2,6 +2,7 @@
 //! their own, whose key they enter here.
 
 use crate::{
+    computer::Programs,
     own_model::{bound, reach},
     setting::{WIDE, card, says},
 };
@@ -20,7 +21,7 @@ use ows_api::{
         PersonalGetOutput, PersonalSet, PersonalSetInput, personal_set::Model,
     },
 };
-use ows_client::Api;
+use ows_client::{Api, CallError};
 use ows_ui::{
     MEDIUM, Named, Paints, Route, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
@@ -148,6 +149,8 @@ pub struct Models {
     /// The models the key opens, once the service was asked, and which of them answers.
     models: Option<Vec<String>>,
     model: String,
+    /// The agent programs on the person's computers, which are another way to the same.
+    programs: Entity<Programs>,
 }
 
 impl Models {
@@ -166,6 +169,7 @@ impl Models {
             secret,
             models: None,
             model: String::new(),
+            programs: cx.new(Programs::new),
         }
     }
     fn provider(&self, key: &KeyGetOutput) -> String {
@@ -183,7 +187,8 @@ impl Models {
 }
 
 pub struct Served {
-    personal: PersonalGetOutput,
+    /// Nothing where the organization has no model to choose from.
+    personal: Option<PersonalGetOutput>,
     key: Option<KeyGetOutput>,
 }
 
@@ -194,7 +199,10 @@ impl Sheet for Models {
     fn read(&self, _: &Route, _: &App) -> Reading<Served> {
         reading(|api| {
             Ok(Served {
-                personal: api.call::<PersonalGet>(&PersonalGetInput::default())?,
+                personal: match api.call::<PersonalGet>(&PersonalGetInput::default()) {
+                    Err(CallError::Refused(_)) => None,
+                    answer => Some(answer?),
+                },
                 key: api.call::<KeyGet>(&KeyGetInput::default()).ok(),
             })
         })
@@ -212,12 +220,14 @@ impl Sheet for Models {
         _: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        let mut parts = vec![chosen(&read.personal, cx)];
+        let personal = read.personal.as_ref();
+        let mut parts: Vec<_> = personal.map(|read| chosen(read, cx)).into_iter().collect();
         let key = read
             .key
             .as_ref()
             .filter(|key| key.mode != "off" || key.saved);
         parts.extend(key.map(|key| own_key(board, key, cx)));
+        parts.push(board.sheet.programs.clone().into_any_element());
         Body::Parts(parts)
     }
 }

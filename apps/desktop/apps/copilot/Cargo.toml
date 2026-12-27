@@ -14,13 +14,18 @@ gpui-component.workspace = true
 jiff.workspace = true
 ows-api.workspace = true
 ows-client.workspace = true
+ows-harness.workspace = true
 ows-ui.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 
 [build-dependencies]
 serde_json.workspace = true
 
 [dev-dependencies]
+ows-client = { workspace = true, features = ["testing"] }
+ows-harness = { workspace = true, features = ["testing"] }
 ows-shell = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
 ureq.workspace = true

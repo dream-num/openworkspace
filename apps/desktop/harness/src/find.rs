@@ -1,0 +1,371 @@
+//! Where the programs are. A client that the system started does not have the folders of the person's terminal, so
+//! their shell is asked, and the places where the installers of these programs put them are looked at as well.
+
+use crate::{Kind, process};
+use std::{
+    collections::HashSet,
+    ffi::OsString,
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+    sync::Arc,
+    time::Duration,
+};
+
+/// A program that was found, with its version. Where it lies stays inside this crate.
+#[derive(Clone)]
+pub struct Program {
+    pub kind: Kind,
+    pub version: String,
+    pub(crate) path: PathBuf,
+    pub(crate) around: Arc<Around>,
+    /// Said before the arguments of every start. Only a pretended program has any.
+    pub(crate) before: Vec<OsString>,
+    /// What the file was when its version was asked for.
+    pub(crate) stamp: Stamp,
+}
+
+type Stamp = Option<(PathBuf, u64, Option<std::time::SystemTime>, i64)>;
+
+/// What changes when a program is replaced by another version of itself. Installers often give files the time of
+/// their making, so the system's own note of the last change is a part of it.
+pub(crate) fn stamp(path: &Path) -> Stamp {
+    let real = fs::canonicalize(path).ok()?;
+    let about = real.metadata().ok()?;
+    #[cfg(unix)]
+    let changed = std::os::unix::fs::MetadataExt::ctime(&about);
+    #[cfg(not(unix))]
+    let changed = 0;
+    Some((real, about.len(), about.modified().ok(), changed))
+}
+
+/// Nothing says where it lies, also where it is written out for a report.
+impl std::fmt::Debug for Program {
+    fn fmt(&self, to: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(to, "{} {}", self.kind.name(), self.version)
+    }
+}
+
+impl Program {
+    pub fn tried(&self) -> bool {
+        let tried = self.kind.tried();
+        tried.iter().any(|begins| self.version.starts_with(begins))
+    }
+
+    /// Whether it is still the file whose version is known. These programs update themselves.
+    pub fn stands(&self) -> bool {
+        self.stamp.is_some() && self.stamp == stamp(&self.path)
+    }
+}
+
+/// What a program is given of the person's surroundings: where programs are, and where they told these programs to
+/// keep their sign-in. A key in a variable is left out: it would be used, and paid, without anybody choosing it.
+#[derive(Debug, Default)]
+pub(crate) struct Around {
+    pub path: Vec<PathBuf>,
+    pub said: Vec<(&'static str, OsString)>,
+}
+impl Around {
+    pub fn agent(&self) -> Option<&OsString> {
+        let mut said = self.said.iter();
+        said.find_map(|(name, value)| (*name == AGENT).then_some(value))
+    }
+}
+
+/// Variables of the person's shell that a program needs to find its own sign-in, or the way out of their network.
+const ASKED: &[&str] = &[
+    "CODEX_HOME",
+    "CLAUDE_CONFIG_DIR",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "SSL_CERT_FILE",
+    "NODE_EXTRA_CA_CERTS",
+    AGENT,
+];
+/// Where the keys of SSH are signed with. A program hears of it only for a command outside of its sandbox.
+pub(crate) const AGENT: &str = "SSH_AUTH_SOCK";
+const MARK: &str = "<<open-workspace>>";
+
+/// The programs of these kinds on this computer, each in its newest version. It starts the person's shell and each
+/// program once, so it is asked only after a person asked for it, and for what they connected.
+pub fn look(kinds: &[Kind]) -> Vec<Program> {
+    let around = Arc::new(around());
+    let places = places(&around.path);
+    let kinds = kinds.iter();
+    kinds
+        .filter_map(|kind| newest(*kind, &places, &around))
+        .collect()
+}
+
+pub(crate) fn newest(kind: Kind, places: &[PathBuf], around: &Arc<Around>) -> Option<Program> {
+    let mut seen = HashSet::new();
+    let found = places
+        .iter()
+        .flat_map(|place| files(place, kind.command()))
+        .filter(|path| seen.insert(fs::canonicalize(path).unwrap_or_else(|_| path.clone())));
+    let mut best: Option<Program> = None;
+    for path in found {
+        let Some(version) = version(&path, around) else {
+            continue;
+        };
+        if best
+            .as_ref()
+            .is_none_or(|best| order(&version) > order(&best.version))
+        {
+            best = Some(Program {
+                kind,
+                version,
+                stamp: stamp(&path),
+                path,
+                around: around.clone(),
+                before: vec![],
+            });
+        }
+    }
+    best
+}
+
+fn files(place: &Path, command: &str) -> Vec<PathBuf> {
+    let names: &[&str] = if cfg!(windows) {
+        &[".exe", ".cmd"]
+    } else {
+        &[""]
+    };
+    names
+        .iter()
+        .map(|end| place.join(format!("{command}{end}")))
+        .filter(|path| process::starts(path))
+        .collect()
+}
+
+fn version(path: &Path, around: &Around) -> Option<String> {
+    let mut command = process::command(path, around);
+    command.arg("--version");
+    let said = process::answer(command, Duration::from_secs(15))?;
+    said.split_whitespace()
+        .map(|word| word.trim_start_matches('v'))
+        .find(|word| word.contains('.') && word.starts_with(|first: char| first.is_ascii_digit()))
+        .map(|word| word.chars().take(40).collect())
+}
+
+fn order(version: &str) -> Vec<u64> {
+    let numbers = version.split(['.', '-', '+']);
+    numbers.map_while(|part| part.parse().ok()).collect()
+}
+
+fn around() -> Around {
+    let mut around = Around {
+        path: std::env::var_os("PATH")
+            .map(|path| std::env::split_paths(&path).collect())
+            .unwrap_or_default(),
+        said: ASKED
+            .iter()
+            .filter_map(|name| Some((*name, std::env::var_os(name)?)))
+            .collect(),
+    };
+    if !cfg!(windows)
+        && let Some(shell) = std::env::var_os("SHELL")
+    {
+        let words = std::iter::once("PATH").chain(ASKED.iter().copied());
+        let words: String = words.map(|name| format!(" \"${name}\"")).collect();
+        let mut command = Command::new(shell);
+        // What the person's own files print before goes to the same place, so the answer begins with a mark.
+        command.args(["-lc", &format!("printf '%s\\n' '{MARK}'{words}")]);
+        if let Some(said) = process::answer(command, Duration::from_secs(10)) {
+            read_shell(&said, &mut around);
+        }
+    }
+    around.path.retain(|place| place.is_absolute());
+    around
+}
+
+fn read_shell(said: &str, around: &mut Around) {
+    let Some((_, answer)) = said.rsplit_once(&format!("{MARK}\n")) else {
+        return;
+    };
+    let mut lines = answer.lines();
+    if let Some(path) = lines.next().filter(|path| !path.is_empty()) {
+        around.path = std::env::split_paths(path).collect();
+    }
+    for (name, value) in ASKED.iter().zip(lines) {
+        if !value.is_empty() {
+            around.said.retain(|(known, _)| known != name);
+            around.said.push((name, value.into()));
+        }
+    }
+}
+
+pub(crate) fn home() -> Option<PathBuf> {
+    let name = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    let home = PathBuf::from(std::env::var_os(name)?);
+    home.is_absolute().then_some(home)
+}
+
+/// What builds and tests of a project need from the person's home, which is closed to a program otherwise: compilers,
+/// runtimes and the packages they fetched. None of these holds a sign-in, which is why some are named in parts.
+const TOOLS: &[&str] = &[
+    ".cargo/bin",
+    ".cargo/registry",
+    ".cargo/git",
+    ".rustup",
+    ".nvm",
+    ".volta",
+    ".bun",
+    ".deno",
+    ".pyenv",
+    ".rbenv",
+    ".asdf",
+    ".sdkman",
+    "go/bin",
+    "go/pkg",
+    ".m2/repository",
+    ".gradle/caches",
+    ".gradle/wrapper",
+    ".local/share/fnm",
+    ".local/share/mise",
+    ".local/share/pnpm",
+    ".local/share/uv",
+    "Library/pnpm",
+    "AppData/Local/pnpm",
+    "AppData/Local/Programs/Python",
+    "AppData/Roaming/npm",
+];
+
+/// Those of them that are here.
+pub(crate) fn tools(home: &Path) -> Vec<PathBuf> {
+    let tools = TOOLS.iter().map(|name| home.join(name));
+    tools.filter(|tool| tool.is_dir()).collect()
+}
+
+/// Where installers put a program, after what the person's terminal looks through.
+fn places(path: &[PathBuf]) -> Vec<PathBuf> {
+    let mut places = path.to_vec();
+    let mut under = |root: Option<PathBuf>, names: &[&str]| {
+        if let Some(root) = root {
+            places.extend(names.iter().map(|name| root.join(name)));
+        }
+    };
+    if cfg!(windows) {
+        let folder = |name: &str| std::env::var_os(name).map(PathBuf::from);
+        under(home(), &[r".local\bin", r".bun\bin", r"scoop\shims"]);
+        under(folder("APPDATA"), &["npm"]);
+        under(
+            folder("LOCALAPPDATA"),
+            &["pnpm", r"Microsoft\WindowsApps", r"Microsoft\WinGet\Links"],
+        );
+        return places;
+    }
+    under(
+        home(),
+        &[
+            ".local/bin",
+            ".claude/local",
+            ".npm-global/bin",
+            ".volta/bin",
+            ".bun/bin",
+            ".asdf/shims",
+            ".local/share/mise/shims",
+            ".local/share/pnpm",
+            "Library/pnpm",
+        ],
+    );
+    places.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(PathBuf::from));
+    // Homebrew on Linux, which has a user of its own.
+    places.push(Path::new("/home").join("linuxbrew/.linuxbrew/bin"));
+    // What manages versions of Node.js has a folder for each, and puts one on the PATH of a terminal only.
+    for (root, end) in [
+        (".nvm/versions/node", "bin"),
+        (".local/share/fnm/node-versions", "installation/bin"),
+    ] {
+        let versions = home().and_then(|home| fs::read_dir(home.join(root)).ok());
+        places.extend(
+            versions
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|entry| entry.path().join(end)),
+        );
+    }
+    places
+}
+
+/// Whether a folder can be given to a program: one that exists, and neither the person's whole home nor what holds it.
+pub fn folder_fits(folder: &Path) -> bool {
+    let Ok(folder) = fs::canonicalize(folder) else {
+        return false;
+    };
+    let home = home().and_then(|home| fs::canonicalize(home).ok());
+    folder.is_dir()
+        && folder.parent().is_some()
+        && home.is_none_or(|home| !home.starts_with(&folder))
+}
+
+/// What this computer is called in its network, for a name that the person may change.
+pub fn computer() -> Option<String> {
+    #[cfg(unix)]
+    let name = {
+        let mut name = [0u8; 256];
+        // One byte is left for the zero at the end.
+        let told = unsafe { libc::gethostname(name.as_mut_ptr().cast(), name.len() - 1) };
+        let end = name.iter().position(|byte| *byte == 0)?;
+        (told == 0).then(|| String::from_utf8_lossy(&name[..end]).into_owned())
+    };
+    #[cfg(not(unix))]
+    let name = std::env::var("COMPUTERNAME").ok();
+    called(&name?)
+}
+/// Without the domain, which the network adds and nobody calls it by.
+fn called(name: &str) -> Option<String> {
+    let first = name.split('.').next()?.trim();
+    let is_said = !first.is_empty() && first != "localhost" && !first.contains(char::is_control);
+    is_said.then(|| first.chars().take(80).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_computer_is_called_by_its_first_name() {
+        assert_eq!(called("Study.local").as_deref(), Some("Study"));
+        assert_eq!(called("line-4.plant.example").as_deref(), Some("line-4"));
+        assert_eq!(called("localhost"), None);
+        assert_eq!(called(""), None);
+    }
+
+    #[test]
+    fn what_a_shell_prints_before_its_answer_is_left_out() {
+        let mut around = Around::default();
+        let path = std::env::join_paths(["/one", "/two"]).unwrap();
+        let path = path.to_str().unwrap();
+        read_shell(
+            &format!("Welcome!\n{MARK}\n{path}\n/elsewhere\n\n\n"),
+            &mut around,
+        );
+        assert_eq!(around.path, [PathBuf::from("/one"), PathBuf::from("/two")]);
+        assert_eq!(around.said, [("CODEX_HOME", "/elsewhere".into())]);
+
+        read_shell("nothing of ours", &mut around);
+        assert_eq!(around.path.len(), 2);
+    }
+
+    #[test]
+    fn versions_are_compared_by_their_numbers() {
+        assert!(order("2.1.337") > order("1.0.44"));
+        assert!(order("0.172.0") > order("0.99.9"));
+        assert!(order("1.10.0") > order("1.9.0-beta.2"));
+    }
+
+    #[test]
+    fn a_home_is_never_given_to_a_program() {
+        let home = home().unwrap();
+        assert!(!folder_fits(&home));
+        assert!(!folder_fits(home.parent().unwrap()));
+        assert!(!folder_fits(Path::new("/")));
+        assert!(!folder_fits(&home.join("there is no such folder")));
+        let folder = tempfile::tempdir().unwrap();
+        assert!(folder_fits(folder.path()));
+    }
+}

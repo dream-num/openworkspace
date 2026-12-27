@@ -33,7 +33,7 @@ pub use link::Link;
 pub use release::Release;
 pub use session::Session;
 pub use store::{Store, named_folder};
-pub use vault::{Keychain, Unavailable, Vault};
+pub use vault::{Keychain, Secrets, Unavailable, Vault};
 
 /// How the client names itself. The server reads the part before the slash.
 pub const AGENT: &str = concat!("OpenWorkspaceDesktop/", env!("OWS_VERSION"));
