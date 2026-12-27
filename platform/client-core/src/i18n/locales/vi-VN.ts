@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Tìm tác vụ dự án",
+  "workspace.capability.projects.work.change": "Chỉnh sửa trường tác vụ dự án",
+  "workspace.capability.projects.work.check": "Kiểm tra yêu cầu giai đoạn",
+  "workspace.capability.projects.preferences.get": "Đọc tùy chọn dự án của tôi",
+  "workspace.capability.projects.preferences.save": "Lưu tùy chọn dự án của tôi",
+  "workspace.capability.projects.project.actions": "Đề xuất tác vụ dự án",
   "workspace.capability.workbench.desk.get": "Xem bàn làm việc của tôi",
   "workspace.capability.workbench.desk.restore": "Khôi phục bàn làm việc của tôi",
   "workspace.capability.workbench.desk.update": "Sắp xếp bàn làm việc của tôi",

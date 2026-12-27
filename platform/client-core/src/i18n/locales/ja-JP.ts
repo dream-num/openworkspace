@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "プロジェクトタスクを検索",
+  "workspace.capability.projects.work.change": "プロジェクトタスクのフィールドを編集",
+  "workspace.capability.projects.work.check": "ステージ要件を確認",
+  "workspace.capability.projects.preferences.get": "自分のプロジェクト設定を取得",
+  "workspace.capability.projects.preferences.save": "自分のプロジェクト設定を保存",
+  "workspace.capability.projects.project.actions": "プロジェクトタスクを提案",
   "workspace.capability.workbench.desk.get": "ワークベンチの自分のデスクを表示",
   "workspace.capability.workbench.desk.restore": "ワークベンチの自分のデスクを復元",
   "workspace.capability.workbench.desk.update": "ワークベンチの自分のデスクを整理",

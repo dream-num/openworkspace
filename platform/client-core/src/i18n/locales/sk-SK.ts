@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Nájsť projektové úlohy",
+  "workspace.capability.projects.work.change": "Upraviť polia projektovej úlohy",
+  "workspace.capability.projects.work.check": "Skontrolovať požiadavky fázy",
+  "workspace.capability.projects.preferences.get": "Načítať moje predvoľby projektov",
+  "workspace.capability.projects.preferences.save": "Uložiť moje predvoľby projektov",
+  "workspace.capability.projects.project.actions": "Navrhnúť projektové úlohy",
   "workspace.capability.workbench.desk.get": "Zobraziť môj stôl v pracovnom priestore",
   "workspace.capability.workbench.desk.restore": "Obnoviť môj stôl v pracovnom priestore",
   "workspace.capability.workbench.desk.update": "Usporiadať môj stôl v pracovnom priestore",

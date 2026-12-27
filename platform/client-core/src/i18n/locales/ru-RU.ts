@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Найти задачи проекта",
+  "workspace.capability.projects.work.change": "Изменить поля задач проекта",
+  "workspace.capability.projects.work.check": "Проверить требования этапа",
+  "workspace.capability.projects.preferences.get": "Получить мои настройки проектов",
+  "workspace.capability.projects.preferences.save": "Сохранить мои настройки проектов",
+  "workspace.capability.projects.project.actions": "Предложить задачи проекта",
   "workspace.capability.workbench.desk.get": "Просмотреть мой стол в рабочей области",
   "workspace.capability.workbench.desk.restore": "Восстановить мой стол в рабочей области",
   "workspace.capability.workbench.desk.update": "Расположить виджеты на моём столе",

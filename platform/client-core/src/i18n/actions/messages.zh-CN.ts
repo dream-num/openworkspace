@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "查找项目任务",
+  "workspace.capability.projects.work.change": "编辑项目任务字段",
+  "workspace.capability.projects.work.check": "检查阶段进入条件",
+  "workspace.capability.projects.preferences.get": "读取我的项目偏好",
+  "workspace.capability.projects.preferences.save": "保存我的项目偏好",
+  "workspace.capability.projects.project.actions": "建议项目任务",
   "workspace.capability.approvals.category.list": "列出审批业务分类",
   "workspace.capability.approvals.category.change": "管理审批业务分类",
   "workspace.capability.approvals.report.get": "查看审批统计",

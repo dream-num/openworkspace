@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Znajdź zadania projektowe",
+  "workspace.capability.projects.work.change": "Edytuj pola zadań projektowych",
+  "workspace.capability.projects.work.check": "Sprawdź wymagania etapu",
+  "workspace.capability.projects.preferences.get": "Odczytaj moje preferencje projektowe",
+  "workspace.capability.projects.preferences.save": "Zapisz moje preferencje projektowe",
+  "workspace.capability.projects.project.actions": "Zaproponuj zadania projektowe",
   "workspace.capability.workbench.desk.get": "Wyświetl moje biurko w obszarze roboczym",
   "workspace.capability.workbench.desk.restore": "Przywróć moje biurko w obszarze roboczym",
   "workspace.capability.workbench.desk.update": "Ułóż moje biurko w obszarze roboczym",

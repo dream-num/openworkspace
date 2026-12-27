@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Cerca tasques del projecte",
+  "workspace.capability.projects.work.change": "Edita els camps de les tasques del projecte",
+  "workspace.capability.projects.work.check": "Comprova els requisits de la fase",
+  "workspace.capability.projects.preferences.get": "Llegeix les meves preferències de projecte",
+  "workspace.capability.projects.preferences.save": "Desa les meves preferències de projecte",
+  "workspace.capability.projects.project.actions": "Suggereix tasques del projecte",
   "workspace.capability.workbench.desk.get": "Mostra el meu escriptori de l'espai de treball",
   "workspace.capability.workbench.desk.restore": "Restaura el meu escriptori de l'espai de treball",
   "workspace.capability.workbench.desk.update": "Organitza el meu escriptori de l'espai de treball",

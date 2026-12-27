@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Buscar tarefas de projetos",
+  "workspace.capability.projects.work.change": "Editar campos de tarefas de projetos",
+  "workspace.capability.projects.work.check": "Verificar requisitos da etapa",
+  "workspace.capability.projects.preferences.get": "Ler minhas preferências de projeto",
+  "workspace.capability.projects.preferences.save": "Salvar minhas preferências de projeto",
+  "workspace.capability.projects.project.actions": "Sugerir tarefas do projeto",
   "workspace.capability.workbench.desk.get": "Ver minha mesa no painel de trabalho",
   "workspace.capability.workbench.desk.restore": "Restaurar minha mesa no painel de trabalho",
   "workspace.capability.workbench.desk.update": "Organizar minha mesa no painel de trabalho",

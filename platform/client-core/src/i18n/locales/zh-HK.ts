@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "搜尋項目任務",
+  "workspace.capability.projects.work.change": "編輯項目任務欄位",
+  "workspace.capability.projects.work.check": "檢查階段要求",
+  "workspace.capability.projects.preferences.get": "讀取我的項目偏好設定",
+  "workspace.capability.projects.preferences.save": "儲存我的項目偏好設定",
+  "workspace.capability.projects.project.actions": "建議項目任務",
   "workspace.capability.workbench.desk.get": "查看我的工作台佈局",
   "workspace.capability.workbench.desk.restore": "還原我的工作台佈局",
   "workspace.capability.workbench.desk.update": "調整我的工作台佈局",

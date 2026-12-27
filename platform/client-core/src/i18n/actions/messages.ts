@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Find project tasks",
+  "workspace.capability.projects.work.change": "Edit project task fields",
+  "workspace.capability.projects.work.check": "Check stage requirements",
+  "workspace.capability.projects.preferences.get": "Read my project preferences",
+  "workspace.capability.projects.preferences.save": "Save my project preferences",
+  "workspace.capability.projects.project.actions": "Suggest project tasks",
   "workspace.capability.approvals.category.list": "List approval categories",
   "workspace.capability.approvals.category.change": "Manage approval categories",
   "workspace.capability.approvals.report.get": "View approval analytics",

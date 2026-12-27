@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "Rechercher des tâches de projet",
+  "workspace.capability.projects.work.change": "Modifier les champs des tâches de projet",
+  "workspace.capability.projects.work.check": "Vérifier les prérequis d'étape",
+  "workspace.capability.projects.preferences.get": "Lire mes préférences de projet",
+  "workspace.capability.projects.preferences.save": "Enregistrer mes préférences de projet",
+  "workspace.capability.projects.project.actions": "Suggérer des tâches de projet",
   "workspace.capability.workbench.desk.get": "Afficher mon bureau du tableau de bord",
   "workspace.capability.workbench.desk.restore": "Restaurer mon bureau du tableau de bord",
   "workspace.capability.workbench.desk.update": "Organiser mon bureau du tableau de bord",

@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.projects.work.query": "یافتن وظایف پروژه",
+  "workspace.capability.projects.work.change": "ویرایش فیلدهای وظیفه پروژه",
+  "workspace.capability.projects.work.check": "بررسی الزامات مرحله",
+  "workspace.capability.projects.preferences.get": "خواندن ترجیحات پروژه من",
+  "workspace.capability.projects.preferences.save": "ذخیره ترجیحات پروژه من",
+  "workspace.capability.projects.project.actions": "پیشنهاد وظایف پروژه",
   "workspace.capability.workbench.desk.get": "مشاهدهٔ میز من در فضای کاری",
   "workspace.capability.workbench.desk.restore": "بازگرداندن میز من در فضای کاری",
   "workspace.capability.workbench.desk.update": "چیدن میز من در فضای کاری",
