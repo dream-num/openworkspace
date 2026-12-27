@@ -23,7 +23,9 @@
 .sh-shortcuts .popover-items { min-width: 208px; }
 .sh-shortcuts .popover-items button:last-child { border-top: 1px solid var(--ow-color-outline-variant); }
 .sh-split.sh-compact { --sh-height: var(--ow-control-height-compact); --sh-curve: var(--ow-radius-8); }
-.sh-compact .sh-primary, .editor-mobile .sh-primary { padding-inline: 10px; }
+.sh-compact .sh-primary { padding-inline: 10px; }
+.editor-mobile .sh-primary { padding-inline: 6px; }
+.editor-mobile .sh-shortcuts > .popover-trigger { width: 24px; }
 .sh-compact .sh-primary span, .editor-mobile .sh-primary span { display: none; }
 .sh-feedback {
   position: fixed; z-index: 150; bottom: 24px; inset-inline: 0; margin: auto; width: fit-content; max-width: calc(100vw - 40px);

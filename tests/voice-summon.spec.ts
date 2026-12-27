@@ -177,8 +177,8 @@ test("holding Right Alt opens the bottom-center AI capsule and releasing sends s
   await expect(capsule(page)).toHaveCount(0);
 
   // Hold Right Alt to summon voice input and stream words.
-  await script([{ text: "Total Q4 budget across both departments is **306**." }]);
-  await hears("Summarize the Q4 budget totals");
+  await script([{ text: "Total Q4 costs across both departments are **306**." }]);
+  await hears("What do the costs add up to?");
   await page.keyboard.down("AltRight");
   await expect(capsule(page)).toBeVisible({ timeout: 5_000 });
   await expect(starButton(page)).toHaveAttribute("data-voice-state", "listening");
@@ -196,7 +196,7 @@ test("holding Right Alt opens the bottom-center AI capsule and releasing sends s
   await page.keyboard.up("AltRight");
   await expect(panel(page)).toBeVisible({ timeout: 10_000 });
   const prompt = panel(page).locator(".cp-prompt");
-  await expect(prompt).toHaveText("Summarize the Q4 budget totals");
+  await expect(prompt).toHaveText("What do the costs add up to?");
   await expect(prompt).toHaveAttribute("data-input", "voice");
   await expect(panel(page).locator(".cp-text strong")).toHaveText("306", { timeout: 15_000 });
   await expect(panel(page).locator(".cp-turn")).toHaveAttribute("data-state", "done");
@@ -206,7 +206,7 @@ test("holding Right Alt opens the bottom-center AI capsule and releasing sends s
   // Confirm the run captured the active sheet context and recorded spoken input.
   const runId = await panel(page).locator(".cp-turn").getAttribute("data-run");
   const { run } = (await capability(request, "copilot.run.read", { id: runId })).body;
-  expect([run.input, run.prompt, run.target.resource.id]).toEqual(["voice", "Summarize the Q4 budget totals", sheetId]);
+  expect([run.input, run.prompt, run.target.resource.id]).toEqual(["voice", "What do the costs add up to?", sheetId]);
 });
 
 test("long-pressing the top-right 4-point star starts voice summon and sends on release, while short click toggles the panel", async ({ page, request }) => {

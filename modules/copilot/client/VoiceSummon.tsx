@@ -437,7 +437,7 @@ export default function VoiceSummon() {
   const auraScale = Math.min(1.08, 1 + level * 0.45);
 
   return <>
-    <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveStatus}</span>
+    <span className="sr-only" aria-live="polite" aria-atomic="true">{liveStatus}</span>
     {uiPhase !== "idle" && <div className="cp-vs-root" role="region" aria-label={t("copilot.voiceSummon.title")} data-testid="voice-summon-capsule" data-phase={uiPhase}>
       <div className="cp-vs-stage">
         <div className="cp-vs-halo" aria-hidden="true" style={{ transform: `scale(${auraScale.toFixed(3)})` }}/>
