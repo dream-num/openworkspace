@@ -4,10 +4,11 @@ use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
 };
-use gpui_component::{scroll::ScrollableElement};
+use gpui_component::scroll::ScrollableElement;
 use ows_sync::remote::{Entry, Id, MINE, Remote, Sort};
-use ows_ui::{checkbox::Checkbox, 
+use ows_ui::{
     Answer, Loaded, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{column, failed, quiet, row, symbol, waiting_rows},
     pieces::{app_color, ink_of},
     when::size,
