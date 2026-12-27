@@ -229,6 +229,11 @@ export const CONTENT_KIND = "X-Content-Kind";
 export type ContentKind = "snapshot" | "bytes";
 /** Sent with a file's content: the revision it is, which a save made from it names as its `base`. */
 export const CONTENT_REVISION = "X-Content-Revision";
+/**
+ * Sent as "1" with a file's content or cover that an app on the person's computer may keep for the time without a network.
+ * The content of a protected place is never written to a computer (decision 0044), so an answer without this is not kept.
+ */
+export const CONTENT_MAY_KEEP = "X-Content-May-Keep";
 
 /** A person, as the server knows them. The address and the picture come from where they signed in, if it gives them. */
 export interface User { id: string; name: string; email?: string; picture?: string }

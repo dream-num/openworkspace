@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, randomBytes, sign, type JsonWebKey, type KeyObject } from "node:crypto";
 import { test, type TestContext } from "node:test";
-import { routes } from "@open-workspace/core/api";
+import { CONTENT_MAY_KEEP, routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
 import { browserRoutes, PROOF_HEADER, PROTECTED_REASON, type BrowserView } from "@open-workspace/core/protection";
 import { teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
@@ -156,6 +156,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const opened = await content(budget.id, ada, laptop);
     assert.equal(opened.status, 200, JSON.stringify(opened.body));
     assert.equal(opened.headers["cache-control"], "private, no-store");
+    // An app on a computer keeps an ordinary file for the time without a network, and never this one.
+    assert.equal(opened.headers[CONTENT_MAY_KEEP.toLowerCase()], undefined);
+    const own = (await call("POST", routes.files, { kind: "sheet", name: "Own", parentId: null }, ada)).body as FileView;
+    await call("PUT", routes.fileContent(own.id), { content: { id: own.id, sheets: {} }, preview: "Own" }, ada);
+    assert.equal((await content(own.id, ada)).headers[CONTENT_MAY_KEEP.toLowerCase()], "1");
     assert.match(String(opened.body.sheets ? JSON.stringify(opened.body) : opened.body), /42/);
     const audit = (await capability("admin.audit.list", { kind: "authorization.protected", resource: budget.id }, hedy)).body as { capability: string; outcome: string; operation: { browser?: { key?: string } } }[];
     assert.ok(audit.some((record) => record.capability === "authorization.protected.open" && record.operation.browser?.key === laptop.key));

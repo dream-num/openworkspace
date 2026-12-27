@@ -13,7 +13,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { buffer as streamToBuffer } from "node:stream/consumers";
 import { isDeepStrictEqual } from "node:util";
-import { API, CONTENT_KIND, CONTENT_REVISION, routes, type ModuleStatus } from "@open-workspace/core/api";
+import { API, CONTENT_KIND, CONTENT_MAY_KEEP, CONTENT_REVISION, routes, type ModuleStatus } from "@open-workspace/core/api";
 import type { Action } from "@open-workspace/core/access";
 import {
   CatalogError, contentRevision, fileEntrySchema, fileSavedEvent, folderItemAdded, folderItemEdited, isTrashed, planConversion, planCopy, planCreate, planRemoval, planSave, trashedIds,
@@ -988,6 +988,7 @@ export const files: ServerModule = {
         await access.guard(caller, file.id, !stored || stored.kind === "snapshot" ? "open" : "download");
         // A file that was never opened has nothing saved yet. That is an answer, not a failure.
         if (!stored) return reply.code(204).send();
+        if (!await access.isProtected(caller.workspace, file.id)) reply.header(CONTENT_MAY_KEEP, "1");
         // Previewing an upload transfers the original bytes, including in a personal drive.
         if (file.driveId || stored.kind === "bytes") await access.check(caller, file.id, "download");
         reply.header(CONTENT_KIND, stored.kind);
