@@ -96,11 +96,21 @@ export function unheard(source: string, events: readonly string[]): string[] {
   ];
   return [...new Set(named)].filter((name) => !events.some((event) => event.startsWith(name)));
 }
-export async function desktopFollows(events: readonly string[]): Promise<string[]> {
+/** The capabilities one source of the client calls by a name of its own, without the generated type, and no server has. */
+export function unanswered(source: string, capabilities: ReadonlySet<string>): string[] {
+  const ids = [...source.matchAll(/(?:\bconst ID: &'static str = |\bcall_value\(\s*)"([a-z][A-Za-z0-9.]*)"/g)].map(([, id]) => id!);
+  return [...new Set(ids)].filter((id) => !capabilities.has(id));
+}
+export async function desktopFollows(events: readonly string[], described: Described): Promise<string[]> {
   const problems: string[] = [];
+  const capabilities = new Set(Object.keys(described.paths).map((path) => path.replace("/workspace-api/capabilities/", "")));
   for await (const file of glob("**/src/**/*.rs", { cwd: join(root, "apps/desktop"), exclude: ["target"] })) {
-    for (const name of unheard(await readFile(join(root, "apps/desktop", file), "utf8"), events)) {
+    const source = await readFile(join(root, "apps/desktop", file), "utf8");
+    for (const name of unheard(source, events)) {
       problems.push(`apps/desktop/${file}: follows ${name}, and no event of this server begins so`);
+    }
+    for (const id of unanswered(source, capabilities)) {
+      problems.push(`apps/desktop/${file}: calls ${id}, and this server has no such capability`);
     }
   }
   return problems.sort();

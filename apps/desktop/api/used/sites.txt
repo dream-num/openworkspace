@@ -6,7 +6,6 @@ sites.home.check
 sites.home.designate
 sites.home.get
 sites.preview.create
-sites.project.create
 sites.project.get
 sites.project.list
 sites.project.update
