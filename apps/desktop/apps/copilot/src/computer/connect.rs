@@ -74,7 +74,7 @@ enum Found {
     Looking,
     SignedOut,
     Wrong(Problem),
-    Ready(Program, Probe),
+    Ready(Box<(Program, Probe)>),
 }
 
 /// What is done with it now.
@@ -171,7 +171,7 @@ impl Connect {
             match probe(&program, &means.place.join("probe").join(kind.id())) {
                 Ok(found) if !found.signed_in => Found::SignedOut,
                 Ok(found) if !found.can.read => Found::Wrong(Problem::Loose),
-                Ok(found) => Found::Ready(program, found),
+                Ok(found) => Found::Ready(Box::new((program, found))),
                 Err(Problem::SignedOut) => Found::SignedOut,
                 Err(problem) => Found::Wrong(problem),
             }
@@ -194,9 +194,10 @@ impl Connect {
 
     /// Asks the program the question, and connects it where it answers.
     fn go(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Found::Ready(program, _) = &self.found else {
+        let Found::Ready(ready) = &self.found else {
             return;
         };
+        let (program, _) = &**ready;
         if self.doing != Doing::Nothing || self.called(cx).is_empty() {
             return;
         }
@@ -231,9 +232,10 @@ impl Connect {
     }
 
     fn bind(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Found::Ready(program, found) = &self.found else {
+        let Found::Ready(ready) = &self.found else {
             return;
         };
+        let (program, found) = &**ready;
         self.doing = Doing::Binds;
         let wanted = Wanted {
             kind: self.kind,
@@ -465,7 +467,7 @@ impl Render for Connect {
                 let why = says(self.kind, &Why::Problem(problem.clone()), cx.language());
                 vec![wrong_line(why, cx).into_any_element()]
             }
-            Found::Ready(program, found) => self.form(program, found, cx),
+            Found::Ready(ready) => self.form(&ready.0, &ready.1, cx),
         };
         let asks = ready.then(|| {
             let words = match self.doing {
