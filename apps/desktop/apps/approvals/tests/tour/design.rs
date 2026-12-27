@@ -5,6 +5,8 @@ use ows_ui::Language;
 
 /// The pane of the designer, and where the first step of a route stands in it.
 const DESIGN: &str = "design";
+/// The settings of what is chosen in the route.
+const CHOSEN: &str = "inspector";
 const NODE: &str = "/chainSpec/nodes/0";
 
 #[test]
@@ -48,7 +50,7 @@ fn makes_a_template_quickly() {
         tour.wait("found Grace Hopper");
         tour.click("found Grace Hopper");
         settle(&mut tour);
-        tour.click("simulate");
+        press(&mut tour, DESIGN, "simulate");
         opens(&mut tour, "trial-requester");
         settle(&mut tour);
         tour.shot("trial");
@@ -61,7 +63,6 @@ fn makes_a_template_quickly() {
         tour.click("save-draft");
         settle(&mut tour);
         tour.shot("kept");
-        tour.wait_gone("discard-design");
         clear(&mut tour);
         tour.click("publish");
         opens(&mut tour, "review");
@@ -105,11 +106,9 @@ fn designs_a_template() {
         tour.wait("new-template");
         tour.click("new-template");
         tour.wait(DESIGN);
-        if tour.sees("discard-design") {
-            tour.click("discard-design");
-        }
         settle(&mut tour);
         tour.click("at /name");
+        tour.keys("cmd-a");
         tour.write(&of_now("Tour venue"));
         tour.click("setup");
         settle(&mut tour);
@@ -137,35 +136,40 @@ fn designs_a_template() {
         settle(&mut tour);
         reach(&mut tour, DESIGN, "add-field");
         tour.shot("fields");
-        pick(&mut tour, DESIGN, "at /formSchema/amountFieldId", "Cost");
+        press(&mut tour, DESIGN, "fold field-settings");
         settle(&mut tour);
-        reach(&mut tour, DESIGN, "at /formSchema/amountFieldId");
-        tour.shot("sections");
         pick(
             &mut tour,
             DESIGN,
-            "insert /chainSpec/nodes 1",
-            word("添加条件分支", "Add condition branch"),
+            "at /formSchema/amountFieldId",
+            "Cost (field_3)",
         );
+        settle(&mut tour);
+        reach(&mut tour, DESIGN, "at /formSchema/amountFieldId");
+        tour.shot("sections");
+        press(&mut tour, DESIGN, "insert /chainSpec/nodes 1");
+        settle(&mut tour);
+        tour.shot("kinds");
+        press(&mut tour, CHOSEN, "kind branch");
         settle(&mut tour);
         press(
             &mut tour,
-            DESIGN,
+            CHOSEN,
             "at /chainSpec/nodes/1/branches/0/when/value",
         );
         tour.write("5000");
-        press(&mut tour, DESIGN, "add /chainSpec/nodes/1/branches/0/when");
+        press(&mut tour, CHOSEN, "add /chainSpec/nodes/1/branches/0/when");
         settle(&mut tour);
         press(
             &mut tour,
-            DESIGN,
+            CHOSEN,
             "at /chainSpec/nodes/1/branches/0/when/conditions/1/value",
         );
         tour.write("Fair");
         settle(&mut tour);
         tour.shot("branch");
         // The branch's step goes up by the amount. Nobody here has a limit, so there is nothing to try yet.
-        tour.click("simulate");
+        press(&mut tour, DESIGN, "simulate");
         opens(&mut tour, "trial-requester");
         settle(&mut tour);
         tour.shot("nobody-decides");
@@ -175,17 +179,12 @@ fn designs_a_template() {
         tour.keys("escape");
         tour.wait_gone("trial-requester");
         let escalated = "/chainSpec/nodes/1/branches/0/steps/0";
-        reach(
-            &mut tour,
-            DESIGN,
-            "at /chainSpec/nodes/1/branches/0/when/kind",
-        );
         let edit = format!("edit {}", word("升级审批", "Escalated approval"));
         press(&mut tour, DESIGN, &edit);
         settle(&mut tour);
         pick(
             &mut tour,
-            DESIGN,
+            CHOSEN,
             &format!("at {escalated}/target/kind"),
             word("按主管层级审批", "Successive managers"),
         );
@@ -195,7 +194,7 @@ fn designs_a_template() {
         press(&mut tour, DESIGN, &whole);
         settle(&mut tour);
         // A trial offers the values the route turns on.
-        tour.click("simulate");
+        press(&mut tour, DESIGN, "simulate");
         opens(&mut tour, "trial-requester");
         tour.wait("sample 1");
         tour.click("sample 1");
@@ -208,38 +207,53 @@ fn designs_a_template() {
         tour.wait_gone("trial-requester");
         reach(&mut tour, DESIGN, "insert /chainSpec/nodes 2");
         tour.shot("otherwise");
-        reach(&mut tour, DESIGN, "at /chainSpec/nodes/1/label");
-        let fold = first(&mut tour, "fold ");
+        let fold = format!("fold {}", word("条件规则", "Conditional rule"));
+        let inner = format!("insert {}/steps 0", "/chainSpec/nodes/1/branches/0");
+        reach(&mut tour, DESIGN, &inner);
         press(&mut tour, DESIGN, &fold);
-        tour.wait_gone("add /chainSpec/nodes/1/branches/0/when");
+        tour.wait_gone(&inner);
         settle(&mut tour);
         tour.shot("folded");
         press(&mut tour, DESIGN, &fold);
-        tour.wait("add /chainSpec/nodes/1/branches/0/when");
+        tour.wait(&inner);
         settle(&mut tour);
-        tour.click("undo");
+        press(&mut tour, DESIGN, "undo");
         settle(&mut tour);
-        tour.click("redo");
+        press(&mut tour, DESIGN, "redo");
         settle(&mut tour);
         // Another step, moved up and down, and a department with a route of its own.
         press(&mut tour, DESIGN, "insert /chainSpec/nodes 2");
         settle(&mut tour);
-        let step = word("组织业务负责人", "Organization business head");
-        tour.click(&format!("choose {step}"));
+        press(&mut tour, CHOSEN, "kind organization_head");
         settle(&mut tour);
-        let names = tour.names();
-        let mut steps = names.iter().filter(|name| name.starts_with("up "));
-        let last = steps.next_back().expect("a step that can move").clone();
-        press(&mut tour, DESIGN, &last);
+        // It is chosen as it comes, and what moves it stands over its settings.
+        let up = first(&mut tour, "up ");
+        press(&mut tour, CHOSEN, &up);
         settle(&mut tour);
-        press(&mut tour, DESIGN, &last.replacen("up", "down", 1));
+        tour.shot("moved");
+        press(&mut tour, CHOSEN, &up.replacen("up", "down", 1));
         settle(&mut tour);
-        pick(&mut tour, DESIGN, "add-route", "Engineering");
+        press(&mut tour, DESIGN, "fold trial");
+        settle(&mut tour);
+        reach(&mut tour, DESIGN, "way-through");
+        tour.shot("way-through");
+        press(&mut tour, DESIGN, "fold others");
+        settle(&mut tour);
+        press(&mut tour, DESIGN, "at add-route");
+        opens(&mut tour, "choose Engineering");
+        tour.shot("departments");
+        tour.click("choose Engineering");
+        settle(&mut tour);
+        if tour.sees("confirm") {
+            tour.click("confirm");
+            tour.wait_gone("confirm");
+        }
+        press(&mut tour, DESIGN, "fold route Engineering");
         settle(&mut tour);
         reach(&mut tour, DESIGN, "remove-route Engineering");
         tour.shot("department");
         // Who sends it from there goes the department's way, and the trial says so.
-        tour.click("simulate");
+        press(&mut tour, DESIGN, "simulate");
         opens(&mut tour, "trial-requester");
         tour.click("trial-requester");
         let name = ows_shell::testing::colleague(&mut tour);
@@ -269,7 +283,7 @@ fn designs_a_template() {
         tour.shot("fewer");
         reach(&mut tour, DESIGN, "at /specialCases/noApproverFound");
         tour.shot("rules");
-        tour.click("assistant");
+        press(&mut tour, DESIGN, "assistant");
         opens(&mut tour, "goal");
         tour.shot("assistant");
         tour.keys("escape");

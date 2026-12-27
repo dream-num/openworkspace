@@ -4,16 +4,18 @@
 use super::{
     Editor, Fact,
     files::Files,
-    form::{hint, labeled, wrong},
+    form::{boxed, hint, labeled, waits, waits_to_choose, wrong},
     sheet::sheets,
     text::{Kind, Line},
 };
 use crate::{
+    draw::OVER,
     model::{
         inputs::Target,
         schedule::{CHAT_MESSAGE, OCCURRENCE_DUE, TABLE_RECORD, metadata},
         variables::types,
     },
+    told::Told,
     words,
 };
 use gpui::{Context, Div, SharedString, Window, prelude::*, px};
@@ -93,13 +95,15 @@ impl Editor {
             data.extend(file.map(|file| ("file".to_owned(), file)));
             write(this, data, cx);
         };
-        let form = column()
-            .w_full()
-            .gap(px(16.))
+        let form = boxed(cx)
             .child(hint(cx.text("flows.table.starterLead"), cx))
             .child(self.drive(files, chosen, window, cx));
         if file.is_empty() {
-            return form;
+            let label = format!("{} *", cx.text("flows.table.table"));
+            return form.child(labeled(
+                label,
+                waits_to_choose(cx.text("flows.panel.choose"), cx),
+            ));
         }
         let places = self.workbook(&file, cx);
         let failed = matches!(places, Fact::Failed);
@@ -141,7 +145,7 @@ impl Editor {
             }
         });
         form.child(
-            labeled(format!("{} *", cx.text("flows.table.table")), choice, cx)
+            labeled(format!("{} *", cx.text("flows.table.table")), choice)
                 .children(failed.then(|| wrong(cx.text("flows.table.unreadable"), cx)))
                 .children(none.then(|| hint(cx.text("flows.table.none"), cx))),
         )
@@ -218,13 +222,17 @@ impl Editor {
                 this.set_message(room, String::new(), words, String::new(), cx);
             },
         );
-        let form = column().w_full().gap(px(16.)).child(labeled(
-            cx.text("flows.chat.conversation"),
-            choice,
-            cx,
-        ));
+        let form = column().w_full().gap(px(16.));
+        let form = form.child(labeled(cx.text("flows.chat.conversation"), choice));
         if room.is_empty() {
-            return form;
+            // The rest is about one conversation, and waits until there is one.
+            let any = |cx: &Context<Self>| waits_to_choose(cx.text("flows.panel.any"), cx);
+            let later = [
+                ("flows.chat.sender", any(cx)),
+                ("flows.chat.contains", waits(contains, cx)),
+                ("flows.chat.mention", any(cx)),
+            ];
+            return form.children(later.map(|(label, field)| labeled(cx.text(label), field)));
         }
         let ask = json!({ "conversation": room });
         let known = self
@@ -257,6 +265,9 @@ impl Editor {
                 .collect();
         }
         let mut senders = vec![(String::new(), cx.text("flows.panel.any"))];
+        if !channels.is_empty() {
+            senders.push((OVER.to_owned(), cx.text("flows.chat.pairedChannels")));
+        }
         senders.extend(channels.clone());
         senders.extend(
             people
@@ -296,13 +307,17 @@ impl Editor {
             apps.extend(known.map(|app| (text(app, "id"), text(app, "name").into())));
         }
         keep(&mut apps, &mention, mention.clone());
-        let mentioned = self.select("mention", apps, &mention, cx, move |this, app, _, cx| {
-            this.set_message(room.clone(), sender.clone(), contains.clone(), app, cx);
-        });
-        form.child(labeled(cx.text("flows.chat.sender"), from, cx))
-            .child(labeled(cx.text("flows.chat.contains"), typed, cx))
+        let mentioned = if paired && mention.is_empty() {
+            waits_to_choose(cx.text("flows.panel.any"), cx)
+        } else {
+            self.select("mention", apps, &mention, cx, move |this, app, _, cx| {
+                this.set_message(room.clone(), sender.clone(), contains.clone(), app, cx);
+            })
+        };
+        form.child(labeled(cx.text("flows.chat.sender"), from))
+            .child(labeled(cx.text("flows.chat.contains"), typed))
             .child(
-                labeled(cx.text("flows.chat.mention"), mentioned, cx)
+                labeled(cx.text("flows.chat.mention"), mentioned)
                     .children(paired.then(|| hint(cx.text("flows.chat.pairedMentionHint"), cx))),
             )
     }
@@ -327,11 +342,12 @@ impl Editor {
             this.put(MENTION, Some(json!({ "target": target })), cx);
         });
         let form = column().w_full().gap(px(16.)).child(
-            labeled(cx.text("flows.chat.linkedConversation"), choice, cx)
+            labeled(cx.text("flows.chat.linkedConversation"), choice)
                 .child(hint(cx.text("flows.chat.ownMentionsOnly"), cx)),
         );
         if target.is_empty() {
-            return form;
+            let words = waits("", cx);
+            return form.child(labeled(cx.text("flows.chat.contains"), words));
         }
         let line = Line::new("contains", Kind::Plain, kept["contains"].clone());
         let typed = self.plain(line, window, cx, move |this, words, cx| {
@@ -341,7 +357,7 @@ impl Editor {
             }
             this.put(MENTION, Some(next), cx);
         });
-        form.child(labeled(cx.text("flows.chat.contains"), typed, cx))
+        form.child(labeled(cx.text("flows.chat.contains"), typed))
     }
 
     pub(super) fn on_reaction(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
@@ -374,11 +390,9 @@ impl Editor {
                 write(this, room, cx);
             },
         );
-        column()
-            .w_full()
-            .gap(px(16.))
-            .child(labeled(cx.text("flows.reaction.emoji"), emoji, cx))
-            .child(labeled(cx.text("flows.reaction.conversation"), choice, cx))
+        boxed(cx)
+            .child(labeled(cx.text("flows.reaction.emoji"), emoji))
+            .child(labeled(cx.text("flows.reaction.conversation"), choice))
     }
 
     pub(super) fn on_folder(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
@@ -450,12 +464,21 @@ impl Editor {
             let watch = [file.to_owned(), String::new(), String::new(), String::new()];
             set(this, watch, cx);
         };
-        let form = column()
-            .w_full()
-            .gap(px(16.))
-            .child(self.drive(files, chosen, window, cx));
+        let form = boxed(cx).child(self.drive(files, chosen, window, cx));
+        let later = |cx: &Context<Self>| {
+            let watch = waits_to_choose(cx.text("flows.range.fixed"), cx);
+            let address = waits("", cx);
+            [
+                ("flows.range.watch", watch),
+                ("flows.range.address", address),
+            ]
+            .map(|(label, field)| labeled(cx.text(label), field))
+        };
         if file.is_empty() {
-            return form;
+            let sheet = waits_to_choose(cx.text("flows.panel.choose"), cx);
+            return form
+                .child(labeled(cx.text("flows.range.worksheet"), sheet))
+                .children(later(cx));
         }
         let places = self.workbook(&file, cx);
         let failed = matches!(places, Fact::Failed);
@@ -476,9 +499,9 @@ impl Editor {
         );
         let form = form
             .children(failed.then(|| wrong(cx.text("flows.table.unreadable"), cx)))
-            .child(labeled(cx.text("flows.range.worksheet"), choice, cx));
+            .child(labeled(cx.text("flows.range.worksheet"), choice));
         if sheet.is_empty() {
-            return form;
+            return form.children(later(cx));
         }
         let mut options = vec![(String::new(), cx.text("flows.range.fixed"))];
         let names = places["names"].as_array().into_iter().flatten();
@@ -492,16 +515,16 @@ impl Editor {
         let choice = self.select("watch", options, &name, cx, move |this, name, _, cx| {
             set(this, [of.clone(), on.clone(), name, at.clone()], cx);
         });
-        let form = form.child(labeled(cx.text("flows.range.watch"), choice, cx));
+        let form = form.child(labeled(cx.text("flows.range.watch"), choice));
         if !name.is_empty() {
             return form;
         }
-        let line = Line::new("address", Kind::Plain, address.into()).hint("B2:D20");
+        let line = Line::new("address", Kind::Plain, address.into());
         let typed = self.plain(line, window, cx, move |this, address, cx| {
             let watch = [file.clone(), sheet.clone(), String::new(), address];
             write(this, watch, cx);
         });
-        form.child(labeled(cx.text("flows.range.address"), typed, cx))
+        form.child(labeled(cx.text("flows.range.address"), typed))
     }
 
     /// So many minutes before or after a meeting.
@@ -573,21 +596,19 @@ impl Editor {
         let scope = self.select("scope", options, current, cx, move |this, scope, _, cx| {
             change(this, all.clone(), (scope == "one").then(String::new), cx);
         });
-        let mut form = column()
-            .w_full()
-            .gap(px(16.))
+        let mut form = boxed(cx)
             .child(
-                labeled(cx.text("flows.offset.calendar"), calendar, cx)
+                labeled(cx.text("flows.offset.calendar"), calendar)
                     .children(failed.then(|| wrong(cx.text("flows.hub.loadFailed"), cx))),
             )
-            .child(labeled(cx.text("flows.offset.scope"), scope, cx));
+            .child(labeled(cx.text("flows.offset.scope"), scope));
         if let Some(one) = one {
             let line = Line::new("meeting", Kind::Plain, one.into());
             let (all, change) = (value.clone(), write.clone());
             let typed = self.plain(line, window, cx, move |this, id, cx| {
                 change(this, all.clone(), Some(id.trim().to_owned()), cx);
             });
-            form = form.child(labeled(cx.text("flows.offset.event"), typed, cx));
+            form = form.child(labeled(cx.text("flows.offset.event"), typed));
         }
         let options = two(
             [("start", "flows.offset.start"), ("end", "flows.offset.end")],
@@ -638,9 +659,9 @@ impl Editor {
             window,
             cx,
         );
-        form.child(labeled(cx.text("flows.offset.anchor"), anchor, cx))
-            .child(labeled(cx.text("flows.offset.direction"), direction, cx))
-            .child(labeled(cx.text("flows.offset.minutes"), count, cx))
+        form.child(labeled(cx.text("flows.offset.anchor"), anchor))
+            .child(labeled(cx.text("flows.offset.direction"), direction))
+            .child(labeled(cx.text("flows.offset.minutes"), count))
     }
 
     /// Any other event: only happenings whose fields have these values.
@@ -650,7 +671,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let form = column().w_full().gap(px(16.));
+        let form = boxed(cx);
         let Some(event) = self.catalog.read(cx).event(kind).cloned() else {
             return form;
         };
@@ -715,7 +736,7 @@ impl Editor {
                 write(this, Some(text.into()), cx);
             });
             let path = format!("{}.{key}", event.r#type);
-            form = form.child(labeled(words::label(Some(&path), key, cx), typed, cx));
+            form = form.child(labeled(words::label(Some(&path), key, cx), typed));
         }
         form
     }

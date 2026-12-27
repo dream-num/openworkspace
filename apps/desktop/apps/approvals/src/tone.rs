@@ -1,60 +1,94 @@
 //! The colors of the categories, and the controls that are the same on every page here.
 
-use gpui::{App, Div, FontWeight, Hsla, SharedString, Window, div, prelude::*, px};
-use gpui_component::{
-    button::ButtonVariants,
-    menu::{DropdownMenu, PopupMenuItem},
-    scroll::ScrollableElement,
+use gpui::{
+    App, Div, ElementId, FontWeight, Hsla, Role, SharedString, Stateful, Window, div, prelude::*,
+    px,
 };
+use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Named, Paints, When,
-    look::hsla,
-    palette::AVATARS,
-    parts::{Worded, row, small_button, symbol},
-    pieces::{ground, soft_tile},
+    Language, Named, Paints, When, Words,
+    parts::{Pressed, column, row, sized, symbol},
+    pieces::ground,
 };
-use std::rc::Rc;
-
-use crate::chooser::category_symbol;
-
-/// A category's color goes with its icon, so that a kind of request is known before its name is read.
-fn category_color(icon: &str) -> Hsla {
-    let at = match icon {
-        "money" => 2,
-        "cart" => 3,
-        "people" => 6,
-        "shield" => 4,
-        "office" => 5,
-        "travel" | "project" => 0,
-        _ => 7,
+/// A day with its year, as the page writes them here: a decision is looked up years later.
+pub fn whole_day(day: jiff::civil::Date, cx: &App) -> String {
+    let format = match cx.language() {
+        Language::Chinese => "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}",
+        Language::English => "%b %-d, %Y",
     };
-    hsla(AVATARS[at])
+    day.strftime(format).to_string()
 }
-pub fn category_tile(icon: &str, size: f32, cx: &App) -> Div {
-    soft_tile(category_symbol(icon), category_color(icon), size, cx)
+pub fn day_of(at: i64, cx: &App) -> String {
+    whole_day(cx.clock().at(at).date(), cx)
+}
+/// The same with the time.
+pub fn dated(at: i64, cx: &App) -> String {
+    let between = if cx.language() == Language::Chinese {
+        " "
+    } else {
+        ", "
+    };
+    format!("{}{between}{}", day_of(at, cx), cx.clock().time(at))
 }
 
-/// Until when something is wanted. What is late says so by its color.
-pub fn due(at: i64, short: bool, cx: &App) -> Div {
+/// What a button says in an ink of its own, which it keeps under the pointer.
+pub fn inked(icon: Option<&str>, words: impl Into<SharedString>, ink: Hsla, disabled: bool) -> Div {
+    row()
+        .gap(px(6.))
+        .text_color(ink)
+        .when(disabled, |line| line.opacity(0.4))
+        .children(icon.map(|icon| symbol(icon).size(px(18.)).flex_none()))
+        .child(words.into())
+}
+
+/// A part of a request: what it says, its way, its discussion.
+pub fn boxed(cx: &App) -> Div {
     let paint = cx.paint();
-    let late = at < cx.clock().now().timestamp().as_millisecond();
-    let words = if short {
-        cx.clock().date(at)
+    column()
+        .gap(px(12.))
+        .px(px(18.))
+        .py(px(16.))
+        .rounded(px(8.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .bg(paint.surface)
+}
+pub fn box_title(text: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(15.))
+        .line_height(px(22.))
+        .font_weight(ows_ui::MEDIUM)
+        .child(text.into())
+}
+/// A line that shows what stands under it, and puts it away again. `icon` stands before its words.
+pub fn unfolds(
+    id: impl Into<ElementId>,
+    icon: Option<&str>,
+    words: impl Into<SharedString>,
+    open: bool,
+    ink: Hsla,
+    cx: &App,
+) -> Stateful<Div> {
+    let sign = if open {
+        "arrow_drop_down"
     } else {
-        cx.clock().long(at)
+        "arrow_right"
     };
     row()
-        .gap(px(4.))
-        .min_w_0()
-        .text_size(px(12.))
-        .line_height(px(18.))
-        .text_color(if late {
-            paint.error
-        } else {
-            paint.on_surface_variant
-        })
-        .child(symbol("schedule").size(px(16.)))
-        .child(div().min_w_0().truncate().child(ows_ui::cut::cut(words)))
+        .id(id)
+        .role(Role::Button)
+        .aria_expanded(open)
+        .relative()
+        .min_h(px(28.))
+        .gap(px(2.))
+        .rounded(px(4.))
+        .cursor_pointer()
+        .text_color(ink)
+        .pressed(cx.paint().focus_ring)
+        .hover(|line| line.underline())
+        .child(sized(sign, 22.).ml(px(-6.)))
+        .children(icon.map(|icon| symbol(icon).size(px(16.)).mr(px(4.))))
+        .child(words.into())
 }
 
 /// A page of cards that scrolls on its ground, with its content in the middle.
@@ -82,54 +116,4 @@ pub fn group_title(text: impl Into<SharedString>) -> Div {
 pub fn beside(window: &Window) -> u16 {
     let width = f32::from(ows_ui::frame::inner(window).size.width);
     ((width - 380.) / 320.).clamp(1., 3.) as u16
-}
-
-/// One of the choices in a toolbar: what it is about while everything is shown, and what was chosen of it. The menu's
-/// lines have the names `pick::choice_button` gives them.
-pub fn narrow_by<T: Clone + PartialEq + 'static>(
-    id: &'static str,
-    about: SharedString,
-    value: &Option<T>,
-    all: SharedString,
-    choices: Vec<(T, SharedString)>,
-    chosen: impl Fn(Option<T>, &mut Window, &mut App) + 'static,
-    cx: &App,
-) -> Div {
-    let paint = cx.paint();
-    let now = choices.iter().find(|(one, _)| Some(one) == value.as_ref());
-    let label = now.map_or(about.clone(), |(_, name)| name.clone());
-    let lines: Vec<_> = std::iter::once((None, all))
-        .chain(choices.into_iter().map(|(one, name)| (Some(one), name)))
-        .map(|(one, name)| (one == *value, one, name))
-        .collect();
-    let chosen = Rc::new(chosen);
-    let button = small_button(id)
-        .worded(label.clone())
-        .dropdown_caret(true)
-        .tooltip(about)
-        .when(value.is_some(), |button| {
-            button
-                .ghost()
-                .bg(paint.primary_container)
-                .text_color(paint.on_primary_container)
-        });
-    div()
-        .relative()
-        .flex_none()
-        .named(id)
-        .child(button.dropdown_menu(move |menu, _, _| {
-            let menu = menu.scrollable(true).max_h(px(320.));
-            lines.iter().fold(menu, |menu, (on, one, name)| {
-                let (chosen, one, shown) = (chosen.clone(), one.clone(), name.clone());
-                let named = format!("choose {name}");
-                menu.item(
-                    PopupMenuItem::element(move |_, _| {
-                        div().relative().child(shown.clone()).named(named.clone())
-                    })
-                    .accessibility_label(name.clone())
-                    .checked(*on)
-                    .on_click(move |_, window, cx| chosen(one.clone(), window, cx)),
-                )
-            })
-        }))
 }

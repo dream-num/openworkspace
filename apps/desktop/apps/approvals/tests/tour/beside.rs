@@ -178,11 +178,13 @@ fn beside(tour: &mut Tour) {
     tour.click("leave-place");
     tour.wait_gone("alone-grip");
     tour.wait("begin-request");
-    // A new request takes the whole page.
+    // A new request stands over them, and leaving it is back at the one that was open.
     show(tour, one);
     tour.click("new-request");
     tour.wait("find-template");
-    assert!(!tour.sees("alone-grip"));
     settle(tour);
     tour.shot("new");
+    tour.keys("escape");
+    tour.wait_gone("find-template");
+    assert!(tour.sees("alone-grip") && tour.sees(&format!("open {one}")));
 }

@@ -2,24 +2,31 @@
 
 use super::{Designer, Kind};
 use crate::{
-    edit::{self, ids, text},
+    departments::{self, Asks},
+    edit::{self, ids, text, twin_of},
     starters,
 };
-use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Context, Div, FontWeight, Role, SharedString, Stateful, Window, div,
+    prelude::*, px,
+};
 use gpui_component::{
+    Disableable,
     checkbox::Checkbox,
-    input::{InputEvent, InputState},
+    input::{InputEvent, InputState, TextareaState},
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{pointed, row, small_input, tiny_icon_button},
-    pick::{Chosen, People, Someone, choice_button},
+    parts::{Pressed, area, column, input, pointed, row, symbol},
+    pick::{Chosen, People, Someone, choice_field},
 };
 
 impl Designer {
     /// What a place says in the person's language, where its words are those of a starter.
-    fn shown(&self, path: &str, kind: Kind, cx: &Context<Self>) -> String {
-        let raw = kind.write(self.design.pointer(path));
+    pub(super) fn shown(&self, path: &str, kind: Kind, cx: &Context<Self>) -> String {
+        let twin = || self.design.pointer(&twin_of(path)?);
+        let value = self.design.pointer(path).filter(|value| !value.is_null());
+        let raw = kind.write(value.or_else(twin));
         let part = match path {
             "/name" | "/description" => path[1..].to_owned(),
             _ if path.ends_with("/label") => {
@@ -27,7 +34,11 @@ impl Designer {
                 let id = text(&self.design, &format!("{owner}/id"));
                 match path.contains("/chainSpec") {
                     true => format!("node.{id}"),
-                    false if path.contains("/options/") => return raw,
+                    false if path.contains("/options/") => {
+                        let field = path.split("/options/").next().unwrap_or_default();
+                        let field = text(&self.design, &format!("{field}/id"));
+                        return starters::choice(&self.slug, field, &raw, cx);
+                    }
                     false => format!("field.{id}"),
                 }
             }
@@ -44,13 +55,19 @@ impl Designer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
+        // What a condition compares with has a name to be read aloud, and none on the screen, as on the page.
+        let hint = hint.into();
+        let (hint, name) = match kind {
+            Kind::Compared { .. } => (SharedString::default(), Some(hint)),
+            _ => (hint, None),
+        };
         let state = match self.lines.get(path) {
             Some((state, _)) => state.clone(),
             None => {
                 let shown = self.shown(path, kind, cx);
                 let state = cx.new(|cx| {
                     InputState::new(window, cx)
-                        .placeholder(hint.into())
+                        .placeholder(hint)
                         .default_value(shown)
                 });
                 let to = path.to_owned();
@@ -69,8 +86,36 @@ impl Designer {
         };
         div()
             .relative()
-            .child(small_input(&state, cx))
+            .child(match name {
+                Some(name) => input(&state, cx).aria_label(name),
+                None => input(&state, cx),
+            })
             .named(format!("at {path}"))
+    }
+    /// What the template is for, in several lines.
+    pub fn description(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        const PATH: &str = "/description";
+        let state = match &self.words {
+            Some((state, _)) => state.clone(),
+            None => {
+                let shown = self.shown(PATH, Kind::Text, cx);
+                let state =
+                    cx.new(|cx| TextareaState::new(window, cx).rows(3).default_value(shown));
+                let heard =
+                    cx.subscribe(&state, |this: &mut Self, state, event: &InputEvent, cx| {
+                        if matches!(event, InputEvent::Change) {
+                            let words = state.read(cx).value().to_string();
+                            this.type_in(PATH, Some(words.into()), cx);
+                        }
+                    });
+                self.words = Some((state.clone(), heard));
+                state
+            }
+        };
+        div()
+            .relative()
+            .child(area(&state, cx))
+            .named(format!("at {PATH}"))
     }
     /// The field that writes people to a place of the design.
     pub fn people(
@@ -110,7 +155,7 @@ impl Designer {
         };
         div().relative().child(people).named(format!("at {path}"))
     }
-    /// A button with choices, and what a choice does.
+    /// A field with choices, and what a choice does.
     pub fn choice(
         &self,
         name: impl Into<SharedString>,
@@ -120,12 +165,9 @@ impl Designer {
         cx: &Context<Self>,
     ) -> Div {
         let this = cx.entity();
-        row().child(choice_button(
-            name,
-            &value.to_owned(),
-            choices,
-            move |chosen, _, cx| this.update(cx, |this, cx| act(this, chosen, cx)),
-        ))
+        choice_field(name, &value.to_owned(), choices, move |chosen, _, cx| {
+            this.update(cx, |this, cx| act(this, chosen, cx))
+        })
     }
     /// The same for a place of the design that holds one of a few words.
     pub fn word(&self, path: &str, value: &str, words: &[(&str, &str)], cx: &Context<Self>) -> Div {
@@ -149,69 +191,167 @@ impl Designer {
         on: bool,
         cx: &Context<Self>,
     ) -> Div {
+        self.tick_off(path, label, on, false, cx)
+    }
+    /// The same where it may be that it cannot be changed.
+    pub fn tick_off(
+        &self,
+        path: &str,
+        label: impl Into<SharedString>,
+        on: bool,
+        off: bool,
+        cx: &Context<Self>,
+    ) -> Div {
         let (to, id) = (path.to_owned(), SharedString::from(path.to_owned()));
         let tick = Checkbox::new(id)
             .label(label.into())
             .checked(on)
+            .disabled(off)
             .on_click(cx.listener(move |this, on: &bool, _, cx| this.put(&to, *on, cx)));
         pointed(tick, format!("at {path}"))
     }
 }
 
 impl Designer {
-    /// Several departments, roles or groups at a place, each with a way to take it off, and a button for more.
-    pub fn several(
+    /// Several roles or groups at a place, each with a tick.
+    pub fn ticks(&self, path: &str, all: &[(String, SharedString)], cx: &Context<Self>) -> Div {
+        let chosen = ids(&self.design, path);
+        let all = all.iter().map(|(id, name)| {
+            let (to, of) = (path.to_owned(), id.clone());
+            let tick = Checkbox::new(SharedString::from(format!("{path} {id}")))
+                .label(name.clone())
+                .checked(chosen.contains(id))
+                .on_click(cx.listener(move |this, on: &bool, _, cx| {
+                    let (on, of) = (*on, of.clone());
+                    this.change(cx, |design| {
+                        let all = edit::list_mut(design, &to);
+                        all.retain(|id| *id != of.as_str());
+                        if on {
+                            all.push(of.into());
+                        }
+                    });
+                }));
+            pointed(tick, format!("tick {name}"))
+        });
+        let all: Vec<_> = all.collect();
+        row().flex_wrap().gap(px(10.)).children(all)
+    }
+    /// One department or several at a place, chosen out of the organization.
+    pub fn department(
         &self,
         path: &str,
-        all: &[(String, SharedString)],
-        add: SharedString,
+        ids: Vec<String>,
+        asks: Asks,
+        act: impl Fn(&mut Self, Vec<String>, &mut Context<Self>) + 'static,
         cx: &Context<Self>,
     ) -> Div {
-        let paint = cx.paint();
-        let ids = ids(&self.design, path);
-        let chips = ids.iter().enumerate().map(|(at, id)| {
-            let name = all
-                .iter()
-                .find(|(known, _)| known == id)
-                .map_or_else(|| SharedString::from(id.clone()), |(_, name)| name.clone());
-            let to = path.to_owned();
-            row()
-                .gap(px(4.))
-                .pl(px(10.))
-                .rounded_full()
-                .bg(paint.surface_container_high)
-                .child(name.clone())
-                .child(
-                    tiny_icon_button(
-                        SharedString::from(format!("off {path} {at}")),
-                        "close",
-                        cx.text("approvals.action.remove"),
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.change(cx, |design| drop(edit::list_mut(design, &to).remove(at)))
-                    })),
-                )
-        });
-        let chips: Vec<_> = chips.collect();
-        let rest = all.iter().filter(|(id, _)| !ids.contains(id)).cloned();
-        let choices = std::iter::once((String::new(), add)).chain(rest).collect();
-        let to = path.to_owned();
-        let more = self.choice(
-            format!("at {path}"),
-            "",
-            choices,
-            move |this, chosen, cx| {
-                if !chosen.is_empty() {
-                    this.change(cx, |design| edit::list_mut(design, &to).push(chosen.into()));
-                }
-            },
-            cx,
-        );
-        row().flex_wrap().gap(px(6.)).children(chips).child(more)
+        let this = cx.entity();
+        let asks = Asks {
+            name: format!("at {path}").into(),
+            ..asks
+        };
+        let all = &self.about.read(cx).departments;
+        let took = move |ids: Vec<String>, _: &mut Window, cx: &mut App| {
+            this.update(cx, |this, cx| act(this, ids, cx))
+        };
+        departments::draw(asks, all, &ids, took, cx)
     }
     pub fn departments(&self, cx: &App) -> Vec<(String, SharedString)> {
         let all = self.about.read(cx).departments.iter();
         all.map(|one| (one.id.clone(), one.path().to_owned().into()))
             .collect()
     }
+
+    /// What is out of the way until it is asked for. It stands open at first where `open` says so.
+    pub fn fold(
+        &self,
+        name: &str,
+        title: impl Into<SharedString>,
+        open: bool,
+        cx: &Context<Self>,
+    ) -> (bool, Stateful<Div>) {
+        let open = self.folds.get(name).copied().unwrap_or(open);
+        let id = name.to_owned();
+        let line = summary(title, open, cx)
+            .id(SharedString::from(format!("fold {name}")))
+            .role(Role::Button)
+            .aria_expanded(open)
+            .relative()
+            .pressed(cx.paint().primary)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.folds.insert(id.clone(), !open);
+                cx.notify();
+            }))
+            .named(format!("fold {name}"));
+        (open, line)
+    }
+}
+
+/// The line that opens what is out of the way.
+pub fn summary(title: impl Into<SharedString>, open: bool, cx: &App) -> Div {
+    let icon = if open {
+        "arrow_drop_down"
+    } else {
+        "arrow_right"
+    };
+    row()
+        .flex_none()
+        .py(px(8.))
+        .gap(px(2.))
+        .text_color(cx.paint().primary)
+        .child(symbol(icon).size(px(20.)).ml(px(-4.)))
+        .child(title.into())
+}
+/// What a choice means, on a ground of its own.
+pub fn help(words: impl Into<SharedString>, cx: &App) -> Div {
+    let paint = cx.paint();
+    div()
+        .p(px(12.))
+        .rounded(px(8.))
+        .bg(paint.surface_tonal)
+        .text_color(paint.on_surface_variant)
+        .line_height(px(22.))
+        .child(words.into())
+}
+/// A part of a row that takes this many shares of it.
+pub fn share(shares: f32, child: impl IntoElement) -> Div {
+    let mut room = div().flex_1().min_w(px(140.)).child(child);
+    room.style().flex_grow = Some(shares);
+    room
+}
+/// A part of the design: its title, what can be done to all of it at the right, and what it holds.
+pub fn section(
+    title: impl Into<SharedString>,
+    acts: Vec<AnyElement>,
+    body: impl IntoElement,
+    cx: &App,
+) -> Div {
+    let paint = cx.paint();
+    let title = div()
+        .flex_1()
+        .min_w_0()
+        .text_size(px(15.))
+        .line_height(px(22.))
+        .font_weight(FontWeight::BOLD)
+        .child(title.into());
+    column()
+        .gap(px(12.))
+        .p(px(14.))
+        .bg(paint.card)
+        .border_1()
+        .border_color(paint.card_outline)
+        .rounded(px(8.))
+        .child(
+            row()
+                .flex_wrap()
+                .min_h(px(28.))
+                .gap(px(10.))
+                .child(title)
+                .children(acts),
+        )
+        .child(body)
+}
+/// What is wrong, under what it is about.
+pub fn wrong(words: impl Into<SharedString>, cx: &App) -> Div {
+    div().text_color(cx.paint().error).child(words.into())
 }

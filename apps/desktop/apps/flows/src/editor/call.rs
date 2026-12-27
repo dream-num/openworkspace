@@ -5,24 +5,27 @@ use super::{
     Editor,
     fields::Field,
     files::Files,
-    form::{hint, labeled, of_reference, reference},
+    form::{hint, labeled, lead, reference},
     outside,
-    text::{Kind, Line},
 };
 use crate::{
-    catalog::{AGENT_STEP, SEND_MESSAGE, WAIT_UNTIL},
+    catalog::{AGENT_STEP, Catalog, SEND_MESSAGE, WAIT_UNTIL},
+    choose::{FEW, Offer, choice},
+    draw::seeks,
     model::{
         inputs::{self, Attached},
         tree::Node,
     },
+    told::Told,
     words,
 };
-use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui_component::Disableable;
 use ows_api::Capability;
 use ows_api::automation::function_list::Function;
 use ows_ui::{
     Paints, Words,
-    parts::{column, row, symbol},
+    parts::{column, failed, waiting_rows},
 };
 use serde_json::{Map, Value, json};
 use std::rc::Rc;
@@ -64,11 +67,20 @@ impl Editor {
         let id = words::id_of(function).to_owned();
         let known = self.catalog.read(cx).function(function).cloned();
         let base = format!("{}/with", node.pointer);
-        let form = column().w_full().gap(px(16.));
+        let catalog = self.catalog.read(cx);
+        if known.is_none() && !catalog.is_ready() {
+            // Whether the workspace has the step is known only when its list is here.
+            let Some(problem) = catalog.problem.clone() else {
+                return waiting_rows(4);
+            };
+            let again = cx.listener(|this, _, _, cx| this.catalog.update(cx, Catalog::read));
+            return failed(&problem, again, cx);
+        }
         let Some(known) = known else {
             let name = words::step(function, cx).to_string();
             let said = cx.text_with("flows.panel.missingFunction", &[("name", name.into())]);
-            return form.child(hint(said, cx)).child(self.raw(
+            let form = column().w_full().gap(px(16.));
+            return form.child(lead(said, cx)).child(self.raw(
                 Raw {
                     at: base,
                     label: cx.text("flows.panel.inputs"),
@@ -79,7 +91,6 @@ impl Editor {
             ));
         };
         let paint = cx.paint();
-        let form = form.child(self.about(&known, cx));
         let effect = (known.effect != "none").then(|| {
             let mut said = cx
                 .text(&format!("flows.effect.{}", known.effect))
@@ -87,17 +98,19 @@ impl Editor {
             if known.preview == Some(true) {
                 said = format!("{said} {}", cx.text("flows.effect.previews"));
             }
-            row()
-                .items_start()
-                .gap(px(8.))
-                .p(px(10.))
+            div()
+                .w_full()
+                .px(px(12.))
+                .py(px(8.))
                 .rounded(px(8.))
-                .bg(paint.surface_container)
+                .bg(paint.surface_tonal)
                 .text_size(px(12.))
-                .child(symbol("info").size(px(16.)))
-                .child(div().flex_1().min_w_0().child(said))
+                .line_height(px(15.))
+                .child(said)
         });
-        let mut form = form.children(effect);
+        // What it is stands close to its name, over the fields.
+        let about = self.about(&known, cx).children(effect);
+        let mut form = column().w_full().gap(px(16.)).child(about);
         let action = Rc::new(Action {
             schema: known.input.clone(),
             id: id.clone(),
@@ -107,7 +120,7 @@ impl Editor {
         let mut hidden: Vec<&str> = vec![];
         match id.as_str() {
             SEND_MESSAGE => return form.child(self.chat_send(&base, window, cx)),
-            WAIT_UNTIL => return form.child(self.wait_until(&action, window, cx)),
+            WAIT_UNTIL => return form.child(self.wait_until(&base, window, cx)),
             SUBMIT => return form.child(self.queued(&action, window, cx)),
             id if outside::is_connector(id) => {
                 return form.child(self.connector(&action, window, cx));
@@ -160,29 +173,36 @@ impl Editor {
     /// What the step does, and what it is to a program under that.
     fn about(&self, known: &Function, cx: &mut Context<Self>) -> Div {
         let description = words::description(&known.id, &known.description, cx);
-        let lead = words::hint(&known.id, &known.description, &known.effect, cx);
-        let (head, open) = self.disclosure("details", cx.text("flows.panel.actionDetails"), cx);
-        let more = (lead != description).then(|| hint(description, cx));
-        column()
-            .gap(px(6.))
-            .child(div().child(lead))
-            .child(head)
-            .when(open, |about| {
-                about
-                    .children(more)
-                    .child(crate::draw::code(known.id.clone(), cx))
-            })
+        let said = words::hint(&known.id, &known.description, &known.effect, cx);
+        let about = column().w_full().gap(px(8.)).child(lead(said.clone(), cx));
+        let is_more = said != description;
+        let (about, opened) = if is_more {
+            let label = cx.text("flows.panel.actionDetails");
+            let (head, open) = self.disclosure("details", label, cx);
+            let about = about.child(head);
+            (
+                about.children(open.then(|| lead(description, cx).mt(px(-4.)))),
+                open,
+            )
+        } else {
+            (about, true)
+        };
+        if !opened {
+            return about;
+        }
+        let label = cx.text("flows.panel.technicalDetails");
+        let (head, open) = self.disclosure("technical", label, cx);
+        let id = open.then(|| hint(known.id.clone(), cx).font_family("Menlo"));
+        about
+            .child(head.when(is_more, |head| head.mt(px(-4.))))
+            .children(id)
     }
 
     fn raw(&mut self, raw: Raw, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let json = self.json(&raw.at, &Value::Null, window, cx);
+        let json = self.pretty(&raw.at, window, cx);
         let hints = raw.hint.map(|text| hint(text.to_owned(), cx));
-        labeled(
-            raw.label,
-            column().gap(px(6.)).children(hints).child(json),
-            cx,
-        )
-        .children(self.problem_at(&raw.at, cx))
+        let field = column().w_full().gap(px(4.)).children(hints).child(json);
+        labeled(raw.label, field)
     }
 
     /// The inputs of a capability, in its own order. Those that name a place in a spreadsheet stand together.
@@ -215,7 +235,7 @@ impl Editor {
                 form = form.child(self.input(action, key, window, cx));
             } else if !placed && let Some(sheet) = sheet {
                 placed = true;
-                form = form.child(self.sheet_fields(action, sheet, &linked, window, cx));
+                form = form.children(self.sheet_fields(action, sheet, &linked, window, cx));
             }
         }
         form
@@ -246,11 +266,28 @@ impl Editor {
                 many: Some(most.unwrap_or(u64::MAX)),
                 value: attached.ids().into(),
             };
+            let place = at.clone();
             let write = move |this: &mut Self, ids: Option<Value>, cx: &mut Context<Self>| {
                 let ids = ids.as_ref().and_then(Value::as_array).cloned();
-                this.put(&at, Some(attached.with(&ids.unwrap_or_default())), cx);
+                this.put(&place, Some(attached.with(&ids.unwrap_or_default())), cx);
             };
-            return self.drive(files, write, window, cx);
+            let field = self.drive(files, write, window, cx);
+            // What the capability itself takes, for those who write it.
+            let label = cx.text("flows.panel.technicalDetails");
+            let (head, open) = self.disclosure(&format!("technical {at}"), label, cx);
+            let raw = open.then(|| {
+                let label = cx.text("flows.drive.attachments");
+                self.raw(
+                    Raw {
+                        at,
+                        label,
+                        hint: None,
+                    },
+                    window,
+                    cx,
+                )
+            });
+            return field.child(head).children(raw);
         }
         let of_template = matches!(
             action.id.as_str(),
@@ -266,7 +303,7 @@ impl Editor {
             let files = Files {
                 key: at,
                 target,
-                label: cx.text(inputs::label(target, key)),
+                label: cx.text(inputs::asked(target, key)),
                 hint: own.map(|own| words::of_input(Some(&path), "hint", own, cx)),
                 required: action.requires(key),
                 many: (schema["type"] == "array").then(|| most.unwrap_or(u64::MAX)),
@@ -310,86 +347,16 @@ impl Editor {
         }
         options.extend(published);
         let place = at.to_owned();
-        let choice = self.select(
-            at.to_owned(),
-            options,
-            current,
-            cx,
-            move |this, id, _, cx| {
-                this.put(&place, (!id.is_empty()).then(|| id.into()), cx);
-            },
-        );
+        let write = move |this: &mut Self, id: String, _: &mut Window, cx: &mut Context<Self>| {
+            this.put(&place, (!id.is_empty()).then(|| id.into()), cx);
+        };
+        let at = at.to_owned();
+        let choice = self.select_of(at.clone(), options, current, FEW, false, cx, write);
         let words = json!({ "type": "string" });
-        let line = row()
-            .gap(px(4.))
-            .child(choice.flex_1())
-            .children(self.whole(at, &words, cx));
-        labeled(format!("{} *", cx.text("flows.drive.template")), line, cx)
+        let whole = self.whole(&at, &words, cx);
+        labeled(format!("{} *", cx.text("flows.drive.template")), choice)
             .children(none.then(|| hint(cx.text("flows.drive.templateMissing"), cx)))
-            .children(self.problem_at(at, cx))
-    }
-
-    /// A date and a time, which the definition keeps in UTC.
-    fn wait_until(
-        &mut self,
-        action: &Rc<Action>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Div {
-        let at = format!("{}/at", action.base);
-        let value = self.at(&at);
-        let label = cx.text("flows.panel.waitUntil");
-        let problem = self.problem_at(&at, cx);
-        let words = json!({ "type": "string" });
-        if value
-            .as_str()
-            .is_some_and(crate::model::expression::is_expression)
-        {
-            let typed = self.words(&at, &words, None, window, cx);
-            return labeled(label, typed, cx).children(problem);
-        }
-        let shown = value.as_str().unwrap_or_default();
-        let shown = shown.trim_end_matches('Z').replacen('T', " ", 1);
-        let shown = shown.strip_suffix(":00").filter(|text| text.len() == 16);
-        let shown = shown.map_or_else(
-            || {
-                value
-                    .as_str()
-                    .unwrap_or_default()
-                    .trim_end_matches('Z')
-                    .replacen('T', " ", 1)
-            },
-            str::to_owned,
-        );
-        let place = at.clone();
-        let line = Line::new(&at, Kind::Name, shown.into()).hint("2027-01-31 09:00");
-        let typed = self.typed(
-            line,
-            move |this, value, cx| {
-                let text = value.as_ref().and_then(Value::as_str).unwrap_or_default();
-                if text.trim().is_empty() {
-                    return this.put(&place, None, cx);
-                }
-                let read = text.trim().trim_end_matches('Z').replacen(' ', "T", 1);
-                match read.parse::<jiff::civil::DateTime>() {
-                    Ok(when) => {
-                        let written = format!("{}Z", when.strftime("%Y-%m-%dT%H:%M:%S"));
-                        this.put(&place, Some(written.into()), cx);
-                    }
-                    // Said by the checks as well; the field goes back to what it was.
-                    Err(_) => cx.notify(),
-                }
-            },
-            window,
-            cx,
-        );
-        let whole = at.clone();
-        let schema = action.of("at").clone();
-        let variable = self.variable(&at, &schema, true, cx, move |this, one, _, cx| {
-            this.put(&whole, Some(of_reference(&one)), cx);
-        });
-        let line = row().gap(px(4.)).child(typed.flex_1()).children(variable);
-        labeled(label, line, cx).children(problem)
+            .children(whole)
     }
 
     /// Long Office work: which tool, and the inputs the tool itself takes.
@@ -407,22 +374,34 @@ impl Editor {
         if !chosen.is_empty() && tool.is_none() || !input.is_null() && !input.is_object() {
             return self.inputs(action, &[], window, cx);
         }
-        let mut options = vec![(String::new(), cx.text("flows.panel.choose"))];
-        options.extend(tools.iter().map(|tool| {
+        // Which kind of file a tool works on is the group it stands in.
+        let offers = tools.iter().map(|tool| {
             let target = inputs::target(&tool.id, "id").unwrap_or(inputs::Target::Office);
-            let name = words::step(&tool.name, cx);
-            let label = format!("{name} \u{b7} {}", cx.text(target.label()));
-            (tool.id.clone(), label.into())
-        }));
-        let place = action.base.clone();
-        let choice = self.select(at.clone(), options, &chosen, cx, move |this, id, _, cx| {
-            this.put(&place, Some(json!({ "capability": id, "input": {} })), cx);
+            Offer::new(tool.id.clone(), words::step(&tool.name, cx)).group(cx.text(target.label()))
         });
-        let label = format!("{} *", cx.text("flows.drive.tool"));
+        let offers = offers.collect();
+        let title = tool.as_ref().map(|tool| words::step(&tool.name, cx));
+        let title = title.unwrap_or_else(|| cx.text("flows.panel.choose"));
+        let name = cx.text("flows.drive.tool");
+        let field = seeks(SharedString::from(format!("{at} field")), title, cx);
+        let choice = if self.is_editable() {
+            let (view, place) = (cx.entity(), action.base.clone());
+            let write = move |id: String, _: &mut Window, cx: &mut App| {
+                view.update(cx, |this, cx| {
+                    this.put(&place, Some(json!({ "capability": id, "input": {} })), cx);
+                });
+            };
+            choice(at.clone(), field, name.clone(), &chosen, offers, write, cx)
+        } else {
+            div().child(field.disabled(true))
+        };
+        // The tool may be known only when the flow runs.
+        let whole = tool.is_none();
+        let whole = whole.then(|| self.whole(&at, &json!({ "type": "string" }), cx));
         let form = column()
             .w_full()
             .gap(px(16.))
-            .child(labeled(label, choice, cx).children(self.problem_at(&at, cx)));
+            .child(labeled(format!("{name} *"), choice).children(whole.flatten()));
         let Some(tool) = tool else {
             return form;
         };

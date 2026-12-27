@@ -7,8 +7,8 @@ use crate::{
     way::takes_total,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, EventEmitter, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -22,10 +22,13 @@ use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
     money::{money, number},
-    parts::{Worded, column, glyph, icon_button, quiet, row, small_button, small_input},
+    parts::{Worded, column, field, glyph, icon_button, input, quiet, row, small_button},
     pick::Day,
 };
 use serde_json::{Map, json};
+
+/// How wide a cell of a row is at least.
+const CELL: f32 = 144.;
 
 enum Cell {
     Line(Entity<InputState>),
@@ -154,29 +157,17 @@ impl Lines {
 impl Render for Lines {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let head = self.columns.iter().map(|column| {
-            div()
-                .flex_1()
-                .min_w_0()
-                .px(px(4.))
-                .text_size(px(12.))
-                .text_color(paint.on_surface_variant)
-                .child(column.label.clone())
-        });
-        let head = (!self.rows.is_empty()).then(|| {
-            row()
-                .gap(px(6.))
-                .children(head)
-                .child(div().w(px(28.)).flex_none())
-        });
         let rows = self.rows.iter().enumerate().map(|(at, cells)| {
             let cells = cells.iter().zip(&self.columns).map(|((cell, _), column)| {
                 let name = format!("cell {} {}", column.label, at + 1);
                 let shown = match cell {
-                    Cell::Line(line) => small_input(line, cx).into_any_element(),
-                    Cell::Day(day) => Day::new(day).small().into_any_element(),
+                    Cell::Line(line) => input(line, cx).into_any_element(),
+                    Cell::Day(day) => Day::new(day).into_any_element(),
                 };
-                div().relative().flex_1().min_w_0().child(shown).named(name)
+                let shown = div().relative().child(shown).named(name);
+                field(column.label.clone(), shown, cx)
+                    .flex_1()
+                    .min_w(px(CELL))
             });
             let remove = icon_button(
                 ("remove-row", at),
@@ -189,18 +180,35 @@ impl Render for Lines {
                 cx.notify();
             }))
             .named(format!("remove-row {}", at + 1));
-            row().gap(px(6.)).children(cells).child(remove)
+            row()
+                .flex_wrap()
+                .items_end()
+                .gap(px(10.))
+                .p(px(12.))
+                .rounded(px(8.))
+                .bg(paint.surface_tonal)
+                .children(cells)
+                // It takes the place of a cell, and a line of its own where the cells fill theirs.
+                .child(
+                    row()
+                        .flex_1()
+                        .min_w(px(CELL))
+                        .min_h(px(36.))
+                        .justify_end()
+                        .child(remove),
+                )
         });
         let rows: Vec<_> = rows.collect();
         let none = rows
             .is_empty()
-            .then(|| quiet(cx.text("approvals.form.noLineItems"), cx));
+            .then(|| quiet(cx.text("approvals.form.noLineItems"), cx).py(px(8.)));
         let total = self.total.map(|total| {
             let sum = money(total, self.currency.as_deref(), cx);
-            div().font_weight(ows_ui::MEDIUM).child(cx.text_with(
+            let words = cx.text_with(
                 "approvals.preview.total",
                 &[("amount", sum.as_ref().into())],
-            ))
+            );
+            quiet(words, cx)
         });
         let add = small_button("add-row")
             .icon(glyph("add"))
@@ -210,12 +218,20 @@ impl Render for Lines {
                 cx.emit(Changed);
             }))
             .named(format!("add-row {}", self.field.label));
+        let star = if self.field.required { " *" } else { "" };
+        let label = quiet(format!("{}{star}", self.field.label), cx);
         column()
-            .gap(px(6.))
-            .children(head)
+            .gap(px(5.))
+            .child(
+                row()
+                    .justify_between()
+                    .gap(px(10.))
+                    .child(label.min_w_0())
+                    .child(add),
+            )
             .children(rows)
             .children(none)
-            .child(row().justify_between().child(add).children(total))
+            .children(total)
     }
 }
 
@@ -233,29 +249,41 @@ pub fn draw_grid(
     let head = field.grid_columns.iter().map(|one| {
         div()
             .flex_1()
+            .min_w(px(56.))
             .flex()
             .justify_center()
-            .text_size(px(12.))
-            .text_color(paint.on_surface_variant)
             .child(one.label.clone())
     });
-    let head = row()
-        .gap(px(6.))
-        .child(div().w(px(160.)).flex_none())
+    // The words over the columns and before the lines name them.
+    let named = |line: Div| {
+        line.text_size(px(13.))
+            .font_weight(ows_ui::MEDIUM)
+            .text_color(paint.on_surface_variant)
+    };
+    let line = || {
+        row()
+            .gap(px(6.))
+            .px(px(10.))
+            .py(px(8.))
+            .border_b_1()
+            .border_color(paint.outline_variant)
+    };
+    let head = named(line())
+        .child(div().flex_1().min_w(px(76.)))
         .children(head);
-    let lines = field.grid_rows.iter().map(|line| {
+    let lines = field.grid_rows.iter().map(|of| {
         let cells = field.grid_columns.iter().map(|choice| {
-            let said = known.get(&line.label);
+            let said = known.get(&of.label);
             let there: Vec<Value> = said.and_then(Value::as_array).cloned().unwrap_or_default();
             let on = if several {
                 there.iter().any(|one| *one == choice.label)
             } else {
                 said == Some(&Value::from(choice.label.clone()))
             };
-            let name = format!("{}: {} {}", field.label, line.label, choice.label);
-            let label = format!("{} \u{b7} {}", line.label, choice.label);
+            let name = format!("{}: {} {}", field.label, of.label, choice.label);
+            let label = format!("{} \u{b7} {}", of.label, choice.label);
             let (known, change) = (known.clone(), change.clone());
-            let (line, word) = (line.label.clone(), choice.label.clone());
+            let (key, word) = (of.label.clone(), choice.label.clone());
             let act = move |on: &bool, _: &mut Window, cx: &mut App| {
                 let mut next: Map<String, Value> = known.clone();
                 let value = if several {
@@ -268,7 +296,7 @@ pub fn draw_grid(
                 } else {
                     word.clone().into()
                 };
-                next.insert(line.clone(), value);
+                next.insert(key.clone(), value);
                 change(next.into(), cx);
             };
             let id = SharedString::from(name.clone());
@@ -290,17 +318,14 @@ pub fn draw_grid(
             div()
                 .relative()
                 .flex_1()
+                .min_w(px(56.))
                 .flex()
                 .justify_center()
                 .child(mark)
                 .named(name)
         });
-        row()
-            .gap(px(6.))
-            .py(px(6.))
-            .border_t_1()
-            .border_color(paint.outline_variant)
-            .child(div().w(px(160.)).flex_none().child(line.label.clone()))
+        line()
+            .child(named(div().flex_1().min_w(px(76.))).child(of.label.clone()))
             .children(cells)
     });
     column().children([head]).children(lines).into_any_element()

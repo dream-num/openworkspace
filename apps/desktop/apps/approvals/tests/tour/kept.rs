@@ -77,9 +77,7 @@ fn keeps_a_draft_and_what_is_linked() {
                 if tour.sees("load-more") {
                     break;
                 }
-                let names = tour.names();
-                let line = names.iter().find(|name| name.starts_with("link "));
-                tour.scroll(line.expect("a request to link"), 200.);
+                tour.scroll("to-link", 200.);
                 settle(&mut tour);
             }
             tour.shot(["first-page", "second-page"][page]);
@@ -103,7 +101,8 @@ fn keeps_a_draft_and_what_is_linked() {
         tour.click("confirm");
         tour.wait_gone("confirm");
         // Gone and come back: everything is as it was left.
-        tour.click("awaiting_me");
+        tour.click("cancel-paper");
+        tour.wait_gone("paper");
         settle(&mut tour);
         tour.click("new-request");
         opens(&mut tour, "find-template");
@@ -123,13 +122,15 @@ fn keeps_a_draft_and_what_is_linked() {
         tour.keys("cmd-a");
         let title = of_now("Act of a draft");
         tour.write(&title);
+        press(&mut tour, "paper", "fold copy-to");
+        settle(&mut tour);
         press(&mut tour, "paper", "copy-to");
         tour.write("grace");
         tour.wait("found Grace Hopper");
         tour.click("found Grace Hopper");
         settle(&mut tour);
         tour.click("send");
-        tour.wait("request-menu");
+        tour.wait("facts");
         settle(&mut tour);
         tour.shot("sent");
         // The files are taken along in the versions that were submitted.
@@ -147,6 +148,7 @@ fn keeps_a_draft_and_what_is_linked() {
         }
         std::fs::remove_dir_all(&folder).unwrap();
         tour.shot("saved");
+        press(&mut tour, &format!("open {title}"), "discussion");
         press(&mut tour, &format!("open {title}"), "comment");
         tour.write("The budget is in the file.");
         tour.click("post");
@@ -189,16 +191,21 @@ fn says_who_decides_meanwhile() {
         press(&mut tour, "paper", "discard");
         agree(&mut tour);
         settle(&mut tour);
-        // Both ways out lead back to where it began.
-        for out in ["cancel-paper", "leave-paper"] {
-            if !tour.sees("paper") {
-                template(&mut tour, "days away", "Days away");
-            }
-            tour.click(out);
-            tour.wait_gone("paper");
-            settle(&mut tour);
-            tour.shot(out);
-        }
+        // One way out leads back to the templates, the other to where it began.
+        press(&mut tour, "paper", "browse-templates");
+        tour.wait("find-template");
+        settle(&mut tour);
+        tour.shot("browsed");
+        tour.click("find-template");
+        tour.write("days away");
+        settle(&mut tour);
+        tour.keys("enter");
+        tour.wait("paper");
+        settle(&mut tour);
+        tour.click("cancel-paper");
+        tour.wait_gone("paper");
+        settle(&mut tour);
+        tour.shot("left");
     }
 }
 
@@ -232,7 +239,7 @@ fn follows_what_happens_meanwhile() {
         settle(&mut tour);
         tour.shot("arrived");
         tour.click(&format!("request {title}"));
-        tour.wait("request-menu");
+        tour.wait("facts");
         settle(&mut tour);
         tour.keys("down");
         settle(&mut tour);

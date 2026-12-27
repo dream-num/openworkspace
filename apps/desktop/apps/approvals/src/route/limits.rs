@@ -3,14 +3,14 @@
 
 use crate::{
     amount,
-    designer::{CHANGES, Designer},
+    designer::{CHANGES, Designer, share, summary},
     edit::{is_on, list, text},
     model::{Answers, EffectiveLimit, Money, Proposal, Review, Role, TemplateSimulate},
     preview,
 };
 use gpui::{
-    App, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Task, WeakEntity,
-    Window, div, prelude::*, px,
+    App, Context, Div, Entity, FontWeight, IntoElement, Render, Role as Part, SharedString,
+    Subscription, Task, WeakEntity, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, Selectable,
@@ -21,8 +21,8 @@ use ows_api::Value;
 use ows_ui::{
     Calls, Named, Paints, Route, Words,
     money::{money, number},
-    parts::{Worded, column, field, glyph, quiet, row, small_button, small_input, tonal, waiting},
-    pick::{Chosen, People, choice_button, small_choice_button},
+    parts::{Pressed, Worded, column, field, input, quiet, row, small_button, tonal, waiting},
+    pick::{Chosen, People, choice_field},
     workspace::open_in_browser,
 };
 use serde_json::json;
@@ -70,22 +70,21 @@ fn fold(
     act: impl Fn(&mut Limits, &mut Context<Limits>) + 'static,
     cx: &Context<Limits>,
 ) -> Div {
-    let icon = if open {
-        "keyboard_arrow_down"
-    } else {
-        "chevron_right"
-    };
-    let button = small_button(id)
-        .ghost()
-        // Its mark stands under the texts, not its edge.
-        .ml(px(-10.))
-        .icon(glyph(icon))
-        .worded(words)
+    let line = summary(words, open, cx)
+        .id(id)
+        .role(Part::Button)
+        .aria_expanded(open)
+        .relative()
+        .pressed(cx.paint().primary)
         .on_click(cx.listener(move |this, _, _, cx| {
             act(this, cx);
             cx.notify();
         }));
-    row().child(button.named(id))
+    row().child(line.named(id))
+}
+/// One of the fields that stand in a row here, as many as have room.
+fn some(value: Div) -> Div {
+    share(1., value).min_w(px(128.))
 }
 
 impl Limits {
@@ -97,11 +96,10 @@ impl Limits {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let line = |cx: &mut Context<Self>, window: &mut Window| {
-            cx.new(|cx| InputState::new(window, cx).placeholder("0"))
-        };
+        let line =
+            |cx: &mut Context<Self>, window: &mut Window| cx.new(|cx| InputState::new(window, cx));
         let (amount, maximum) = (line(cx, window), line(cx, window));
-        let unit = cx.new(|cx| InputState::new(window, cx).placeholder("USD"));
+        let unit = cx.new(|cx| InputState::new(window, cx));
         let me = cx.text("approvals.author.me");
         let requester = cx.new(|cx| People::new(me, window, cx).one().patient());
         let heard = vec![
@@ -328,7 +326,7 @@ impl Limits {
     ) -> Div {
         let this = cx.entity();
         let by_role = amount::by_role(rule);
-        let begins = choice_button(
+        let begins = choice_field(
             format!("begins {}", self.step),
             &by_role,
             vec![
@@ -368,7 +366,7 @@ impl Limits {
                 .chain([(String::new(), cx.text("approvals.limits.stop"))])
                 .chain(named)
                 .collect();
-            let button = choice_button(
+            let button = choice_field(
                 format!("after {}", self.step),
                 &now.to_owned(),
                 choices,
@@ -396,7 +394,7 @@ impl Limits {
                 .is_none()
                 .then(|| (String::new(), cx.text("approvals.routing.fieldMissing")));
             let choices = none.into_iter().chain(fields.iter().cloned()).collect();
-            let button = choice_button(
+            let button = choice_field(
                 format!("counts {}", self.step),
                 &now,
                 choices,
@@ -413,10 +411,10 @@ impl Limits {
         row()
             .flex_wrap()
             .items_start()
-            .gap(px(16.))
-            .child(field(cx.text("approvals.limits.start"), begins, cx))
-            .children(after)
-            .children(sum)
+            .gap(px(10.))
+            .child(some(field(cx.text("approvals.limits.start"), begins, cx)))
+            .children(after.map(some))
+            .children(sum.map(some))
     }
 
     /// The limits that count for this step, and what the draft would change about them.
@@ -447,19 +445,22 @@ impl Limits {
                 let sum = &limit.approval_limit;
                 row()
                     .relative()
-                    .gap(px(10.))
+                    .flex_wrap()
+                    .items_baseline()
+                    .gap_x(px(10.))
+                    .gap_y(px(4.))
                     .py(px(6.))
                     .when(at > 0, |line| {
                         line.border_t_1().border_color(paint.outline_variant)
                     })
                     .child(
                         column()
-                            .flex_1()
                             .min_w_0()
+                            .mr_auto()
                             .child(limit.role_name.clone())
                             .child(quiet(holders, cx)),
                     )
-                    .child(div().font_weight(ows_ui::MEDIUM).child(money(
+                    .child(div().font_weight(FontWeight::BOLD).child(money(
                         sum.amount,
                         Some(&sum.currency),
                         cx,
@@ -487,8 +488,8 @@ impl Limits {
         let manage = review.can_manage_limits.then(|| {
             small_button("manage-limits")
                 .ghost()
-                .icon(glyph("open_in_new"))
                 .worded(cx.text("approvals.limits.manage"))
+                .text_color(paint.primary)
                 .on_click(|_, _, cx| {
                     if let Some(page) = Route::parse(LIMITS, "") {
                         open_in_browser(&page, cx);
@@ -505,7 +506,7 @@ impl Limits {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .font_weight(ows_ui::MEDIUM)
+                    .font_weight(FontWeight::BOLD)
                     .child(cx.text(title)),
             )
             .children(manage);
@@ -514,8 +515,8 @@ impl Limits {
                 .relative()
                 .gap(px(10.))
                 .p(px(12.))
-                .rounded(px(12.))
-                .bg(paint.surface_container)
+                .rounded(px(8.))
+                .bg(paint.surface_tonal)
                 .child(head)
                 .children((!lines.is_empty()).then(|| column().children(lines)))
                 .children(none)
@@ -544,6 +545,7 @@ impl Limits {
                 let undo = small_button(("undo-limit", at))
                     .ghost()
                     .worded(cx.text("approvals.author.undo"))
+                    .text_color(cx.paint().primary)
                     .on_click(cx.listener(move |this, _, _, cx| this.put_changes(&rest, cx)))
                     .named(format!("undo-limit {name}"));
                 row()
@@ -582,7 +584,7 @@ impl Limits {
         let choices = std::iter::once((String::new(), cx.text("approvals.author.noRole")))
             .chain(named)
             .collect();
-        let who = choice_button(
+        let who = choice_field(
             format!("limit-role {}", self.step),
             &self.role,
             choices,
@@ -613,15 +615,12 @@ impl Limits {
                 small_button("remove-limit")
                     .ghost()
                     .worded(cx.text("approvals.limits.remove"))
+                    .text_color(cx.paint().primary)
                     .on_click(cx.listener(|this, _, _, cx| this.propose(None, cx)))
                     .named("remove-limit")
             });
-            let line = |state: &Entity<InputState>, name: &'static str, width: f32| {
-                div()
-                    .relative()
-                    .w(px(width))
-                    .child(small_input(state, cx))
-                    .named(name)
+            let line = |state: &Entity<InputState>, name: &'static str| {
+                div().relative().child(input(state, cx)).named(name)
             };
             column()
                 .gap(px(10.))
@@ -629,27 +628,35 @@ impl Limits {
                 .child(
                     row()
                         .items_start()
-                        .gap(px(16.))
-                        .child(field(
-                            cx.text("approvals.limits.maximum"),
-                            line(&self.maximum, "maximum", 160.),
-                            cx,
-                        ))
-                        .child(field(
-                            cx.text("approvals.delegation.currency"),
-                            line(&self.unit, "limit-currency", 90.),
-                            cx,
-                        )),
+                        .gap(px(10.))
+                        .child(
+                            share(
+                                1.,
+                                field(
+                                    cx.text("approvals.limits.maximum"),
+                                    line(&self.maximum, "maximum"),
+                                    cx,
+                                ),
+                            )
+                            .min_w(px(90.)),
+                        )
+                        .child(
+                            share(
+                                1.,
+                                field(
+                                    cx.text("approvals.delegation.currency"),
+                                    line(&self.unit, "limit-currency"),
+                                    cx,
+                                ),
+                            )
+                            .min_w(px(90.)),
+                        ),
                 )
                 .child(row().gap(px(8.)).child(apply).children(remove))
         });
         column()
             .gap(px(10.))
-            .child(field(
-                cx.text("approvals.designer.orgRole"),
-                row().child(who),
-                cx,
-            ))
+            .child(field(cx.text("approvals.designer.orgRole"), who, cx))
             .children(role)
     }
 
@@ -659,8 +666,7 @@ impl Limits {
         let (now, unit) = (number_of(&self.amount, cx), self.unit());
         let line = div()
             .relative()
-            .w(px(160.))
-            .child(small_input(&self.amount, cx))
+            .child(input(&self.amount, cx))
             .named("sample-amount");
         let currencies = self.currencies();
         let currency = if currencies.len() > 1 {
@@ -669,7 +675,7 @@ impl Limits {
                 .into_iter()
                 .map(|code| (code.clone(), SharedString::from(code)))
                 .collect();
-            let button = small_choice_button(
+            let button = choice_field(
                 format!("sample-currency {}", self.step),
                 &unit,
                 choices,
@@ -680,9 +686,9 @@ impl Limits {
                     });
                 },
             );
-            field(cx.text("approvals.delegation.currency"), button, cx)
+            some(field(cx.text("approvals.delegation.currency"), button, cx))
         } else {
-            row().h(px(28.)).child(unit.clone())
+            row().flex_none().h(px(36.)).child(unit.clone())
         };
         let limits = self
             .review
@@ -711,15 +717,21 @@ impl Limits {
             })
             .collect();
         let turns = (!turns.is_empty()).then(|| {
-            field(
-                cx.text("approvals.author.examples"),
-                row().flex_wrap().gap(px(6.)).children(turns),
-                cx,
-            )
+            row()
+                .id("turns")
+                .max_h(px(104.))
+                .overflow_y_scroll()
+                .flex_wrap()
+                .gap(px(8.))
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .child(cx.text("approvals.author.examples")),
+                )
+                .children(turns)
         });
         let who = div()
             .relative()
-            .max_w(px(420.))
             .child(self.requester.clone())
             .named("sample-requester");
         column()
@@ -728,8 +740,8 @@ impl Limits {
             .child(
                 row()
                     .items_end()
-                    .gap(px(12.))
-                    .child(field(cx.text("approvals.limits.sample"), line, cx))
+                    .gap(px(10.))
+                    .child(some(field(cx.text("approvals.limits.sample"), line, cx)))
                     .child(currency),
             )
             .children(turns)
@@ -750,6 +762,7 @@ impl Limits {
                     small_button("retry")
                         .ghost()
                         .worded(cx.text("approvals.definition.retry"))
+                        .text_color(paint.primary)
                         .on_click(cx.listener(|this, _, _, cx| this.look(cx)))
                         .named("retry"),
                 )

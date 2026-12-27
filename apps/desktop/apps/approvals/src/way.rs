@@ -1,7 +1,7 @@
 //! The way through a form of several sections. An answer may lead past some of them; what stands in a section nobody
 //! comes to is not sent, and the server refuses it.
 
-use crate::model::{Answers, Branch, Field, Section};
+use crate::model::{Answers, Branch, Field, Schema, Section};
 use ows_api::Value;
 
 /// The section that follows, or none where the form ends. The last choice that was answered with a way of its own
@@ -109,6 +109,34 @@ pub fn begun(fields: &[Field]) -> Answers {
         .collect()
 }
 
+/// The same in the currency that requests start in, which comes before the first one the form happens to list. Where the
+/// form asks for it in a section nobody comes to, or does not offer it, nothing is said.
+pub fn begun_in(schema: &Schema, currency: Option<&str>) -> Answers {
+    let fields = schema.fields();
+    let mut answers = begun(&fields);
+    let code = currency.unwrap_or("USD");
+    let asked = fields.iter().find(|field| {
+        let kind = field.r#type.as_str();
+        Some(&field.id) == schema.currency_field_id.as_ref()
+            && matches!(kind, "single_select" | "dropdown" | "multiple_choice")
+    });
+    let choice = asked.and_then(|field| {
+        let is_it = |label: &str| label.trim().eq_ignore_ascii_case(code);
+        let choice = field.options.iter().find(|one| is_it(&one.label))?;
+        Some((field.id.clone(), choice.label.clone()))
+    });
+    if let Some((id, label)) = choice {
+        let mut sections = schema.sections.clone();
+        sections.sort_by(|a, b| a.order.total_cmp(&b.order));
+        let mut with = answers.clone();
+        with.insert(id.clone(), label.into());
+        if answers.contains_key(&id) || said(&sections, &fields, &with).contains_key(&id) {
+            answers = with;
+        }
+    }
+    answers
+}
+
 /// Whether rows are saved with their total. Older templates save the rows alone.
 pub fn takes_total(field: &Field) -> bool {
     !field.line_item_columns.is_empty() && field.columns.is_empty()
@@ -193,5 +221,23 @@ mod tests {
             section_id: None,
         });
         assert_eq!(walked(&sections, &fields, &Answers::new()), [0]);
+    }
+
+    #[test]
+    fn a_request_starts_in_the_currency_of_its_template() {
+        let form = serde_json::json!({ "currencyFieldId": "in", "fields": [
+            { "id": "in", "label": "Currency", "type": "single_select", "options": ["USD", "EUR"] },
+            { "id": "cost", "label": "Cost", "type": "currency" }] });
+        let mut schema = Schema::of(&form);
+        assert_eq!(begun_in(&schema, Some("EUR"))["in"], "EUR");
+        assert_eq!(begun_in(&schema, None)["in"], "USD");
+        assert_eq!(
+            begun_in(&schema, Some("CNY"))["in"],
+            "USD",
+            "it is not offered"
+        );
+        schema.fields[0].r#type = "dropdown".into();
+        assert_eq!(begun_in(&schema, Some("EUR"))["in"], "EUR");
+        assert!(begun_in(&schema, Some("CNY")).get("in").is_none());
     }
 }

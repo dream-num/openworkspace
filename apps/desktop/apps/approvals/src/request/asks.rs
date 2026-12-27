@@ -1,20 +1,25 @@
-//! What is asked before a request goes on: a reason, a step to return to, another approver.
+//! What is asked before a request goes on: whether it is meant, what has to change, who else is to decide.
 
 use super::{RequestView, sum_of};
 use crate::{
     decide,
     model::{ApproverAdd, RequestDecide, RequestReturn, RequestWithdraw},
+    tone::dated,
 };
-use gpui::{Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
+use gpui::{
+    App, Context, Entity, Focusable, FontWeight, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
+};
 use gpui_component::input::{InputState, TextareaState};
 use ows_api::approvals::{self as api, RequestRemind};
 use ows_ui::{
-    Calls, Named, Words,
-    parts::{Ask, column, confirm, field, input, quiet, row, toast, toast_problem},
-    pick::{People, choice_button},
+    Calls, Named, Paints, Words,
+    parts::{Ask, area, column, confirm, field, input, row, toast, toast_problem},
+    pick::{People, choice_field},
 };
 
 impl RequestView {
+    /// Asks whether the decision is meant, and for a word to go with it. What was written stays when nobody agrees.
     pub(super) fn ask_decision(
         &mut self,
         approve: bool,
@@ -24,93 +29,63 @@ impl RequestView {
         let (Some(request), Some(step)) = (self.request.ready(), self.step()) else {
             return;
         };
-        let sum = sum_of(request, cx)
-            .map(|sum| format!(" \u{b7} {sum}"))
-            .unwrap_or_default();
-        let title = format!("{}{sum}", request.title);
-        let who = request.requester_name.clone();
-        let note = self.note.clone();
-        decide::ask_with(
-            approve,
-            &title,
-            &who,
-            note,
-            window,
-            cx,
-            move |this, note, window, cx| {
-                this.busy = true;
-                cx.notify();
-                let input = api::RequestDecideInput {
-                    id: this.id.clone(),
-                    decision: if approve { "approved" } else { "declined" }.into(),
-                    comment: Some(note).filter(|note| !note.is_empty()),
-                    step_id: Some(step.clone()),
-                };
-                cx.call_in::<RequestDecide>(window, input, move |this, answer, window, cx| {
-                    let done = if approve {
-                        "approvals.notice.approved"
-                    } else {
-                        "approvals.notice.declined"
-                    };
-                    this.took(answer, done, true, window, cx);
-                });
-            },
-        );
-    }
-
-    pub(super) fn ask_return(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(step) = self.step() else { return };
-        let hint = cx.text("approvals.detail.returnPlaceholder");
-        let words = cx.new(|cx| {
+        let title = SharedString::from(&request.title);
+        let sum = sum_of(request, cx).map(|sum| format!(" \u{b7} {sum}"));
+        let again = (request.resubmission_count > 0).then(|| {
+            cx.text_with(
+                "approvals.detail.resubmittedCount",
+                &[("count", request.resubmission_count.into())],
+            )
+        });
+        let name = request.requester_name.as_str();
+        let whose = cx.text_with("approvals.detail.requester", &[("name", name.into())]);
+        let whose = format!("{whose} \u{b7} {}", dated(request.created_at, cx));
+        let last = (!approve && request.can_return).then(|| cx.text("approvals.decision.final"));
+        let lines: Vec<_> = [again, Some(whose.into()), last]
+            .into_iter()
+            .flatten()
+            .collect();
+        let hint = cx.text("approvals.detail.decisionCommentPlaceholder");
+        let begun = self.note.clone();
+        let note = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .auto_grow(3, 8)
                 .placeholder(hint)
+                .default_value(begun)
         });
-        words.update(cx, |words, cx| words.focus(window, cx));
-        let name = self
-            .request
-            .ready()
-            .map(|request| request.requester_name.clone())
-            .unwrap_or_default();
-        let lead = cx.text_with("approvals.return.lead", &[("name", name.as_str().into())]);
-        let (shown, view) = (words.clone(), cx.entity());
-        Ask::new(
-            cx.text("approvals.action.return"),
-            cx.text("approvals.action.confirmReturn"),
-        )
-        .careful()
-        .open(
+        note.update(cx, |note, cx| note.focus(window, cx));
+        cx.observe(&note, |this, note, cx| {
+            this.note = note.read(cx).value().to_string();
+        })
+        .detach();
+        let (question, action) = decide::words(approve);
+        let (shown, view) = (note.clone(), cx.entity());
+        Ask::new(cx.text(question), cx.text(action)).careful().open(
             move |_, cx| {
-                let field = field(
-                    cx.text("approvals.detail.returnFeedback"),
-                    div()
-                        .relative()
-                        .child(ows_ui::parts::area(&shown, cx))
-                        .named("return-words"),
-                    cx,
-                );
+                let first = row()
+                    .flex_wrap()
+                    .child(div().font_weight(FontWeight::BOLD).child(title.clone()))
+                    .children(sum.clone());
+                let written = div()
+                    .relative()
+                    .child(area(&shown, cx))
+                    .named("decision-note");
                 column()
-                    .gap(px(12.))
-                    .child(quiet(lead.clone(), cx))
-                    .child(field)
+                    .gap(px(10.))
+                    .text_color(cx.paint().on_surface_variant)
+                    .child(first)
+                    .children(lines.clone())
+                    .child(field(
+                        cx.text("approvals.detail.decisionComment"),
+                        written,
+                        cx,
+                    ))
                     .into_any_element()
             },
             move |window, cx| {
-                let said = words.read(cx).value().trim().to_owned();
-                if said.is_empty() {
-                    words.update(cx, |words, cx| words.focus(window, cx));
-                    return false;
-                }
+                let note = note.read(cx).value().trim().to_owned();
                 view.update(cx, |this, cx| {
-                    this.busy = true;
-                    let input = api::RequestReturnInput {
-                        id: this.id.clone(),
-                        comment: said,
-                        step_id: Some(step.clone()),
-                    };
-                    cx.call_in::<RequestReturn>(window, input, |this, answer, window, cx| {
-                        this.took(answer, "approvals.notice.returned", true, window, cx);
-                    });
+                    this.decide(approve, step.clone(), note, window, cx)
                 });
                 true
             },
@@ -118,57 +93,109 @@ impl RequestView {
             cx,
         );
     }
+    fn decide(
+        &mut self,
+        approve: bool,
+        step: String,
+        note: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.busy = true;
+        cx.notify();
+        let input = api::RequestDecideInput {
+            id: self.id.clone(),
+            decision: if approve { "approved" } else { "declined" }.into(),
+            comment: Some(note).filter(|note| !note.is_empty()),
+            step_id: Some(step),
+        };
+        cx.call_in::<RequestDecide>(window, input, move |this, answer, window, cx| {
+            let done = if approve {
+                "approvals.notice.approved"
+            } else {
+                "approvals.notice.declined"
+            };
+            this.took(answer, done, true, window, cx);
+        });
+    }
 
-    pub(super) fn ask_approver(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let steps = self.request.ready().map(|request| &request.steps);
-        let limited = steps
-            .into_iter()
-            .flatten()
-            .any(|step| step.status == "active" && step.requires_authority);
-        let asker = cx.new(|cx| Approver::new(limited, window, cx));
-        let (shown, asked, view) = (asker.clone(), asker.clone(), cx.entity());
-        Ask::new(
-            cx.text("approvals.action.addApprover"),
-            cx.text("approvals.action.addApprover"),
-        )
-        .careful()
-        .ready(move |cx| !asked.read(cx).person.read(cx).ids().is_empty())
-        .open(
-            move |_, _| shown.clone().into_any_element(),
-            move |window, cx| {
-                let asked = asker.read(cx);
-                let Some(user) = asked.person.read(cx).ids().pop() else {
-                    return false;
-                };
-                let input = api::ApproverAddInput {
-                    user_id: user,
-                    position: Some(
-                        if asked.beside {
-                            "current_step"
-                        } else {
-                            "after_current"
-                        }
-                        .into(),
-                    ),
-                    label: Some(asked.label.read(cx).value().trim().to_owned())
-                        .filter(|label| !label.is_empty()),
-                    ..Default::default()
-                };
-                view.update(cx, |this, cx| {
-                    this.busy = true;
-                    let input = api::ApproverAddInput {
-                        id: this.id.clone(),
-                        ..input
-                    };
-                    cx.call_in::<ApproverAdd>(window, input, |this, answer, window, cx| {
-                        this.took(answer, "approvals.notice.approverAdded", false, window, cx);
-                    });
+    /// Shows the field for what has to change, or puts it away.
+    pub(super) fn turn_return(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.more = false;
+        self.back = match self.back {
+            Some(_) => None,
+            None => {
+                let hint = cx.text("approvals.detail.returnPlaceholder");
+                let words = cx.new(|cx| {
+                    TextareaState::new(window, cx)
+                        .auto_grow(3, 8)
+                        .placeholder(hint)
                 });
-                true
-            },
-            window,
-            cx,
-        );
+                words.update(cx, |words, cx| words.focus(window, cx));
+                cx.observe(&words, |_, _, cx| cx.notify()).detach();
+                Some(words)
+            }
+        };
+        cx.notify();
+    }
+    pub(super) fn send_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(words), Some(step)) = (&self.back, self.step()) else {
+            return;
+        };
+        let input = api::RequestReturnInput {
+            id: self.id.clone(),
+            comment: words.read(cx).value().trim().to_owned(),
+            step_id: Some(step),
+        };
+        self.busy = true;
+        cx.notify();
+        cx.call_in::<RequestReturn>(window, input, |this, answer, window, cx| {
+            this.took(answer, "approvals.notice.returned", true, window, cx);
+        });
+    }
+
+    /// Shows the fields for another approver, or puts them away.
+    pub(super) fn turn_approver(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.approver = match self.approver {
+            Some(_) => None,
+            None => {
+                let steps = self.request.ready().map(|request| &request.steps);
+                let limited = steps
+                    .into_iter()
+                    .flatten()
+                    .any(|step| step.status == "active" && step.requires_authority);
+                let approver = cx.new(|cx| Approver::new(limited, window, cx));
+                cx.observe(&approver, |_, _, cx| cx.notify()).detach();
+                Some(approver)
+            }
+        };
+        cx.notify();
+    }
+    pub(super) fn add_approver(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(asked) = self.approver.as_ref().map(|asked| asked.read(cx)) else {
+            return;
+        };
+        let Some(user) = asked.chosen(cx) else {
+            return;
+        };
+        let place = if asked.beside {
+            "current_step"
+        } else {
+            "after_current"
+        };
+        let input = api::ApproverAddInput {
+            id: self.id.clone(),
+            user_id: user,
+            position: Some(place.into()),
+            label: Some(asked.label.read(cx).value().trim().to_owned())
+                .filter(|label| !label.is_empty()),
+            ..Default::default()
+        };
+        self.busy = true;
+        cx.notify();
+        cx.call_in::<ApproverAdd>(window, input, |this, answer, window, cx| {
+            this.took(answer, "approvals.notice.approverAdded", false, window, cx);
+        });
     }
 
     pub(super) fn ask_withdraw(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -257,23 +284,30 @@ impl RequestView {
 }
 
 /// Who else is to approve, and where in the chain.
-struct Approver {
+pub(super) struct Approver {
     person: Entity<People>,
     label: Entity<InputState>,
     /// Whether they join the step that is open, instead of one after it.
     beside: bool,
     /// Whether the step that is open goes to somebody whose limit covers the amount. Then nobody joins it.
     limited: bool,
+    _heard: Subscription,
 }
 impl Approver {
     fn new(limited: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("approvals.detail.pickApproverPlaceholder");
+        let person = cx.new(|cx| People::new(hint, window, cx).one().patient());
+        person.focus_handle(cx).focus(window, cx);
         Self {
-            person: cx.new(|cx| People::new(hint, window, cx).one().patient()),
+            _heard: cx.observe(&person, |_, _, cx| cx.notify()),
+            person,
             label: cx.new(|cx| InputState::new(window, cx)),
             beside: false,
             limited,
         }
+    }
+    pub(super) fn chosen(&self, cx: &App) -> Option<String> {
+        self.person.read(cx).ids().pop()
     }
 }
 impl Render for Approver {
@@ -283,7 +317,7 @@ impl Render for Approver {
             (false, cx.text("approvals.detail.positionAfter")),
             (true, cx.text("approvals.detail.positionCurrent")),
         ];
-        let place = choice_button(
+        let place = choice_field(
             "approver-place",
             &self.beside,
             places,
@@ -302,21 +336,19 @@ impl Render for Approver {
             .relative()
             .child(input(&self.label, cx))
             .named("step-label");
+        let half = |part: gpui::Div| part.flex_1().min_w(px(180.));
+        let place = if self.limited {
+            half(div().child(cx.text("approvals.detail.positionAfter")))
+        } else {
+            half(field(cx.text("approvals.detail.addPosition"), place, cx))
+        };
         column()
             .gap(px(12.))
             .child(field(cx.text("approvals.detail.pickApprover"), person, cx))
-            .child(if self.limited {
-                div().child(cx.text("approvals.detail.positionAfter"))
-            } else {
-                field(
-                    cx.text("approvals.detail.addPosition"),
-                    row().child(place),
-                    cx,
-                )
-            })
-            .children(
-                (!self.beside).then(|| field(cx.text("approvals.detail.stepLabel"), label, cx)),
-            )
-            .child(quiet(cx.text("approvals.approver.hears"), cx))
+            .child(row().flex_wrap().gap(px(8.)).child(place).child(half(field(
+                cx.text("approvals.detail.stepLabel"),
+                label,
+                cx,
+            ))))
     }
 }

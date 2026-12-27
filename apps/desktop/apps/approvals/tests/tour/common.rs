@@ -98,31 +98,29 @@ pub fn reach(tour: &mut Tour, pane: &str, name: &str) {
         }
         tour.pass(Duration::from_millis(40));
     }
+    tour.shot("out-of-sight");
     panic!("{name} does not come into view: {:?}", tour.names());
 }
 pub fn press(tour: &mut Tour, pane: &str, name: &str) {
     reach(tour, pane, name);
     tour.click(name);
 }
+/// Presses what can be done with the request that is open: beside the decision it unfolds, and who only follows the
+/// request finds it at its end.
+pub fn do_with(tour: &mut Tour, title: &str, entry: &str) {
+    clear(tour);
+    let decides = tour.sees("more-actions");
+    if decides && !tour.sees(entry) {
+        tour.click("more-actions");
+        settle(tour);
+    }
+    let request = format!("open {title}");
+    press(tour, if decides { "acts" } else { &request }, entry);
+}
 /// Chooses a day for a field of the paper.
 pub fn some_day(tour: &mut Tour, name: &str) {
-    press(tour, "paper", name);
-    settle(tour);
-    in_the_month(tour, name);
-}
-/// Takes a day of the month that a field shows below itself: the third week of a month always has every day.
-pub fn in_the_month(tour: &mut Tour, name: &str) {
-    let field = tour.wait(name);
-    // Low in the window the calendar opens upwards.
-    let down = if field.top() > gpui::px(575.) {
-        -86.
-    } else {
-        172.
-    };
-    tour.click_at(gpui::point(
-        field.left() + gpui::px(83.),
-        field.top() + gpui::px(down),
-    ));
+    reach(tour, "paper", name);
+    tour.some_day(name);
     settle(tour);
 }
 /// Waits until a dialog stands still: it slides in.

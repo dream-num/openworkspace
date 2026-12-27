@@ -10,16 +10,16 @@ use crate::{
         Named as Entry, Proposal, Review, Role, Schema, TemplateGenerate, TemplateReview,
         TemplateSimulate,
     },
-    outline,
-    preview::{self, strong},
+    outline, preview,
     route::change_words,
+    tone::unfolds,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, HighlightStyle, IntoElement,
+    Render, ScrollHandle, SharedString, StyledText, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, Selectable, WindowExt,
+    Selectable, WindowExt,
     button::ButtonVariants,
     input::{InputEvent, TextareaState},
 };
@@ -27,7 +27,10 @@ use ows_api::Value;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
     money::money,
-    parts::{Ask, Worded, button, chip, column, field, glyph, quiet, row, small_button, waiting},
+    parts::{
+        Waits, Worded, bare, button, chip, column, field, framed, glyph, quiet, row, small_button,
+        waiting,
+    },
     pick::{Chosen, People},
 };
 use serde_json::{Map, json};
@@ -50,38 +53,51 @@ impl Names {
 /// Takes back a limit the draft would change: it is given those that stay.
 pub type Undo = Rc<dyn Fn(Value, &mut App)>;
 
-/// What the server found out about a design, or why it could not.
-fn draw_findings(review: &Review, cx: &App) -> Div {
-    let paint = cx.paint();
-    let asked = !review.questions.is_empty();
-    let issues = review.issues.iter().filter(|_| !asked).map(|issue| {
-        let nodes = list(&review.design.chain_spec, "/nodes").iter();
-        let step = nodes
-            .filter(|node| Some(text(node, "/id")) == issue.node_id.as_deref())
-            .map(|node| text(node, "/label"))
-            .find(|label| !label.is_empty());
-        let line = div().child(match step {
-            Some(step) => format!("{step} \u{b7} {}", issue.message),
-            None => issue.message.clone(),
-        });
-        if issue.severity == "error" {
-            line.text_color(paint.error)
-        } else {
-            line.text_color(paint.on_surface_variant)
+/// What the server asks back or found out about a design: a question, or what is wrong with which step.
+fn draw_findings(review: &Review, cx: &App) -> Vec<AnyElement> {
+    let ask = |words: &String| preview::said(words.clone(), cx).into_any_element();
+    if !review.questions.is_empty() {
+        return review.questions.iter().map(ask).collect();
+    }
+    if review.issues.is_empty() {
+        return vec![];
+    }
+    let nodes = list(&review.design.chain_spec, "/nodes");
+    let issues = review.issues.iter().map(|issue| {
+        let mut nodes = nodes.iter();
+        let node = nodes.find(|node| Some(text(node, "/id")) == issue.node_id.as_deref());
+        let step = node.map_or(issue.node_id.as_deref(), |node| Some(text(node, "/label")));
+        let words = labelled(step.unwrap_or_default(), &issue.message);
+        match issue.severity.as_str() {
+            "error" => div()
+                .py(px(4.))
+                .text_color(cx.paint().error)
+                .child(words)
+                .into_any_element(),
+            _ => preview::said(words, cx).into_any_element(),
         }
     });
-    let head =
-        (!asked && !review.issues.is_empty()).then(|| strong(cx.text("approvals.author.needs")));
-    column()
-        .gap(px(6.))
-        .children(
-            review
-                .questions
-                .iter()
-                .map(|question| div().child(question.clone())),
-        )
-        .children(head)
-        .children(issues)
+    let head = bold(cx.text("approvals.author.needs"));
+    vec![column().child(head).children(issues).into_any_element()]
+}
+/// What is said of something, behind its name.
+fn labelled(name: &str, words: &str) -> StyledText {
+    if name.is_empty() {
+        return StyledText::new(words.to_owned());
+    }
+    let name = format!("{name} \u{b7} ");
+    let look = HighlightStyle {
+        font_weight: Some(FontWeight::BOLD),
+        ..Default::default()
+    };
+    StyledText::new(format!("{name}{words}")).with_highlights([(0..name.len(), look)])
+}
+fn bold(words: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(16.))
+        .line_height(px(20.))
+        .font_weight(FontWeight::BOLD)
+        .child(words.into())
 }
 /// Whether something has to be put right first. A trial may name another requester, so that one does not count there.
 fn is_blocked(review: &Review, trial: bool) -> bool {
@@ -103,8 +119,7 @@ fn draw_limits(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) ->
         let undo = undo.cloned().map(|undo| {
             let mut rest: Vec<Proposal> = changes.to_vec();
             rest.remove(at);
-            small_button(("undo-limit", at))
-                .ghost()
+            bare(small_button(("undo-limit", at)), cx)
                 .worded(cx.text("approvals.author.undo"))
                 .on_click(move |_, window, cx| {
                     undo(json!(rest), cx);
@@ -113,58 +128,104 @@ fn draw_limits(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) ->
                 .named(format!("undo-limit {name}"))
         });
         row()
-            .gap(px(8.))
+            .flex_wrap()
+            .gap(px(10.))
             .child(div().child(change_words(change, &name, cx)))
             .children(undo)
     });
-    let title = (!changes.is_empty()).then(|| strong(cx.text("approvals.limits.after")));
+    let title = (!changes.is_empty()).then(|| bold(cx.text("approvals.limits.after")));
     let checks = review.limit_checks.iter().map(|check| {
         let sum = money(check.maximum.amount, Some(&check.maximum.currency), cx);
         let words = cx.text_with(
             "approvals.limits.ceiling",
             &[("amount", sum.as_ref().into())],
         );
-        div().child(format!("{} \u{b7} {words}", check.label))
+        div().child(labelled(&check.label, &words))
     });
     Some(
         column()
             .relative()
-            .gap(px(6.))
+            .gap(px(8.))
+            .text_size(px(16.))
+            .line_height(px(22.))
             .children(title)
             .children(lines)
             .children(checks)
             .named("limits"),
     )
 }
-/// What the parts that changed are called, and the route as it will be.
-fn draw_design(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) -> Div {
+/// What the parts that changed are called, and the route as it will be. `none` is said where nothing did.
+fn draw_design(
+    review: &Review,
+    names: &Names,
+    undo: Option<&Undo>,
+    none: Option<SharedString>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
     let paint = cx.paint();
     let parts = review.changes.iter().map(|part| {
         chip(
             cx.text(&format!("approvals.author.section.{part}")),
-            paint.surface_container_high,
-            paint.on_surface_variant,
+            paint.secondary_container,
+            paint.on_secondary_container,
         )
     });
-    let changed = (!review.changes.is_empty()).then(|| {
-        row()
-            .flex_wrap()
-            .gap(px(6.))
-            .child(strong(cx.text("approvals.author.changed")))
-            .children(parts)
-    });
-    let rules = crate::designer::rules(&review.design.special_cases);
+    let changed = match review.changes.is_empty() {
+        true => none.map(|words| div().text_size(px(16.)).child(words)),
+        false => Some(
+            row()
+                .flex_wrap()
+                .gap(px(10.))
+                .child(bold(cx.text("approvals.author.changed")))
+                .children(parts),
+        ),
+    };
+    let name = div()
+        .text_size(px(18.))
+        .line_height(px(24.))
+        .font_weight(FontWeight::BOLD)
+        .child(review.design.name.clone());
+    let form = &review.design.form_schema;
+    let route = outline::draw(list(&review.design.chain_spec, "/nodes"), form, names, cx);
+    let limits = draw_limits(review, names, undo, cx);
+    column()
+        .gap(px(14.))
+        .child(name)
+        .children(limits)
+        .children(changed)
+        .child(route)
+        .child(draw_rules(review, names, window, cx))
+}
+/// The fields and what holds for every request, which are out of the way until somebody asks for them.
+fn draw_rules(review: &Review, names: &Names, window: &mut Window, cx: &mut App) -> Div {
+    let open = window.use_keyed_state("design-rules", cx, |_, _| false);
+    let (shown, paint) = (*open.read(cx), cx.paint());
+    let words = cx.text("approvals.author.details");
+    let line = unfolds("design-rules", None, words, shown, paint.primary, cx)
+        .text_size(px(16.))
+        .on_click(move |_, _, cx| {
+            open.update(cx, |open, cx| {
+                *open = !*open;
+                cx.notify();
+            })
+        })
+        .named("design-rules");
+    let line = column().child(row().child(line));
+    if !shown {
+        return line;
+    }
+    let design = &review.design;
+    let rules = crate::designer::rules(&design.special_cases);
     let hours = |name: &str| {
-        rules["timeouts"][name]
-            .as_f64()
-            .unwrap_or_default()
-            .to_string()
+        let hours = rules["timeouts"][name].as_f64();
+        hours.unwrap_or_default().to_string()
     };
     let late = cx.text_with(
         "approvals.author.schedule",
         &[
-            ("reminder", hours("remindAfterHours").as_str().into()),
-            ("escalation", hours("escalateAfterHours").as_str().into()),
+            ("reminder", hours("remindAfterHours").into()),
+            ("escalation", hours("escalateAfterHours").into()),
         ],
     );
     let away = if rules["awayDelegate"]["enabled"] == true {
@@ -172,38 +233,40 @@ fn draw_design(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) ->
     } else {
         "approvals.author.awayOff"
     };
-    let fields = Schema::of(&review.design.form_schema).fields();
+    let fields = Schema::of(&design.form_schema).fields();
     let fields = fields.iter().map(|field| {
-        chip(
-            field.label.clone(),
-            paint.surface_container_high,
-            paint.on_surface_variant,
+        let asked = field.required.then(|| {
+            chip(
+                cx.text("approvals.designer.required"),
+                paint.secondary_container,
+                paint.on_secondary_container,
+            )
+        });
+        row()
+            .gap(px(6.))
+            .child("\u{2022}")
+            .child(div().min_w_0().child(field.label.clone()))
+            .children(asked)
+    });
+    let others = design.department_overrides.iter().flatten().map(|one| {
+        let id = text(one, "/departmentId");
+        let known = names.departments.iter().find(|(known, _)| known == id);
+        let name = known.map_or_else(
+            || cx.text("approvals.routing.fieldMissing"),
+            |(_, name)| name.clone(),
+        );
+        let nodes = list(one, "/chainSpec/nodes");
+        column().gap(px(4.)).child(bold(name)).children(
+            (!nodes.is_empty()).then(|| outline::draw(nodes, &design.form_schema, names, cx)),
         )
     });
-    column()
-        .gap(px(12.))
-        .child(
-            div()
-                .text_size(px(16.))
-                .font_weight(FontWeight::BOLD)
-                .child(review.design.name.clone()),
-        )
-        .children(draw_limits(review, names, undo, cx))
-        .children(changed)
-        .child(outline::draw(
-            list(&review.design.chain_spec, "/nodes"),
-            &review.design.form_schema,
-            names,
-            cx,
-        ))
-        .child(
-            column()
-                .gap(px(6.))
-                .child(strong(cx.text("approvals.designer.formFields")))
-                .child(row().flex_wrap().gap(px(6.)).children(fields)),
-        )
-        .child(quiet(late, cx))
-        .child(quiet(cx.text(away), cx))
+    line.gap(px(14.))
+        .text_size(px(16.))
+        .line_height(px(20.))
+        .child(column().pl(px(20.)).children(fields))
+        .child(div().child(late))
+        .child(div().child(cx.text(away)))
+        .children(others)
 }
 fn problem(error: &Option<SharedString>, cx: &App) -> Option<Div> {
     error.clone().map(|words| {
@@ -214,16 +277,43 @@ fn problem(error: &Option<SharedString>, cx: &App) -> Option<Div> {
             .named("problem")
     })
 }
-/// The body of one of these dialogs, which scrolls when it is long.
-fn body(id: &'static str, view: impl IntoElement) -> AnyElement {
-    div()
+/// How wide these dialogs are, and what stands above and below what scrolls in them.
+const WIDE: f32 = 670.;
+const AROUND: f32 = 190.;
+/// The body of one of these dialogs, which scrolls when it is long, with the line that says that something is on its
+/// way over it.
+fn body(
+    id: &'static str,
+    view: impl IntoElement,
+    scroll: &ScrollHandle,
+    busy: bool,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    let most = ows_ui::frame::inner(window).size.height - px(AROUND);
+    // The line keeps its place: nothing moves when the answer comes.
+    let wait = div().flex_none().h(px(3.));
+    let wait = wait.children(busy.then(|| waiting(cx)));
+    let shown = div()
         .id(id)
-        .relative()
-        .max_h(px(520.))
+        .max_h(most)
+        .track_scroll(scroll)
         .overflow_y_scroll()
-        .child(view)
-        .named(id)
-        .into_any_element()
+        .child(view);
+    column().relative().child(wait).child(shown).named(id)
+}
+/// Cancel, and what the dialog does.
+fn ends(act: impl IntoElement, cx: &App) -> Div {
+    let cancel = bare(button("cancel"), cx)
+        .label(cx.text("ui.cancel"))
+        .on_click(|_, window, cx| window.close_dialog(cx))
+        .named("cancel");
+    row()
+        .w_full()
+        .justify_end()
+        .gap(px(8.))
+        .child(cancel)
+        .child(act)
 }
 
 /// A look at what publishing changes, before it does.
@@ -232,30 +322,33 @@ struct Look {
     undo: Option<Undo>,
     review: Option<Review>,
     error: Option<SharedString>,
+    scroll: ScrollHandle,
+}
+impl Look {
+    fn is_busy(&self) -> bool {
+        self.review.is_none() && self.error.is_none()
+    }
 }
 impl Render for Look {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let review = self.review.as_ref().map(|review| {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let review = self.review.clone();
+        let findings = review.iter().flat_map(|review| draw_findings(review, cx));
+        let findings: Vec<_> = findings.collect();
+        let design = review.filter(|review| review.questions.is_empty());
+        let design = design.map(|review| {
             let version = match review.active_version {
                 0 => cx.text("approvals.author.unpublished"),
                 version => cx.text_with("approvals.author.version", &[("version", version.into())]),
             };
-            let design = review
-                .questions
-                .is_empty()
-                .then(|| draw_design(review, &self.names, self.undo.as_ref(), cx));
-            column()
-                .gap(px(16.))
-                .child(draw_findings(review, cx))
-                .children(design)
-                .child(quiet(version, cx))
+            draw_design(&review, &self.names, self.undo.as_ref(), None, window, cx)
+                .child(preview::said(version, cx))
         });
-        let wait = (self.review.is_none() && self.error.is_none()).then(|| waiting(cx));
         column()
-            .gap(px(8.))
-            .children(wait)
+            .gap(px(14.))
+            .min_h(px(40.))
             .children(problem(&self.error, cx))
-            .children(review)
+            .children(findings)
+            .children(design)
     }
 }
 
@@ -281,39 +374,37 @@ pub fn review(
             undo,
             review: None,
             error: None,
+            scroll: ScrollHandle::new(),
         }
     });
-    let (shown, found) = (look.clone(), look.clone());
-    Ask::new(
-        cx.text("approvals.author.review"),
-        cx.text("approvals.author.publish"),
-    )
-    .icon("check")
-    .width(640.)
-    .careful()
-    .ready(move |cx| {
-        let review = &found.read(cx).review;
-        review
-            .as_ref()
-            .is_some_and(|review| !is_blocked(review, false))
-    })
-    .open(
-        move |_, _| body("review", shown.clone()),
-        move |window, cx| {
-            let Some(review) = look
-                .read(cx)
-                .review
-                .clone()
-                .filter(|review| !is_blocked(review, false))
-            else {
-                return false;
-            };
-            then(&review, window, cx);
-            true
-        },
-        window,
-        cx,
-    );
+    let then = Rc::new(then);
+    window.open_dialog(cx, move |dialog, window, cx| {
+        let (this, then) = (look.read(cx), then.clone());
+        let review = this.review.clone().filter(|one| !is_blocked(one, false));
+        let shown = body(
+            "review",
+            look.clone(),
+            &this.scroll,
+            this.is_busy(),
+            window,
+            cx,
+        );
+        let publish = button("confirm")
+            .primary()
+            .icon(glyph("check"))
+            .label(cx.text("approvals.author.publish"))
+            .waits(review.is_none(), cx)
+            .on_click(move |_, window, cx| {
+                if let Some(review) = &review {
+                    then(review, window, cx);
+                    window.close_dialog(cx);
+                }
+            })
+            .named("confirm");
+        framed(dialog, cx.text("approvals.author.review"), WIDE)
+            .child(shown)
+            .footer(ends(publish, cx))
+    });
 }
 
 /// A trial run: the form is filled in as somebody would, and the server says who would decide. Nothing is sent.
@@ -326,6 +417,7 @@ struct Trial {
     ran: bool,
     busy: bool,
     error: Option<SharedString>,
+    scroll: ScrollHandle,
     _heard: [Subscription; 2],
 }
 impl Trial {
@@ -360,6 +452,7 @@ impl Trial {
             ran: false,
             busy: true,
             error: None,
+            scroll: ScrollHandle::new(),
             _heard: heard,
         }
     }
@@ -381,6 +474,8 @@ impl Trial {
                         form.checked(computed, errors, cx);
                         form.insist(cx);
                     });
+                    // The way it takes stands below the form.
+                    self.scroll.scroll_to_bottom();
                 }
                 (self.checked, self.ran, self.error) = (Some(review), ran, None);
             }
@@ -445,25 +540,22 @@ impl Trial {
                     .named(format!("sample {}", at + 1))
             });
         let samples: Vec<_> = samples.collect();
-        Some(field(
-            cx.text("approvals.author.examples"),
-            row().flex_wrap().gap(px(6.)).children(samples),
-            cx,
-        ))
+        Some(
+            row()
+                .flex_wrap()
+                .gap(px(8.))
+                .child(quiet(cx.text("approvals.author.examples"), cx))
+                .children(samples),
+        )
     }
 }
 impl Render for Trial {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let review = self.checked.clone();
-        let samples = review
-            .as_ref()
-            .and_then(|review| self.draw_samples(review, cx));
-        let findings = review
-            .as_ref()
-            .filter(|_| !self.ran)
-            .map(|review| draw_findings(review, cx));
+        let review = review.as_ref();
+        let samples = review.and_then(|review| self.draw_samples(review, cx));
+        let findings = review.map(|review| draw_findings(review, cx));
         let result = review
-            .as_ref()
             .filter(|_| self.ran)
             .and_then(|review| Some((review.previews.first()?, review.previous_previews.as_ref())))
             .map(|(found, before)| {
@@ -471,57 +563,61 @@ impl Render for Trial {
                 // Where the draft changes a limit, the way of today stands above.
                 let before = before.and_then(|all| all.first()).map(|before| {
                     column()
-                        .gap(px(8.))
-                        .child(strong(cx.text("approvals.limits.before")))
+                        .gap(px(14.))
+                        .child(bold(cx.text("approvals.limits.before")))
                         .child(draw(before))
-                        .child(strong(cx.text("approvals.limits.after")))
+                        .child(bold(cx.text("approvals.limits.after")))
                 });
                 column()
-                    .gap(px(12.))
+                    .gap(px(14.))
                     .children(before)
                     .child(draw(found))
                     .relative()
                     .named("trial-result")
             });
+        let form = review.map(|_| {
+            let requester = div()
+                .relative()
+                .child(self.requester.clone())
+                .named("trial-requester");
+            column()
+                .gap(px(14.))
+                .child(preview::said(cx.text("approvals.author.testHelp"), cx))
+                .child(field(cx.text("approvals.author.as"), requester, cx))
+                .children(samples)
+                .child(self.form.clone())
+        });
         column()
-            .gap(px(16.))
-            .child(quiet(cx.text("approvals.author.testHelp"), cx))
+            .gap(px(14.))
+            .min_h(px(40.))
             .children(problem(&self.error, cx))
-            .children(findings)
+            .children(findings.into_iter().flatten())
+            .children(form)
             .children(result)
-            .child(field(
-                cx.text("approvals.author.as"),
-                div()
-                    .relative()
-                    .child(self.requester.clone())
-                    .named("trial-requester"),
-                cx,
-            ))
-            .children(samples)
-            .child(self.form.clone())
-            .children(self.busy.then(|| waiting(cx)))
     }
 }
 pub fn simulate(designer: &Designer, window: &mut Window, cx: &mut Context<Designer>) {
     let (input, slug, names) = (designer.input(), designer.slug.clone(), designer.names(cx));
     let trial = cx.new(|cx| Trial::new(input, &slug, names, window, cx));
-    let (shown, asked) = (trial.clone(), trial.clone());
-    Ask::new(
-        cx.text("approvals.author.simulation"),
-        cx.text("approvals.author.run"),
-    )
-    .icon("play_arrow")
-    .width(680.)
-    .ready(move |cx| asked.read(cx).is_ready())
-    .open(
-        move |_, _| body("trial", shown.clone()),
-        move |_, cx| {
-            trial.update(cx, |trial, cx| trial.run(cx));
-            false
-        },
-        window,
-        cx,
-    );
+    window.open_dialog(cx, move |dialog, window, cx| {
+        let (this, asked) = (trial.read(cx), trial.clone());
+        let shown = body("trial", trial.clone(), &this.scroll, this.busy, window, cx);
+        let word = if this.ran {
+            "approvals.author.again"
+        } else {
+            "approvals.author.run"
+        };
+        let run = button("confirm")
+            .primary()
+            .icon(glyph("play_arrow"))
+            .label(cx.text(word))
+            .waits(!this.is_ready(), cx)
+            .on_click(move |_, _, cx| asked.update(cx, |trial, cx| trial.run(cx)))
+            .named("confirm");
+        framed(dialog, cx.text("approvals.author.simulation"), WIDE)
+            .child(shown)
+            .footer(ends(run, cx))
+    });
 }
 
 /// Asks the assistant for a design. What it answers is looked at before it is taken.
@@ -532,6 +628,7 @@ struct Assistant {
     review: Option<Review>,
     busy: bool,
     error: Option<SharedString>,
+    scroll: ScrollHandle,
     _heard: Subscription,
 }
 impl Assistant {
@@ -560,39 +657,28 @@ impl Assistant {
     }
 }
 impl Render for Assistant {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let empty = self.goal.read(cx).value().trim().is_empty();
-        let generate = button("generate")
-            .icon(glyph("auto_awesome"))
-            .label(cx.text("approvals.author.generate"))
-            .disabled(empty || self.busy)
-            .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
-            .named("generate");
-        let review = self.review.as_ref().map(|review| {
-            let same = (review.questions.is_empty() && review.changes.is_empty())
-                .then(|| quiet(cx.text("approvals.author.empty"), cx));
-            let design = review
-                .questions
-                .is_empty()
-                .then(|| draw_design(review, &self.names, None, cx));
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let review = self.review.clone().map(|review| {
+            let findings = draw_findings(&review, cx);
+            let none = cx.text("approvals.author.empty");
+            let design = (review.questions.is_empty())
+                .then(|| draw_design(&review, &self.names, None, Some(none), window, cx));
             column()
                 .relative()
-                .gap(px(12.))
-                .child(draw_findings(review, cx))
-                .children(same)
+                .gap(px(14.))
+                .children(findings)
                 .children(design)
                 .named("proposal")
         });
         let goal = div()
             .relative()
-            .child(ows_ui::parts::area(&self.goal, cx))
+            // Smaller than elsewhere, as on the page: the example stands on one line and would be cut.
+            .child(ows_ui::parts::area(&self.goal, cx).text_size(px(13.)))
             .named("goal");
         column()
-            .gap(px(12.))
+            .gap(px(14.))
             .child(field(cx.text("approvals.author.goal"), goal, cx))
             .child(quiet(cx.text("approvals.author.notice"), cx))
-            .child(row().child(generate))
-            .children(self.busy.then(|| waiting(cx)))
             .children(problem(&self.error, cx))
             .children(review)
     }
@@ -603,7 +689,7 @@ pub fn assist(designer: &Designer, window: &mut Window, cx: &mut Context<Designe
     let assistant = cx.new(|cx| {
         let goal = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .auto_grow(3, 8)
+                .auto_grow(4, 10)
                 .placeholder(hint)
         });
         goal.update(cx, |goal, cx| goal.focus(window, cx));
@@ -620,28 +706,50 @@ pub fn assist(designer: &Designer, window: &mut Window, cx: &mut Context<Designe
             review: None,
             busy: false,
             error: None,
+            scroll: ScrollHandle::new(),
             _heard: heard,
         }
     });
-    let (view, shown, asked) = (cx.entity(), assistant.clone(), assistant.clone());
-    let take = Rc::new(move |cx: &mut App| {
-        let design = assistant.read(cx).design()?;
-        view.update(cx, |designer, cx| designer.take(&design, cx));
-        Some(())
+    let view = cx.entity();
+    window.open_dialog(cx, move |dialog, window, cx| {
+        let this = assistant.read(cx);
+        let shown = body(
+            "assist",
+            assistant.clone(),
+            &this.scroll,
+            this.busy,
+            window,
+            cx,
+        );
+        let act = match this.design() {
+            Some(design) => {
+                let view = view.clone();
+                button("confirm")
+                    .icon(glyph("check"))
+                    .label(cx.text("approvals.author.apply"))
+                    .on_click(move |_, window, cx| {
+                        view.update(cx, |designer, cx| designer.take(&design, cx));
+                        window.close_dialog(cx);
+                    })
+                    .primary()
+                    .named("confirm")
+            }
+            None => {
+                let empty = this.goal.read(cx).value().trim().is_empty();
+                let asked = assistant.clone();
+                button("generate")
+                    .icon(glyph("auto_awesome"))
+                    .label(cx.text("approvals.author.generate"))
+                    .on_click(move |_, _, cx| asked.update(cx, |this, cx| this.ask(cx)))
+                    .primary()
+                    .waits(empty || this.busy, cx)
+                    .named("generate")
+            }
+        };
+        framed(dialog, cx.text("approvals.author.assistant"), WIDE)
+            .child(shown)
+            .footer(ends(act, cx))
     });
-    Ask::new(
-        cx.text("approvals.author.assistant"),
-        cx.text("approvals.author.apply"),
-    )
-    .icon("check")
-    .width(640.)
-    .ready(move |cx| asked.read(cx).design().is_some())
-    .open(
-        move |_, _| body("assist", shown.clone()),
-        move |_, cx| take(cx).is_some(),
-        window,
-        cx,
-    );
 }
 
 /// The empty design a stored draft is reviewed with: only what names it.

@@ -2,6 +2,11 @@
 
 use ows_api::Value;
 
+/// Where else the least and the most of a number are kept: with the field itself, and with what is checked about it.
+pub fn twin_of(path: &str) -> Option<String> {
+    let bound = path.ends_with("/validation/min") || path.ends_with("/validation/max");
+    bound.then(|| path.replace("/validation/", "/"))
+}
 /// Puts a value where a path leads, or takes away what is there. What lies on the way and is missing is made.
 pub fn put(root: &mut Value, path: &str, value: Option<Value>) {
     let Some((parent, last)) = path.rsplit_once('/') else {
@@ -140,6 +145,14 @@ pub fn is_open(nodes: &[Value], fields: &[Value], has_amount: bool) -> bool {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_bound_has_a_second_place() {
+        let twin = twin_of("/formSchema/fields/3/validation/min");
+        assert_eq!(twin.as_deref(), Some("/formSchema/fields/3/min"));
+        assert_eq!(twin_of("/formSchema/fields/3/validation/pattern"), None);
+        assert_eq!(twin_of("/formSchema/fields/3/label"), None);
+    }
 
     #[test]
     fn a_path_leads_into_what_is_there_and_makes_what_is_not() {

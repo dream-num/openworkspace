@@ -4,13 +4,16 @@
 pub mod data;
 mod server;
 
-use crate::draw::{cards, head, typed};
+use crate::{
+    draw::{none_yet, place, typed},
+    words,
+};
 use data::Data;
 use gpui::{
-    AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Task, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, Image, ImageFormat,
+    IntoElement, Render, SharedString, Subscription, Task, Window, div, img, prelude::*, px,
 };
-use gpui_component::{button::ButtonVariants, input::InputState};
+use gpui_component::{WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::automation::{
     ConnectionList, ConnectionListInput, ConnectorCheck, ConnectorCheckInput, ConnectorConnect,
     ConnectorConnectInput, ConnectorDelete, ConnectorDeleteInput, ConnectorDisconnect,
@@ -18,30 +21,46 @@ use ows_api::automation::{
     DatanodeListInput, connection_list::Connection, connector_list::Connector, datanode_list::Node,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
-    cards::front,
-    open_link,
+    Calls, Loaded, Named, Paints, Route, Words, open, open_link,
     parts::{
-        Ask, Worded, avatar, card, chip, column, confirm, empty, failed, field, quiet, row,
-        small_button, symbol, toast_problem, waiting_rows,
+        Ask, Worded, bare, button, chip, column, confirm, failed, field, large, quiet, row,
+        small_button, toast_problem, waiting_rows,
     },
+    pieces::{tab, tabs},
 };
-use std::{collections::HashMap, time::Duration};
+use std::{
+    collections::HashMap,
+    sync::{Arc, LazyLock},
+    time::Duration,
+};
 
-pub const TABS: [(&str, &str); 4] = [
-    ("mine", "link"),
-    ("shared", "group"),
-    ("catalog", "apps"),
-    ("nodes", "dataset"),
-];
-/// The tab an address names; the person's own otherwise.
-pub fn tab(name: &str) -> &'static str {
-    let tab = TABS.iter().find(|(tab, _)| *tab == name);
-    tab.map_or("mine", |(tab, _)| tab)
+const TABS: [&str; 4] = ["mine", "shared", "catalog", "nodes"];
+/// In place of a tab, over a flow: every service with its accounts, the person's own and the organization's.
+const ALL: &str = "";
+
+/// The list of services was read, also after something was done with one.
+pub struct Listed;
+impl EventEmitter<Listed> for Connections {}
+
+/// Shows the accounts in a dialog, for a step that needs one: the person stays with their flow.
+pub fn manage(window: &mut Window, cx: &mut App) -> Entity<Connections> {
+    let view = cx.new(|cx| Connections::new(ALL, cx));
+    let shown = view.clone();
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let close = bare(button("close-accounts"), cx)
+            .label(cx.text("flows.connectors.close"))
+            .on_click(|_, window, cx| window.close_dialog(cx));
+        ows_ui::parts::framed(dialog, cx.text("flows.connectors.title"), 672.)
+            .child(shown.clone())
+            .child(row().justify_end().child(close.named("close-accounts")))
+    });
+    view
 }
-
-/// How wide the cards are.
-const WIDTH: f32 = 820.;
+/// The tab an address names; the person's own otherwise.
+pub fn known(name: &str) -> &'static str {
+    let tab = TABS.into_iter().find(|tab| *tab == name);
+    tab.unwrap_or("mine")
+}
 
 /// How long the page looks whether a sign-in that goes on in the browser has ended.
 const SIGN_IN: Duration = Duration::from_secs(600);
@@ -81,6 +100,7 @@ impl Connections {
             cx.read::<ConnectorList>("connectors", ConnectorListInput {}, |this, answer, cx| {
                 this.listed.take(answer);
                 this.settle(cx);
+                cx.emit(Listed);
             });
         }
         if self.tab == "shared" {
@@ -218,7 +238,7 @@ impl Connections {
             this.busy = None;
             match answer {
                 Ok(answer) => {
-                    let at = cx.clock().long(answer.checked_at as i64);
+                    let at = words::when(answer.checked_at as i64, cx);
                     let given = [("reads", answer.reads.into()), ("at", at.into())];
                     let said = cx.text_with("flows.connectors.checked", &given);
                     this.checked.insert(connector, said);
@@ -313,7 +333,7 @@ impl Connections {
         let state = own.map(|connection| connection.state.as_str());
         let is_server = connector.enabled && connector.kind == "mcp";
         let busy = self.busy.as_ref() == Some(&id);
-        let mut actions = row().flex_wrap().gap(px(8.));
+        let mut actions = acts(cx);
         if self.tab != "shared" {
             if is_server
                 && (state == Some("connected") || connector.sign_in == "none" && state.is_none())
@@ -322,6 +342,7 @@ impl Connections {
                 let of = id.clone();
                 actions = actions.child(
                     small_button(SharedString::from(format!("check {id}")))
+                        .ghost()
                         .loading(busy)
                         .worded(cx.text("flows.connectors.checkConnection"))
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -337,13 +358,12 @@ impl Connections {
                 } else {
                     "flows.connectors.connect"
                 };
-                let button = small_button(SharedString::from(format!("connect {id}")));
-                let button = if again { button } else { button.primary() };
                 let of = connector.clone();
                 actions = actions.child(
-                    button
+                    small_button(SharedString::from(format!("connect {id}")))
+                        .ghost()
                         .loading(busy)
-                        .label(cx.text(words))
+                        .worded(cx.text(words))
                         .on_click(
                             cx.listener(move |this, _, window, cx| this.connect(&of, window, cx)),
                         )
@@ -357,6 +377,7 @@ impl Connections {
                 let given = [("name", (&link.name).into())];
                 actions = actions.child(
                     small_button(SharedString::from(format!("check {}", link.id)))
+                        .ghost()
                         .loading(busy)
                         .worded(cx.text_with("flows.connectors.checkNamed", &given))
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -406,41 +427,30 @@ impl Connections {
             None if connector.sign_in == "none" => cx.text("flows.connectors.signInKind.none"),
             None => cx.text("flows.connectors.notConnected"),
         };
-        let (ground, ink) = match own.map(|connection| connection.state.as_str()) {
-            _ if !connector.enabled => (paint.surface_container_high, paint.on_surface_variant),
-            Some("connected") => (paint.success_container, paint.on_success_container),
-            Some("lapsed" | "refused" | "off") => (paint.error_container, paint.on_error_container),
-            Some(_) => (paint.warning_container, paint.on_warning_container),
-            None => (paint.surface_container_high, paint.on_surface_variant),
-        };
-        let account = own.and_then(|connection| connection.account.clone());
-        let plain = |text: SharedString| quiet(text, cx);
-        let head = row()
-            .gap(px(12.))
-            .child(avatar(connector.name.clone(), None::<String>, 36.).square())
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        row()
-                            .flex_wrap()
-                            .gap(px(8.))
-                            .child(
-                                div()
-                                    .text_size(px(15.))
-                                    .line_height(px(22.))
-                                    .font_weight(FontWeight::BOLD)
-                                    .child(connector.name.clone()),
-                            )
-                            .child(chip(state, ground, ink))
-                            .when(connector.own, |line| {
-                                line.child(plain(cx.text("flows.connectors.ownServer")))
-                            }),
-                    )
-                    .children(account.map(|account| plain(account.into())))
-                    .children(connector.description.clone().map(|text| plain(text.into()))),
-            );
+        let bad = !connector.enabled
+            || own.is_some_and(|connection| {
+                matches!(connection.state.as_str(), "lapsed" | "refused" | "off")
+            });
+        let mut said = state.to_string();
+        if let Some(account) = own.and_then(|connection| connection.account.as_ref()) {
+            said = format!("{said} \u{b7} {account}");
+        }
+        if connector.own && self.tab != "shared" {
+            said = format!("{said} \u{b7} {}", cx.text("flows.connectors.ownServer"));
+        }
+        let mark = connector.provider_id.as_deref();
+        let mark = mark.and_then(|id| provider_mark(id, 28.));
+        let head = heading(
+            mark.unwrap_or_else(|| front_icon("link", cx)),
+            connector.name.clone().into(),
+        )
+        .children(connector.description.clone().map(|text| quiet(text, cx)))
+        .child(
+            div()
+                .text_color(paint.on_surface_variant)
+                .when(bad, |line| line.text_color(paint.error))
+                .child(said),
+        );
         let reason = own.and_then(|connection| connection.reason.clone());
         let operations = connector.operations.iter().map(|operation| {
             let (words, ground, ink) = if operation.reads {
@@ -456,29 +466,28 @@ impl Connections {
                     paint.on_warning_container,
                 )
             };
-            let name = operation
-                .title
-                .clone()
-                .unwrap_or_else(|| operation.name.clone());
-            chip(format!("{name} \u{b7} {}", cx.text(words)), ground, ink)
+            let name = operation.title.clone();
+            let name = name.unwrap_or_else(|| operation.name.clone());
+            row()
+                .gap(px(6.))
+                .child(div().font_family("Menlo").text_size(px(12.)).child(name))
+                .child(chip(cx.text(words), ground, ink))
         });
-        let operations = column()
-            .gap(px(4.))
-            .child(plain(cx.text("flows.connectors.operations")))
-            .child(if connector.operations.is_empty() {
-                plain(cx.text("flows.connectors.noOperations"))
+        let part = |id: &str| {
+            let title = div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
+            band(cx).child(title)
+        };
+        let operations =
+            part("flows.connectors.operations").child(if connector.operations.is_empty() {
+                div().child(cx.text("flows.connectors.noOperations"))
             } else {
-                row().flex_wrap().gap(px(6.)).children(operations)
+                row().flex_wrap().gap(px(8.)).children(operations)
             });
         let uses = own.map(|connection| {
-            let mut names: Vec<_> = connection
-                .uses
-                .flows
-                .iter()
-                .map(|flow| flow.name.clone())
-                .collect();
+            let flows = connection.uses.flows.iter();
+            let mut names: Vec<_> = flows.map(|flow| flow.name.clone()).collect();
             names.extend(connection.uses.assistant.map(|at| {
-                let at = cx.clock().long(at as i64);
+                let at = words::when(at as i64, cx);
                 cx.text_with("flows.connectors.assistantAt", &[("at", at.into())])
                     .to_string()
             }));
@@ -487,32 +496,26 @@ impl Connections {
             } else {
                 names.join(", ")
             };
-            plain(format!("{}: {names}", cx.text("flows.connectors.usedBy")).into())
+            part("flows.connectors.usedBy").child(names)
         });
-        card(cx)
-            .p(px(16.))
-            .gap(px(12.))
+        framed(cx)
             .child(head)
-            .children(reason.map(|reason| div().text_color(paint.error).child(reason)))
+            .children(
+                reason.map(|reason| band(cx).text_color(paint.on_surface_variant).child(reason)),
+            )
             .child(operations)
             .children(uses)
             .when(!shared.is_empty(), |card| {
                 let given = [("names", shared.join(", ").into())];
-                card.child(plain(
-                    cx.text_with("flows.connectors.organizationToo", &given),
-                ))
+                let names = cx.text_with("flows.connectors.organizationToo", &given);
+                card.child(band(cx).child(names))
             })
-            .children(self.checked.get(&connector.id).cloned().map(|said| {
-                row()
-                    .gap(px(6.))
-                    .child(
-                        symbol("check_circle")
-                            .size(px(18.))
-                            .text_color(paint.success),
-                    )
-                    .child(said)
-                    .named("checked")
-            }))
+            .children(
+                self.checked
+                    .get(&connector.id)
+                    .cloned()
+                    .map(|said| band(cx).child(said).named("checked")),
+            )
             .child(self.actions(connector, cx))
             .named(format!("connector {}", connector.name))
     }
@@ -526,20 +529,15 @@ impl Connections {
         parts: Vec<String>,
         cx: &Context<Self>,
     ) -> Div {
-        card(cx)
-            .p(px(16.))
-            .gap(px(12.))
-            .child(
-                row().gap(px(12.)).child(front("link", cx)).child(
-                    column()
-                        .min_w_0()
-                        .child(div().font_weight(ows_ui::MEDIUM).child(name.to_owned()))
-                        .child(quiet(line, cx)),
-                ),
-            )
-            .when(!about.is_empty(), |card| card.child(about.to_owned()))
+        let head = heading(front_icon("link", cx), name.to_owned().into())
+            .child(quiet(line, cx))
+            .when(!about.is_empty(), |head| {
+                head.child(quiet(about.to_owned(), cx))
+            });
+        framed(cx)
+            .child(head)
             .when(!parts.is_empty(), |card| {
-                card.child(quiet(parts.join(" \u{b7} "), cx))
+                card.child(band(cx).child(parts.join(" \u{b7} ")))
             })
             .named(format!("resource {name}"))
     }
@@ -557,8 +555,7 @@ impl Connections {
             Loaded::Ready(services) => services,
         };
         if services.is_empty() {
-            let none = quiet(cx.text("flows.panel.noConnections"), cx);
-            return head.child(card(cx).p(px(16.)).child(none));
+            return head.child(none_yet(cx.text("flows.panel.noConnections"), cx));
         }
         head.children(services.iter().map(|service| {
             let line = cx.text(if service.needs_approval {
@@ -588,11 +585,7 @@ impl Connections {
             Loaded::Ready(nodes) => nodes,
         };
         if nodes.is_empty() {
-            let none = cx.text("flows.datasync.step.noNodes");
-            if self.tab == "nodes" {
-                return card(cx).py(px(16.)).child(empty("dataset", none, None, cx));
-            }
-            return head.child(card(cx).p(px(16.)).child(quiet(none, cx)));
+            return head.child(none_yet(cx.text("flows.datasync.step.noNodes"), cx));
         }
         head.children(nodes.iter().map(|node| {
             let mode = cx.text(&format!("flows.datasync.accessMode.{}", node.access_mode));
@@ -604,23 +597,136 @@ impl Connections {
     }
 }
 
+/// The name of a group of cards.
 fn section(title: SharedString) -> Div {
     let title = div()
         .pt(px(8.))
-        .text_size(px(15.))
-        .line_height(px(22.))
-        .font_weight(FontWeight::BOLD)
+        .text_size(px(18.))
+        .line_height(px(24.))
+        .font_weight(ows_ui::MEDIUM)
         .child(title);
     column().gap(px(12.)).child(title)
 }
 
-impl Render for Connections {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let title = cx.text(&format!("flows.hub.tabs.{}", self.tab));
-        let head = head(title, vec![], cx);
-        let body = column()
+/// A card of this page: its head, and under it lines with a rule over each.
+fn framed(cx: &App) -> Div {
+    let paint = cx.paint();
+    column()
+        .relative()
+        .rounded(px(12.))
+        .overflow_hidden()
+        .border_1()
+        .border_color(paint.outline_variant)
+        .bg(paint.surface)
+}
+/// The head of such a card; what is said under the name comes after.
+fn heading(icon: AnyElement, name: SharedString) -> Heading {
+    Heading {
+        icon,
+        said: column().flex_1().min_w_0().child(
+            div()
+                .pb(px(4.))
+                .text_size(px(22.))
+                .line_height(px(28.))
+                .child(name),
+        ),
+    }
+}
+#[derive(IntoElement)]
+struct Heading {
+    icon: AnyElement,
+    said: Div,
+}
+impl ParentElement for Heading {
+    fn extend(&mut self, said: impl IntoIterator<Item = AnyElement>) {
+        self.said.extend(said);
+    }
+}
+impl RenderOnce for Heading {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        row()
+            .items_start()
             .gap(px(16.))
-            .child(quiet(cx.text("flows.connectors.lead"), cx));
+            .px(px(24.))
+            .pt(px(24.))
+            .pb(px(16.))
+            .child(self.icon)
+            .child(self.said)
+    }
+}
+fn front_icon(icon: &str, cx: &App) -> AnyElement {
+    let icon = large(icon).size(px(24.)).flex_none();
+    icon.text_color(cx.paint().primary).into_any_element()
+}
+/// A line of such a card.
+fn band(cx: &App) -> Div {
+    column()
+        .relative()
+        .gap(px(8.))
+        .px(px(24.))
+        .py(px(16.))
+        .border_t_1()
+        .border_color(cx.paint().outline_variant)
+}
+/// Its last line, with what can be done.
+fn acts(cx: &App) -> Div {
+    row()
+        .flex_wrap()
+        .justify_end()
+        .gap(px(8.))
+        .px(px(16.))
+        .py(px(8.))
+        .border_t_1()
+        .border_color(cx.paint().outline_variant)
+}
+/// A service's own mark, on the white it is made for. None where the workspace has none.
+fn provider_mark(id: &str, size: f32) -> Option<AnyElement> {
+    static MARKS: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/providers.rs"));
+    static MADE: LazyLock<HashMap<&str, Arc<Image>>> = LazyLock::new(|| {
+        let made = |mark: &str| Image::from_bytes(ImageFormat::Svg, mark.into());
+        let marks = MARKS.iter();
+        marks
+            .map(|(id, mark)| (*id, Arc::new(made(mark))))
+            .collect()
+    });
+    let mark = img(MADE.get(id)?.clone()).size_full();
+    let ground = div().flex_none().size(px(size)).p(px(3.)).rounded(px(4.));
+    Some(ground.bg(gpui::white()).child(mark).into_any_element())
+}
+
+impl Render for Connections {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let title = cx.text("flows.connectors.title");
+        let open_tab = self.tab;
+        let room = window.viewport_size().height - px(240.);
+        let tabs = tabs(cx).children(TABS.map(|name| {
+            let label = cx.text(&format!("flows.hub.tabs.{name}"));
+            let id = format!("tab connections/{name}");
+            tab(id.clone(), label, name == open_tab, cx)
+                .on_click(move |_, window, cx| {
+                    open(Route::of(["flows", "connections", name]), window, cx)
+                })
+                .named(id)
+        }));
+        let lead = div()
+            // It begins and ends where the cards under the tabs do.
+            .max_w(px(992.))
+            .px(px(16.))
+            .pt(px(16.))
+            .pb(px(12.))
+            .text_size(px(16.))
+            .line_height(px(24.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(cx.text("flows.connectors.lead"));
+        let shown = move |body: Div, cx: &mut Context<Self>| {
+            if open_tab != ALL {
+                return place(title, Some(column().child(lead).child(tabs)), body, cx);
+            }
+            let lead = lead.px_0().pt_0().text_center();
+            let all = column().id("accounts").max_h(room).overflow_y_scroll();
+            column().child(all.child(lead).child(body))
+        };
+        let body = column().gap(px(16.));
         let body = body.when(self.signing_in.is_some(), |body| {
             body.child(
                 ows_ui::parts::banner("open_in_new", cx.text("flows.connectors.inBrowser"), cx)
@@ -628,50 +734,49 @@ impl Render for Connections {
             )
         });
         if self.tab == "nodes" {
-            return cards(head, WIDTH, body.child(self.nodes(cx)), cx);
+            let body = body.child(self.nodes(cx));
+            return shown(body, cx);
         }
         let listed = match &self.listed {
-            Loaded::Waiting => return cards(head, WIDTH, body.child(waiting_rows(5)), cx),
+            Loaded::Waiting => return shown(body.child(waiting_rows(5)), cx),
             Loaded::Failed(error) => {
-                let again = cx.listener(|this, _, _, cx| this.read(cx));
-                return cards(head, WIDTH, body.child(failed(error, again, cx)), cx);
+                let again = cx.listener(|this, _, _, cx| {
+                    this.read(cx);
+                    // The card under the list failed with it, and has no button before the list is there.
+                    if let Some(data) = &this.data {
+                        data.update(cx, |data, cx| data.read(cx));
+                    }
+                });
+                return shown(body.child(failed(error, again, cx)), cx);
             }
             Loaded::Ready(listed) => listed.clone(),
         };
-        let shown: Vec<_> = listed
-            .connectors
-            .iter()
-            .filter(|connector| match self.tab {
-                "mine" => connector.own || connector.connection.is_some(),
-                "shared" => !connector.organization.is_empty(),
-                _ => !connector.own,
-            })
-            .collect();
-        let none = shown.is_empty().then(|| {
+        let connectors = listed.connectors.iter();
+        let connectors = connectors.filter(|connector| match self.tab {
+            "mine" => connector.own || connector.connection.is_some(),
+            "shared" => !connector.organization.is_empty(),
+            ALL => connector.kind == "mcp",
+            _ => !connector.own,
+        });
+        let connectors: Vec<_> = connectors.map(|one| self.connector(one, cx)).collect();
+        let is_told = self.tab != ALL || !listed.may_add;
+        let none = (connectors.is_empty() && is_told).then(|| {
             let words = cx.text(match self.tab {
                 "mine" => "flows.hub.emptyMine",
                 "shared" => "flows.hub.emptyShared",
                 _ => "flows.connectors.noneOffered",
             });
-            let title = cx.text("flows.connectors.none");
-            card(cx)
-                .py(px(16.))
-                .child(empty("link", title, Some(words), cx))
+            none_yet(words, cx)
         });
-        let connectors: Vec<_> = shown
-            .into_iter()
-            .map(|one| self.connector(one, cx))
-            .collect();
         let offer = (listed.may_add && self.tab != "shared").then(|| self.providers(cx));
-        let body = body.children(none).children(connectors);
-        let body = body.when(self.tab == "shared", |body| {
-            body.child(self.services(cx)).child(self.nodes(cx))
-        });
-        cards(
-            head,
-            WIDTH,
-            body.children(offer).children(self.data.clone()),
-            cx,
-        )
+        let body = body
+            .children(none)
+            .children(connectors)
+            .when(self.tab == "shared", |body| {
+                body.child(self.services(cx)).child(self.nodes(cx))
+            })
+            .children(offer)
+            .children(self.data.clone());
+        shown(body, cx)
     }
 }

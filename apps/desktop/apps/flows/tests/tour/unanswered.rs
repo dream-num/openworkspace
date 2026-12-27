@@ -17,6 +17,10 @@ fn unanswered(look: &str, language: Language) {
     let flow = server.flow(&own_name("unanswered"), json!({}), steps);
     let run = server.run(&flow);
     server.ended(&run);
+    let task =
+        json!({ "call": "todos.item.create:1@default", "with": { "title": "Water the plants" } });
+    let steps = json!([{ "makeTask": task }]);
+    let asking = server.flow(&own_name("asking"), json!({}), steps);
 
     let relay = Relay::to(address.strip_prefix("http://").expect("without encryption"));
     let by_relay = relay.address.to_string();
@@ -36,21 +40,27 @@ fn unanswered(look: &str, language: Language) {
         relay.cut();
         tour.wait("offline");
     };
+    // What is typed before the list is there counts once it is.
+    go(&mut tour, ["flows", "catalog"]);
+    fill(&mut tour, "search-steps", "chat.flowmessage.send");
+    again(&mut tour, "library", "entry chat.flowmessage.send");
+    go(&mut tour, ["flows"]);
     again(&mut tour, "home", "use-featured");
     go(&mut tour, ["flows", "mine"]);
     again(&mut tour, "list", "filter-view");
     go(&mut tour, ["flows", "f", &flow]);
     again(&mut tour, "editor", "step note");
+    // The steps there are were read with the library, so that a step says what it does.
+    go(&mut tour, ["flows", "f", &asking]);
+    again(&mut tour, "asking", "step makeTask");
+    tour.click("step makeTask");
+    tour.wait("/do/0/makeTask/with/title");
     go(&mut tour, ["flows", "activity"]);
     again(&mut tour, "runs", "activity-flow");
     go(&mut tour, ["flows", "r", &run]);
     again(&mut tour, "run", "state done");
     go(&mut tour, ["flows", "traces"]);
     again(&mut tour, "traces", "timeline");
-    go(&mut tour, ["flows", "catalog"]);
-    // What is typed before the list is there counts once it is.
-    fill(&mut tour, "search-steps", "chat.flowmessage.send");
-    again(&mut tour, "library", "entry chat.flowmessage.send");
     go(&mut tour, ["flows", "connections", "mine"]);
     again(&mut tour, "connections", "add-data");
     // A workspace that answers may refuse: a flow that is not there, or no longer the person's to see.
@@ -62,6 +72,7 @@ fn unanswered(look: &str, language: Language) {
     tour.click("leave-place");
     tour.wait("place mine");
     server.remove(&flow);
+    server.remove(&asking);
 }
 
 walks!(unanswered);

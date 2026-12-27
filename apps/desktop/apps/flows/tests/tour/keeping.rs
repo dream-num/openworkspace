@@ -52,9 +52,10 @@ fn keeping(look: &str, language: Language) {
     assert_eq!(run["state"], "done", "{runs}");
     let run = run["id"].as_str().expect("a run").to_owned();
     go(&mut tour, ["flows", "r", &run]);
-    tour.wait("open-trace");
+    // What the run did outside of its steps stands under them.
+    tour.wait("timeline");
     tour.shot("done");
-    tour.click("open-trace");
+    go(&mut tour, ["flows", "traces"]);
     tour.wait("timeline");
     tour.shot("trace");
     all_mine(&mut tour);

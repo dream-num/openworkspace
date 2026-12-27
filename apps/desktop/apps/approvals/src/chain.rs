@@ -1,23 +1,33 @@
 //! The way of a request: its steps, who is asked in each, what they decided, and what is still to come.
 
 use crate::{
-    inbox::{stages, state_colors},
+    inbox::{stages, state_chip, state_colors},
     model::{Assigned, Comment, Decision, Progress, Request, Step},
+    tone::{dated, unfolds},
 };
-use gpui::{App, Div, SharedString, div, prelude::*, px};
+use gpui::{App, Div, FontWeight, SharedString, Window, div, prelude::*, px, relative};
 use ows_ui::{
-    Named, Paints, When, Words,
-    parts::{chip, column, quiet, row, symbol},
-    people::person,
+    Named, Paints, Words,
+    parts::{chip, column, quiet, row},
+    who::{Card, Known, chip as chip_of, told},
 };
+use std::{collections::BTreeSet, rc::Rc};
 
-pub fn draw(request: &Request, cx: &App) -> Div {
-    let steps = request.steps.iter().enumerate();
+/// Shows the notes of a step, or puts them away.
+pub type OnNotes = Rc<dyn Fn(&str, &mut Window, &mut App)>;
+
+/// How far a request is, and a card for each step. `noted` are the steps whose notes are shown.
+pub fn draw(request: &Request, noted: &BTreeSet<String>, on_notes: &OnNotes, cx: &App) -> Div {
     let last = request.steps.len().saturating_sub(1);
-    let steps = steps.map(|(at, step)| draw_step(step, at == last, cx));
+    let steps = request.steps.iter().enumerate().map(|(at, step)| {
+        let shown = noted.contains(&step.id);
+        draw_step(step, at == last, shown, on_notes.clone(), cx)
+    });
+    let progress = progress(request);
     column()
-        .children(progress(request).map(|progress| div().pb(px(12.)).child(stages(&progress, cx))))
-        .children(steps)
+        .gap(px(12.))
+        .children(progress.map(|progress| stages(&progress, false, cx)))
+        .child(column().gap(px(10.)).children(steps))
 }
 
 /// Where a pending request stands. What came before it was last returned counts no more.
@@ -35,15 +45,10 @@ fn progress(request: &Request) -> Option<Progress> {
         .filter(|step| step.step_order > returned.unwrap_or(-1) && step.status != "skipped");
     let now: Vec<_> = now.collect();
     let current = now.iter().position(|step| step.id == active.id)?;
-    let approved = active
-        .decisions
-        .iter()
-        .filter(|one| one.decision == "approved")
-        .count();
     Some(Progress {
         current: current as i64 + 1,
         total: now.len() as i64,
-        approved: approved as i64,
+        approved: approved(active),
         required: if active.mode == "all" {
             active.assigned_users.len() as i64
         } else {
@@ -51,17 +56,20 @@ fn progress(request: &Request) -> Option<Progress> {
         },
     })
 }
+fn approved(step: &Step) -> i64 {
+    let approved = step.decisions.iter();
+    approved.filter(|one| one.decision == "approved").count() as i64
+}
 
-fn draw_step(step: &Step, last: bool, cx: &App) -> Div {
+fn draw_step(step: &Step, last: bool, noted: bool, on_notes: OnNotes, cx: &App) -> Div {
     let paint = cx.paint();
+    let active = step.status == "active";
     let (ground, ink) = state_colors(&step.status, &paint);
-    let icon = match step.status.as_str() {
-        "approved" | "auto_passed" => "check",
-        "declined" => "close",
-        "returned" => "undo",
-        "active" => "schedule",
-        _ => "radio_button_unchecked",
-    };
+    let state = chip(
+        cx.text(&format!("approvals.stepStatus.{}", step.status)),
+        ground,
+        ink,
+    );
     let several = step.assigned_users.len() > 1;
     let mode = several.then(|| {
         let word = if step.mode == "all" {
@@ -71,9 +79,16 @@ fn draw_step(step: &Step, last: bool, cx: &App) -> Div {
         };
         chip(
             cx.text(word),
-            paint.surface_container_high,
-            paint.on_surface_variant,
+            paint.secondary_container,
+            paint.on_secondary_container,
         )
+    });
+    let votes = (several && step.mode == "all").then(|| {
+        let given = [
+            ("approved", approved(step).into()),
+            ("required", step.assigned_users.len().into()),
+        ];
+        quiet(cx.text_with("approvals.progress.votes", &given), cx)
     });
     let waits = |one: &&Assigned| {
         !step
@@ -81,118 +96,148 @@ fn draw_step(step: &Step, last: bool, cx: &App) -> Div {
             .iter()
             .any(|given| given.user_id == one.user_id)
     };
-    let waiting = step
-        .assigned_users
-        .iter()
-        .filter(waits)
-        .map(|one| draw_assigned(one, cx));
-    let due = step.due_at.filter(|_| step.status == "active").map(|due| {
-        let date = cx.clock().long(due);
+    let waiting = step.assigned_users.iter().filter(waits);
+    let waiting: Vec<_> = waiting.map(|one| draw_assigned(one, cx)).collect();
+    let asked = (mode.is_some() || !waiting.is_empty()).then(|| {
+        row()
+            .flex_wrap()
+            .gap(px(6.))
+            .children(mode)
+            .children(votes)
+            .children(waiting)
+    });
+    let due = step.due_at.filter(|_| active).map(|due| {
+        let date = dated(due, cx);
         quiet(
             cx.text_with("approvals.detail.dueAt", &[("date", date.as_str().into())]),
             cx,
         )
     });
-    let notes = (!step.notes.is_empty()).then(|| quiet(step.notes.join(" \u{b7} "), cx));
-    row()
-        .items_start()
-        .gap(px(12.))
-        .child(
-            column()
-                .flex_none()
-                .self_stretch()
-                .items_center()
-                .child(
-                    row()
-                        .justify_center()
-                        .size(px(24.))
-                        .rounded_full()
-                        .bg(ground)
-                        .text_color(ink)
-                        .child(symbol(icon).size(px(16.))),
-                )
-                .when(!last, |rail| {
-                    rail.child(
-                        div()
-                            .w(px(1.))
-                            .flex_1()
-                            .min_h(px(12.))
-                            .bg(paint.outline_variant),
-                    )
-                }),
+    let notes = (!step.notes.is_empty()).then(|| {
+        let id = step.id.clone();
+        let title = unfolds(
+            SharedString::from(format!("notes {id}")),
+            None,
+            cx.text("approvals.progress.notes"),
+            noted,
+            paint.on_surface_variant,
+            cx,
         )
+        .text_size(px(13.))
+        .on_click(move |_, window, cx| on_notes(&id, window, cx))
+        .named(format!("notes {}", step.label));
+        let words = noted.then(|| quiet(step.notes.join(" \u{b7} "), cx).pl(px(20.)));
+        column().items_start().child(title).children(words)
+    });
+    // The line that leads on to the next step.
+    let on = (!last).then(|| {
+        div()
+            .absolute()
+            .top(relative(1.))
+            .left(px(24.))
+            .w(px(2.))
+            .h(px(11.))
+            .bg(paint.outline_variant)
+    });
+    column()
+        .relative()
+        .gap(px(6.))
+        .px(px(14.))
+        .py(px(12.))
+        .rounded(px(8.))
+        .border_1()
+        .map(|card| {
+            if active {
+                card.border_color(paint.primary).bg(paint.surface_tonal)
+            } else {
+                card.border_color(paint.outline_variant).bg(paint.surface)
+            }
+        })
         .child(
-            column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(6.))
-                .pb(px(if last { 0. } else { 20. }))
+            row()
+                .flex_wrap()
+                .justify_between()
+                .gap_x(px(8.))
+                .gap_y(px(6.))
                 .child(
-                    row()
-                        .flex_wrap()
-                        .gap_x(px(8.))
-                        .min_h(px(24.))
-                        .child(
-                            div()
-                                .min_w_0()
-                                .max_w_full()
-                                .font_weight(ows_ui::MEDIUM)
-                                .child(step.label.clone()),
-                        )
-                        .child(quiet(
-                            cx.text(&format!("approvals.stepStatus.{}", step.status)),
-                            cx,
-                        ))
-                        .children(mode),
+                    div()
+                        .min_w_0()
+                        .max_w_full()
+                        .font_weight(FontWeight::BOLD)
+                        .child(format!("{}. {}", step.step_order + 1, step.label)),
                 )
-                .children(due)
-                .children(step.decisions.iter().map(|given| draw_decision(given, cx)))
-                .child(row().flex_wrap().gap(px(6.)).children(waiting))
-                .children(notes)
-                .relative()
-                .named(format!("step {}", step.label)),
+                .child(state),
         )
+        .children(asked)
+        .children(due)
+        .children(step.decisions.iter().map(|given| draw_decision(given, cx)))
+        .children(notes)
+        .children(on)
+        .named(format!("step {}", step.label))
 }
 
 /// Someone on a line: their face, their name, and what they are here for.
 pub fn someone(id: &str, name: &str, words: Option<String>, cx: &App) -> Div {
     let paint = cx.paint();
-    row()
-        .flex_none()
-        .max_w_full()
-        .gap(px(6.))
-        .h(px(28.))
-        .pl(px(4.))
-        .pr(px(12.))
-        .rounded_full()
-        .bg(paint.surface_container_high)
-        .text_size(px(13.))
-        .child(person(id, name.to_owned(), None, 20., cx))
+    pill()
+        .rounded(px(12.))
+        .bg(paint.secondary_container)
+        .text_color(paint.on_secondary_container)
+        // The name stays whole, and a long role goes on in the next line.
         .child(
             div()
                 .min_w_0()
-                .truncate()
-                .child(ows_ui::cut::cut(name.to_owned())),
+                .when(words.is_some(), |name| name.flex_none())
+                .child(who_is(id, name, 20., cx)),
         )
-        .children(words.map(|words| quiet(words, cx).min_w_0().truncate()))
+        .children(words.map(|words| div().min_w_0().child(words)))
+}
+/// What the names of a step stand in.
+fn pill() -> Div {
+    row()
+        .max_w_full()
+        .pl(px(3.))
+        .pr(px(10.))
+        .py(px(2.))
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .font_weight(ows_ui::MEDIUM)
+}
+/// Somebody who is named, whose card opens at their name.
+pub fn who_is(id: &str, name: &str, size: f32, cx: &App) -> Known {
+    let card = Card::person(id, name.to_owned());
+    chip_of(SharedString::from(format!("who {id}")), card, size, cx)
 }
 
-fn draw_assigned(one: &Assigned, cx: &App) -> Div {
-    let role = one.role_name.clone();
-    let behalf = one
-        .on_behalf_of_name
-        .as_ref()
-        .map(|name| behalf_of(name, cx).to_string());
-    let words: Vec<_> = role.into_iter().chain(behalf).collect();
-    someone(
-        &one.user_id,
-        &one.name,
-        (!words.is_empty()).then(|| words.join(" \u{b7} ")),
-        cx,
-    )
+pub fn draw_assigned(one: &Assigned, cx: &App) -> Div {
+    let role = one.role_name.as_ref().map(|role| format!("({role})"));
+    let Some(behalf) = &one.on_behalf_of_name else {
+        return someone(&one.user_id, &one.name, role, cx);
+    };
+    // Who decides for somebody else has a color of their own, and room for both names.
+    let paint = cx.paint();
+    pill()
+        .flex_wrap()
+        .gap_x(px(10.))
+        .gap_y(px(4.))
+        .rounded(px(12.))
+        .bg(paint.tertiary_container)
+        .text_color(paint.on_tertiary_container)
+        .child(
+            row()
+                .min_w_0()
+                .child(who_is(&one.user_id, &one.name, 20., cx))
+                .children(role),
+        )
+        .child(draw_behalf(one.on_behalf_of_user_id.as_deref(), behalf, cx))
 }
-pub fn behalf_of(name: &str, cx: &App) -> SharedString {
-    cx.text_with("approvals.onBehalfOf", &[("name", name.into())])
+/// For whom somebody decides, with their face where the sentence has their name.
+fn draw_behalf(id: Option<&str>, name: &str, cx: &App) -> Div {
+    let who = match id {
+        Some(id) => who_is(id, name, 18., cx).into_any_element(),
+        None => name.to_owned().into_any_element(),
+    };
+    told("approvals.onBehalfOf", "name", who, vec![], cx)
 }
 
 fn draw_decision(given: &Decision, cx: &App) -> Div {
@@ -201,42 +246,42 @@ fn draw_decision(given: &Decision, cx: &App) -> Div {
         .user_name
         .clone()
         .unwrap_or_else(|| given.user_id.clone());
-    let (ground, ink) = state_colors(&given.decision, &paint);
     let agent = given.decided_by_agent.as_ref().map(|agent| {
         let words = cx.text_with(
             "approvals.detail.decidedByAgent",
             &[("name", (&agent.name).into())],
         );
-        chip(
-            words,
-            paint.surface_container_high,
-            paint.on_surface_variant,
-        )
+        chip(words, paint.tertiary_container, paint.on_tertiary_container)
     });
+    let behalf = given
+        .on_behalf_of_name
+        .as_ref()
+        .map(|name| draw_behalf(given.on_behalf_of_user_id.as_deref(), name, cx));
+    let who = row()
+        .flex_wrap()
+        .gap(px(6.))
+        .font_weight(ows_ui::MEDIUM)
+        .text_size(px(13.))
+        .child(who_is(&given.user_id, &name, 20., cx))
+        .children(behalf);
     column()
         .gap(px(4.))
-        .p(px(12.))
-        .rounded(px(8.))
-        .bg(paint.surface_container)
+        .py(px(2.))
         .child(
             row()
                 .flex_wrap()
-                .gap(px(8.))
-                .child(person(&given.user_id, name.clone(), None, 24., cx))
-                .child(div().font_weight(ows_ui::MEDIUM).child(name))
-                .children(
-                    given
-                        .on_behalf_of_name
-                        .as_ref()
-                        .map(|name| quiet(behalf_of(name, cx), cx)),
-                )
-                .child(chip(
-                    cx.text(&format!("approvals.status.{}", given.decision)),
-                    ground,
-                    ink,
-                ))
-                .children(agent)
-                .child(quiet(cx.clock().long(given.decided_at), cx)),
+                .justify_between()
+                .gap(px(4.))
+                .text_color(paint.on_surface_variant)
+                .child(who)
+                .child(quiet(dated(given.decided_at, cx), cx).text_size(px(12.))),
+        )
+        .child(
+            row()
+                .flex_wrap()
+                .gap(px(6.))
+                .child(state_chip(&given.decision, cx))
+                .children(agent),
         )
         .children(
             given
@@ -246,66 +291,68 @@ fn draw_decision(given: &Decision, cx: &App) -> Div {
         )
 }
 
+/// Whether a model wrote it: that begins with the workspace's mark for it.
+fn of_a_model(words: &str) -> bool {
+    let mark = words.trim_start().strip_prefix("[AI");
+    mark.is_some_and(|rest| !rest.starts_with(|next: char| next.is_ascii_alphanumeric()))
+}
 pub fn draw_comment(comment: &Comment, cx: &App) -> Div {
     let paint = cx.paint();
     let system = comment.kind == "system" || comment.author_id.is_empty();
-    let face = if system {
-        row()
-            .justify_center()
-            .flex_none()
-            .size(px(28.))
-            .rounded_full()
-            .bg(paint.surface_container_high)
-            .child(symbol("info").size(px(16.)))
-            .into_any_element()
-    } else {
-        person(
-            &comment.author_id,
-            comment.author_name.clone(),
-            None,
-            28.,
-            cx,
-        )
-        .into_any_element()
+    let author = match system {
+        true => comment.author_name.clone().into_any_element(),
+        false => who_is(&comment.author_id, &comment.author_name, 20., cx).into_any_element(),
     };
-    // What a model wrote begins with the workspace's mark for it.
-    let model = comment.body.trim_start().starts_with("[AI");
-    row()
-        .items_start()
-        .gap(px(8.))
-        .child(face)
+    let badge = of_a_model(&comment.body).then(|| {
+        chip(
+            cx.text("approvals.aiDisclosure.badge"),
+            paint.secondary_container,
+            paint.on_secondary_container,
+        )
+    });
+    column()
+        .relative()
+        .gap(px(4.))
+        .px(px(12.))
+        .py(px(10.))
+        .rounded(px(8.))
+        .bg(paint.surface_tonal)
         .child(
-            column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(2.))
+            row()
+                .flex_wrap()
+                .justify_between()
+                .gap(px(6.))
+                .text_color(paint.on_surface_variant)
                 .child(
                     row()
-                        .flex_wrap()
-                        .gap(px(8.))
-                        .child(
-                            div()
-                                .font_weight(ows_ui::MEDIUM)
-                                .child(comment.author_name.clone()),
-                        )
-                        .children(model.then(|| {
-                            chip(
-                                cx.text("approvals.aiDisclosure.badge"),
-                                paint.surface_container_high,
-                                paint.on_surface_variant,
-                            )
-                        }))
-                        .child(quiet(cx.clock().long(comment.created_at), cx)),
+                        .gap(px(6.))
+                        .text_size(px(13.))
+                        .font_weight(FontWeight::BOLD)
+                        .child(author)
+                        .children(badge),
                 )
-                .child(div().child(comment.body.clone())),
+                .child(quiet(dated(comment.created_at, cx), cx).text_size(px(12.))),
         )
-        .relative()
+        .child(div().child(comment.body.clone()))
         .named(format!("comment {}", comment.body))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_model_wrote_is_marked() {
+        for words in [
+            "[AI-generated] The sum fits.",
+            " [AI \u{751f}\u{6210}] Fits.",
+        ] {
+            assert!(of_a_model(words), "{words}");
+        }
+        for words in ["[AIRPORT] taxi", "AI wrote this", ""] {
+            assert!(!of_a_model(words), "{words}");
+        }
+    }
 
     fn step(id: &str, order: i64, status: &str) -> Step {
         Step {

@@ -3,15 +3,16 @@
 use super::{OPERATORS, blank_condition, is_numeric, stop};
 use crate::{
     amount,
-    designer::{Designer, Kind},
-    edit::{self, is_on, list, text},
+    departments::Asks,
+    designer::{Designer, Kind, help, share, wrong},
+    edit::{self, ids, is_on, list, text},
 };
-use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, field, quiet, row, tiny_button},
+    parts::{Worded, column, field, quiet, row, small_button},
 };
 use serde_json::json;
 
@@ -32,18 +33,34 @@ impl Designer {
             .unwrap_or_default();
         let act = |name: String, word: &str, next: Value, cx: &mut Context<Self>| {
             let to = path.to_owned();
-            tiny_button(SharedString::from(name.clone()))
+            small_button(SharedString::from(name.clone()))
                 .ghost()
-                .label(cx.text(word))
+                .worded(cx.text(word))
+                .text_color(paint.primary)
                 .on_click(cx.listener(move |this, _, _, cx| this.put(&to, next.clone(), cx)))
                 .named(name)
         };
-        let group = || {
+        // What it is stands in its line, as the page's field sets have it.
+        let group = |title: SharedString| {
             column()
-                .gap(px(8.))
-                .p(px(10.))
+                .relative()
+                .mt(px(8.))
+                .gap(px(10.))
+                .px(px(10.))
+                .pt(px(16.))
+                .pb(px(10.))
                 .rounded(px(8.))
-                .bg(paint.surface_container)
+                .border_1()
+                .border_color(paint.outline_variant)
+                .child(
+                    div()
+                        .absolute()
+                        .top(px(-10.))
+                        .left(px(8.))
+                        .px(px(4.))
+                        .bg(paint.surface_tonal)
+                        .child(title),
+                )
         };
         match text(&expression, "/kind") {
             "not" => {
@@ -54,8 +71,7 @@ impl Designer {
                     expression["condition"].clone(),
                     cx,
                 );
-                group()
-                    .child(quiet(cx.text("approvals.routing.not"), cx))
+                group(cx.text("approvals.routing.not"))
                     .child(inside)
                     .child(row().child(back))
             }
@@ -81,16 +97,13 @@ impl Designer {
                         next,
                         cx,
                     );
-                    row()
-                        .items_start()
-                        .gap(px(8.))
-                        .child(div().flex_1().min_w_0().child(self.draw_condition(
-                            &format!("{path}/conditions/{at}"),
-                            window,
-                            cx,
-                        )))
-                        // As high as the line of fields it stands beside.
-                        .child(row().h(px(36.)).child(remove))
+                    let place = format!("{path}/conditions/{at}");
+                    column()
+                        .pb(px(6.))
+                        .border_b_1()
+                        .border_color(paint.outline_variant)
+                        .child(self.draw_condition(&place, window, cx))
+                        .child(row().child(remove))
                 });
                 let all: Vec<_> = all.collect();
                 let mut more = expression.clone();
@@ -101,8 +114,8 @@ impl Designer {
                     more,
                     cx,
                 );
-                group()
-                    .child(row().child(join))
+                group(cx.text("approvals.author.group"))
+                    .child(join)
                     .children(all)
                     .child(row().child(more))
             }
@@ -118,9 +131,9 @@ impl Designer {
                 let round = act(format!("not {path}"), "approvals.routing.not", round, cx);
                 let line = self.draw_comparison(path, &expression, window, cx);
                 column()
-                    .gap(px(4.))
+                    .gap(px(10.))
                     .child(line)
-                    .child(row().gap(px(4.)).child(both).child(round))
+                    .child(row().flex_wrap().gap(px(4.)).child(both).child(round))
             }
         }
     }
@@ -238,14 +251,13 @@ impl Designer {
                 several: operator == "in",
             };
             let hint = cx.text("approvals.designer.condValue");
-            self.line(&place, kind, hint, window, cx).w(px(160.))
+            self.line(&place, kind, hint, window, cx)
         };
-        row()
-            .flex_wrap()
+        column()
             .gap(px(8.))
             .child(
                 div()
-                    .font_weight(ows_ui::MEDIUM)
+                    .font_weight(FontWeight::BOLD)
                     .child(cx.text("approvals.routing.if")),
             )
             .child(what)
@@ -269,6 +281,10 @@ impl Designer {
             text(&target, "/kind").to_owned()
         };
         let several = amount::asks_several(&target);
+        let label = self.advanced.then(|| {
+            let line = self.line(&format!("{place}/label"), Kind::Text, "", window, cx);
+            share(1., field(cx.text("approvals.detail.stepLabel"), line, cx))
+        });
         let who = self.advanced.then(|| {
             let kinds = self.targets(&kind, cx);
             let to = place.to_owned();
@@ -285,7 +301,10 @@ impl Designer {
                 });
             };
             let button = self.choice(format!("at {path}/kind"), &kind, kinds, act, cx);
-            field(cx.text("approvals.designer.targetKind"), button, cx)
+            share(
+                1.2,
+                field(cx.text("approvals.designer.targetKind"), button, cx),
+            )
         });
         let mode = several.then(|| {
             let words = [
@@ -293,34 +312,30 @@ impl Designer {
                 ("all", "approvals.mode.all"),
             ];
             let now = text(&self.design, &format!("{place}/mode")).to_owned();
-            field(
-                cx.text("approvals.designer.stepMode"),
-                self.word(&format!("{place}/mode"), &now, &words, cx),
-                cx,
-            )
+            let mode = self.word(&format!("{place}/mode"), &now, &words, cx);
+            share(1., field(cx.text("approvals.designer.stepMode"), mode, cx))
         });
         let level = (self.advanced && kind == "manager").then(|| {
             let line = self.line(&format!("{path}/level"), Kind::Number, "1", window, cx);
-            field(cx.text("approvals.routing.level"), line.w(px(80.)), cx)
+            field(cx.text("approvals.routing.level"), line, cx)
+                .flex_none()
+                .w(px(140.))
         });
-        let help = self.advanced.then(|| {
+        let what = self.advanced.then(|| {
             let words = if by_amount {
                 "approvals.author.until_approval_limit".to_owned()
             } else {
                 format!("approvals.author.help.{kind}")
             };
-            quiet(cx.text(&words), cx)
+            help(cx.text(&words), cx)
         });
         let rule = several.then(|| {
             let all = text(&self.design, &format!("{place}/mode")) == "all";
-            quiet(
-                cx.text(if all {
-                    "approvals.author.all"
-                } else {
-                    "approvals.author.any_one"
-                }),
-                cx,
-            )
+            let words = match all {
+                true => "approvals.author.all",
+                false => "approvals.author.any_one",
+            };
+            help(cx.text(words), cx)
         });
         let one_of = |this: &Self,
                       name: &str,
@@ -340,34 +355,50 @@ impl Designer {
             this.choice(format!("at {path}/{name}"), &now, choices, act, cx)
         };
         let settings = match kind.as_str() {
-            "users" => Some(self.people(
-                &format!("{path}/userIds"),
-                cx.text("approvals.detail.pickApproverPlaceholder"),
-                window,
-                cx,
-            )),
+            "users" => {
+                let place = format!("{path}/userIds");
+                let hint = cx.text("approvals.detail.pickApproverPlaceholder");
+                let people = self.people(&place, hint, window, cx);
+                let nobody = list(&self.design, &place).is_empty();
+                let nobody = nobody.then(|| wrong(cx.text("approvals.designer.chooseUser"), cx));
+                Some(column().gap(px(8.)).child(people).children(nobody))
+            }
             "department_heads" => {
-                let add = cx.text("approvals.form.selectDepartment");
-                let chosen = self.several(
-                    &format!("{path}/departmentIds"),
-                    &self.departments(cx),
-                    add,
-                    cx,
-                );
+                let place = format!("{path}/departmentIds");
+                let asks = Asks {
+                    label: cx.text("approvals.target.department_heads"),
+                    several: true,
+                    least_heads: 2,
+                    ..Default::default()
+                };
+                let (chosen, to) = (ids(&self.design, &place), place.clone());
+                let act = move |this: &mut Self, ids: Vec<String>, cx: &mut Context<Self>| {
+                    this.put(&to, ids, cx)
+                };
                 Some(
                     column()
-                        .gap(px(6.))
-                        .child(chosen)
+                        .gap(px(8.))
+                        .child(self.department(&place, chosen, asks, act, cx))
                         .child(quiet(cx.text("approvals.setup.departments"), cx)),
                 )
             }
-            "department_head" => Some(one_of(
-                self,
-                "departmentId",
-                "approvals.author.requesterDept",
-                self.departments(cx),
-                cx,
-            )),
+            "department_head" => {
+                let place = format!("{path}/departmentId");
+                let asks = Asks {
+                    label: cx.text("approvals.target.department_head"),
+                    empty: Some(cx.text("approvals.author.requesterDept")),
+                    least_heads: 1,
+                    ..Default::default()
+                };
+                let chosen = Some(text(&target, "/departmentId").to_owned());
+                let chosen = chosen.filter(|id| !id.is_empty()).into_iter().collect();
+                let to = place.clone();
+                let act = move |this: &mut Self, ids: Vec<String>, cx: &mut Context<Self>| {
+                    let id = ids.into_iter().next().map(Value::from);
+                    this.change(cx, |design| edit::put(design, &to, id));
+                };
+                Some(self.department(&place, chosen, asks, act, cx))
+            }
             "group" => Some(one_of(
                 self,
                 "groupId",
@@ -375,28 +406,27 @@ impl Designer {
                 self.group_names(),
                 cx,
             )),
-            "role" => Some(one_of(
-                self,
-                "roleId",
-                "approvals.author.noRole",
-                self.role_names(),
-                cx,
-            )),
+            "role" => {
+                let none = "approvals.author.noRole";
+                let role = one_of(self, "roleId", none, self.role_names(), cx);
+                Some(field(cx.text("approvals.designer.orgRole"), role, cx))
+            }
             "manager_chain" => Some(self.draw_stop(&format!("{path}/stopRule"), window, cx)),
             "amount" => Some(self.draw_limits(place, window, cx)),
             _ => None,
         };
+        let line = row()
+            .flex_wrap()
+            .items_start()
+            .gap(px(10.))
+            .children(label)
+            .children(who)
+            .children(mode)
+            .children(level);
         column()
-            .gap(px(8.))
-            .child(
-                row()
-                    .items_start()
-                    .gap(px(16.))
-                    .children(who)
-                    .children(mode)
-                    .children(level),
-            )
-            .children(help)
+            .gap(px(10.))
+            .children((self.advanced || several).then_some(line))
+            .children(what)
             .children(rule)
             .children(settings)
     }
@@ -415,29 +445,16 @@ impl Designer {
             this.put(&to, stop(&kind), cx);
         };
         let button = self.choice(format!("at {path}/kind"), &kind, kinds.into(), act, cx);
+        let mut number = |name: &str, word: &str, hint: &'static str, cx: &mut Context<Self>| {
+            let line = self.line(&format!("{path}/{name}"), Kind::Number, hint, window, cx);
+            let line = field(cx.text(word), line, cx).flex_none().w(px(140.));
+            row().child(line)
+        };
         let detail = match kind.as_str() {
-            "levels" => {
-                let line = self
-                    .line(&format!("{path}/maxLevels"), Kind::Number, "2", window, cx)
-                    .w(px(80.));
-                field(cx.text("approvals.designer.maxLevels"), line, cx)
-            }
-            "until_department_level" => {
-                let line = self
-                    .line(
-                        &format!("{path}/targetDepth"),
-                        Kind::Number,
-                        "1",
-                        window,
-                        cx,
-                    )
-                    .w(px(80.));
-                field(cx.text("approvals.author.depth"), line, cx)
-            }
+            "levels" => number("maxLevels", "approvals.designer.maxLevels", "2", cx),
+            "until_department_level" => number("targetDepth", "approvals.author.depth", "1", cx),
             _ => {
-                let title = self
-                    .line(&format!("{path}/title"), Kind::Text, "", window, cx)
-                    .w(px(220.));
+                let title = self.line(&format!("{path}/title"), Kind::Text, "", window, cx);
                 let role = text(&rule, "/roleId").to_owned();
                 let none = (String::new(), cx.text("approvals.author.noRole"));
                 let to = format!("{path}/roleId");
@@ -461,21 +478,28 @@ impl Designer {
                     cx,
                 );
                 column()
-                    .gap(px(8.))
+                    .gap(px(10.))
                     .child(
                         row()
+                            .flex_wrap()
                             .items_start()
-                            .gap(px(16.))
-                            .child(field(cx.text("approvals.author.title"), title, cx))
-                            .child(field(cx.text("approvals.designer.orgRole"), role, cx)),
+                            .gap(px(10.))
+                            .child(share(
+                                1.,
+                                field(cx.text("approvals.author.title"), title, cx),
+                            ))
+                            .child(share(
+                                1.,
+                                field(cx.text("approvals.designer.orgRole"), role, cx),
+                            )),
                     )
                     .child(head)
             }
         };
         column()
-            .gap(px(8.))
+            .gap(px(10.))
             .child(field(cx.text("approvals.designer.stopRule"), button, cx))
-            .child(quiet(cx.text(&format!("approvals.author.{kind}")), cx))
+            .child(help(cx.text(&format!("approvals.author.{kind}")), cx))
             .child(detail)
     }
 }

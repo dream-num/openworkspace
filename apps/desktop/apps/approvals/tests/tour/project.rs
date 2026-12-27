@@ -28,15 +28,17 @@ fn asks_for_a_project() {
         };
         let to = new_for_atlas(&mut tour);
         tour.update(|window, cx| open(to, window, cx));
-        tour.wait("find-template");
-        settle(&mut tour);
-        tour.click("find-template");
-        tour.write("time with");
-        tour.wait("template Time with a customer");
-        settle(&mut tour);
-        tour.keys("enter");
+        // The first template is open at once, and another is chosen over it.
         tour.wait("paper");
-        tour.wait("project file Supplier offer.txt");
+        settle(&mut tour);
+        pick(
+            &mut tour,
+            "paper",
+            "request-template",
+            "Time with a customer",
+        );
+        tour.wait("field Customer");
+        reach(&mut tour, "paper", "project file Supplier offer.txt");
         settle(&mut tour);
         tour.shot("paper");
         press(&mut tour, "paper", "field Customer");
@@ -65,7 +67,7 @@ fn asks_for_a_project() {
         tour.write(&title);
         tour.click("send");
         tour.wait(&format!("request {title}"));
-        tour.wait("request-menu");
+        tour.wait("facts");
         settle(&mut tour);
         tour.shot("sent");
     }

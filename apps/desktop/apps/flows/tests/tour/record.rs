@@ -46,8 +46,9 @@ fn record(look: &str, language: Language) {
     let trace = Route::of(["flows", "traces"])
         .with("correlation", correlation.as_str().expect("a correlation"));
     tour.update(|window, cx| ows_ui::open(trace, window, cx));
+    // It may stand under many a trace.
     let line = format!("record {id}");
-    tour.wait(&line);
+    tour.bring(&line);
     tour.shot("touched");
     tour.click(&line);
     tour.wait("record");
@@ -59,7 +60,7 @@ fn record(look: &str, language: Language) {
     tour.click("open-record");
     assert_eq!(tour.opened(), ["https://warehouse.example/orders/4711"]);
     tour.click("open-trace");
-    tour.wait(&line);
+    tour.bring(&line);
     tour.click(&line);
     tour.wait("record");
 

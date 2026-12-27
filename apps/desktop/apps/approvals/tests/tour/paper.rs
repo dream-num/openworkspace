@@ -28,8 +28,8 @@ fn writes_a_request() {
             settle(&mut tour);
         }
         tour.shot("paper");
-        // Going on with gaps shows them.
-        press(&mut tour, "paper", "section-after");
+        // To send it with gaps shows them.
+        tour.click("send");
         settle(&mut tour);
         tour.shot("gaps");
         press(&mut tour, "paper", "request-title");
@@ -38,11 +38,27 @@ fn writes_a_request() {
         press(&mut tour, "paper", "field Event");
         tour.write("Summer meeting");
         press(&mut tour, "paper", "field Reason");
-        tour.write("Everyone meets once a year.");
-        press(&mut tour, "paper", "field Day");
+        tour.write("Everyone meets ");
+        tour.keys("cmd-b");
+        tour.write("once a year");
+        tour.keys("cmd-b enter");
+        tour.click("format_list_bulleted field Reason");
+        tour.write("in June");
+        tour.keys("enter");
+        tour.write("by train");
+        tour.shot("reason");
+        tour.click("fullscreen field Reason");
         settle(&mut tour);
-        tour.shot("day");
-        in_the_month(&mut tour, "field Day");
+        tour.keys("enter enter");
+        tour.click("format_h2 field Reason large");
+        tour.write("Afterwards");
+        settle(&mut tour);
+        tour.shot("reason-large");
+        tour.click("fullscreen_exit field Reason large");
+        tour.wait_gone("field Reason large");
+        settle(&mut tour);
+        tour.shot("reason-kept");
+        some_day(&mut tour, "field Day");
         press(&mut tour, "paper", "field Start");
         tour.write("9:30");
         press(&mut tour, "paper", "field Budget");
@@ -72,7 +88,15 @@ fn writes_a_request() {
         tour.wait("found Grace Hopper");
         tour.shot("host");
         tour.click("found Grace Hopper");
-        pick(&mut tour, "paper", "field Department", "Engineering");
+        press(&mut tour, "paper", "field Department");
+        opens(&mut tour, "choose Engineering");
+        tour.shot("departments");
+        tour.click("choose Engineering");
+        settle(&mut tour);
+        if tour.sees("confirm") {
+            tour.click("confirm");
+            tour.wait_gone("confirm");
+        }
         press(&mut tour, "paper", "field Offers");
         settle(&mut tour);
         tour.shot("offers");
@@ -97,7 +121,7 @@ fn writes_a_request() {
         press(&mut tour, "paper", "remove-row 3");
         tour.wait_gone("remove-row 3");
         press(&mut tour, "paper", "How sure are you?: 4");
-        press(&mut tour, "paper", "field How important is it?");
+        press(&mut tour, "paper", "How important is it?: 4");
         press(&mut tour, "paper", "Rooms: Morning Large");
         press(&mut tour, "paper", "Rooms: Afternoon Small");
         press(&mut tour, "paper", "Equipment: Morning Screen");
@@ -107,6 +131,8 @@ fn writes_a_request() {
         press(&mut tour, "paper", "field The venue knows about it");
         settle(&mut tour);
         tour.shot("rest");
+        press(&mut tour, "paper", "fold copy-to");
+        settle(&mut tour);
         press(&mut tour, "paper", "copy-to");
         let name = ows_shell::testing::colleague(&mut tour);
         tour.write(&name);
@@ -116,7 +142,7 @@ fn writes_a_request() {
         tour.shot("end");
         tour.click("send");
         tour.wait(&format!("request {title}"));
-        tour.wait("request-menu");
+        tour.wait("facts");
         settle(&mut tour);
         tour.shot("sent");
     }

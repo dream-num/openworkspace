@@ -4,14 +4,13 @@
 use crate::{common::*, project::new_for_atlas};
 use ows_ui::{Route, tour::Tour};
 
-/// Finds the template and opens its paper with Enter. `between` is done right before.
-fn write_one(tour: &mut Tour, between: impl FnOnce(&mut Tour)) {
+/// Finds the template and opens its paper with Enter.
+fn write_one(tour: &mut Tour) {
     opens(tour, "find-template");
     tour.click("find-template");
     tour.write("customer");
     tour.wait("template Time with a customer");
     settle(tour);
-    between(tour);
     tour.keys("enter");
 }
 
@@ -37,21 +36,15 @@ fn says_that_nothing_answers() {
         tour.click(&request);
         again(&mut tour, &relay, "request", "leave-place");
 
-        let new = new_for_atlas(&mut tour);
         cut(&mut tour, &relay);
-        go(&mut tour, new);
+        go(&mut tour, Route::of(["approvals", "new"]));
         tour.wait("definitions-again");
         settle(&mut tour);
         tour.shot("definitions");
         relay.mend();
         tour.click("definitions-again");
         tour.wait_gone("definitions-again");
-        // Neither the way it goes nor what the project has comes.
-        write_one(&mut tour, |tour| cut(tour, &relay));
-        again(&mut tour, &relay, "way", "project file Supplier offer.txt");
-
-        go(&mut tour, Route::of(["approvals", "new"]));
-        write_one(&mut tour, |_| {});
+        write_one(&mut tour);
         tour.wait("paper");
         settle(&mut tour);
         reach(&mut tour, "paper", "link-requests");
@@ -60,10 +53,26 @@ fn says_that_nothing_answers() {
         again(&mut tour, &relay, "to-link", "find-request");
         tour.keys("escape");
         tour.wait_gone("find-request");
+        tour.click("cancel-paper");
+        tour.wait_gone("paper");
+
+        // Neither the way it goes nor what the project has comes.
+        let new = new_for_atlas(&mut tour);
+        cut(&mut tour, &relay);
+        go(&mut tour, new);
+        tour.wait("paper");
+        again(&mut tour, &relay, "way", "preview");
+        press(&mut tour, "paper", "retry");
+        tour.wait_gone("retry");
+        reach(&mut tour, "paper", "project file Supplier offer.txt");
+        tour.click("cancel-paper");
+        tour.wait_gone("paper");
 
         cut(&mut tour, &relay);
         go(&mut tour, Route::of(["approvals", "delegations"]));
-        again(&mut tour, &relay, "delegations", "agent-approve");
+        again(&mut tour, &relay, "delegations", "delegate");
+        tour.click("close-delegations");
+        tour.wait_gone("delegations-page");
         cut(&mut tour, &relay);
         go(&mut tour, Route::of(["approvals", "analytics"]));
         again(&mut tour, &relay, "analytics", "export");

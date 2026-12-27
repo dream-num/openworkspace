@@ -3,7 +3,7 @@
 
 use super::{
     Editor, Fact,
-    form::{hint, labeled, link, listed, of_reference, reference, wrong},
+    form::{hint, labeled, link, listed, of_reference, reference, round, soft, wrong},
     text::{Kind, Line},
 };
 use crate::{
@@ -13,15 +13,19 @@ use crate::{
         inputs::{self, Target},
         variables::types,
     },
+    told::Told,
 };
 use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
-use ows_api::Capability;
+use gpui_component::Disableable;
 use ows_ui::{
     Named, Paints, When, Words, Workspace, kind,
-    parts::{column, icon_button, row, symbol},
+    parts::{column, row, symbol},
 };
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::rc::Rc;
+
+/// How high the field for a link is, and a file that was chosen.
+const LINE: f32 = 40.;
 
 /// A field that holds files: which, how many, and where what is chosen goes.
 pub struct Files {
@@ -34,6 +38,12 @@ pub struct Files {
     /// How many it holds at most; none for a field of one file.
     pub many: Option<u64>,
     pub value: Value,
+}
+
+/// The file that a sync fills: its form says what is wrong with it at another place already, and has more room between
+/// the parts of a field.
+fn is_synced(key: &str) -> bool {
+    key.ends_with("/targetFileId")
 }
 
 /// The mark of a file; what holds others has the plain sign of a folder.
@@ -49,15 +59,6 @@ type Write = Rc<dyn Fn(&mut Editor, Option<Value>, &mut Context<Editor>)>;
 type Add = Rc<dyn Fn(&mut Editor, Value, &mut Context<Editor>)>;
 
 impl Editor {
-    fn files(&mut self, cx: &mut Context<Self>) -> Fact {
-        self.fact(ows_api::drive::FileList::ID, json!({}), cx)
-    }
-    pub(super) fn file_name(&mut self, id: &str, cx: &mut Context<Self>) -> Option<SharedString> {
-        let files = self.files(cx).ready()?;
-        let file = files.as_array()?.iter().find(|file| file["id"] == id)?;
-        file["name"].as_str().map(|name| name.to_owned().into())
-    }
-
     /// Chooses a file of the person's Drive by its name.
     pub(super) fn choose_file(
         &mut self,
@@ -124,12 +125,17 @@ impl Editor {
         } = files;
         let write: Write = Rc::new(write);
         let mark = if required { " *" } else { "" };
-        let mut form = column().w_full().gap(px(6.));
+        let gap = px(if is_synced(&key) {
+            super::data::GAP
+        } else {
+            4.
+        });
+        let mut form = column().w_full().gap(gap);
         form = form.children(said.map(|text| hint(text, cx)));
         // A variable may be the whole list.
         if let Some(whole) = reference(&value).filter(|_| many.is_some()) {
             let chip = self.chip(&key, &whole, cx, move |this, _, cx| write(this, None, cx));
-            return labeled(format!("{label}{mark}"), form.child(chip), cx);
+            return labeled(format!("{label}{mark}"), form.child(chip)).gap(gap);
         }
         let chosen = match &value {
             Value::String(text) if text.is_empty() => vec![],
@@ -166,49 +172,47 @@ impl Editor {
                 None if is_expression(text) => text.to_owned().into(),
                 None => cx.text("flows.drive.reference"),
             };
-            let sign = match file {
-                Some(file) if icon(file, cx) != "folder" => {
-                    let kind = file["kind"].as_str().unwrap_or_default();
-                    kind::mark(kind::of(kind, &title), 18., cx)
+            let sign = file.map(|file| {
+                let kind = file["kind"].as_str().unwrap_or_default();
+                match icon(file, cx) {
+                    "folder" => symbol("folder").size(px(20.)).into_any_element(),
+                    _ => kind::mark(kind::of(kind, &title), 20., cx),
                 }
-                Some(_) => symbol("folder").size(px(18.)).into_any_element(),
-                None => symbol("description").size(px(18.)).into_any_element(),
-            };
+            });
             let said = cx.text_with("flows.drive.remove", &[("name", title.to_string().into())]);
             let button = SharedString::from(format!("remove {name}"));
+            let cross = symbol("close").min_size(px(18.)).max_size(px(18.));
+            let remove = round(button.clone(), "close", said, cx)
+                .icon(cross)
+                .on_click(cx.listener(move |this, _, window, cx| remove(this, window, cx)));
+            let remove = self
+                .is_editable()
+                .then(|| div().relative().flex_none().child(remove).named(button));
+            let words = div().flex_1().min_w_0().truncate();
             form = form.child(
                 row()
+                    .relative()
+                    .min_h(px(LINE))
                     .gap(px(8.))
-                    .px(px(10.))
-                    .py(px(4.))
+                    .pl(px(12.))
+                    .pr(px(4.))
                     .rounded(px(8.))
-                    .bg(paint.surface_container)
-                    .child(sign)
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .child(ows_ui::cut::cut(title.clone())),
-                    )
-                    .when(self.is_editable(), |line| {
-                        line.child(
-                            icon_button(button.clone(), "close", said)
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    remove(this, window, cx);
-                                }))
-                                .named(button),
-                        )
-                    })
+                    .border_1()
+                    .border_color(paint.outline_variant)
+                    .bg(paint.surface)
+                    .children(sign)
+                    .child(words.child(ows_ui::cut::cut(title.clone())))
+                    .children(remove)
                     .named(format!("file {title}")),
             );
         }
         if lost {
             form = form.child(wrong(cx.text("flows.drive.unavailable"), cx));
         }
-        let problem = self.problem_at(&key, cx);
+        let problem = self.problem_at(&key, cx).filter(|_| !is_synced(&key));
         if !self.is_editable() {
-            return labeled(format!("{label}{mark}"), form, cx).children(problem);
+            let field = labeled(format!("{label}{mark}"), form);
+            return field.gap(gap).children(problem);
         }
         let room = many.map_or(chosen.is_empty(), |most| (chosen.len() as u64) < most);
         let (is_list, before) = (many.is_some(), chosen.clone());
@@ -223,31 +227,40 @@ impl Editor {
                 write(this, Some(next), cx);
             })
         };
+        let paste = format!("paste {key}");
+        if room || self.manual.contains_key(&paste) {
+            form = form.child(self.pasted(&key, target, &chosen, add.clone(), window, cx));
+        }
+        if room && target == Target::Folder {
+            form = form.children(self.drives(&key, known.as_deref(), add.clone(), cx));
+        }
         let choose_label = cx.text(match (target, room) {
             (Target::Folder, true) => "flows.drive.chooseFolder",
             (Target::Folder, false) => "flows.drive.changeFolder",
             (_, true) => "flows.drive.choose",
             (_, false) => "flows.drive.change",
         });
-        let mut actions = row().gap(px(4.)).flex_wrap();
+        let mut actions = row().gap(px(8.)).flex_wrap();
         if room || !is_list {
             let (more, known) = (add.clone(), chosen.clone());
             let name = SharedString::from(format!("choose {key}"));
-            actions = actions.child(
-                link(name.clone(), "folder", choose_label)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        let add = more.clone();
-                        this.choose_file(target, &known, window, cx, move |this, id, cx| {
-                            add(this, id, cx);
-                        });
-                    }))
-                    .named(name),
-            );
-            let paste = format!("paste {key}");
-            let (head, open) = self.unfolds(&paste, "link", cx.text("flows.drive.link"), cx);
-            actions = actions.child(head);
-            if open {
-                form = form.child(self.pasted(&paste, target, &chosen, add.clone(), window, cx));
+            let choose = soft(name.clone(), "folder", choose_label, cx);
+            let choose = choose.on_click(cx.listener(move |this, _, window, cx| {
+                let add = more.clone();
+                this.choose_file(target, &known, window, cx, move |this, id, cx| {
+                    add(this, id, cx);
+                });
+            }));
+            actions = actions.child(div().relative().child(choose).named(name));
+            if !room && !self.manual.contains_key(&paste) {
+                let name = SharedString::from(paste.clone());
+                let label = cx.text("flows.drive.link");
+                let button = soft(name.clone(), "link", label, cx);
+                let button = button.on_click(cx.listener(move |this, _, _, cx| {
+                    this.manual.insert(paste.clone(), String::new());
+                    cx.notify();
+                }));
+                actions = actions.child(div().relative().child(button).named(name));
             }
             // A list may be one variable as long as nothing else is in it.
             let whole = is_list && chosen.is_empty();
@@ -281,10 +294,39 @@ impl Editor {
                     }),
                 );
         }
-        labeled(format!("{label}{mark}"), form.child(actions), cx).children(problem)
+        let field = labeled(format!("{label}{mark}"), form.child(actions));
+        field.gap(gap).children(problem)
     }
 
-    /// A field for a link to a file of this workspace, which Enter takes.
+    /// The shared Drives, one of which a folder may be.
+    fn drives(
+        &self,
+        key: &str,
+        files: Option<&Value>,
+        add: Add,
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
+        let files = files?.as_array()?.iter();
+        let drives = files.filter(|file| file["kind"] == "project" && file["trashed"] != true);
+        let mut options: Vec<(String, SharedString)> = drives
+            .filter_map(|drive| {
+                let name = drive["name"].as_str()?.to_owned();
+                Some((drive["id"].as_str()?.to_owned(), name.into()))
+            })
+            .collect();
+        if options.is_empty() {
+            return None;
+        }
+        options.insert(0, (String::new(), cx.text("flows.folder.container")));
+        let name = format!("drive {key}");
+        Some(self.select(name, options, "", cx, move |this, id, _, cx| {
+            if !id.is_empty() {
+                add(this, id.into(), cx);
+            }
+        }))
+    }
+
+    /// A field for a link to a file of this workspace, which Enter or the button beside it takes.
     fn pasted(
         &mut self,
         key: &str,
@@ -294,56 +336,79 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let text = self.manual.get(key).cloned().unwrap_or_default();
-        let place = format!("wrong {key}");
-        let problem = self.manual.get(&place).cloned();
-        let (name, chosen) = (key.to_owned(), chosen.to_vec());
+        let at = key.to_owned();
+        let (place, wrongs) = (format!("link {key}"), format!("wrong {key}"));
+        let text = self.manual.get(&place).cloned().unwrap_or_default();
+        let problem = self.manual.get(&wrongs).cloned();
+        let is_empty = text.trim().is_empty();
+        let (key, chosen) = (key.to_owned(), chosen.to_vec());
+        let name = place.clone();
+        let take = Rc::new(move |this: &mut Self, cx: &mut Context<Self>| {
+            let text = this.manual.get(&name).cloned().unwrap_or_default();
+            if text.trim().is_empty() {
+                return;
+            }
+            let address = Workspace::of(cx).api.address().to_string();
+            let found = inputs::file_id(&text, &address);
+            let files = this.files(cx).ready();
+            let files = files.as_ref().and_then(|files| files.as_array());
+            let file = |id: &str| files?.iter().find(|file| file["id"] == id);
+            let refused = match &found {
+                None => Some("flows.drive.invalidLink"),
+                Some(id) if chosen.contains(&id.as_str().into()) => Some("flows.drive.duplicate"),
+                Some(id) => match file(id) {
+                    None => Some("flows.drive.unavailable"),
+                    Some(file) if !target.accepts(file) => Some("flows.drive.wrongKind"),
+                    Some(_) => None,
+                },
+            };
+            match (refused, found) {
+                // What was pasted stays, to be corrected.
+                (Some(refused), _) => {
+                    this.manual.insert(wrongs.clone(), refused.to_owned());
+                }
+                (None, Some(id)) => {
+                    for gone in [&name, &wrongs, &format!("paste {key}")] {
+                        this.manual.remove(gone);
+                    }
+                    add(this, id.into(), cx);
+                }
+                _ => {}
+            }
+            cx.notify();
+        });
+        let (enter, open) = (take.clone(), take);
+        let line = Line::new(&place, Kind::Draft, text.into())
+            .high(LINE)
+            .wrong(self.is_wrong(&at) && !is_synced(&at))
+            .hint(cx.text("flows.drive.paste"));
+        let (kept, wrongs) = (place.clone(), place.replacen("link", "wrong", 1));
         let typed = self.typed(
-            Line::new(&format!("link {key}"), Kind::Name, text.into())
-                .hint(cx.text("flows.drive.paste")),
+            line,
             move |this, value, cx| {
-                let text = value.as_ref().and_then(Value::as_str).unwrap_or_default();
-                if text.trim().is_empty() {
-                    return;
-                }
-                let address = Workspace::of(cx).api.address().to_string();
-                let found = inputs::file_id(text, &address);
-                let files = this.files(cx).ready();
-                let files = files.as_ref().and_then(|files| files.as_array());
-                let file = |id: &str| files?.iter().find(|file| file["id"] == id);
-                let refused = match &found {
-                    None => Some("flows.drive.invalidLink"),
-                    Some(id) if chosen.contains(&id.as_str().into()) => {
-                        Some("flows.drive.duplicate")
-                    }
-                    Some(id) => match file(id) {
-                        None => Some("flows.drive.unavailable"),
-                        Some(file) if !target.accepts(file) => Some("flows.drive.wrongKind"),
-                        Some(_) => None,
-                    },
+                let Some(text) = value.as_ref().and_then(Value::as_str) else {
+                    return enter(this, cx);
                 };
-                match (refused, found) {
-                    (Some(refused), _) => {
-                        // What was pasted stays, to be corrected.
-                        this.manual.insert(name.clone(), text.to_owned());
-                        this.manual.insert(place.clone(), refused.to_owned());
-                    }
-                    (None, Some(id)) => {
-                        this.manual.remove(&place);
-                        this.manual.remove(&name);
-                        add(this, id.into(), cx);
-                    }
-                    _ => {}
-                }
+                this.manual.insert(kept.clone(), text.to_owned());
+                this.manual.remove(&wrongs);
                 cx.notify();
             },
             window,
             cx,
         );
+        let name = SharedString::from(format!("open {place}"));
+        let button = link(name.clone(), "", cx.text("flows.table.open"), cx)
+            .px(px(10.))
+            .when(is_empty, |button| {
+                button.text_color(cx.paint().on_surface_disabled)
+            })
+            .disabled(is_empty)
+            .on_click(cx.listener(move |this, _, _, cx| open(this, cx)));
+        let button = div().relative().flex_none().child(button).named(name);
         column()
             .w_full()
             .gap(px(4.))
-            .child(typed)
+            .child(row().gap(px(8.)).child(typed.flex_1()).child(button))
             .children(problem.map(|id| wrong(cx.text(&id), cx)))
     }
 }

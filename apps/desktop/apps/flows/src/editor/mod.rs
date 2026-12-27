@@ -10,10 +10,11 @@ mod event;
 mod faces;
 mod fields;
 mod files;
-mod form;
+pub mod form;
 mod frame;
 mod guide;
 mod message;
+mod organization;
 mod outside;
 mod person;
 mod schedule;
@@ -23,25 +24,31 @@ mod starter;
 mod step;
 mod test;
 mod text;
+mod until;
+mod variables;
 mod webhook;
 
 use crate::{
     activity::Activity,
     catalog::Catalog,
     chart::{Act, Chart},
-    flow::{self, Flow, Plain},
+    flow::{self, Flow, Plain, needs_review},
     model::{
         put,
         tree::{self, Node, STARTER, Slot},
         variables::Variable,
     },
+    told::Told,
 };
 use futures_channel::oneshot;
 use gpui::{
-    AnyView, AppContext, Context, Entity, Global, KeyDownEvent, Pixels, SharedString, Subscription,
-    Task, Window, px,
+    AnyView, App, AppContext, Context, Entity, Global, KeyDownEvent, Pixels, SharedString,
+    Subscription, Task, Window, px,
 };
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::{
+    input::{InputEvent, InputState},
+    time_field::TimeFieldState,
+};
 use ows_api::Capability;
 use ows_api::automation::{
     DatasyncSchemaAcknowledge, FlowDelete, FlowGet, FlowTurnoff, FlowTurnon, FlowUpdate, FlowVerify,
@@ -60,7 +67,9 @@ use std::{
 };
 
 pub use frame::both;
+pub use outside::{is_connector, is_service};
 pub use sides::export;
+pub use starter::AGENT;
 
 /// What is shown beside the chart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,7 +106,7 @@ const ONE_CHANGE: Duration = Duration::from_millis(1500);
 /// tools need this much.
 pub const PANEL: Room = Room {
     least: 320.,
-    usual: 380.,
+    usual: 456.,
     most: 640.,
     content: 352.,
 };
@@ -151,12 +160,24 @@ pub struct Editor {
     /// The fields of the panel, each by what it writes.
     typed: HashMap<String, text::Typed>,
     turn: u64,
+    /// How often the flow was asked for.
+    asked: usize,
     /// What fields read from the server, by the call.
     facts: HashMap<String, Loaded<Rc<Value>>>,
     people: HashMap<String, person::Chosen>,
     /// Choices of the form that the definition does not keep, such as an address typed by hand.
     manual: HashMap<String, String>,
     message: Option<message::Draft>,
+    /// Hears of the accounts while they are looked after over the flow.
+    accounts: Option<Subscription>,
+    /// The field for the time a schedule runs at, and the time that it and the definition had last.
+    time: Option<(
+        Entity<TimeFieldState>,
+        Subscription,
+        Option<jiff::civil::Time>,
+    )>,
+    /// The fields for the moment a step waits until.
+    until: Option<until::Until>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -218,10 +239,14 @@ impl Editor {
             busy: false,
             typed: HashMap::new(),
             turn: 0,
+            asked: 0,
             facts: HashMap::new(),
             people: HashMap::new(),
             manual: HashMap::new(),
             message: None,
+            accounts: None,
+            time: None,
+            until: None,
             _subscriptions: subscriptions,
         };
         this.read(cx);
@@ -233,8 +258,20 @@ impl Editor {
         self.flow.ready().map(|flow| flow.name.clone().into())
     }
 
+    /// The person comes back to it: also what its fields offer may have changed meanwhile.
+    pub fn read_all(&mut self, cx: &mut Context<Self>) {
+        self.facts.clear();
+        self.read(cx);
+        cx.notify();
+    }
     fn read(&mut self, cx: &mut Context<Self>) {
-        cx.call::<Plain<FlowGet>>(json!({ "id": self.id }), |this, answer, cx| {
+        self.asked += 1;
+        let asked = self.asked;
+        cx.call::<Plain<FlowGet>>(json!({ "id": self.id }), move |this, answer, cx| {
+            // Of two that are on their way the one asked for first may come last.
+            if this.asked != asked {
+                return;
+            }
             let answer = answer.map(Flow::read);
             match answer {
                 Ok(Some(flow)) => this.took(flow, cx),
@@ -286,16 +323,23 @@ impl Editor {
             STARTER => tree::slot(""),
             pointer => tree::slot(pointer),
         };
-        self.variables = Rc::new(self.catalog.read(cx).variables(&self.definition, &slot));
+        // What starts a flow comes before everything that could be put into it.
+        self.variables = match self.selected.as_str() {
+            STARTER => Rc::default(),
+            _ => Rc::new(self.catalog.read(cx).variables(&self.definition, &slot)),
+        };
         self.faces(cx);
         cx.notify();
     }
     fn faces(&mut self, cx: &mut Context<Self>) {
-        let tested = self.test.as_ref().filter(|_| self.side == Side::Test);
-        let faces = tested.and_then(|test| test.read(cx).faces(&self.nodes, cx));
-        let faces = faces.unwrap_or_else(|| self.lines(cx));
+        let mut faces = self.lines(cx);
+        if let Some(test) = self.test.as_ref().filter(|_| self.side == Side::Test) {
+            test.read(cx).went(&self.nodes, &mut faces, cx);
+        }
+        let event = self.catalog.read(cx).starts(&self.definition).cloned();
         self.chart.update(cx, |chart, cx| {
-            chart.show(&self.definition, faces, cx);
+            let event = event.as_ref().map(|event| event.description.as_str());
+            chart.show(&self.definition, event, faces, cx);
         });
     }
 
@@ -532,7 +576,6 @@ impl Editor {
             Act::Select(pointer) => self.reveal(pointer, window, cx),
             Act::Insert(slot) => self.add(slot.clone(), window, cx),
             Act::Move(pointer, slot) => self.shift(&pointer.clone(), slot, window, cx),
-            Act::Copy(pointer) => self.duplicate(&pointer.clone(), window, cx),
             Act::Remove(pointer) => self.remove(&pointer.clone(), window, cx),
         }
     }
@@ -543,6 +586,7 @@ impl Editor {
         self.facts
             .retain(|_, fact| !matches!(fact, Loaded::Failed(_)));
         self.manual.clear();
+        (self.time, self.until) = (None, None);
         self.show(Side::Step, window, cx);
         self.draw(cx);
     }
@@ -563,8 +607,9 @@ impl Editor {
             chart.editable = side != Side::Test && self.is_editable();
             chart.select(shown, cx);
         });
+        // Another card may have been chosen during a test, and has other values to read.
         if was == Side::Test || side == Side::Test {
-            self.faces(cx);
+            self.draw(cx);
         }
         cx.notify();
     }
@@ -587,17 +632,6 @@ impl Editor {
         );
         if let Some(moved) = moved {
             self.reveal(&moved, window, cx);
-        }
-    }
-    fn duplicate(&mut self, pointer: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let mut copied = None;
-        self.change(
-            "",
-            |definition| copied = tree::copy(definition, pointer),
-            cx,
-        );
-        if let Some(copied) = copied {
-            self.reveal(&copied, window, cx);
         }
     }
     fn remove(&mut self, pointer: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -658,6 +692,15 @@ impl Editor {
         if self.busy || !on && !self.may_run() {
             return;
         }
+        let reviewed = needs_review(&self.definition);
+        let reviewed = reviewed || self.flow.ready().is_some_and(|flow| flow.service.is_some());
+        if !on && reviewed {
+            // It runs as an account of the organization, which is chosen first.
+            if self.manages_flows(cx) {
+                self.settle_organization(window, cx);
+            }
+            return;
+        }
         self.busy = true;
         self.problem = None;
         cx.notify();
@@ -669,6 +712,8 @@ impl Editor {
             match answer {
                 Ok(flow) => {
                     if let Some(flow) = Flow::read(flow) {
+                        // What was asked for before knows nothing of it.
+                        this.asked += 1;
                         this.flow = Loaded::Ready(flow);
                     }
                     let id = if on {
@@ -695,12 +740,43 @@ impl Editor {
             cx.call_in::<Plain<FlowTurnon>>(window, input, answered);
         }
     }
+    /// Whether the person looks after the flows of the organization.
+    fn manages_flows(&mut self, cx: &mut Context<Self>) -> bool {
+        self.has_duty(&["automation.flows.manage", "admin.services.manage"], cx)
+    }
+    fn settle_organization(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(flow) = self.flow.ready() else {
+            return;
+        };
+        let view = organization::open(flow, self.revision, window, cx);
+        cx.subscribe(&view, |this, _, settled: &organization::Settled, cx| {
+            this.flow = Loaded::Ready(settled.0.clone());
+            cx.notify();
+        })
+        .detach();
+    }
     fn trash(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let input = json!({ "id": self.id });
         cx.call_in::<Plain<FlowDelete>>(window, input, |this, answer, window, cx| match answer {
             Ok(_) => {
                 this.saved = this.edit;
+                let id = this.id.clone();
+                // What is said stays where the person goes on: not in a window that closes with the flow.
+                match apart::client(cx).filter(|_| apart::is_apart(window, cx)) {
+                    Some(client) => {
+                        let said = move |_, window: &mut Window, cx: &mut App| {
+                            crate::flow::trashed(id, window, cx);
+                        };
+                        client.update(cx, said).ok();
+                    }
+                    None => crate::flow::trashed(id, window, cx),
+                }
+                let is_apart = apart::is_apart(window, cx);
                 apart::closes(window, cx);
+                // The list it was in, whichever place it was opened from.
+                if !is_apart {
+                    ows_ui::open(ows_ui::Route::of(["flows", "mine"]), window, cx);
+                }
             }
             Err(error) => toast_problem(&error, window, cx),
         });
@@ -750,7 +826,15 @@ impl Editor {
         cx.stop_propagation();
     }
 
-    /// Something a field reads from the server: asked once, when the field is first drawn.
+    fn forget(&mut self, id: &str) {
+        self.facts.retain(|name, _| !name.starts_with(id));
+    }
+}
+
+impl Told for Editor {
+    fn catalog(&self) -> &Entity<Catalog> {
+        &self.catalog
+    }
     fn fact(&mut self, id: &'static str, input: Value, cx: &mut Context<Self>) -> Fact {
         let name = format!("{id} {input}");
         if let Some(fact) = self.facts.get(&name) {
@@ -774,19 +858,16 @@ impl Editor {
         );
         Fact::Waiting
     }
-    fn forget(&mut self, id: &str) {
-        self.facts.retain(|name, _| !name.starts_with(id));
-    }
 }
 
 #[derive(Clone, Debug)]
-enum Fact {
+pub enum Fact {
     Waiting,
     Ready(Rc<Value>),
     Failed,
 }
 impl Fact {
-    fn ready(self) -> Option<Rc<Value>> {
+    pub fn ready(self) -> Option<Rc<Value>> {
         match self {
             Self::Ready(value) => Some(value),
             _ => None,

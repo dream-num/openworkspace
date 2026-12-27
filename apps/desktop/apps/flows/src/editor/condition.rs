@@ -3,7 +3,7 @@
 
 use super::{
     Editor,
-    form::link,
+    form::{boxed, hint, labeled, link, waits, waits_to_choose},
     text::{Kind, Line},
 };
 use crate::model::{
@@ -12,10 +12,11 @@ use crate::model::{
     tree::Filter,
     variables::{schema_of, types},
 };
-use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, Entity, SharedString, Window, div, prelude::*, px};
+use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, quiet, row},
+    parts::{base_button, column, menu_choice, row, symbol},
 };
 use serde_json::{Value, json};
 use std::rc::Rc;
@@ -42,6 +43,36 @@ fn place(operator: Operator) -> String {
     at.unwrap_or_default().to_string()
 }
 
+/// The arrow at the end of a field that opens what may be typed there, seen while the pointer is over the field.
+fn offers_of(
+    view: Entity<Editor>,
+    names: Vec<String>,
+    held: String,
+    chosen: impl Fn(&mut Editor, &str, &mut Context<Editor>) + 'static,
+) -> Div {
+    let chosen = Rc::new(chosen);
+    let arrow = base_button("filter-fields arrow")
+        .ghost()
+        .size(px(32.))
+        .p_0()
+        .icon(symbol("arrow_drop_down").size(px(16.)));
+    let menu = arrow.dropdown_menu_with_anchor(gpui::Anchor::TopRight, move |menu, _, _| {
+        let menu = menu.scrollable(true).max_h(px(320.));
+        names.iter().fold(menu, |menu, name| {
+            let (view, chosen, of) = (view.clone(), chosen.clone(), name.clone());
+            let line = menu_choice(format!("choose {name}"), name.clone(), *name == held);
+            menu.item(line.on_click(move |_, _, cx| {
+                view.update(cx, |this, cx| chosen(this, &of, cx));
+            }))
+        })
+    });
+    let shown = div().relative().child(menu).named("filter-fields");
+    row()
+        .invisible()
+        .group_hover("field", |end| end.visible())
+        .child(shown)
+}
+
 impl Editor {
     pub(super) fn condition(
         &mut self,
@@ -65,11 +96,11 @@ impl Editor {
             window,
             cx,
         );
-        let button = link("simple", "refresh", cx.text("flows.panel.simpleCondition"))
+        let button = link("simple", "", cx.text("flows.panel.simpleCondition"), cx)
             .on_click(cx.listener(move |this, _, _, cx| simple(this, UNFINISHED.to_owned(), cx)));
         column()
             .w_full()
-            .gap(px(6.))
+            .gap(px(4.))
             .child(typed)
             .child(row().child(button.named("simple")))
     }
@@ -101,24 +132,31 @@ impl Editor {
             )
         };
         let several = rules.rows.len() > 1;
-        let mut form = column().w_full().gap(px(10.));
+        // The outermost rules stand in a box, a group of them in the one it is in, along a line.
+        let mut form = if depth == 1 {
+            boxed(cx)
+        } else {
+            column().w_full().min_w_0().gap(px(8.))
+        };
         if rules.always {
-            form = form.child(quiet(cx.text("flows.condition.always"), cx));
+            form = form.child(hint(cx.text("flows.condition.always"), cx));
         }
         if several {
             let modes = [
                 (Join::All, "all", "flows.condition.all"),
                 (Join::Any, "any", "flows.condition.any"),
             ];
-            form = form.child(row().gap(px(6.)).children(modes.map(|(mode, name, label)| {
+            let modes = modes.map(|(mode, name, label)| {
                 let (parts, write) = (parts.clone(), write.clone());
                 let name = format!("{name} {key}");
-                crate::draw::pill(name, cx.text(label), mode == join, cx).when(editable, |pill| {
+                let pill = crate::home::choice(name, cx.text(label), mode == join, cx);
+                pill.when(editable, |pill| {
                     pill.on_click(cx.listener(move |this, _, _, cx| {
                         write(this, condition::joined(&parts, mode), cx);
                     }))
                 })
-            })));
+            });
+            form = form.child(row().flex_wrap().gap(px(8.)).children(modes));
         }
         for (at, rule) in rules.rows.iter().enumerate() {
             let number = [("index", (at + 1).into())];
@@ -127,26 +165,20 @@ impl Editor {
             let remove = |id: &str, cx: &mut Context<Self>| {
                 (several && editable).then(|| {
                     let name = format!("drop {place}");
-                    link(name.clone(), "delete", cx.text(id))
+                    link(name.clone(), "delete", cx.text(id), cx)
                         .on_click(cx.listener(move |this, _, _, cx| remove(this, at, None, cx)))
                         .named(name)
                 })
             };
             let head = |label: SharedString| {
-                row().justify_between().child(
+                row().w_full().justify_between().child(
                     div()
                         .text_size(px(12.))
-                        .font_weight(ows_ui::MEDIUM)
+                        .line_height(px(16.))
                         .text_color(paint.on_surface_variant)
                         .child(label),
                 )
             };
-            let card = column()
-                .w_full()
-                .gap(px(8.))
-                .p(px(12.))
-                .rounded(px(8.))
-                .bg(cx.paint().surface_container_low);
             form = form.child(match rule {
                 Row::Group(inner) => {
                     let label = cx.text_with("flows.condition.group", &number);
@@ -155,7 +187,15 @@ impl Editor {
                         with(this, at, Some(format!("({})", body(&when))), cx);
                     });
                     let head = head(label).children(remove("flows.condition.removeGroup", cx));
-                    card.child(head)
+                    column()
+                        .w_full()
+                        .gap(px(8.))
+                        .py(px(8.))
+                        .pl(px(if depth == 1 { 10. } else { 6. }))
+                        .border_l_2()
+                        .border_color(paint.primary)
+                        .bg(paint.surface_container_low)
+                        .child(head)
                         .child(self.rules(&place, inner, write, depth + 1, window, cx))
                 }
                 Row::One(rule) => {
@@ -168,7 +208,20 @@ impl Editor {
                         with(this, at, Some(body(&when).to_owned()), cx);
                     };
                     let head = head(label).children(remove("flows.condition.remove", cx));
-                    card.child(head)
+                    let after = matches!(
+                        at.checked_sub(1).map(|at| &rules.rows[at]),
+                        Some(Row::One(_))
+                    );
+                    column()
+                        .w_full()
+                        .gap(px(4.))
+                        // One rule after another is told from it by a line.
+                        .when(after, |rule| {
+                            rule.pt(px(8.))
+                                .border_t_1()
+                                .border_color(paint.outline_variant)
+                        })
+                        .child(head)
                         .child(self.rule(&place, rule, Rc::new(write), window, cx))
                 }
             });
@@ -179,7 +232,7 @@ impl Editor {
         let add = |id: &str, name: &str, part: String, cx: &mut Context<Self>| {
             let (parts, write) = (parts.clone(), write.clone());
             let name = format!("{name} {key}");
-            link(name.clone(), "add", cx.text(id))
+            link(name.clone(), "add", cx.text(id), cx)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let mut parts = parts.as_ref().clone();
                     parts.push(part.clone());
@@ -191,24 +244,13 @@ impl Editor {
             Join::All => "(() or ())",
             Join::Any => "(() and ())",
         };
-        form.child(
-            row()
-                .gap(px(4.))
-                .child(add(
-                    "flows.condition.add",
-                    "add-rule",
-                    body(UNFINISHED).to_owned(),
-                    cx,
-                ))
-                .when(depth < DEEPEST, |actions| {
-                    actions.child(add(
-                        "flows.condition.addGroup",
-                        "add-group",
-                        group.to_owned(),
-                        cx,
-                    ))
-                }),
-        )
+        let rule = body(UNFINISHED).to_owned();
+        let actions = row().flex_wrap().gap(px(4.));
+        let actions = actions.child(add("flows.condition.add", "add-rule", rule, cx));
+        form.child(actions.when(depth < DEEPEST, |actions| {
+            let group = group.to_owned();
+            actions.child(add("flows.condition.addGroup", "add-group", group, cx))
+        }))
     }
 
     /// One rule: a variable, how it is compared, and with what.
@@ -251,17 +293,29 @@ impl Editor {
                 write(this, condition::write(&next, false, text), cx);
             },
         );
-        let form = column().w_full().gap(px(8.));
         let left = format!("left {key}");
+        let compared = |how: Div, with: Option<Div>, cx: &Context<Self>| {
+            let with = with.map(|with| labeled(cx.text("flows.panel.compareWith"), with));
+            let form = column().w_full().gap(px(8.)).mt(px(8.));
+            form.child(labeled(cx.text("flows.panel.operator"), how))
+                .children(with)
+        };
+        let form = column().w_full().gap(px(4.));
         let Some(reference) = &rule.left else {
             let (set, rule) = (set.clone(), rule.clone());
+            // Both wait for the variable.
+            let how = waits_to_choose(cx.text(rule.operator.label()), cx);
+            let with = (rule.operator != Operator::Empty).then(|| waits(rule.right.clone(), cx));
+            let compared = compared(how, with, cx);
             let pick = move |this: &mut Self, one, _: &mut Window, cx: &mut Context<Self>| {
                 let mut next = rule.clone();
                 next.left = Some(one);
                 next.missing = false;
                 set(this, next, cx);
             };
-            return form.children(self.variable(&left, &Value::Null, false, cx, pick));
+            return form
+                .children(self.variable(&left, &Value::Null, false, cx, pick))
+                .child(compared);
         };
         let (clear, cleared) = (set.clone(), rule.clone());
         let chip = self.chip(&left, reference, cx, move |this, _, cx| {
@@ -269,23 +323,22 @@ impl Editor {
             next.left = None;
             clear(this, next, cx);
         });
-        let (compare, compared) = (set.clone(), rule.clone());
+        let (compare, before) = (set.clone(), rule.clone());
         let how = self.select(
             format!("operator {key}"),
             operators(cx),
             &place(rule.operator),
             cx,
             move |this, chosen, _, cx| {
-                let mut next = compared.clone();
+                let mut next = before.clone();
                 next.operator = operator(&chosen);
                 compare(this, next, cx);
             },
         );
-        let line = row().gap(px(6.)).items_start().child(how);
         let right = format!("right {key}");
         let equal = matches!(rule.operator, Operator::Is | Operator::IsNot);
-        let line = if rule.operator == Operator::Empty {
-            line
+        let with = if rule.operator == Operator::Empty {
+            None
         } else if yes_or_no && !rule.quoted && equal {
             let options = vec![
                 (String::new(), "\u{2014}".into()),
@@ -293,7 +346,7 @@ impl Editor {
                 ("false".to_owned(), cx.text("flows.panel.no")),
             ];
             let rule = rule.clone();
-            line.child(self.select(
+            Some(self.select(
                 right,
                 options,
                 &rule.right.clone(),
@@ -313,8 +366,8 @@ impl Editor {
                 _ => json!(rule.right),
             };
             let rule = rule.clone();
-            let typed = self.typed(
-                Line::new(&right, kind, value).hint(cx.text("flows.panel.compareWith")),
+            Some(self.typed(
+                Line::new(&right, kind, value),
                 move |this, value, cx| {
                     let mut next = rule.clone();
                     next.right = match value {
@@ -326,10 +379,9 @@ impl Editor {
                 },
                 window,
                 cx,
-            );
-            line.child(typed.flex_1())
+            ))
         };
-        form.child(chip).child(line)
+        form.child(chip).child(compared(how, with, cx))
     }
 
     /// Keep some of a list: the list, a field of its items, and what the field must be.
@@ -340,10 +392,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        use super::{
-            faces::NO_LIST,
-            form::{labeled, reference},
-        };
+        use super::form::reference;
         let write = {
             let pointer = pointer.to_owned();
             Rc::new(
@@ -363,7 +412,7 @@ impl Editor {
             Some(list) => {
                 let (write, filter) = (write.clone(), filter.clone());
                 self.chip("list", &list, cx, move |this, _, cx| {
-                    let list = NO_LIST.to_owned();
+                    let list = crate::told::NO_LIST.to_owned();
                     write(
                         this,
                         Filter {
@@ -391,11 +440,8 @@ impl Editor {
                 div().children(pick)
             }
         };
-        let form = column().w_full().gap(px(14.)).child(labeled(
-            cx.text("flows.panel.filterList"),
-            source,
-            cx,
-        ));
+        let form = column().w_full().gap(px(16.)).mt(px(8.));
+        let form = form.child(labeled(cx.text("flows.panel.filterList"), source));
         let item = schema_of(&filter.list, &self.variables);
         let item = item.map(|list| list["items"].clone()).unwrap_or_default();
         let plain = condition::read(&filter.when, true).filter(|rule| {
@@ -424,7 +470,7 @@ impl Editor {
                 window,
                 cx,
             );
-            return form.child(labeled(cx.text("flows.panel.filterField"), typed, cx));
+            return form.child(typed);
         };
         let field = rule
             .left
@@ -468,35 +514,31 @@ impl Editor {
             )
         };
         let known = item["properties"].as_object().into_iter().flatten();
-        let known: Vec<_> = known
-            .map(|(name, _)| (name.clone(), SharedString::from(name.clone())))
-            .collect();
+        let known: Vec<String> = known.map(|(name, _)| name.clone()).collect();
         let (how, right) = (rule.operator, rule.right.clone());
-        // The names are known where the step that finds the list says them; others are typed.
-        let which = if known.is_empty() {
+        // The names that the step that finds the list says are offered at the end of the field; others are typed.
+        let which = {
+            let (offered, taken, kept) = (set.clone(), field.clone(), right.clone());
+            let offers = move |this: &Self, _: &str, cx: &mut Context<Self>| {
+                if known.is_empty() || !this.is_editable() {
+                    return None;
+                }
+                let view = cx.entity();
+                Some(offers_of(view, known, taken, move |this, field, cx| {
+                    offered(this, field, how, kept.clone(), cx);
+                }))
+            };
             let (set, right) = (set.clone(), right.clone());
-            self.typed(
+            self.typed_with(
                 Line::new("filter-field", Kind::Plain, field.clone().into())
                     .hint(cx.text("flows.panel.wholeItem")),
+                offers,
                 move |this, value, cx| {
                     let field = value.as_ref().and_then(Value::as_str).unwrap_or_default();
                     set(this, field, how, right.clone(), cx);
                 },
                 window,
                 cx,
-            )
-        } else {
-            let mut options = vec![(String::new(), cx.text("flows.panel.wholeItem"))];
-            options.extend(known);
-            let (set, right) = (set.clone(), right.clone());
-            self.select(
-                "filter-field",
-                options,
-                &field,
-                cx,
-                move |this, field, _, cx| {
-                    set(this, &field, how, right.clone(), cx);
-                },
             )
         };
         let (compare, of, same) = (set.clone(), field.clone(), right.clone());
@@ -508,8 +550,8 @@ impl Editor {
             move |this, chosen, _, cx| compare(this, &of, operator(&chosen), same.clone(), cx),
         );
         let form = form
-            .child(labeled(cx.text("flows.panel.filterField"), which, cx))
-            .child(labeled(cx.text("flows.panel.operator"), how_choice, cx));
+            .child(labeled(cx.text("flows.panel.filterField"), which))
+            .child(labeled(cx.text("flows.panel.operator"), how_choice));
         if how == Operator::Empty {
             return form;
         }
@@ -522,6 +564,6 @@ impl Editor {
             window,
             cx,
         );
-        form.child(labeled(cx.text("flows.panel.compareWith"), typed, cx))
+        form.child(labeled(cx.text("flows.panel.compareWith"), typed))
     }
 }

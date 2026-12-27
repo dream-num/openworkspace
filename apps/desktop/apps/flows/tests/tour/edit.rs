@@ -1,7 +1,8 @@
 //! A flow made from nothing, changed in every way the chart and the panel have, and thrown away again.
 
-use crate::{Server, begin, choose, fill, named, own_name, saved, take};
+use crate::{Server, begin, choose, fill, find, named, own_name, saved};
 use ows_ui::{Language, tour::Tour};
+use serde_json::json;
 use std::time::Duration;
 
 /// Begins a flow from nothing and names it.
@@ -16,7 +17,7 @@ pub fn make(tour: &mut Tour, what: &str) -> String {
 /// Puts a step in at a place of the chart, found by the words typed.
 pub fn add(tour: &mut Tour, place: &str, words: &str, entry: &str) {
     let place = format!("place {place}");
-    tour.wait(&place);
+    tour.bring(&place);
     tour.click(&place);
     tour.wait("search-steps");
     tour.write(if words.is_empty() { entry } else { words });
@@ -63,6 +64,7 @@ fn edit(look: &str, language: Language) {
     tour.click(&format!("variable {title}"));
     tour.pass(Duration::from_millis(500));
     tour.shot("variables");
+    tour.write("amount");
     tour.keys("enter");
     saved(&mut tour);
     tour.shot("filled");
@@ -71,8 +73,7 @@ fn edit(look: &str, language: Language) {
     tour.pass(Duration::from_millis(500));
     tour.shot("choice");
     let left = named(&tour, "variable left ");
-    tour.click(&left);
-    take(&mut tour, "$workflow.input.amount");
+    find(&mut tour, &left, "amount", "$workflow.input.amount");
     let operator = named(&tour, "operator ");
     choose(&mut tour, &operator, &language.text("flows.operator.more"));
     let right = named(&tour, "right ");
@@ -87,22 +88,31 @@ fn edit(look: &str, language: Language) {
     tour.click(&drop);
     saved(&mut tour);
     tour.shot("branches");
-    // Order, a copy, and what is undone.
-    tour.click("step itemCreate");
-    tour.wait("copy-step");
-    tour.click("copy-step");
+    // Order, another place, and what is undone.
+    add(&mut tour, "/do#2", "todos.item.create", "todos.item.create");
     tour.wait("step itemCreate2");
-    tour.click("move-down");
+    tour.click("move-up");
     saved(&mut tour);
     tour.shot("moved");
+    let order = || {
+        let steps = server.definition(&name).2["do"].clone();
+        let steps = steps.as_array().into_iter().flatten();
+        let names = steps.filter_map(|step| step.as_object()?.keys().next().cloned());
+        names.collect::<Vec<_>>()
+    };
+    assert_eq!(order(), ["itemCreate", "itemCreate2", "checkIf"]);
     tour.click("move-to");
+    tour.wait("to /do#0");
     tour.pass(Duration::from_millis(400));
     tour.shot("move-to");
-    tour.keys("escape");
+    tour.click("to /do#0");
+    tour.wait_gone("to /do#0");
+    saved(&mut tour);
+    assert_eq!(order(), ["itemCreate2", "itemCreate", "checkIf"]);
     tour.click("remove-step");
     tour.wait_gone("step itemCreate2");
     tour.click("undo");
-    tour.wait("step itemCreate2");
+    tour.bring("step itemCreate2");
     tour.click("redo");
     tour.wait_gone("step itemCreate2");
     saved(&mut tour);
@@ -111,9 +121,9 @@ fn edit(look: &str, language: Language) {
     assert!(choice.contains("$workflow.input.amount > 100"), "{choice}");
     let checked = server.call(
         "automation.flow.verify",
-        serde_json::json!({ "id": id, "revision": revision }),
+        json!({ "id": id, "revision": revision }),
     );
-    assert_eq!(checked["findings"], serde_json::json!([]), "{checked}");
+    assert_eq!(checked["findings"], json!([]), "{checked}");
     // What the flow keeps of itself.
     tour.click("more");
     tour.wait("versions");
@@ -129,6 +139,7 @@ fn edit(look: &str, language: Language) {
     tour.shot("export");
     let place = std::env::temp_dir().join(format!("{name}.yaml"));
     tour.answer([place.clone()]);
+    tour.wait("document");
     tour.click("save-document");
     tour.wait_gone("save-document");
     let kept = std::fs::read_to_string(&place).expect("the document is saved");
@@ -139,6 +150,22 @@ fn edit(look: &str, language: Language) {
     tour.shot("zoomed");
     tour.click("fit");
     throw_away(&mut tour);
+    // To the trash at once, as on the page: the message that says so takes it back.
+    tour.wait("toast");
+    tour.shot("trashed");
+    let is_there = |there: bool| {
+        let all = json!({ "format": "document" });
+        server.until("automation.flow.list", &all, |flows| {
+            let mut flows = flows.as_array().into_iter().flatten();
+            flows.any(|flow| flow["id"] == *id) == there
+        });
+    };
+    is_there(false);
+    tour.click("toast-action");
+    tour.bring(&format!("flow {name}"));
+    is_there(true);
+    tour.shot("back");
+    server.remove(&id);
 }
 
 walks!(edit);

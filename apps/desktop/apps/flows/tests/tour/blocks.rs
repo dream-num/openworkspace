@@ -39,7 +39,7 @@ fn blocks(look: &str, language: Language) {
     Server::new().remove(&id);
 }
 
-/// The keyboard and the pointer on the chart: the next step, a step dragged elsewhere, a step copied and deleted.
+/// The keyboard and the pointer on the chart: the next step, a step dragged elsewhere, a step deleted and back.
 fn chart(look: &str, language: Language) {
     let Some(mut tour) = begin("flows-chart", look, language) else {
         return;
@@ -74,26 +74,15 @@ fn chart(look: &str, language: Language) {
         order(&server.definition(&name).2),
         ["third", "first", "second"]
     );
-    tour.click("step second");
-    tour.keys("secondary-d");
-    saved(&mut tour);
-    tour.shot("copied");
-    assert_eq!(
-        order(&server.definition(&name).2),
-        ["third", "first", "second", "second2"]
-    );
     tour.click("step first");
     tour.keys("backspace");
     saved(&mut tour);
-    assert_eq!(
-        order(&server.definition(&name).2),
-        ["third", "second", "second2"]
-    );
+    assert_eq!(order(&server.definition(&name).2), ["third", "second"]);
     tour.keys("secondary-z");
     saved(&mut tour);
     assert_eq!(
         order(&server.definition(&name).2),
-        ["third", "first", "second", "second2"]
+        ["third", "first", "second"]
     );
     tour.shot("back");
     // A change by another program shows by itself.
@@ -122,15 +111,31 @@ fn message(look: &str, language: Language) {
     tour.wait("recipient");
     tour.click("recipient");
     tour.write("gra");
-    tour.pass(Duration::from_millis(1500));
-    tour.shot("recipients");
-    let first = tour
-        .names()
-        .into_iter()
-        .find(|name| name.starts_with("recipient "));
+    let mut first = None;
+    for _ in 0..100 {
+        first = tour.first("recipient ");
+        if first.is_some() {
+            break;
+        }
+        tour.pass(Duration::from_millis(100));
+    }
     let first = first.expect("somebody to send to");
+    tour.shot("recipients");
+    // With the pointer, and with the keys: the list goes when one is chosen, and comes with the next letter.
     tour.click(&first);
     tour.wait_gone(&first);
+    tour.wait("without 0");
+    tour.keys("backspace");
+    tour.wait_gone("without 0");
+    tour.write("gra");
+    tour.wait(&first);
+    tour.keys("escape");
+    tour.wait_gone(&first);
+    tour.keys("down");
+    tour.wait(&first);
+    tour.keys("enter");
+    tour.wait_gone(&first);
+    tour.wait("without 0");
     fill(&mut tour, "message-text", "The sum is in: ");
     tour.pass(Duration::from_millis(300));
     saved(&mut tour);

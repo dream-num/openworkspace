@@ -1,0 +1,662 @@
+//! How the steps of a chart follow each other: the line between them with the places where one is put in, the paths of
+//! a choice, and the frames around what repeats or may fail.
+
+use super::{Act, Carried, Chart, cards::WIDE};
+use crate::{
+    model::tree::{Kind, Node, Path, ROOT, Slot},
+    words,
+};
+use gpui::{
+    AnyElement, Context, Div, Hsla, Role, SharedString, div, prelude::*, px, relative,
+    transparent_black,
+};
+use gpui_component::button::ButtonVariants;
+use ows_ui::{
+    Named, Paints, Words,
+    look::over,
+    parts::{Worded, column, icon_button, row, small_button, symbol},
+    tip::Tip,
+};
+
+/// Where a part of the chart stands.
+#[derive(Clone, Copy)]
+struct Within {
+    /// How many choices it stands in, of those that are drawn.
+    depth: usize,
+    /// There is little room: what stands in a box has less around it.
+    narrow: bool,
+}
+impl Within {
+    fn inset(self) -> f32 {
+        if self.narrow { 12. } else { 16. }
+    }
+}
+
+impl Chart {
+    fn ink(&self, cx: &Context<Self>) -> Hsla {
+        let paint = cx.paint();
+        over(paint.outline, 0.38, paint.outline_variant)
+    }
+    fn at(&self, length: f32) -> gpui::Pixels {
+        px(length * self.zoom)
+    }
+    /// The line from one part to the next.
+    fn line(&self, high: f32, cx: &Context<Self>) -> Div {
+        let line = div().flex_none().w(self.at(2.)).h(self.at(high));
+        line.bg(self.ink(cx))
+    }
+    fn named_part(&self, label: &str, cx: &Context<Self>) -> Div {
+        div()
+            .w_full()
+            .max_w(self.at(WIDE))
+            .text_size(self.at(14.))
+            .line_height(self.at(20.))
+            .font_weight(ows_ui::MEDIUM)
+            .text_color(cx.paint().on_surface_variant)
+            .child(cx.text(label))
+    }
+
+    /// All of the chart, or the choice that is shown alone with the way that leads to it.
+    pub(super) fn whole(&self, narrow: bool, cx: &mut Context<Self>) -> Div {
+        let root = column().w_full().max_w(self.at(800.)).items_center();
+        let within = Within { depth: 0, narrow };
+        if let Some(alone) = self.shown_alone().cloned() {
+            let way = self.way(&alone, cx);
+            return root.child(way).child(self.choice(&alone, true, within, cx));
+        }
+        let root = root
+            .child(self.named_part("flows.chart.starter", cx).my(self.at(8.)))
+            .child(self.start(cx))
+            .child(self.named_part("flows.chart.actions", cx).mt(self.at(16.)));
+        if self.nodes.is_empty() {
+            return root.child(self.empty(cx));
+        }
+        root.child(self.sequence(&self.nodes, ROOT, within, cx))
+    }
+
+    /// The way to the choice that is shown alone: the whole flow, and the paths from choice to choice.
+    fn way(&self, alone: &Node, cx: &mut Context<Self>) -> Div {
+        let ink = cx.paint().on_surface;
+        let word =
+            |name: SharedString, words: SharedString| small_button(name).ghost().worded(words);
+        let mut way = row()
+            .w_full()
+            .max_w(self.at(WIDE))
+            .mb(px(12.))
+            .flex_wrap()
+            .gap(px(4.));
+        for (at, (choice, path)) in self.trail(&alone.pointer).into_iter().enumerate() {
+            let pointer = choice.pointer.clone();
+            if at == 0 {
+                let first = pointer.clone();
+                let whole = word("whole-flow".into(), cx.text("flows.condition.whole"));
+                way = way.child(
+                    whole
+                        .on_click(cx.listener(move |this, _, _, cx| this.enter(&first, true, cx)))
+                        .named("whole-flow"),
+                );
+            }
+            let label = match &path.when {
+                Some(when) if path.label == cx.text("flows.panel.yesPath").as_ref() => {
+                    words::condition(when, &self.asked, cx).into()
+                }
+                _ => SharedString::from(path.label.clone()),
+            };
+            let name = SharedString::from(format!("way {at}"));
+            way = way
+                .child(symbol("chevron_right").size(px(14.)).text_color(ink))
+                .child(
+                    word(name.clone(), label)
+                        .on_click(
+                            cx.listener(move |this, _, _, cx| this.enter(&pointer, at == 0, cx)),
+                        )
+                        .named(name),
+                );
+        }
+        way
+    }
+
+    /// Steps one under the other, with a place before, between and after them.
+    fn sequence(&self, nodes: &[Node], at: &str, within: Within, cx: &mut Context<Self>) -> Div {
+        let mut steps = column().w_full().min_w_0().items_center();
+        for (index, node) in nodes.iter().enumerate() {
+            steps = if self.editable {
+                steps.child(self.place(at, index, false, cx))
+            } else {
+                steps.child(self.line(24., cx))
+            };
+            steps = steps.child(self.part(node, within, cx));
+        }
+        steps.when(self.editable, |steps| {
+            steps.child(self.place(at, nodes.len(), true, cx))
+        })
+    }
+
+    fn part(&self, node: &Node, within: Within, cx: &mut Context<Self>) -> Div {
+        let part = column().w_full().min_w_0().items_center();
+        match &node.kind {
+            Kind::Branch(..) => self.choice(node, false, within, cx),
+            Kind::Loop(steps) => {
+                let at = format!("{}/do", node.pointer);
+                let steps = self.sequence(steps, &at, within, cx);
+                let frame = self.frame(within, cx);
+                part.child(frame.child(self.step(node, true, cx)).child(steps))
+                    .child(self.join("flows.step.afterLoop", 8., cx))
+            }
+            Kind::Group(steps) => {
+                let at = format!("{}/do", node.pointer);
+                let steps = self.sequence(steps, &at, within, cx);
+                let frame = self.frame(within, cx);
+                part.child(frame.child(self.step(node, true, cx)).child(steps))
+            }
+            Kind::Try(steps, rescue) => {
+                let paint = cx.paint();
+                let label = |id, ground, ink| self.label(cx.text(id), ground, ink);
+                let tried = label(
+                    "flows.chart.tryBody",
+                    paint.secondary_container,
+                    paint.on_secondary_container,
+                );
+                let caught = label(
+                    "flows.chart.catchBody",
+                    paint.error_container,
+                    paint.on_error_container,
+                );
+                let body = self.sequence(steps, &format!("{}/try", node.pointer), within, cx);
+                let at = format!("{}/catch/do", node.pointer);
+                let rescue = self.sequence(rescue, &at, within, cx);
+                let side = || column().w_full().items_center().mt(self.at(12.));
+                let caught = side()
+                    .pt(self.at(12.))
+                    .border_t_2()
+                    .border_dashed()
+                    .border_color(paint.outline_variant)
+                    .child(caught)
+                    .child(rescue);
+                part.child(
+                    self.frame(within, cx)
+                        .child(self.step(node, true, cx))
+                        .child(side().child(tried).child(body))
+                        .child(caught),
+                )
+            }
+            _ => part.child(self.step(node, true, cx)),
+        }
+    }
+
+    /// A choice: its card, its paths in boxes, and where they rejoin.
+    fn choice(&self, node: &Node, alone: bool, within: Within, cx: &mut Context<Self>) -> Div {
+        let part = column().w_full().min_w_0().items_center();
+        let Kind::Branch(_, paths) = &node.kind else {
+            return part;
+        };
+        let head = self.step(node, !alone, cx);
+        if self.editable && within.depth >= 2 {
+            let pointer = node.pointer.clone();
+            let count = [("count", paths.len().into())];
+            let enter = small_button(SharedString::from(format!("enter {pointer}")))
+                .ghost()
+                .worded(cx.text_with("flows.condition.enter", &count))
+                .on_click(cx.listener(move |this, _, _, cx| this.enter(&pointer, false, cx)))
+                .named(format!("enter {}", node.name));
+            return part.child(head).child(div().my(self.at(8.)).child(enter));
+        }
+        let open = !self.folded.contains(&node.pointer);
+        let fold = self.unfolds(node, open, cx);
+        if !open {
+            let count = paths.iter().map(|path| path.steps.len()).sum::<usize>();
+            let count = [("count", count.into())];
+            return part.child(head).child(
+                column()
+                    .relative()
+                    .w_full()
+                    .items_center()
+                    .pt(self.at(24.))
+                    .pb(self.at(8.))
+                    .text_size(self.at(12.))
+                    .text_color(cx.paint().on_surface_variant)
+                    .child(cx.text_with("flows.chart.folded", &count))
+                    .child(fold),
+            );
+        }
+        let is_deep = |step: &Node| {
+            matches!(
+                step.kind,
+                Kind::Branch(..) | Kind::Loop(_) | Kind::Try(..) | Kind::Group(_)
+            )
+        };
+        let many = paths.len() > 2;
+        let nested = paths.iter().any(|path| path.steps.iter().any(is_deep));
+        let room = self.scroll.bounds().size.width;
+        let beside = within.depth == 0 && !many && !nested && room >= px(580.);
+        let inner = Within {
+            depth: within.depth + 1,
+            ..within
+        };
+        let taken = self.faces.get(&node.pointer);
+        let taken = taken.map(|face| face.taken.clone()).unwrap_or_default();
+        let paths: Vec<_> = paths
+            .iter()
+            .enumerate()
+            .map(|(at, path)| self.path(node, path, many.then_some(at), &taken, inner, cx))
+            .collect();
+        let gap = self.at(if within.depth > 0 || within.narrow {
+            16.
+        } else {
+            20.
+        });
+        let (above, below) = match beside {
+            true => (self.bracket(true, cx), self.bracket(false, cx)),
+            false => (self.line(36., cx), self.line(20., cx)),
+        };
+        let above = column()
+            .relative()
+            .w_full()
+            .h(self.at(36.))
+            .justify_end()
+            .items_center()
+            .child(above)
+            .child(fold);
+        let ways = column()
+            .w_full()
+            .items_center()
+            .when(!beside, |ways| ways.max_w(self.at(WIDE)))
+            .child(above)
+            .child(if beside {
+                row().items_stretch().w_full().gap(gap).children(
+                    paths
+                        .into_iter()
+                        .map(|path| div().flex().flex_1().min_w_0().child(path)),
+                )
+            } else {
+                column().w_full().gap(gap).children(paths)
+            })
+            .child(below);
+        part.child(head)
+            .child(ways)
+            .child(self.join("flows.condition.merge", 4., cx))
+    }
+
+    /// The line that leads to two paths which stand side by side, or from both.
+    fn bracket(&self, above: bool, cx: &Context<Self>) -> Div {
+        let (ink, round) = (self.ink(cx), self.at(12.));
+        let bracket = div()
+            .absolute()
+            .left(relative(0.25))
+            .right(relative(0.25))
+            .mx(self.at(-5.))
+            .border_l(self.at(2.))
+            .border_r(self.at(2.))
+            .border_color(ink);
+        let bracket = match above {
+            true => bracket
+                .bottom_0()
+                .h(self.at(22.))
+                .border_t(self.at(2.))
+                .rounded_t(round),
+            false => bracket
+                .top_0()
+                .h(self.at(20.))
+                .border_b(self.at(2.))
+                .rounded_b(round),
+        };
+        if above {
+            return div().w_full().h_full().child(bracket);
+        }
+        div().relative().w_full().h(self.at(20.)).child(bracket)
+    }
+
+    fn unfolds(&self, node: &Node, open: bool, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let (icon, label) = match open {
+            true => ("keyboard_arrow_down", "flows.chart.fold"),
+            false => ("chevron_right", "flows.chart.unfold"),
+        };
+        let pointer = node.pointer.clone();
+        let fold = icon_button(
+            SharedString::from(format!("fold {pointer}")),
+            icon,
+            cx.text(label),
+        )
+        .w(self.at(30.))
+        .h(self.at(30.))
+        .rounded_full()
+        .border_1()
+        .border_color(paint.outline_variant)
+        .bg(paint.surface)
+        .on_click(cx.listener(move |this, _, _, cx| this.fold(&pointer, cx)))
+        .named(format!("fold {}", node.name));
+        row()
+            .absolute()
+            .top(self.at(-15.))
+            .left_0()
+            .right_0()
+            .justify_center()
+            .child(fold)
+    }
+
+    /// One path in its box: its name, when it is taken, and its steps.
+    fn path(
+        &self,
+        node: &Node,
+        path: &Path,
+        number: Option<usize>,
+        taken: &[String],
+        within: Within,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let paint = cx.paint();
+        let is_taken = taken.contains(&path.case);
+        let slot = self.inserting.as_ref();
+        let is_filled = slot.is_some_and(|slot| slot.sequence == path.sequence);
+        let words: SharedString = match number {
+            Some(at) => format!("{}. {}", at + 1, path.label).into(),
+            None => path.label.clone().into(),
+        };
+        let (ground, ink) = match is_taken || is_filled {
+            true => (paint.primary, paint.on_primary),
+            false => (paint.secondary_container, paint.on_secondary_container),
+        };
+        let small = |words: SharedString| {
+            div()
+                .max_w_full()
+                .px(self.at(8.))
+                .text_center()
+                .text_size(self.at(12.))
+                .line_height(self.at(16.))
+                .text_color(paint.on_surface_variant)
+                .child(words)
+        };
+        let pointer = node.pointer.clone();
+        let label = self
+            .label(words, ground, ink)
+            .id(SharedString::from(format!("path {}", path.sequence)))
+            .on_click(cx.listener(move |_, _, _, cx| cx.emit(Act::Select(pointer.clone()))))
+            .named(format!("path {}", path.label));
+        let heading = row()
+            .max_w_full()
+            .flex_wrap()
+            .justify_center()
+            .gap(self.at(6.))
+            .child(label)
+            .when(is_taken, |heading| {
+                heading.child(
+                    div()
+                        .text_size(self.at(12.))
+                        .line_height(self.at(16.))
+                        .font_weight(ows_ui::MEDIUM)
+                        .text_color(paint.primary)
+                        .child(cx.text("flows.condition.matched")),
+                )
+            });
+        let rule = number.map(|_| {
+            let rule = path.when.as_ref().map_or_else(
+                || cx.text("flows.condition.fallback"),
+                |when| words::condition(when, &self.asked, cx).into(),
+            );
+            small(rule).py(self.at(4.))
+        });
+        let none = path.steps.is_empty();
+        let none = none.then(|| small(cx.text("flows.condition.skip")).py(self.at(12.)));
+        column()
+            .w_full()
+            .min_w_0()
+            .items_center()
+            .p(self.at(within.inset()))
+            .when(self.editable, |path| path.pb(self.at(8.)))
+            .border_1()
+            .border_color(if is_taken || is_filled {
+                paint.primary
+            } else {
+                paint.outline_variant
+            })
+            .rounded(self.at(16.))
+            .bg(if within.depth > 1 {
+                paint.surface_container
+            } else {
+                paint.surface_container_low
+            })
+            .when(!taken.is_empty() && !is_taken, |path| path.opacity(0.65))
+            .child(heading)
+            .children(rule)
+            .children(none)
+            .child(self.sequence(&path.steps, &path.sequence, within, cx))
+            .into_any_element()
+    }
+
+    fn label(&self, words: SharedString, ground: Hsla, ink: Hsla) -> Div {
+        div()
+            .max_w_full()
+            .px(self.at(12.))
+            .py(self.at(4.))
+            .rounded_full()
+            .bg(ground)
+            .text_color(ink)
+            .text_size(self.at(12.))
+            .line_height(self.at(16.))
+            .font_weight(ows_ui::MEDIUM)
+            .child(words)
+    }
+
+    /// Around steps that belong to the one at their top.
+    fn frame(&self, within: Within, cx: &Context<Self>) -> Div {
+        column()
+            .w_full()
+            .max_w(self.at(636.))
+            .items_center()
+            .p(self.at(within.inset()))
+            .when(self.editable, |frame| frame.pb(self.at(8.)))
+            .border_2()
+            .border_dashed()
+            .border_color(cx.paint().outline_variant)
+            .rounded(self.at(16.))
+    }
+
+    /// Words in the line, where what came apart goes on as one.
+    fn join(&self, label: &str, around: f32, cx: &Context<Self>) -> Div {
+        let line = || {
+            let line = div().flex_none().w(self.at(36.)).h(px(1.));
+            line.bg(self.ink(cx))
+        };
+        row()
+            .max_w_full()
+            .my(self.at(around))
+            .gap(self.at(8.))
+            .text_size(self.at(12.))
+            .line_height(self.at(16.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(line())
+            .child(div().min_w_0().text_center().child(cx.text(label)))
+            .child(line())
+    }
+
+    /// Where a step is put in, or let go.
+    fn place(&self, sequence: &str, index: usize, last: bool, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let slot = Slot {
+            sequence: sequence.to_owned(),
+            index,
+        };
+        let open = self.inserting.as_ref() == Some(&slot);
+        let ends = last && sequence == ROOT;
+        let high = match (ends, last) {
+            (true, _) => 60.,
+            (_, true) => 36.,
+            _ => 40.,
+        };
+        let label = cx.text(if ends {
+            "flows.add.title"
+        } else {
+            "flows.chart.add"
+        });
+        let name = format!("place {sequence}#{index}");
+        let group = SharedString::from(format!("over {name}"));
+        let (ground, ink) = match open {
+            true => (paint.primary, paint.on_primary),
+            false if ends => (paint.page, paint.primary),
+            false => (paint.page, paint.on_surface_variant),
+        };
+        let sign = row()
+            .justify_center()
+            .gap(self.at(6.))
+            .h(self.at(if ends { 40. } else { 24. }))
+            .map(|sign| match ends {
+                true => sign.px(self.at(16.)),
+                false => sign.w(self.at(24.)),
+            })
+            .rounded_full()
+            .border_1()
+            .border_color(match (open, ends) {
+                (true, _) => paint.primary,
+                (_, true) => transparent_black(),
+                _ => paint.outline,
+            })
+            .when(cx.has_active_drag(), |sign| {
+                sign.border_dashed().border_color(paint.outline)
+            })
+            .bg(ground)
+            .text_color(ink)
+            .when(open, |sign| {
+                sign.shadow(vec![gpui::BoxShadow {
+                    color: paint.primary_container,
+                    offset: gpui::point(px(0.), px(0.)),
+                    blur_radius: px(0.),
+                    spread_radius: self.at(4.),
+                    inset: false,
+                }])
+            })
+            .when(!open, |sign| {
+                sign.group_hover(group.clone(), |sign| {
+                    let sign = sign.bg(paint.primary_container).text_color(paint.primary);
+                    if ends {
+                        sign
+                    } else {
+                        sign.border_color(paint.primary)
+                    }
+                })
+            })
+            .group_drag_over::<Carried>(group.clone(), |sign| {
+                sign.border_color(paint.primary)
+                    .bg(paint.primary_container)
+                    .text_color(paint.primary)
+            })
+            .child(symbol("add").size(self.at(16.)))
+            .when(ends, |sign| {
+                sign.child(
+                    div()
+                        .text_size(self.at(14.))
+                        .line_height(self.at(20.))
+                        .font_weight(ows_ui::MEDIUM)
+                        .whitespace_nowrap()
+                        .child(label.clone()),
+                )
+            });
+        // The sign is small, but all of the gap takes a click and a step that is let go.
+        let (put, dropped) = (slot.clone(), slot);
+        // The last place says what it is by itself.
+        let said = (!ends).then(|| label.clone());
+        let place = row()
+            .id(SharedString::from(name.clone()))
+            .group(group)
+            .role(Role::Button)
+            .aria_label(label)
+            .when_some(said, |place, said| place.tip(said))
+            .absolute()
+            .top_0()
+            .h_full()
+            .min_w(self.at(42.))
+            .justify_center()
+            .cursor_pointer()
+            .on_click(cx.listener(move |_, _, _, cx| cx.emit(Act::Insert(put.clone()))))
+            .on_drop(cx.listener(move |_, carried: &Carried, _, cx| {
+                cx.emit(Act::Move(carried.pointer.clone(), dropped.clone()));
+            }))
+            .child(sign)
+            .named(name);
+        div()
+            .relative()
+            .flex_none()
+            .w_full()
+            .h(self.at(high))
+            .flex()
+            .justify_center()
+            .child(self.line(high, cx))
+            .child(place)
+    }
+
+    /// A flow without steps: the first is put in here.
+    fn empty(&self, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let slot = Slot {
+            sequence: ROOT.to_owned(),
+            index: 0,
+        };
+        let problem = self.faces.get(ROOT).and_then(|face| face.problem.clone());
+        let wrong = problem.is_some();
+        let card = row()
+            .id("first-step")
+            .w_full()
+            .min_h(self.at(64.))
+            .gap(self.at(12.))
+            .px(self.at(16.))
+            .py(self.at(12.))
+            .font_weight(ows_ui::MEDIUM)
+            .text_size(self.at(14.));
+        let card = match self.editable {
+            true => card
+                .role(Role::Button)
+                .text_color(paint.primary)
+                .cursor_pointer()
+                .child(
+                    row()
+                        .flex_none()
+                        .justify_center()
+                        .size(self.at(40.))
+                        .rounded(self.at(8.))
+                        .bg(paint.page)
+                        .text_color(paint.on_surface_variant)
+                        .child(symbol("add").size(self.at(20.))),
+                )
+                .child(cx.text("flows.chart.chooseStep"))
+                .on_click(cx.listener(move |_, _, _, cx| cx.emit(Act::Insert(slot.clone())))),
+            false => card.child(cx.text("flows.chart.noSteps")),
+        };
+        let finding = problem.map(|problem| {
+            div()
+                .px(self.at(12.))
+                .py(self.at(8.))
+                .border_t_1()
+                .border_color(paint.divider_soft)
+                .text_size(self.at(14.))
+                .line_height(self.at(20.))
+                .text_color(paint.error)
+                .child(problem.said)
+        });
+        let is_open = self.inserting.is_some();
+        div()
+            .w_full()
+            .pt(self.at(24.))
+            .flex()
+            .justify_center()
+            .child(
+                div()
+                    .w_full()
+                    .max_w(self.at(WIDE))
+                    .rounded(self.at(12.))
+                    .border_1()
+                    .border_color(match (is_open, wrong) {
+                        (true, _) => paint.primary,
+                        (_, true) => paint.error,
+                        _ => paint.outline_variant,
+                    })
+                    .bg(if wrong {
+                        paint.error_container
+                    } else {
+                        paint.surface
+                    })
+                    .child(card)
+                    .children(finding)
+                    .named(format!("place {ROOT}#0")),
+            )
+    }
+}

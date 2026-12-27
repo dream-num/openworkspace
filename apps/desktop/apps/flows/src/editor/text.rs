@@ -3,23 +3,24 @@
 
 use super::Editor;
 use crate::{
-    choose::{Offer, choose},
-    model::{
-        expression::{self, Piece, Reference},
-        variables::{Variable, fits},
-    },
+    draw::{FIELD, INSET, ROUND},
+    model::expression::{self, Piece, Reference},
     words,
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, SharedString, Subscription, Window, div, prelude::*, px,
+    App, AppContext, Context, Div, Entity, Focusable, MouseButton, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
-    input::{InlineToken, InputContent, InputEvent, Textarea, TextareaState},
+    Sizable,
+    input::{
+        Enter, InlineToken, InlineTokenClickEvent, InputContent, InputEvent, Textarea,
+        TextareaState,
+    },
 };
 use ows_ui::{
-    Named, Paints, Words,
-    parts::{Worded, glyph, icon_button, row, small_button, tiny_icon_button},
+    Named, Paints,
+    parts::{row, symbol},
 };
 use serde_json::Value;
 use std::rc::Rc;
@@ -36,8 +37,12 @@ pub enum Kind {
     Number,
     /// A name others may already have, written once the person leaves the field.
     Name,
+    /// Words that are no part of the definition yet, such as a link. Enter says nothing more than that it was pressed.
+    Draft,
     /// JSON, written while it reads as such.
     Json,
+    /// The same with every part on a line of its own, for what is long, such as a schema.
+    Pretty,
 }
 
 pub struct Typed {
@@ -56,6 +61,16 @@ pub struct Line<'a> {
     pub kind: Kind,
     pub value: Value,
     pub hint: Option<SharedString>,
+    /// How many lines it shows at least. One of several takes Enter as a new line.
+    pub rows: usize,
+    pub high: f32,
+    /// Whether it is drawn as wrong, where not what the checks say of its key decides that.
+    pub wrong: Option<bool>,
+}
+impl Kind {
+    fn is_json(self) -> bool {
+        matches!(self, Self::Json | Self::Pretty)
+    }
 }
 impl<'a> Line<'a> {
     pub fn new(key: &'a str, kind: Kind, value: Value) -> Self {
@@ -64,7 +79,26 @@ impl<'a> Line<'a> {
             kind,
             value,
             hint: None,
+            rows: match kind {
+                Kind::Json => 3,
+                Kind::Pretty => 4,
+                _ => 1,
+            },
+            high: FIELD,
+            wrong: None,
         }
+    }
+    pub fn wrong(mut self, wrong: bool) -> Self {
+        self.wrong = Some(wrong);
+        self
+    }
+    pub fn high(mut self, high: f32) -> Self {
+        self.high = high;
+        self
+    }
+    pub fn rows(mut self, rows: usize) -> Self {
+        self.rows = rows;
+        self
     }
     pub fn hint(mut self, hint: impl Into<SharedString>) -> Self {
         self.hint = Some(hint.into());
@@ -75,8 +109,8 @@ impl<'a> Line<'a> {
 fn content(kind: Kind, value: &Value, cx: &App) -> InputContent {
     let text = match value {
         Value::Null => String::new(),
-        Value::String(text) if kind != Kind::Json => text.clone(),
-        value if kind == Kind::Json => serde_json::to_string_pretty(value).unwrap_or_default(),
+        Value::String(text) if !kind.is_json() => text.clone(),
+        value if kind == Kind::Pretty => serde_json::to_string_pretty(value).unwrap_or_default(),
         value => value.to_string(),
     };
     let pieces = expression::pieces(value).filter(|_| kind == Kind::Words);
@@ -113,36 +147,83 @@ fn kept(kind: Kind, before: &Value, content: &InputContent) -> Option<Option<Val
         Kind::Number => serde_json::from_str::<serde_json::Number>(text.trim())
             .ok()
             .map(|number| Some(Value::Number(number))),
-        Kind::Json if text.trim().is_empty() => Some(None),
-        Kind::Json => serde_json::from_str(&text).ok().map(Some),
-        Kind::Plain | Kind::Name => Some(Some(text.into())),
+        Kind::Json | Kind::Pretty if text.trim().is_empty() => Some(None),
+        Kind::Json | Kind::Pretty => serde_json::from_str(&text).ok().map(Some),
+        Kind::Plain | Kind::Name | Kind::Draft => Some(Some(text.into())),
         // A computation stays the text it is.
         Kind::Words if !before.is_null() && expression::pieces(before).is_none() => {
             Some(Some(text.into()))
         }
-        Kind::Words => {
-            let mut pieces = vec![];
-            let mut from = 0;
-            let words = |text: &str| (!text.is_empty()).then(|| Piece::Words(text.to_owned()));
-            for chip in content.tokens() {
-                pieces.extend(words(&text[from..chip.range().start]));
-                let read = Reference::read(chip.token().id());
-                pieces.extend(read.map(Piece::Variable));
-                from = chip.range().end;
-            }
-            pieces.extend(words(&text[from..]));
-            Some(Some(expression::value(&pieces).into()))
-        }
+        Kind::Words => Some(Some(without(content, None))),
     }
 }
+/// The words and the variables of a field as the definition keeps them, without the variable that begins at `gone`.
+fn without(content: &InputContent, gone: Option<usize>) -> Value {
+    let text = content.text().to_string();
+    let words = |text: &str| (!text.is_empty()).then(|| Piece::Words(text.to_owned()));
+    let mut pieces = vec![];
+    let mut from = 0;
+    for chip in content.tokens() {
+        pieces.extend(words(&text[from..chip.range().start]));
+        let read = Reference::read(chip.token().id());
+        let read = read.filter(|_| Some(chip.range().start) != gone);
+        pieces.extend(read.map(Piece::Variable));
+        from = chip.range().end;
+    }
+    pieces.extend(words(&text[from..]));
+    expression::value(&pieces).into()
+}
 
-/// A field of the panel that is typed in. Its words begin where those of the choices around it do.
-pub(super) fn area(state: &Entity<TextareaState>, cx: &App) -> Textarea {
-    ows_ui::parts::area(state, cx).px(px(2.))
+/// How high a variable among the words is, and how wide the cross at its end that takes it away.
+const CHIP: f32 = 32.;
+const CROSS: f32 = 26.;
+
+/// The room that the smallest text area keeps at its sides.
+pub(super) const OWN: f32 = 4.;
+
+/// The frame of a field that is typed in, with what is put into its words at the right end. A press anywhere in it
+/// goes to the words.
+pub(super) fn frame(
+    state: &Entity<TextareaState>,
+    field: impl IntoElement,
+    end: Option<Div>,
+    is_wrong: bool,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    let paint = cx.paint();
+    let focus = state.focus_handle(cx);
+    let line = match (focus.is_focused(window), is_wrong) {
+        (true, _) => paint.focus_ring,
+        (_, true) => paint.error,
+        _ => paint.line(),
+    };
+    row()
+        .group("field")
+        .w_full()
+        .min_w_0()
+        .min_h(px(FIELD))
+        .items_start()
+        .gap(px(6.))
+        .pl(px(INSET - 1.))
+        .pr(px(7.))
+        .rounded(px(ROUND))
+        .border_1()
+        .border_color(line)
+        .bg(paint.surface)
+        .cursor_text()
+        .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+            if !window.default_prevented() {
+                window.focus(&focus, cx);
+                window.prevent_default();
+            }
+        })
+        .child(field)
+        .children(end.map(|end| end.mt(px(7.)).cursor_default()))
 }
 
 impl Editor {
-    /// Draws a field. The same `key` is the same field as long as it is drawn each time.
+    /// Draws a field in its frame. The same `key` is the same field as long as it is drawn each time.
     pub(super) fn typed(
         &mut self,
         line: Line,
@@ -150,11 +231,39 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
+        self.typed_with(line, |_, _, _| None, write, window, cx)
+    }
+    /// The same with something at its right end, such as the button that puts a variable among the words.
+    pub(super) fn typed_with(
+        &mut self,
+        line: Line,
+        end: impl FnOnce(&Self, &str, &mut Context<Self>) -> Option<Div>,
+        write: impl Fn(&mut Self, Option<Value>, &mut Context<Self>) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let (key, high, wrong) = (line.key, line.high, line.wrong);
+        let (state, field) = self.bare(line, write, window, cx);
+        let end = end(self, key, cx);
+        let is_wrong = wrong.unwrap_or_else(|| self.is_wrong(key));
+        frame(&state, field, end, is_wrong, window, cx).min_h(px(high))
+    }
+    /// The words alone, for a frame that holds more than them.
+    pub(super) fn bare(
+        &mut self,
+        line: Line,
+        write: impl Fn(&mut Self, Option<Value>, &mut Context<Self>) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> (Entity<TextareaState>, Div) {
         let Line {
             key,
             kind,
             value,
             hint,
+            rows,
+            high: whole,
+            wrong: _,
         } = line;
         let write: Write = Rc::new(write);
         let known = self.typed.get_mut(key).filter(|typed| typed.kind == kind);
@@ -174,10 +283,9 @@ impl Editor {
             None => {
                 let start = content(kind, &value, cx);
                 let state = cx.new(|cx| {
-                    let rows = if kind == Kind::Json { (3, 14) } else { (1, 10) };
                     let mut state = TextareaState::new(window, cx)
-                        .auto_grow(rows.0, rows.1)
-                        .submit_on_enter(kind != Kind::Json);
+                        .auto_grow(rows, if kind.is_json() { 14 } else { 10 })
+                        .submit_on_enter(rows == 1);
                     if let Some(hint) = hint {
                         state = state.placeholder(hint);
                     }
@@ -201,31 +309,78 @@ impl Editor {
             }
         };
         let paint = cx.paint();
-        let written = area(&state, cx)
-            .readonly(!self.is_editable())
-            .when(matches!(kind, Kind::Json), |field| {
-                field.font_family("Menlo").text_size(px(12.))
-            })
+        let editable = self.is_editable();
+        let content = state.read(cx).content();
+        let has_chips = !content.tokens().is_empty();
+        let high = if has_chips { CHIP } else { 20. };
+        // A variable at the beginning stands as far from the line as over it, which is closer than words do.
+        let begins = content.tokens().first();
+        let begins = begins.is_some_and(|chip| chip.range().start == 0);
+        let (view, name) = (cx.weak_entity(), key.to_owned());
+        let written = Textarea::new(&state)
+            .appearance(false)
+            // The least room of its own: the frame says how far from its line the text stands.
+            .xsmall()
+            .text_size(px(14.))
+            .line_height(px(high))
+            .readonly(!editable)
             .token(move |chip, _, _| {
-                div()
-                    .px(px(6.))
-                    .rounded(px(6.))
-                    .bg(paint.primary_container)
-                    .text_color(paint.on_primary_container)
+                row()
+                    .h(chip.line_height())
+                    .gap(px(4.))
+                    .px(px(10.))
+                    .rounded(px(12.))
+                    .bg(paint.secondary_container)
+                    .text_color(paint.on_secondary_container)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(chip.token().label().clone())
+                    .when(editable, |chip| {
+                        chip.child(symbol("close").size(px(14.)).flex_none())
+                    })
+            })
+            .on_token_click(move |event: &InlineTokenClickEvent, _, cx| {
+                let end = event.bounds().right() - px(CROSS);
+                if editable && event.click().position().x >= end {
+                    let gone = event.range().start;
+                    let _ = view.update(cx, |this, cx| this.take_out(&name, gone, cx));
+                }
             });
-        div()
+        let field = div()
             .relative()
-            .w_full()
+            .flex_1()
             .min_w_0()
+            .mr(px(-OWN))
+            .ml(px(if begins { -2. * OWN } else { -OWN }))
+            .py(px(if rows > 1 {
+                8.
+            } else {
+                (whole - 2. - high) / 2.
+            }))
             .child(written)
-            .named(key.to_owned())
+            // A field of one line has heard it, and there is no second line for it to begin.
+            .when(rows == 1, |field| field.on_action(|_: &Enter, _, _| {}))
+            .named(key.to_owned());
+        (state, field)
+    }
+    /// Takes the variable that begins at a place out of a field.
+    fn take_out(&mut self, key: &str, gone: usize, cx: &mut Context<Self>) {
+        let Some(typed) = self.typed.get(key) else {
+            return;
+        };
+        let content = typed.state.read(cx).content();
+        let write = typed.write.clone();
+        write(self, Some(without(&content, Some(gone))), cx);
+        cx.notify();
     }
 
     fn heard(&mut self, key: &str, event: &InputEvent, cx: &mut Context<Self>) {
         let Some(typed) = self.typed.get_mut(key) else {
             return;
         };
+        if typed.kind == Kind::Draft && matches!(event, InputEvent::PressEnter { .. }) {
+            let write = typed.write.clone();
+            return write(self, None, cx);
+        }
         let done = match event {
             InputEvent::Change => typed.kind != Kind::Name,
             InputEvent::Blur | InputEvent::PressEnter { .. } => typed.kind == Kind::Name,
@@ -272,135 +427,6 @@ impl Editor {
             });
         })
     }
-
-    /// The button that chooses a variable whose kind fits. Where nothing does, it says so unless it may be left out.
-    pub(super) fn variable(
-        &self,
-        key: &str,
-        schema: &Value,
-        optional: bool,
-        cx: &mut Context<Self>,
-        chosen: impl Fn(&mut Self, Reference, &mut Window, &mut Context<Self>) + 'static,
-    ) -> Option<Div> {
-        let offered = self
-            .variables
-            .iter()
-            .filter(|variable| fits(variable, schema));
-        let offered: Vec<_> = offered.cloned().collect();
-        self.choice_of(key, offered, optional, cx, chosen)
-    }
-
-    pub(super) fn choice_of(
-        &self,
-        key: &str,
-        offered: Vec<Variable>,
-        optional: bool,
-        cx: &mut Context<Self>,
-        chosen: impl Fn(&mut Self, Reference, &mut Window, &mut Context<Self>) + 'static,
-    ) -> Option<Div> {
-        if !self.is_editable() || offered.is_empty() && optional {
-            return None;
-        }
-        let name = SharedString::from(format!("variable {key}"));
-        if offered.is_empty() {
-            let none = small_button(name.clone())
-                .disabled(true)
-                .worded(cx.text("flows.panel.noVariables"));
-            return Some(div().child(none));
-        }
-        let view = cx.entity();
-        let chosen = Rc::new(chosen);
-        let label = cx.text("flows.panel.insertVariable");
-        let open = move |_: &gpui::ClickEvent, window: &mut Window, cx: &mut App| {
-            let offers = offered.iter().map(|variable| offer(variable, cx)).collect();
-            let (view, chosen) = (view.clone(), chosen.clone());
-            let title = cx.text("flows.panel.insertVariable");
-            let chosen = move |written: String, window: &mut Window, cx: &mut App| {
-                if let Some(reference) = Reference::read(&written) {
-                    view.update(cx, |this, cx| chosen(this, reference, window, cx));
-                }
-            };
-            let hint = cx.text("flows.panel.searchVariables");
-            choose(title, hint, offers, chosen, window, cx);
-        };
-        let button = if optional {
-            div().child(icon_button(name.clone(), "add", label).on_click(open))
-        } else {
-            let button = small_button(name.clone()).icon(glyph("add"));
-            div().child(button.label(label).on_click(open))
-        };
-        Some(button.relative().flex_none().named(name))
-    }
-
-    /// A value that is a variable, with a button to take it away.
-    pub(super) fn chip(
-        &self,
-        key: &str,
-        reference: &Reference,
-        cx: &mut Context<Self>,
-        removed: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
-    ) -> Div {
-        let paint = cx.paint();
-        let label = words::chip(reference, cx);
-        let schema = self
-            .variables
-            .iter()
-            .find(|variable| variable.reference == *reference);
-        let title = schema
-            .filter(|_| reference.variable == "workflow")
-            .and_then(|variable| variable.schema["title"].as_str())
-            .map(|title| SharedString::from(title.to_owned()));
-        let label = title.unwrap_or(label);
-        let remove = cx.text_with(
-            "flows.panel.removeVariable",
-            &[("name", label.to_string().into())],
-        );
-        let id = SharedString::from(format!("clear {key}"));
-        row().child(
-            row()
-                .max_w_full()
-                .min_w_0()
-                .gap(px(4.))
-                .pl(px(10.))
-                .pr(px(4.))
-                .h(px(28.))
-                .rounded(px(8.))
-                .bg(paint.primary_container)
-                .text_color(paint.on_primary_container)
-                .child(div().min_w_0().truncate().child(ows_ui::cut::cut(label)))
-                .when(self.is_editable(), |chip| {
-                    chip.child(
-                        tiny_icon_button(id.clone(), "close", remove)
-                            .on_click(cx.listener(move |this, _, window, cx| {
-                                removed(this, window, cx);
-                            }))
-                            .named(id),
-                    )
-                }),
-        )
-    }
-}
-
-fn offer(variable: &Variable, cx: &App) -> Offer {
-    let reference = &variable.reference;
-    let chip = words::chip(reference, cx);
-    let title = variable.schema["title"].as_str().unwrap_or_default();
-    let label = match title {
-        "" => chip,
-        title if reference.variable == "workflow" => format!("{title} \u{b7} {chip}").into(),
-        _ => chip,
-    };
-    let kind = crate::model::variables::types(&variable.schema)
-        .first()
-        .and_then(|kind| cx.language().text_if(&format!("flows.type.{kind}")))
-        .unwrap_or_default();
-    let hint = variable.schema["description"].as_str().unwrap_or_default();
-    let line = match (kind.is_empty(), hint) {
-        (_, "") => kind.to_string(),
-        (true, hint) => hint.to_owned(),
-        (false, hint) => format!("{kind} \u{b7} {hint}"),
-    };
-    Offer::new(reference.written(), label).line(line)
 }
 
 impl Editor {

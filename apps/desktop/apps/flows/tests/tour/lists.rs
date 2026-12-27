@@ -1,19 +1,9 @@
 //! A list that is real: the open to-dos of the person, filtered by a word, and each of those that are left done in turn.
 
-use crate::{Server, begin, choose, edit, fill, go, named, own_name, saved, take};
-use ows_ui::{Language, tour::Tour};
+use crate::{Server, begin, choose, edit, fill, find, go, named, own_name, saved, take};
+use ows_ui::Language;
 use serde_json::{Value, json};
 use std::time::Duration;
-
-/// Finds one among many in a dialog, and takes it.
-fn find(tour: &mut Tour, button: &str, words: &str, value: &str) {
-    tour.wait(button);
-    tour.click(button);
-    tour.wait("search");
-    tour.pass(Duration::from_millis(400));
-    tour.write(words);
-    take(tour, value);
-}
 
 fn lists(look: &str, language: Language) {
     let Some(mut tour) = begin("flows-lists", look, language) else {
@@ -32,7 +22,7 @@ fn lists(look: &str, language: Language) {
     go(&mut tour, ["flows", "f", &id]);
     edit::add(&mut tour, "/do#1", "", "filter");
     find(&mut tour, "variable list", "items", "$context.all.items");
-    find(&mut tour, "filter-field", "title", "title");
+    fill(&mut tour, "filter-field", "title");
     choose(
         &mut tour,
         "filter-operator",
@@ -47,6 +37,8 @@ fn lists(look: &str, language: Language) {
     tour.click("variable /do/2/forEach/for/in");
     tour.wait("search");
     tour.shot("lists");
+    tour.write("filter");
+    tour.pass(Duration::from_millis(400));
     let kept = named(&tour, "option $context.filter");
     take(&mut tour, kept.trim_start_matches("option "));
     saved(&mut tour);
@@ -74,6 +66,7 @@ fn lists(look: &str, language: Language) {
     tour.wait("state done");
     tour.click("step filter");
     tour.shot("kept");
+    tour.bring("step itemComplete");
     tour.click("step itemComplete");
     tour.shot("passes");
     // The next pass stands under the first.

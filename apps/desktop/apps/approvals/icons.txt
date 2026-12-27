@@ -1,4 +1,5 @@
 # Material Symbols (Outlined, weight 400) of Approvals that the client has not besides.
+arrow_right
 attach_money
 auto_awesome
 call_split
@@ -6,7 +7,9 @@ cell_merge
 flip_to_front
 folder_special
 insert_chart
+keyboard_arrow_up
 note_add
 schedule-fill
 send-fill
 space_dashboard
+task_alt-fill

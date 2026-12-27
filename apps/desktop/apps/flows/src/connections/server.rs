@@ -1,6 +1,6 @@
 //! Adding a service of the person's own: one of those the workspace knows, or any server that speaks MCP.
 
-use super::Connections;
+use super::{Connections, framed, front_icon, heading, provider_mark};
 use crate::draw::{code, typed};
 use gpui::{
     AppContext, Context, Div, Entity, IntoElement, Render, Role, SharedString, Window, div,
@@ -9,10 +9,8 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox, input::InputState};
 use ows_api::automation::ConnectorAdd;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
-    cards::block,
-    open_link,
-    parts::{Ask, Worded, avatar, button, column, field, glyph, quiet, row, small_button, symbol},
+    Calls, Named, Paints, Words, Workspace, open_link,
+    parts::{Ask, button, column, field, glyph, quiet, row, symbol},
     pick::choice_button,
 };
 use serde_json::json;
@@ -120,39 +118,66 @@ impl Connections {
             row()
                 .id(provider.id)
                 .role(Role::Button)
+                .tab_index(0)
                 .relative()
                 .min_w_0()
-                .gap(px(12.))
-                .px(px(12.))
-                .py(px(10.))
+                .gap(px(10.))
+                .p(px(12.))
                 .rounded(px(8.))
-                .bg(paint.surface_container_low)
+                .border_1()
+                .border_color(paint.outline_variant)
                 .cursor_pointer()
                 .hover(|tile| tile.bg(paint.surface_container))
+                .focus_visible(|tile| tile.border_color(paint.primary))
                 .on_click(cx.listener(move |_, _, window, cx| add(Some(provider), window, cx)))
-                .child(avatar(provider.name, None::<String>, 32.).square())
+                .children(provider_mark(provider.id, 32.))
                 .child(
                     column()
                         .min_w_0()
-                        .child(div().truncate().child(ows_ui::cut::cut(provider.name)))
-                        .child(quiet(cx.text(how), cx).truncate()),
+                        .gap(px(4.))
+                        .child(div().font_weight(ows_ui::MEDIUM).child(provider.name))
+                        .child(
+                            quiet(cx.text(how), cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.)),
+                        ),
                 )
                 .named(format!("provider {}", provider.id))
         });
         let tiles: Vec<_> = tiles.collect();
-        let more = small_button("add-server")
-            .icon(glyph("add"))
-            .worded(cx.text("flows.connectors.addServer"))
+        let more = row()
+            .id("add-server")
+            .role(Role::Button)
+            .tab_index(0)
+            .relative()
+            .justify_center()
+            .min_h(px(72.))
+            .gap(px(8.))
+            .p(px(12.))
+            .rounded(px(8.))
+            .border_1()
+            .border_dashed()
+            .border_color(paint.outline)
+            .font_weight(ows_ui::MEDIUM)
+            .cursor_pointer()
+            .hover(|tile| tile.bg(paint.state_hover))
+            .focus_visible(|tile| tile.border_color(paint.primary))
+            .child(symbol("add").size(px(18.)))
+            .child(cx.text("flows.connectors.addServer"))
             .on_click(cx.listener(|_, _, window, cx| add(None, window, cx)))
-            .named("add-server")
-            .into_any_element();
-        block(
-            cx.text("flows.connectors.ownTitle"),
-            Some(cx.text("flows.connectors.ownLead")),
-            vec![more],
-            cx,
+            .named("add-server");
+        let head = heading(front_icon("add", cx), cx.text("flows.connectors.ownTitle"))
+            .child(quiet(cx.text("flows.connectors.ownLead"), cx));
+        framed(cx).child(head).child(
+            div()
+                .grid()
+                .grid_cols(if self.tab == super::ALL { 3 } else { 4 })
+                .gap(px(8.))
+                .px(px(24.))
+                .pb(px(16.))
+                .children(tiles)
+                .child(more),
         )
-        .child(div().grid().grid_cols(3).gap(px(8.)).children(tiles))
     }
 }
 

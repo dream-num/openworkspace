@@ -282,6 +282,15 @@ fn take(tour: &mut Tour, value: &str) {
     tour.click(&option);
     tour.wait_gone(&option);
 }
+/// Finds one among many in a list that opens under a button, and takes it.
+fn find(tour: &mut Tour, button: &str, words: &str, value: &str) {
+    tour.wait(button);
+    tour.click(button);
+    tour.wait("search");
+    tour.pass(Duration::from_millis(400));
+    tour.write(words);
+    take(tour, value);
+}
 /// Fills a field, in place of what stood in it.
 fn fill(tour: &mut Tour, name: &str, words: &str) {
     tour.wait(name);
@@ -303,15 +312,28 @@ fn look_around(look: &str, language: Language) {
     tour.wait("scratch");
     tour.pass(Duration::from_millis(500));
     tour.shot("discover");
-    for place in ["mine", "activity", "traces", "catalog"] {
+    // The groups of the side, and the tabs of those that have some, in the order of the page.
+    let groups: [(&str, &[&str]); 3] = [
+        ("mine", &["activity", "traces"]),
+        ("catalog", &[]),
+        (
+            "connections",
+            &[
+                "connections/shared",
+                "connections/catalog",
+                "connections/nodes",
+            ],
+        ),
+    ];
+    for (place, tabs) in groups {
         tour.click(&format!("place {place}"));
         tour.pass(Duration::from_millis(900));
         tour.shot(place);
-    }
-    for tab in ["mine", "shared", "catalog", "nodes"] {
-        tour.click(&format!("place connections/{tab}"));
-        tour.pass(Duration::from_millis(700));
-        tour.shot(&format!("connections-{tab}"));
+        for tab in tabs {
+            tour.click(&format!("tab {tab}"));
+            tour.pass(Duration::from_millis(700));
+            tour.shot(&tab.replace('/', "-"));
+        }
     }
 }
 

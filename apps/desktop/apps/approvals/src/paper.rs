@@ -9,10 +9,15 @@ use crate::{
     draft::{self, Draft},
     form::{self, Form},
     materials::{self, Materials},
-    model::{Preview, Request, RequestCreate, RequestPreview, RequestResubmit, Schema, Template},
+    model::{
+        Answers, Preview, Request, RequestCreate, RequestPreview, RequestResubmit, Schema, Template,
+    },
     project::{self, OfProject},
+    way,
 };
-use gpui::{AppContext, Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
+use gpui::{
+    AppContext, Context, Entity, EventEmitter, ScrollAnchor, ScrollHandle, Subscription, Window,
+};
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::approvals as api;
 use ows_ui::{
@@ -55,7 +60,15 @@ pub struct Paper {
     /// Whether the name of the project was offered as the title.
     titled: bool,
     busy: bool,
-    room: Pixels,
+    /// What the form began with: nothing is kept while it says no more.
+    first: Answers,
+    /// Whether the people who get a copy are asked for.
+    copying: bool,
+    /// Whether the way stands below the form.
+    narrow: bool,
+    scroll: ScrollHandle,
+    /// Where the way is, which stands below the form in a narrow window.
+    way: ScrollAnchor,
     _heard: Vec<Subscription>,
 }
 impl EventEmitter<Said> for Paper {}
@@ -70,16 +83,22 @@ impl Paper {
         let kept = draft::of(&template, cx);
         let restored = kept.is_some();
         let schema = Schema::of(&template.form(cx));
+        let first = way::begun_in(&schema, template.request_currency.as_deref());
+        let kept = kept.unwrap_or_else(|| Draft {
+            answers: first.clone(),
+            ..Default::default()
+        });
         let slug = template.slug.clone();
         let mut this = Self::begin(
             Of::New(template.into()),
             schema,
             &slug,
-            kept,
+            Some(kept),
             about,
             window,
             cx,
         );
+        this.first = first;
         this.restored = restored;
         this.dirty = restored;
         this
@@ -124,6 +143,16 @@ impl Paper {
     /// Something was written that is not sent.
     pub fn is_dirty(&self) -> bool {
         self.dirty
+    }
+    pub fn is_busy(&self) -> bool {
+        self.busy
+    }
+    /// The template a new request is made from.
+    pub fn template(&self) -> Option<String> {
+        match &self.of {
+            Of::New(template) => Some(template.id.clone()),
+            Of::Again(_) => None,
+        }
     }
     pub fn again(
         request: Request,
@@ -170,7 +199,13 @@ impl Paper {
                 .default_value(kept.title)
         });
         let covers = schema.leave_dates.is_some();
-        let form = cx.new(|cx| Form::new(schema, slug, answers, about.clone(), window, cx));
+        let scroll = ScrollHandle::new();
+        let form = cx.new(|cx| match &of {
+            Of::New(_) => {
+                Form::roomy(schema, slug, answers, about.clone(), window, cx).within(&scroll)
+            }
+            Of::Again(_) => Form::new(schema, slug, answers, about.clone(), window, cx),
+        });
         let cover =
             covers.then(|| cx.new(|cx| LeaveCover::new(kept.cover, about.clone(), window, cx)));
         let own = match &of {
@@ -179,6 +214,7 @@ impl Paper {
         };
         let materials = cx.new(|cx| Materials::new(kept.files, kept.requests, true, own, cx));
         let hint = cx.text("approvals.new.copyToPlaceholder");
+        let copying = !kept.copy_to.is_empty();
         let copied = kept
             .copy_to
             .into_iter()
@@ -228,7 +264,11 @@ impl Paper {
             restored: false,
             dirty: false,
             busy: false,
-            room: px(0.),
+            first: Answers::new(),
+            copying,
+            narrow: false,
+            way: ScrollAnchor::for_handle(scroll.clone()),
+            scroll,
             _heard: heard,
         };
         this.look_ahead(cx);
@@ -256,7 +296,12 @@ impl Paper {
                     .map(|one| (one.id.clone(), one.name.to_string()))
                     .collect(),
             };
-            draft::keep(template, Some(&draft), cx);
+            self.dirty = draft.answers != self.first
+                || Draft {
+                    answers: Answers::new(),
+                    ..draft.clone()
+                } != Draft::default();
+            draft::keep(template, self.dirty.then_some(&draft), cx);
         }
         if answers {
             self.look_ahead(cx);
@@ -319,6 +364,7 @@ impl Paper {
         let stops = !preview.blocking_errors.is_empty();
         let wrong = self.form.update(cx, |form, cx| form.insist(cx));
         if stops || wrong {
+            self.form.update(cx, |form, cx| form.show_wrong(window, cx));
             return;
         }
         self.busy = true;
@@ -451,9 +497,14 @@ impl Paper {
 
     fn discard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let view = cx.entity();
+        let name = self.title.read(cx).value();
+        let name = match &self.of {
+            Of::New(template) if name.is_empty() => template.title(cx).into(),
+            _ => name,
+        };
         confirm(
             cx.text("approvals.chooser.discardConfirm"),
-            cx.text("approvals.chooser.discardLead"),
+            name,
             cx.text("approvals.chooser.discard"),
             true,
             move |window, cx| {

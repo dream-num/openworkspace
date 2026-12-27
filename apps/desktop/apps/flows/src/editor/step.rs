@@ -3,41 +3,49 @@
 
 use super::{
     Editor,
-    form::{hint, labeled, link, of_reference, reference},
+    form::{boxed, hint, labeled, lead, link, of_reference, reference, round},
     text::{Kind as Written, Line},
 };
 use crate::{
-    choose::{Offer, choose},
-    draw::mark,
+    draw::{ROUND, bare_mark, chooses, mark, off},
     model::{
         tree::{self, Filter, Kind, Node, Path, STARTER, Slot},
         variables::types,
     },
     words,
 };
-use gpui::{App, Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui_component::{
+    Disableable,
+    menu::{DropdownMenu, PopupMenuItem},
+};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{HEAD, column, icon_button, quiet, row},
+    parts::{base_button, column, large, menu_words, quiet, row, symbol},
 };
 use serde_json::json;
+use std::rc::Rc;
 
-/// Every place a step may stand, with the way there. Its own places before and after it are left out.
-fn places(nodes: &[Node], moved: &Node, cx: &App) -> Vec<Offer> {
+/// The places of one sequence a step may stand at, under the way there.
+struct Places {
+    way: String,
+    slots: Vec<(Slot, SharedString)>,
+}
+
+/// Every place a step may stand. Its own places before and after it are left out.
+fn places(nodes: &[Node], moved: &Node, cx: &App) -> Vec<Places> {
     fn visit(
         nodes: &[Node],
         sequence: &str,
         way: &str,
         moved: &Node,
         own: &Slot,
-        offers: &mut Vec<Offer>,
+        found: &mut Vec<Places>,
         cx: &App,
     ) {
-        for index in 0..=nodes.len() {
-            let same = sequence == own.sequence;
-            if same && (index == own.index || index == own.index + 1) {
-                continue;
-            }
+        let same = sequence == own.sequence;
+        let free = |index: &usize| !same || *index != own.index && *index != own.index + 1;
+        let slots = (0..=nodes.len()).filter(free).map(|index| {
             let label = match nodes.get(index) {
                 Some(node) => {
                     let words = [("name", node.name.clone().into())];
@@ -45,7 +53,13 @@ fn places(nodes: &[Node], moved: &Node, cx: &App) -> Vec<Offer> {
                 }
                 None => cx.text("flows.panel.atEnd"),
             };
-            offers.push(Offer::new(format!("{sequence}#{index}"), label).line(way.to_owned()));
+            let sequence = sequence.to_owned();
+            (Slot { sequence, index }, label)
+        });
+        let slots: Vec<_> = slots.collect();
+        if !slots.is_empty() {
+            let way = way.to_owned();
+            found.push(Places { way, slots });
         }
         for node in nodes.iter().filter(|node| node.pointer != moved.pointer) {
             for (at, (sequence, steps)) in node.inside().into_iter().enumerate() {
@@ -57,24 +71,25 @@ fn places(nodes: &[Node], moved: &Node, cx: &App) -> Vec<Offer> {
                 };
                 let part = part.map(|part| format!(" / {part}")).unwrap_or_default();
                 let way = format!("{way} / {}{part}", node.name);
-                visit(steps, &sequence, &way, moved, own, offers, cx);
+                visit(steps, &sequence, &way, moved, own, found, cx);
             }
         }
     }
     let own = tree::slot(&moved.pointer);
-    let mut offers = vec![];
+    let mut found = vec![];
     let way = cx.text("flows.chart.steps");
-    visit(nodes, tree::ROOT, &way, moved, &own, &mut offers, cx);
-    offers
+    visit(nodes, tree::ROOT, &way, moved, &own, &mut found, cx);
+    found
 }
 
 impl Editor {
     pub(super) fn step_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let panel = column().w_full().gap(px(16.)).p(px(16.));
+        let panel = column().w_full().gap(px(8.)).p(px(16.));
         let panel = if self.selected == STARTER {
             let icon = words::starter_icon(&self.definition);
             let head = heading(icon, cx.text("flows.chart.starter"), cx);
-            panel.child(head).child(self.starter_panel(window, cx))
+            let form = self.starter_panel(window, cx);
+            panel.child(head).child(form.mt(px(8.)))
         } else if let Some(node) = self.node().cloned() {
             panel
                 .child(self.step_head(&node, cx))
@@ -86,25 +101,18 @@ impl Editor {
         panel
     }
 
+    /// What the step is, and what can be done with it: to stand elsewhere, one place on, or no longer.
     fn step_head(&mut self, node: &Node, cx: &mut Context<Self>) -> Div {
         let head = heading(words::node_icon(node), words::node_title(node, cx), cx);
-        let problem = self
-            .findings
-            .iter()
-            .flatten()
-            .find(|finding| finding.error && finding.pointer == node.pointer);
-        let problem = problem
-            .map(|finding| super::form::wrong(format!("{} {}", finding.message, finding.fix), cx));
-        let head = column().w_full().gap(px(8.)).child(head).children(problem);
+        let head = column().w_full().gap(px(8.)).child(head);
         if !self.is_editable() {
             return head;
         }
         let own = tree::slot(&node.pointer);
         let button =
-            |id: &'static str, icon: &str, label: &str| icon_button(id, icon, cx.text(label));
+            |id: &'static str, icon: &str, label: &str| round(id, icon, cx.text(label), cx);
         let up = button("move-up", "arrow_upward", "flows.panel.moveUp");
         let down = button("move-down", "arrow_downward", "flows.panel.moveDown");
-        let copy = button("copy-step", "content_copy", "flows.more.copyStep");
         let remove = button("remove-step", "delete", "flows.panel.remove");
         let step = |by: usize, up: bool| {
             let (pointer, own) = (node.pointer.clone(), own.clone());
@@ -123,42 +131,15 @@ impl Editor {
                 }
             }
         };
-        let offers = places(&self.nodes, node, cx);
-        let view = cx.entity();
-        let pointer = node.pointer.clone();
-        let place = link("move-to", "drive_file_move", cx.text("flows.panel.moveTo"));
-        let place = place.on_click(move |_, window, cx| {
-            let (view, pointer) = (view.clone(), pointer.clone());
-            let chosen = move |place: String, window: &mut Window, cx: &mut App| {
-                let Some((sequence, index)) = place.rsplit_once('#') else {
-                    return;
-                };
-                let slot = Slot {
-                    sequence: sequence.to_owned(),
-                    index: index.parse().unwrap_or_default(),
-                };
-                view.update(cx, |this, cx| this.shift(&pointer, &slot, window, cx));
-            };
-            let title = cx.text("flows.panel.moveTo");
-            let hint = cx.text("flows.add.search");
-            choose(title, hint, offers.clone(), chosen, window, cx);
-        });
-        let (copied, removed) = (node.pointer.clone(), node.pointer.clone());
+        let removed = node.pointer.clone();
         head.child(
             row()
                 .gap(px(2.))
-                .child(place.named("move-to"))
-                .child(div().flex_1())
+                .child(self.elsewhere(node, cx))
                 .child(up.on_click(cx.listener(step(1, true))).named("move-up"))
                 .child(
                     down.on_click(cx.listener(step(2, false)))
                         .named("move-down"),
-                )
-                .child(
-                    copy.on_click(cx.listener(move |this, _, window, cx| {
-                        this.duplicate(&copied, window, cx);
-                    }))
-                    .named("copy-step"),
                 )
                 .child(
                     remove
@@ -169,14 +150,54 @@ impl Editor {
                 ),
         )
     }
+    /// The places the step may move to, each sequence of steps under the way there.
+    fn elsewhere(&self, node: &Node, cx: &mut Context<Self>) -> Div {
+        let places = Rc::new(places(&self.nodes, node, cx));
+        let label = cx.text("flows.panel.moveTo");
+        let line = row()
+            .w_full()
+            .gap(px(8.))
+            .child(div().flex_auto().min_w_0().truncate().child(label.clone()))
+            .child(symbol("arrow_drop_down").size(px(16.)).flex_none());
+        let field = chooses(base_button("move-to field"), cx)
+            .h(px(36.))
+            .w_full()
+            .px(px(12.))
+            .rounded(px(ROUND))
+            .accessibility_label(label)
+            .child(line);
+        let whole = div().relative().flex_1().min_w_0();
+        if places.is_empty() {
+            return whole.child(off(field, cx)).named("move-to");
+        }
+        let (view, pointer) = (cx.entity(), node.pointer.clone());
+        let field = field.dropdown_menu(move |menu, _, _| {
+            let menu = menu.scrollable(true).max_h(px(320.));
+            places.iter().fold(menu, |menu, part| {
+                let menu = menu.item(PopupMenuItem::label(part.way.clone()));
+                part.slots.iter().fold(menu, |menu, (slot, label)| {
+                    let (view, pointer, slot) = (view.clone(), pointer.clone(), slot.clone());
+                    let name = format!("to {}#{}", slot.sequence, slot.index);
+                    let line = menu_words(name, label.clone());
+                    menu.item(line.on_click(move |_, window, cx| {
+                        view.update(cx, |this, cx| this.shift(&pointer, &slot, window, cx));
+                    }))
+                })
+            })
+        });
+        whole.child(field).named("move-to")
+    }
 
     fn step_form(&mut self, node: &Node, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let at = |key: &str| format!("{}/{key}", node.pointer);
-        let form = column().w_full().gap(px(16.));
+        let said = |id: &str, cx: &mut Context<Self>| {
+            let words = cx.text(id);
+            column().w_full().gap(px(8.)).child(lead(words, cx))
+        };
         match &node.kind {
             Kind::Call(function) => self.call_panel(node, function, window, cx),
             Kind::Branch(_, paths) => {
-                let form = form.child(div().child(cx.text("flows.panel.checkIfLead")));
+                let form = said("flows.panel.checkIfLead", cx).gap(px(16.));
                 self.paths(form, node, paths, window, cx)
             }
             Kind::Loop(_) => {
@@ -186,7 +207,7 @@ impl Editor {
                     Some(over) => self.chip(&place, &over, cx, {
                         let place = place.clone();
                         move |this, _, cx| {
-                            this.put(&place, Some(super::faces::NO_LIST.into()), cx);
+                            this.put(&place, Some(crate::told::NO_LIST.into()), cx);
                         }
                     }),
                     None => {
@@ -202,17 +223,16 @@ impl Editor {
                         div().children(choice)
                     }
                 };
-                form.child(div().child(cx.text("flows.panel.loopLead")))
-                    .child(
-                        labeled(cx.text("flows.panel.loopOver"), over, cx)
-                            .children(self.problem_at(&place, cx)),
-                    )
+                let field = labeled(cx.text("flows.panel.loopOver"), over);
+                let field = field.children(self.fault_at(&place, cx));
+                said("flows.panel.loopLead", cx).child(field)
             }
             Kind::Set => match Filter::of(&node.task) {
                 Some(filter) => self.filter(&node.pointer, &filter, window, cx),
                 None => {
                     let open = json!({ "type": "object", "additionalProperties": {} });
-                    form.child(self.object(&at("set"), None, &open, true, window, cx))
+                    let form = self.object(&at("set"), None, &open, true, window, cx);
+                    form.gap(px(16.)).mt(px(8.))
                 }
             },
             Kind::Wait => {
@@ -221,21 +241,19 @@ impl Editor {
                 let length = self.length(&place, window, cx, move |this, text, cx| {
                     this.put(&write, Some(text.into()), cx);
                 });
-                form.child(div().child(cx.text("flows.panel.waitLead")))
-                    .child(
-                        labeled(cx.text("flows.panel.waitFor"), length, cx)
-                            .children(self.problem_at(&place, cx)),
-                    )
+                let field = labeled(cx.text("flows.panel.waitFor"), length);
+                let form = said("flows.panel.waitLead", cx).child(field);
+                form.children(self.fault_at(&place, cx))
             }
             Kind::Listen(event) => {
-                let form = form.child(div().child(cx.text("flows.panel.listenLead")));
+                let form = said("flows.panel.listenLead", cx);
                 self.listening(form, node, event.as_deref(), window, cx)
             }
-            Kind::Try(..) => form.child(div().child(cx.text("flows.panel.tryLead"))),
-            Kind::Group(_) | Kind::Raise | Kind::Unknown(_) => {
-                let task = serde_json::to_string_pretty(&node.task).unwrap_or_default();
-                form.child(crate::draw::code(task, cx))
+            Kind::Try(..) => {
+                let fault = self.fault_at(&node.pointer, cx);
+                said("flows.panel.tryLead", cx).children(fault)
             }
+            Kind::Group(_) | Kind::Raise | Kind::Unknown(_) => column(),
         }
     }
 
@@ -248,7 +266,6 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let paint = cx.paint();
         let editable = self.is_editable();
         for (index, path) in paths.iter().enumerate() {
             // The task of a path is the one that holds its steps.
@@ -258,20 +275,14 @@ impl Editor {
             let name = self.plain(line, window, cx, move |this, label, cx| {
                 this.put(&format!("{task}/metadata/label"), Some(label.into()), cx);
             });
-            let mut card = column()
-                .w_full()
-                .gap(px(12.))
+            let mut card = boxed(cx)
                 .p(px(12.))
-                .rounded(px(8.))
-                .bg(paint.surface_container_low)
-                .child(labeled(cx.text("flows.panel.pathName"), name, cx));
+                .child(labeled(cx.text("flows.panel.pathName"), name));
             card = match &path.when {
                 Some(when) => {
-                    let words = [("name", path.label.clone().into())];
-                    let label = cx.text_with("flows.panel.pathCondition", &words);
                     let (pointer, name) = (node.pointer.clone(), path.name.clone());
                     let key = format!("when {}", path.name);
-                    let rules = self.condition(
+                    card.child(self.condition(
                         &key,
                         when,
                         move |this, when, cx| {
@@ -286,15 +297,15 @@ impl Editor {
                         },
                         window,
                         cx,
-                    );
-                    card.child(labeled(label, rules, cx))
+                    ))
                 }
                 None => card.child(hint(cx.text("flows.panel.otherwise"), cx)),
             };
             if editable && paths.len() > 2 && path.when.is_some() {
                 let (pointer, name) = (node.pointer.clone(), path.name.clone());
                 let id = format!("remove-path {}", path.name);
-                let remove = link(id.clone(), "delete", cx.text("flows.panel.removePath"));
+                let label = cx.text("flows.panel.removePath");
+                let remove = link(id.clone(), "delete", label, cx);
                 let remove = remove.on_click(cx.listener(move |this, _, _, cx| {
                     this.change(
                         "",
@@ -304,11 +315,10 @@ impl Editor {
                 }));
                 card = card.child(row().child(remove.named(id)));
             }
-            form = form.child(card);
             if editable && index + 2 == paths.len() {
                 let pointer = node.pointer.clone();
                 let label = cx.text("flows.panel.newPath");
-                let add = link("add-path", "add", cx.text("flows.panel.addPath"));
+                let add = link("add-path", "add", cx.text("flows.panel.addPath"), cx);
                 let add = add.on_click(cx.listener(move |this, _, _, cx| {
                     this.change(
                         "",
@@ -316,8 +326,9 @@ impl Editor {
                         cx,
                     );
                 }));
-                form = form.child(row().child(add.named("add-path")));
+                card = card.child(row().child(add.named("add-path")));
             }
+            form = form.child(card);
         }
         form
     }
@@ -330,7 +341,6 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let editable = self.is_editable();
         let pointer = node.pointer.clone();
         let name = match event {
             None | Some("") => cx.text("flows.panel.listenChoose"),
@@ -340,19 +350,13 @@ impl Editor {
                 words::of_event(kind, said, cx)
             }
         };
-        let which = if editable {
-            let choose = link("listen-event", "notifications", name);
-            let choose = choose.on_click(cx.listener(move |this, _, window, cx| {
-                let pointer = pointer.clone();
-                this.choose_event(window, cx, move |this, event, cx| {
-                    let listen = json!({ "to": { "one": { "with": { "type": event } } } });
-                    this.put(&format!("{pointer}/listen"), Some(listen), cx);
-                });
-            }));
-            row().child(choose.named("listen-event"))
-        } else {
-            div().child(name)
-        };
+        let which = self.event_field("listen-event", name, cx, move |this, window, cx| {
+            let pointer = pointer.clone();
+            this.choose_event(window, cx, move |this, event, cx| {
+                let listen = json!({ "to": { "one": { "with": { "type": event } } } });
+                this.put(&format!("{pointer}/listen"), Some(listen), cx);
+            });
+        });
         let after = format!("{}/timeout/after", node.pointer);
         let own = !self.at(&after).is_null();
         let timeout = format!("{}/timeout", node.pointer);
@@ -368,45 +372,56 @@ impl Editor {
             this.put(&timeout, on.then_some(kept), cx);
         });
         let form = form
-            .child(
-                labeled(cx.text("flows.panel.listenEvent"), which, cx)
-                    .children(self.problem_at(&format!("{}/listen", node.pointer), cx)),
-            )
+            .child(labeled(cx.text("flows.panel.listenEvent"), which))
             .child(limited);
         let form = if own {
             let write = after.clone();
             let length = self.length(&after, window, cx, move |this, text, cx| {
                 this.put(&write, Some(text.into()), cx);
             });
-            form.child(labeled(cx.text("flows.panel.listenTimeout"), length, cx))
+            form.child(labeled(cx.text("flows.panel.listenTimeout"), length))
         } else {
             form.child(hint(cx.text("flows.step.defaultLimit"), cx))
         };
+        let fault = self.fault_at(&format!("{}/listen", node.pointer), cx);
+        let fault = fault.or_else(|| self.fault_at(&format!("{}/timeout", node.pointer), cx));
         form.child(hint(cx.text("flows.panel.listenTimeoutHint"), cx))
-            .children(self.problem_at(&format!("{}/timeout", node.pointer), cx))
+            .children(fault)
+    }
+
+    /// A field that holds an event, which is chosen out of a list of its own.
+    pub(super) fn event_field(
+        &self,
+        id: impl Into<SharedString>,
+        name: SharedString,
+        cx: &mut Context<Self>,
+        chosen: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) -> Div {
+        let id = id.into();
+        let field = crate::draw::seeks(id.clone(), name, cx);
+        let field = field.disabled(!self.is_editable());
+        let field =
+            field.on_click(cx.listener(move |this, _, window, cx| chosen(this, window, cx)));
+        div().relative().min_w_0().child(field).named(id)
     }
 }
 
-/// The head of a panel, on one line with the head beside it. It reaches the edges the panel keeps its form from.
-pub fn heading(icon: &str, title: impl Into<SharedString>, cx: &App) -> Div {
-    row()
+/// The head of the starter's or a step's panel: its mark on a ground of its own, and its name.
+pub fn heading(icon: &'static str, title: impl Into<SharedString>, cx: &App) -> Div {
+    let paint = cx.paint();
+    let sign = match icon {
+        "app-agent-color" => bare_mark(icon, 24., cx),
+        _ if words::is_app(icon) => mark(icon, 24., cx).into_any_element(),
+        _ => large(icon).size(px(24.)).into_any_element(),
+    };
+    let tile = row()
         .flex_none()
-        .h(px(HEAD))
-        .mt(px(-16.))
-        .mx(px(-16.))
-        .px(px(16.))
-        .gap(px(10.))
-        .border_b_1()
-        .border_color(cx.paint().divider)
-        .child(mark(icon, 28., cx))
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .truncate()
-                .text_size(px(15.))
-                .line_height(px(22.))
-                .font_weight(FontWeight::BOLD)
-                .child(ows_ui::cut::cut(title.into())),
-        )
+        .justify_center()
+        .size(px(40.))
+        .rounded(px(8.))
+        .bg(paint.page)
+        .text_color(paint.on_surface_variant)
+        .child(sign);
+    let title = super::form::title_of(title).flex_1();
+    row().w_full().gap(px(12.)).child(tile).child(title)
 }

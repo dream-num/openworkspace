@@ -28,7 +28,7 @@ impl<'a> Published<'a> {
             "automation.datanode.create",
             json!({
                 "connectionId": connection["id"], "name": name, "description": "What was paid", "kind": "database_query",
-                "spec": { "queryTemplate": query }, "callerBindings": { "who": "caller.email" },
+                "spec": { "queryTemplate": query }, "callerBindings": { "who": "caller.id" },
                 "parameterSchema": [{ "name": "least", "label": "More than", "type": "number", "required": true, "description": "Payments above this" }],
             }),
         );

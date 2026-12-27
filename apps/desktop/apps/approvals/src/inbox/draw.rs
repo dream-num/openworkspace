@@ -1,33 +1,32 @@
-//! What a list shows: its head, its sums, its lines and what was chosen of them.
+//! What a list shows: its head, what narrows it, its sums, a card for each request, and what was chosen of them.
 
-use super::{Inbox, place, stages, state_chip};
-use crate::{decide, model::HubItem, tone::due};
+use super::{Begin, Inbox, stages, state_chip};
+use crate::{
+    decide,
+    model::HubItem,
+    tone::{dated, inked, unfolds},
+};
 use gpui::{AnyElement, App, Context, Div, SharedString, div, prelude::*, px};
-use gpui_component::{Disableable, Selectable, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{
+    Disableable, Selectable,
+    button::{Button, ButtonVariants},
+    checkbox::Checkbox,
+    scroll::ScrollableElement,
+};
 use ows_ui::{
-    Loaded, Named, Paints, When, Words,
-    formatted::unformatted,
+    Loaded, Named, Paints, Route, When, Words,
+    formatted::formatted,
     lists,
     money::money,
-    open,
+    open, open_link,
     parts::{
-        Pressed, Worded, button, column, failed, glyph, heading, icon_button, main_head, quiet,
-        row, small_button, symbol, waiting_rows,
+        Pressed, Waits, Worded, bare, card, chip, column, failed, glyph, heading, icon_button,
+        main_head, quiet, row, sized, small_button, symbol, waiting,
     },
     people::person,
-    pieces::{list_head, list_row},
+    pieces::open_card,
 };
 use std::collections::BTreeSet;
-
-/// How wide the columns of the list are.
-const AMOUNT: f32 = 128.;
-const DUE: f32 = 184.;
-const STATE: f32 = 72.;
-const CHANGED: f32 = 64.;
-const DECIDES: f32 = 204.;
-/// From the amounts to the times, and to the words of a time behind its icon.
-const APART: f32 = 40.;
-const BEHIND: f32 = 20.;
 
 impl Inbox {
     pub fn title(&self, cx: &App) -> SharedString {
@@ -38,217 +37,179 @@ impl Inbox {
         }
     }
     pub(super) fn draw_head(&self, cx: &mut Context<Self>) -> Div {
-        let choosing = self.chosen.is_some();
+        if self.inside {
+            let whole = small_button("whole")
+                .worded(cx.text("approvals.inbox.open"))
+                .child(symbol("open_in_new").size(px(16.)))
+                .on_click(|_, window, cx| open(Route::of(["approvals"]), window, cx));
+            return main_head(cx)
+                .child(div().flex_1().min_w_0().child(heading(self.title(cx))))
+                .child(self.filter.update(cx, |filter, cx| filter.draw_sources(cx)))
+                .child(div().relative().child(bare(whole, cx)).named("whole"));
+        }
+        let toggle = (!self.roomy).then(|| {
+            small_button("filters")
+                .worded(self.narrowed(cx))
+                .selected(self.narrowing)
+                .on_click(cx.listener(Self::turn_filters))
+                .named("filters")
+        });
         main_head(cx)
             .child(div().flex_1().min_w_0().child(heading(self.title(cx))))
-            .child(self.draw_acts(cx))
-            .children((!self.records).then(|| {
+            .children(toggle)
+            .child(
                 small_button("begin-request")
-                    // While several are chosen, what is done with them is the one thing to do.
-                    .when(!choosing, |button| button.primary())
-                    .icon(glyph("note_add"))
+                    .primary()
                     .worded(cx.text("approvals.nav.newRequest"))
-                    .on_click(|_, window, cx| open(place("new"), window, cx))
-                    .named("begin-request")
-            }))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Begin)))
+                    .named("begin-request"),
+            )
     }
-    /// What narrows the list, and what decides several of its lines together.
+    /// What the button over the filters says: how many there are.
+    fn narrowed(&self, cx: &mut Context<Self>) -> SharedString {
+        match self.filter.update(cx, |filter, cx| filter.count(cx)) {
+            0 => cx.text("approvals.filter.toggle"),
+            count => cx.text_with("approvals.filter.count", &[("count", count.into())]),
+        }
+    }
+    fn turn_filters(&mut self, _: &gpui::ClickEvent, _: &mut gpui::Window, cx: &mut Context<Self>) {
+        self.narrowing = !self.narrowing;
+        cx.notify();
+    }
+    /// What the list beside an open request has in its head: it is too narrow for the filters to stand in it.
     pub fn draw_acts(&self, cx: &mut Context<Self>) -> Div {
-        let count = self.filter.update(cx, |filter, cx| filter.count(cx));
-        let label = if count > 0 {
-            cx.text_with("approvals.filter.count", &[("count", count.into())])
-        } else {
-            cx.text("approvals.filter.toggle")
-        };
-        let choosing = self.chosen.is_some();
-        let joins = self.items().iter().any(decide::joins);
-        row()
+        let label = self.narrowed(cx);
+        let some = self.filter.update(cx, |filter, cx| filter.count(cx)) > 0;
+        row().flex_none().child(
+            icon_button("filters", "filter_list", label)
+                .selected(self.narrowing || some)
+                .on_click(cx.listener(Self::turn_filters))
+                .named("filters"),
+        )
+    }
+
+    /// How many of each there are on this page, and how long they took, once somebody asks; and the way to decide
+    /// several at once.
+    fn draw_tools(&self, cx: &mut Context<Self>) -> Div {
+        let line = row()
             .flex_none()
-            .children((joins || choosing).then(|| {
-                icon_button(
-                    "choose-several",
-                    "checklist",
-                    cx.text("approvals.batch.choose"),
+            .items_start()
+            .justify_between()
+            .gap(px(8.));
+        if let Some(chosen) = &self.chosen {
+            let approve =
+                cx.text_with("approvals.batch.approve", &[("count", chosen.len().into())]);
+            let stop = cx.text("approvals.action.cancel");
+            return line
+                .child(
+                    small_button("stop-choosing")
+                        .ghost()
+                        .disabled(self.busy)
+                        .accessibility_label(stop.clone())
+                        .child(inked(None, stop, cx.paint().primary, self.busy).text_size(px(13.)))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.chosen = None;
+                            cx.notify();
+                        }))
+                        .named("stop-choosing"),
                 )
-                .selected(choosing)
+                .child(
+                    small_button("approve-chosen")
+                        .primary()
+                        .worded(approve)
+                        .waits(chosen.is_empty() || self.busy, cx)
+                        .on_click(cx.listener(|this, _, window, cx| this.ask_batch(window, cx)))
+                        .named("approve-chosen"),
+                );
+        }
+        let words = cx.text("approvals.batch.stats");
+        let ink = cx.paint().primary;
+        let title = unfolds("summary", None, words, self.summed, ink, cx)
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.summed = !this.summed;
+                cx.notify();
+            }))
+            .named("summary");
+        let several = self.items().iter().filter(|item| decide::joins(item));
+        line.child(
+            column()
+                .min_w_0()
+                .items_start()
+                .child(title)
+                .children(self.summed.then(|| self.draw_sums(cx))),
+        )
+        .children((several.count() > 1).then(|| {
+            small_button("choose-several")
+                .worded(cx.text("approvals.batch.choose"))
                 .on_click(cx.listener(|this, _, _, cx| {
-                    this.chosen = if this.chosen.is_some() {
-                        None
-                    } else {
-                        Some(BTreeSet::new())
-                    };
+                    this.chosen = Some(BTreeSet::new());
                     cx.notify();
                 }))
                 .named("choose-several")
-            }))
-            .child(
-                icon_button("filters", "filter_list", label)
-                    .selected(self.narrowing || count > 0)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.narrowing = !this.narrowing;
-                        cx.notify();
-                    }))
-                    .named("filters"),
-            )
+        }))
     }
-
-    /// Whether the lines differ by their state. What waits for the person is all in the same.
-    fn states(&self) -> bool {
-        self.records || self.view != "awaiting_me"
-    }
-
-    /// How many of each there are on this page, and how long they took.
-    pub(super) fn draw_sums(&self, cx: &App) -> Option<Div> {
-        let items = self.items();
-        if items.is_empty() {
-            return None;
-        }
-        let now = cx.clock().now().timestamp().as_millisecond();
-        let pending = items.iter().filter(|item| item.status == "pending").count();
-        let overdue =
-            |item: &&HubItem| item.status == "pending" && item.due_at.is_some_and(|due| due < now);
-        let overdue = items.iter().filter(overdue).count();
-        let took: Vec<_> = items
-            .iter()
-            .filter_map(|item| Some(item.completed_at? - item.created_at))
-            .collect();
+    fn draw_sums(&self, cx: &App) -> Div {
+        let sums = sums(self.items(), cx.clock().now().timestamp().as_millisecond());
         let given = [
-            ("count", items.len().into()),
-            ("pending", pending.into()),
-            ("overdue", overdue.into()),
-            ("resolved", took.len().into()),
+            ("count", sums.count.into()),
+            ("pending", sums.pending.into()),
+            ("overdue", sums.overdue.into()),
+            ("resolved", sums.resolved.into()),
         ];
-        let average = (!took.is_empty()).then(|| {
-            let minutes = took.iter().sum::<i64>() / took.len() as i64 / 60_000;
-            quiet(
-                cx.text_with("approvals.batch.time", &[("minutes", minutes.into())]),
-                cx,
-            )
-        });
-        let records = self
-            .records
-            .then(|| quiet(cx.text("approvals.recordsHint"), cx));
-        Some(
-            row()
-                .flex_none()
-                .flex_wrap()
-                .min_h(px(36.))
-                .gap_x(px(16.))
-                .px(px(16.))
-                .py(px(8.))
-                .border_t_1()
-                .border_color(cx.paint().divider_soft)
-                .child(quiet(cx.text_with("approvals.batch.counts", &given), cx))
-                .children(average)
-                .children(records),
-        )
+        column()
+            .gap(px(4.))
+            .py(px(4.))
+            .child(quiet(cx.text_with("approvals.batch.counts", &given), cx))
+            .children(sums.minutes.map(|minutes| {
+                cx.text_with("approvals.batch.time", &[("minutes", minutes.into())])
+            }))
     }
 
-    pub(super) fn draw_pages(&self, cx: &mut Context<Self>) -> Option<Div> {
-        if self.page == 0 && !self.more {
+    fn draw_pages(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if self.items.ready().is_none() || (self.page == 0 && !self.more) {
             return None;
         }
-        let turn =
-            |id: &'static str, icon, label: &str, by: i64, on: bool, cx: &mut Context<Self>| {
-                icon_button(id, icon, cx.text(label))
-                    .disabled(!on)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.page += by;
-                        this.renew(cx);
-                    }))
-                    .named(id)
-            };
+        let turn = |id: &'static str, label: &str, by: i64, on: bool, cx: &mut Context<Self>| {
+            small_button(id)
+                .worded(cx.text(label))
+                .disabled(!on)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.page += by;
+                    this.renew(cx);
+                }))
+                .named(id)
+        };
         let number = cx.text_with("approvals.page.number", &[("page", (self.page + 1).into())]);
+        let before = turn(
+            "page-before",
+            "approvals.page.previous",
+            -1,
+            self.page > 0,
+            cx,
+        );
+        let after = turn("page-after", "approvals.page.next", 1, self.more, cx);
         Some(
             row()
                 .flex_none()
-                .justify_center()
                 .gap(px(8.))
-                .py(px(6.))
-                .child(turn(
-                    "page-before",
-                    "chevron_left",
-                    "approvals.page.previous",
-                    -1,
-                    self.page > 0,
-                    cx,
-                ))
-                .child(quiet(number, cx))
-                .child(turn(
-                    "page-after",
-                    "chevron_right",
-                    "approvals.page.next",
-                    1,
-                    self.more,
-                    cx,
-                )),
+                .child(before)
+                .child(number)
+                .child(after),
         )
-    }
-
-    /// Who asks, by what, and for what is asked: what a line says under its title.
-    fn words(item: &HubItem, narrow: bool, cx: &App) -> String {
-        let mut words = vec![item.requester.name.clone()];
-        words.extend(item.template_name.clone());
-        words.extend(
-            item.current_step_label
-                .clone()
-                .filter(|_| item.status == "pending" && !narrow),
-        );
-        if item.kind != "template" {
-            words.push(
-                cx.text(&format!("approvals.subject.{}", item.kind))
-                    .to_string(),
-            );
-        }
-        if let Some(version) = item.file_version_number {
-            words.push(
-                cx.text_with("approvals.fileVersion", &[("version", version.into())])
-                    .to_string(),
-            );
-        }
-        let summary = item.summary.as_deref().map(unformatted);
-        words.extend(
-            summary.filter(|text| !narrow && !text.is_empty() && item.template_name.is_none()),
-        );
-        words.join(" \u{b7} ")
-    }
-
-    /// The names over the columns.
-    fn draw_columns(&self, decides: bool, cx: &App) -> Div {
-        list_head(cx)
-            .child(div().flex_1().child(cx.text("approvals.list.request")))
-            .child(
-                div()
-                    .w(px(AMOUNT))
-                    .text_right()
-                    .child(cx.text("approvals.list.amount")),
-            )
-            .child(
-                div()
-                    .w(px(DUE))
-                    .pl(px(APART + BEHIND))
-                    .child(cx.text("approvals.list.due")),
-            )
-            .when(self.states(), |head| {
-                head.child(div().w(px(STATE)).child(cx.text("approvals.filter.state")))
-            })
-            .child(
-                div()
-                    .w(px(CHANGED))
-                    .text_right()
-                    .child(cx.text("approvals.list.changed")),
-            )
-            .when(decides, |head| head.child(div().w(px(DECIDES))))
     }
 
     fn draw_tick(&self, item: &HubItem, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let chosen = self.chosen.as_ref()?;
+        let chosen = self.chosen.as_ref().filter(|_| decide::joins(item))?;
         let (id, on) = (item.id.clone(), chosen.contains(&item.id));
         Some(
             div()
                 .relative()
-                .when(!decide::joins(item), |tick| tick.invisible())
-                .child(Checkbox::new("choose").checked(on))
+                .child(
+                    Checkbox::new("choose")
+                        .checked(on)
+                        .disabled(self.busy)
+                        .aria_label(item.title.clone()),
+                )
                 .id("tick")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
@@ -259,22 +220,51 @@ impl Inbox {
         )
     }
 
-    /// The two answers at the end of a line, in one column: of one shape, and each in its color.
-    fn draw_decides(&self, item: &HubItem, cx: &mut Context<Self>) -> Div {
-        let button = |approve: bool, cx: &mut Context<Self>| {
+    /// What a card offers: to look closer, and the two answers where they are the person's to give.
+    fn draw_does(&self, item: &HubItem, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let opened = item.clone();
+        // Where there is little room, they share a line of their own.
+        let share = |button: Button| match self.roomy {
+            true => button,
+            false => button.flex_1().h(px(36.)),
+        };
+        let opens = |word: &str, cx: &mut Context<Self>| {
+            share(small_button("open"))
+                .worded(cx.text(word))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    cx.stop_propagation();
+                    this.look_closer(&opened, window, cx);
+                }))
+                .named(format!("look at {}", item.title))
+        };
+        let look = if item.kind == "template" {
+            Some(opens("approvals.action.open", cx))
+        } else if item.kind == "definition" && item.status == "pending" {
+            Some(opens("approvals.definition.review", cx))
+        } else if item.review().is_some() {
+            Some(opens("approvals.action.reviewFile", cx))
+        } else {
+            None
+        };
+        let decides = item.can_decide && self.chosen.is_none();
+        let answer = |approve: bool, cx: &mut Context<Self>| {
             let (id, icon, word) = if approve {
                 ("approve", "check", "approvals.action.approve")
             } else {
                 ("decline", "close", "approvals.action.decline")
             };
-            let item = item.clone();
-            let name = format!("{id} {}", item.title);
-            let paint = cx.paint();
-            small_button(id)
+            let (item, name) = (item.clone(), format!("{id} {}", item.title));
+            let word = cx.text(word);
+            share(small_button(id))
                 .disabled(self.busy)
-                .icon(glyph(icon))
-                .worded(cx.text(word))
-                .text_color(if approve { paint.primary } else { paint.error })
+                .map(|button| match approve {
+                    true => button.primary().icon(glyph(icon)).worded(word),
+                    false => button
+                        .ghost()
+                        .accessibility_label(word.clone())
+                        .child(inked(Some(icon), word, paint.error, self.busy).text_size(px(13.))),
+                })
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
                     this.ask_decision(item.clone(), approve, window, cx);
@@ -283,68 +273,201 @@ impl Inbox {
         };
         row()
             .flex_none()
-            .w(px(DECIDES))
-            .justify_end()
+            .when(!self.roomy, |acts| acts.w_full())
             .gap(px(8.))
-            .when(item.can_decide && self.chosen.is_none(), |acts| {
-                acts.child(button(false, cx)).child(button(true, cx))
+            .children(look)
+            .when(decides, |acts| {
+                acts.child(answer(false, cx)).child(answer(true, cx))
             })
     }
 
-    /// A line beside an open request: whose it is, what it is, and what matters of it.
+    /// Who asks, for what, and until when.
+    fn draw_facts(item: &HubItem, cx: &App) -> Div {
+        let strong = |words: SharedString| {
+            div()
+                .font_weight(gpui::FontWeight::BOLD)
+                .child(words)
+                .into_any_element()
+        };
+        let plain = |words: SharedString| div().min_w_0().child(words).into_any_element();
+        let name = item.requester.name.clone();
+        let mut facts = vec![if item.kind == "definition" {
+            let face = person(&item.requester.id, name.clone(), None, 22., cx);
+            row().gap(px(6.)).child(face).child(name).into_any_element()
+        } else {
+            plain(cx.text_with(
+                "approvals.detail.requester",
+                &[("name", name.as_str().into())],
+            ))
+        }];
+        facts.extend(item.file_version_number.map(|version| {
+            strong(cx.text_with("approvals.fileVersion", &[("version", version.into())]))
+        }));
+        let pending = item.status == "pending";
+        facts.extend(item.due_at.filter(|_| pending).map(|due| {
+            let date = dated(due, cx);
+            plain(cx.text_with("approvals.due", &[("date", date.as_str().into())]))
+        }));
+        if matches!(item.kind.as_str(), "file" | "template") {
+            let category = item.classification.as_ref();
+            facts.push(plain(category.map_or_else(
+                || cx.text("approvals.unclassified"),
+                |category| category.name.clone().into(),
+            )));
+        }
+        facts.extend(item.template_name.clone().map(|name| plain(name.into())));
+        let step = item.current_step_label.clone();
+        facts.extend(step.map(|step| plain(step.into())));
+        facts.extend(
+            item.amount
+                .map(|sum| strong(money(sum, item.currency.as_deref(), cx))),
+        );
+        if item.kind != "definition" || !pending {
+            facts.push(plain(dated(item.updated_at, cx).into()));
+        }
+        row()
+            .flex_wrap()
+            .gap_x(px(10.))
+            .gap_y(px(4.))
+            .text_size(px(13.))
+            .line_height(px(18.))
+            .text_color(cx.paint().on_surface_variant)
+            .children(facts)
+    }
+
+    /// A line beside an open request: what it is, whose, and how it stands.
     pub fn draw_short(&self, at: usize, cx: &mut Context<Self>) -> AnyElement {
-        let Some(item) = self.items().get(at) else {
+        let Some(item) = self.short().nth(at) else {
             return div().into_any_element();
         };
         let id = SharedString::from(format!("{} {}", item.kind, item.id));
+        let open_now = self.open.as_deref() == Some(&item.id);
+        let state = cx.text(&format!("approvals.status.{}", item.status));
+        let elsewhere = (item.kind != "template").then(|| symbol("open_in_new").size(px(14.)));
+        let lead = row()
+            .gap(px(4.))
+            .text_size(px(12.))
+            .line_height(px(18.))
+            .when(!open_now, |lead| {
+                lead.text_color(cx.paint().on_surface_variant)
+            })
+            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(format!(
+                "{} \u{b7} {state}",
+                item.requester.name
+            ))))
+            .children(elsewhere);
+        let title = item.title_in(cx);
+        let opened = item.clone();
+        lists::item(id, open_now, cx)
+            .aria_label(title.clone())
+            .on_click(cx.listener(move |this, _, window, cx| {
+                window.focus(&this.focus, cx);
+                this.open_item(&opened, window, cx);
+            }))
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .truncate()
+                            .line_height(px(20.))
+                            .child(ows_ui::cut::cut(title)),
+                    )
+                    .child(lead),
+            )
+            .named(format!("request {}", item.title))
+            .into_any_element()
+    }
+
+    fn draw_card(&self, item: &HubItem, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
+        let id = SharedString::from(format!("{} {}", item.kind, item.id));
         if let Some(progress) = &item.progress_only {
-            let given = [
-                ("current", progress.current.into()),
-                ("total", progress.total.into()),
-            ];
-            let stage = cx.text_with("approvals.progress.stage", &given);
-            let sign = row().w(px(32.)).justify_center().flex_none();
-            return lists::item(id, false, cx)
-                .cursor_default()
-                .child(sign.child(symbol("lock").size(px(20.))))
-                .child(lists::words(item.title.clone(), stage, cx))
+            // All of them have the same title, so the beginning of its number tells one from another.
+            let number: String = item.id.chars().take(8).collect();
+            return card(cx)
+                .id(id)
+                .relative()
+                .flex_none()
+                .gap(px(8.))
+                .px(px(16.))
+                .py(px(14.))
+                .child(
+                    div()
+                        .font_weight(gpui::FontWeight::BOLD)
+                        .child(format!("{} \u{b7} {number}", item.title)),
+                )
+                .child(stages(progress, true, cx).py(px(8.)))
+                .child(quiet(cx.text("approvals.progress.private"), cx).text_size(px(12.)))
                 .named(format!("private {}", item.title))
                 .into_any_element();
         }
-        let waits = item.due_at.filter(|_| item.status == "pending");
-        let sum = item.amount;
-        let sum = sum.map(|sum| money(sum, item.currency.as_deref(), cx).to_string());
-        let due = waits.map(|at| {
-            let day = cx.clock().date(at);
-            cx.text_with("approvals.due", &[("date", day.into())])
-                .to_string()
+        let kind = chip(
+            cx.text(&format!("approvals.subject.{}", item.kind)),
+            paint.secondary_container,
+            paint.on_secondary_container,
+        );
+        let elsewhere = (item.kind != "template").then(|| symbol("open_in_new").size(px(16.)));
+        let title = row()
+            .id("title")
+            .min_w_0()
+            .max_w_full()
+            .when(!self.roomy, |title| title.w_full())
+            .gap(px(6.))
+            .text_size(px(16.))
+            .line_height(px(22.))
+            .font_weight(ows_ui::MEDIUM)
+            .hover(|title| title.text_color(paint.primary).underline())
+            .child(div().min_w_0().child(item.title_in(cx)))
+            .children(elsewhere.map(|sign| sign.flex_none()));
+        let what = row()
+            .flex_1()
+            .min_w(px(260.))
+            .min_h(px(28.))
+            .flex_wrap()
+            .gap_x(px(10.))
+            .gap_y(px(6.))
+            .children(self.draw_tick(item, cx))
+            .child(kind)
+            .child(state_chip(&item.status, cx))
+            .child(title);
+        let summary = item.summary.as_deref().unwrap_or_default();
+        let summary = (!summary.is_empty() && summary != item.title).then(|| {
+            let text = div()
+                .text_size(px(13.))
+                .line_height(px(18.))
+                .text_color(paint.on_surface_variant);
+            match item.kind.as_str() {
+                // What was written to the approvers can be long, and is read with the file.
+                "file" => text
+                    .text_size(px(14.))
+                    .line_height(px(20.))
+                    .text_color(paint.on_surface)
+                    .max_h(px(84.))
+                    .overflow_hidden()
+                    .child(formatted(summary, cx)),
+                _ => text.child(item.summary_in(cx)),
+            }
         });
-        let lead: Vec<_> = if self.view == "sent" {
-            // The person knows whose it is: it says what it is instead.
-            let about = item.template_name.clone().or(item.summary.clone());
-            let about = about.map(|about| unformatted(&about));
-            let about = about.filter(|about| !about.is_empty() && *about != item.title);
-            let kind = format!("approvals.subject.{}", item.kind);
-            let about = about.unwrap_or_else(|| cx.text(&kind).to_string());
-            [Some(about), sum].into_iter().flatten().collect()
-        } else {
-            let whose = Some(item.requester.name.clone());
-            // Until when matters to those who decide. Beside a state there is no room to read it.
-            let due = due.filter(|_| !self.states());
-            [sum, due, whose].into_iter().flatten().collect()
-        };
-        let late = waits.is_some_and(|at| at < cx.clock().now().timestamp().as_millisecond());
-        let end = if self.states() {
-            Some(state_chip(&item.status, cx).flex_none())
-        } else {
-            late.then(|| {
-                let sign = symbol("schedule").size(px(16.));
-                div().flex_none().text_color(cx.paint().error).child(sign)
-            })
-        };
         let opened = item.clone();
-        lists::item(id, self.open.as_deref() == Some(&item.id), cx)
+        open_card(id, cx)
             .aria_label(item.title.clone())
+            .flex_none()
+            .pressed(paint.focus_ring)
+            .gap(px(8.))
+            .px(px(16.))
+            .py(px(12.))
+            .child(
+                row()
+                    .flex_wrap()
+                    .items_start()
+                    .gap(px(10.))
+                    .child(what)
+                    .child(self.draw_does(item, cx)),
+            )
+            .child(Self::draw_facts(item, cx))
+            .children(summary)
             .on_click(cx.listener(move |this, _, window, cx| {
                 if this.chosen.is_some() && decide::joins(&opened) {
                     return this.toggle(&opened.id.clone(), cx);
@@ -352,200 +475,58 @@ impl Inbox {
                 window.focus(&this.focus, cx);
                 this.open_item(&opened, window, cx);
             }))
-            .children(self.draw_tick(item, cx))
-            .child(person(
-                &item.requester.id,
-                item.requester.name.clone(),
-                None,
-                32.,
-                cx,
-            ))
-            .child(lists::words(item.title.clone(), lead.join(" \u{b7} "), cx))
-            .children(end)
             .named(format!("request {}", item.title))
             .into_any_element()
     }
 
-    fn draw_line(&self, item: &HubItem, decides: bool, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        // In a small window a line has no columns.
-        let narrow = !self.roomy;
-        let line = list_row(SharedString::from(format!("{} {}", item.kind, item.id)), cx)
-            .aria_label(item.title.clone())
-            .py(px(10.));
-        if let Some(progress) = &item.progress_only {
-            // All of them have the same title, so the beginning of its number tells one from another.
-            let number: String = item.id.chars().take(8).collect();
-            return line
-                .cursor_default()
-                .child(symbol("lock").size(px(20.)))
-                .child(
-                    column()
-                        .flex_1()
-                        .min_w_0()
-                        .gap(px(4.))
-                        .child(
-                            div()
-                                .truncate()
-                                .child(ows_ui::cut::cut(format!("{} \u{b7} {number}", item.title))),
-                        )
-                        .child(stages(progress, cx).max_w(px(240.)))
-                        .child(quiet(cx.text("approvals.progress.private"), cx)),
-                )
-                .named(format!("private {}", item.title))
-                .into_any_element();
+    /// Opens what is asked for where it can be decided: a request of a template, the review of a file, the change of a
+    /// definition.
+    fn look_closer(&mut self, item: &HubItem, window: &mut gpui::Window, cx: &mut Context<Self>) {
+        match item.review() {
+            Some(id) => open(Route::of(["requests", id]), window, cx),
+            None if item.kind == "template" => self.open_item(item, window, cx),
+            None => open_link(&item.link, window, cx),
         }
-        let small = |words: SharedString| {
-            div()
-                .truncate()
-                .text_size(px(12.))
-                .line_height(px(18.))
-                .text_color(paint.on_surface_variant)
-                .child(ows_ui::cut::cut(words))
-        };
-        let waits = item.due_at.filter(|_| item.status == "pending");
-        let sum = item.amount.map(|sum| {
-            div()
-                .truncate()
-                .font_weight(ows_ui::MEDIUM)
-                .child(ows_ui::cut::cut(money(sum, item.currency.as_deref(), cx)))
-        });
-        let title = div()
-            .min_w_0()
-            .truncate()
-            .font_weight(ows_ui::MEDIUM)
-            .child(ows_ui::cut::cut(item.title.clone()));
-        let changed = small(cx.short(item.updated_at)).flex_none();
-        let words = small(Self::words(item, narrow, cx).into());
-        let face = person(
-            &item.requester.id,
-            item.requester.name.clone(),
-            None,
-            36.,
-            cx,
-        );
-        let opened = item.clone();
-        let line = line
-            .pressed(paint.focus_ring)
-            .children(self.draw_tick(item, cx))
-            .child(face);
-        let state = self.states().then(|| state_chip(&item.status, cx));
-        let says = state.is_some() || sum.is_some() || waits.is_some();
-        let line = if narrow {
-            line.child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(2.))
-                    .child(row().gap(px(8.)).child(title.flex_1()).child(changed))
-                    .child(words)
-                    .children(says.then(|| {
-                        row()
-                            .pt(px(4.))
-                            .gap(px(8.))
-                            .children(state)
-                            .children(sum.map(|sum| sum.text_size(px(13.))))
-                            .child(div().flex_1())
-                            .children(waits.map(|at| due(at, true, cx).flex_none()))
-                    })),
-            )
-            .children(decides.then(|| self.draw_decides(item, cx)))
-        } else {
-            line.child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(2.))
-                    .child(title)
-                    .child(words),
-            )
-            .child(row().w(px(AMOUNT)).flex_none().justify_end().children(sum))
-            .child(
-                div()
-                    .w(px(DUE))
-                    .flex_none()
-                    .pl(px(APART))
-                    .children(waits.map(|at| due(at, false, cx))),
-            )
-            .children(self.states().then(|| {
-                row()
-                    .w(px(STATE))
-                    .flex_none()
-                    .child(state_chip(&item.status, cx))
-            }))
-            .child(changed.w(px(CHANGED)).text_right())
-            .children(decides.then(|| self.draw_decides(item, cx)))
-        };
-        line.on_click(cx.listener(move |this, _, window, cx| {
-            if this.chosen.is_some() && decide::joins(&opened) {
-                return this.toggle(&opened.id.clone(), cx);
-            }
-            window.focus(&this.focus, cx);
-            this.open_item(&opened, window, cx);
-        }))
-        .named(format!("request {}", item.title))
-        .into_any_element()
     }
-}
 
-/// An empty list, on a ground of its own as on the page.
-fn draw_nothing(cx: &App) -> Div {
-    let paint = cx.paint();
-    let line = |size: f32, high: f32, words: SharedString| {
-        div()
-            .max_w_full()
-            .text_size(px(size))
-            .line_height(px(high))
-            .child(words)
-    };
-    div().p(px(16.)).child(
-        column()
-            .items_center()
-            .gap(px(8.))
-            .px(px(24.))
-            .py(px(48.))
-            .rounded(px(16.))
-            .bg(paint.surface_container)
-            .text_center()
-            .child(
-                symbol("task_alt")
-                    .size(px(48.))
-                    .mb(px(8.))
-                    .text_color(paint.primary),
-            )
-            .child(line(22., 28., cx.text("approvals.empty.title")).font_weight(ows_ui::MEDIUM))
-            .child(
-                line(16., 24., cx.text("approvals.empty.body"))
-                    .text_color(paint.on_surface_variant),
-            )
-            .relative()
-            .named("no-requests"),
-    )
-}
-impl Inbox {
-    /// What stands in the place of the lines while there are none.
-    fn instead(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// What stands in the place of the requests while there are none.
+    fn instead(&self, cx: &mut Context<Self>) -> Option<Div> {
         match &self.items {
-            Loaded::Waiting => Some(waiting_rows(8).into_any_element()),
+            Loaded::Waiting => Some(div().flex_none().h(px(24.)).child(waiting(cx))),
             Loaded::Failed(error) => {
                 let again = cx.listener(|this, _, _, cx| this.renew(cx));
-                Some(failed(error, again, cx).into_any_element())
+                Some(
+                    div()
+                        .flex_none()
+                        .h(px(320.))
+                        .child(failed(error, again, cx)),
+                )
             }
-            Loaded::Ready(items) if items.is_empty() => Some(draw_nothing(cx).into_any_element()),
+            Loaded::Ready(items) if items.is_empty() => Some(draw_nothing(self.inside, cx)),
             Loaded::Ready(_) => None,
         }
     }
-    /// The list beside an open request, with the lines given: what narrows it over them, and what is done with those that
-    /// were chosen under them.
+    /// The list beside an open request, with the lines given: what narrows it stands over them once it is asked for.
     pub fn draw_beside(&self, lines: Div, cx: &mut Context<Self>) -> Div {
         let lines = match self.instead(cx) {
             Some(instead) => div().flex_1().min_h_0().child(instead),
             None => lines,
         };
+        let filters = self.narrowing.then(|| {
+            div()
+                .id("narrowing")
+                .flex_none()
+                .max_h(px(360.))
+                .overflow_y_scroll()
+                .px(px(8.))
+                .pt(px(8.))
+                .child(self.filter.clone())
+        });
+        let pages = self.draw_pages(cx).map(|pages| pages.p(px(8.)));
         column()
             .flex_1()
             .min_h_0()
-            .children(self.draw_narrowing(cx))
+            .children(filters)
             .child(
                 column()
                     .id("inbox")
@@ -557,70 +538,148 @@ impl Inbox {
                     .child(lines)
                     .named("requests"),
             )
-            .children(self.draw_pages(cx))
-            .children(self.draw_chosen(cx))
+            .children(pages)
     }
-    pub(super) fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
-        if let Some(instead) = self.instead(cx) {
-            return instead;
-        }
-        let items = self.items();
-        let decides = items.iter().any(|item| item.can_decide);
-        let lines: Vec<_> = items
-            .iter()
-            .map(|item| self.draw_line(item, decides, cx))
-            .collect();
-        let list = column()
+    /// What stands over the first request, which the scrolling counts with.
+    pub(super) fn over(&self) -> usize {
+        usize::from(self.records) + usize::from(self.roomy || self.narrowing) + 1
+    }
+    pub(super) fn draw_list(&self, cx: &mut Context<Self>) -> Div {
+        let hint = self.records.then(|| {
+            quiet(cx.text("approvals.recordsHint"), cx)
+                .flex_none()
+                .text_size(px(13.))
+        });
+        let filters = (!self.inside && (self.roomy || self.narrowing))
+            .then(|| div().flex_none().pb(px(8.)).child(self.filter.clone()));
+        let body = column()
             .id("requests")
             .size_full()
             .track_scroll(&self.scroll)
             .overflow_y_scroll()
-            .children(lines);
-        let columns = self.roomy && self.chosen.is_none();
-        column()
-            .size_full()
-            .children(columns.then(|| self.draw_columns(decides, cx)))
+            .gap(px(10.))
+            .px(px(16.))
+            .pt(px(16.))
+            // Under the last card stays room, so that a message in the corner never lies over its buttons.
+            .pb(px(72.))
+            .children(hint)
+            .children(filters);
+        let body = match self.instead(cx) {
+            Some(instead) => body.child(instead),
+            None => {
+                let cards = self.items().iter().map(|item| self.draw_card(item, cx));
+                let cards: Vec<_> = cards.collect();
+                let tools = (!self.inside).then(|| self.draw_tools(cx));
+                body.children(tools).children(cards)
+            }
+        };
+        div()
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .child(body.children(self.draw_pages(cx)))
+            .vertical_scrollbar(&self.scroll)
+            .named("requests")
+    }
+}
+
+/// An empty list: what would stand here. Inside Studio that nothing waits is good news.
+fn draw_nothing(inside: bool, cx: &App) -> Div {
+    let paint = cx.paint();
+    let nothing = column()
+        .relative()
+        .flex_none()
+        .items_center()
+        .px(px(16.))
+        .py(px(48.))
+        .text_center()
+        .text_color(paint.on_surface_variant);
+    let title = |text: &str, size: f32, line: f32| {
+        div()
+            .text_size(px(size))
+            .line_height(px(line))
+            .font_weight(ows_ui::MEDIUM)
+            .child(cx.text(text))
+    };
+    let nothing = if inside {
+        nothing
+            .gap(px(8.))
+            .rounded(px(16.))
+            .bg(paint.surface_tonal)
+            .child(sized("task_alt", 48.).mb(px(8.)).text_color(paint.primary))
+            .child(title("approvals.inbox.noPending", 22., 28.).text_color(paint.on_surface))
             .child(
                 div()
-                    .relative()
-                    .flex_1()
-                    .min_h_0()
-                    .child(list)
-                    .named("requests"),
+                    .text_size(px(16.))
+                    .line_height(px(24.))
+                    .child(cx.text("approvals.inbox.pendingHint")),
             )
-            .into_any_element()
-    }
+    } else {
+        nothing
+            .gap(px(14.))
+            .child(title("approvals.empty.title", 18., 24.))
+            .child(quiet(cx.text("approvals.empty.body"), cx))
+    };
+    nothing.named("no-requests")
+}
 
-    pub(super) fn draw_chosen(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let count = self.chosen.as_ref()?.len();
-        let approve = cx.text_with("approvals.batch.approve", &[("count", count.into())]);
-        Some(
-            row()
-                .flex_none()
-                .flex_row_reverse()
-                .gap(px(8.))
-                .px(px(16.))
-                .py(px(10.))
-                .border_t_1()
-                .border_color(cx.paint().outline_variant)
-                .child(
-                    button("approve-chosen")
-                        .primary()
-                        .label(approve)
-                        .loading(self.busy)
-                        .disabled(count == 0 || self.busy)
-                        .on_click(cx.listener(|this, _, window, cx| this.ask_batch(window, cx)))
-                        .named("approve-chosen"),
-                )
-                .child(
-                    button("stop-choosing")
-                        .label(cx.text("approvals.action.cancel"))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.chosen = None;
-                            cx.notify();
-                        }))
-                        .named("stop-choosing"),
-                ),
-        )
+#[derive(Debug, PartialEq)]
+struct Sums {
+    count: usize,
+    pending: usize,
+    overdue: usize,
+    resolved: usize,
+    /// How long those that are over took on average.
+    minutes: Option<i64>,
+}
+fn sums(items: &[HubItem], now: i64) -> Sums {
+    let pending = items.iter().filter(|item| item.status == "pending");
+    let took: Vec<_> = items
+        .iter()
+        .filter_map(|item| Some(item.completed_at? - item.created_at))
+        .filter(|took| *took >= 0)
+        .collect();
+    let average = |took: &[i64]| took.iter().sum::<i64>() as f64 / took.len() as f64 / 60_000.;
+    Sums {
+        count: items.len(),
+        pending: pending.clone().count(),
+        overdue: pending
+            .filter(|item| item.due_at.is_some_and(|due| due < now))
+            .count(),
+        resolved: took.len(),
+        minutes: (!took.is_empty()).then(|| average(&took).round() as i64),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_list_is_summed_up() {
+        let item = |status: &str, due_at, completed_at| HubItem {
+            status: status.into(),
+            created_at: 60_000,
+            due_at,
+            completed_at,
+            ..Default::default()
+        };
+        let items = [
+            item("pending", Some(70_000), None),
+            item("pending", Some(200_000), None),
+            item("approved", Some(1), Some(180_000)),
+            item("declined", None, Some(210_000)),
+            // A clock that went back says nothing about how long it took.
+            item("withdrawn", None, Some(0)),
+        ];
+        let told = Sums {
+            count: 5,
+            pending: 2,
+            overdue: 1,
+            resolved: 2,
+            minutes: Some(2),
+        };
+        assert_eq!(sums(&items, 100_000), told);
+        assert_eq!(sums(&items[..2], 0).minutes, None);
     }
 }

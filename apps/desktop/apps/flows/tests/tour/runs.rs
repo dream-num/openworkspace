@@ -115,37 +115,35 @@ fn many(look: &str, language: Language) {
         return;
     };
     let server = Server::new();
-    let name = own_name("many");
-    let id = server.flow(
-        &name,
-        json!({}),
-        json!([{ "note": { "set": { "note": 1 } } }]),
-    );
-    server.run(&id);
-    for _ in 0..69 {
-        server.run_again(&id);
+    let (early, name) = (own_name("early"), own_name("many"));
+    let steps = json!([{ "note": { "set": { "note": 1 } } }]);
+    let ids = [&early, &name].map(|name| server.flow(name, json!({}), steps.clone()));
+    server.ended(&server.run(&ids[0]));
+    server.run(&ids[1]);
+    for _ in 0..49 {
+        server.run_again(&ids[1]);
     }
-    let runs = json!({ "flow": id, "format": "document", "limit": 100 });
+    let runs = json!({ "flow": ids[1], "format": "document", "limit": 100 });
     let all = |runs: &Value| {
         let runs = runs.as_array().into_iter().flatten();
-        runs.filter(|run| run["state"] == "done").count() == 70
+        runs.filter(|run| run["state"] == "done").count() == 50
     };
     server.until("automation.run.list", &runs, all);
-    go(&mut tour, ["flows", "f", &id]);
+    // Beside the chart are the last of them.
+    go(&mut tour, ["flows", "f", &ids[1]]);
     tour.wait("runs");
     tour.click("runs");
     tour.pass(Duration::from_millis(900));
-    for _ in 0..6 {
+    for _ in 0..3 {
         tour.scroll("panel", 900.);
     }
-    tour.shot("first");
-    tour.click("more-runs");
-    tour.wait_gone("more-runs");
-    for _ in 0..6 {
-        tour.scroll("panel", 900.);
-    }
+    tour.shot("last-ones");
+    // Activity has every one, down to what ran before them.
+    tour.click("leave-place");
+    go(&mut tour, ["flows", "activity"]);
+    tour.bring(&format!("run {early}"));
     tour.shot("all");
-    server.remove(&id);
+    ids.iter().for_each(|id| server.remove(id));
 }
 
 fn library(look: &str, language: Language) {
@@ -164,14 +162,21 @@ fn library(look: &str, language: Language) {
     tour.click("technical");
     tour.pass(Duration::from_millis(300));
     tour.shot("technical");
-    // The server's own words about an event stand under its details, where the person reads another language.
+    // The details lie over the library, and Escape leads back to it. The server's own words about an event stand under
+    // them, where the person reads another language.
+    tour.keys("escape");
+    tour.wait_gone("create-with");
     tour.click("entry todos.item.created");
     tour.pass(Duration::from_millis(600));
     tour.shot("event");
+    tour.keys("escape");
+    tour.wait_gone("create-with");
     tour.click("entry todos.item.create");
     tour.wait("create-with");
     tour.click("create-with");
     tour.wait("step itemCreate");
+    // Its dialog no longer lies over the flow it made.
+    tour.wait_gone("create-with");
     tour.shot("made");
     // It has no name of the tour's own yet: other tours make flows meanwhile.
     let name = own_name("library");

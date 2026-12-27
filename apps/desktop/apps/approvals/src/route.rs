@@ -1,23 +1,28 @@
-//! Who decides, step by step, with the conditions that lead another way. The page draws it as a chart; here it is a
-//! list that is set in, which says the same and is worked with the keyboard.
+//! Who decides, step by step, with the conditions that lead another way: one method in the quick setup, a chart in the
+//! advanced one, and the routes some departments have of their own.
 
+mod canvas;
 mod limits;
 mod node;
 mod parts;
+mod stuck;
+mod trial;
 
+pub use canvas::Canvas;
 pub use limits::{Limits, change_words, source_words};
 
 use crate::{
     amount,
-    designer::{Designer, step},
+    departments::Asks,
+    designer::{Designer, help, section, step, wrong},
     edit::{self, fresh, is_on, list, renew, text},
 };
-use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Worded, column, field, part, quiet, row, small_button},
+    parts::{Worded, column, field, quiet, row, small_button},
 };
 use serde_json::json;
 
@@ -26,13 +31,13 @@ const NODES: &str = "/chainSpec/nodes";
 pub const TARGETS: [&str; 10] = [
     "manager",
     "users",
-    "department_head",
     "department_heads",
     "manager_chain",
     "amount",
-    "organization_head",
+    "department_head",
     "group",
     "role",
+    "organization_head",
     "template_admins",
 ];
 const OPERATORS: [&str; 8] = ["eq", "neq", "gt", "gte", "lt", "lte", "contains", "in"];
@@ -124,20 +129,6 @@ impl Designer {
                 "steps": [step(cx.text("approvals.draft.escalated"), "any_one", target)] }],
         })
     }
-    fn insert(&mut self, path: &str, at: usize, node: Value, cx: &mut Context<Self>) {
-        self.open = Some(text(&node, "/id").to_owned());
-        let steps = list(&node, "/branches/0/steps");
-        let by_amount = std::iter::once(&node)
-            .chain(steps)
-            .any(|step| amount::rule(&step["target"]).is_some());
-        self.change(cx, |design| {
-            if by_amount {
-                amount::choose(design);
-            }
-            edit::list_mut(design, path).insert(at, node);
-        });
-    }
-
     /// The ways the quick setup offers. Any other route is a custom one.
     fn preset(&self) -> &'static str {
         fn kind(node: &Value) -> &str {
@@ -183,40 +174,6 @@ impl Designer {
         });
     }
 
-    /// The button between two steps that puts another there.
-    fn draw_insert(&self, path: &str, at: usize, cx: &Context<Self>) -> Div {
-        let none = (String::new(), cx.text("approvals.designer.addStep"));
-        let choices = std::iter::once(none)
-            .chain(self.targets("", cx))
-            .chain([("branch".into(), cx.text("approvals.designer.addBranch"))])
-            .collect();
-        let to = path.to_owned();
-        let button = self.choice(
-            format!("insert {path} {at}"),
-            "",
-            choices,
-            move |this, kind, cx| {
-                if !kind.is_empty() {
-                    let node = this.new_node(&kind, cx);
-                    this.insert(&to, at, node, cx);
-                }
-            },
-            cx,
-        );
-        row().child(button)
-    }
-
-    fn draw_route(&mut self, path: &str, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let count = list(&self.design, path).len();
-        let nodes: Vec<_> = (0..count)
-            .map(|at| self.draw_node(path, at, count, window, cx))
-            .collect();
-        column()
-            .gap(px(8.))
-            .children(nodes)
-            .child(self.draw_insert(path, count, cx))
-    }
-
     pub fn draw_chain(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let shows = "/chainSpec/showUpcomingProgress";
         let progress = self.tick(
@@ -225,22 +182,24 @@ impl Designer {
             is_on(&self.design, shows),
             cx,
         );
-        let title = if self.advanced {
-            "approvals.designer.chainHeading"
-        } else {
-            "approvals.designer.nav.chain"
+        let (title, acts) = match self.advanced {
+            true => ("approvals.designer.chainHeading", vec![]),
+            false => {
+                let try_it = self.draw_try(cx).into_any_element();
+                ("approvals.designer.nav.chain", vec![try_it])
+            }
         };
-        let body = if self.advanced {
-            self.draw_whole_chain(window, cx)
-        } else {
-            self.draw_simple_chain(window, cx)
+        let body = match self.advanced {
+            true => self.draw_whole_chain(window, cx),
+            false => self.draw_simple_chain(window, cx),
         };
-        part(
-            cx.text(title),
-            None,
-            column().gap(px(16.)).child(progress).child(body),
-            cx,
-        )
+        let open = (!self.is_whole()).then(|| wrong(cx.text("approvals.routing.validation"), cx));
+        let body = column()
+            .gap(px(12.))
+            .child(progress)
+            .child(body)
+            .children(open);
+        section(cx.text(title), acts, body, cx)
     }
     fn draw_simple_chain(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         const WAYS: [(&str, &str); 6] = [
@@ -251,6 +210,7 @@ impl Designer {
             ("users", "approvals.target.users"),
             ("department_heads", "approvals.target.department_heads"),
         ];
+        let paint = cx.paint();
         let preset = self.preset();
         let counts = preset == "amount" || self.counts();
         let mut choices: Vec<_> = WAYS
@@ -268,149 +228,174 @@ impl Designer {
             |this, chosen, cx| this.take_preset(chosen, cx),
             cx,
         );
-        let count = list(&self.design, NODES).len();
-        let steps: Vec<_> = if preset == "custom" {
+        let nodes = list(&self.design, NODES).to_vec();
+        let labels: Vec<_> = nodes
+            .iter()
+            .map(|node| self.node_label(NODES, node, cx))
+            .collect();
+        let count = nodes.len();
+        let whole =
+            column()
+                .gap(px(12.))
+                .child(field(cx.text("approvals.routing.method"), way, cx));
+        if preset == "custom" {
+            // The quick setup has no words for this route, so it says what there is and leaves it alone.
             let words = cx.text_with("approvals.setup.preserved", &[("count", count.into())]);
-            vec![quiet(words, cx)]
-        } else {
-            (0..count)
-                .map(|at| {
-                    let place = format!("{NODES}/{at}");
-                    let label = text(&self.design, &format!("{place}/label")).to_owned();
-                    let label = crate::starters::say(
-                        &self.slug,
-                        &format!("node.{}", text(&self.design, &format!("{place}/id"))),
-                        &label,
-                        cx,
-                    );
+            let steps = labels.into_iter().enumerate();
+            let steps =
+                steps.map(|(at, label)| div().pl(px(12.)).child(format!("{}. {label}", at + 1)));
+            let steps: Vec<_> = steps.collect();
+            let open = small_button("open-route")
+                .ghost()
+                .worded(cx.text("approvals.author.openRoute"))
+                .text_color(paint.primary)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.set_up(true, cx);
+                    this.show_route(cx);
+                }))
+                .named("open-route");
+            return whole.child(
+                help(words, cx).child(
                     column()
-                        .gap(px(8.))
-                        .child(
-                            div()
-                                .font_weight(ows_ui::MEDIUM)
-                                .child(format!("{}. {label}", at + 1)),
-                        )
-                        .child(self.draw_target(&place, window, cx))
-                })
-                .collect()
-        };
-        column()
-            .gap(px(16.))
-            .child(field(cx.text("approvals.routing.method"), way, cx))
-            .children(steps)
+                        .mt(px(8.))
+                        .gap(px(4.))
+                        .children(steps)
+                        .child(row().mt(px(4.)).child(open)),
+                ),
+            );
+        }
+        let steps = labels.into_iter().enumerate().map(|(at, label)| {
+            column()
+                .gap(px(10.))
+                .px(px(14.))
+                .py(px(12.))
+                .rounded(px(8.))
+                .border_1()
+                .border_color(paint.outline_variant)
+                .bg(paint.surface)
+                .child(div().font_weight(FontWeight::BOLD).child(label))
+                .child(self.draw_target(&format!("{NODES}/{at}"), window, cx))
+        });
+        let steps: Vec<_> = steps.collect();
+        whole.child(column().gap(px(12.)).children(steps))
     }
     fn draw_whole_chain(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let route = self.draw_route(NODES, window, cx);
-        let copies = self.people(
-            "/chainSpec/copyToUserIds",
-            cx.text("approvals.new.copyToPlaceholder"),
-            window,
-            cx,
-        );
-        let count = list(&self.design, "/departmentOverrides").len();
-        let names = self.departments(cx);
-        let others = (0..count).map(|at| {
-            let path = format!("/departmentOverrides/{at}");
-            let id = text(&self.design, &format!("{path}/departmentId")).to_owned();
-            let name = names
-                .iter()
-                .find(|(known, _)| *known == id)
-                .map_or_else(|| id.clone().into(), |(_, name)| name.clone());
-            let below = format!("{path}/includeDescendants");
-            let below = self.tick(
-                &below,
-                cx.text("approvals.routing.sub"),
-                is_on(&self.design, &below),
-                cx,
-            );
-            let own = self
-                .design
-                .pointer(&format!("{path}/chainSpec"))
-                .is_some_and(Value::is_object);
-            let route = if own {
-                self.draw_route(&format!("{path}/chainSpec/nodes"), window, cx)
-            } else {
-                quiet(cx.text("approvals.author.inherited"), cx)
-            };
+        let route = self.draw_canvas(NODES, window, cx);
+        let (open, copies) = self.fold("copies", cx.text("approvals.author.cc"), false, cx);
+        let copied = open.then(|| {
+            let hint = cx.text("approvals.new.copyToPlaceholder");
             column()
-                .gap(px(8.))
-                .p(px(12.))
-                .rounded(px(8.))
-                .bg(paint.surface_container)
-                .child(
-                    row()
-                        .gap(px(8.))
-                        .child(
-                            div()
-                                .flex_1()
-                                .font_weight(ows_ui::MEDIUM)
-                                .child(name.clone()),
-                        )
-                        .child(
-                            small_button(("remove-other", at))
-                                .ghost()
-                                .worded(cx.text("approvals.author.removeOverride"))
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.change(cx, |design| {
-                                        drop(
-                                            edit::list_mut(design, "/departmentOverrides")
-                                                .remove(at),
-                                        )
-                                    });
-                                }))
-                                .named(format!("remove-route {name}")),
-                        ),
-                )
-                .child(below)
+                .gap(px(10.))
+                .pb(px(8.))
+                .child(quiet(cx.text("approvals.author.ccHelp"), cx).text_size(px(14.)))
+                .child(self.people("/chainSpec/copyToUserIds", hint, window, cx))
+        });
+        let copies = column().child(copies).children(copied);
+        // By amount the step itself says where an amount leads.
+        let trial = (self.preset() != "amount").then(|| self.draw_way_through(window, cx));
+        let others = self.draw_others(window, cx);
+        column()
+            .gap(px(12.))
+            .child(route)
+            .child(copies)
+            .children(trial)
+            .child(others)
+    }
+
+    /// The routes some departments have of their own.
+    fn draw_others(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        const OTHERS: &str = "/departmentOverrides";
+        let title = cx.text("approvals.author.section.departmentOverrides");
+        let (open, head) = self.fold("others", title, false, cx);
+        let whole = column().child(head);
+        if !open {
+            return whole;
+        }
+        let count = list(&self.design, OTHERS).len();
+        let others: Vec<_> = (0..count)
+            .map(|at| self.draw_other(at, window, cx).into_any_element())
+            .collect();
+        let asks = Asks {
+            label: cx.text("approvals.author.addOverride"),
+            empty: Some(cx.text("approvals.author.addOverride")),
+            ..Default::default()
+        };
+        // Another route begins as a copy of the main one.
+        let add = |this: &mut Self, ids: Vec<String>, cx: &mut Context<Self>| {
+            let Some(id) = ids.into_iter().next() else {
+                return;
+            };
+            let known = list(&this.design, OTHERS).iter();
+            this.twice = known.clone().any(|one| text(one, "/departmentId") == id);
+            if this.twice {
+                cx.notify();
+                return;
+            }
+            let mut chain = this.design["chainSpec"].clone();
+            for node in edit::list_mut(&mut chain, "/nodes") {
+                renew(node);
+            }
+            let other =
+                json!({ "departmentId": id, "includeDescendants": false, "chainSpec": chain });
+            this.change(cx, |design| edit::list_mut(design, OTHERS).push(other));
+        };
+        let add = self.department("add-route", vec![], asks, add, cx);
+        let twice = self
+            .twice
+            .then(|| wrong(cx.text("approvals.author.alreadyConfigured"), cx));
+        whole.child(
+            column()
+                .gap(px(12.))
+                .child(quiet(cx.text("approvals.author.overrideHelp"), cx).text_size(px(14.)))
+                .children(others)
+                .child(add)
+                .children(twice),
+        )
+    }
+    fn draw_other(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let path = format!("/departmentOverrides/{at}");
+        let id = text(&self.design, &format!("{path}/departmentId")).to_owned();
+        let known = self.about.read(cx).departments.iter();
+        let name = known
+            .clone()
+            .find(|one| one.id == id)
+            .map(|one| SharedString::from(one.path().to_owned()));
+        let name = name.unwrap_or_else(|| cx.text("approvals.departments.unavailable"));
+        let (open, head) = self.fold(&format!("route {name}"), name.clone(), false, cx);
+        let body = open.then(|| {
+            let below = format!("{path}/includeDescendants");
+            let on = is_on(&self.design, &below);
+            let below = self.tick(&below, cx.text("approvals.routing.sub"), on, cx);
+            let own = format!("{path}/chainSpec");
+            let own = self.design.pointer(&own).is_some_and(Value::is_object);
+            let route = match own {
+                true => self.draw_canvas(&format!("{path}/chainSpec/nodes"), window, cx),
+                false => div().child(cx.text("approvals.author.inherited")),
+            };
+            let remove = small_button(("remove-other", at))
+                .ghost()
+                .worded(cx.text("approvals.author.removeOverride"))
+                .text_color(paint.primary)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.change(cx, |design| {
+                        drop(edit::list_mut(design, "/departmentOverrides").remove(at))
+                    });
+                    // Those after it stand at other places now.
+                    this.canvases.retain(|root, _| root == NODES);
+                }))
+                .named(format!("remove-route {name}"));
+            column()
+                .gap(px(12.))
+                .child(row().justify_between().child(below).child(remove))
                 .child(route)
         });
-        let others: Vec<_> = others.collect();
-        let used: Vec<_> = list(&self.design, "/departmentOverrides")
-            .iter()
-            .map(|one| text(one, "/departmentId").to_owned())
-            .collect();
-        let rest = names.into_iter().filter(|(id, _)| !used.contains(id));
-        let choices = std::iter::once((String::new(), cx.text("approvals.author.addOverride")))
-            .chain(rest)
-            .collect();
-        // Another route begins as a copy of the main one.
-        let add = self.choice(
-            "add-route",
-            "",
-            choices,
-            |this, id, cx| {
-                if id.is_empty() {
-                    return;
-                }
-                let mut chain = this.design["chainSpec"].clone();
-                for node in edit::list_mut(&mut chain, "/nodes") {
-                    renew(node);
-                }
-                let other =
-                    json!({ "departmentId": id, "includeDescendants": false, "chainSpec": chain });
-                this.change(cx, |design| {
-                    edit::list_mut(design, "/departmentOverrides").push(other)
-                });
-            },
-            cx,
-        );
-        let head = |word: &str, help: &str| {
-            column()
-                .gap(px(4.))
-                .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(word)))
-                .child(quiet(cx.text(help), cx))
-        };
         column()
-            .gap(px(16.))
-            .child(route)
-            .child(head("approvals.author.cc", "approvals.author.ccHelp"))
-            .child(copies)
-            .child(head(
-                "approvals.author.section.departmentOverrides",
-                "approvals.author.overrideHelp",
-            ))
-            .children(others)
-            .child(row().child(add))
+            .gap(px(4.))
+            .pt(px(8.))
+            .border_t_1()
+            .border_color(paint.outline_variant)
+            .child(head)
+            .children(body)
     }
 }

@@ -3,7 +3,7 @@
 
 use super::{
     Editor,
-    form::{hint, labeled, link, wrong},
+    form::{boxed, hint, labeled, lead, link, round, wrong},
     text::{Kind, Line},
 };
 use crate::{
@@ -16,7 +16,7 @@ use gpui::{AppContext, Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, WindowExt, checkbox::Checkbox};
 use ows_ui::{
     Named, Words,
-    parts::{column, icon_button, row},
+    parts::{column, row},
 };
 use serde_json::{Map, Value, json};
 
@@ -24,6 +24,8 @@ use serde_json::{Map, Value, json};
 pub const AGENT: &str = "agentStarter";
 /// The document of the values a person is asked for.
 const ASKED: &str = "/input/schema/document";
+/// The choice that is the event it starts on now.
+const NOW: &str = "now";
 const KINDS: [&str; 3] = ["string", "number", "boolean"];
 
 impl Editor {
@@ -35,12 +37,25 @@ impl Editor {
             at.unwrap_or_default().to_string()
         };
         let options = Start::ALL.map(|one| (place(one), cx.text(one.label())));
+        let mut options = options.to_vec();
+        let mut current = place(start);
+        // The event it starts on is what it holds, beside the choice of an event.
+        let known = event.as_deref().and_then(|event| {
+            let known = self.catalog.read(cx).event(event).cloned();
+            let said = known.as_ref().map(|known| known.description.as_str());
+            options.push((NOW.to_owned(), words::of_event(event, said, cx)));
+            NOW.clone_into(&mut current);
+            known
+        });
         let choice = self.select(
             "starter-kind",
-            options.to_vec(),
-            &place(start),
+            options,
+            &current,
             cx,
             |this, chosen, window, cx| {
+                if chosen == NOW {
+                    return;
+                }
                 let at: usize = chosen.parse().unwrap_or_default();
                 let next = Start::ALL.get(at).copied().unwrap_or(Start::ByHand);
                 if next == Start::Event {
@@ -60,34 +75,29 @@ impl Editor {
                 this.webhook = None;
             },
         );
-        let mut field = labeled(cx.text("flows.panel.starterKind"), choice, cx);
-        if let Some(event) = &event {
-            let known = self.catalog.read(cx).event(event).cloned();
-            let description = known.as_ref().map(|known| known.description.as_str());
-            let name = words::of_event(event, description, cx);
-            let change = link("change-event", "edit", cx.text("flows.catalog.changeEvent"));
+        let mut field = labeled(cx.text("flows.panel.starterKind"), choice);
+        if event.is_some() {
+            let label = cx.text("flows.catalog.changeEvent");
+            let change = link("change-event", "", label, cx);
             let change = change.on_click(cx.listener(|this, _, window, cx| {
                 this.choose_event(window, cx, |this, event, cx| this.start_on(event, cx));
             }));
-            field = field.child(div().child(name)).children(
-                self.is_editable()
-                    .then(|| row().child(change.named("change-event"))),
-            );
-            if let Some(known) = &known {
-                let label = cx.text("flows.panel.eventDetails");
-                let (head, open) = self.disclosure("details", label, cx);
-                let (summary, in_english) =
-                    words::event_details(&known.r#type, &known.description, cx);
-                field = field.child(head).when(open, |field| {
-                    field
-                        .child(hint(summary, cx))
-                        .child(crate::draw::code(known.r#type.clone(), cx))
-                });
-                if let Some(words) = in_english.filter(|_| open) {
-                    let label = cx.text("flows.panel.technicalDetails");
-                    let (head, open) = self.disclosure("technical", label, cx);
-                    field = field.child(head).children(open.then(|| hint(words, cx)));
-                }
+            let change = self.is_editable().then(|| change.named("change-event"));
+            field = field.children(change.map(|change| row().child(change)));
+        }
+        if let Some(known) = &known {
+            let label = cx.text("flows.panel.eventDetails");
+            let (head, open) = self.disclosure("details", label, cx);
+            let (summary, in_english) = words::event_details(&known.r#type, &known.description, cx);
+            field = field.child(head).when(open, |field| {
+                field
+                    .child(lead(summary, cx))
+                    .child(hint(known.r#type.clone(), cx).font_family("Menlo"))
+            });
+            if let Some(words) = in_english.filter(|_| open) {
+                let label = cx.text("flows.panel.technicalDetails");
+                let (head, open) = self.disclosure("technical", label, cx);
+                field = field.child(head).children(open.then(|| lead(words, cx)));
             }
         }
         if start == Start::Timed {
@@ -235,10 +245,7 @@ impl Editor {
     fn asked(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let (fields, required) = self.questions();
         let editable = self.is_editable();
-        let mut form = column()
-            .w_full()
-            .gap(px(12.))
-            .child(hint(cx.text("flows.panel.valuesLead"), cx));
+        let mut form = boxed(cx).child(hint(cx.text("flows.panel.valuesLead"), cx));
         for (at, (name, schema)) in fields.iter().enumerate() {
             let key = format!("value {at}");
             let doubled = format!("double {key}");
@@ -271,7 +278,9 @@ impl Editor {
                 (kind.to_owned(), label)
             });
             let kind = crate::model::variables::types(schema);
-            let kind = kind.first().copied().unwrap_or("string").to_owned();
+            // A kind that is not offered, such as a list, reads as the first, as on the page.
+            let kind = kind.first().filter(|kind| KINDS.contains(kind));
+            let kind = kind.copied().unwrap_or("string").to_owned();
             let kind = self.select(
                 format!("kind {at}"),
                 kinds.to_vec(),
@@ -306,7 +315,7 @@ impl Editor {
             );
             let words = [("name", name.clone().into())];
             let label = cx.text_with("flows.panel.removeField", &words);
-            let drop = icon_button(SharedString::from(format!("drop {at}")), "close", label);
+            let drop = round(format!("drop {at}"), "close", label, cx);
             let drop = drop.on_click(cx.listener(move |this, _, _, cx| {
                 let (mut all, needed) = this.questions();
                 if let Some(of) = all.keys().nth(at).cloned() {
@@ -314,28 +323,18 @@ impl Editor {
                     this.ask(all, &needed, cx);
                 }
             }));
-            form = form.child(
-                column()
-                    .gap(px(6.))
-                    .child(
-                        row()
-                            .gap(px(6.))
-                            .child(named.flex_1())
-                            .child(kind)
-                            .children(
-                                editable.then(|| {
-                                    div().relative().child(drop).named(format!("drop {at}"))
-                                }),
-                            ),
-                    )
-                    .child(must)
-                    .children(is_double.then(|| wrong(cx.text("flows.panel.duplicateName"), cx))),
-            );
+            let drop = editable.then(|| {
+                let drop = div().relative().child(drop);
+                drop.named(format!("drop {at}"))
+            });
+            let head = row().gap(px(8.)).child(named.flex_1()).children(drop);
+            let doubled = is_double.then(|| wrong(cx.text("flows.panel.duplicateName"), cx));
+            form = form.child(head).children(doubled).child(kind).child(must);
         }
         if !editable {
             return form;
         }
-        let add = link("add-value", "add", cx.text("flows.panel.addValue"));
+        let add = link("add-value", "add", cx.text("flows.panel.addValue"), cx);
         let add = add.on_click(cx.listener(|this, _, _, cx| {
             let (mut all, required) = this.questions();
             let mut number = all.len() + 1;
@@ -378,20 +377,18 @@ impl Editor {
                 },
             )
         };
-        let form = column()
-            .w_full()
-            .gap(px(8.))
+        let form = boxed(cx)
             .child(tick)
             .child(hint(cx.text("flows.agent.offerHint"), cx));
         if !on {
             return form;
         }
-        let line = Line::new("offer-description", Kind::Plain, said);
+        let line = Line::new("offer-description", Kind::Plain, said).rows(3);
         let typed = self.plain(line, window, cx, |this, text, cx| {
             let text: String = text.chars().take(1000).collect();
             this.put(SAID, (!text.is_empty()).then(|| text.into()), cx);
         });
-        form.child(labeled(cx.text("flows.agent.description"), typed, cx))
+        form.child(labeled(cx.text("flows.agent.description"), typed))
     }
 
     /// The agent decides: the condition in words, what makes it look, and how long it may take to choose a time.
@@ -401,21 +398,16 @@ impl Editor {
         const WATCHED: &str = "/schedule/on/any";
         let editable = self.is_editable();
         let line = Line::new("condition", Kind::Plain, self.at(CONDITION))
+            .rows(3)
             .hint(cx.text("flows.agentStarter.conditionPlaceholder"));
         let condition = self.plain(line, window, cx, |this, text, cx| {
             this.put(CONDITION, Some(text.into()), cx);
         });
-        let mut form = column()
-            .w_full()
-            .gap(px(16.))
+        let mut form = boxed(cx)
             .child(hint(cx.text("flows.agentStarter.lead"), cx))
-            .child(labeled(
-                cx.text("flows.agentStarter.condition"),
-                condition,
-                cx,
-            ));
+            .child(labeled(cx.text("flows.agentStarter.condition"), condition));
         let watched = self.at(WATCHED).as_array().cloned().unwrap_or_default();
-        let mut watches = column().gap(px(10.));
+        let mut watches = column().w_full().gap(px(8.));
         for (at, one) in watched.iter().enumerate() {
             let filter = &one["with"];
             let kind = filter["type"].as_str().unwrap_or_default().to_owned();
@@ -427,16 +419,14 @@ impl Editor {
                     words::of_event(kind, said, cx)
                 }
             };
-            let id = format!("watch {at}");
-            let choose = link(id.clone(), "notifications", name).on_click(cx.listener(
-                move |this, _, window, cx| {
+            let choose =
+                self.event_field(format!("watch {at}"), name, cx, move |this, window, cx| {
                     this.choose_event(window, cx, move |this, event, cx| {
                         let place = format!("{WATCHED}/{at}");
                         let next = json!({ "with": { "type": event } });
                         this.put(&place, Some(next), cx);
                     });
-                },
-            ));
+                });
             let key = format!("subject {at}");
             let line = Line::new(&key, Kind::Plain, filter["subject"].clone())
                 .hint(cx.text("flows.agentStarter.subjectPlaceholder"));
@@ -446,7 +436,7 @@ impl Editor {
             });
             let id_drop = SharedString::from(format!("unwatch {at}"));
             let label = cx.text("flows.agentStarter.removeWatch");
-            let drop = icon_button(id_drop.clone(), "close", label).on_click(cx.listener(
+            let drop = round(id_drop.clone(), "close", label, cx).on_click(cx.listener(
                 move |this, _, _, cx| {
                     let mut all = this.at(WATCHED).as_array().cloned().unwrap_or_default();
                     if at < all.len() {
@@ -455,24 +445,18 @@ impl Editor {
                     this.put(WATCHED, Some(all.into()), cx);
                 },
             ));
-            watches =
-                watches.child(
-                    column()
-                        .gap(px(4.))
-                        .child(row().justify_between().child(choose.named(id)).children(
-                            editable.then(|| div().relative().child(drop).named(id_drop)),
-                        ))
-                        .child(subject),
-                );
+            let drop = editable.then(|| div().relative().child(drop).named(id_drop));
+            let head = row().gap(px(8.)).child(choose.flex_1()).children(drop);
+            watches = watches.child(head).child(subject);
         }
-        let add = link("add-watch", "add", cx.text("flows.agentStarter.addWatch"));
-        let add = add.on_click(cx.listener(|this, _, _, cx| {
+        let label = cx.text("flows.agentStarter.addWatch");
+        let add = link("add-watch", "add", label, cx).on_click(cx.listener(|this, _, _, cx| {
             let mut all = this.at(WATCHED).as_array().cloned().unwrap_or_default();
             all.push(json!({ "with": { "type": "" } }));
             this.put(WATCHED, Some(all.into()), cx);
         }));
         let watches = watches.children(editable.then(|| row().child(add.named("add-watch"))));
-        form = form.child(labeled(cx.text("flows.agentStarter.watches"), watches, cx));
+        form = form.child(labeled(cx.text("flows.agentStarter.watches"), watches));
         let hours = self.at(&format!("{WINDOW}/hours"));
         let line = Line::new("within", Kind::Number, hours)
             .hint(cx.text("flows.agentStarter.windowPlaceholder"));
@@ -493,7 +477,7 @@ impl Editor {
             cx,
         );
         form.child(
-            labeled(cx.text("flows.agentStarter.window"), within, cx)
+            labeled(cx.text("flows.agentStarter.window"), within)
                 .child(hint(cx.text("flows.agentStarter.windowHint"), cx)),
         )
     }

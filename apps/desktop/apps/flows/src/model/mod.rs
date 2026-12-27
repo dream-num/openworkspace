@@ -177,24 +177,4 @@ mod tests {
             assert_eq!(json!(read), case["reads"], "{when}");
         }
     }
-
-    #[test]
-    fn a_copy_reads_itself() {
-        let mut definition = json!({ "do": [
-            { "read": { "call": "a.b.c", "export": tree::export("read") } },
-            { "each": { "for": { "in": "${ $context.read.rows }" }, "do": [
-                { "find": { "call": "a.b.d", "export": tree::export("find") } },
-                { "say": { "call": "a.b.e", "with": { "text": "${ $context.find.x + $context.read.y }" } } },
-            ] } },
-        ] });
-        assert_eq!(
-            tree::copy(&mut definition, "/do/1/each").unwrap(),
-            "/do/2/each2"
-        );
-        let copy = &definition["do"][2]["each2"];
-        assert_eq!(copy["for"]["in"], "${ $context.read.rows }");
-        assert_eq!(copy["do"][0]["find2"]["export"], tree::export("find2"));
-        let text = &copy["do"][1]["say2"]["with"]["text"];
-        assert_eq!(text, "${ $context.find2.x + $context.read.y }");
-    }
 }

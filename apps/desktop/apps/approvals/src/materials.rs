@@ -5,24 +5,32 @@ use crate::{
     linked,
     model::{Attachment, Request, RequestGet},
     take::{Load, take},
+    tone::day_of,
 };
-use gpui::{AnyElement, Context, EventEmitter, IntoElement, Render, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Context, Div, ElementId, EventEmitter, IntoElement, Pixels, Render,
+    SharedString, Stateful, Window, div, prelude::*, px,
+};
 use gpui_component::Disableable;
 use ows_api::approvals as api;
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words,
+    Calls, Named, Paints, Route, Words,
     drive::ask_files,
     files, kind,
+    look::over,
     money::money,
     open,
     parts::{
-        Pressed, Worded, column, glyph, quiet, row, small_button, symbol, tiny_icon_button, toast,
-        toast_problem,
+        Pressed, Worded, button, column, glyph, measured, quiet, row, small_button, symbol,
+        tiny_icon_button, toast, toast_problem,
     },
     when::size,
 };
 use serde::Deserialize;
 use std::collections::BTreeMap;
+
+/// From how wide two of them stand beside each other.
+const BESIDE: f32 = 392.;
 
 /// A file as this person sees it.
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -54,6 +62,7 @@ pub struct Materials {
     seen: BTreeMap<String, Option<Seen>>,
     linked: BTreeMap<String, Option<Request>>,
     saving: bool,
+    room: Pixels,
 }
 impl EventEmitter<Changed> for Materials {}
 
@@ -74,6 +83,7 @@ impl Materials {
             seen: BTreeMap::new(),
             linked: BTreeMap::new(),
             saving: false,
+            room: px(0.),
         };
         this.look(cx);
         this
@@ -180,7 +190,6 @@ impl Materials {
     }
 
     fn draw_file(&self, at: usize, file: &Attachment, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
         let seen = self.seen.get(&file.file_id);
         let shown = seen.and_then(Option::as_ref);
         // While a request is written, a file just chosen has a name before it was looked up.
@@ -208,42 +217,32 @@ impl Materials {
                 .with("viewSnapshot", "1")
                 .with("docVersion", version.to_string());
         }
-        let kind = shown.map_or("file", |seen| seen.kind.as_str());
+        let mark = shown.map(|seen| {
+            let sign = kind::mark(kind::of(&seen.kind, &name), 20., cx);
+            div().flex_none().child(sign).into_any_element()
+        });
+        let about = shown.map(|seen| {
+            let size = seen.size.map(|bytes| size(bytes).into());
+            let words: Vec<SharedString> = kind_in_words(&seen.kind, &name, cx)
+                .into_iter()
+                .chain(size)
+                .collect();
+            words.join(" \u{b7} ")
+        });
+        let about = about.filter(|words| !words.is_empty());
         let opens = if shown.is_some() {
             "visibility"
         } else {
             "open_in_new"
         };
-        let bytes = shown
-            .and_then(|seen| seen.size)
-            .map(|bytes| quiet(size(bytes), cx));
-        row()
-            .id(("file", at))
-            .relative()
-            .gap(px(8.))
-            .h(px(36.))
-            .px(px(10.))
-            .rounded(px(6.))
-            .bg(paint.surface_container)
-            .pressed(paint.focus_ring)
-            .hover(|line| line.bg(paint.surface_container_high))
-            .child(kind::mark(kind::of(kind, &name), 18., cx))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(label)),
-            )
-            .children(bytes)
-            .child(symbol(opens).size(px(16.)))
+        let info = draw_info(label, about.into_iter().collect(), cx);
+        line(("file", at).into(), mark, info, opens, cx)
             .children(self.draw_remove(&name, at, true, cx))
             .on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named(format!("material {name}"))
             .into_any_element()
     }
     fn draw_request(&self, at: usize, id: &str, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
         let known = self.linked.get(id);
         let Some(request) = known.and_then(Option::as_ref) else {
             let word = if known.is_some() {
@@ -257,37 +256,21 @@ impl Materials {
             .form_schema
             .as_ref()
             .and_then(|schema| schema.amount(&request.form_values));
-        let mut words = vec![
-            cx.text(&format!("approvals.status.{}", request.status))
-                .to_string(),
-            request.requester_name.clone(),
-            cx.clock().date(request.created_at),
-        ];
-        words.extend(sum.map(|(sum, currency)| money(sum, currency.as_deref(), cx).to_string()));
+        let whose = format!(
+            "{} \u{b7} {}",
+            cx.text(&format!("approvals.status.{}", request.status)),
+            request.requester_name
+        );
+        let day = day_of(request.created_at, cx);
+        let what = match sum {
+            Some((sum, currency)) => {
+                format!("{day} \u{b7} {}", money(sum, currency.as_deref(), cx))
+            }
+            None => day,
+        };
         let shown = request.clone();
-        row()
-            .id(("request", at))
-            .relative()
-            .gap(px(8.))
-            .px(px(10.))
-            .py(px(6.))
-            .rounded(px(6.))
-            .bg(paint.surface_container)
-            .pressed(paint.focus_ring)
-            .hover(|line| line.bg(paint.surface_container_high))
-            .child(symbol("task_alt").size(px(18.)))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .child(ows_ui::cut::cut(request.title.clone())),
-                    )
-                    .child(quiet(words.join(" \u{b7} "), cx)),
-            )
-            .child(symbol("visibility").size(px(16.)))
+        let info = draw_info(request.title.clone(), vec![whose, what], cx);
+        line(("request", at).into(), None, info, "visibility", cx)
             .children(self.draw_remove(&request.title, at, false, cx))
             .on_click(move |_, window, cx| linked::show(shown.clone(), window, cx))
             .named(format!("linked {}", request.title))
@@ -302,12 +285,12 @@ impl Materials {
     ) -> AnyElement {
         row()
             .gap(px(8.))
-            .h(px(36.))
-            .px(px(10.))
-            .rounded(px(6.))
-            .bg(cx.paint().surface_container)
-            .child(symbol("lock").size(px(16.)))
-            .child(div().flex_1().child(quiet(words.clone(), cx)))
+            .min_h(px(40.))
+            .px(px(12.))
+            .py(px(10.))
+            .rounded(px(8.))
+            .bg(cx.paint().surface_tonal)
+            .child(div().flex_1().min_w_0().child(quiet(words.clone(), cx)))
             .children(self.draw_remove(&words, at, file, cx))
             .into_any_element()
     }
@@ -336,19 +319,83 @@ impl Materials {
     }
 }
 
+/// A file or a request: a mark, what it is, and what a click does.
+fn line(
+    id: ElementId,
+    mark: Option<AnyElement>,
+    info: Div,
+    opens: &str,
+    cx: &App,
+) -> Stateful<Div> {
+    let paint = cx.paint();
+    row()
+        .id(id)
+        .relative()
+        .min_w_0()
+        .gap(px(8.))
+        .min_h(px(40.))
+        .px(px(12.))
+        .py(px(10.))
+        .rounded(px(8.))
+        .bg(paint.surface_tonal)
+        .text_color(paint.primary)
+        .cursor_pointer()
+        .pressed(paint.focus_ring)
+        .hover(|line| line.bg(over(paint.on_surface, 0.06, paint.surface_tonal)))
+        .children(mark)
+        .child(info)
+        .child(symbol(opens).size(px(16.)).flex_none())
+}
+/// A title, and what is known of it below.
+fn draw_info(title: impl Into<SharedString>, about: Vec<String>, cx: &App) -> Div {
+    let about = about.into_iter().map(|words| {
+        quiet(words, cx)
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .min_w_0()
+            .truncate()
+    });
+    column()
+        .flex_1()
+        .min_w_0()
+        .gap(px(3.))
+        .child(div().min_w_0().child(title.into()))
+        .children(about)
+}
+/// What kind of file it is. Drive has the words for the workspace's own kinds; any other is known by its ending.
+fn kind_in_words(kind: &str, name: &str, cx: &App) -> Option<SharedString> {
+    if kind != "upload" {
+        return cx.language().text_if(&format!("drive.kind.{kind}"));
+    }
+    let Some((_, ending)) = name.rsplit_once('.') else {
+        return Some(cx.text("approvals.materials.someFile"));
+    };
+    let words = match kind::of(kind, name) {
+        "image" => "approvals.materials.anImage",
+        "video" => "approvals.materials.aVideo",
+        "audio" => "approvals.materials.audio",
+        _ => "approvals.materials.aFile",
+    };
+    Some(cx.text_with(words, &[("type", ending.to_uppercase().as_str().into())]))
+}
+
 impl Render for Materials {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let group =
-            |icon: &str, label: &str, count: usize, lines: Vec<AnyElement>, cx: &Context<Self>| {
-                (count > 0).then(|| {
-                    let title = cx.text_with(label, &[("count", count.into())]);
-                    let title = row()
-                        .gap(px(6.))
-                        .child(symbol(icon).size(px(18.)))
-                        .child(quiet(title, cx));
-                    column().gap(px(6.)).child(title).children(lines)
-                })
-            };
+        // Two groups stand beside each other where there is room, and so do the lines of one that is alone.
+        let roomy = self.room >= px(BESIDE);
+        let both = !self.files.is_empty() && !self.requests.is_empty();
+        let group = |icon: &str, label: &str, count: usize, lines: Vec<AnyElement>, cx: &App| {
+            (count > 0).then(|| {
+                let title = row()
+                    .gap(px(6.))
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(symbol(icon).size(px(18.)))
+                    .child(cx.text_with(label, &[("count", count.into())]));
+                let beside = if roomy && !both && count > 1 { 2 } else { 1 };
+                let lines = div().grid().grid_cols(beside).gap(px(8.)).children(lines);
+                column().min_w_0().gap(px(8.)).child(title).child(lines)
+            })
+        };
         let files: Vec<_> = self
             .files
             .iter()
@@ -379,17 +426,17 @@ impl Render for Materials {
             row()
                 .gap(px(8.))
                 .child(
-                    small_button("attach-files")
+                    button("attach-files")
                         .icon(glyph("attach_file"))
-                        .worded(cx.text("approvals.materials.attach"))
+                        .label(cx.text("approvals.materials.attach"))
                         .disabled(self.disabled)
                         .on_click(cx.listener(|this, _, window, cx| this.attach(window, cx)))
                         .named("attach-files"),
                 )
                 .child(
-                    small_button("link-requests")
+                    button("link-requests")
                         .icon(glyph("task_alt"))
-                        .worded(cx.text("approvals.materials.link"))
+                        .label(cx.text("approvals.materials.link"))
                         .disabled(self.disabled)
                         .on_click(cx.listener(|this, _, window, cx| this.link(window, cx)))
                         .named("link-requests"),
@@ -397,22 +444,43 @@ impl Render for Materials {
         });
         let access = (self.choosing && !self.is_empty())
             .then(|| quiet(cx.text("approvals.materials.access"), cx));
-        column()
-            .gap(px(8.))
-            .children(group(
+        let groups = [
+            group(
                 "attach_file",
                 "approvals.materials.files",
                 self.files.len(),
                 files,
                 cx,
-            ))
-            .children(group(
+            ),
+            group(
                 "task_alt",
                 "approvals.materials.requests",
                 self.requests.len(),
                 requests,
                 cx,
-            ))
+            ),
+        ];
+        let groups = (!self.is_empty()).then(|| {
+            div()
+                .grid()
+                .grid_cols(if roomy && both { 2 } else { 1 })
+                .items_start()
+                .gap(px(14.))
+                .children(groups.into_iter().flatten())
+        });
+        let measured = measured(
+            |this: &mut Self, room, cx| {
+                if std::mem::replace(&mut this.room, room.width) != room.width {
+                    cx.notify();
+                }
+            },
+            cx,
+        );
+        column()
+            .relative()
+            .gap(px(10.))
+            .child(measured)
+            .children(groups)
             .children(save)
             .children(adding)
             .children(access)

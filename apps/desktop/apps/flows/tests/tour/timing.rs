@@ -1,7 +1,7 @@
 //! Every way a flow is timed, read back as the server keeps it, and what an agent watches before it starts one.
 
-use crate::{Server, begin, choose, edit, fill, saved, take};
-use ows_ui::{Language, tour::Tour};
+use crate::{Server, begin, choose, edit, fill, find, saved};
+use ows_ui::{Language, When, tour::Tour};
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -29,12 +29,13 @@ fn timing(look: &str, language: Language) {
         assert_eq!(server.definition(&name).2["schedule"], schedule);
     };
     repeat(&mut tour, "daily");
-    // The times of the day stand in a menu, which the arrows go through: half past two is the thirtieth.
+    // The time is written part by part: the hour, the minute and the half of the day.
     tour.click("time");
     tour.pass(Duration::from_millis(300));
-    tour.keys(&["down"; 30].join(" "));
-    tour.shot("times");
-    tour.keys("enter");
+    tour.keys("left left");
+    let twelve = tour.update(|_, cx| cx.clock().twelve_hours);
+    tour.keys(if twelve { "2 3 0 p" } else { "1 4 3 0" });
+    tour.shot("time");
     kept(&mut tour, "daily", json!({ "cron": "30 14 * * *" }));
     repeat(&mut tour, "weekdays");
     kept(&mut tour, "weekdays", json!({ "cron": "30 14 * * 1-5" }));
@@ -42,11 +43,14 @@ fn timing(look: &str, language: Language) {
     choose(&mut tour, "weekday", &language.text("flows.schedule.day.4"));
     kept(&mut tour, "weekly", json!({ "cron": "30 14 * * 4" }));
     repeat(&mut tour, "monthly");
+    // The days are more than the window has room for: the menu is moved to the middle of the month.
+    tour.wait("month-day");
     tour.click("month-day");
-    tour.wait("search");
-    tour.pass(Duration::from_millis(400));
-    tour.write("15");
-    take(&mut tour, "15");
+    tour.wait("choose 5");
+    tour.scroll("choose 5", 200.);
+    tour.wait("choose 15");
+    tour.click("choose 15");
+    tour.wait_gone("choose 15");
     kept(&mut tour, "monthly", json!({ "cron": "30 14 15 * *" }));
     repeat(&mut tour, "every");
     fill(&mut tour, "/schedule/every", "90");
@@ -68,11 +72,7 @@ fn timing(look: &str, language: Language) {
     // On 28 March 2027 the clocks of Berlin go forward at two, so that there is no half past two.
     repeat(&mut tour, "custom");
     fill(&mut tour, "cron", "30 2 28 3 *");
-    tour.click("time-zone");
-    tour.wait("search");
-    tour.pass(Duration::from_millis(400));
-    tour.write("Berlin");
-    take(&mut tour, "Europe/Berlin");
+    find(&mut tour, "time-zone", "Berlin", "Europe/Berlin");
     for (field, choice) in [
         ("skipped", "flows.schedule.dstSkipped.shiftForward"),
         ("repeated", "flows.schedule.dstRepeated.later"),

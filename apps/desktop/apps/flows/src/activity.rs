@@ -1,14 +1,16 @@
 //! What flows ask the person to decide, and what their flows did lately.
 
 use crate::{
-    choose::{Offer, choose},
-    draw::{head, listed, state},
+    choose::{FEW, Offer, choice},
+    draw::{self, column_line, column_names, flow_tabs, nothing, place, state},
+    editor::form::link,
     flow::{Flow, Plain, ended},
     short::{Short, Sign},
+    words,
 };
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Task, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, IntoElement, Render, Role, SharedString, Subscription, Task,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::automation::{
@@ -16,16 +18,25 @@ use ows_api::automation::{
     run_list::RunListOutputItem2 as Run,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, open,
+    Calls, Loaded, Named, Paints, Route, Words,
+    cut::cut,
+    open,
     parts::{
-        Worded, chip, column, empty, failed, glyph, icon_button, quiet, row, small_button,
-        toast_problem, waiting_rows,
+        Pressed, Waits, button, column, failed, glyph, quiet, row, toast_problem, waiting_rows,
     },
-    pick::small_choice_button,
-    pieces::{list_head, list_row},
+    pick::choice_button,
 };
 use serde_json::json;
 use std::time::Duration;
+
+/// The most runs that the editor shows of its flow.
+const FEW_RUNS: usize = 20;
+/// How wide the columns are beside the chart, where the name has what is left.
+const BESIDE: [f32; 2] = [92., 82.];
+/// How wide the columns are. The state has what is left: it says why a run failed or waits.
+const NAME: gpui::Pixels = px(250.);
+const ACTOR: f32 = 150.;
+const WHEN: f32 = 90.;
 
 const STATES: [&str; 8] = [
     "",
@@ -49,8 +60,6 @@ pub struct Activity {
     runs: Loaded<Vec<Run>>,
     decisions: Vec<Decision>,
     answering: Option<String>,
-    /// How many of the runs are drawn.
-    shown: usize,
     again: Option<Task<()>>,
     _changed: Subscription,
 }
@@ -67,7 +76,6 @@ impl Activity {
             runs: Loaded::Waiting,
             decisions: vec![],
             answering: None,
-            shown: 40,
             again: None,
             _changed: changed,
         };
@@ -91,7 +99,7 @@ impl Activity {
     pub fn shorts(&self, cx: &App) -> Option<Vec<Short>> {
         let short = |run: &Run| {
             let state = cx.text(&format!("flows.state.{}", run.state));
-            let when = cx.clock().long(run.at as i64);
+            let when = words::when(run.at as i64, cx);
             let test = (run.mode == "test").then(|| cx.text("flows.run.test").to_string());
             let lead = [Some(state.to_string()), test, Some(when)];
             Short {
@@ -131,7 +139,7 @@ impl Activity {
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        let mut input = json!({ "format": "document", "limit": 100 });
+        let mut input = json!({ "format": "document", "limit": if self.only.is_some() { FEW_RUNS } else { 100 } });
         if !self.flow.is_empty() {
             input["flow"] = self.flow.clone().into();
         }
@@ -209,20 +217,21 @@ impl Activity {
     }
 
     fn decisions(&self, cx: &mut Context<Self>) -> Div {
-        let (clock, paint) = (cx.clock(), cx.paint());
+        let paint = cx.paint();
         let cards: Vec<_> = self
             .decisions
             .iter()
             .map(|decision| {
                 let id = decision.id.clone();
+                let asked = words::when(decision.asked_at as i64, cx);
                 let asked = cx.text_with(
                     "flows.decision.asked",
                     &[
                         ("name", (&decision.asker.name).into()),
-                        ("when", clock.long(decision.asked_at as i64).into()),
+                        ("when", asked.into()),
                     ],
                 );
-                let until = clock.long(decision.until as i64);
+                let until = words::when(decision.until as i64, cx);
                 let until = cx.text_with("flows.decision.until", &[("when", until.into())]);
                 let flow = decision
                     .name
@@ -233,69 +242,64 @@ impl Activity {
                 let button = |id: &str, yes: bool| {
                     let key = if yes { "approve" } else { "decline" };
                     let of = id.to_owned();
-                    let button = small_button(SharedString::from(format!("{key} {id}")))
+                    let button = button(SharedString::from(format!("{key} {id}")))
                         .icon(glyph(if yes { "check" } else { "close" }))
-                        .worded(cx.text(&format!("flows.decision.{key}")))
-                        .disabled(busy)
+                        .label(cx.text(&format!("flows.decision.{key}")))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.answer(of.clone(), yes, window, cx);
                         }));
-                    let button = if yes { button.primary() } else { button };
+                    let button = if yes {
+                        button.primary().waits(busy, cx)
+                    } else {
+                        button.disabled(busy)
+                    };
                     button.named(format!("{key} {}", decision.message))
                 };
-                column()
-                    .px(px(12.))
-                    .py(px(10.))
+                row()
+                    .gap(px(8.))
+                    .p(px(12.))
                     .rounded(px(8.))
-                    .bg(paint.surface_container_low)
+                    .border_1()
+                    .border_color(paint.outline_variant)
                     .child(
-                        row()
-                            .gap(px(12.))
+                        column()
+                            .flex_1()
+                            .min_w_0()
+                            .child(decision.message.clone())
                             .child(
-                                column()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .gap(px(4.))
+                                row()
+                                    .flex_wrap()
+                                    .gap_x(px(4.))
+                                    .text_size(px(12.))
+                                    .line_height(px(16.))
+                                    .text_color(paint.on_surface_variant)
                                     .child(
                                         div()
-                                            .font_weight(ows_ui::MEDIUM)
-                                            .child(decision.message.clone()),
+                                            .id(SharedString::from(format!("run of {id}")))
+                                            .relative()
+                                            .cursor_pointer()
+                                            .hover(|flow| flow.underline())
+                                            .child(flow)
+                                            .on_click(move |_, window, cx| {
+                                                open(run.clone(), window, cx);
+                                            })
+                                            .named("decision-run"),
                                     )
-                                    .child(
-                                        row()
-                                            .flex_wrap()
-                                            .gap(px(6.))
-                                            .text_size(px(12.))
-                                            .line_height(px(18.))
-                                            .child(
-                                                div()
-                                                    .id(SharedString::from(format!("run of {id}")))
-                                                    .relative()
-                                                    .text_color(cx.paint().primary)
-                                                    .cursor_pointer()
-                                                    .child(flow)
-                                                    .on_click(move |_, window, cx| {
-                                                        open(run.clone(), window, cx);
-                                                    })
-                                                    .named("decision-run"),
-                                            )
-                                            .child(quiet(format!("{asked} \u{b7} {until}"), cx)),
-                                    ),
-                            )
-                            .child(button(&id, true))
-                            .child(button(&id, false)),
+                                    .child(format!("\u{b7} {asked} \u{b7} {until}")),
+                            ),
                     )
+                    .child(button(&id, true))
+                    .child(button(&id, false))
             })
             .collect();
         column()
             .gap(px(8.))
-            .px(px(16.))
-            .pb(px(16.))
+            .pb(px(4.))
             .child(
                 div()
-                    .text_size(px(15.))
-                    .line_height(px(22.))
-                    .font_weight(FontWeight::BOLD)
+                    .text_size(px(16.))
+                    .line_height(px(24.))
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("flows.decision.title")),
             )
             .children(cards)
@@ -320,38 +324,28 @@ impl Activity {
             .flex_wrap()
             .gap(px(8.))
             .when(self.only.is_none(), |filters| {
-                filters.child(
-                    small_button("activity-flow")
-                        .dropdown_caret(true)
-                        .worded(chosen)
-                        .on_click(move |_, window, cx| {
-                            let mut offers = vec![Offer::new("", all.clone())];
-                            offers.extend(
-                                flows
-                                    .iter()
-                                    .map(|(id, name)| Offer::new(id.clone(), name.clone())),
-                            );
-                            let of = of.clone();
-                            choose(
-                                cx.text("flows.activity.flow"),
-                                cx.text("flows.choose.search"),
-                                offers,
-                                move |id, _, cx| {
-                                    of.update(cx, |this, cx| {
-                                        this.flow = id;
-                                        this.runs = Loaded::Waiting;
-                                        this.read(cx);
-                                        cx.notify();
-                                    });
-                                },
-                                window,
-                                cx,
-                            );
-                        })
-                        .named("activity-flow"),
-                )
+                let mut offers = vec![Offer::new("", all.clone())];
+                let named = flows.iter();
+                offers.extend(named.map(|(id, name)| Offer::new(id.clone(), name.clone())));
+                let set = move |id: String, _: &mut Window, cx: &mut App| {
+                    of.update(cx, |this, cx| {
+                        this.flow = id;
+                        this.runs = Loaded::Waiting;
+                        this.read(cx);
+                        cx.notify();
+                    });
+                };
+                if offers.len() <= FEW {
+                    let offers = offers.into_iter();
+                    let offers = offers.map(|offer| (offer.value, offer.label)).collect();
+                    return filters.child(choice_button("activity-flow", &self.flow, offers, set));
+                }
+                let field = draw::seeks("activity-flow field", chosen, cx).h(px(36.));
+                let what = cx.text("flows.activity.flow");
+                let field = choice("activity-flow", field, what, &self.flow, offers, set, cx);
+                filters.child(field.w(px(240.)))
             })
-            .child(small_choice_button(
+            .child(choice_button(
                 "activity-state",
                 &self.state,
                 states.to_vec(),
@@ -365,110 +359,157 @@ impl Activity {
                 },
             ))
     }
-    fn again(cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let label = cx.text("flows.activity.refresh");
-        icon_button("refresh", "refresh", label)
-            .on_click(cx.listener(|this, _, _, cx| this.read(cx)))
-            .named("refresh")
-    }
-
-    fn line(&self, run: &Run, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn line(&self, run: &Run, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let compact = self.only.is_some();
         let name = self.name_of(run, cx);
         let route = Route::of(["flows", "r", &run.id]);
-        let why = run.error.as_ref().map(|error| error.message.clone());
-        let why = why.or_else(|| run.reason.clone().filter(|_| run.state == "waiting"));
         let test = (run.mode == "test").then(|| {
-            chip(
-                cx.text("flows.run.test"),
-                paint.surface_container_high,
-                paint.on_surface_variant,
-            )
+            let test = quiet(cx.text("flows.run.test"), cx).flex_none();
+            match self.only {
+                Some(_) => test.px(px(8.)).rounded_full().bg(paint.surface_tonal),
+                None => test,
+            }
         });
-        let actor = run
-            .actor
-            .as_ref()
-            .map(|actor| actor.name.clone())
-            .unwrap_or_default();
-        let when = cx.clock().long(run.at as i64);
-        let state = state(&run.state, cx);
-        list_row(SharedString::from(format!("run {}", run.id)), cx)
-            .gap(px(16.))
-            .on_click(move |_, window, cx| open(route.clone(), window, cx))
-            .map(|line| {
-                if compact {
-                    line.child(state)
-                        .children(test)
-                        .child(quiet(when, cx).flex_1().min_w_0().truncate())
-                } else {
-                    line.child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .child(
-                                row()
-                                    .gap(px(8.))
-                                    .child(div().truncate().child(ows_ui::cut::cut(name.clone())))
-                                    .children(test),
-                            )
-                            .children(why.map(|why| quiet(why, cx).truncate())),
-                    )
-                    .child(row().w(px(110.)).child(state))
-                    .child(quiet(actor, cx).w(px(140.)).truncate())
-                    .child(quiet(when, cx).w(px(170.)).text_right())
-                }
-            })
+        let actor = run.actor.as_ref().map(|actor| actor.name.clone());
+        let when = words::when(run.at as i64, cx);
+        let id = SharedString::from(format!("run {}", run.id));
+        let line = if self.only.is_some() {
+            let [state_wide, when_wide] = BESIDE;
+            let name = div()
+                .id("name")
+                .min_w_0()
+                .truncate()
+                .child(cut(name.clone()))
+                .group_hover("run", |name| name.underline());
+            row()
+                .id(id)
+                .role(Role::Button)
+                .group("run")
+                .relative()
+                .w_full()
+                .h(px(37.))
+                .px(px(8.))
+                .gap(px(8.))
+                .border_b_1()
+                .border_color(paint.divider_soft)
+                .pressed(paint.focus_ring)
+                .child(row().flex_1().min_w_0().child(name).children(test))
+                .child(
+                    row()
+                        .w(px(state_wide))
+                        .flex_none()
+                        .child(state(&run.state, cx)),
+                )
+                .child(
+                    div()
+                        .w(px(when_wide))
+                        .flex_none()
+                        .whitespace_nowrap()
+                        .child(when),
+                )
+        } else {
+            let error = run.error.as_ref();
+            let error = error.map(|error| (error.message.clone(), paint.error));
+            let waits = run.reason.clone().filter(|_| run.state == "waiting");
+            let why = error.or(waits.map(|why| (why, paint.on_surface_variant)));
+            let state = column()
+                .items_start()
+                .gap(px(2.))
+                .child(state(&run.state, cx))
+                .children(why.map(|(why, ink)| {
+                    let why = div().text_size(px(12.)).line_height(px(16.)).child(why);
+                    why.text_color(ink)
+                }));
+            let name = div().min_w_0().truncate().child(cut(name.clone()));
+            column_line(id, 36., cx)
+                .py(px(7.))
+                .child(
+                    row()
+                        .w(NAME)
+                        .flex_none()
+                        .gap(px(16.))
+                        .child(name)
+                        .children(test),
+                )
+                .child(state.flex_1().min_w_0())
+                .child(
+                    div()
+                        .w(px(ACTOR))
+                        .flex_none()
+                        .truncate()
+                        .children(actor.map(cut)),
+                )
+                .child(div().w(px(WHEN)).flex_none().child(when))
+        };
+        line.on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named(format!("run {name}"))
+            .into_any_element()
     }
 
-    fn body(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// Where no run fits, or there is none yet.
+    fn none(&self, cx: &mut Context<Self>) -> Div {
         let filtered = self.only.is_none() && !self.flow.is_empty() || !self.state.is_empty();
+        // Beside the chart it is two lines at the left, without the room of a page.
+        let beside = |title: SharedString| {
+            let title = div().font_weight(ows_ui::MEDIUM).child(title);
+            let list = column().items_start().gap(px(8.)).child(title);
+            list.text_color(cx.paint().on_surface_variant)
+        };
+        if !filtered {
+            let title = cx.text("flows.activity.noActivity");
+            let hint = cx.text("flows.activity.emptyHint");
+            return match self.only {
+                Some(_) => beside(title).child(hint),
+                None => nothing(title, hint, None, cx),
+            };
+        }
+        let clear = cx.text("flows.activity.clearFilters");
+        let clear = link("clear-filters", "", clear, cx)
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.flow = this.only.clone().unwrap_or_default();
+                this.state = "";
+                this.runs = Loaded::Waiting;
+                this.read(cx);
+                cx.notify();
+            }))
+            .named("clear-filters");
+        let title = cx.text("flows.activity.noMatches");
+        if self.only.is_some() {
+            return beside(title).child(clear);
+        }
+        nothing(title, SharedString::default(), Some(row().child(clear)), cx)
+    }
+    fn body(&self, cx: &mut Context<Self>) -> AnyElement {
         match &self.runs {
             Loaded::Waiting => waiting_rows(6).into_any_element(),
             Loaded::Failed(error) => {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
-            Loaded::Ready(runs) if runs.is_empty() => {
-                let (title, lead) = if filtered {
-                    ("flows.activity.noMatches", None)
-                } else {
-                    (
-                        "flows.activity.noActivity",
-                        Some(cx.text("flows.activity.emptyHint")),
-                    )
-                };
-                empty("format_list_bulleted", cx.text(title), lead, cx).into_any_element()
-            }
+            Loaded::Ready(runs) if runs.is_empty() => self.none(cx).into_any_element(),
             Loaded::Ready(runs) => {
-                let more = runs.len() > self.shown;
-                let shown: Vec<_> = runs.iter().take(self.shown).cloned().collect();
-                let lines: Vec<_> = shown.iter().map(|run| self.line(run, cx)).collect();
-                let heads = self.only.is_none().then(|| {
-                    let head = |id: &str| div().child(cx.text(id));
-                    list_head(cx)
-                        .gap(px(16.))
-                        .child(head("flows.activity.flow").flex_1())
-                        .child(head("flows.activity.state").w(px(110.)))
-                        .child(head("flows.activity.as").w(px(140.)))
-                        .child(head("flows.activity.when").w(px(170.)).text_right())
-                });
+                let lines: Vec<_> = runs.iter().map(|run| self.line(run, cx)).collect();
+                let wide = self.only.is_none();
+                let head = |id: &str| div().flex_none().child(cx.text(id));
+                let heads = if wide {
+                    column_names(cx)
+                        .child(head("flows.mine.name").w(NAME))
+                        .child(head("flows.activity.state").flex_1())
+                        .child(head("flows.activity.as").w(px(ACTOR)))
+                        .child(head("flows.activity.when").w(px(WHEN)))
+                } else {
+                    let [state, when] = BESIDE;
+                    column_names(cx)
+                        .h(px(34.))
+                        .px(px(8.))
+                        .gap(px(8.))
+                        .child(head("flows.mine.name").flex_1())
+                        .child(head("flows.activity.state").w(px(state)))
+                        .child(head("flows.activity.when").w(px(when)))
+                };
                 column()
-                    .children(heads)
+                    .when(wide, |list| list.gap(px(4.)))
+                    .child(heads)
                     .children(lines)
-                    .when(more, |list| {
-                        list.child(
-                            row().justify_center().p(px(12.)).child(
-                                small_button("more-runs")
-                                    .worded(cx.text("flows.catalog.more"))
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.shown += 60;
-                                        cx.notify();
-                                    }))
-                                    .named("more-runs"),
-                            ),
-                        )
-                    })
                     .into_any_element()
             }
         }
@@ -480,17 +521,20 @@ impl Render for Activity {
         let filters = self.filters(cx);
         let body = self.body(cx);
         if self.only.is_some() {
-            let filters = filters
-                .justify_between()
-                .pl(px(16.))
-                .pr(px(8.))
-                .py(px(8.))
-                .child(Self::again(cx));
-            return column().child(filters).child(body);
+            return column()
+                .gap(px(12.))
+                .px(px(16.))
+                .py(px(12.))
+                .child(filters)
+                .child(body);
         }
         let asks = (!self.decisions.is_empty()).then(|| self.decisions(cx));
-        let again = Self::again(cx).into_any_element();
-        let head = head(cx.text("flows.nav.activity"), vec![again], cx);
-        listed(head, Some(filters), column().children(asks).child(body))
+        let body = column()
+            .gap(px(12.))
+            .children(asks)
+            .child(filters)
+            .child(body);
+        let tabs = flow_tabs("activity", cx);
+        place(cx.text("flows.nav.label"), Some(tabs), body, cx)
     }
 }

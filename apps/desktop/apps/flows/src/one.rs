@@ -17,6 +17,8 @@ pub struct One {
     shows: Option<Shows>,
     /// The person sees it.
     seen: bool,
+    /// The person was elsewhere since it was read.
+    left: bool,
     _heard: Option<Subscription>,
 }
 impl One {
@@ -25,6 +27,7 @@ impl One {
             id: String::new(),
             shows: None,
             seen: false,
+            left: false,
             _heard: None,
         }
     }
@@ -50,8 +53,9 @@ impl Page for One {
             return;
         }
         self.id = id.to_owned();
+        self.left = false;
         self.shows = Some(if run {
-            let run = cx.new(|cx| RunPage::new(id, cx));
+            let run = cx.new(|cx| RunPage::new(id, window, cx));
             self._heard = Some(cx.observe(&run, |_, _, cx| cx.notify()));
             Shows::Run(run)
         } else {
@@ -69,8 +73,13 @@ impl Page for One {
         };
         Some(name.unwrap_or_else(|| cx.text("flows.nav.studio")))
     }
-    fn shown(&mut self, shown: bool, _: &mut Window, _: &mut Context<Self>) {
+    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
         self.seen = shown;
+        let returns = std::mem::replace(&mut self.left, !shown) && shown;
+        // The workspace tells of a flow's file alone, not of one that was turned on or off, or whose data changed.
+        if returns && let Some(Shows::Flow(flow)) = &self.shows {
+            flow.update(cx, Editor::read_all);
+        }
     }
     fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let room = ows_ui::frame::inner(window).size.width;

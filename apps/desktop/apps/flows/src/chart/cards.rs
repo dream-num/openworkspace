@@ -1,24 +1,27 @@
-//! What lies on the chart: the cards of the steps, the places between them and the names of the paths.
+//! The cards of the chart: what starts the flow and each of its steps, with what can be done to it.
 
-use super::{
-    Act, Carried, Chart, MARGIN, Seen,
-    layout::{CARD, Card, Label, Place},
-    state_colors,
-};
+use super::{Act, Carried, Chart, Face, into_view, state_colors};
 use crate::{
-    draw::mark,
-    model::tree::{self, Kind, Slot, walk},
+    draw::{bare_mark, mark},
+    model::tree::{self, Filter, Kind, Node, STARTER, Slot},
     words,
 };
-use gpui::{AnyElement, App, Context, Role, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, App, Context, Div, Role, SharedString, canvas, div, prelude::*, px};
 use gpui_component::menu::{ContextMenuExt, DropdownMenu, PopupMenu};
 use ows_ui::{
     Named, Paints, Words,
+    cut::cut,
     parts::{column, icon_button, menu_item, row, symbol},
+    tip::Tip,
 };
 
+/// How wide a card gets.
+pub(super) const WIDE: f32 = 600.;
+/// Below this scale a card has no buttons: nobody could hit them.
+const SMALL: f32 = 0.55;
+
 impl Chart {
-    pub(super) fn menu(
+    fn menu(
         &self,
         pointer: &str,
         cx: &Context<Self>,
@@ -35,377 +38,312 @@ impl Chart {
                 })
             };
             let to = |index| {
-                Act::Move(
-                    pointer.clone(),
-                    Slot {
-                        sequence: slot.sequence.clone(),
-                        index,
-                    },
-                )
+                let sequence = slot.sequence.clone();
+                Act::Move(pointer.clone(), Slot { sequence, index })
             };
-            menu.item(
-                item(
-                    "step-up",
-                    "arrow_upward",
-                    "flows.panel.moveUp",
-                    to(slot.index.saturating_sub(1)),
-                )
-                .disabled(slot.index == 0),
-            )
-            .item(
-                item(
-                    "step-down",
-                    "arrow_downward",
-                    "flows.panel.moveDown",
-                    to(slot.index + 2),
-                )
-                .disabled(last),
-            )
-            .item(item(
-                "step-copy",
-                "content_copy",
-                "flows.more.copyStep",
-                Act::Copy(pointer.clone()),
-            ))
-            .separator()
-            .item(item(
-                "step-remove",
-                "delete",
-                "flows.panel.remove",
-                Act::Remove(pointer.clone()),
-            ))
+            let (up, down) = (to(slot.index.saturating_sub(1)), to(slot.index + 2));
+            let up = item("step-up", "arrow_upward", "flows.panel.moveUp", up);
+            let down = item("step-down", "arrow_downward", "flows.panel.moveDown", down);
+            let remove = Act::Remove(pointer.clone());
+            menu.item(up.disabled(slot.index == 0))
+                .item(down.disabled(last))
+                .item(item("step-remove", "delete", "flows.panel.remove", remove))
         }
     }
 
-    pub(super) fn card(&self, card: &Card, seen: &Seen, cx: &mut Context<Self>) -> AnyElement {
+    /// The card of a step. One that is not `managed` is the choice the chart shows alone.
+    pub(super) fn step(&self, node: &Node, managed: bool, cx: &mut Context<Self>) -> Div {
+        let act = Act::Select(node.pointer.clone());
+        let (icon, title) = (words::node_icon(node), words::node_title(node, cx));
+        let app = words::node_app(node, cx);
+        self.card(
+            &node.pointer,
+            Some(node),
+            (icon, title, app),
+            act,
+            managed,
+            cx,
+        )
+    }
+    pub(super) fn start(&self, cx: &mut Context<Self>) -> Div {
+        let (icon, title) = self.starter.clone();
+        let act = Act::Select(STARTER.to_owned());
+        self.card(STARTER, None, (icon, title, None), act, false, cx)
+    }
+
+    fn card(
+        &self,
+        pointer: &str,
+        node: Option<&Node>,
+        (icon, title, app): (&'static str, SharedString, Option<SharedString>),
+        act: Act,
+        managed: bool,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let paint = cx.paint();
         let zoom = self.zoom;
         let at = |length: f32| px(length * zoom);
-        let pointer = card.pointer.clone();
-        let node = self.node(&pointer);
-        let (icon, title) = node.map_or_else(
-            || self.starter.clone(),
-            |node| (words::node_icon(node), words::node_title(node, cx)),
-        );
-        let face = self.faces.get(&pointer).cloned().unwrap_or_default();
-        let selected = self.selected.as_ref() == Some(&pointer) && self.inserting.is_none();
+        let face = self.faces.get(pointer).cloned().unwrap_or_default();
+        let selected = self.selected.as_deref() == Some(pointer) && self.inserting.is_none();
+        let wrong = face.problem.as_ref().is_some_and(|problem| problem.error);
+        let kind = face.state.as_ref().map_or("", |state| &state.kind);
+        let edge = match kind {
+            _ if wrong => paint.error,
+            "failed" | "confirm" => paint.error,
+            _ if selected => paint.primary,
+            _ => paint.outline_variant,
+        };
+        let (ground, ink) = match wrong {
+            true => (paint.error_container, paint.on_error_container),
+            false => (paint.surface, paint.on_surface),
+        };
+        let name = node.map_or("starter", |node| &node.name).to_owned();
+        let managed = managed && self.editable && node.is_some();
+        let buttons = managed && zoom >= SMALL;
+        let is_choice = node.is_some_and(|node| matches!(node.kind, Kind::Branch(..)));
+
+        let tile = row()
+            .flex_none()
+            .justify_center()
+            .size(at(40.))
+            .rounded(at(8.))
+            .bg(if selected {
+                paint.secondary_container
+            } else {
+                paint.page
+            })
+            .text_color(if selected {
+                paint.on_secondary_container
+            } else {
+                paint.on_surface_variant
+            })
+            .child(match icon {
+                "app-agent-color" => bare_mark(icon, 20. * zoom, cx),
+                _ if words::is_app(icon) => mark(icon, 24. * zoom, cx).into_any_element(),
+                _ => symbol(icon).size(at(20.)).into_any_element(),
+            });
+        let heading = row()
+            .items_start()
+            .gap(at(8.))
+            .child(
+                div()
+                    .min_w_0()
+                    .text_size(at(16.))
+                    .line_height(at(24.))
+                    .font_weight(ows_ui::MEDIUM)
+                    .text_color(if selected { paint.primary } else { ink })
+                    .child(title.clone()),
+            )
+            .children(app.map(|app| {
+                div()
+                    .min_w(at(12.))
+                    // On the line of the title's first words.
+                    .mt(at(5.))
+                    .flex_shrink_1()
+                    .truncate()
+                    .text_size(at(12.))
+                    .line_height(at(16.))
+                    .text_color(paint.on_surface_variant)
+                    .child(cut(app))
+            }));
+        let words = column()
+            .flex_1()
+            .min_w_0()
+            .gap(at(2.))
+            .child(heading)
+            .children(self.lines(&face, node, is_choice, cx));
         let state = face.state.as_ref().map(|state| {
             let (ground, ink) = state_colors(&state.kind, &paint);
-            div()
+            row()
                 .flex_none()
+                .h(at(20.))
                 .px(at(8.))
                 .rounded_full()
                 .text_size(at(12.))
-                .line_height(at(20.))
+                .line_height(at(16.))
+                .font_weight(ows_ui::MEDIUM)
+                .whitespace_nowrap()
                 .bg(ground)
                 .text_color(ink)
                 .child(state.label.clone())
         });
-        let edge = match (&face.problem, selected) {
-            (_, true) => paint.primary,
-            (Some((true, _)), _) => paint.error,
-            _ => paint.card_outline,
-        };
-        let name = node.map_or("starter", |node| &node.name).to_owned();
-        let folds = node.filter(|node| !node.inside().is_empty()).map(|node| {
-            let folded = self.folded.contains(&node.pointer);
-            let inside: Vec<_> = node.inside();
-            let count: usize = inside.iter().map(|(_, steps)| walk(steps).len()).sum();
-            (folded, count)
+        let sign = face.problem.as_ref().map(|problem| {
+            let (icon, ink) = match problem.error {
+                true => ("error", paint.error),
+                false => ("info", paint.on_surface_variant),
+            };
+            let said = problem.said.clone();
+            div()
+                .id(SharedString::from(format!("problem {pointer}")))
+                .flex_none()
+                .tip(said)
+                .child(symbol(icon).size(at(18.)).text_color(ink))
         });
-        let carried = Carried {
-            pointer: pointer.clone(),
-            icon,
-            title: title.clone(),
-        };
-        let line = match (&face.problem, folds) {
-            (Some((_, problem)), _) => problem.clone(),
-            (None, Some((true, count))) => {
-                cx.text_with("flows.chart.folded", &[("count", count.into())])
-            }
-            _ => face.line.clone(),
-        };
-        let line_ink = match &face.problem {
-            Some((true, _)) => paint.error,
-            _ => paint.on_surface_variant,
-        };
-        let said = format!("{title}. {line}");
-        let small = zoom < 0.55;
-        // The words leave room for the button that stands over their end as long as the card is chosen.
-        let managed = selected && self.editable && node.is_some() && !small;
-        let whole = row()
+        let said = SharedString::from(format!("{title}. {}", face.line));
+        let main = row()
             .id(SharedString::from(format!("card {pointer}")))
             .role(Role::Button)
             .aria_label(said)
             .aria_selected(selected)
-            .absolute()
-            .left(at(card.x + MARGIN) + seen.indent)
-            .top(at(card.y + MARGIN))
-            .w(at(CARD.0))
-            .h(at(CARD.1))
+            .relative()
+            .w_full()
+            .min_h(at(64.))
             .gap(at(12.))
-            .px(at(12.))
-            .rounded(at(8.))
+            .py(at(12.))
+            .px(at(16.))
+            .when(managed, |main| main.pr(at(76.)))
+            // The button that folds the paths lies over the lower edge.
+            .when(is_choice, |main| main.pb(at(18.)))
+            .cursor_pointer()
+            .on_click(cx.listener(move |this, _, window, cx| {
+                window.focus(&this.focus, cx);
+                cx.emit(act.clone());
+            }))
+            .child(tile)
+            .child(words)
+            .children(state)
+            .children(sign);
+        let more = buttons.then(|| {
+            let menu = self.menu(pointer, cx);
+            let id = SharedString::from(format!("manage {pointer}"));
+            let more = icon_button(id, "more_vert", cx.text("flows.chart.manage"))
+                .w(at(32.))
+                .h(at(32.))
+                .named(format!("manage {name}"))
+                .dropdown_menu_with_anchor(gpui::Anchor::TopRight, move |popup, _, cx| {
+                    menu(popup, cx)
+                });
+            let grip = div()
+                .p(at(4.))
+                .rounded(at(4.))
+                .text_color(paint.on_surface_muted)
+                .cursor_grab()
+                .child(symbol("drag_indicator").size(at(16.)));
+            row()
+                .absolute()
+                .top_0()
+                .bottom_0()
+                .right(at(8.))
+                .gap(at(4.))
+                .child(grip)
+                .child(more)
+        });
+        let main = div().relative().w_full().child(main).children(more);
+        let finding = face.problem.filter(|problem| problem.error).map(|problem| {
+            div()
+                .w_full()
+                .px(at(12.))
+                .py(at(8.))
+                .border_t_1()
+                .border_color(paint.divider_soft)
+                .text_size(at(14.))
+                .line_height(at(20.))
+                .text_color(paint.error)
+                .child(problem.said)
+        });
+
+        let whole = div()
+            .id(SharedString::from(format!("whole {pointer}")))
+            .relative()
+            .w_full()
+            .max_w(at(WIDE))
+            .rounded(at(12.))
             .border_1()
             .border_color(edge)
-            .bg(paint.card)
-            .shadow_xs()
+            .bg(ground)
+            .text_color(ink)
+            .when(kind == "skipped", |card| card.opacity(0.55))
             .when(selected, |card| {
                 // The second line of the edge lies outside of the card, so that nothing in it moves.
                 card.shadow(vec![gpui::BoxShadow {
-                    color: paint.primary,
+                    color: if wrong { paint.error } else { paint.primary },
                     offset: gpui::point(px(0.), px(0.)),
                     blur_radius: px(0.),
                     spread_radius: px(1.),
                     inset: false,
                 }])
             })
-            .when(!selected, |card| {
+            .when(!selected && !wrong, |card| {
                 card.hover(|card| card.border_color(paint.outline))
             })
-            .cursor_pointer()
-            .on_click(cx.listener({
-                let pointer = pointer.clone();
-                move |this, _, window, cx| {
-                    window.focus(&this.focus, cx);
-                    cx.emit(Act::Select(pointer.clone()));
-                }
-            }))
-            .child(mark(icon, 36. * zoom, cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .when(managed, |words| words.pr(px(24.)))
-                    .child(
-                        row().gap(at(6.)).child(
-                            div()
-                                .min_w_0()
-                                .truncate()
-                                .text_size(at(14.))
-                                .font_weight(ows_ui::MEDIUM)
-                                .child(ows_ui::cut::cut(title)),
-                        ),
-                    )
-                    .when(!line.is_empty(), |text| {
-                        text.child(
-                            // Not cut at its own edge: the sign that it goes on is wider in a Chinese line than was measured.
-                            div()
-                                .w_full()
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .text_size(at(12.))
-                                .text_color(line_ink)
-                                .child(line),
-                        )
-                    }),
-            )
-            .children(state)
-            .children(face.problem.as_ref().map(|(wrong, _)| {
-                let (icon, ink) = match wrong {
-                    true => ("error", paint.error),
-                    false => ("info", paint.on_surface_variant),
-                };
-                symbol(icon).size(at(16.)).text_color(ink)
-            }));
-        let whole = whole.when_some(folds.filter(|_| !small), |card, (folded, _)| {
-            let label = cx.text(if folded {
-                "flows.chart.unfold"
-            } else {
-                "flows.chart.fold"
-            });
-            let icon = if folded {
-                "chevron_right"
-            } else {
-                "keyboard_arrow_down"
-            };
-            card.child(
-                icon_button(SharedString::from(format!("fold {pointer}")), icon, label)
-                    .on_click(cx.listener({
-                        let pointer = pointer.clone();
-                        move |this, _, _, cx| this.fold(&pointer, cx)
-                    }))
-                    // The sign itself ends where the room of the card does, not the ground of its button.
-                    .mr(px(-6.))
-                    .named(format!("fold {name}")),
-            )
-        });
-        if !self.editable || node.is_none() {
-            return whole.named(format!("step {name}")).into_any_element();
+            .child(self.found(pointer))
+            .child(main)
+            .children(finding);
+        let within = div().relative().w_full().flex().justify_center();
+        if !managed {
+            return within.child(whole.named(format!("step {name}")));
         }
-        let (menu, right) = (self.menu(&pointer, cx), self.menu(&pointer, cx));
-        let group = SharedString::from(format!("over {pointer}"));
-        whole
-            .group(group.clone())
-            .on_drag(carried, |carried, _, _, cx| cx.new(|_| carried.clone()))
-            .when(!small, |card| {
-                let more = icon_button(
-                    SharedString::from(format!("manage {pointer}")),
-                    "more_vert",
-                    cx.text("flows.chart.manage"),
-                )
-                .named(format!("manage {name}"))
-                .dropdown_menu(move |popup, _, cx| menu(popup, cx));
-                // It takes no room from the words while it is not there, and lies over their end as the pointer comes.
-                card.child(
-                    row()
-                        .absolute()
-                        .top_0()
-                        .bottom_0()
-                        .right(at(12.) + px(if folds.is_some() { 24. } else { -6. }))
-                        .child(div().rounded(px(6.)).bg(paint.card).child(more))
-                        .when(!selected, |more| {
-                            more.invisible().group_hover(group, |more| more.visible())
-                        }),
-                )
-            })
-            .named(format!("step {name}"))
-            .context_menu(move |popup, _, cx| right(popup, cx))
-            .into_any_element()
-    }
-
-    pub(super) fn place(&self, place: &Place, seen: &Seen, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let zoom = self.zoom;
-        let at = |length: f32| px(length * zoom);
-        let slot = place.slot.clone();
-        let open = self.inserting.as_ref() == Some(&slot);
-        let label = cx.text(if place.last {
-            "flows.add.title"
-        } else {
-            "flows.chart.add"
-        });
-        let width = if place.last { 150. } else { 26. };
-        let name = format!("place {}#{}", slot.sequence, slot.index);
-        let round = row()
-            .id(SharedString::from(name.clone()))
-            .role(Role::Button)
-            .aria_label(label.clone())
-            .justify_center()
-            .gap(at(4.))
-            .w(at(width))
-            .h(at(26.))
-            .rounded_full()
-            .border_1()
-            .border_color(if open {
-                paint.primary
-            } else {
-                paint.outline_variant
-            })
-            .bg(if open { paint.primary } else { paint.card })
-            .text_color(if open {
-                paint.on_primary
-            } else {
-                paint.on_surface_variant
-            })
-            .hover(|place| {
-                place.border_color(paint.primary).text_color(if open {
-                    paint.on_primary
-                } else {
-                    paint.primary
-                })
-            })
-            .cursor_pointer()
-            .on_click(cx.listener({
-                let slot = slot.clone();
-                move |_, _, _, cx| cx.emit(Act::Insert(slot.clone()))
-            }))
-            .drag_over::<Carried>(move |place, _, _, _| {
-                place.bg(paint.primary).text_color(paint.on_primary)
-            })
-            .on_drop(cx.listener(move |_, carried: &Carried, _, cx| {
-                cx.emit(Act::Move(carried.pointer.clone(), slot.clone()));
-            }))
-            .child(symbol("add").size(at(16.)))
-            .when(place.last, |button| {
-                button.child(div().text_size(at(12.)).child(label))
-            })
-            .named(name);
-        div()
-            .absolute()
-            .left(at(place.x + MARGIN - width / 2.) + seen.indent)
-            .top(at(place.y + MARGIN - 13.))
-            .child(round)
-            .into_any_element()
-    }
-
-    pub(super) fn label(
-        &self,
-        label: &Label,
-        seen: &Seen,
-        cx: &mut Context<Self>,
-    ) -> Option<AnyElement> {
-        let paint = cx.paint();
-        let at = |length: f32| px(length * self.zoom);
-        let node = self.node(&label.pointer)?;
-        let (words, more) = match &node.kind {
-            Kind::Branch(_, paths) => {
-                let path = paths.get(label.part)?;
-                let when = path.when.as_ref().map_or_else(
-                    || cx.text("flows.condition.fallback").to_string(),
-                    |when| words::condition(when, cx),
-                );
-                (SharedString::from(path.label.clone()), when)
-            }
-            Kind::Try(..) => {
-                let id = ["flows.chart.tryBody", "flows.chart.catchBody"][label.part.min(1)];
-                (cx.text(id), String::new())
-            }
-            _ => return None,
+        let carried = Carried {
+            pointer: pointer.to_owned(),
+            icon,
+            title,
         };
-        // Once a run chose a path, it stands out, and says so in place of its condition.
-        let taken = self.faces.get(&label.pointer).map(|face| &face.taken);
-        let is_taken = matches!((&node.kind, taken), (Kind::Branch(_, paths), Some(taken))
-            if paths.get(label.part).is_some_and(|path| taken.contains(&path.case)));
-        let more = if is_taken {
-            cx.text("flows.condition.matched").into()
-        } else {
-            more
-        };
-        let (ground, ink) = if is_taken {
-            (paint.primary_container, paint.on_primary_container)
-        } else {
-            (paint.surface_container_high, paint.on_surface)
-        };
-        let (pointer, name) = (label.pointer.clone(), format!("path {words}"));
-        Some(
-            row()
-                .absolute()
-                .left(at(label.x + MARGIN - label.width / 2.) + seen.indent)
-                .top(at(label.y + MARGIN - 14.))
-                .w(at(label.width))
-                .h(at(28.))
-                .justify_center()
-                .child(
-                    row()
-                        .id(SharedString::from(format!("{pointer} {}", label.part)))
-                        .max_w_full()
-                        .gap(at(6.))
-                        .h(at(26.))
-                        .px(at(10.))
-                        .rounded_full()
-                        .bg(ground)
-                        .text_color(ink)
-                        .text_size(at(12.))
-                        .cursor_pointer()
-                        .on_click(cx.listener(move |_, _, _, cx| {
-                            cx.emit(Act::Select(pointer.clone()));
-                        }))
-                        .child(div().flex_none().font_weight(ows_ui::MEDIUM).child(words))
-                        .when(!more.is_empty(), |label| {
-                            label.child(
-                                div()
-                                    .min_w_0()
-                                    .truncate()
-                                    .when(!is_taken, |more| {
-                                        more.text_color(paint.on_surface_variant)
-                                    })
-                                    .child(ows_ui::cut::cut(more)),
-                            )
-                        })
-                        .named(name),
-                )
-                .into_any_element(),
+        let right = self.menu(pointer, cx);
+        within.child(
+            whole
+                .on_drag(carried, |carried, _, _, cx| cx.new(|_| carried.clone()))
+                .named(format!("step {name}"))
+                .context_menu(move |popup, _, cx| right(popup, cx)),
         )
+    }
+
+    /// What a card says of its step under the title.
+    fn lines(
+        &self,
+        face: &Face,
+        node: Option<&Node>,
+        is_choice: bool,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let ink = cx.paint().on_surface_variant;
+        let at = |length: f32| px(length * self.zoom);
+        let wraps = node.is_some_and(|node| match &node.kind {
+            Kind::Branch(..) | Kind::Listen(_) => true,
+            Kind::Set => Filter::of(&node.task).is_some(),
+            _ => !face.note.is_empty(),
+        });
+        let line = |words: &SharedString, wraps: bool| {
+            let line = div().w_full().text_color(ink);
+            let line = match is_choice {
+                true => line.text_size(at(14.)).line_height(at(20.)),
+                false => line.text_size(at(12.)).line_height(at(16.)),
+            };
+            match wraps {
+                true => line.child(words.clone()),
+                // Not cut at its own edge: the sign that it goes on is wider in a Chinese line than was measured.
+                false => line
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .child(words.clone()),
+            }
+        };
+        let mut lines = vec![];
+        if !face.line.is_empty() {
+            lines.push(line(&face.line, wraps).into_any_element());
+        }
+        if !face.note.is_empty() {
+            lines.push(line(&face.note, false).into_any_element());
+        }
+        lines
+    }
+
+    /// Keeps where a card stands, for the arrow keys and to bring it into view.
+    fn found(&self, pointer: &str) -> impl IntoElement + use<> {
+        let (places, wanted) = (self.places.clone(), self.wanted.clone());
+        let (scroll, pointer) = (self.scroll.clone(), pointer.to_owned());
+        canvas(
+            move |mut bounds, window, _| {
+                bounds.origin = bounds.origin - scroll.bounds().origin - scroll.offset();
+                places.borrow_mut().insert(pointer.clone(), bounds);
+                if wanted.borrow().as_ref() == Some(&pointer) {
+                    wanted.borrow_mut().take();
+                    into_view(&scroll, bounds);
+                    window.refresh();
+                }
+            },
+            |_, (), _, _| {},
+        )
+        .absolute()
+        .size_full()
     }
 }

@@ -83,6 +83,7 @@ fn words(look: &str, language: Language) {
     let suggestions =
         json!({ "suggestions": [{ "id": "chat.flowmessage.send", "reason": "Tells the team" }] });
     answers(&model, &json!([{ "text": suggestions.to_string() }]));
+    tour.bring("place /do#2");
     tour.click("place /do#2");
     tour.wait("suggest");
     tour.click("suggest");
@@ -135,6 +136,12 @@ fn connections(look: &str, language: Language) {
     tour.click("step read");
     tour.pass(Duration::from_millis(900));
     tour.shot("step-read");
+    // The accounts come over the flow, and the person stays with it.
+    tour.click("manage");
+    tour.wait("disconnect Sales Cloud");
+    tour.shot("accounts");
+    tour.click("close-accounts");
+    tour.wait_gone("close-accounts");
     tour.click("step order");
     tour.pass(Duration::from_millis(900));
     choose(&mut tour, "/do/1/order/with/connection", "Warehouse");
@@ -185,6 +192,7 @@ fn webhook(look: &str, language: Language) {
     tour.click(&format!("variable {title}"));
     tour.pass(Duration::from_millis(500));
     tour.shot("payload");
+    tour.write("amount");
     tour.keys("enter");
     saved(&mut tour);
     tour.click("turn");

@@ -1,12 +1,13 @@
-//! What narrows the list of requests down: where they come from, their state, who takes part, their category,
-//! department and template, and when they were sent.
+//! What narrows the list of requests down, always there over it: where they come from, who takes part, their category,
+//! department, state and template, and when they were sent.
 
-use crate::{about::About, model::Category, tone::narrow_by};
+use crate::{about::About, departments, model::Category, tone::inked};
 use gpui::{
-    App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
+    Disableable,
     button::ButtonVariants,
     calendar::Date as Picked,
     date_picker::{DatePickerEvent, DatePickerState},
@@ -15,9 +16,9 @@ use jiff::civil::Date;
 use ows_api::approvals as api;
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{Worded, row, small_button, tiny_icon_button},
+    parts::{button, column, holds, row, tiny_icon_button},
     people::person,
-    pick::{Chosen, Day, People},
+    pick::{Chosen, Day, People, choice_field, small_choice_button},
 };
 
 pub const KINDS: [&str; 6] = ["template", "file", "flow", "access", "agent", "definition"];
@@ -44,6 +45,10 @@ pub struct Filter {
     original: bool,
     /// For numbers, which are counted by neither person nor kinds of their own.
     counts: bool,
+    /// For the records, which are of templates and files alone.
+    records: bool,
+    /// For requests that can be linked, which are found by a search besides.
+    links: bool,
     person: Entity<People>,
     from: Entity<DatePickerState>,
     to: Entity<DatePickerState>,
@@ -54,7 +59,7 @@ impl EventEmitter<Narrowed> for Filter {}
 impl Filter {
     pub fn new(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("approvals.filter.personPlaceholder");
-        let person = cx.new(|cx| People::new(hint, window, cx).one().inline());
+        let person = cx.new(|cx| People::new(hint, window, cx).one());
         let from = ows_ui::pick::date_field(None, window, cx);
         let to = ows_ui::pick::date_field(None, window, cx);
         let heard = [
@@ -71,6 +76,8 @@ impl Filter {
             department: None,
             original: false,
             counts: false,
+            records: false,
+            links: false,
             person,
             from,
             to,
@@ -84,6 +91,28 @@ impl Filter {
             counts: true,
             ..Self::new(about, window, cx)
         }
+    }
+
+    /// The filter of the requests that can be linked.
+    pub fn linking(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            links: true,
+            ..Self::new(about, window, cx)
+        }
+    }
+
+    /// The filter of what waits for the person now.
+    pub fn pending(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            state: Some("pending"),
+            ..Self::new(about, window, cx)
+        }
+    }
+
+    /// Whether it narrows the records.
+    pub fn of_records(&mut self, records: bool, cx: &mut Context<Self>) {
+        self.records = records;
+        cx.notify();
     }
 
     fn date(&self, field: &Entity<DatePickerState>, cx: &Context<Self>) -> Option<Date> {
@@ -180,15 +209,27 @@ impl Filter {
         self.set(api::report_save::Filter::default(), window, cx);
     }
 
+    /// Another source: one that has neither template nor category is not narrowed by them any more.
+    fn choose_kind(&mut self, kind: Option<&'static str>) {
+        self.kind = kind;
+        if kind.is_some_and(|kind| !KINDS[..2].contains(&kind)) {
+            (self.category, self.department, self.original) = (None, None, false);
+        }
+        if kind.is_some_and(|kind| kind != "template") {
+            self.template = None;
+        }
+    }
+
+    /// One of the choices, under what it is about. Without `can` it waits for another source.
     fn draw_choice<T: Clone + PartialEq + 'static>(
         &self,
-        id: &'static str,
-        label: &str,
+        (id, label): (&'static str, &str),
         value: &Option<T>,
-        choices: Vec<(T, SharedString)>,
+        choices: Vec<(Option<T>, SharedString)>,
+        can: bool,
         chosen: fn(&mut Self, Option<T>),
         cx: &mut Context<Self>,
-    ) -> Div {
+    ) -> AnyElement {
         let this = cx.entity();
         let chosen = move |value, _: &mut Window, cx: &mut App| {
             this.update(cx, |this, cx| {
@@ -197,193 +238,277 @@ impl Filter {
                 cx.notify();
             });
         };
-        let all = cx.text("approvals.filter.all");
-        narrow_by(id, cx.text(label), value, all, choices, chosen, cx)
-    }
-    /// The field that finds who takes part. Who was found stands in its place, as a choice of the other filters does:
-    /// a field so low has no room for both.
-    fn draw_person(&self, cx: &mut Context<Self>) -> Div {
-        let Some(who) = self.person.read(cx).chosen().first().cloned() else {
-            return frame(cx)
-                .w(px(240.))
-                .child(div().flex_1().min_w_0().child(self.person.clone()))
-                .named("filter-person");
+        let now = choices.iter().find(|(one, _)| one == value);
+        let now = now.map(|(_, name)| name.clone()).unwrap_or_default();
+        let field = if !can {
+            div()
+                .relative()
+                .child(holds(button(id), now).disabled(true))
+                .named(id)
+        } else {
+            // As wide as what it holds and what stands over it; a long name is cut instead of pushing the others away.
+            div()
+                .when(!self.links, |field| field.max_w(px(WIDE)))
+                .child(choice_field(id, value, choices, chosen))
         };
-        let paint = cx.paint();
-        let (ground, ink) = (paint.primary_container, paint.on_primary_container);
-        let without = tiny_icon_button("other-person", "close", cx.text("ui.remove"))
-            .text_color(ink)
-            .on_click(cx.listener(|this, _, window, cx| {
-                this.person
-                    .update(cx, |person, cx| person.clear(window, cx));
+        labelled(cx.text(label), field, cx).into_any_element()
+    }
+    fn draw_kind(&self, cx: &mut Context<Self>) -> AnyElement {
+        let few = self.counts || self.records;
+        let kinds = if few { &KINDS[..2] } else { &KINDS };
+        let kinds = kinds
+            .iter()
+            .map(|kind| (*kind, cx.text(&format!("approvals.subject.{kind}"))));
+        let kinds = with_all(kinds.collect(), cx);
+        let about = ("filter-kind", "approvals.filter.kind");
+        self.draw_choice(about, &self.kind, kinds, true, Self::choose_kind, cx)
+    }
+    /// The sources alone, in a head: what they are about is said to who hears it.
+    pub fn draw_sources(&self, cx: &mut Context<Self>) -> Div {
+        let kinds = KINDS.map(|kind| (kind, cx.text(&format!("approvals.subject.{kind}"))));
+        let this = cx.entity();
+        let chosen = move |kind, _: &mut Window, cx: &mut App| {
+            this.update(cx, |this, cx| {
+                this.choose_kind(kind);
                 cx.emit(Narrowed);
                 cx.notify();
-            }));
-        frame(cx)
-            .border_color(ground)
-            .bg(ground)
+            });
+        };
+        let kinds = with_all(kinds.into(), cx);
+        small_choice_button("filter-kind", &self.kind, kinds, chosen)
+    }
+    fn draw_state(&self, cx: &mut Context<Self>) -> AnyElement {
+        let states = STATES.map(|state| (state, cx.text(&format!("approvals.status.{state}"))));
+        self.draw_choice(
+            ("filter-state", "approvals.filter.state"),
+            &self.state,
+            with_all(states.into(), cx),
+            true,
+            |this, state| this.state = state,
+            cx,
+        )
+    }
+    fn draw_template(&self, cx: &mut Context<Self>) -> AnyElement {
+        let templates = self.about.read(cx).templates.ready();
+        let templates = templates.into_iter().flat_map(|all| &all.templates);
+        let templates = templates.map(|one| (one.id.clone(), one.title(cx).into()));
+        self.draw_choice(
+            ("filter-template", "approvals.filter.template"),
+            &self.template,
+            with_all(templates.collect(), cx),
+            self.kind.is_none_or(|kind| kind == "template"),
+            |this, id| this.template = id,
+            cx,
+        )
+    }
+    fn draw_category(&self, cx: &mut Context<Self>) -> AnyElement {
+        let shown = |one: &&Category| self.original || one.merged_into.is_none();
+        let categories = self.about.read(cx).categories().iter().filter(shown);
+        let mut categories: Vec<_> = categories
+            .map(|one| (one.id.clone(), SharedString::from(&one.name)))
+            .collect();
+        categories.push((String::new(), cx.text("approvals.unclassified")));
+        self.draw_choice(
+            ("filter-category", "approvals.classification"),
+            &self.category,
+            with_all(categories, cx),
+            true,
+            |this, id| this.category = id,
+            cx,
+        )
+    }
+    fn draw_department(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let catalog = self.about.read(cx).catalog.ready();
+        let all = catalog.into_iter().flat_map(|all| &all.departments);
+        let mut all: Vec<_> = all
+            .map(|one| {
+                let name = one.name.trim_start_matches('/').to_owned();
+                (one.id.clone(), SharedString::from(name))
+            })
+            .collect();
+        if all.is_empty() && !self.counts {
+            return None;
+        }
+        if !self.counts {
+            all.push((String::new(), cx.text("approvals.noDepartment")));
+        }
+        let this = cx.entity();
+        let label = cx.text("approvals.department");
+        let chosen = move |id: Option<String>, _: &mut Window, cx: &mut App| {
+            this.update(cx, |this, cx| {
+                this.department = id;
+                cx.emit(Narrowed);
+                cx.notify();
+            });
+        };
+        let field = departments::field(
+            "filter-department",
+            label.clone(),
+            self.department.clone(),
+            all,
+            chosen,
+            cx,
+        );
+        Some(labelled(label, field, cx).into_any_element())
+    }
+    /// Whether categories that were merged count as one. It is asked only where some were.
+    fn draw_grouping(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let mut all = self.about.read(cx).categories().iter();
+        all.any(|one| one.merged_into.is_some()).then(|| {
+            let choices = vec![
+                (None, cx.text("approvals.combined")),
+                (Some(()), cx.text("approvals.original")),
+            ];
+            self.draw_choice(
+                ("filter-grouping", "approvals.grouping"),
+                &self.original.then_some(()),
+                choices,
+                true,
+                |this, original| (this.original, this.category) = (original.is_some(), None),
+                cx,
+            )
+        })
+    }
+    fn draw_day(
+        &self,
+        name: &'static str,
+        label: &str,
+        state: &Entity<DatePickerState>,
+        cx: &App,
+    ) -> AnyElement {
+        let picker = Day::new(state)
+            .cleanable(true)
+            .accessibility_label(cx.text(label))
+            .placeholder(cx.text("approvals.form.dateHint"));
+        let field = div()
+            .relative()
+            .when(!self.links, |field| field.w(px(160.)))
+            .child(picker)
+            .named(name);
+        labelled(cx.text(label), field, cx).into_any_element()
+    }
+    /// The field that finds who takes part. Who was found stands in its place.
+    fn draw_person(&self, cx: &mut Context<Self>) -> AnyElement {
+        let label = cx.text("approvals.filter.person");
+        let Some(who) = self.person.read(cx).chosen().first().cloned() else {
+            let field = div()
+                .relative()
+                .w(px(WIDE))
+                .max_w_full()
+                .child(self.person.clone())
+                .named("filter-person");
+            return labelled(label, field, cx).into_any_element();
+        };
+        let paint = cx.paint();
+        let ink = paint.on_secondary_container;
+        let without = tiny_icon_button(
+            "other-person",
+            "close",
+            cx.text("approvals.filter.clearPerson"),
+        )
+        .text_color(ink)
+        .on_click(cx.listener(|this, _, window, cx| {
+            this.person
+                .update(cx, |person, cx| person.clear(window, cx));
+            cx.emit(Narrowed);
+            cx.notify();
+        }));
+        let pill = row()
+            .relative()
+            .h(px(30.))
+            .rounded(px(4.))
+            .bg(paint.secondary_container)
             .text_color(ink)
+            .text_size(px(13.))
             .font_weight(ows_ui::MEDIUM)
             .pl(px(4.))
             .pr(px(2.))
             .gap(px(6.))
-            .child(person(&who.id, who.name.clone(), who.picture, 20., cx))
+            .child(person(&who.id, who.name.clone(), who.picture, 22., cx))
             .child(
                 div()
-                    .max_w(px(180.))
+                    .max_w(px(200.))
                     .truncate()
                     .child(ows_ui::cut::cut(who.name)),
             )
             .child(without.named("other-person"))
-            .named("filtered-person")
+            .named("filtered-person");
+        labelled(label, row().h(px(36.)).child(pill), cx).into_any_element()
     }
 }
 
 impl Render for Filter {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let kinds = if self.counts { &KINDS[..2] } else { &KINDS };
-        let kinds = kinds
-            .iter()
-            .map(|kind| (*kind, cx.text(&format!("approvals.subject.{kind}"))));
-        let kinds: Vec<_> = kinds.collect();
-        let states = STATES.map(|state| (state, cx.text(&format!("approvals.status.{state}"))));
-        let about = self.about.read(cx);
-        let templates = about
-            .templates
-            .ready()
-            .into_iter()
-            .flat_map(|all| &all.templates);
-        let templates: Vec<_> = templates
-            .map(|one| (one.id.clone(), SharedString::from(one.title(cx))))
-            .collect();
-        let merged = about
-            .categories()
-            .iter()
-            .any(|one| one.merged_into.is_some());
-        let shown = |one: &&Category| self.original || one.merged_into.is_none();
-        let mut categories: Vec<_> = about
-            .categories()
-            .iter()
-            .filter(shown)
-            .map(|one| (one.id.clone(), SharedString::from(&one.name)))
-            .collect();
-        categories.push((String::new(), cx.text("approvals.unclassified")));
-        let departments = about
-            .catalog
-            .ready()
-            .into_iter()
-            .flat_map(|all| &all.departments);
-        let mut departments: Vec<_> = departments
-            .map(|one| {
-                (
-                    one.id.clone(),
-                    SharedString::from(one.name.trim_start_matches('/').to_owned()),
-                )
-            })
-            .collect();
-        departments.push((String::new(), cx.text("approvals.noDepartment")));
-        let (kind, state) = (self.kind, self.state);
-        let grouping = merged.then(|| {
-            let this = cx.entity();
-            let about = cx.text("approvals.grouping");
-            narrow_by(
-                "filter-grouping",
-                about,
-                &self.original.then_some(true),
-                cx.text("approvals.combined"),
-                vec![(true, cx.text("approvals.original"))],
-                move |original, _, cx| {
-                    this.update(cx, |this, cx| {
-                        this.original = original.unwrap_or_default();
-                        cx.emit(Narrowed);
-                        cx.notify();
-                    });
-                },
-                cx,
-            )
+        let from = self.draw_day("filter-from", "approvals.filter.from", &self.from, cx);
+        let to = self.draw_day("filter-to", "approvals.filter.to", &self.to, cx);
+        let mut all = vec![];
+        if self.links {
+            // Those that stand over a list in a dialog share its width.
+            let four = [self.draw_state(cx), self.draw_template(cx), from, to];
+            let share = |one| div().flex_1().min_w(px(150.)).child(one);
+            all.extend(four.map(|one| share(one).into_any_element()));
+        } else if self.counts {
+            all.extend([from, to, self.draw_kind(cx), self.draw_template(cx)]);
+            all.push(self.draw_category(cx));
+            all.extend(self.draw_department(cx));
+            all.push(self.draw_state(cx));
+            all.extend(self.draw_grouping(cx));
+        } else {
+            all.extend([self.draw_kind(cx), self.draw_person(cx)]);
+            if self.kind.is_none_or(|kind| KINDS[..2].contains(&kind)) {
+                all.push(self.draw_category(cx));
+                all.extend(self.draw_department(cx));
+                all.extend(self.draw_grouping(cx));
+            }
+            all.extend([self.draw_state(cx), self.draw_template(cx), from, to]);
+        }
+        let clear = (!self.counts && self.count(cx) > 0).then(|| {
+            let words = cx.text("approvals.filter.clear");
+            let clear = button("clear-filters")
+                .ghost()
+                .accessibility_label(words.clone())
+                .child(inked(None, words, cx.paint().primary, false))
+                .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)));
+            div().relative().child(clear).named("clear-filters")
         });
-        let date = |name: &'static str,
-                    label: &str,
-                    state: &Entity<DatePickerState>,
-                    cx: &mut Context<Self>| {
-            let picker = Day::new(state)
-                .small()
-                .cleanable(true)
-                .accessibility_label(cx.text(label))
-                .placeholder(cx.text(label));
-            div()
-                .relative()
-                .flex_none()
-                .w(px(128.))
-                .child(picker)
-                .named(name)
-        };
-        let some = self.count(cx) > 0;
         row()
+            .flex_none()
             .flex_wrap()
-            .gap(px(8.))
-            .child(self.draw_choice(
-                "filter-kind",
-                "approvals.filter.kind",
-                &kind,
-                kinds,
-                |this, kind| this.kind = kind,
-                cx,
-            ))
-            .child(self.draw_choice(
-                "filter-state",
-                "approvals.filter.state",
-                &state,
-                states.into(),
-                |this, state| this.state = state,
-                cx,
-            ))
-            .child(self.draw_choice(
-                "filter-template",
-                "approvals.filter.template",
-                &self.template,
-                templates,
-                |this, id| this.template = id,
-                cx,
-            ))
-            .child(self.draw_choice(
-                "filter-category",
-                "approvals.classification",
-                &self.category,
-                categories,
-                |this, id| this.category = id,
-                cx,
-            ))
-            .child(self.draw_choice(
-                "filter-department",
-                "approvals.department",
-                &self.department,
-                departments,
-                |this, id| this.department = id,
-                cx,
-            ))
-            .children(grouping)
-            .child(date("filter-from", "approvals.filter.from", &self.from, cx))
-            .child(date("filter-to", "approvals.filter.to", &self.to, cx))
-            .children((!self.counts).then(|| self.draw_person(cx)))
-            .children(some.then(|| {
-                small_button("clear-filters")
-                    .ghost()
-                    .worded(cx.text("approvals.filter.clear"))
-                    .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)))
-                    .named("clear-filters")
-            }))
+            .items_end()
+            .gap(px(12.))
+            .when(!self.links, |filters| {
+                filters
+                    .px(px(14.))
+                    .py(px(12.))
+                    .rounded(px(8.))
+                    .bg(cx.paint().surface_tonal)
+            })
+            .children(all)
+            .children(clear)
     }
 }
 
-/// The line around a field of the toolbar, which is as high as the buttons beside it.
-fn frame(cx: &App) -> Div {
-    row()
-        .relative()
+/// How wide the widest of the fields is.
+const WIDE: f32 = 280.;
+
+/// A field under what it is about.
+fn labelled(label: SharedString, field: impl IntoElement, cx: &App) -> Div {
+    column()
         .flex_none()
-        .h(px(28.))
-        .rounded(px(4.))
-        .border_1()
-        .border_color(cx.paint().line())
-        .text_size(px(13.))
+        .max_w_full()
+        .gap(px(4.))
+        .child(
+            div()
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .text_color(cx.paint().on_surface_variant)
+                .child(label),
+        )
+        .child(field)
+}
+/// The values of a choice, and before them that it narrows nothing.
+fn with_all<T>(choices: Vec<(T, SharedString)>, cx: &App) -> Vec<(Option<T>, SharedString)> {
+    let all = std::iter::once((None, cx.text("approvals.filter.all")));
+    all.chain(choices.into_iter().map(|(one, name)| (Some(one), name)))
+        .collect()
 }

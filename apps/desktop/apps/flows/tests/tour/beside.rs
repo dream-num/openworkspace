@@ -46,7 +46,7 @@ fn beside(look: &str, language: Language) {
     // One click opens a flow at the right of the list, and the next one in its place. The chart needs the room that the
     // groups had.
     tour.click("place mine");
-    tour.wait(&one);
+    tour.bring(&one);
     settle(&mut tour);
     tour.click(&one);
     tour.wait("step note");
@@ -104,13 +104,14 @@ fn beside(look: &str, language: Language) {
     tour.double_click("pane-grip");
     settle(&mut tour);
 
-    // The groups lie over the list where they have no room, and lead to the runs, while the flow stays.
+    // The groups lie over the list where they have no room. The tabs of the list lead to the runs, while the flow stays.
     tour.click("toggle-groups");
-    tour.wait("place activity");
+    tour.wait("place mine");
     settle(&mut tour);
     tour.shot("groups");
-    tour.click("place activity");
-    tour.wait_gone("place activity");
+    tour.click("place mine");
+    tour.wait_gone("place mine");
+    tour.click("tab activity");
     tour.wait("activity-flow");
     assert!(tour.sees("flow-name"));
     tour.wait(&format!("run {first}"));
@@ -150,7 +151,7 @@ fn beside(look: &str, language: Language) {
     tour.double_click(&one);
     tour.wait_gone("alone-grip");
     // The list out of which the first of them was opened, that of the runs, has the page again.
-    tour.wait("refresh");
+    tour.wait("activity-flow");
     tour.turn_to(1);
     tour.wait("step note");
     assert!(!tour.sees("step again"));
@@ -174,7 +175,7 @@ fn beside(look: &str, language: Language) {
 
     // The way back leads to what was open before, and a flow that is thrown away closes by itself.
     tour.click("place mine");
-    tour.wait(&two);
+    tour.bring(&two);
     tour.click(&two);
     tour.wait("checked");
     super::edit::throw_away(&mut tour);

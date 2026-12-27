@@ -18,33 +18,37 @@ mod model;
 mod one;
 mod picker;
 mod record;
+mod report;
 mod run;
 mod short;
 mod start;
+mod told;
 mod traces;
 mod words;
 
 use activity::Activity;
 use catalog::Catalog;
 use gpui::{
-    AnyElement, AnyView, App, AppContext, Context, Div, Entity, IntoElement, Pixels, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    Anchor, AnyElement, AnyView, App, AppContext, Context, Div, Entity, IntoElement, Pixels,
+    Render, SharedString, Subscription, Window, div, prelude::*, px,
 };
+use gpui_component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use mine::Mine;
 use one::One;
 use ows_ui::{
-    Entry, Named, Page, Paints, Route, Words, Workspace,
+    Calls, Entry, Named, Page, Paints, Route, Words, Workspace,
     apart::{self, Alone, Drawn, Kind},
     edge::Limits,
+    inside,
     lists::Lists,
     open, page,
     parts::{
-        Ask, column, icon_button, quiet, side, side_button, side_head, side_row, side_section,
-        symbol,
+        Ask, column, icon_button, menu_line, quiet, side, side_button, side_head, side_row, symbol,
     },
-    workspace::{Neighbor, open_in_browser},
+    workspace::{Neighbor, Opened, open_in_browser},
 };
 use short::Short;
+use std::collections::HashMap;
 
 pub fn entry() -> Entry {
     // The page's own words, and the few this client needs beside them.
@@ -81,13 +85,17 @@ pub fn entry() -> Entry {
 }
 
 /// The places of the list on the left, in the page's order.
-const PLACES: [(&str, &str, &str); 5] = [
+const PLACES: [(&str, &str, &str); 6] = [
     ("", "explore", "flows.nav.discover"),
-    ("mine", "conversion_path", "flows.nav.mine"),
-    ("activity", "format_list_bulleted", "flows.nav.activity"),
-    ("traces", "history", "flows.nav.traces"),
+    ("mine", "conversion_path", "flows.nav.label"),
     ("catalog", "grid_view", "flows.catalog.title"),
+    (SKILLS, "menu_book", "flows.nav.skills"),
+    ("approvals", "task_alt", "flows.nav.approvals"),
+    ("connections", "link", "flows.connectors.title"),
 ];
+const SKILLS: &str = "skills";
+/// What the computer keeps: whether there were skills when the person was here last.
+const HAD_SKILLS: &str = "flows skills";
 
 /// What a flow is looked at in before the list on the left has room beside it as well: about 720 are left to the chart
 /// and its panel where the flows are as wide as at first.
@@ -105,6 +113,10 @@ pub struct Flows {
     open: Option<(bool, String)>,
     /// It was opened and is still to be brought into sight in its list.
     unseen: bool,
+    /// Whether the workspace has models, without which there are no skills.
+    skilled: bool,
+    /// The places other crates draw, once they were opened.
+    parts: HashMap<String, Box<dyn Opened>>,
     _heard: [Subscription; 2],
 }
 
@@ -119,6 +131,20 @@ impl Flows {
             cx.observe(&mine, |this, _, cx| this.see(cx)),
             cx.observe(&activity, |this, _, cx| this.see(cx)),
         ];
+        let has_copilot = Workspace::of(cx).has("copilot");
+        let skilled = has_copilot && Workspace::of(cx).store.choice(HAD_SKILLS).unwrap_or(true);
+        if has_copilot {
+            cx.work(
+                |api| api.get::<serde_json::Value>("/workspace-api/session"),
+                |this: &mut Self, answer, cx| {
+                    if let Ok(session) = answer {
+                        this.skilled = session["modelsConfigured"] == true;
+                        Workspace::of(cx).store.choose(HAD_SKILLS, &this.skilled);
+                        cx.notify();
+                    }
+                },
+            );
+        }
         Self {
             catalog,
             place: String::new(),
@@ -128,6 +154,8 @@ impl Flows {
             lists: Lists::kept("flows", CONTENT, cx),
             open: None,
             unseen: false,
+            skilled,
+            parts: HashMap::new(),
             _heard: heard,
         }
     }
@@ -178,11 +206,7 @@ impl Flows {
                 .on_click(cx.listener(|_, _, window, cx| home::from_nothing(window, cx)))
                 .named("new-flow")
         });
-        let title = cx.text(if runs {
-            "flows.nav.activity"
-        } else {
-            "flows.nav.mine"
-        });
+        let title = cx.text("flows.nav.label");
         let acts = div().children(begin);
         let head = self.lists.head(|this| &mut this.lists, title, acts, cx);
         let (over, instead) = if runs {
@@ -207,73 +231,119 @@ impl Flows {
             .size_full()
             .bg(cx.paint().surface)
             .child(head)
+            .child(draw::flow_tabs(&self.place, cx))
             .child(over)
             .child(list)
             .into_any_element()
     }
 
+    /// Whether the person is in this place of the list on the left.
+    fn is_in(&self, place: &str) -> bool {
+        let part = self.place.split('/').next().unwrap_or_default();
+        part == place || place == "mine" && draw::TABS.iter().any(|(tab, _)| *tab == part)
+    }
     fn groups(&self, cx: &mut Context<Self>) -> Div {
-        let places = PLACES.iter().map(|(place, icon, label)| {
-            side_row(
-                SharedString::from(format!("place {place}")),
-                self.place == *place,
-                cx,
-            )
-            .on_click(cx.listener(move |this, _, window, cx| {
-                this.lists.chose();
-                open(route(place), window, cx);
-            }))
-            .child(symbol(icon).size(px(18.)))
-            .child(cx.text(label))
-            .named(format!("place {place}"))
-        });
+        let places = PLACES
+            .iter()
+            .filter(|(place, ..)| *place != SKILLS || self.skilled)
+            .map(|(place, icon, label)| {
+                let is_here = self.is_in(place);
+                // Where no crate draws them, the skills open in the browser.
+                let outside = *place == SKILLS && inside::page("flows", SKILLS).is_none();
+                let shown = if is_here {
+                    format!("{icon}-fill")
+                } else {
+                    (*icon).into()
+                };
+                side_row(SharedString::from(format!("place {place}")), is_here, cx)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.lists.chose();
+                        open(route(place), window, cx);
+                    }))
+                    .child(symbol(&shown).size(px(18.)))
+                    .child(div().flex_1().min_w_0().child(cx.text(label)))
+                    .when(outside, |row| {
+                        row.child(symbol("open_in_new").size(px(14.)).opacity(0.7))
+                    })
+                    .named(format!("place {place}"))
+            });
         let places: Vec<_> = places.collect();
-        let connections = connections::TABS.iter().map(|(tab, icon)| {
-            let place = format!("connections/{tab}");
-            let to = Route::of(["flows", "connections", tab]);
-            side_row(
-                SharedString::from(format!("place {place}")),
-                self.place == place,
-                cx,
-            )
-            .on_click(move |_, window, cx| open(to.clone(), window, cx))
-            .child(symbol(icon).size(px(18.)))
-            .child(cx.text(&format!("flows.hub.tabs.{tab}")))
-            .named(format!("place {place}"))
-        });
-        let connections: Vec<_> = connections.collect();
         // Beside an open flow the list has it.
-        let begin = (!self.lists.is_beside() || self.lists_runs()).then(|| {
-            side_button("new-flow", "add", cx.text("flows.nav.create"), cx)
-                .on_click(cx.listener(|_, _, window, cx| home::from_nothing(window, cx)))
-                .named("new-flow")
-        });
+        let begin = (!self.lists.is_beside() || self.lists_runs()).then(|| self.begin(cx));
         side(cx)
             .child(side_head(
                 cx.text("flows.nav.studio"),
                 div().children(begin),
             ))
             .children(places)
-            .child(
-                side_row("place approvals", false, cx)
-                    .on_click(|_, window, cx| open(Route::of(["approvals"]), window, cx))
-                    .child(symbol("task_alt").size(px(18.)))
-                    .child(cx.text("flows.nav.approvals"))
-                    .named("place approvals"),
-            )
-            .when(Workspace::of(cx).has("copilot"), |side| {
-                // Skills are the assistant's own pages, which the page's app only frames.
-                side.child(
-                    side_row("place skills", false, cx)
-                        .on_click(|_, _, cx| open_in_browser(&Route::of(["flows", "skills"]), cx))
-                        .child(symbol("menu_book").size(px(18.)))
-                        .child(div().flex_1().child(cx.text("flows.nav.skills")))
-                        .child(symbol("open_in_new").size(px(14.)).opacity(0.7))
-                        .named("place skills"),
+    }
+    /// What makes something new: a flow, and a skill where there are any.
+    fn begin(&self, cx: &mut Context<Self>) -> Div {
+        if !self.skilled {
+            let make = side_button("new-flow", "add", cx.text("flows.nav.create"), cx)
+                .on_click(cx.listener(|_, _, window, cx| home::from_nothing(window, cx)))
+                .named("new-flow");
+            return div().child(make);
+        }
+        let this = cx.entity().downgrade();
+        let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
+            let this = this.clone();
+            let line = |name: &'static str, icon, label, hint, cx: &App| {
+                let (label, hint) = (cx.text(label), cx.text(hint));
+                let read = label.clone();
+                PopupMenuItem::element(move |_, cx| {
+                    let words = column()
+                        .py(px(6.))
+                        .child(label.clone())
+                        .child(quiet(hint.clone(), cx));
+                    menu_line().child(words).named(name)
+                })
+                .accessibility_label(read)
+                .icon(symbol(icon).size(px(18.)))
+            };
+            menu.item(
+                line(
+                    "new-skill",
+                    "menu_book",
+                    "flows.nav.newSkill",
+                    "flows.nav.skillHint",
+                    cx,
                 )
-            })
-            .child(side_section(cx.text("flows.connectors.title")))
-            .children(connections)
+                .on_click(|_, window, cx| open(Route::of(["flows", SKILLS, "new"]), window, cx)),
+            )
+            .item(
+                line(
+                    "new-flow",
+                    "conversion_path",
+                    "flows.nav.create",
+                    "flows.nav.flowHint",
+                    cx,
+                )
+                .on_click(move |_, window, cx| {
+                    let begin =
+                        |_: &mut Self, cx: &mut Context<Self>| home::from_nothing(window, cx);
+                    this.update(cx, begin).ok();
+                }),
+            )
+        };
+        let begin = side_button("begin", "add", cx.text("flows.nav.new"), cx).named("begin");
+        div().child(begin.dropdown_menu_with_anchor(Anchor::TopRight, menu))
+    }
+    /// Opens a place that another crate draws. None where there is no such crate.
+    fn part(
+        &mut self,
+        route: &Route,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyView> {
+        let name = route.part(1)?;
+        let make = inside::page("flows", name)?;
+        let part = self.parts.entry(name.to_owned());
+        let part = part.or_insert_with(|| make(window, cx));
+        let mut inner = route.clone();
+        inner.path.drain(..2);
+        part.go(&inner, window, cx);
+        Some(part.view())
     }
 }
 
@@ -309,18 +379,27 @@ impl Page for Flows {
                 .new(|cx| library::Library::new(catalog, window, cx))
                 .into(),
             ("connections", tab) => {
-                let tab = connections::tab(tab);
+                let tab = connections::known(tab);
                 place = format!("connections/{tab}");
                 cx.new(|cx| connections::Connections::new(tab, cx)).into()
             }
-            ("approvals", _) => return open(Route::of(["approvals"]), window, cx),
+            ("approvals" | SKILLS, _) => match self.part(route, window, cx) {
+                Some(view) => view,
+                None if place == SKILLS => return open_in_browser(route, cx),
+                None => return open(Route::of(["approvals"]), window, cx),
+            },
             ("external-ref", _) => {
                 let route = route.clone();
                 cx.new(|cx| record::RecordPage::new(&route, window, cx))
                     .into()
             }
-            // A report's delivery and the assistant's skills are shown by the page.
-            ("report" | "skills", _) => return open_in_browser(route, cx),
+            // The delivery of a version that was accepted is a dialog over the person's flows.
+            ("report", file) => {
+                let version = route.part(3).unwrap_or_default().to_owned();
+                report::deliver(file.to_owned(), version, window, cx);
+                self.list_of(false, cx);
+                return cx.notify();
+            }
             _ => {
                 place.clear();
                 cx.new(|cx| home::Discover::new(window, cx)).into()

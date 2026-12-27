@@ -2,14 +2,15 @@
 
 use crate::{
     amount,
+    chain::who_is,
     edit::{is_on, list, text},
     tools::Names,
 };
-use gpui::{App, Div, SharedString, div, prelude::*, px};
+use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_api::Value;
 use ows_ui::{
     Paints, Words,
-    parts::{column, quiet},
+    parts::{column, quiet, row},
 };
 
 /// A condition as a person says it.
@@ -60,43 +61,129 @@ pub fn condition_words(one: &Value, fields: &[Value], cx: &App) -> SharedString 
     }
 }
 
-/// Who a step goes to.
-pub fn target_words(target: &Value, form: &Value, names: &Names, cx: &App) -> SharedString {
-    if let Some(rule) = amount::rule(target) {
-        return amount_words(&rule, form, names, cx);
-    }
-    let kind = text(target, "/kind");
-    let what = cx.text(&format!("approvals.target.{kind}"));
-    let department = |id: &str| {
-        names
-            .departments
-            .iter()
-            .find(|(known, _)| known == id)
-            .map(|(_, name)| name.to_string())
+/// The whole route in words, a card for each step, set in where a condition leads another way.
+pub fn draw(nodes: &[Value], form: &Value, names: &Names, cx: &App) -> Div {
+    draw_steps(nodes, form, names, false, cx)
+}
+fn draw_steps(nodes: &[Value], form: &Value, names: &Names, inside: bool, cx: &App) -> Div {
+    let paint = cx.paint();
+    let steps = nodes.iter().enumerate().map(|(at, node)| {
+        let number = div()
+            .flex_none()
+            .w(px(if inside { 30. } else { 24. }))
+            .pr(px(4.))
+            .py(px(12.))
+            .text_right()
+            .child(format!("{}.", at + 1));
+        let card = column()
+            .flex_1()
+            .min_w_0()
+            .p(px(12.))
+            .rounded(px(8.))
+            .bg(if inside {
+                paint.surface_tonal
+            } else {
+                paint.surface
+            });
+        let card = if text(node, "/kind") == "branch" {
+            draw_branch(card, node, form, names, cx)
+        } else {
+            draw_step(card, node, form, names, cx)
+        };
+        row().items_start().child(number).child(card)
+    });
+    column()
+        .gap(px(8.))
+        .text_size(px(16.))
+        .line_height(px(20.))
+        .when(inside, |list| {
+            list.my(px(8.))
+                .border_l_2()
+                .border_color(paint.primary_container)
+        })
+        .children(steps)
+}
+fn head(label: impl Into<SharedString>) -> Div {
+    div()
+        .mb(px(2.))
+        .font_weight(FontWeight::BOLD)
+        .child(label.into())
+}
+fn small(words: impl Into<SharedString>, cx: &App) -> Div {
+    quiet(words, cx).text_size(px(13.)).line_height(px(17.))
+}
+fn draw_branch(card: Div, node: &Value, form: &Value, names: &Names, cx: &App) -> Div {
+    let label = match text(node, "/label") {
+        "" => cx.text("approvals.designer.branchTitle"),
+        label => label.to_owned().into(),
     };
-    let missing = || cx.text("approvals.routing.fieldMissing").to_string();
-    let detail = match kind {
-        "users" => {
-            let about = names.about.read(cx);
-            let people = list(target, "/userIds")
-                .iter()
-                .filter_map(|id| about.person(id.as_str()?).cloned());
-            Some(people.collect::<Vec<_>>().join(", ")).filter(|words| !words.is_empty())
-        }
+    let fields = list(form, "/fields");
+    let branches = list(node, "/branches").iter().map(|branch| {
+        let steps = list(branch, "/steps");
+        column()
+            .child(small(condition_words(&branch["when"], fields, cx), cx))
+            .children((!steps.is_empty()).then(|| draw_steps(steps, form, names, true, cx)))
+    });
+    let rest = list(node, "/defaultSteps");
+    let otherwise = cx.text("approvals.routing.otherwise");
+    let otherwise = match rest.is_empty() {
+        true => format!("{otherwise} \u{b7} {}", cx.text("approvals.routing.skip")),
+        false => otherwise.to_string(),
+    };
+    card.child(head(label))
+        .children(branches)
+        .child(small(otherwise, cx))
+        .children((!rest.is_empty()).then(|| draw_steps(rest, form, names, true, cx)))
+}
+fn draw_step(card: Div, node: &Value, form: &Value, names: &Names, cx: &App) -> Div {
+    let target = &node["target"];
+    let (kind, rule) = (text(target, "/kind"), amount::rule(target));
+    let what = match rule {
+        Some(_) => cx.text("approvals.target.amount"),
+        None => cx.text(&format!("approvals.target.{kind}")),
+    };
+    let mode = cx.text(match text(node, "/mode") {
+        "all" => "approvals.mode.all",
+        _ => "approvals.mode.any_one",
+    });
+    let card = card
+        .child(head(text(node, "/label").to_owned()))
+        .child(small(format!("{what} \u{b7} {mode}"), cx));
+    if let Some(rule) = rule {
+        let words = amount_words(&rule, form, names, cx);
+        return card.children(words.into_iter().map(|words| small(words, cx)));
+    }
+    if kind == "users" {
+        let about = names.about.read(cx);
+        let ids = list(target, "/userIds").iter().filter_map(Value::as_str);
+        let people = ids.map(|id| {
+            let name = about.person(id).map_or(id, String::as_str);
+            who_is(id, name, 24., cx)
+        });
+        return card.child(row().flex_wrap().gap(px(10.)).children(people));
+    }
+    let stop = (kind == "manager_chain").then(|| stop_words(&target["stopRule"], names, cx));
+    card.children(target_words(target, names, cx).map(|words| div().child(words)))
+        .children(stop.map(|words| small(words, cx)))
+}
+/// What there is to say of whom a step goes to, besides the kind.
+fn target_words(target: &Value, names: &Names, cx: &App) -> Option<String> {
+    let department = |id: &str| {
+        let known = names.departments.iter().find(|(known, _)| known == id);
+        known.map_or_else(
+            || cx.text("approvals.routing.fieldMissing").to_string(),
+            |(_, name)| name.to_string(),
+        )
+    };
+    match text(target, "/kind") {
         "department_heads" => {
-            let all = list(target, "/departmentIds")
-                .iter()
-                .filter_map(Value::as_str);
-            Some(
-                all.map(|id| department(id).unwrap_or_else(missing))
-                    .collect::<Vec<_>>()
-                    .join(", "),
-            )
-            .filter(|words| !words.is_empty())
+            let all = list(target, "/departmentIds").iter();
+            let all: Vec<_> = all.filter_map(Value::as_str).map(department).collect();
+            (!all.is_empty()).then(|| all.join(" \u{b7} "))
         }
         "department_head" => Some(match text(target, "/departmentId") {
             "" => cx.text("approvals.author.requesterDept").to_string(),
-            id => department(id).unwrap_or_else(missing),
+            id => department(id),
         }),
         "role" => names.role(text(target, "/roleId")),
         "group" => {
@@ -105,22 +192,15 @@ pub fn target_words(target: &Value, form: &Value, names: &Names, cx: &App) -> Sh
             group.map(|group| group.name.clone())
         }
         "manager" => {
-            let level = target["level"].as_i64().unwrap_or(1);
-            Some(
-                cx.text_with("approvals.author.level", &[("level", level.into())])
-                    .to_string(),
-            )
+            let level = target["level"].as_i64().unwrap_or(1).max(1);
+            let words = cx.text_with("approvals.author.level", &[("level", level.into())]);
+            Some(words.to_string())
         }
-        "manager_chain" => Some(stop_words(&target["stopRule"], names, cx)),
         _ => None,
-    };
-    match detail {
-        Some(detail) => format!("{what} \u{b7} {detail}").into(),
-        None => what,
     }
 }
-/// A step by amount: with whom it begins, which field it goes by, and who comes after the managers.
-fn amount_words(rule: &Value, form: &Value, names: &Names, cx: &App) -> SharedString {
+/// A step by amount: who comes after the managers, with whom it begins and which field it goes by.
+fn amount_words(rule: &Value, form: &Value, names: &Names, cx: &App) -> Vec<String> {
     let by_role = amount::by_role(rule);
     let begins = cx.text(if by_role {
         "approvals.limits.byRole"
@@ -139,14 +219,8 @@ fn amount_words(rule: &Value, form: &Value, names: &Names, cx: &App) -> SharedSt
         };
         format!("{} \u{b7} {who}", cx.text("approvals.limits.fallback"))
     });
-    let words = [
-        cx.text("approvals.target.amount").to_string(),
-        begins.to_string(),
-        field,
-    ];
-    let words = words.into_iter().chain(after);
-    let words: Vec<_> = words.filter(|words| !words.is_empty()).collect();
-    words.join(" \u{b7} ").into()
+    let begins = format!("{begins} \u{b7} {field}");
+    after.into_iter().chain([begins]).collect()
 }
 fn stop_words(rule: &Value, names: &Names, cx: &App) -> String {
     let kind = text(rule, "/kind");
@@ -158,70 +232,6 @@ fn stop_words(rule: &Value, names: &Names, cx: &App) -> String {
             title => title.to_owned(),
         },
     };
-    let words = cx.text(&format!("approvals.stopRule.{kind}"));
-    if detail.is_empty() {
-        words.to_string()
-    } else {
-        format!("{words} ({detail})")
-    }
-}
-
-/// The whole route, set in where a condition leads another way.
-pub fn draw(nodes: &[Value], form: &Value, names: &Names, cx: &App) -> Div {
-    let (paint, fields) = (cx.paint(), list(form, "/fields"));
-    let strong = |words: SharedString| div().font_weight(ows_ui::MEDIUM).child(words);
-    let lane = || {
-        column()
-            .gap(px(6.))
-            .ml(px(8.))
-            .pl(px(12.))
-            .border_l_2()
-            .border_color(paint.outline_variant)
-    };
-    let steps = nodes.iter().enumerate().map(|(at, node)| {
-        let label = match text(node, "/label") {
-            "" => cx.text("approvals.designer.branchTitle"),
-            label => label.to_owned().into(),
-        };
-        let head = strong(format!("{}. {label}", at + 1).into());
-        if text(node, "/kind") == "branch" {
-            let branches = list(node, "/branches").iter().map(|branch| {
-                lane()
-                    .child(div().text_color(paint.primary).child(condition_words(
-                        &branch["when"],
-                        fields,
-                        cx,
-                    )))
-                    .child(draw(list(branch, "/steps"), form, names, cx))
-            });
-            let rest = list(node, "/defaultSteps");
-            let none = rest
-                .is_empty()
-                .then(|| quiet(cx.text("approvals.routing.skip"), cx));
-            let rest = lane()
-                .child(strong(cx.text("approvals.routing.otherwise")))
-                .children(none)
-                .child(draw(rest, form, names, cx));
-            return column()
-                .gap(px(6.))
-                .child(head)
-                .children(branches)
-                .child(rest);
-        }
-        let several = amount::asks_several(&node["target"]);
-        let mode = several.then(|| {
-            cx.text(if text(node, "/mode") == "all" {
-                "approvals.mode.all"
-            } else {
-                "approvals.mode.any_one"
-            })
-        });
-        let words = target_words(&node["target"], form, names, cx);
-        let words = mode.map_or_else(
-            || words.clone(),
-            |mode| format!("{words} \u{b7} {mode}").into(),
-        );
-        column().gap(px(2.)).child(head).child(quiet(words, cx))
-    });
-    column().gap(px(8.)).children(steps)
+    let words = cx.text(&format!("approvals.author.{kind}"));
+    format!("{words} {detail}").trim().to_owned()
 }

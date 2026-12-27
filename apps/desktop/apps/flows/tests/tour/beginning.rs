@@ -137,6 +137,8 @@ fn suggested(look: &str, language: Language) {
     server.forget_tasks(&late);
 
     go(&mut tour, ["flows"]);
+    // The topics stand under what is featured, below the first screen.
+    tour.bring("topic approvals");
     still(&mut tour, "topic approvals");
     tour.click("topic approvals");
     tour.wait("clear-filters");

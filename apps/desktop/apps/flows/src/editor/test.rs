@@ -1,12 +1,15 @@
 //! Tries the draft once, on values given here or on an event that happened. A step that would act for real waits for
 //! the person's word; the chart shows how far the run is.
 
-use super::{Editor, Side};
+use super::{
+    Editor, Side,
+    form::{boxed, heading, hint, lead, name_of, wrong},
+};
 use crate::{
     chart::Face,
     model::{
         condition, schedule,
-        tree::{Kind, Node},
+        tree::{Kind, Node, STARTER},
     },
     run::{Moved, Watched},
     start::Fields,
@@ -15,12 +18,13 @@ use gpui::{
     AppContext, Context, Entity, Render, Role, SharedString, Subscription, WeakEntity, Window, div,
     prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::button::ButtonVariants;
 use ows_api::Capability;
 use ows_api::automation::FlowRun;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{Worded, column, glyph, quiet, row, small_button, symbol},
+    parts::{Waits, button, column, glyph, row, symbol},
+    tip::Tip,
 };
 use serde_json::{Map, Value, json};
 use std::{collections::HashMap, rc::Rc};
@@ -92,7 +96,7 @@ impl Test {
         let schema = if event.is_some() { Value::Null } else { schema };
         let fields = Fields::new(&schema, window, cx);
         let test = cx.new(|cx| {
-            let heard = fields.follow(cx);
+            let heard = fields.follow(Self::changed, cx);
             let this = Self {
                 editor: view,
                 flow,
@@ -115,6 +119,10 @@ impl Test {
                 return;
             }
             this.faces(cx);
+            // Beside the starter the step that waits is shown without being chosen, as on the page.
+            if this.selected == STARTER {
+                return;
+            }
             let watched = test.read(cx).watched.as_ref();
             if let Some(pointer) = watched.and_then(|watched| watched.read(cx).selected.clone()) {
                 this.selected = pointer.clone();
@@ -124,6 +132,19 @@ impl Test {
         });
         test.update(cx, |test, _| test._heard.push(chart));
         test
+    }
+
+    /// Another value was given: what a run made of the ones before is told no longer.
+    fn changed(&mut self, cx: &mut Context<Self>) {
+        let watched = self.watched.as_ref();
+        let ended = watched.is_some_and(|watched| {
+            let run = watched.read(cx).run.ready();
+            run.is_some_and(|run| crate::flow::ended(&run.state))
+        });
+        if ended {
+            self.watched = None;
+        }
+        cx.notify();
     }
 
     /// The events that happened lately, to run on one of them.
@@ -141,9 +162,11 @@ impl Test {
     }
 
     /// Each card with what the run did there, once there is one.
-    pub fn faces(&self, nodes: &[Node], cx: &gpui::App) -> Option<HashMap<String, Face>> {
-        let watched = self.watched.as_ref()?.read(cx);
-        Some(crate::run::faces(watched.run.ready()?, nodes, cx))
+    pub fn went(&self, nodes: &[Node], faces: &mut HashMap<String, Face>, cx: &gpui::App) {
+        let watched = self.watched.as_ref().map(|watched| watched.read(cx));
+        if let Some(run) = watched.and_then(|watched| watched.run.ready()) {
+            crate::run::went(run, nodes, faces, cx);
+        }
     }
 
     pub fn look(&mut self, pointer: &str, cx: &mut Context<Self>) {
@@ -223,13 +246,6 @@ impl Render for Test {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let clock = cx.clock();
-        let head = |text: SharedString| {
-            div()
-                .text_size(px(12.))
-                .font_weight(ows_ui::MEDIUM)
-                .text_color(paint.on_surface_variant)
-                .child(text)
-        };
         let ready = self.editor.read_with(cx, |editor, _| editor.may_run());
         let ready = ready.unwrap_or_default();
         let events = self.event.as_ref().map(|_| {
@@ -273,11 +289,9 @@ impl Render for Test {
                     .role(Role::RadioButton)
                     .aria_label(label.clone())
                     .relative()
-                    .min_h(px(32.))
-                    .px(px(8.))
-                    .mx(px(-8.))
+                    .min_h(px(24.))
                     .gap(px(8.))
-                    .rounded(px(6.))
+                    .rounded(px(4.))
                     .cursor_pointer()
                     .hover(|line| line.bg(paint.state_hover))
                     .child(symbol(mark).size(px(18.)).text_color(ink))
@@ -294,9 +308,9 @@ impl Render for Test {
                     }))
                     .named(name)
             });
-            column()
-                .gap(px(2.))
-                .child(head(cx.text("flows.test.event")).pb(px(4.)))
+            boxed(cx)
+                .gap(px(6.))
+                .child(name_of(cx.text("flows.test.event")))
                 .children(lines)
         });
         let given = self.fields.values(cx);
@@ -305,26 +319,27 @@ impl Render for Test {
             .then(|| path(self.first.as_ref(), &given))
             .flatten();
         let way = way.map(|way| {
-            quiet(
+            hint(
                 cx.text_with("flows.condition.preview", &[("path", way.into())]),
                 cx,
             )
         });
         let values = (self.event.is_none() && !self.fields.is_empty()).then(|| {
             column()
-                .gap(px(10.))
-                .child(head(cx.text("flows.test.values")))
-                .child(self.fields.draw(cx))
+                .w_full()
+                .child(name_of(cx.text("flows.test.values")))
+                .child(self.fields.draw(true, cx))
                 .children(way)
         });
-        let start = small_button("start-test")
+        let start = button("start-test")
             .primary()
-            .icon(glyph("science"))
+            .w_full()
+            .icon(glyph("science").size(px(16.)))
             .loading(self.busy)
-            .disabled(!ready || self.busy)
-            .worded(cx.text("flows.test.start"))
+            .waits(!ready || self.busy, cx)
+            .when(!ready, |start| start.tip(cx.text("flows.test.fixFirst")))
+            .label(cx.text("flows.test.start"))
             .on_click(cx.listener(|this, _, window, cx| this.start(window, cx)));
-        let why = (!ready).then(|| quiet(cx.text("flows.test.fixFirst"), cx));
         let flow = self
             .editor
             .read_with(cx, |editor, _| editor.flow.ready().cloned());
@@ -332,39 +347,28 @@ impl Render for Test {
         let run = self.watched.clone().map(|watched| {
             let (summary, detail) = watched.update(cx, |watched, cx| {
                 (
-                    watched.summary(flow.as_ref().as_ref(), false, cx),
+                    watched.summary(flow.as_ref().as_ref(), cx),
                     watched.detail(cx),
                 )
             });
             column()
-                .gap(px(12.))
-                .children(summary)
-                .child(quiet(cx.text("flows.test.pick"), cx))
-                .child(detail)
+                .w_full()
+                .gap(px(8.))
+                .children(summary.map(|summary| summary.my(px(8.))))
+                .child(hint(cx.text("flows.test.pick"), cx))
+                .child(div().w_full().p(px(16.)).child(detail))
         });
+        let problem = self.problem.clone();
         column()
             .w_full()
-            .gap(px(16.))
+            .gap(px(8.))
             .p(px(16.))
-            .child(super::step::heading(
-                "science",
-                cx.text("flows.test.title"),
-                cx,
-            ))
-            .child(quiet(cx.text("flows.test.lead"), cx))
+            .child(heading(cx.text("flows.test.title")))
+            .child(lead(cx.text("flows.test.lead"), cx))
             .children(events)
             .children(values)
-            .child(
-                row()
-                    .gap(px(10.))
-                    .child(start.named("start-test"))
-                    .children(why),
-            )
-            .children(
-                self.problem
-                    .clone()
-                    .map(|problem| super::form::wrong(problem, cx)),
-            )
+            .child(start.named("start-test").w_full())
+            .children(problem.map(|problem| wrong(problem, cx)))
             .children(run)
     }
 }

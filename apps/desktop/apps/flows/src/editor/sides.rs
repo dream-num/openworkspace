@@ -3,12 +3,9 @@
 
 use super::{
     Editor,
-    form::{hint, wrong},
+    form::{heading, hint, lead, wrong},
 };
-use crate::{
-    draw::{code, pill},
-    flow,
-};
+use crate::{flow, told::Told, words};
 use gpui::{
     App, AppContext, ClipboardItem, Context, Div, Entity, Render, SharedString, Subscription,
     Window, div, prelude::*, px,
@@ -19,10 +16,14 @@ use ows_api::automation::{
     flow_export::Flow as Document, flow_revision_list::Revision,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, files,
-    parts::{button, chip, column, failed, glyph, quiet, row, toast, waiting_rows},
+    Calls, Loaded, Named, Paints, Words, files,
+    parts::{Waits, bare, button, chip, column, failed, glyph, row, toast, waiting_rows},
 };
 use serde_json::{Value, json};
+use std::time::Duration;
+
+/// How long a button says that it copied something.
+pub const SAID: Duration = Duration::from_secs(2);
 
 /// Every version that was saved. The one that is on runs until another is turned on.
 pub struct Versions {
@@ -57,14 +58,13 @@ impl Versions {
 impl Render for Versions {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let clock = cx.clock();
         let title = cx.text("flows.editor.versions");
         let panel = column()
             .w_full()
-            .gap(px(12.))
+            .gap(px(8.))
             .p(px(16.))
-            .child(super::step::heading("history", title, cx))
-            .child(quiet(cx.text("flows.versions.lead"), cx));
+            .child(heading(title))
+            .child(lead(cx.text("flows.versions.lead"), cx));
         let known = match &self.known {
             Loaded::Waiting => return panel.child(waiting_rows(4)),
             Loaded::Failed(error) => {
@@ -79,7 +79,7 @@ impl Render for Versions {
             let mark = |id: &str, good: bool| {
                 let (ground, ink) = match good {
                     true => (paint.success_container, paint.on_success_container),
-                    false => (paint.surface_container_high, paint.on_surface_variant),
+                    false => (paint.surface_container, paint.on_surface_variant),
                 };
                 chip(cx.text(id), ground, ink)
             };
@@ -87,12 +87,12 @@ impl Render for Versions {
                 .w_full()
                 .flex_wrap()
                 .gap(px(8.))
-                .py(px(8.))
-                .border_b_1()
-                .border_color(paint.divider_soft)
-                .child(clock.long(one.saved_at as i64))
-                .children(one.by.as_ref().map(|by| quiet(by.name.clone(), cx)))
-                .child(div().flex_1())
+                .px(px(8.))
+                .py(px(6.))
+                .rounded(px(8.))
+                .when(one.active, |line| line.bg(paint.surface_tonal))
+                .child(words::when(one.saved_at as i64, cx))
+                .children(one.by.as_ref().map(|by| by.name.clone()))
                 .children(one.active.then(|| mark("flows.versions.runs", true)))
                 .children(
                     (Some(one.revision) == draft).then(|| mark("flows.versions.draft", false)),
@@ -101,7 +101,7 @@ impl Render for Versions {
                     (one.verified && !one.active).then(|| mark("flows.versions.verified", false)),
                 )
         });
-        panel.children(rows)
+        panel.child(column().w_full().gap(px(4.)).children(rows))
     }
 }
 
@@ -112,25 +112,19 @@ impl Editor {
         let ask = json!({ "flow": self.id });
         let known = self.fact(JudgmentList::ID, ask, cx).ready();
         let known = known.as_ref().and_then(|known| known.as_array());
-        let clock = cx.clock();
         let mut list = column()
             .w_full()
-            .gap(px(10.))
-            .px(px(16.))
-            .pb(px(24.))
-            .child(
-                div()
-                    .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("flows.judgments.title")),
-            );
+            .gap(px(8.))
+            .p(px(16.))
+            .child(heading(cx.text("flows.judgments.title")));
         let none = known.is_none_or(Vec::is_empty);
         for one in known.into_iter().flatten() {
             let decision = one["decision"].as_str().unwrap_or("skipped");
             let decision = cx.text(&format!("flows.judgments.decision.{decision}"));
-            let at = clock.long(one["at"].as_i64().unwrap_or_default());
+            let at = words::when(one["at"].as_i64().unwrap_or_default(), cx);
             let reasons = one["reasons"].as_str().filter(|text| !text.is_empty());
             let planned = one["startAt"].as_i64().map(|at| {
-                let words = [("at", clock.long(at).into())];
+                let words = [("at", words::when(at, cx).into())];
                 hint(cx.text_with("flows.judgments.startAt", &words), cx)
             });
             let read = one["sources"].as_array().map_or(0, Vec::len);
@@ -138,17 +132,27 @@ impl Editor {
                 let words = [("count", read.into())];
                 hint(cx.text_with("flows.judgments.sources", &words), cx)
             });
+            let decision = div().font_weight(gpui::FontWeight::BOLD).child(decision);
             list = list.child(
                 column()
                     .gap(px(2.))
-                    .child(div().child(format!("{decision} \u{b7} {at}")))
+                    .py(px(8.))
+                    .border_b_1()
+                    .border_color(cx.paint().outline_variant)
+                    .child(
+                        row()
+                            .flex_wrap()
+                            .gap(px(4.))
+                            .child(decision)
+                            .child(format!("\u{b7} {at}")),
+                    )
                     .children(reasons.map(|text| hint(text.to_owned(), cx)))
                     .children(planned)
                     .children(read),
             );
         }
         list.when(none, |list| {
-            list.child(quiet(cx.text("flows.judgments.none"), cx))
+            list.child(lead(cx.text("flows.judgments.none"), cx))
         })
     }
 }
@@ -160,6 +164,8 @@ struct Export {
     revision: i64,
     format: &'static str,
     document: Loaded<Document>,
+    /// It lies on the clipboard since a moment.
+    copied: bool,
 }
 impl Export {
     fn read(&mut self, cx: &mut Context<Self>) {
@@ -221,25 +227,28 @@ pub fn export(flow: &str, name: &str, revision: i64, window: &mut Window, cx: &m
             revision,
             format: "yaml",
             document: Loaded::Waiting,
+            copied: false,
         };
         view.read(cx);
         view
     });
     window.open_dialog(cx, move |dialog, _, cx| {
-        ows_ui::parts::framed(dialog, cx.text("flows.export.title"), 680.).child(view.clone())
+        ows_ui::parts::framed(dialog, cx.text("flows.export.title"), 640.).child(view.clone())
     });
 }
 
 impl Render for Export {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
         let formats = [("yaml", "flows.export.yaml"), ("json", "flows.export.json")];
         let formats = formats.map(|(format, label)| {
-            pill(format, cx.text(label), self.format == format, cx).on_click(cx.listener(
-                move |this, _, _, cx| {
+            let one = button(format).when(self.format == format, ButtonVariants::primary);
+            one.label(cx.text(label))
+                .on_click(cx.listener(move |this, _, _, cx| {
                     this.format = format;
                     this.read(cx);
-                },
-            ))
+                }))
+                .named(format)
         });
         let document = self.document.ready();
         let content = document.map(|document| document.content.clone());
@@ -248,37 +257,63 @@ impl Render for Export {
             Loaded::Failed(error) => wrong(cx.problem(error), cx).into_any_element(),
             Loaded::Ready(document) => div()
                 .id("document")
-                .h(px(360.))
-                .overflow_y_scroll()
-                .child(code(document.content.clone(), cx))
+                .w_full()
+                .h(px(248.))
+                .p(px(12.))
+                .overflow_scroll()
+                .rounded(px(8.))
+                .border_1()
+                .border_color(paint.line())
+                .font_family("Menlo")
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .child(document.content.clone())
+                .named("document")
                 .into_any_element(),
         };
         let ready = content.is_some();
         let copy = button("copy-document")
-            .icon(glyph("content_copy"))
             .disabled(!ready)
-            .label(cx.text("flows.export.copy"))
-            .on_click(move |_, window, cx| {
+            .label(cx.text(if self.copied {
+                "flows.export.copied"
+            } else {
+                "flows.export.copy"
+            }))
+            .on_click(cx.listener(move |this, _, _, cx| {
                 let content = content.clone().unwrap_or_default();
                 cx.write_to_clipboard(ClipboardItem::new_string(content));
-                toast(cx.text("flows.export.copied"), window, cx);
-            });
+                this.copied = true;
+                cx.notify();
+                cx.spawn(async move |this, cx| {
+                    cx.background_executor().timer(SAID).await;
+                    let _ = this.update(cx, |this, cx| {
+                        this.copied = false;
+                        cx.notify();
+                    });
+                })
+                .detach();
+            }));
         let save = button("save-document")
             .primary()
-            .icon(glyph("download"))
-            .disabled(!ready)
+            .icon(glyph("download").size(px(16.)))
+            .waits(!ready, cx)
             .label(cx.text("flows.export.download"))
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
+        let cancel = bare(button("cancel-export"), cx)
+            .label(cx.text("flows.cancel"))
+            .on_click(|_, window, cx| window.close_dialog(cx));
         column()
+            .relative()
             .w_full()
             .gap(px(12.))
-            .child(quiet(cx.text("flows.export.lead"), cx))
-            .child(row().gap(px(6.)).children(formats))
+            .child(lead(cx.text("flows.export.lead"), cx))
+            .child(row().gap(px(8.)).children(formats))
             .child(shown)
             .child(
                 row()
-                    .justify_end()
+                    .justify_between()
                     .gap(px(8.))
+                    .child(cancel)
                     .child(copy.named("copy-document"))
                     .child(save.named("save-document")),
             )

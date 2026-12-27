@@ -22,16 +22,17 @@ fn copies_a_template() {
         press(&mut tour, "design", "at /name");
         tour.keys("cmd-a");
         tour.write(&name);
-        if tour.sees("setup") {
+        if !tour.sees("part chain") {
             tour.click("setup");
             settle(&mut tour);
         }
-        press(&mut tour, "design", "copy Lead");
+        press(&mut tour, "design", "edit Lead");
         settle(&mut tour);
-        reach(&mut tour, "design", "remove Lead");
+        press(&mut tour, "inspector", "copy Lead");
+        settle(&mut tour);
         settle(&mut tour);
         tour.shot("twins");
-        tour.click("remove Lead");
+        press(&mut tour, "inspector", "remove Lead");
         settle(&mut tour);
         press(&mut tour, "design", "report-file");
         opens(&mut tour, "find-file");
@@ -46,7 +47,6 @@ fn copies_a_template() {
         clear(&mut tour);
         tour.click("save-draft");
         settle(&mut tour);
-        tour.wait_gone("discard-design");
         press(&mut tour, "design", "sync-report");
         settle(&mut tour);
         settle(&mut tour);
@@ -56,7 +56,6 @@ fn copies_a_template() {
         clear(&mut tour);
         tour.click("save-draft");
         settle(&mut tour);
-        tour.wait_gone("discard-design");
         tour.click("leave-design");
         press(&mut tour, "templates-page", &format!("archive {name}"));
         agree(&mut tour);
@@ -81,6 +80,8 @@ fn keeps_templates_at_the_top() {
         tour.click("star Event request");
         settle(&mut tour);
         tour.shot("without");
+        tour.click("cancel-paper");
+        tour.wait_gone("chooser");
         // Choosing several is left again without deciding anything.
         tour.click("awaiting_me");
         tour.wait("choose-several");

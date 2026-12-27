@@ -2,21 +2,21 @@
 
 use crate::{
     catalog::{Catalog, Choice, Entry, Made},
-    draw::{code, head, mark},
+    draw::{code, marker, place},
     flow::{self, Flow, Plain},
     model::{schedule::Start, tree},
     picker::{Picked, Picker, What},
     words,
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
+    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, Role, SharedString,
     Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::{Disableable, WindowExt};
 use ows_api::automation::{FlowList, TemplateList};
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open,
-    parts::{Worded, chip, column, empty, glyph, quiet, row, small_button, symbol, toast_problem},
+    parts::{button, column, framed, quiet, row, toast_problem},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -28,27 +28,28 @@ type Uses = Vec<(String, SharedString, HashSet<String>)>;
 pub struct Library {
     catalog: Entity<Catalog>,
     picker: Entity<Picker>,
-    entry: Option<Entry>,
     flows: Option<Uses>,
+    /// Whether what a detail says has been asked for.
+    learned: bool,
     templates: Uses,
     /// What the caller's token must hold for each capability.
     scopes: HashMap<String, String>,
-    technical: bool,
-    busy: bool,
     _subscriptions: [Subscription; 2],
 }
 
 impl Library {
     pub fn new(catalog: Entity<Catalog>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let picker = cx.new(|cx| Picker::new(catalog.clone(), What::Library, window, cx));
-        let picked = cx.subscribe(&picker, |this, _, picked: &Picked, cx| {
-            this.entry = Some(picked.0.clone());
-            this.technical = false;
-            this.learn(cx);
-            cx.notify();
-        });
+        let show = |this: &mut Self,
+                    _: &Entity<Picker>,
+                    picked: &Picked,
+                    window: &mut Window,
+                    cx: &mut Context<Self>| {
+            this.show(picked.0.clone(), window, cx);
+        };
+        let picked = cx.subscribe_in(&picker, window, show);
         let again = |this: &mut Self, cx: &mut Context<Self>| {
-            if this.flows.is_some() {
+            if this.learned {
                 this.read_flows(cx);
             }
         };
@@ -56,14 +57,29 @@ impl Library {
         Self {
             catalog,
             picker,
-            entry: None,
             flows: None,
+            learned: false,
             templates: vec![],
             scopes: HashMap::new(),
-            technical: false,
-            busy: false,
             _subscriptions: [picked, changed],
         }
+    }
+
+    /// Opens what there is to know of one of them.
+    fn show(&mut self, entry: Entry, window: &mut Window, cx: &mut Context<Self>) {
+        self.learn(cx);
+        let title = entry.label.clone();
+        let library = cx.entity();
+        let details = cx.new(|cx| Details {
+            _read: cx.observe(&library, |_, _, cx| cx.notify()),
+            library,
+            entry,
+            technical: false,
+            busy: false,
+        });
+        window.open_dialog(cx, move |dialog, _, _| {
+            framed(dialog, title.clone(), 640.).child(details.clone())
+        });
     }
 
     fn read_flows(&mut self, cx: &mut Context<Self>) {
@@ -79,10 +95,9 @@ impl Library {
     }
     /// Reads who uses what and what each asks of a program, once the person looks at one of them.
     fn learn(&mut self, cx: &mut Context<Self>) {
-        if self.flows.is_some() {
+        if std::mem::replace(&mut self.learned, true) {
             return;
         }
-        self.flows = Some(vec![]);
         self.read_flows(cx);
         #[derive(Deserialize)]
         struct Known {
@@ -123,16 +138,28 @@ impl Library {
             cx.notify();
         });
     }
+}
 
+/// What there is to know of one entry, in a dialog: what it does, what it needs, and what is made with it.
+struct Details {
+    library: Entity<Library>,
+    entry: Entry,
+    technical: bool,
+    busy: bool,
+    _read: Subscription,
+}
+
+impl Details {
     fn create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(entry) = self.entry.clone().filter(|_| !self.busy) else {
+        if self.busy {
             return;
-        };
+        }
+        let entry = self.entry.clone();
         self.busy = true;
         let mut definition = flow::empty(&entry.label);
         begin(&mut definition, &entry, cx);
-        self.catalog
-            .update(cx, |catalog, cx| catalog.used(&entry.id, cx));
+        let catalog = self.library.read(cx).catalog.clone();
+        catalog.update(cx, |catalog, cx| catalog.used(&entry.id, cx));
         flow::create(
             &definition,
             &entry.label,
@@ -145,9 +172,12 @@ impl Library {
             },
         );
     }
+}
 
-    fn detail(&self, entry: &Entry, cx: &mut Context<Self>) -> Div {
+impl Render for Details {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
+        let entry = self.entry.clone();
         let (function, event) = match &entry.choice {
             Choice::Call(function) => (Some(function.clone()), None),
             Choice::Event(event) => (None, Some(event.clone())),
@@ -161,142 +191,126 @@ impl Library {
             (_, Some(event)) => words::event_details(&event.r#type, &event.description, cx),
             _ => (entry.hint.clone(), None),
         };
+        let effect = function.as_ref();
         let kinds = [
             Some(entry.app.clone()).filter(|app| !app.is_empty()),
             Some(cx.text(entry.sort.label())),
-            function
-                .as_ref()
-                .map(|function| cx.text(&format!("flows.add.effect.{}", function.effect))),
+            effect.map(|function| cx.text(&format!("flows.add.effect.{}", function.effect))),
         ];
-        let chips = kinds
-            .into_iter()
-            .flatten()
-            .map(|kind| chip(kind, paint.surface_container_high, paint.on_surface_variant));
-        let head = |id: &str| div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
-        let refused = function
-            .as_ref()
-            .filter(|_| !entry.is_ready())
-            .map(|function| {
-                let why = &function.availability;
-                row()
-                    .gap(px(8.))
-                    .items_start()
-                    .text_color(paint.on_surface_variant)
-                    .child(symbol("info").size(px(18.)))
-                    .child(div().min_w_0().child(words::unavailable(
-                        &why.state,
-                        why.reason.as_deref(),
-                        cx,
-                    )))
-            });
+        let kinds: Vec<_> = kinds.iter().flatten().map(SharedString::as_ref).collect();
+        let part = |id: &str| div().font_weight(FontWeight::BOLD).child(cx.text(id));
+        let refused = function.as_ref().filter(|_| !entry.is_ready());
+        let refused = refused.map(|function| {
+            let why = &function.availability;
+            let why = words::unavailable(&why.state, why.reason.as_deref(), cx);
+            div().text_color(paint.on_surface_variant).child(why)
+        });
         let shape =
             |value: &Value| code(serde_json::to_string_pretty(value).unwrap_or_default(), cx);
-        let output = function
-            .as_ref()
-            .map(|one| &one.output)
-            .or(event.as_ref().map(|one| &one.data));
+        let output = function.as_ref().map(|one| &one.output);
+        let output = output.or(event.as_ref().map(|one| &one.data));
         let technical = self.technical.then(|| {
+            let shaped = |id: &str, value: &Value| {
+                let part = column().gap(px(4.)).child(part(id));
+                part.child(shape(value))
+            };
+            let input = function.as_ref();
             column()
                 .gap(px(8.))
                 .child(code(entry.id.clone(), cx))
                 .children(in_english.map(|words| quiet(words, cx)))
-                .children(function.as_ref().map(|function| {
-                    column()
-                        .gap(px(4.))
-                        .child(head("flows.panel.inputs"))
-                        .child(shape(&function.input))
-                }))
-                .children(output.map(|output| {
-                    column()
-                        .gap(px(4.))
-                        .child(head("flows.panel.availableOutputs"))
-                        .child(shape(output))
-                }))
+                .children(input.map(|one| shaped("flows.panel.inputs", &one.input)))
+                .children(output.map(|output| shaped("flows.panel.availableOutputs", output)))
         });
+        let fold = row()
+            .id("technical")
+            .role(Role::Button)
+            .aria_expanded(self.technical)
+            .tab_index(0)
+            .relative()
+            .gap(px(4.))
+            .cursor_pointer()
+            .focus_visible(|fold| fold.underline())
+            .child(marker(self.technical, 14.).ml(px(-3.)))
+            .child(cx.text("flows.panel.technicalDetails"))
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.technical = !this.technical;
+                cx.notify();
+            }))
+            .named("technical");
+        let library = self.library.read(cx);
         let uses = |of: &Uses| -> Vec<(String, SharedString)> {
             let of = of.iter().filter(|(_, _, used)| used.contains(&entry.id));
             of.map(|(id, name, _)| (id.clone(), name.clone())).collect()
         };
-        let flows = self.flows.as_ref().map(uses).unwrap_or_default();
-        let templates = uses(&self.templates);
-        let count = cx.text_with("flows.catalog.used", &[("count", flows.len().into())]);
-        let links = flows.into_iter().map(|(id, name)| {
-            let route = Route::of(["flows", "f", &id]);
-            div()
-                .id(SharedString::from(format!("user {id}")))
-                .text_color(paint.primary)
-                .cursor_pointer()
-                .child(name)
-                .on_click(move |_, window, cx| open(route.clone(), window, cx))
+        let flows = library.flows.as_ref().map(uses);
+        let templates = uses(&library.templates);
+        let scopes = library.scopes.get(&entry.id).cloned();
+        let access = function.is_some().then(|| {
+            let scopes = scopes.unwrap_or_else(|| cx.text("flows.catalog.accessCheck").into());
+            cx.text_with("flows.catalog.access", &[("scopes", scopes.into())])
         });
-        column()
-            .gap(px(16.))
-            .child(
-                row().gap(px(12.)).child(mark(entry.icon(), 40., cx)).child(
+        let flows = match flows {
+            None => ows_ui::parts::waiting(cx).into_any_element(),
+            Some(flows) => {
+                let count = cx.text_with("flows.catalog.used", &[("count", flows.len().into())]);
+                let links = flows.into_iter().map(|(id, name)| {
+                    let route = Route::of(["flows", "f", &id]);
                     div()
-                        .min_w_0()
-                        .text_size(px(16.))
-                        .line_height(px(22.))
-                        .font_weight(FontWeight::BOLD)
-                        .child(entry.label.clone()),
-                ),
-            )
-            .child(row().flex_wrap().gap(px(6.)).children(chips))
-            .child(lead)
-            .when(function.is_some(), |detail| {
-                let scopes = self.scopes.get(&entry.id).cloned();
-                let scopes = scopes.unwrap_or_else(|| cx.text("flows.catalog.accessCheck").into());
-                detail.child(quiet(
-                    cx.text_with("flows.catalog.access", &[("scopes", scopes.into())]),
-                    cx,
-                ))
-            })
-            .children(refused)
-            .child(
-                row().child(
-                    small_button("create-with")
-                        .primary()
-                        .loading(self.busy)
-                        .disabled(!entry.is_ready())
-                        .worded(cx.text("flows.catalog.create"))
-                        .on_click(cx.listener(|this, _, window, cx| this.create(window, cx)))
-                        .named("create-with"),
-                ),
-            )
+                        .id(SharedString::from(format!("user {id}")))
+                        .role(Role::Link)
+                        .py(px(4.))
+                        .text_color(paint.primary)
+                        .cursor_pointer()
+                        .hover(|link| link.underline())
+                        .child(name)
+                        .on_click(move |_, window, cx| {
+                            window.close_dialog(cx);
+                            open(route.clone(), window, cx);
+                        })
+                });
+                column()
+                    .child(div().font_weight(FontWeight::BOLD).child(count))
+                    .children(links)
+                    .into_any_element()
+            }
+        };
+        let make = button("create-with")
+            .w_full()
+            .loading(self.busy)
+            .disabled(!entry.is_ready())
+            .label(cx.text("flows.catalog.create"))
+            .on_click(cx.listener(|this, _, window, cx| this.create(window, cx)))
+            .named("create-with");
+        column()
+            .id("entry-details")
+            .max_h(px(560.))
+            .overflow_y_scroll()
+            .gap(px(12.))
+            .child(div().child(kinds.join(" \u{b7} ")))
+            .child(div().text_color(paint.on_surface_variant).child(lead))
+            .children(access)
             .child(
                 column()
-                    .gap(px(4.))
-                    .child(div().font_weight(ows_ui::MEDIUM).child(count))
-                    .children(links),
+                    .gap(px(8.))
+                    .items_start()
+                    .child(fold)
+                    .children(technical),
             )
             .when(!templates.is_empty(), |detail| {
-                let names = templates.into_iter().map(|(_, name)| div().child(name));
+                let names = templates.into_iter();
+                let names = names
+                    .map(|(_, name)| row().gap(px(8.)).pl(px(8.)).child("\u{2022}").child(name));
                 detail.child(
                     column()
-                        .gap(px(4.))
-                        .child(head("flows.catalog.examples"))
+                        .gap(px(2.))
+                        .child(part("flows.catalog.examples"))
                         .children(names),
                 )
             })
-            .child(
-                row().child(
-                    small_button("technical")
-                        .ghost()
-                        .ml(px(-8.))
-                        .icon(glyph(if self.technical {
-                            "keyboard_arrow_up"
-                        } else {
-                            "keyboard_arrow_down"
-                        }))
-                        .worded(cx.text("flows.panel.technicalDetails"))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.technical = !this.technical;
-                            cx.notify();
-                        }))
-                        .named("technical"),
-                ),
-            )
-            .children(technical)
+            .child(flows)
+            .children(refused)
+            .child(make)
     }
 }
 
@@ -369,44 +383,12 @@ impl Zone for App {
 
 impl Render for Library {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
-        let detail = match self.entry.clone() {
-            Some(entry) => self.detail(&entry, cx).into_any_element(),
-            None => empty(
-                "grid_view",
-                cx.text("flows.catalog.title"),
-                Some(cx.text("flows.catalog.search")),
-                cx,
-            )
-            .into_any_element(),
-        };
-        let head = head(cx.text("flows.catalog.title"), vec![], cx);
-        column().size_full().child(head).child(
-            row()
-                .items_stretch()
-                .flex_1()
-                .min_h_0()
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .h_full()
-                        .px(px(16.))
-                        .pt(px(12.))
-                        .child(self.picker.clone()),
-                )
-                .child(
-                    div()
-                        .id("entry-details")
-                        .w(px(400.))
-                        .flex_none()
-                        .h_full()
-                        .overflow_y_scroll()
-                        .p(px(20.))
-                        .border_l_1()
-                        .border_color(paint.divider)
-                        .child(detail),
-                ),
+        let none = None::<Div>;
+        place(
+            cx.text("flows.catalog.title"),
+            none,
+            self.picker.clone(),
+            cx,
         )
     }
 }

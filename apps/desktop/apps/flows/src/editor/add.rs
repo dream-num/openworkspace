@@ -1,10 +1,13 @@
 //! Puts a step in: the library beside the chart, with what fits the place on top, or what a model suggests for a goal
 //! said in words. The model reads the goal and the names of the steps before, and nothing a step was given.
 
-use super::Editor;
+use super::{
+    Editor,
+    form::{hint, link, round, title_of},
+};
 use crate::{
     catalog::{Catalog, Suggested},
-    draw::typed,
+    draw::NARROW,
     library::step_of,
     model::{
         expression::Part,
@@ -12,9 +15,10 @@ use crate::{
         tree::{self, Kind, Slot},
     },
     picker::{Picked, Picker, What},
+    words,
 };
 use gpui::{
-    AppContext, Context, Entity, EventEmitter, Focusable, Render, SharedString, Subscription,
+    App, AppContext, Context, Entity, EventEmitter, Focusable, Render, SharedString, Subscription,
     Window, div, prelude::*, px,
 };
 use gpui_component::{
@@ -23,8 +27,8 @@ use gpui_component::{
 };
 use ows_api::automation::StepSuggest;
 use ows_ui::{
-    Calls, Named, Words,
-    parts::{Worded, column, heading, icon_button, main_head, quiet, row, small_button},
+    Calls, Named, Paints, Words,
+    parts::{column, row},
 };
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -40,6 +44,8 @@ pub struct Add {
     previous: Vec<String>,
     /// What fits the place, without a model.
     usual: Vec<Suggested>,
+    /// The ways that lead to the place, and when the last of them is taken.
+    way: (Vec<SharedString>, Option<SharedString>),
     catalog: Entity<Catalog>,
     /// Whether a model can be asked here, and whether it is.
     may_ask: bool,
@@ -91,9 +97,10 @@ impl Add {
             .collect();
         previous.drain(..previous.len().saturating_sub(3));
         let starter = starter(&definition);
+        let way = editor.way_to(&slot, cx);
         let add = cx.new(|cx| {
             let picker = cx.new(|cx| Picker::new(catalog.clone(), What::Steps, window, cx));
-            picker.update(cx, |picker, cx| picker.suggest(usual.clone(), cx));
+            picker.update(cx, |picker, cx| picker.suggest(usual.clone(), None, cx));
             picker.focus_handle(cx).focus(window, cx);
             let hint = cx.text("flows.suggest.goal");
             let goal = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
@@ -124,6 +131,7 @@ impl Add {
                 starter,
                 previous,
                 usual,
+                way,
                 catalog,
                 may_ask: false,
                 asks: false,
@@ -170,9 +178,12 @@ impl Add {
             });
             let found: Vec<_> = found.collect();
             this.none = found.is_empty();
-            let shown = if this.none { this.usual.clone() } else { found };
+            let (shown, title) = match this.none {
+                true => (this.usual.clone(), "flows.suggest.title"),
+                false => (found, "flows.suggest.results"),
+            };
             this.picker
-                .update(cx, |picker, cx| picker.suggest(shown, cx));
+                .update(cx, |picker, cx| picker.suggest(shown, Some(title), cx));
             cx.notify();
         });
     }
@@ -180,19 +191,78 @@ impl Add {
     fn turn(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.asks = !self.asks;
         self.none = false;
-        if self.asks {
-            self.goal.focus_handle(cx).focus(window, cx);
-        } else {
-            let usual = self.usual.clone();
-            self.picker
-                .update(cx, |picker, cx| picker.suggest(usual, cx));
-            self.picker.focus_handle(cx).focus(window, cx);
-        }
+        let usual = self.usual.clone();
+        let title = self.asks.then_some("flows.suggest.title");
+        self.picker
+            .update(cx, |picker, cx| picker.suggest(usual, title, cx));
+        let field = match self.asks {
+            true => self.goal.focus_handle(cx),
+            false => self.picker.focus_handle(cx),
+        };
+        field.focus(window, cx);
         cx.notify();
     }
 }
 
 impl Editor {
+    /// Where a step would be put in: the ways that lead there, and when the last of them is taken.
+    fn way_to(&self, slot: &Slot, cx: &App) -> (Vec<SharedString>, Option<SharedString>) {
+        let leads = |sequence: &str| {
+            let inside = format!("{sequence}/");
+            slot.sequence == sequence || slot.sequence.starts_with(&inside)
+        };
+        let asked = words::asked_for(&self.definition);
+        let (mut way, mut said) = (vec![], None);
+        for node in tree::walk(&self.nodes) {
+            if !leads(&node.pointer) {
+                continue;
+            }
+            match &node.kind {
+                Kind::Branch(_, paths) => {
+                    let Some(path) = paths.iter().find(|path| leads(&path.sequence)) else {
+                        continue;
+                    };
+                    way.push(path.label.clone().into());
+                    if path.sequence == slot.sequence {
+                        said = Some(match &path.when {
+                            Some(when) => words::condition(when, asked, cx).into(),
+                            None => cx.text("flows.condition.fallback"),
+                        });
+                    }
+                }
+                Kind::Loop(_) => way.push(cx.text("flows.step.forEach")),
+                Kind::Group(_) => way.push(node.name.clone().into()),
+                Kind::Try(..) => {
+                    way.push(cx.text(if leads(&format!("{}/catch/do", node.pointer)) {
+                        "flows.chart.catchBody"
+                    } else {
+                        "flows.chart.tryBody"
+                    }))
+                }
+                _ => {}
+            }
+        }
+        // After a choice every way comes to the same place, and after a loop its last round.
+        let before = slot.index.checked_sub(1);
+        let nodes = tree::walk(&self.nodes);
+        let before = before.and_then(|index| {
+            let mut nodes = nodes.into_iter();
+            nodes.find(|node| node.pointer == tree::pointer(&slot.sequence, index, &node.name))
+        });
+        match before.map(|node| &node.kind) {
+            Some(Kind::Branch(..)) => {
+                way.push(cx.text("flows.condition.merge"));
+                said = Some(cx.text("flows.add.afterPaths"));
+            }
+            Some(Kind::Loop(_)) => {
+                way.push(cx.text("flows.step.afterLoop"));
+                said = None;
+            }
+            _ => {}
+        }
+        (way, said)
+    }
+
     fn chosen(
         &mut self,
         entry: Option<crate::catalog::Entry>,
@@ -224,67 +294,95 @@ impl Editor {
 
 impl Render for Add {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
         let ask = self.may_ask.then(|| {
             let label = if self.asks {
                 "flows.suggest.browse"
             } else {
                 "flows.suggest.ask"
             };
-            small_button("suggest")
-                .worded(cx.text(label))
+            link("suggest", "", cx.text(label), cx)
                 .on_click(cx.listener(|this, _, window, cx| this.turn(window, cx)))
                 .named("suggest")
         });
-        let close = icon_button("close-add", "close", cx.text("flows.add.close"))
+        let close = round("close-add", "close", cx.text("flows.add.close"), cx)
             .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed(None))));
-        let empty = self.goal.read(cx).value().trim().is_empty();
+        let head = row()
+            .flex_none()
+            .child(
+                title_of(cx.text("flows.add.title"))
+                    .flex_1()
+                    .font_weight(gpui::FontWeight::NORMAL),
+            )
+            .children(ask)
+            .child(div().relative().child(close).named("close-add"));
+        let (way, said) = &self.way;
+        let way = (!way.is_empty()).then(|| {
+            let way: Vec<_> = way.iter().map(|one| one.to_string()).collect();
+            let way = div()
+                .px(px(12.))
+                .py(px(4.))
+                .rounded(px(16.))
+                .bg(paint.primary_container)
+                .text_color(paint.on_primary_container)
+                .font_weight(ows_ui::MEDIUM)
+                .child(way.join(" \u{203a} "));
+            let said = said.clone().map(|said| div().min_w_0().child(said));
+            row()
+                .flex_none()
+                .flex_wrap()
+                .gap_x(px(10.))
+                .gap_y(px(4.))
+                .mt(px(6.))
+                .mb(px(8.))
+                .text_color(paint.on_surface_variant)
+                .child(way)
+                .children(said)
+                .named("add-place")
+        });
         let goal = self.asks.then(|| {
-            let send = small_button("send-goal")
+            let send = cx.text(match self.busy {
+                true => "flows.suggest.pending",
+                false => "flows.suggest.send",
+            });
+            let send = link("send-goal", "", send, cx)
                 .loading(self.busy)
-                .disabled(empty || self.busy)
-                .worded(cx.text(if self.busy {
-                    "flows.suggest.pending"
-                } else {
-                    "flows.suggest.send"
-                }))
+                // Without a goal it does nothing, and looks as it always does: the page's way.
+                .disabled(self.busy)
                 .on_click(cx.listener(|this, _, _, cx| this.ask(cx)));
+            let field = Styled::h(ows_ui::parts::input(&self.goal, cx), px(NARROW))
+                .pl(px(24.))
+                .bg(paint.surface_tonal)
+                .border_color(paint.surface_tonal)
+                .disabled(self.busy)
+                .suffix(div().relative().child(send.named("send-goal")));
+            let field = div().relative().mb(px(4.)).child(field).named("goal");
             column()
                 .flex_none()
-                .gap(px(6.))
-                .px(px(16.))
-                .pb(px(10.))
-                .child(
-                    row()
-                        .gap(px(6.))
-                        .child(typed("goal", &self.goal, cx).flex_1())
-                        .child(send.named("send-goal")),
-                )
-                .child(quiet(cx.text("flows.suggest.notice"), cx))
+                .mt(px(12.))
+                .child(field)
+                .child(hint(cx.text("flows.suggest.notice"), cx))
                 .when(self.none, |form| {
-                    form.child(div().child(cx.text("flows.suggest.fallback")))
+                    form.child(hint(cx.text("flows.suggest.fallback"), cx))
                 })
         });
         column()
             .size_full()
+            .p(px(24.))
             .on_key_down(cx.listener(|_, event: &gpui::KeyDownEvent, _, cx| {
                 if event.keystroke.key == "escape" {
                     cx.stop_propagation();
                     cx.emit(Closed(None));
                 }
             }))
-            .child(
-                main_head(cx)
-                    .child(heading(cx.text("flows.add.title")).flex_1())
-                    .children(ask)
-                    .child(div().relative().child(close).named("close-add")),
-            )
+            .child(head)
+            .children(way)
             .children(goal)
             .child(
                 div()
                     .flex_1()
                     .min_h_0()
-                    .px(px(12.))
-                    .pt(px(10.))
+                    .when(!self.asks, |list| list.mt(px(12.)))
                     .child(self.picker.clone()),
             )
             .named(SharedString::from("add-step"))

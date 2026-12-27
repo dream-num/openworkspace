@@ -3,7 +3,7 @@
 
 use super::{
     Editor,
-    form::{hint, labeled, link, listed, of_reference, reference, wrong},
+    form::{hint, labeled, link, listed, name_of, of_reference, reference, round, wrong},
     guide::hints_of,
     text::Kind,
     text::Line,
@@ -16,9 +16,14 @@ use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, checkbox::Checkbox};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, icon_button, row},
+    parts::{column, row},
 };
 use serde_json::{Map, Value, json};
+
+/// The templates of a site that are no longer offered. A step that has one keeps it.
+/// How high a computation is, which nothing is put into.
+const LOW: f32 = 36.;
+const RETIRED: [&str; 5] = ["event", "club", "project", "team", "help-center"];
 
 /// An input: where the definition keeps it, and what its schema says.
 pub struct Field<'a> {
@@ -31,6 +36,12 @@ pub struct Field<'a> {
     pub required: bool,
     /// Whether its hints are shown. The fields of a repeated record say theirs once, above.
     pub hinted: bool,
+}
+/// A field that is described by others: where it is, where its words are, and what describes it.
+struct Record<'a> {
+    at: &'a str,
+    path: Option<&'a str>,
+    schema: &'a Value,
 }
 impl<'a> Field<'a> {
     pub fn new(at: String, parent: Option<String>, key: &'a str, schema: &'a Value) -> Self {
@@ -88,23 +99,25 @@ impl Editor {
     ) -> Div {
         let computed = !value.is_null() && crate::model::expression::pieces(&value).is_none();
         let mut line = Line::new(key, Kind::Words, value);
-        line.hint = placeholder;
-        let clear = write.clone();
-        let typed = self.typed(line, write, window, cx);
-        let line = row().w_full().gap(px(4.)).child(typed.flex_1());
         if computed {
-            // A computation is shown as it is written, and can only be replaced as a whole.
-            let button = link(
-                format!("clear {key}"),
-                "close",
-                cx.text("flows.panel.clear"),
-            );
-            let button = button.on_click(cx.listener(move |this, _, _, cx| {
-                clear(this, Some("".into()), cx);
-            }));
-            return line.child(button);
+            line = line.high(LOW);
         }
-        line.children(self.insert(key, schema, cx))
+        line.hint = placeholder;
+        if !computed {
+            let insert =
+                |this: &Self, key: &str, cx: &mut Context<Self>| this.insert(key, schema, cx);
+            return self.typed_with(line, insert, write, window, cx);
+        }
+        // A computation is shown as it is written, and can only be replaced as a whole.
+        let clear = write.clone();
+        let typed = self.typed(line, write, window, cx).font_family("Menlo");
+        let label = cx.text("flows.panel.clear");
+        let button = link(format!("clear {key}"), "", label, cx);
+        let button = button.on_click(cx.listener(move |this, _, _, cx| {
+            clear(this, Some("".into()), cx);
+        }));
+        let line = row().w_full().gap(px(6.));
+        line.child(typed.flex_1()).child(button)
     }
 
     /// One input with its label, its hints and what is wrong with it.
@@ -135,15 +148,16 @@ impl Editor {
             words::label(path, key, cx)
         };
         let mark = if required { " *" } else { "" };
-        let mut hints = column().gap(px(4.));
+        let mut form = column().w_full().min_w_0().gap(px(4.));
+        form = form.child(name_of(format!("{label}{mark}")));
         if approvers {
-            hints = hints.child(hint(cx.text("flows.panel.approversHint"), cx));
+            form = form.child(hint(cx.text("flows.panel.approversHint"), cx));
         } else if hinted {
             for (part, own, path) in hints_of(schema, path) {
                 let text = words::of_input(path.as_deref(), part, &own, cx);
-                hints = hints.child(hint(text, cx));
+                form = form.child(hint(text, cx));
             }
-            hints = hints.children(self.guide(&at, path, schema, cx));
+            form = form.children(self.guide(&at, path, schema, cx));
         }
         let control = if approvers {
             self.approvers(&at, schema, window, cx)
@@ -153,9 +167,7 @@ impl Editor {
             self.control(&at, path, schema, window, cx)
         };
         let problem = self.problem_at(&at, cx);
-        labeled(format!("{label}{mark}"), hints, cx)
-            .child(control)
-            .children(problem)
+        form.child(control).children(problem)
     }
 
     /// What a field is filled in with, by the kinds of value its schema takes.
@@ -179,8 +191,12 @@ impl Editor {
                 this.put(&place, None, cx);
             });
         }
-        if let Some(choices) = words::choices(schema) {
-            return self.choices(at, path, choices, &value, schema, cx);
+        if let Some(mut choices) = words::choices(schema) {
+            if path == Some("sites.project.create.template") {
+                let stays = |id: &str| !RETIRED.contains(&id) || value == id;
+                choices.retain(|one| one.as_str().is_none_or(stays));
+            }
+            return self.choices(at, path, choices, &value, cx);
         }
         let of_items = words::choices(&schema["items"]).filter(|_| path.is_some());
         if let Some(choices) = of_items
@@ -197,10 +213,8 @@ impl Editor {
                 window,
                 cx,
             );
-            return row()
-                .gap(px(4.))
-                .child(number.flex_1())
-                .children(self.whole(at, schema, cx));
+            let line = row().w_full().gap(px(8.)).child(number.flex_1());
+            return line.children(self.whole(at, schema, cx));
         }
         if takes("boolean") && !words {
             let options = vec![
@@ -220,10 +234,8 @@ impl Editor {
                     this.put(&place, value, cx);
                 },
             );
-            return row()
-                .gap(px(4.))
-                .child(choice.flex_1())
-                .children(self.whole(at, schema, cx));
+            let line = row().w_full().gap(px(8.)).child(choice.flex_1());
+            return line.children(self.whole(at, schema, cx));
         }
         if takes("object") {
             return self.object(at, path, schema, true, window, cx);
@@ -252,7 +264,6 @@ impl Editor {
         path: Option<&str>,
         choices: Vec<Value>,
         value: &Value,
-        schema: &Value,
         cx: &mut Context<Self>,
     ) -> Div {
         let written = |choice: &Value| match choice {
@@ -273,7 +284,7 @@ impl Editor {
             String::new()
         };
         let place = at.to_owned();
-        let choice = self.select(
+        self.select(
             at.to_owned(),
             options,
             &current,
@@ -282,11 +293,7 @@ impl Editor {
                 let value = choices.iter().find(|choice| written(choice) == value);
                 this.put(&place, value.cloned(), cx);
             },
-        );
-        row()
-            .gap(px(4.))
-            .child(choice.flex_1())
-            .children(self.whole(at, schema, cx))
+        )
     }
 
     fn checks(
@@ -298,7 +305,7 @@ impl Editor {
         schema: &Value,
         cx: &mut Context<Self>,
     ) -> Div {
-        let mut boxes = column().gap(px(6.));
+        let mut boxes = row().w_full().flex_wrap().gap_x(px(16.)).gap_y(px(4.));
         for choice in choices {
             let (place, on) = (at.to_owned(), chosen.contains(&choice));
             let label = words::option(path, &choice, cx);
@@ -317,13 +324,15 @@ impl Editor {
                     next.extend(on.then(|| choice.clone()));
                     this.put(&place, (!next.is_empty()).then(|| next.into()), cx);
                 }));
-            boxes = boxes.child(div().relative().child(check).named(name));
+            let check = row().relative().h(px(32.)).child(check);
+            boxes = boxes.child(check.named(name));
         }
-        boxes.children(self.whole(at, schema, cx))
+        let whole = self.whole(at, schema, cx);
+        column().w_full().gap(px(4.)).child(boxes).children(whole)
     }
 
     /// A list of texts, one under the other.
-    fn list(
+    pub(super) fn list(
         &mut self,
         at: &str,
         items: Vec<Value>,
@@ -331,22 +340,19 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let mut rows = column().w_full().gap(px(6.));
+        let mut rows = column().w_full().gap(px(8.));
         let none = Value::Null;
         for place in 0..items.len() {
             let item = format!("{at}/{place}");
             let typed = self.words(&item, &none, None, window, cx);
-            rows = rows.child(
-                row()
-                    .gap(px(4.))
-                    .child(typed.flex_1())
-                    .children(self.take_away(&item, cx.text("flows.panel.removeItem"), cx)),
-            );
+            let gone = self.take_away(&item, cx.text("flows.panel.removeItem"), cx);
+            let line = row().gap(px(8.)).child(typed.flex_1());
+            rows = rows.child(line.children(gone));
         }
         let (place, next) = (at.to_owned(), format!("{at}/{}", items.len()));
         let add = self.is_editable().then(|| {
             let name = format!("add {at}");
-            link(name.clone(), "add", cx.text("flows.panel.addItem"))
+            link(name.clone(), "add", cx.text("flows.panel.addItem"), cx)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if this.at(&place).is_array() {
                         this.put(&next, Some("".into()), cx);
@@ -356,12 +362,8 @@ impl Editor {
                 }))
                 .named(name)
         });
-        rows.child(
-            row()
-                .gap(px(4.))
-                .children(add)
-                .children(self.whole(at, schema, cx)),
-        )
+        let line = row().flex_wrap().gap(px(8.)).children(add);
+        rows.child(line.children(self.whole(at, schema, cx)))
     }
     pub(super) fn take_away(
         &self,
@@ -372,7 +374,7 @@ impl Editor {
         let place = at.to_owned();
         let name = SharedString::from(format!("remove {at}"));
         self.is_editable().then(|| {
-            icon_button(name.clone(), "close", label)
+            round(name.clone(), "close", label, cx)
                 .on_click(cx.listener(move |this, _, _, cx| this.put(&place, None, cx)))
                 .named(name)
         })
@@ -386,22 +388,43 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
+        self.json_of(Kind::Json, at, schema, window, cx)
+    }
+    /// The same for what is long, such as a schema, which no variable is.
+    /// It is marked where it does not read as JSON, and nowhere else.
+    pub(super) fn pretty(&mut self, at: &str, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        self.json_of(Kind::Pretty, at, &Value::Null, window, cx)
+    }
+    fn json_of(
+        &mut self,
+        kind: Kind,
+        at: &str,
+        schema: &Value,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let (value, place) = (self.at(at), at.to_owned());
+        let half = self.is_half(at, cx);
+        let line = Line::new(at, kind, value);
+        let line = if kind == Kind::Pretty {
+            line.wrong(half)
+        } else {
+            line
+        };
         let typed = self.typed(
-            Line::new(at, Kind::Json, value),
+            line,
             move |this, value, cx| this.put(&place, value, cx),
             window,
             cx,
         );
-        let half = self.is_half(at, cx);
         column()
             .w_full()
             .gap(px(4.))
-            .child(
-                row()
-                    .gap(px(4.))
-                    .child(typed.flex_1())
-                    .children(self.whole(at, schema, cx)),
+            .child(typed)
+            .children(
+                (kind == Kind::Json)
+                    .then(|| self.whole(at, schema, cx))
+                    .flatten(),
             )
             .children(half.then(|| wrong(cx.text("flows.panel.notJson"), cx)))
     }
@@ -420,12 +443,16 @@ impl Editor {
         let known = schema["properties"].as_object().unwrap_or(&none);
         let required = schema["required"].as_array();
         let is_required = |key: &str| required.is_some_and(|all| all.iter().any(|one| one == key));
-        let mut form = column()
-            .w_full()
-            .gap(px(12.))
-            .pl(px(12.))
-            .border_l_1()
-            .border_color(cx.paint().divider);
+        let paint = cx.paint();
+        // Named fields inside a field stand in from it, along a line.
+        let mut form = column().w_full().min_w_0().gap(px(12.));
+        let inside = path.is_some() && !known.is_empty() && hinted;
+        if inside {
+            form = form
+                .pl(px(12.))
+                .border_l_2()
+                .border_color(paint.outline_variant);
+        }
         for (key, inner) in known {
             let place = format!("{at}/{}", escaped(key));
             let field = Field::new(place, path.map(str::to_owned), key, inner)
@@ -454,21 +481,27 @@ impl Editor {
             let name = self.name_of_field(at, key, known, window, cx);
             let label = cx.text_with("flows.panel.removeField", &[("name", key.clone().into())]);
             let remove = self.take_away(&place, label, cx);
-            let head = row().w_full().gap(px(6.));
-            form = form.child(if record {
+            if record {
                 let entry = path.map(|path| format!("{path}.entry"));
-                column()
-                    .w_full()
-                    .gap(px(8.))
-                    .child(head.child(name.flex_1()).children(remove))
-                    .child(self.object(&place, entry.as_deref(), any, false, window, cx))
-            } else {
-                let value = self.words(&place, any, None, window, cx);
-                head.items_start()
-                    .child(name.w(px(120.)).flex_none())
-                    .child(value.flex_1())
-                    .children(remove)
-            });
+                let of = Record {
+                    at: &place,
+                    path: entry.as_deref(),
+                    schema: any,
+                };
+                form = form.child(self.record(of, name, remove, window, cx));
+                continue;
+            }
+            let value = self.words(&place, any, None, window, cx);
+            let head = row().w_full().items_start().gap(px(8.));
+            // A computation is as wide as the name over it.
+            let given = self.at(&place);
+            let computed = !given.is_null() && crate::model::expression::pieces(&given).is_none();
+            let value = row().w_full().gap(px(8.)).child(value.flex_1());
+            let value = value.children(computed.then(|| div().flex_none().w(px(36.))));
+            let remove = remove.map(|remove| div().pt(px(6.)).child(remove));
+            let head = head.child(name.flex_1()).children(remove);
+            let entry = column().w_full().gap(px(8.)).child(head);
+            form = form.child(entry.child(value));
         }
         if !self.is_editable() {
             return form;
@@ -476,20 +509,63 @@ impl Editor {
         let place = at.to_owned();
         let taken: Vec<String> = known.keys().cloned().chain(free.iter().cloned()).collect();
         let name = format!("add {at}");
-        let add = link(name.clone(), "add", cx.text("flows.panel.addField")).on_click(cx.listener(
-            move |this, _, _, cx| {
-                let free = (1..).map(|at| format!("field{at}"));
-                let mut free = free.filter(|name| !taken.contains(name));
-                let name = free.next().unwrap_or_default();
-                let start = if record {
-                    json!({ "type": "string" })
-                } else {
-                    "".into()
-                };
-                this.put(&format!("{place}/{name}"), Some(start), cx);
-            },
-        ));
+        let add = link(name.clone(), "add", cx.text("flows.panel.addField"), cx);
+        let add = add.on_click(cx.listener(move |this, _, _, cx| {
+            let free = (1..).map(|at| format!("field{at}"));
+            let mut free = free.filter(|name| !taken.contains(name));
+            let name = free.next().unwrap_or_default();
+            let start = if record {
+                json!({ "type": "string" })
+            } else {
+                "".into()
+            };
+            this.put(&format!("{place}/{name}"), Some(start), cx);
+        }));
         form.child(row().child(add.named(name)))
+    }
+
+    /// A field that is described: its name, its kind and what takes it away in one line, over what else is said of it.
+    fn record(
+        &mut self,
+        of: Record,
+        name: Div,
+        remove: Option<impl IntoElement>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let paint = cx.paint();
+        let known = of.schema["properties"].as_object();
+        let mut fields = known.into_iter().flatten().map(|(key, inner)| {
+            let place = format!("{}/{}", of.at, escaped(key));
+            let field = Field::new(place, of.path.map(str::to_owned), key, inner);
+            field.hinted(false)
+        });
+        let first = fields.next();
+        let rest: Vec<_> = fields.collect();
+        let kind = first.map(|field| self.field(field, window, cx));
+        let named = labeled(cx.text("flows.panel.valueName"), name);
+        // Beside the fields, and not beside their names.
+        let remove = remove.map(|remove| div().flex_none().pt(px(30.)).child(remove));
+        let head = row()
+            .w_full()
+            .items_start()
+            .gap(px(8.))
+            .child(named.flex_1())
+            .children(kind.map(|kind| kind.w(gpui::relative(0.34)).flex_none()))
+            .children(remove);
+        let mut card = column()
+            .w_full()
+            .gap(px(12.))
+            .p(px(12.))
+            .rounded(px(12.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_container_low)
+            .child(head);
+        for field in rest {
+            card = card.child(self.field(field, window, cx));
+        }
+        card
     }
 
     /// The name of a field that a person made up. It is written when they are done with it, and not where another
@@ -602,10 +678,9 @@ impl Editor {
                 cx.notify();
             },
         );
-        row()
-            .gap(px(6.))
-            .child(number.flex_1())
-            .child(choice.flex_1())
+        let halves = [number, choice].map(|half| div().flex_1().w_0().child(half));
+        let form = column().w_full().gap(px(4.));
+        form.child(row().gap(px(8.)).children(halves))
             .children(self.whole(at, schema, cx))
     }
 }

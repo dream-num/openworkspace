@@ -37,6 +37,10 @@ fn hands_over_while_away() {
         tour.shot("saved");
         press(&mut tour, "delegations-page", "clear-delegate");
         tour.wait_gone("clear-delegate");
+        clear(&mut tour);
+        tour.click("agent-tab");
+        settle(&mut tour);
+        tour.shot("agent");
         pick(
             &mut tour,
             "delegations-page",
@@ -64,6 +68,9 @@ fn hands_over_while_away() {
             tour.click("confirm");
         }
         tour.wait_gone("revoke Time with a customer");
+        tour.click("close-delegations");
+        tour.wait_gone("delegations-page");
+        tour.wait("requests");
     }
 }
 
@@ -113,19 +120,27 @@ fn keeps_categories() {
         tour.shot("edit");
         tour.keys("escape");
         tour.wait_gone("category-name");
-        press(&mut tour, "categories-page", &format!("switch {name}"));
+        press(&mut tour, "categories-page", &format!("edit {name}"));
+        opens(&mut tour, "category-name");
+        tour.click(&format!("switch {name}"));
         opens(&mut tour, "confirm");
         tour.shot("switch");
         tour.click("confirm");
         settle(&mut tour);
-        press(&mut tour, "categories-page", &format!("merge {name}"));
+        press(&mut tour, "categories-page", &format!("edit {name}"));
+        opens(&mut tour, "category-name");
+        tour.click(&format!("merge {name}"));
         opens(&mut tour, "merge-into");
         tour.click("merge-into");
-        tour.wait("choose Other");
+        // The last of them lies below the edge of the menu, which scrolls.
+        tour.wait("choose Travel");
+        settle(&mut tour);
+        tour.scroll("choose Travel", 400.);
+        settle(&mut tour);
         tour.click("choose Other");
         tour.shot("merge");
         tour.click("confirm");
-        tour.wait_gone(&format!("merge {name}"));
+        tour.wait_gone(&format!("edit {name}"));
         settle(&mut tour);
         tour.shot("merged");
     }

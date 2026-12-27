@@ -10,13 +10,14 @@ use crate::{
     starters, way,
 };
 use gpui::{
-    Context, Entity, EventEmitter, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    Context, Entity, EventEmitter, IntoElement, Render, ScrollAnchor, ScrollHandle, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
+    Disableable,
     calendar::Date as Picked,
     date_picker::{DatePickerEvent, DatePickerState},
-    input::{InputEvent, InputState, TextareaState},
+    input::{InputEvent, InputState},
 };
 use ows_api::Value;
 use ows_ui::{
@@ -25,6 +26,7 @@ use ows_ui::{
     formatted::Writing,
     money::number,
     parts::{button, chip, column, glyph, quiet, row},
+    pen::Wrote,
     pick::{Chosen, People, Someone},
 };
 use serde_json::json;
@@ -65,6 +67,10 @@ pub struct Form {
     /// The fields whose errors are shown: those that were left, or all once the form was to be sent.
     left: BTreeSet<String>,
     strict: bool,
+    /// How many lines a field for a longer text has at first.
+    rows: (usize, usize),
+    /// Where the first field with something wrong is, in what the form scrolls in.
+    wrong: Option<ScrollAnchor>,
     pub disabled: bool,
     heard: Vec<Subscription>,
 }
@@ -87,6 +93,32 @@ impl Form {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        let tall = f32::from(window.viewport_size().height);
+        let rows = Writing::rows((148., tall * 0.48));
+        Self::begin(schema, slug, answers, rows, about, window, cx)
+    }
+    /// The same with fields for a longer text as high as a new request has them.
+    pub fn roomy(
+        schema: Schema,
+        slug: &str,
+        answers: Option<Answers>,
+        about: Entity<About>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let tall = f32::from(window.viewport_size().height);
+        let rows = Writing::rows(((tall * 0.26).min(240.), tall * 0.48));
+        Self::begin(schema, slug, answers, rows, about, window, cx)
+    }
+    fn begin(
+        schema: Schema,
+        slug: &str,
+        answers: Option<Answers>,
+        rows: (usize, usize),
+        about: Entity<About>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let fields = schema.fields();
         let mut sections = schema.sections.clone();
         sections.sort_by(|a, b| a.order.total_cmp(&b.order));
@@ -104,6 +136,8 @@ impl Form {
             errors: vec![],
             left: BTreeSet::new(),
             strict: false,
+            rows,
+            wrong: None,
             disabled: false,
             heard: vec![],
         };
@@ -111,6 +145,35 @@ impl Form {
             this.make_control(&field, window, cx);
         }
         this
+    }
+
+    /// What it scrolls in, to bring what is wrong into sight.
+    pub fn within(mut self, scroll: &ScrollHandle) -> Self {
+        self.wrong = Some(ScrollAnchor::for_handle(scroll.clone()));
+        self
+    }
+    /// The first field of the open section that has something wrong with it.
+    fn first_wrong(&self) -> Option<Field> {
+        let at = self.way.last().copied().unwrap_or_default();
+        let shown = |id: &String| self.strict || self.left.contains(id);
+        let mut fields = self.fields_of(at).into_iter();
+        fields.find(|field| shown(&field.id) && self.is_wrong(&field.id))
+    }
+    /// Goes to it, and writes there.
+    pub fn show_wrong(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(field) = self.first_wrong() else {
+            return;
+        };
+        if let Some(wrong) = &self.wrong {
+            wrong.scroll_to(window, cx);
+        }
+        match self.controls.get(&field.id) {
+            Some(Control::Line(line)) => line.update(cx, |line, cx| line.focus(window, cx)),
+            Some(Control::Text(text)) => {
+                text.update(cx, |text, cx| text.focus(window, cx));
+            }
+            _ => {}
+        }
     }
 
     fn make_control(&mut self, field: &Field, window: &mut Window, cx: &mut Context<Self>) {
@@ -121,22 +184,19 @@ impl Form {
         let control = match kind {
             "paragraph" => {
                 let text = value.as_str().unwrap_or_default().to_owned();
-                let state = cx.new(|cx| {
-                    TextareaState::new(window, cx)
-                        .auto_grow(3, 12)
-                        .placeholder(hint)
-                        .default_value(text)
-                });
-                let writes = {
-                    let state = state.clone();
-                    move |this: &mut Self, cx: &mut Context<Self>| {
-                        let text = state.read(cx).value().to_string();
-                        this.set(&id, text.into(), cx);
-                    }
-                };
-                self.hear(&state, field, writes, window, cx);
-                let name = format!("field {}", field.label);
-                Control::Text(cx.new(|_| Writing::new(name, state)))
+                let rows = self.rows;
+                let (name, label) = (format!("field {}", field.label), field.label.clone());
+                let state = cx.new(|cx| Writing::new(&text, rows, name, label, hint, window, cx));
+                self.heard.push(
+                    cx.subscribe(&state, move |this, state, event, cx| match event {
+                        Wrote::Changed => {
+                            let text = state.read(cx).text(cx);
+                            this.set(&id, text.into(), cx);
+                        }
+                        Wrote::Left => this.leave(&id, cx),
+                    }),
+                );
+                Control::Text(state)
             }
             "date" => {
                 let state = ows_ui::pick::date_field(None, window, cx);
@@ -220,7 +280,6 @@ impl Form {
                 };
                 let hint = match kind {
                     "time" if hint.is_empty() => "09:30".to_owned(),
-                    "number" | "currency" if hint.is_empty() => "0".to_owned(),
                     _ => hint,
                 };
                 let state = cx.new(|cx| {
@@ -243,23 +302,6 @@ impl Form {
     fn hear_line(
         &mut self,
         state: &Entity<InputState>,
-        field: &Field,
-        writes: impl Fn(&mut Self, &mut Context<Self>) + 'static,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) {
-        let id = field.id.clone();
-        self.heard.push(
-            cx.subscribe_in(state, window, move |this, _, event, _, cx| match event {
-                InputEvent::Change => writes(this, cx),
-                InputEvent::Blur => this.leave(&id, cx),
-                _ => {}
-            }),
-        );
-    }
-    fn hear(
-        &mut self,
-        state: &Entity<TextareaState>,
         field: &Field,
         writes: impl Fn(&mut Self, &mut Context<Self>) + 'static,
         window: &Window,
@@ -343,12 +385,17 @@ impl Form {
         (self.computed, self.errors) = (computed, errors);
         for field in &self.fields {
             if let Some(Control::Lines(lines)) = self.controls.get(&field.id) {
+                let amount = self.schema.amount_field_id.as_ref();
+                let is_money = field.line_item_currency.is_some()
+                    || field.columns().iter().any(|one| one.r#type == "currency")
+                    || amount.is_some_and(|id| {
+                        *id == field.id || field.total_field_id.as_ref() == Some(id)
+                    });
                 let total = self
                     .computed
                     .get(&field.id)
                     .and_then(|answer| answer["total"].as_f64());
-                let total =
-                    total.or_else(|| self.computed.get(field.total_field_id.as_ref()?)?.as_f64());
+                let total = total.filter(|_| is_money);
                 let currency = self
                     .schema
                     .currency_field_id
@@ -399,14 +446,10 @@ impl Form {
         fields.sort_by(|a, b| a.order.unwrap_or(0.).total_cmp(&b.order.unwrap_or(0.)));
         fields
     }
+    /// Goes on to the next section. What is missing in this one is said when the form is to be sent.
     fn go_on(&mut self, cx: &mut Context<Self>) {
         let at = self.way.last().copied().unwrap_or_default();
-        let fields = self.fields_of(at);
-        self.left
-            .extend(fields.iter().map(|field| field.id.clone()));
-        if !fields.iter().any(|field| self.is_wrong(&field.id))
-            && let Some(next) = way::after(at, &self.sections, &self.fields, &self.answers)
-        {
+        if let Some(next) = way::after(at, &self.sections, &self.fields, &self.answers) {
             self.way.push(next);
         }
         cx.notify();
@@ -555,25 +598,20 @@ impl Render for Form {
         let paint = cx.paint();
         let at = self.way.last().copied().unwrap_or_default();
         let fields = self.fields_of(at);
+        let wrong = self.first_wrong().map(|field| field.id);
         let drawn: Vec<_> = fields
             .iter()
             .map(|field| {
-                // What is short stands beside another, such as the first day beside the last.
-                let short = matches!(
-                    field.r#type.as_str(),
-                    "number" | "currency" | "time" | "phone" | "date"
-                );
-                let drawn = self.draw_field(field, cx);
-                drawn.when(!short, |field| field.col_span_full())
+                let anchor = self
+                    .wrong
+                    .clone()
+                    .filter(|_| wrong.as_ref() == Some(&field.id));
+                let id = SharedString::from(format!("asked {}", field.id));
+                self.draw_field(field, cx).id(id).anchor_scroll(anchor)
             })
             .collect();
-        let drawn = div()
-            .grid()
-            .grid_cols(2)
-            .gap_x(px(16.))
-            .gap_y(px(20.))
-            .children(drawn);
-        let form = column().gap(px(20.));
+        let drawn = column().gap(px(12.)).children(drawn);
+        let form = column().gap(px(12.));
         if self.sections.len() < 2 {
             return form.child(drawn);
         }
@@ -593,23 +631,27 @@ impl Render for Form {
                 ("total", self.sections.len().into()),
             ],
         );
-        let head = row()
+        let progress = chip(
+            progress,
+            paint.secondary_container,
+            paint.on_secondary_container,
+        );
+        let about = section.description.clone().filter(|text| !text.is_empty());
+        let head = column()
             .gap(px(12.))
-            .p(px(12.))
+            .px(px(18.))
+            .py(px(16.))
             .rounded(px(8.))
-            .bg(paint.surface_container)
+            .bg(paint.surface_tonal)
             .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(div().font_weight(FontWeight::BOLD).child(title))
-                    .children(section.description.clone().map(|text| quiet(text, cx))),
+                row()
+                    .flex_wrap()
+                    .justify_between()
+                    .gap(px(10.))
+                    .child(div().min_w_0().font_weight(ows_ui::MEDIUM).child(title))
+                    .child(progress),
             )
-            .child(chip(
-                progress,
-                paint.surface_container_high,
-                paint.on_surface_variant,
-            ));
+            .children(about.map(|text| quiet(text, cx)));
         let elsewhere = self.strict
             && self
                 .errors
@@ -619,6 +661,7 @@ impl Render for Form {
             button("section-before")
                 .icon(glyph("chevron_left"))
                 .label(cx.text("approvals.form.previousSection"))
+                .disabled(self.disabled)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.way.pop();
                     cx.notify();
@@ -630,6 +673,7 @@ impl Render for Form {
             button("section-after")
                 .label(cx.text("approvals.form.nextSection"))
                 .child(glyph("chevron_right").size(px(18.)))
+                .disabled(self.disabled)
                 .on_click(cx.listener(|this, _, _, cx| this.go_on(cx)))
                 .named("section-after")
         });

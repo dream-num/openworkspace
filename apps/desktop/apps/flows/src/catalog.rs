@@ -297,6 +297,7 @@ pub struct Catalog {
     /// The steps the person chose lately, and those they marked.
     recent: Vec<String>,
     favorites: Vec<String>,
+    _back: Option<gpui::Subscription>,
 }
 
 fn shortcuts(list: &str, cx: &App) -> String {
@@ -329,9 +330,16 @@ impl Catalog {
         let kept = |name: &str| store.choice::<Vec<String>>(name).unwrap_or_default();
         let (recent, favorites) = (kept(&recent), kept(&favorites));
         cx.new(|cx| {
+            // What did not come is asked for again as soon as the workspace is back.
+            let back = cx.follow(&["automation.flow."], |this: &mut Self, cx| {
+                if this.problem.is_some() {
+                    this.read(cx);
+                }
+            });
             let mut this = Self {
                 recent,
                 favorites,
+                _back: Some(back),
                 ..Self::default()
             };
             this.read(cx);
@@ -637,8 +645,8 @@ pub struct Suggested {
 /// What a flow is made of, for the filters of the list and its search.
 pub struct Made {
     pub start: Start,
-    /// The apps it works with, by their names.
-    pub apps: HashSet<SharedString>,
+    /// The apps it works with, by their names, and the group each stands in.
+    pub apps: HashMap<SharedString, &'static str>,
     pub sorts: HashSet<Sort>,
     pub calls: HashSet<String>,
     terms: String,
@@ -648,7 +656,7 @@ impl Made {
         let start = Start::of(definition);
         let mut this = Self {
             start,
-            apps: HashSet::new(),
+            apps: HashMap::new(),
             sorts: HashSet::new(),
             calls: HashSet::new(),
             terms: cx.text(start.label()).to_string(),
@@ -662,7 +670,8 @@ impl Made {
             also(id);
             also(&app);
             also(&aliases(id, cx).join(" "));
-            this.apps.insert(app);
+            let module = id.split('.').next().unwrap_or_default();
+            this.apps.insert(app, words::app_group(module));
         };
         if let Some(kind) = event(definition).filter(|kind| !kind.is_empty()) {
             include(kind);

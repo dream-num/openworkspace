@@ -5,6 +5,7 @@ use crate::{
     about::About,
     model::{Answers, Column, Field, Request, Schema},
     starters,
+    tone::whole_day,
 };
 use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_api::Value;
@@ -15,7 +16,7 @@ use ows_ui::{
     kind::{mark, of},
     money::{money, number},
     open,
-    parts::{column, quiet, row},
+    parts::{column, quiet, row, wide},
     people::person,
     pieces::app_mark,
 };
@@ -43,16 +44,22 @@ pub fn people(request: &Request) -> Vec<String> {
     answered.chain(cover).collect()
 }
 
-pub fn draw(request: &Request, about: Option<&About>, cx: &App) -> Div {
+/// `wide` is how much room the answers have.
+pub fn draw(request: &Request, about: Option<&About>, wide: f32, cx: &App) -> Div {
     let Some(schema) = &request.form_schema else {
         // A request of a kind that is gone: what was said is still there, by the names of its fields.
-        let lines = request.form_values.iter().map(|(name, value)| {
-            let said = value
-                .as_str()
-                .map_or_else(|| value.to_string(), str::to_owned);
-            line(name.clone(), div().child(said), cx)
-        });
-        return column().gap(px(16.)).children(lines);
+        let lines: Vec<_> = request
+            .form_values
+            .iter()
+            .map(|(name, value)| {
+                let said = value
+                    .as_str()
+                    .map_or_else(|| value.to_string(), str::to_owned);
+                line(name.clone(), div().child(said), cx)
+            })
+            .collect();
+        let beside = beside(lines.len(), false, wide);
+        return grid(beside).children(lines);
     };
     let reader = Reader {
         schema,
@@ -60,33 +67,50 @@ pub fn draw(request: &Request, about: Option<&About>, cx: &App) -> Div {
         request,
         about,
     };
-    let lines = schema.fields().into_iter().map(|field| {
-        let value = request.form_values.get(&field.id).unwrap_or(&Value::Null);
-        let wide = is_wide(&field.r#type, value);
-        line(field.label.clone(), reader.draw(&field, value, cx), cx)
-            .when(wide, |line| line.col_span_full())
+    let fields = schema.fields();
+    // What a request is about is mostly its rows, so they are read first.
+    let (tables, others): (Vec<_>, Vec<_>) = fields
+        .into_iter()
+        .partition(|field| field.r#type == "line_items");
+    let answer = |field: &Field| request.form_values.get(&field.id).unwrap_or(&Value::Null);
+    let tables = tables.into_iter().map(|field| {
+        let title = div().font_weight(FontWeight::BOLD);
+        column()
+            .gap(px(2.))
+            .child(title.child(field.label.clone()))
+            .child(reader.draw(&field, answer(&field), cx))
     });
-    div()
-        .grid()
-        .grid_cols(2)
-        .gap_x(px(24.))
-        .gap_y(px(16.))
-        .children(lines)
+    let is_long = |field: &Field| field.r#type == "paragraph";
+    let beside = beside(others.len(), others.iter().any(is_long), wide);
+    let lines = others.iter().map(|field| {
+        line(
+            field.label.clone(),
+            reader.draw(field, answer(field), cx),
+            cx,
+        )
+        .when(is_long(field), |line| line.col_span_full())
+    });
+    let lines = (!others.is_empty()).then(|| grid(beside).children(lines));
+    column().gap(px(12.)).children(tables).children(lines)
 }
-
-/// Whether an answer takes the whole width: texts, tables and files, and whatever is longer than half a line.
-fn is_wide(kind: &str, value: &Value) -> bool {
-    let long = value.as_str().is_some_and(|text| text.chars().count() > 40);
-    long || matches!(kind, "paragraph" | "line_items" | "file" | "file_upload")
-        || value.is_object() && value["amount"].is_null()
-        || value.as_array().is_some_and(|all| all.len() > 3)
+fn grid(beside: u16) -> Div {
+    div().grid().grid_cols(beside).gap_x(px(16.)).gap_y(px(10.))
+}
+/// How many answers stand beside each other: each has its 180 pixels, and a few share the room among them.
+fn beside(count: usize, long: bool, wide: f32) -> u16 {
+    let fit = ((wide + 16.) / 196.).floor().max(1.) as u16;
+    if long {
+        fit
+    } else {
+        fit.min(count.max(1) as u16)
+    }
 }
 
 fn line(label: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
     column()
         .min_w_0()
-        .gap(px(4.))
-        .child(quiet(label, cx))
+        .gap(px(2.))
+        .child(quiet(label, cx).text_size(px(12.)).line_height(px(16.)))
         .child(value)
 }
 
@@ -95,7 +119,7 @@ pub fn local(kind: &str, value: &str, cx: &App) -> String {
     let date = (kind == "date").then(|| value.parse().ok()).flatten();
     let time = (kind == "time").then(|| value.parse().ok()).flatten();
     match (date, time) {
-        (Some(date), _) => cx.clock().date_of(date),
+        (Some(date), _) => whole_day(date, cx),
         (_, Some(time)) => cx.clock().time_as(time),
         _ => value.to_owned(),
     }
@@ -123,43 +147,47 @@ pub fn rows(value: &Value) -> &[Value] {
     rows.map_or(&[], Vec::as_slice)
 }
 
-/// A table with a line under its head. Columns that hold numbers stand on the right.
-pub fn table(head: &[(String, bool)], rows: Vec<Vec<AnyElement>>, cx: &App) -> Div {
+/// A table with a line under its head and under each row. A column is as wide as what stands in it asks for, and what
+/// is left over goes to the widest.
+pub fn table(head: &[String], rows: &[Vec<SharedString>], cx: &App) -> Div {
     let paint = cx.paint();
-    let cell = |right: bool| {
+    let long = |text: &str, weight| wide(text, 13., weight, cx);
+    let widths: Vec<_> = head
+        .iter()
+        .enumerate()
+        .map(|(at, title)| {
+            let cells = rows.iter().filter_map(|row| row.get(at));
+            let cells = cells.map(|text| long(text, FontWeight::NORMAL));
+            cells.fold(long(title, ows_ui::MEDIUM), f32::max) + 20.
+        })
+        .collect();
+    let cell = |at: usize, text: SharedString| {
         div()
-            .flex_1()
-            .min_w(px(70.))
-            .px(px(12.))
+            .flex_grow(widths[at])
+            .flex_basis(px(0.))
+            .min_w(px(widths[at].min(56.)))
+            .px(px(10.))
             .py(px(8.))
-            .when(right, |cell| cell.flex().justify_end())
+            .child(text)
     };
-    let titles = head.iter().map(|(title, right)| {
-        cell(*right)
-            .font_weight(ows_ui::MEDIUM)
-            .child(title.clone())
-    });
-    let last = rows.len().saturating_sub(1);
-    let body = rows.into_iter().enumerate().map(|(at, cells)| {
-        let cells = cells
-            .into_iter()
-            .zip(head)
-            .map(|(value, (_, right))| cell(*right).child(value));
-        row()
+    let ruled = || row().border_b_1().border_color(paint.outline_variant);
+    let titles = head.iter().enumerate();
+    let titles = titles.map(|(at, title)| cell(at, title.clone().into()));
+    let lines = rows.iter().map(|row| {
+        let cells = row.iter().enumerate();
+        ruled()
             .items_start()
-            .when(at < last, |line| {
-                line.border_b_1().border_color(paint.divider_soft)
-            })
-            .children(cells)
+            .children(cells.map(|(at, text)| cell(at, text.clone())))
     });
     column()
-        .border_1()
-        .border_color(paint.outline_variant)
-        .rounded(px(8.))
-        .overflow_hidden()
         .text_size(px(13.))
-        .child(row().bg(paint.surface_container).children(titles))
-        .children(body)
+        .child(
+            ruled()
+                .font_weight(ows_ui::MEDIUM)
+                .text_color(paint.on_surface_variant)
+                .children(titles),
+        )
+        .children(lines)
 }
 
 struct Reader<'a> {
@@ -184,7 +212,11 @@ impl Reader<'_> {
             (_, Value::Null) => div().child(NOTHING).into_any_element(),
             (_, Value::String(text)) if text.is_empty() => div().child(NOTHING).into_any_element(),
             ("paragraph", Value::String(text)) if reference(text).is_none() => {
-                formatted(text, cx).into_any_element()
+                // What was written at length is read as on the page, a little larger than the rest.
+                formatted(text, cx)
+                    .text_size(px(15.))
+                    .line_height(px(24.))
+                    .into_any_element()
             }
             ("person", Value::String(id)) => self.draw_person(id, cx),
             ("department", Value::String(id)) => {
@@ -340,17 +372,15 @@ impl Reader<'_> {
             .as_str()
             .or(field.line_item_currency.as_deref())
             .or(self.currency());
-        let numeric = |column: &Column| matches!(column.r#type.as_str(), "number" | "currency");
-        let cell = |row: &Value, column: &Column| {
-            let text: SharedString = match &row[&column.id] {
+        let cell = |row: &Value, column: &Column| -> SharedString {
+            match &row[&column.id] {
                 Value::Number(given) if column.r#type == "currency" => {
                     money(given.as_f64().unwrap_or_default(), currency, cx)
                 }
                 Value::Number(given) => number(given.as_f64().unwrap_or_default(), 6).into(),
                 Value::String(text) => local(&column.r#type, text, cx).into(),
                 _ => "".into(),
-            };
-            div().child(text).into_any_element()
+            }
         };
         let lines: Vec<Vec<_>> = rows(value)
             .iter()
@@ -359,21 +389,8 @@ impl Reader<'_> {
         if lines.is_empty() {
             return div().child(NOTHING).into_any_element();
         }
-        let head: Vec<_> = columns
-            .iter()
-            .map(|column| (column.label.clone(), numeric(column)))
-            .collect();
-        let total = value["total"].as_f64().map(|total| {
-            row()
-                .justify_end()
-                .px(px(12.))
-                .font_weight(FontWeight::BOLD)
-                .child(money(total, currency, cx))
-        });
-        column()
-            .gap(px(6.))
-            .child(table(&head, lines, cx))
-            .children(total)
+        let head: Vec<_> = columns.iter().map(|column| column.label.clone()).collect();
+        table(&head, &lines, cx)
             .relative()
             .named(format!("rows {}", field.label))
             .into_any_element()
@@ -400,6 +417,14 @@ mod tests {
         assert_eq!(reference(&format!("#/approvals/{id}")), Some(id));
         assert_eq!(reference(&format!("See #/approvals/{id}")), None);
         assert_eq!(reference("#/approvals/templates"), None);
+    }
+    #[test]
+    fn answers_share_their_room() {
+        assert_eq!(beside(4, true, 440.), 2);
+        assert_eq!(beside(1, false, 440.), 1);
+        assert_eq!(beside(0, false, 440.), 1);
+        assert_eq!(beside(7, false, 640.), 3);
+        assert_eq!(beside(7, true, 120.), 1);
     }
     #[test]
     fn rows_in_either_shape() {

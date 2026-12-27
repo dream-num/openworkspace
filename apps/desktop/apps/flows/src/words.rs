@@ -11,8 +11,8 @@ use crate::{
     },
 };
 use gpui::{App, SharedString};
-use ows_ui::{Language, Words, pieces::app_symbol};
-use serde_json::Value;
+use ows_ui::{Language, When, Words, pieces::app_symbol};
+use serde_json::{Value, json};
 use std::sync::Once;
 
 /// The names of capabilities, events and inputs, which only a flow that is drawn needs: thousands of words.
@@ -327,6 +327,16 @@ pub fn value(value: &Value, path: Option<&str>, schema: &Value, cx: &App) -> Str
     }
 }
 
+/// When something was, as the page's lists have it: the time today, and the date before that.
+pub fn when(ms: i64, cx: &App) -> String {
+    let clock = cx.clock();
+    if clock.at(ms).date() == clock.now().date() {
+        clock.time(ms)
+    } else {
+        clock.date(ms)
+    }
+}
+
 /// "1 day 2 hours".
 pub fn length(value: &Value, cx: &App) -> String {
     let Some(length) = Length::of(value) else {
@@ -366,7 +376,7 @@ pub fn schedule(definition: &Value, cx: &App) -> String {
     } else if let Some(value) = schedule.get("after") {
         every("flows.starter.after", value)
     } else {
-        cron(definition, cx)
+        schedule["cron"].as_str().unwrap_or_default().to_owned()
     };
     let zone = definition
         .pointer("/document/metadata/schedule/timeZone")
@@ -376,23 +386,6 @@ pub fn schedule(definition: &Value, cx: &App) -> String {
             str::to_owned,
         );
     format!("{rule} \u{b7} {zone}")
-}
-
-/// A cron expression in words where the form has words for it.
-fn cron(definition: &Value, cx: &App) -> String {
-    use crate::model::schedule::{Repeat, Timing};
-    let timing = Timing::of(definition);
-    let time = format!("{:02}:{:02}", timing.hour, timing.minute);
-    let mode = cx.text(timing.repeat.label()).to_string();
-    match timing.repeat {
-        Repeat::Daily | Repeat::Weekdays => format!("{mode}, {time}"),
-        Repeat::Weekly => {
-            let day = cx.text(&format!("flows.schedule.day.{}", timing.weekday));
-            format!("{mode}, {day}, {time}")
-        }
-        Repeat::Monthly => format!("{mode}, {}, {time}", timing.day),
-        _ => timing.cron,
-    }
 }
 
 /// What starts a flow, in a line.
@@ -408,7 +401,20 @@ pub fn starter(definition: &Value, description: Option<&str>, cx: &App) -> Strin
     }
 }
 
-pub fn comparison(condition: &Condition, cx: &App) -> String {
+/// The same without the times, which the card of the chart says in a line of its own.
+pub fn starter_title(definition: &Value, description: Option<&str>, cx: &App) -> SharedString {
+    match Start::of(definition) {
+        Start::Timed => cx.text(Start::Timed.label()),
+        _ => starter(definition, description, cx).into(),
+    }
+}
+
+/// The values a flow asks for, by name: what one is called stands in place of where it comes from.
+pub fn asked_for(definition: &Value) -> &Value {
+    &definition["input"]["schema"]["document"]["properties"]
+}
+
+pub fn comparison(condition: &Condition, asked: &Value, cx: &App) -> String {
     let open = || cx.text("flows.condition.incomplete").to_string();
     let Some(left) = condition.left.as_ref().filter(|_| !condition.missing) else {
         return open();
@@ -422,7 +428,14 @@ pub fn comparison(condition: &Condition, cx: &App) -> String {
             },
             cx,
         ),
-        _ => chip(left, cx),
+        _ => match (left.variable.as_str(), left.path.as_slice()) {
+            ("workflow", [Part::Name(input), Part::Name(name)]) if input == "input" => {
+                let title = asked[name.as_str()]["title"].as_str();
+                let title = title.filter(|title| !title.is_empty());
+                title.map_or_else(|| chip(left, cx), |title| title.to_owned().into())
+            }
+            _ => chip(left, cx),
+        },
     };
     let sign = match condition.operator {
         Operator::Is => "=",
@@ -435,7 +448,7 @@ pub fn comparison(condition: &Condition, cx: &App) -> String {
         Operator::Empty => return format!("{field} {}", cx.text("flows.operator.empty")),
     };
     let right = match condition.right.as_str() {
-        text if condition.quoted => format!("\u{201c}{text}\u{201d}"),
+        text if condition.quoted => json!(text).to_string(),
         "true" => cx.text("flows.panel.yes").into(),
         "false" => cx.text("flows.panel.no").into(),
         text => text.to_owned(),
@@ -443,7 +456,7 @@ pub fn comparison(condition: &Condition, cx: &App) -> String {
     format!("{field} {sign} {right}")
 }
 
-fn group(rules: &Rules, cx: &App) -> String {
+fn group(rules: &Rules, asked: &Value, cx: &App) -> String {
     let join = cx.text(match rules.join {
         Join::All => "flows.condition.and",
         Join::Any => "flows.condition.or",
@@ -452,19 +465,43 @@ fn group(rules: &Rules, cx: &App) -> String {
         .rows
         .iter()
         .map(|row| match row {
-            Row::One(condition) => comparison(condition, cx),
-            Row::Group(rules) => format!("({})", group(rules, cx)),
+            Row::One(condition) => comparison(condition, asked, cx),
+            Row::Group(rules) => format!("({})", group(rules, asked, cx)),
         })
         .collect::<Vec<_>>()
         .join(&format!(" {join} "))
 }
 
 /// A condition in words, or the expression it is.
-pub fn condition(when: &str, cx: &App) -> String {
+pub fn condition(when: &str, asked: &Value, cx: &App) -> String {
     match rules(when) {
         Some(rules) if rules.always => cx.text("flows.condition.always").into(),
-        Some(rules) => group(&rules, cx),
+        Some(rules) => group(&rules, asked, cx),
         None => crate::model::expression::body(when).to_owned(),
+    }
+}
+
+/// What the apps are told apart by where there are many, by their modules as on the page: these no language changes.
+pub fn app_group(module: &str) -> &'static str {
+    match module {
+        "mail" | "outbound" | "chat" | "calendar" | "contacts" | "notifications" => {
+            "flows.groups.communication"
+        }
+        "drive" | "files" | "office" | "exchange" | "sites" | "forms" | "nextcloud" | "media" => {
+            "flows.groups.files"
+        }
+        "meet" | "rtc" | "minutes" | "recording" | "transcription" | "translation" => {
+            "flows.groups.meetings"
+        }
+        "automation" | "projects" | "approvals" | "decisions" | "todos" | "workbench" => {
+            "flows.groups.work"
+        }
+        "copilot" | "knowledge" | "models" | "agent" | "agents" | "skills" | "identity" => {
+            "flows.groups.ai"
+        }
+        "workspace" | "organization" | "admin" | "authorization" | "region" | "localization"
+        | "security" => "flows.groups.workspace",
+        _ => "flows.groups.other",
     }
 }
 
@@ -540,6 +577,40 @@ pub fn node_icon(node: &Node) -> &'static str {
         Kind::Set => "play_arrow",
         Kind::Raise | Kind::Unknown(_) => "error",
     }
+}
+
+/// Whether a mark is that of an app, and no sign of what a step does.
+pub fn is_app(icon: &str) -> bool {
+    icon.starts_with("app-") || icon == "description-fill"
+}
+/// The office apps have a name of their own each; every other step is of its module's app.
+fn app_named(icon: &str, id: &str, cx: &App) -> SharedString {
+    let office = match icon {
+        "description-fill" => "doc",
+        "app-sheets" => "sheet",
+        "app-tables" => "base",
+        "app-slides" => "slide",
+        "app-whiteboard" => "board",
+        "app-smartdoc" => "smartdoc",
+        _ => return module(id, cx),
+    };
+    cx.text(&format!("flows.office.{office}"))
+}
+/// The app a step is of. What a flow does by itself is of none.
+pub fn node_app(node: &Node, cx: &App) -> Option<SharedString> {
+    let Kind::Call(function) = &node.kind else {
+        return None;
+    };
+    match id_of(function) {
+        ASK => None,
+        id if id.starts_with("automation.ai.") => Some(cx.text("flows.ai.group")),
+        id => Some(app_named(node_icon(node), id, cx)),
+    }
+}
+/// The app whose event starts a flow, where it is one of the workspace's.
+pub fn starter_app(definition: &Value, cx: &App) -> Option<SharedString> {
+    let icon = starter_icon(definition);
+    is_app(icon).then(|| app_named(icon, event(definition).unwrap_or_default(), cx))
 }
 
 pub fn node_title(node: &Node, cx: &App) -> SharedString {

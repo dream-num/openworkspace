@@ -1,6 +1,7 @@
 //! The person's own databases and services, for their own flows: read-only unless a step asks for more.
 
-use crate::draw::typed;
+use super::{acts, band, framed, front_icon, heading};
+use crate::{draw::typed, words};
 use gpui::{
     AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, px,
@@ -14,11 +15,10 @@ use ows_api::automation::{
     dataconnection_list::Connection as DataConnection,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
-    cards::block,
+    Calls, Loaded, Named, Paints, Words,
     parts::{
-        Ask, Worded, chip, column, confirm, failed, field, glyph, quiet, row, small_button, switch,
-        symbol, toast_problem, waiting_rows,
+        Ask, Worded, button, chip, column, confirm, failed, field, glyph, quiet, row, small_button,
+        switch, symbol, toast_problem, waiting_rows,
     },
     pick::choice_button,
 };
@@ -46,7 +46,7 @@ impl Data {
         this.read(cx);
         this
     }
-    fn read(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn read(&mut self, cx: &mut Context<Self>) {
         let input = DataconnectionPersonalPolicyInput {};
         cx.read::<DataconnectionPersonalPolicy>("policy", input, |this, answer, _| {
             this.policy = answer.ok().or(this.policy.take());
@@ -178,7 +178,7 @@ impl Data {
         let small = |text: SharedString| quiet(text, cx);
         let used = one.last_used_at.map(|at| {
             let given = [
-                ("when", cx.clock().long(at as i64).into()),
+                ("when", words::when(at as i64, cx).into()),
                 ("count", one.run_count.into()),
             ];
             small(cx.text_with("flows.datasync.lastUsed", &given))
@@ -203,11 +203,11 @@ impl Data {
         let id = |what: &str| SharedString::from(format!("{what} {}", one.id));
         let (of, edited, removed) = (one.id.clone(), one.clone(), one.clone());
         row()
-            .items_start()
-            .gap(px(12.))
-            .py(px(10.))
+            .gap(px(8.))
+            .px(px(24.))
+            .py(px(16.))
             .border_t_1()
-            .border_color(paint.divider_soft)
+            .border_color(paint.outline_variant)
             .child(
                 column()
                     .flex_1()
@@ -233,16 +233,26 @@ impl Data {
                     )
                     .child(small(one.address.clone().into()))
                     .children(used)
-                    .children(
-                        one.disabled_reason
-                            .clone()
-                            .map(|reason| small(reason.into())),
-                    )
+                    .children((!one.enabled).then(|| {
+                        let reason = one.disabled_reason.clone().filter(|why| !why.is_empty());
+                        let by_owner = one.disabled_by == one.owner_user_id;
+                        small(reason.map_or_else(
+                            || {
+                                cx.text(if by_owner {
+                                    "flows.datasync.disabledByOwner"
+                                } else {
+                                    "flows.datasync.disabledByAdmin"
+                                })
+                            },
+                            SharedString::from,
+                        ))
+                    }))
                     .children(said),
             )
             .when(allowed && one.enabled, |line| {
                 line.child(
                     small_button(id("test"))
+                        .ghost()
                         .loading(busy)
                         .worded(cx.text("flows.datasync.test"))
                         .on_click(
@@ -254,6 +264,7 @@ impl Data {
                 )
                 .child(
                     small_button(id("edit"))
+                        .ghost()
                         .worded(cx.text("flows.connections.edit"))
                         .on_click(
                             cx.listener(move |this, _, window, cx| this.edit(&edited, window, cx)),
@@ -291,23 +302,24 @@ impl Render for Data {
             )
         });
         let list = match &self.list {
-            Loaded::Waiting => waiting_rows(2).into_any_element(),
+            Loaded::Waiting => band(cx).child(waiting_rows(2)),
             Loaded::Failed(error) => {
-                failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
+                let again = cx.listener(|this, _, _, cx| this.read(cx));
+                band(cx).child(failed(error, again, cx))
             }
             Loaded::Ready(list) if list.is_empty() => {
-                quiet(cx.text("flows.datasync.personal.empty"), cx).into_any_element()
+                band(cx).child(cx.text("flows.datasync.personal.empty"))
             }
             Loaded::Ready(list) => {
                 let list = list.clone();
                 let lines: Vec<_> = list.iter().map(|one| self.line(one, allowed, cx)).collect();
-                column().children(lines).into_any_element()
+                column().children(lines)
             }
         };
         let more = allowed.then(|| {
-            small_button("add-data")
+            let more = button("add-data")
                 .icon(glyph("add"))
-                .worded(cx.text("flows.datasync.personal.add"))
+                .label(cx.text("flows.datasync.personal.add"))
                 .on_click(cx.listener(|_, _, window, cx| {
                     let this = cx.entity();
                     add(
@@ -318,17 +330,15 @@ impl Render for Data {
                         cx,
                     );
                 }))
-                .named("add-data")
-                .into_any_element()
+                .named("add-data");
+            acts(cx).child(more)
         });
-        block(
-            cx.text("flows.datasync.personal.title"),
-            Some(cx.text("flows.datasync.personal.lead")),
-            more.into_iter().collect(),
-            cx,
-        )
-        .children(rule.map(|rule| quiet(rule, cx)))
-        .child(list)
+        let title = cx.text("flows.datasync.personal.title");
+        let lead = quiet(cx.text("flows.datasync.personal.lead"), cx);
+        let head = heading(front_icon("link", cx), title)
+            .child(lead)
+            .children(rule.map(|rule| quiet(rule, cx)));
+        framed(cx).child(head).child(list).children(more)
     }
 }
 

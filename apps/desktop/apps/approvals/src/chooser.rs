@@ -1,44 +1,31 @@
 //! Which template a new request is made from: what was begun, what the person marked or used last, and all the others.
+//! It is the first half of the dialog in `ask`.
 
-use crate::{
-    about::About,
-    definition::{self, Owned, OwnedDefinitions},
-    draft,
-    model::Template,
-    tone::{beside, cards, category_tile, group_title, narrow_by},
-};
+use crate::{about::About, draft, model::Template};
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FontWeight, IntoElement, Render,
+    AnyElement, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render, Role,
     SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    button::ButtonVariants,
-    input::{InputEvent, InputState},
-};
+use gpui_component::input::{InputEvent, InputState};
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Words,
-    parts::{
-        Pressed, Worded, button, column, empty, failed, glyph, heading, icon_button, main_head,
-        quiet, row, small_button, waiting_rows,
-    },
-    pieces::{finder, open_card, page},
+    Named, Paints, Words,
+    parts::{Pressed, column, field, glyph, icon_button, input, quiet, row},
+    pick::choice_field,
 };
 
-pub enum Said {
-    Chosen(Box<Template>),
-    /// The person wants to see the templates, to publish one.
-    Templates,
-}
+/// How wide a template is at least, and the room between two.
+const CARD: f32 = 250.;
+const GAP: f32 = 12.;
+
+pub struct Chosen(pub Box<Template>);
 
 pub struct Chooser {
     about: Entity<About>,
     search: Entity<InputState>,
     category: Option<String>,
-    /// The business definitions this person owns, whose change is asked for here too.
-    owned: Loaded<Owned>,
     _heard: [Subscription; 2],
 }
-impl EventEmitter<Said> for Chooser {}
+impl EventEmitter<Chosen> for Chooser {}
 
 /// The symbol of a category's icon.
 pub fn category_symbol(icon: &str) -> &'static str {
@@ -60,70 +47,28 @@ impl Chooser {
     pub fn new(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("approvals.chooser.search");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
-        search.update(cx, |search, cx| search.focus(window, cx));
+        let first = search.clone();
+        // What opened this gives the focus back after it.
+        window.defer(cx, move |window, cx| {
+            first.update(cx, |search, cx| search.focus(window, cx));
+        });
         let heard = [
             cx.observe(&about, |_, _, cx| cx.notify()),
             cx.subscribe_in(&search, window, |this, _, event, _, cx| match event {
                 InputEvent::Change => cx.notify(),
                 InputEvent::PressEnter { .. } => {
                     if let [only] = this.found(cx).as_slice() {
-                        cx.emit(Said::Chosen(Box::new(only.clone())));
+                        cx.emit(Chosen(Box::new(only.clone())));
                     }
                 }
                 _ => {}
             }),
         ];
-        let mut chooser = Self {
+        Self {
             about,
             search,
             category: None,
-            owned: Loaded::Waiting,
             _heard: heard,
-        };
-        chooser.read_owned(cx);
-        chooser
-    }
-    fn read_owned(&mut self, cx: &mut Context<Self>) {
-        self.owned = Loaded::Waiting;
-        cx.call::<OwnedDefinitions>(serde_json::json!({}), |this, answer, cx| {
-            // Where the organization does not use definitions there is nothing to offer, and nothing failed.
-            let absent = matches!(&answer, Err(CallError::Refused(refused))
-                if ["not_found", "not_enabled", "forbidden"].contains(&refused.code.as_str()));
-            this.owned = if absent {
-                Loaded::Ready(Owned::default())
-            } else {
-                match answer {
-                    Ok(owned) => Loaded::Ready(owned),
-                    Err(error) => Loaded::Failed(error),
-                }
-            };
-            cx.notify();
-        });
-        cx.notify();
-    }
-    fn draw_owned(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        match &self.owned {
-            Loaded::Waiting => None,
-            Loaded::Failed(_) => {
-                let again = small_button("definitions-again")
-                    .ghost()
-                    .worded(cx.text("approvals.definition.retry"))
-                    .on_click(cx.listener(|this, _, _, cx| this.read_owned(cx)));
-                let failed = row()
-                    .gap(px(6.))
-                    .child(quiet(cx.text("approvals.definition.failed"), cx))
-                    .child(again.named("definitions-again"));
-                Some(failed.into_any_element())
-            }
-            Loaded::Ready(owned) if owned.types.is_empty() => None,
-            Loaded::Ready(owned) => {
-                let owned = owned.clone();
-                let change = small_button("change-definition")
-                    .icon(glyph("label"))
-                    .worded(cx.text("approvals.definition.title"))
-                    .on_click(move |_, window, cx| definition::ask(owned.clone(), window, cx));
-                Some(change.named("change-definition").into_any_element())
-            }
         }
     }
 
@@ -155,16 +100,9 @@ impl Chooser {
             .collect()
     }
 
-    fn draw_card(&self, template: &Template, starred: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_card(&self, template: &Template, starred: bool, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let name = template.title(cx);
-        let about = self.about.read(cx);
-        let category = template
-            .published_category
-            .as_ref()
-            .unwrap_or(&template.category);
-        let icon = about.icon(template);
-        let named = about.category(category);
         let (id, chosen) = (template.id.clone(), template.clone());
         let word = if starred {
             "approvals.chooser.unstar"
@@ -172,59 +110,59 @@ impl Chooser {
             "approvals.chooser.star"
         };
         let star = icon_button(
+            SharedString::from(format!("star {id}")),
             "star",
-            if starred { "star-fill" } else { "star" },
             cx.text_with(word, &[("name", name.as_str().into())]),
         )
+        .icon(glyph(if starred { "star-fill" } else { "star" }).size(px(20.)))
+        .text_color(paint.primary)
         .on_click(cx.listener(move |_, _, _, cx| {
-            cx.stop_propagation();
             draft::star(&id, cx);
             cx.notify();
         }))
         .named(format!("star {name}"));
-        open_card(SharedString::from(template.id.clone()), cx)
+        let hover = paint.state_hover;
+        let choice = column()
+            .id(SharedString::from(template.id.clone()))
+            .role(Role::Button)
             .aria_label(name.clone())
-            .gap(px(12.))
-            .p(px(16.))
+            .relative()
+            .flex_1()
+            .min_w_0()
+            .gap(px(8.))
+            .p(px(10.))
+            .rounded(px(8.))
+            .cursor_pointer()
+            .hover(move |choice| choice.bg(hover))
             .pressed(paint.focus_ring)
+            .child(div().font_weight(ows_ui::MEDIUM).child(name.clone()))
             .child(
-                row()
-                    .gap(px(12.))
-                    .child(category_tile(&icon, 40., cx))
-                    .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .child(
-                                div()
-                                    .truncate()
-                                    .text_size(px(15.))
-                                    .line_height(px(22.))
-                                    .font_weight(FontWeight::BOLD)
-                                    .child(ows_ui::cut::cut(name.clone())),
-                            )
-                            .child(quiet(named, cx)),
-                    )
-                    .child(div().self_start().child(star)),
+                quiet(template.about(cx), cx)
+                    .text_size(px(13.))
+                    .line_height(px(20.)),
             )
-            .child(
-                div()
-                    .line_clamp(2)
-                    .text_ellipsis()
-                    .text_color(paint.on_surface_variant)
-                    .child(template.about(cx)),
-            )
-            .on_click(
-                cx.listener(move |_, _, _, cx| cx.emit(Said::Chosen(Box::new(chosen.clone())))),
-            )
-            .named(format!("template {name}"))
-            .into_any_element()
+            .on_click(cx.listener(move |_, _, _, cx| cx.emit(Chosen(Box::new(chosen.clone())))))
+            .named(format!("template {name}"));
+        row()
+            .items_start()
+            .gap(px(4.))
+            .p(px(8.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .hover(move |card| card.border_color(paint.primary))
+            .child(choice.self_stretch())
+            .child(star)
     }
 
     fn draw_groups(&self, beside: u16, cx: &mut Context<Self>) -> AnyElement {
         let mut rest = self.found(cx);
         if rest.is_empty() {
-            return empty("search", cx.text("approvals.chooser.noMatch"), None, cx)
+            return div()
+                .id("no-match")
+                .role(Role::Status)
+                .py(px(12.))
+                .child(cx.text("approvals.chooser.noMatch"))
                 .into_any_element();
         }
         let (favorites, recent) = (draft::favorites(cx), draft::recent(cx));
@@ -254,16 +192,29 @@ impl Chooser {
                 .iter()
                 .map(|one| self.draw_card(one, favorites.contains(&one.id), cx))
                 .collect();
+            let title = div()
+                .text_size(px(15.))
+                .line_height(px(22.))
+                .font_weight(ows_ui::MEDIUM)
+                .child(cx.text(title));
             column()
-                .gap(px(12.))
-                .child(group_title(cx.text(title)))
-                .child(div().grid().grid_cols(beside).gap(px(16.)).children(cards))
+                .gap(px(10.))
+                .child(title)
+                // Fewer than there is room for share the whole width.
+                .child(
+                    div()
+                        .grid()
+                        .grid_cols(beside.min(templates.len() as u16))
+                        .gap(px(GAP))
+                        .children(cards),
+                )
         });
         let groups: Vec<_> = groups.collect();
-        column().gap(px(24.)).children(groups).into_any_element()
+        column().gap(px(GAP)).children(groups).into_any_element()
     }
 
-    fn draw_search(&self, cx: &mut Context<Self>) -> Div {
+    /// The categories that have templates, where there is more than one.
+    fn draw_categories(&self, cx: &mut Context<Self>) -> Option<Div> {
         let about = self.about.read(cx);
         let published = about.published();
         let used = |id: &str| {
@@ -276,14 +227,16 @@ impl Chooser {
             })
         };
         let known = about.categories().iter().filter(|one| used(&one.id));
-        let categories = known.map(|one| (one.id.clone(), SharedString::from(&one.name)));
-        let categories = categories.collect();
+        let known = known.map(|one| (Some(one.id.clone()), SharedString::from(&one.name)));
+        let all = (None, cx.text("approvals.filter.all"));
+        let categories: Vec<_> = std::iter::once(all).chain(known).collect();
+        if categories.len() < 3 {
+            return None;
+        }
         let this = cx.entity();
-        let category = narrow_by(
+        let list = choice_field(
             "chooser-category",
-            cx.text("approvals.classification"),
             &self.category,
-            cx.text("approvals.filter.all"),
             categories,
             move |category, _, cx| {
                 this.update(cx, |this, cx| {
@@ -291,67 +244,24 @@ impl Chooser {
                     cx.notify();
                 });
             },
-            cx,
         );
-        let search = div().relative().child(finder(&self.search, cx));
-        row()
-            .flex_none()
-            .gap(px(8.))
-            .child(search.named("find-template"))
-            .child(category)
+        Some(field(cx.text("approvals.classification"), list, cx))
     }
 }
 
 impl Render for Chooser {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let search = self.draw_search(cx);
-        let about = self.about.read(cx);
-        let body = match &about.templates {
-            Loaded::Waiting => waiting_rows(5).into_any_element(),
-            Loaded::Failed(error) => {
-                let again =
-                    cx.listener(|this, _, _, cx| this.about.update(cx, |about, cx| about.read(cx)));
-                failed(error, again, cx).into_any_element()
-            }
-            Loaded::Ready(_) if about.published().is_empty() => {
-                let manages = about.manages(cx);
-                let lead = if manages {
-                    "approvals.new.noTemplates"
-                } else {
-                    "approvals.new.askAdmin"
-                };
-                let go = manages.then(|| {
-                    row().justify_center().child(
-                        button("go-templates")
-                            .label(cx.text("approvals.new.openTemplates"))
-                            .on_click(cx.listener(|_, _, _, cx| cx.emit(Said::Templates)))
-                            .named("go-templates"),
-                    )
-                });
-                column()
-                    .child(empty(
-                        "space_dashboard",
-                        cx.text("approvals.empty.templates"),
-                        Some(cx.text(lead)),
-                        cx,
-                    ))
-                    .children(go)
-                    .into_any_element()
-            }
-            Loaded::Ready(_) => self.draw_groups(beside(window), cx),
-        };
+        // The dialog is as wide as the window lets it, up to its own width, with its room at both sides.
+        let width = f32::from(ows_ui::frame::inner(window).size.width);
+        let width = (width - 32.).min(960.) - 48.;
+        let beside = ((width + GAP) / (CARD + GAP)).max(1.) as u16;
+        let search = div().relative().child(input(&self.search, cx));
         column()
-            .size_full()
-            .child(
-                main_head(cx)
-                    .child(
-                        div()
-                            .flex_1()
-                            .child(heading(cx.text("approvals.new.title"))),
-                    )
-                    .child(search)
-                    .children(self.draw_owned(cx)),
-            )
-            .child(cards("templates", page(1200.).child(body), cx))
+            .relative()
+            .gap(px(GAP))
+            .child(search.named("find-template"))
+            .children(self.draw_categories(cx))
+            .child(self.draw_groups(beside, cx))
+            .named("chooser")
     }
 }

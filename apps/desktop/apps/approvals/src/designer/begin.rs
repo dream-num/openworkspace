@@ -1,7 +1,7 @@
 //! What a template is designed from: nothing, a starter, or a template there is.
 
 use crate::{
-    edit::list,
+    edit::{list, text},
     model::{Starter, Template},
 };
 use ows_api::Value;
@@ -64,7 +64,8 @@ impl Begin {
             advanced: !starter.simple,
         }
     }
-    pub fn template(template: &Template, copy: bool, cx: &gpui::App) -> Self {
+    /// A template there is, or a copy of one. The quick setup holds what came from a quick starter and still has one step.
+    pub fn template(template: &Template, copy: bool, starters: &[Starter], cx: &gpui::App) -> Self {
         let name = if copy {
             cx.text_with(
                 "approvals.routing.duplicate",
@@ -75,15 +76,24 @@ impl Begin {
             template.name.clone()
         };
         let audience = Some(&template.submitter_audience).filter(|audience| audience.is_object());
+        let mut form = template.form_schema.clone();
+        if copy {
+            // An amount saved without a currency is in dollars, and a copy says so: the server would give it the
+            // organization's.
+            in_currency(&mut form, "USD");
+        }
         let design = json!({
             "name": name, "description": template.description, "category": template.category,
             "scopeDepartmentId": template.scope_department_id.clone().unwrap_or_default(),
             "submitterAudience": audience.cloned().unwrap_or_else(|| json!({ "kind": "everyone" })),
-            "formSchema": template.form_schema, "chainSpec": template.chain_spec,
+            "formSchema": form, "chainSpec": template.chain_spec,
             "specialCases": rules(&template.special_cases), "departmentOverrides": template.department_overrides,
             "reportingBaseFileId": template.reporting_base_file_id.clone().unwrap_or_default(),
             "reportingBaseTableId": template.reporting_base_table_id.clone().unwrap_or_default(),
         });
+        let quick = starters
+            .iter()
+            .any(|starter| starter.slug == template.slug && starter.simple);
         let steps = list(&template.chain_spec, "/nodes").len();
         Self {
             id: (!copy).then(|| template.id.clone()),
@@ -95,8 +105,20 @@ impl Begin {
             },
             design,
             of: format!("{} {}", if copy { "copy" } else { "edit" }, template.id),
-            advanced: steps != 1,
+            advanced: !quick || steps != 1,
         }
+    }
+}
+
+/// Whether a form has an amount in it, and so a currency that amount is in.
+pub fn asks_for_money(form: &Value) -> bool {
+    let money = |field: &Value| matches!(text(field, "/type"), "currency" | "line_items");
+    !text(form, "/amountFieldId").is_empty() || list(form, "/fields").iter().any(money)
+}
+/// A form with the currency its amounts start in. One that names a currency, or asks for no money, stays as it is.
+pub fn in_currency(form: &mut Value, currency: &str) {
+    if text(form, "/defaultCurrency").trim().is_empty() && asks_for_money(form) {
+        form["defaultCurrency"] = currency.into();
     }
 }
 
@@ -122,4 +144,21 @@ pub fn rules(given: &Value) -> Value {
     }
     lay(&mut rules, given);
     rules
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_form_that_asks_for_money_names_its_currency() {
+        let mut form = json!({ "fields": [{ "id": "sum", "type": "currency" }] });
+        in_currency(&mut form, "EUR");
+        assert_eq!(form["defaultCurrency"], "EUR");
+        in_currency(&mut form, "USD");
+        assert_eq!(form["defaultCurrency"], "EUR");
+        let mut plain = json!({ "fields": [{ "id": "title", "type": "short_text" }] });
+        in_currency(&mut plain, "EUR");
+        assert!(plain["defaultCurrency"].is_null());
+    }
 }

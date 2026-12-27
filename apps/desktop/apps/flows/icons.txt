@@ -1,13 +1,19 @@
 # Material Symbols this app draws beside the shared ones.
+play_arrow-fill
 auto_awesome
 back_hand
 bolt
 call_split
 conversion_path
+conversion_path-fill
 dataset
 explore
+explore-fill
 grid_view
+grid_view-fill
 keyboard_arrow_up
+link-fill
 pause_circle
 radio_button_checked
 science
+task_alt-fill

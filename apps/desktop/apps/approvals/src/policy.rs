@@ -2,18 +2,18 @@
 //! copied to, and what changed since a version.
 
 use crate::{
-    designer::{Designer, Kind},
+    designer::{Designer, Kind, help, section, share, wrong},
     edit::{self, is_on, list, text},
     model::{FileList, ReportingSync, TemplateGet},
 };
 use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::Disableable;
 use ows_api::{Value, approvals::TemplateGetInput};
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
     drive::ask_files,
-    parts::{button, column, field, glyph, part, quiet, row, toast, toast_problem},
+    parts::{button, column, field, glyph, icon_button, quiet, row, symbol, toast, toast_problem},
 };
 use serde_json::json;
 
@@ -101,7 +101,6 @@ fn changes(before: &Value, now: &Value, cx: &Context<Designer>) -> Vec<String> {
 
 impl Designer {
     fn draw_rules(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
         const RULES: [Rule; 3] = [
             (
                 "approverIsSubmitter",
@@ -142,11 +141,8 @@ impl Designer {
         ];
         let choices = RULES.map(|(name, title, words)| {
             let path = format!("/specialCases/{name}");
-            field(
-                cx.text(title),
-                self.word(&path, text(&self.design, &path), words, cx),
-                cx,
-            )
+            let rule = self.word(&path, text(&self.design, &path), words, cx);
+            share(1., field(cx.text(title), rule, cx)).min_w(px(200.))
         });
         let hours = [
             ("remindAfterHours", "approvals.special.remindHours"),
@@ -160,21 +156,20 @@ impl Designer {
                 window,
                 cx,
             );
-            field(cx.text(title), line.w(px(110.)), cx)
+            field(cx.text(title), line, cx).flex_none().w(px(160.))
         });
         let action = "/specialCases/timeouts/action";
-        let action = field(
-            cx.text("approvals.author.timeoutAction"),
-            self.word(action, text(&self.design, action), &LATE, cx),
-            cx,
+        let action = share(
+            1.,
+            field(
+                cx.text("approvals.author.timeoutAction"),
+                self.word(action, text(&self.design, action), &LATE, cx),
+                cx,
+            ),
         );
         let number = |name: &str| self.design["specialCases"]["timeouts"][name].as_f64();
         let early = number("escalateAfterHours") <= number("remindAfterHours");
-        let wrong = early.then(|| {
-            div()
-                .text_color(paint.error)
-                .child(cx.text("approvals.author.timing"))
-        });
+        let wrong = early.then(|| wrong(cx.text("approvals.author.timing"), cx));
         let ticks = [
             (
                 "/specialCases/awayDelegate/enabled",
@@ -187,25 +182,16 @@ impl Designer {
         ];
         let ticks =
             ticks.map(|(path, word)| self.tick(path, cx.text(word), is_on(&self.design, path), cx));
+        let line = || row().flex_wrap().items_end().gap(px(10.));
         let body = column()
-            .gap(px(16.))
-            .children(choices)
-            .child(
-                row()
-                    .flex_wrap()
-                    .items_start()
-                    .gap(px(16.))
-                    .children(hours)
-                    .child(action),
-            )
+            .gap(px(10.))
+            .child(help(cx.text("approvals.author.exceptions"), cx))
+            .child(line().children(choices))
+            .child(line().children(hours).child(action))
             .children(wrong)
-            .children(ticks);
-        part(
-            cx.text("approvals.designer.specialCasesHeading"),
-            Some(cx.text("approvals.author.exceptions")),
-            body,
-            cx,
-        )
+            .child(line().min_h(px(36.)).children(ticks));
+        let title = cx.text("approvals.designer.specialCasesHeading");
+        section(title, vec![], body, cx)
     }
 
     /// The name of the file the results go to, which the design knows only by its id.
@@ -220,16 +206,34 @@ impl Designer {
         });
     }
     fn draw_report(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
         let id = text(&self.design, "/reportingBaseFileId").to_owned();
         let title = cx.text("approvals.designer.reportingHeading");
-        let name = match (&self.report_file, id.is_empty()) {
-            (Some(name), false) => name.clone().into(),
-            (_, true) => cx.text("approvals.designer.none"),
-            _ => id.clone().into(),
+        let name: Option<SharedString> = match (&self.report_file, id.is_empty()) {
+            (_, true) => None,
+            (Some(name), false) => Some(name.clone().into()),
+            _ => Some(id.clone().into()),
         };
+        let hint = cx.text("approvals.report.choose");
+        let ink = name.is_none().then_some(paint.on_surface_variant);
+        // The page asks for the id of the file. Here the file is chosen out of Drive and shown by its name.
         let choose = button("report-file")
-            .icon(glyph("table"))
-            .label(cx.text("approvals.report.choose"))
+            .w_full()
+            .px(px(12.))
+            .font_weight(gpui::FontWeight::NORMAL)
+            .child(
+                row()
+                    .w_full()
+                    .gap(px(8.))
+                    .child(symbol("table").size(px(18.)).text_color(paint.primary))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .when_some(ink, |line, ink| line.text_color(ink))
+                            .child(ows_ui::cut::cut(name.unwrap_or(hint))),
+                    ),
+            )
             .on_click(cx.listener(move |_, _, window, cx| {
                 ask_files(
                     title.clone(),
@@ -245,57 +249,61 @@ impl Designer {
                         }
                     },
                 );
-            }))
-            .named("report-file");
+            }));
         let clear = (!id.is_empty()).then(|| {
-            button("no-report-file")
-                .ghost()
-                .label(cx.text("approvals.action.remove"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    // A table is one of its file.
-                    this.change(cx, |design| {
-                        for path in ["/reportingBaseFileId", "/reportingBaseTableId"] {
-                            edit::put(design, path, Some("".into()));
-                        }
-                    });
-                }))
-                .named("no-report-file")
+            icon_button(
+                "no-report-file",
+                "close",
+                cx.text("approvals.action.remove"),
+            )
+            .on_click(cx.listener(|this, _, _, cx| {
+                // A table is one of its file.
+                this.change(cx, |design| {
+                    for path in ["/reportingBaseFileId", "/reportingBaseTableId"] {
+                        edit::put(design, path, Some("".into()));
+                    }
+                });
+            }))
+            .named("no-report-file")
         });
+        let file = row()
+            .gap(px(4.))
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_w_0()
+                    .child(choose)
+                    .named("report-file"),
+            )
+            .children(clear);
         let table = self.line("/reportingBaseTableId", Kind::Text, "", window, cx);
-        let sync = self.id.as_ref().filter(|_| !id.is_empty()).map(|_| {
+        let sync = self.id.as_ref().map(|_| {
             button("sync-report")
                 .icon(glyph("refresh"))
                 .label(cx.text("approvals.designer.syncNow"))
-                .disabled(self.busy)
+                .disabled(self.busy || id.is_empty())
                 .on_click(cx.listener(|this, _, window, cx| this.sync_report(window, cx)))
                 .named("sync-report")
         });
-        let body = column()
-            .gap(px(12.))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(div().child(name))
-                    .child(choose)
-                    .children(clear),
-            )
-            .child(
-                row()
-                    .items_end()
-                    .gap(px(12.))
-                    .child(field(
-                        cx.text("approvals.designer.reportingTableId"),
-                        table.w(px(260.)),
-                        cx,
-                    ))
-                    .children(sync),
-            );
-        part(
-            cx.text("approvals.designer.reportingHeading"),
-            Some(cx.text("approvals.designer.reportingHelp")),
-            body,
-            cx,
-        )
+        let help = quiet(cx.text("approvals.designer.reportingHelp"), cx).text_size(px(14.));
+        let body = column().gap(px(10.)).child(help).child(
+            row()
+                .flex_wrap()
+                .items_end()
+                .gap(px(10.))
+                .child(share(
+                    1.,
+                    field(cx.text("approvals.designer.reportingFile"), file, cx),
+                ))
+                .child(share(
+                    1.,
+                    field(cx.text("approvals.designer.reportingTableId"), table, cx),
+                ))
+                .children(sync),
+        );
+        let title = cx.text("approvals.designer.reportingHeading");
+        section(title, vec![], body, cx)
     }
     fn sync_report(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mut input =
@@ -376,12 +384,8 @@ impl Designer {
             .child(field(cx.text("approvals.routing.compare"), choose, cx))
             .children(same)
             .child(column().gap(px(4.)).children(changes));
-        Some(part(
-            cx.text("approvals.designer.versionsHeading"),
-            None,
-            body,
-            cx,
-        ))
+        let title = cx.text("approvals.designer.versionsHeading");
+        Some(section(title, vec![], body, cx))
     }
 
     pub fn draw_rest(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<Div> {

@@ -11,7 +11,7 @@ use crate::{
 };
 use gpui::{
     App, Context, Div, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Pixels,
-    Render, ScrollHandle, Subscription, Window, div, prelude::*, px,
+    Render, ScrollHandle, Subscription, Window, div, prelude::*, px, relative,
 };
 use ows_api::approvals as api;
 use ows_ui::{
@@ -19,15 +19,14 @@ use ows_ui::{
     money::money,
     open_link,
     palette::Paint,
-    parts::{Ask, chip, column, confirm, measured, quiet, row, toast, toast_problem},
-    people::person,
+    parts::{Ask, chip, column, measured, quiet, row, toast, toast_note, toast_problem},
 };
 use std::collections::BTreeSet;
 
-/// How many lines a page has.
-const PAGE: i64 = 50;
-/// From how much room on a line has columns.
-const ROOMY: f32 = 940.;
+/// How many requests a page has.
+const PAGE: i64 = 100;
+/// From how much room on the filters stand over the list all the time.
+const ROOMY: f32 = 760.;
 
 /// The person opens a request of a template.
 pub struct Opened(pub String);
@@ -35,10 +34,15 @@ pub struct Opened(pub String);
 pub struct Inbox {
     about: Entity<About>,
     view: &'static str,
+    /// Whether it stands inside Studio, where it holds what waits for the person now.
+    inside: bool,
     /// Whether it lists the records of an administrator instead of what concerns the person.
     records: bool,
     filter: Entity<Filter>,
+    /// Whether the filters are shown where there is no room for them all the time.
     narrowing: bool,
+    /// Whether the list is summed up.
+    summed: bool,
     items: Loaded<Vec<HubItem>>,
     more: bool,
     page: i64,
@@ -46,7 +50,7 @@ pub struct Inbox {
     chosen: Option<BTreeSet<String>>,
     open: Option<String>,
     busy: bool,
-    /// Whether there is room for columns.
+    /// Whether there is room for the filters.
     roomy: bool,
     turn: usize,
     focus: FocusHandle,
@@ -54,16 +58,20 @@ pub struct Inbox {
     _heard: [Subscription; 3],
 }
 impl EventEmitter<Opened> for Inbox {}
+/// Said when a new request is to be written.
+pub struct Begin;
+impl EventEmitter<Begin> for Inbox {}
 
 /// The ground and the ink of a state.
 pub fn state_colors(state: &str, paint: &Paint) -> (gpui::Hsla, gpui::Hsla) {
     match state {
-        "pending" | "active" => (paint.warning_container, paint.on_warning_container),
+        "pending" | "active" => (paint.primary_container, paint.on_primary_container),
+        "returned" => (paint.warning_container, paint.on_warning_container),
         "approved" | "auto_passed" | "published" => {
             (paint.success_container, paint.on_success_container)
         }
         "declined" | "expired" => (paint.error_container, paint.on_error_container),
-        _ => (paint.surface_container_high, paint.on_surface_variant),
+        _ => (paint.surface_tonal, paint.on_surface_variant),
     }
 }
 pub fn state_chip(state: &str, cx: &App) -> Div {
@@ -72,16 +80,8 @@ pub fn state_chip(state: &str, cx: &App) -> Div {
 }
 
 /// How far a request came, for those who may know no more than that.
-pub fn stages(progress: &Progress, cx: &App) -> Div {
+pub fn stages(progress: &Progress, votes_shown: bool, cx: &App) -> Div {
     let paint = cx.paint();
-    let dots = (1..=progress.total.min(12)).map(|stage| {
-        let ground = if stage <= progress.current {
-            paint.primary
-        } else {
-            paint.outline_variant
-        };
-        div().h(px(4.)).flex_1().rounded_full().bg(ground)
-    });
     let stage = cx.text_with(
         "approvals.progress.stage",
         &[
@@ -89,22 +89,54 @@ pub fn stages(progress: &Progress, cx: &App) -> Div {
             ("total", progress.total.into()),
         ],
     );
-    let votes = (progress.required > 1).then(|| {
-        let given = [
-            ("approved", progress.approved.into()),
-            ("required", progress.required.into()),
-        ];
-        quiet(cx.text_with("approvals.progress.votes", &given), cx)
-    });
-    column()
-        .gap(px(4.))
-        .child(row().gap(px(4.)).children(dots))
-        .child(row().gap(px(8.)).child(quiet(stage, cx)).children(votes))
+    let given = [
+        ("approved", progress.approved.into()),
+        ("required", progress.required.into()),
+    ];
+    let votes = cx.text_with("approvals.progress.votes", &given);
+    let bar = div()
+        .flex_1()
+        .min_w(px(80.))
+        .h(px(8.))
+        .rounded_full()
+        .bg(paint.surface_container_high)
+        .child(
+            div()
+                .h_full()
+                .w(relative(way(progress)))
+                .rounded_full()
+                .bg(paint.primary),
+        );
+    row()
+        .flex_wrap()
+        .gap(px(10.))
+        .child(quiet(stage, cx))
+        .child(bar)
+        .children(votes_shown.then(|| quiet(votes, cx)))
+}
+/// How much of its way a request has behind it: its stages, and of the one it is in the votes it has.
+fn way(progress: &Progress) -> f32 {
+    let votes = progress.approved as f32 / progress.required.max(1) as f32;
+    let done = (progress.current - 1) as f32 + votes;
+    (done / progress.total.max(1) as f32).clamp(0., 1.)
 }
 
 impl Inbox {
     pub fn new(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let filter = cx.new(|cx| Filter::new(about.clone(), window, cx));
+        Self::with(filter, false, about, cx)
+    }
+    /// What waits for the person, as a place of Studio.
+    pub fn inside(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let filter = cx.new(|cx| Filter::pending(about.clone(), window, cx));
+        Self::with(filter, true, about, cx)
+    }
+    fn with(
+        filter: Entity<Filter>,
+        inside: bool,
+        about: Entity<About>,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let heard = [
             cx.follow(
                 &[
@@ -124,9 +156,11 @@ impl Inbox {
         let mut this = Self {
             about,
             view: "awaiting_me",
+            inside,
             records: false,
             filter,
             narrowing: false,
+            summed: false,
             items: Loaded::Waiting,
             more: false,
             page: 0,
@@ -143,13 +177,30 @@ impl Inbox {
         this
     }
 
-    pub fn show(&mut self, view: &'static str, records: bool, cx: &mut Context<Self>) {
+    pub fn show(
+        &mut self,
+        view: &'static str,
+        records: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.view == view && self.records == records {
             return;
         }
-        (self.view, self.records) = (view, records);
-        self.page = 0;
-        self.renew(cx);
+        // The records are narrowed by themselves, and so are the lists of the person.
+        let apart = self.records != records;
+        self.keep(view, records, cx);
+        if apart && self.filter.update(cx, |filter, cx| filter.count(cx)) > 0 {
+            self.filter
+                .update(cx, |filter, cx| filter.clear(window, cx));
+        } else {
+            self.renew(cx);
+        }
+    }
+    fn keep(&mut self, view: &'static str, records: bool, cx: &mut Context<Self>) {
+        (self.view, self.records, self.page) = (view, records, 0);
+        self.filter
+            .update(cx, |filter, cx| filter.of_records(records, cx));
     }
     /// Lists what a line of a report counted.
     pub fn show_counted(
@@ -158,9 +209,13 @@ impl Inbox {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        (self.view, self.records, self.narrowing) = ("all", true, true);
+        self.keep("all", true, cx);
         self.filter
             .update(cx, |this, cx| this.set(filter, window, cx));
+    }
+    /// Which list it is, and whether of the records.
+    pub fn stands(&self) -> (&'static str, bool) {
+        (self.view, self.records)
     }
     pub fn open(&self) -> Option<&str> {
         self.open.as_deref()
@@ -184,6 +239,8 @@ impl Inbox {
         Some(item.id.clone())
     }
     pub fn set_open(&mut self, open: Option<String>, cx: &mut Context<Self>) {
+        // Beside a request nothing is chosen: what is decided there is that one.
+        self.chosen = self.chosen.take().filter(|_| open.is_none());
         self.open = open;
         cx.notify();
     }
@@ -229,19 +286,13 @@ impl Inbox {
         }
     }
 
-    fn draw_narrowing(&self, cx: &App) -> Option<Div> {
-        self.narrowing.then(|| {
-            div()
-                .flex_none()
-                .px(px(16.))
-                .py(px(8.))
-                .border_b_1()
-                .border_color(cx.paint().outline_variant)
-                .child(self.filter.clone())
-        })
-    }
     pub fn items(&self) -> &[HubItem] {
         self.items.ready().map_or(&[], Vec::as_slice)
+    }
+    /// Those that can be opened, which are the ones beside an open request.
+    pub fn short(&self) -> impl Iterator<Item = &HubItem> {
+        let whole = |item: &&HubItem| item.progress_only.is_none();
+        self.items().iter().filter(whole)
     }
 
     fn open_item(&mut self, item: &HubItem, window: &mut Window, cx: &mut Context<Self>) {
@@ -278,7 +329,7 @@ impl Inbox {
         };
         if let Some(id) = to.and_then(|to| ids.get(to)) {
             if let Some(line) = self.items().iter().position(|item| item.id == *id) {
-                self.scroll.scroll_to_item(line);
+                self.scroll.scroll_to_item(self.over() + line);
             }
             cx.emit(Opened(id.clone()));
         }
@@ -291,41 +342,50 @@ impl Inbox {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let (title, who) = (item.title.clone(), item.requester.name.clone());
-        decide::ask(
+        // What a request of a template or a file is about is read before it is decided. The rest says it on its card.
+        if !matches!(item.kind.as_str(), "template" | "file") {
+            return self.decide(&item, approve, window, cx);
+        }
+        let asked = item.clone();
+        decide::ask_line(&asked, approve, window, cx, move |this, window, cx| {
+            this.decide(&item, approve, window, cx)
+        });
+    }
+    fn decide(
+        &mut self,
+        item: &HubItem,
+        approve: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if std::mem::replace(&mut self.busy, true) {
+            return;
+        }
+        cx.notify();
+        let read = matches!(item.kind.as_str(), "template" | "file");
+        decide::send(
+            item,
             approve,
-            &title,
-            &who,
+            "",
             window,
             cx,
-            move |this, note, window, cx| {
-                this.busy = true;
-                cx.notify();
-                decide::send(
-                    &item,
-                    approve,
-                    &note,
-                    window,
-                    cx,
-                    move |this, answer, window, cx| {
-                        this.busy = false;
-                        match answer {
-                            Ok(()) => {
-                                let done = if approve {
-                                    "approvals.notice.approved"
-                                } else {
-                                    "approvals.notice.declined"
-                                };
-                                toast(cx.text(done), window, cx);
-                            }
-                            Err(error) if decide::moved_on(&error) => {
-                                toast(cx.text("approvals.notice.changed"), window, cx);
-                            }
-                            Err(error) => toast_problem(&error, window, cx),
-                        }
-                        this.decided(cx);
-                    },
-                );
+            move |this, answer, window, cx| {
+                this.busy = false;
+                match answer {
+                    Ok(()) => {
+                        let done = if approve {
+                            "approvals.notice.approved"
+                        } else {
+                            "approvals.notice.declined"
+                        };
+                        toast(cx.text(done), window, cx);
+                    }
+                    Err(error) if read && decide::moved_on(&error) => {
+                        toast_note(cx.text("approvals.notice.changed"), window, cx);
+                    }
+                    Err(error) => toast_problem(&error, window, cx),
+                }
+                this.decided(cx);
             },
         );
     }
@@ -349,45 +409,17 @@ impl Inbox {
         let count = [("count", items.len().into())];
         let title = cx.text_with("approvals.batch.title", &count);
         let (view, listed) = (cx.entity(), items.clone());
-        Ask::new(title, cx.text_with("approvals.batch.approve", &count))
+        Ask::new(title, cx.text("approvals.decision.confirmApprove"))
             .careful()
             .open(
                 move |_, cx| {
-                    let lines = listed.iter().map(|item| {
-                        let sum = item
-                            .amount
-                            .map(|sum| money(sum, item.currency.as_deref(), cx));
-                        row()
-                            .gap(px(8.))
-                            .flex_none()
-                            .child(person(
-                                &item.requester.id,
-                                item.requester.name.clone(),
-                                None,
-                                24.,
-                                cx,
-                            ))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .truncate()
-                                    .child(ows_ui::cut::cut(item.title.clone())),
-                            )
-                            .child(quiet(item.requester.name.clone(), cx))
-                            .children(sum)
-                    });
+                    let lines = listed.iter().map(|item| draw_asked(item, cx));
                     column()
+                        .id("batch")
                         .gap(px(12.))
-                        .child(quiet(cx.text("approvals.batch.hears"), cx))
-                        .child(
-                            column()
-                                .id("batch")
-                                .gap(px(8.))
-                                .max_h(px(300.))
-                                .overflow_y_scroll()
-                                .children(lines),
-                        )
+                        .max_h(px(360.))
+                        .overflow_y_scroll()
+                        .children(lines)
                         .into_any_element()
                 },
                 move |window, cx| {
@@ -426,17 +458,8 @@ impl Inbox {
             }
             if !failures.is_empty() {
                 let names = failures.join(", ");
-                let lead =
-                    cx.text_with("approvals.batch.fail", &[("names", names.as_str().into())]);
-                confirm(
-                    cx.text("approvals.batch.failed"),
-                    lead,
-                    cx.text("approvals.action.close"),
-                    false,
-                    |_, _| {},
-                    window,
-                    cx,
-                );
+                let names = [("names", names.as_str().into())];
+                toast_note(cx.text_with("approvals.batch.fail", &names), window, cx);
             }
             this.decided(cx);
         });
@@ -460,7 +483,6 @@ impl Render for Inbox {
                 cx.notify();
             }
         };
-        let narrowing = self.draw_narrowing(cx);
         column()
             .id("inbox")
             .track_focus(&self.focus)
@@ -469,15 +491,60 @@ impl Render for Inbox {
             .size_full()
             .child(measured(room, cx))
             .child(self.draw_head(cx))
-            .children(narrowing)
-            .child(div().flex_1().min_h_0().child(self.draw_list(cx)))
-            .children(self.draw_pages(cx))
-            .children(self.draw_sums(cx))
-            .children(self.draw_chosen(cx))
+            .child(self.draw_list(cx))
     }
+}
+
+/// One of the requests that are approved together, as the question says it.
+fn draw_asked(item: &HubItem, cx: &App) -> Div {
+    let version = item
+        .file_version_number
+        .map(|version| cx.text_with("approvals.fileVersion", &[("version", version.into())]));
+    let sum = item
+        .amount
+        .map(|sum| money(sum, item.currency.as_deref(), cx));
+    let facts = [Some(item.requester.name.clone().into()), version, sum];
+    let facts: Vec<_> = facts.into_iter().flatten().collect();
+    let facts = facts.join(" \u{b7} ");
+    let step = item.current_step_label.clone();
+    row()
+        .flex_none()
+        .items_start()
+        .gap(px(8.))
+        .child(div().flex_none().child("\u{2022}"))
+        .child(
+            column()
+                .min_w_0()
+                .child(
+                    div()
+                        .font_weight(gpui::FontWeight::BOLD)
+                        .child(item.title_in(cx)),
+                )
+                .child(div().child(facts))
+                .children(step.map(|step| quiet(step, cx).text_size(px(12.)))),
+        )
 }
 
 /// A route of this app.
 pub fn place(part: &str) -> Route {
     Route::of(["approvals", part])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bar_grows_with_each_vote() {
+        let progress = |current, approved| Progress {
+            current,
+            total: 2,
+            approved,
+            required: 2,
+        };
+        assert_eq!(way(&progress(1, 0)), 0.);
+        assert_eq!(way(&progress(1, 1)), 0.25);
+        assert_eq!(way(&progress(2, 1)), 0.75);
+        assert_eq!(way(&Progress::default()), 0.);
+    }
 }

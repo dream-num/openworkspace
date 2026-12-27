@@ -2,9 +2,34 @@
 //! written here, after the contract in `platform/core/src/approvals.ts`. A template's form and route are kept as they
 //! came besides, so that whoever changes one part leaves the others alone.
 
+use gpui::{App, SharedString};
 use ows_api::{Capability, Value, approvals as api};
+use ows_ui::Words;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Map;
+
+impl HubItem {
+    /// The request behind the approval of a file, where the person can decide it there.
+    pub fn review(&self) -> Option<&String> {
+        let theirs = self.kind == "file" && self.can_decide && self.actionable_step_id.is_some();
+        self.ap3_request_id.as_ref().filter(|_| theirs)
+    }
+    pub fn title_in(&self, cx: &App) -> SharedString {
+        self.say(&self.title, cx)
+    }
+    pub fn summary_in(&self, cx: &App) -> SharedString {
+        self.say(self.summary.as_deref().unwrap_or_default(), cx)
+    }
+    /// What an agent wants to do is named by its capability, which the workspace has words for.
+    fn say(&self, text: &str, cx: &App) -> SharedString {
+        let id = text.strip_prefix("workspace.capability.").unwrap_or(text);
+        let is_name = id.contains('.') && !id.contains(char::is_whitespace);
+        (self.kind == "agent" && is_name)
+            .then(|| cx.language().text_if(&format!("notices.capability.{id}")))
+            .flatten()
+            .unwrap_or_else(|| text.to_owned().into())
+    }
+}
 
 /// The answers to a form, by the ids of its fields.
 pub type Answers = Map<String, Value>;
@@ -203,6 +228,7 @@ shapes! {
         user_id: String,
         name: String,
         role_name: Option<String>,
+        on_behalf_of_user_id: Option<String>,
         on_behalf_of_name: Option<String>,
     }
     Decision {
@@ -210,6 +236,7 @@ shapes! {
         user_name: Option<String>,
         decision: String,
         comment: Option<String>,
+        on_behalf_of_user_id: Option<String>,
         on_behalf_of_name: Option<String>,
         decided_by_agent: Option<Named>,
         decided_at: i64,
@@ -265,6 +292,7 @@ shapes! {
         approval_limit: Option<Money>,
         /// `template` where the limit is the template's own, `general` where it is the role's.
         limit_source: Option<String>,
+        delegated_from_user_id: Option<String>,
         delegated_from_name: Option<String>,
     }
     Money { amount: f64, currency: String, }
@@ -281,6 +309,8 @@ shapes! {
         can_edit: bool,
         status: String,
         active_version: i64,
+        /// The currency a new request starts in where people choose one.
+        request_currency: Option<String>,
         scope_department_id: Option<String>,
         department_overrides: Vec<Value>,
         submitter_audience: Value,
@@ -335,7 +365,14 @@ shapes! {
         holders: Vec<String>,
         version: Option<i64>,
     }
-    Design { name: String, form_schema: Value, chain_spec: Value, special_cases: Value, submitter_audience: Value, }
+    Design {
+        name: String,
+        form_schema: Value,
+        chain_spec: Value,
+        special_cases: Value,
+        submitter_audience: Value,
+        department_overrides: Option<Vec<Value>>,
+    }
     Issue { severity: String, code: String, message: String, node_id: Option<String>, }
 
     Catalog {
@@ -405,7 +442,15 @@ shapes! {
         currency: Option<String>,
     }
     DepartmentList { departments: Vec<Department>, }
-    Department { id: String, name: String, display_path: Option<String>, }
+    Department {
+        id: String,
+        name: String,
+        display_path: Option<String>,
+        parent_id: Option<String>,
+        code: Option<String>,
+        heads: Vec<Head>,
+    }
+    Head { member_id: String, name: Option<String>, picture: Option<String>, }
     Member { user_id: String, name: String, }
 
     /// A form: its fields, and the pages they are on where it has several.

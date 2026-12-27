@@ -14,16 +14,19 @@ use gpui::{
     AnyElement, App, Context, Entity, EventEmitter, IntoElement, Render, SharedString,
     Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, input::InputState};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::approvals as api;
+use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, files,
+    Calls, Loaded, Named, When, Words,
+    fields::problem,
+    files,
     money::number,
     parts::{
-        Ask, Worded, column, confirm, failed, field, glyph, heading, input, main_head, quiet, row,
-        small_button, toast_problem, waiting_rows,
+        Ask, Waits, Worded, column, confirm, failed, field, glyph, heading, input, main_head,
+        measured, quiet, small_button, toast_problem, waiting_rows,
     },
-    pick::choice_button,
+    pick::choice_field,
     pieces::page,
 };
 
@@ -73,8 +76,12 @@ pub struct Analytics {
     wanted: Option<String>,
     turn: usize,
     busy: bool,
+    /// Whether the numbers of a line stand under its name.
+    narrow: bool,
     _heard: [Subscription; 2],
 }
+/// Up to how wide a place they do.
+const NARROW: f32 = 740.;
 impl EventEmitter<Requests> for Analytics {}
 
 /// The name of a line; what was removed or never given has none.
@@ -85,10 +92,6 @@ fn label(row: &Measure, group: Group, cx: &App) -> SharedString {
         _ => "approvals.noDepartment",
     };
     match group {
-        Trend => row.id.parse().map_or_else(
-            |_| row.name.clone().into(),
-            |date| cx.clock().date_of(date).into(),
-        ),
         _ if row.name.is_empty() => cx.text(none),
         _ => row.name.trim_start_matches('/').to_owned().into(),
     }
@@ -158,6 +161,7 @@ impl Analytics {
             wanted,
             turn: 0,
             busy: false,
+            narrow: false,
             _heard: heard,
         };
         this.read(cx);
@@ -210,27 +214,34 @@ impl Analytics {
         let fields = cx.new(|cx| Fields {
             name: cx.new(|cx| InputState::new(window, cx)),
             frequency: "off".into(),
+            busy: false,
+            error: None,
         });
-        fields
-            .read(cx)
-            .name
-            .clone()
-            .update(cx, |name, cx| name.focus(window, cx));
+        let name = fields.read(cx).name.clone();
+        name.update(cx, |name, cx| name.focus(window, cx));
         let (view, drawn, asked) = (cx.entity(), fields.clone(), fields.clone());
         Ask::new(
             cx.text("approvals.report.save"),
             cx.text("approvals.action.save"),
         )
-        .width(460.)
-        .ready(move |cx| !asked.read(cx).name.read(cx).value().trim().is_empty())
+        .width(640.)
+        .ready(move |cx| {
+            let fields = asked.read(cx);
+            !fields.busy && !fields.name.read(cx).value().trim().is_empty()
+        })
         .open(
             move |_, _| drawn.clone().into_any_element(),
             move |window, cx| {
-                let fields = fields.read(cx);
-                let (name, frequency) = (
-                    fields.name.read(cx).value().trim().to_owned(),
-                    fields.frequency.clone(),
-                );
+                let known = fields.read(cx);
+                // The page takes as many characters.
+                let name = known.name.read(cx).value();
+                let name: String = name.trim().chars().take(80).collect();
+                let frequency = known.frequency.clone();
+                fields.update(cx, |fields, cx| {
+                    (fields.busy, fields.error) = (true, None);
+                    cx.notify();
+                });
+                let fields = fields.downgrade();
                 view.update(cx, |this, cx| {
                     let filter = this.filter.update(cx, |filter, cx| filter.counted(cx));
                     let input = api::ReportSaveInput {
@@ -239,9 +250,22 @@ impl Analytics {
                         filter: Some(filter),
                         ..Default::default()
                     };
-                    this.keep(input, window, cx);
+                    let then =
+                        move |refused: Option<&CallError>, window: &mut Window, cx: &mut App| {
+                            let Some(error) = refused else {
+                                window.close_dialog(cx);
+                                return;
+                            };
+                            let words = cx.problem(error);
+                            let _ = fields.update(cx, |fields, cx| {
+                                (fields.busy, fields.error) = (false, Some(words));
+                                cx.notify();
+                            });
+                        };
+                    this.keep(input, then, window, cx);
                 });
-                true
+                // It closes once the workspace has it.
+                false
             },
             window,
             cx,
@@ -263,13 +287,25 @@ impl Analytics {
                     remove: Some(id.clone()),
                     ..Default::default()
                 };
-                view.update(cx, |this, cx| this.keep(input, window, cx));
+                let then = |refused: Option<&CallError>, window: &mut Window, cx: &mut App| {
+                    if let Some(error) = refused {
+                        toast_problem(error, window, cx);
+                    }
+                };
+                view.update(cx, |this, cx| this.keep(input, then, window, cx));
             },
             window,
             cx,
         );
     }
-    fn keep(&mut self, input: api::ReportSaveInput, window: &mut Window, cx: &mut Context<Self>) {
+    /// Keeps a report, or lets go of one. `then` hears what was refused, if it was.
+    fn keep(
+        &mut self,
+        input: api::ReportSaveInput,
+        then: impl FnOnce(Option<&CallError>, &mut Window, &mut App) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(revision) = self.report.ready().map(|report| report.revision) else {
             return;
         };
@@ -282,8 +318,9 @@ impl Analytics {
                 Ok(saved) => {
                     this.preset = if removes { String::new() } else { saved.id };
                     this.read(cx);
+                    then(None, window, cx);
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => then(Some(&error), window, cx),
             },
         );
     }
@@ -389,6 +426,8 @@ impl Analytics {
 struct Fields {
     name: Entity<InputState>,
     frequency: String,
+    busy: bool,
+    error: Option<SharedString>,
 }
 impl Render for Fields {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -396,7 +435,7 @@ impl Render for Fields {
         let choices = FREQUENCIES
             .map(|(id, word)| (id.to_owned(), cx.text(word)))
             .into();
-        let often = choice_button(
+        let often = choice_field(
             "frequency",
             &self.frequency,
             choices,
@@ -414,12 +453,9 @@ impl Render for Fields {
         column()
             .gap(px(16.))
             .child(field(cx.text("approvals.report.title"), name, cx))
-            .child(field(
-                cx.text("approvals.report.digest"),
-                row().child(often),
-                cx,
-            ))
-            .child(quiet(cx.text("approvals.report.private"), cx))
+            .child(field(cx.text("approvals.report.digest"), often, cx))
+            .child(quiet(cx.text("approvals.report.private"), cx).text_size(px(14.)))
+            .children(self.error.clone().map(|words| problem(words, cx)))
     }
 }
 
@@ -457,6 +493,7 @@ impl Render for Analytics {
         }
         // The report is taken out while it is drawn, for what draws it asks the page as well.
         let report = std::mem::replace(&mut self.report, Loaded::Waiting);
+        let controls = self.draw_controls(report.ready(), cx);
         let body: AnyElement = match &report {
             Loaded::Waiting => waiting_rows(8).into_any_element(),
             Loaded::Failed(error) => {
@@ -466,24 +503,34 @@ impl Render for Analytics {
             Loaded::Ready(report) => self.draw_report(report, cx).into_any_element(),
         };
         self.report = report;
+        let filter = self.open.then(|| self.filter.clone());
+        let wide = measured(
+            |this: &mut Self, size, cx| {
+                let narrow = size.width <= px(NARROW);
+                if std::mem::replace(&mut this.narrow, narrow) != narrow {
+                    cx.notify();
+                }
+            },
+            cx,
+        );
         let page = page(1200.)
-            .child(
-                div()
-                    .text_color(cx.paint().on_surface_variant)
-                    .child(cx.text("approvals.report.lead")),
-            )
+            .child(div().relative().w_full().child(wide))
+            .child(quiet(cx.text("approvals.report.lead"), cx).text_size(px(14.)))
+            .child(controls)
+            .children(filter)
+            .child(self.draw_wait(cx))
             .child(body);
         let export = small_button("export")
             .icon(glyph("download"))
             .worded(cx.text("approvals.report.export"))
-            .disabled(!there)
+            .disabled(!there || self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.export(window, cx)))
             .named("export");
         let save = small_button("save-report")
             .primary()
             .icon(glyph("add"))
             .worded(cx.text("approvals.report.save"))
-            .disabled(!there)
+            .waits(!there || self.busy, cx)
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
             .named("save-report");
         column()

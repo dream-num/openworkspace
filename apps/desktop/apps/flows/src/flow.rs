@@ -1,14 +1,18 @@
 //! A flow as the workspace has it. Its definition is kept as it was written: a field this client does not know, from a
 //! program or a newer page, goes back with the rest.
 
-use gpui::{Context, Subscription, Window};
+use gpui::{App, AppContext, Context, Entity, Subscription, Window};
+use gpui_component::WindowExt;
 use ows_api::{
     Capability,
     automation::{self, flow_get::Flow as View},
 };
-use ows_ui::{CallError, Calls, News, Route, Workspace, open};
+use ows_ui::{
+    CallError, Calls, News, Route, Words, Workspace, open,
+    parts::{toast_problem, toast_with},
+};
 use serde_json::{Value, json};
-use std::{marker::PhantomData, ops::Deref};
+use std::{marker::PhantomData, ops::Deref, time::Duration};
 
 /// A capability with its plain values, for those that carry definitions.
 pub struct Plain<C>(PhantomData<C>);
@@ -92,6 +96,24 @@ pub fn needs_review(definition: &Value) -> bool {
             .any(|node| node.capability() == Some("automation.announcement.review"))
 }
 
+/// Whether someone looks after the flows that run as the organization.
+pub fn manages(me: &ows_api::admin::MeOutput) -> bool {
+    const DUTIES: [&str; 2] = ["automation.flows.manage", "admin.services.manage"];
+    me.is_unrestricted_admin
+        || me
+            .privileges
+            .iter()
+            .any(|own| DUTIES.contains(&own.as_str()))
+}
+
+/// Whether it hears what is for its person alone, so that it runs as them and never as the organization.
+pub fn is_personal(definition: &Value) -> bool {
+    let marked = definition.pointer("/document/metadata/onlyRunnerEvents");
+    let event = definition.pointer("/schedule/on/one/with/type");
+    marked == Some(&Value::Bool(true))
+        || event.and_then(Value::as_str) == Some("identity.platform.ownmention.received")
+}
+
 /// A flow from nothing: a person runs it, and it has no steps yet.
 pub fn empty(title: &str) -> Value {
     json!({
@@ -141,9 +163,60 @@ pub fn create<V: 'static>(
         match answer {
             Ok(flow) => {
                 let id = flow["id"].as_str().unwrap_or_default();
+                // The dialog it was asked for in, if any, would lie over the flow.
+                window.close_dialog(cx);
                 open(Route::of(["flows", "f", id]), window, cx);
             }
             Err(error) => failed(this, error, window, cx),
         }
     });
+}
+
+/// How long to wait before looking again.
+const SOON: Duration = Duration::from_millis(300);
+
+/// What brings a flow back that was moved to the trash.
+struct Trashed {
+    id: String,
+}
+impl Trashed {
+    /// Has the lists read again once the flow is back in them, which is a moment after its file is. `held` keeps this
+    /// until then.
+    fn seek(&mut self, tries: usize, held: Entity<Self>, cx: &mut Context<Self>) {
+        let all = json!({ "format": "document" });
+        cx.call::<Plain<automation::FlowList>>(all, move |gone, answer, cx| {
+            let flows = answer.unwrap_or_default();
+            let mut flows = flows.as_array().into_iter().flatten();
+            if flows.any(|flow| flow["id"] == *gone.id) {
+                Workspace::hub(cx).update(cx, |_, cx| cx.emit(News::Reread));
+            } else if tries > 0 {
+                cx.spawn(async move |gone, cx| {
+                    cx.background_executor().timer(SOON).await;
+                    let _ = gone.update(cx, |gone, cx| gone.seek(tries - 1, held, cx));
+                })
+                .detach();
+            }
+        });
+    }
+}
+/// Says that a flow went to the trash, with the way back: nobody was asked before.
+pub fn trashed(id: String, window: &mut Window, cx: &mut App) {
+    let gone = cx.new(|_| Trashed { id });
+    let back = move |window: &mut Window, cx: &mut App| {
+        // The message goes when its button is pressed: until the answer is there this holds itself.
+        let held = gone.clone();
+        gone.update(cx, |gone, cx| {
+            let ask = json!({ "id": gone.id });
+            cx.work_in(
+                window,
+                move |api| api.call_value("drive.file.restore", &ask),
+                move |gone, answer, window, cx| match answer {
+                    Ok(_) => gone.seek(20, held, cx),
+                    Err(error) => toast_problem(&error, window, cx),
+                },
+            );
+        });
+    };
+    let (said, undo) = (cx.text("flows.trash.said"), cx.text("ui.undo"));
+    toast_with(said, undo, back, window, cx);
 }

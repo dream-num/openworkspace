@@ -5,19 +5,34 @@ use crate::{
     model::{Cover, DelegateGet},
 };
 use gpui::{
-    App, AppContext, Context, Entity, EventEmitter, IntoElement, Render, Subscription, Window, div,
-    prelude::*, px,
+    App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render, Subscription, Window,
+    div, prelude::*, px,
 };
 use gpui_component::checkbox::Checkbox;
 use ows_api::approvals as api;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{column, field, pointed, quiet},
+    parts::{column, pointed, quiet, row},
     pick::{Chosen, People, Someone},
 };
 
 /// Said when anything about it changed.
 pub struct Changed;
+
+/// A box to tick, with the room to press it.
+fn line(tick: impl IntoElement) -> Div {
+    row().flex_none().min_h(px(40.)).child(tick)
+}
+/// What stands around the choices of a cover.
+pub fn around(cx: &App) -> Div {
+    column()
+        .gap(px(6.))
+        .px(px(14.))
+        .py(px(8.))
+        .border_1()
+        .border_color(cx.paint().outline_variant)
+        .rounded(px(8.))
+}
 
 /// Which requests are covered: all of them or those of some templates, and whether those that wait already are too.
 pub struct Scope {
@@ -64,7 +79,7 @@ impl Render for Scope {
                         cx.emit(Changed);
                         cx.notify();
                     }));
-                pointed(tick, format!("cover {name}"))
+                line(pointed(tick, format!("cover {name}")))
             });
             let ticks: Vec<_> = ticks.collect();
             let none = self
@@ -72,10 +87,9 @@ impl Render for Scope {
                 .then(|| quiet(cx.text("approvals.cover.choose"), cx));
             column()
                 .id("templates")
-                .max_h(px(180.))
+                .max_h(px(184.))
                 .overflow_y_scroll()
                 .pl(px(24.))
-                .gap(px(6.))
                 .children(ticks)
                 .children(none)
         });
@@ -88,10 +102,10 @@ impl Render for Scope {
                 cx.notify();
             }));
         column()
-            .gap(px(8.))
-            .child(pointed(limited, "cover-limit"))
+            .gap(px(6.))
+            .child(line(pointed(limited, "cover-limit")))
             .children(templates)
-            .child(pointed(pending, "cover-pending"))
+            .child(line(pointed(pending, "cover-pending")))
     }
 }
 
@@ -173,6 +187,7 @@ impl Render for LeaveCover {
         let paint = cx.paint();
         let tick = Checkbox::new("cover")
             .label(cx.text("approvals.cover.title"))
+            .font_weight(ows_ui::MEDIUM)
             .checked(self.on)
             .on_click(cx.listener(|this, on: &bool, _, cx| {
                 this.on = *on;
@@ -185,27 +200,18 @@ impl Render for LeaveCover {
                 .child(self.person.clone())
                 .named("cover-person");
             column()
-                .gap(px(8.))
-                .child(quiet(cx.text("approvals.cover.hint"), cx))
+                .gap(px(6.))
+                .child(quiet(cx.text("approvals.cover.hint"), cx).text_size(px(13.)))
                 .children(self.taken.then(|| {
                     div()
                         .text_color(paint.error)
                         .child(cx.text("approvals.cover.conflict"))
                 }))
-                .child(field(
-                    cx.text("approvals.delegation.delegatePerson"),
-                    person,
-                    cx,
-                ))
+                .child(person)
                 .child(self.scope.clone())
         });
-        column()
-            .gap(px(8.))
-            .p(px(12.))
-            .border_1()
-            .border_color(paint.outline_variant)
-            .rounded(px(8.))
-            .child(pointed(tick, "cover"))
+        around(cx)
+            .child(line(pointed(tick, "cover")))
             .children(rest)
     }
 }

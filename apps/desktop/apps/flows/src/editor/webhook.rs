@@ -3,33 +3,33 @@
 
 use super::{
     Editor,
-    form::{hint, labeled, link, wrong},
+    form::{hint, labeled, round, waits_to_choose, wrong},
+    sides::SAID,
+    text::{OWN, frame},
 };
 use crate::{
     draw::{entered, offered},
-    flow::Plain,
+    flow::{Plain, manages},
     model::schedule::metadata,
+    words,
 };
 use gpui::{
     AppContext, ClipboardItem, Context, Div, Entity, EventEmitter, Render, SharedString, Window,
     div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
+    Disableable, Sizable,
     button::ButtonVariants,
     checkbox::Checkbox,
-    input::{InputEvent, InputState, TextareaState},
+    input::{InputEvent, InputState, Textarea, TextareaState},
 };
 use ows_api::Capability;
 use ows_api::automation::{
     WebhookCreate, WebhookDelete, WebhookList, WebhookRotatesecret, WebhookUpdate,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Off, Paints, When, Words, Workspace,
-    parts::{
-        Worded, banner, column, confirm, failed, glyph, icon_button, row, small_button, symbol,
-        waiting_rows,
-    },
+    CallError, Calls, Loaded, Named, Paints, Words,
+    parts::{Waits, button, column, confirm, failed, glyph, row, symbol, waiting_rows},
 };
 use serde_json::{Value, json};
 
@@ -55,6 +55,8 @@ pub struct Webhook {
     secret: Option<SharedString>,
     problem: Option<SharedString>,
     notice: Option<SharedString>,
+    /// The button whose text was copied a moment ago.
+    copied: Option<&'static str>,
     busy: bool,
     /// What the form says apart from its texts.
     mode: String,
@@ -64,6 +66,8 @@ pub struct Webhook {
     account: String,
     enabled: bool,
     accounts: Vec<(String, SharedString)>,
+    /// Whether the person looks after the organization's flows: they alone choose whom a webhook runs as.
+    manages: bool,
     signature: Entity<InputState>,
     prefix: Entity<InputState>,
     stamp: Entity<InputState>,
@@ -120,9 +124,17 @@ impl Webhook {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let line = |start: &str, window: &mut Window, cx: &mut Context<Self>| {
+        let line = |start: &str, says: &str, window: &mut Window, cx: &mut Context<Self>| {
             let start = start.to_owned();
-            cx.new(|cx| InputState::new(window, cx).default_value(start))
+            let says = match says {
+                "" => SharedString::default(),
+                says => cx.text(&format!("flows.webhook.placeholder.{says}")),
+            };
+            cx.new(|cx| {
+                InputState::new(window, cx)
+                    .default_value(start)
+                    .placeholder(says)
+            })
         };
         let asked = match asked {
             Value::Null => json!({ "type": "object", "properties": {} }),
@@ -130,12 +142,12 @@ impl Webhook {
         };
         let asked = serde_json::to_string_pretty(&asked).unwrap_or_default();
         let schema = cx.new(|cx| {
-            let mut state = TextareaState::new(window, cx).auto_grow(4, 14);
+            let mut state = TextareaState::new(window, cx).auto_grow(6, 14);
             state.set_value(asked, window, cx);
             state
         });
-        let signature = line("X-Hub-Signature-256", window, cx);
-        let stamp = line("", window, cx);
+        let signature = line("X-Hub-Signature-256", "signatureHeader", window, cx);
+        let stamp = line("", "timestampHeader", window, cx);
         let mut typed = vec![cx.subscribe(&schema, |_, _, _: &InputEvent, cx| cx.notify())];
         for state in [&signature, &stamp] {
             typed.push(cx.subscribe(state, |_, _, _: &InputEvent, cx| cx.notify()));
@@ -147,6 +159,7 @@ impl Webhook {
             secret: None,
             problem: None,
             notice: None,
+            copied: None,
             busy: false,
             mode: STANDARD.to_owned(),
             encoding: "hex".to_owned(),
@@ -155,31 +168,40 @@ impl Webhook {
             account: String::new(),
             enabled: true,
             accounts: vec![],
+            manages: false,
             signature,
-            prefix: line("sha256=", window, cx),
+            prefix: line("sha256=", "signaturePrefix", window, cx),
             stamp,
-            replay: line("", window, cx),
+            replay: line("", "replayIdHeader", window, cx),
             schema,
-            size: line(&SIZE.2.to_string(), window, cx),
-            rate: line(&RATE.2.to_string(), window, cx),
+            size: line(&SIZE.2.to_string(), "", window, cx),
+            rate: line(&RATE.2.to_string(), "", window, cx),
             _typed: typed,
         };
         this.read(window, cx);
-        if Workspace::of(cx).me.administers() {
-            cx.work(
-                |api| api.call_value(ows_api::identity::ServiceaccountList::ID, &json!({})),
-                |this, answer, cx| {
-                    let Ok(answer) = answer else { return };
-                    let known = answer["accounts"].as_array().into_iter().flatten();
-                    let active = known.filter(|one| one["state"] == "active");
-                    this.accounts = active
-                        .map(|one| (text(one, "id"), text(one, "name").into()))
-                        .collect();
-                    cx.notify();
-                },
-            );
-        }
+        cx.call::<ows_api::admin::Me>(Default::default(), |this, answer, cx| {
+            this.manages = answer.is_ok_and(|me| manages(&me));
+            if this.manages {
+                this.read_accounts(cx);
+            }
+            cx.notify();
+        });
         this
+    }
+    /// The service accounts a webhook can run as.
+    fn read_accounts(&self, cx: &mut Context<Self>) {
+        cx.work(
+            |api| api.call_value(ows_api::identity::ServiceaccountList::ID, &json!({})),
+            |this, answer, cx| {
+                let Ok(answer) = answer else { return };
+                let known = answer["accounts"].as_array().into_iter().flatten();
+                let active = known.filter(|one| one["state"] == "active");
+                this.accounts = active
+                    .map(|one| (text(one, "id"), text(one, "name").into()))
+                    .collect();
+                cx.notify();
+            },
+        );
     }
 
     fn read(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -405,9 +427,9 @@ impl Webhook {
         cx: &mut Context<Self>,
         chosen: fn(&mut Self, String),
     ) -> Div {
-        if !self.editable {
+        if !self.editable || !self.manages && matches!(name, "run-as" | "account") {
             let label = options.into_iter().find(|(value, _)| value == current);
-            return div().children(label.map(|(_, label)| label));
+            return waits_to_choose(label.map(|(_, label)| label).unwrap_or_default(), cx);
         }
         let view = cx.entity().downgrade();
         let write = move |value: String, _: &mut Window, cx: &mut gpui::App| {
@@ -428,7 +450,6 @@ impl Webhook {
 
     /// The address to give to the service, and the secret while it can still be read.
     fn address(&self, webhook: &Value, cx: &mut Context<Self>) -> Div {
-        let clock = cx.clock();
         let url = text(webhook, "url");
         let name = [("name", text(webhook, "runAsName").into())];
         let mut said = cx.text_with("flows.webhook.runningAs", &name).to_string();
@@ -437,47 +458,98 @@ impl Webhook {
             ("lastTriggeredAt", "flows.webhook.lastTriggered"),
         ] {
             if let Some(at) = webhook[key].as_f64() {
-                let when = [("when", clock.long(at as i64).into())];
+                let when = [("when", words::when(at as i64, cx).into())];
                 said = format!("{said} \u{b7} {}", cx.text_with(id, &when));
             }
         }
-        let rotate = small_button("rotate-secret")
+        let rotate = button("rotate-secret")
             .icon(glyph("refresh").size(px(16.)))
-            .worded(cx.text("flows.webhook.rotateSecret"))
+            .label(cx.text("flows.webhook.rotateSecret"))
             .disabled(!self.editable || self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.rotate(window, cx)));
-        self.card(cx)
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("flows.webhook.url")),
-            )
-            .child(copied("copy-url", "flows.webhook.copyUrl", url, cx))
-            .child(hint(cx.text("flows.webhook.urlHint"), cx))
+        let hidden = row()
+            .gap(px(6.))
+            .min_w_0()
+            .text_size(px(13.))
+            .line_height(px(20.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(symbol("admin_panel_settings").size(px(16.)).flex_none())
+            .child(div().min_w_0().child(cx.text("flows.webhook.secretHidden")));
+        let address = column()
+            .w_full()
+            .gap(px(4.))
+            .child(self.copied("copy-url", "flows.webhook.copyUrl", url, cx))
+            .child(hint(cx.text("flows.webhook.urlHint"), cx));
+        let card = self.card(12., cx).gap(px(10.));
+        card.child(labeled(cx.text("flows.webhook.url"), address))
             .child(
                 row()
-                    .gap(px(4.))
-                    .text_color(cx.paint().on_surface_variant)
-                    .child(symbol("admin_panel_settings").size(px(16.)))
-                    .child(hint(cx.text("flows.webhook.secretHidden"), cx).min_w_0()),
+                    .flex_wrap()
+                    .justify_between()
+                    .gap(px(8.))
+                    .child(hidden)
+                    .child(rotate.named("rotate-secret")),
             )
-            .child(row().child(rotate.named("rotate-secret")))
             .child(hint(said, cx))
     }
 
-    fn card(&self, cx: &Context<Self>) -> Div {
+    fn card(&self, round: f32, cx: &Context<Self>) -> Div {
+        column()
+            .w_full()
+            .p(px(12.))
+            .rounded(px(round))
+            .border_1()
+            .border_color(cx.paint().outline_variant)
+            .bg(cx.paint().surface_container_low)
+    }
+
+    /// A text to be taken elsewhere, over the button that copies it. The button says for a moment that it did.
+    fn copied(&self, name: &'static str, label: &str, value: String, cx: &Context<Self>) -> Div {
+        let paint = cx.paint();
+        let given = value.clone();
+        let is_done = self.copied == Some(name);
+        let (icon, words) = match is_done {
+            true => ("check", cx.text("flows.webhook.copied")),
+            false => ("content_copy", cx.text(label)),
+        };
+        let copy = button(name).icon(glyph(icon).size(px(16.))).label(words);
+        // Its words stand at its left, as on the page.
+        let copy =
+            copy.w_full()
+                .child(div().flex_1())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.write_to_clipboard(ClipboardItem::new_string(given.clone()));
+                    this.copied = Some(name);
+                    cx.notify();
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(SAID).await;
+                        let _ = this.update(cx, |this, cx| {
+                            this.copied = None;
+                            cx.notify();
+                        });
+                    })
+                    .detach();
+                }));
+        let value = row()
+            .w_full()
+            .h(px(36.))
+            .px(px(10.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(paint.line())
+            .bg(paint.surface)
+            .text_color(paint.on_surface)
+            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(value)));
         column()
             .w_full()
             .gap(px(8.))
-            .p(px(12.))
-            .rounded(px(8.))
-            .bg(cx.paint().surface_container_low)
+            .child(value)
+            .child(copy.named(name).w_full())
     }
 
     fn provider(&self, cx: &mut Context<Self>) -> Div {
         let field = |label: &str, name: &str, state: &Entity<InputState>, cx: &Context<Self>| {
-            labeled(cx.text(label), entered(name, state, cx), cx)
+            labeled(cx.text(label), entered(name, state, cx))
         };
         let encodings = ["hex", "base64"].map(|one| {
             let label = cx.text(&format!("flows.webhook.encoding.{one}"));
@@ -493,70 +565,53 @@ impl Webhook {
             },
         );
         let stamped = !self.stamp.read(cx).value().trim().is_empty();
-        let layout = stamped.then(|| {
-            let layouts = [
-                ("raw", "flows.webhook.timestampFormat.raw"),
-                (
-                    "timestamp.raw",
-                    "flows.webhook.timestampFormat.timestampRaw",
-                ),
-            ];
-            let layouts = layouts.map(|(value, label)| (value.to_owned(), cx.text(label)));
-            let choice = self.choice("layout", layouts.to_vec(), &self.layout, cx, |this, v| {
+        let layouts = [
+            ("raw", "flows.webhook.timestampFormat.raw"),
+            (
+                "timestamp.raw",
+                "flows.webhook.timestampFormat.timestampRaw",
+            ),
+        ];
+        let layouts = layouts.map(|(value, label)| (value.to_owned(), cx.text(label)));
+        // How the time is written matters once there is a header for it.
+        let layout = if stamped {
+            self.choice("layout", layouts.to_vec(), &self.layout, cx, |this, v| {
                 this.layout = v;
-            });
-            labeled(cx.text("flows.webhook.timestampFormat"), choice, cx)
-        });
-        self.card(cx)
-            .gap(px(14.))
-            .child(field(
-                "flows.webhook.signatureHeader",
-                "signature-header",
-                &self.signature,
-                cx,
-            ))
-            .child(field(
-                "flows.webhook.signaturePrefix",
-                "signature-prefix",
-                &self.prefix,
-                cx,
-            ))
-            .child(labeled(cx.text("flows.webhook.encoding"), encoding, cx))
-            .child(field(
-                "flows.webhook.timestampHeader",
-                "timestamp-header",
-                &self.stamp,
-                cx,
-            ))
-            .children(layout)
-            .child(field(
-                "flows.webhook.replayIdHeader",
-                "replay-header",
-                &self.replay,
-                cx,
-            ))
+            })
+        } else {
+            let held = layouts.into_iter().find(|(value, _)| *value == self.layout);
+            waits_to_choose(held.map(|(_, label)| label).unwrap_or_default(), cx)
+        };
+        let header = format!("{} *", cx.text("flows.webhook.signatureHeader"));
+        let signature = labeled(header, entered("signature-header", &self.signature, cx));
+        let card = self.card(8., cx).gap(px(10.)).child(signature);
+        card.child(field(
+            "flows.webhook.signaturePrefix",
+            "signature-prefix",
+            &self.prefix,
+            cx,
+        ))
+        .child(labeled(cx.text("flows.webhook.encoding"), encoding))
+        .child(field(
+            "flows.webhook.timestampHeader",
+            "timestamp-header",
+            &self.stamp,
+            cx,
+        ))
+        .child(labeled(cx.text("flows.webhook.timestampFormat"), layout))
+        .child(field(
+            "flows.webhook.replayIdHeader",
+            "replay-header",
+            &self.replay,
+            cx,
+        ))
     }
 }
 
-/// A text to be taken elsewhere, with the button that copies it.
-fn copied(name: &'static str, label: &str, value: String, cx: &Context<Webhook>) -> Div {
-    let given = value.clone();
-    let button =
-        link(name, "content_copy", cx.text(label)).on_click(cx.listener(move |this, _, _, cx| {
-            cx.write_to_clipboard(ClipboardItem::new_string(given.clone()));
-            this.notice = Some(cx.text("flows.webhook.copied"));
-            cx.notify();
-        }));
-    column()
-        .gap(px(6.))
-        .child(crate::draw::code(value, cx))
-        .child(row().child(button.named(name)))
-}
-
 impl Render for Webhook {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let form = column().w_full().gap(px(16.));
+        let form = column().w_full().gap(px(12.));
         let known = match &self.known {
             Loaded::Waiting => return form.child(waiting_rows(3)),
             Loaded::Failed(error) => {
@@ -570,41 +625,64 @@ impl Render for Webhook {
         let refused = (!allowed).then(|| {
             let own = known["policyReason"].as_str().map(str::to_owned);
             let own = own.unwrap_or_else(|| cx.text("flows.webhook.policyDisabledLead").into());
-            let title = cx.text("flows.webhook.policyDisabledTitle");
-            banner("error", format!("{title}. {own}"), cx)
+            row()
+                .w_full()
+                .items_start()
+                .gap(px(10.))
+                .p(px(12.))
+                .rounded(px(8.))
+                .bg(paint.error_container)
+                .text_color(paint.on_error_container)
+                .text_size(px(13.))
+                .line_height(px(20.))
+                .child(symbol("error").size(px(18.)).flex_none())
+                .child(
+                    column()
+                        .min_w_0()
+                        .gap(px(2.))
+                        .child(
+                            div()
+                                .font_weight(ows_ui::MEDIUM)
+                                .child(cx.text("flows.webhook.policyDisabledTitle")),
+                        )
+                        .child(div().child(own)),
+                )
         });
         let secret = self.secret.clone().map(|secret| {
             let dismiss = cx.text("flows.webhook.dismissSecret");
-            let dismiss = icon_button("dismiss-secret", "close", dismiss);
+            let dismiss = round("dismiss-secret", "close", dismiss, cx);
             let dismiss = dismiss.on_click(cx.listener(|this, _, _, cx| {
                 this.secret = None;
                 cx.notify();
             }));
+            let title = row()
+                .flex_1()
+                .min_w_0()
+                .gap(px(6.))
+                .font_weight(ows_ui::MEDIUM)
+                .child(symbol("key").size(px(16.)).flex_none())
+                .child(cx.text("flows.webhook.secretOnceTitle"));
+            let note = div()
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .child(cx.text("flows.webhook.secretOnceNotice"));
             column()
                 .w_full()
                 .gap(px(8.))
                 .p(px(12.))
-                .rounded(px(8.))
-                .bg(paint.warning_container)
-                .text_color(paint.on_warning_container)
+                .rounded(px(12.))
+                .border_1()
+                .border_color(paint.primary)
+                .bg(paint.secondary_container)
+                .text_color(paint.on_secondary_container)
                 .child(
                     row()
-                        .gap(px(4.))
-                        .font_weight(ows_ui::MEDIUM)
-                        .child(symbol("key").size(px(16.)))
-                        .child(
-                            div()
-                                .flex_1()
-                                .child(cx.text("flows.webhook.secretOnceTitle")),
-                        )
+                        .gap(px(8.))
+                        .child(title)
                         .child(dismiss.named("dismiss-secret")),
                 )
-                .child(
-                    div()
-                        .text_size(px(12.))
-                        .child(cx.text("flows.webhook.secretOnceNotice")),
-                )
-                .child(copied(
+                .child(note)
+                .child(self.copied(
                     "copy-secret",
                     "flows.webhook.copySecret",
                     secret.to_string(),
@@ -627,14 +705,23 @@ impl Render for Webhook {
             "flows.webhook.hmacHint.standard"
         });
         let reads = self.payload(cx).is_some();
+        let written = Textarea::new(&self.schema)
+            .appearance(false)
+            .xsmall()
+            .text_size(px(14.))
+            .line_height(px(20.))
+            .readonly(!self.editable);
         let schema = div()
             .relative()
-            .font_family("Menlo")
-            .text_size(px(12.))
-            .child(super::text::area(&self.schema, cx).off(!self.editable, cx))
+            .flex_1()
+            .min_w_0()
+            .mx(px(-OWN))
+            .py(px(8.))
+            .child(written)
             .named("payload-schema");
+        let schema = frame(&self.schema, schema, None, !reads, window, cx);
         let mut run_as = vec![("owner".to_owned(), cx.text("flows.webhook.runAs.owner"))];
-        if Workspace::of(cx).me.administers() || self.run_as == SERVICE {
+        if self.manages || self.run_as == SERVICE {
             let label = cx.text("flows.webhook.runAs.serviceAccount");
             run_as.push((SERVICE.to_owned(), label));
         }
@@ -649,7 +736,7 @@ impl Render for Webhook {
             });
             let none = self.accounts.is_empty();
             let label = format!("{} *", cx.text("flows.webhook.serviceAccount"));
-            labeled(label, choice, cx)
+            labeled(label, choice)
                 .children(none.then(|| hint(cx.text("flows.orgApprovals.noAccounts"), cx)))
         });
         let accepts = webhook.as_ref().map(|_| {
@@ -671,21 +758,21 @@ impl Render for Webhook {
             .as_ref()
             .is_some_and(|webhook| webhook["enabled"] == true);
         let ready = ready && (allowed || was_on && !self.enabled);
-        let save = small_button("save-webhook")
+        let save = button("save-webhook")
             .primary()
             .loading(self.busy)
-            .disabled(!ready)
-            .worded(cx.text(if webhook.is_some() {
+            .waits(!ready, cx)
+            .label(cx.text(if webhook.is_some() {
                 "flows.webhook.save"
             } else {
                 "flows.webhook.create"
             }))
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
         let remove = webhook.as_ref().map(|_| {
-            small_button("remove-webhook")
+            button("remove-webhook")
                 .icon(glyph("delete").size(px(16.)))
                 .disabled(!self.editable || self.busy)
-                .worded(cx.text("flows.webhook.delete"))
+                .label(cx.text("flows.webhook.delete"))
                 .on_click(cx.listener(|_, _, window, cx| {
                     let title = cx.text("flows.webhook.delete");
                     let lead = cx.text("flows.webhook.deleteLead");
@@ -697,37 +784,35 @@ impl Render for Webhook {
                 }))
                 .named("remove-webhook")
         });
+        let schema = column()
+            .w_full()
+            .gap(px(4.))
+            .child(hint(cx.text("flows.webhook.payloadSchemaHint"), cx))
+            .child(schema)
+            .children((!reads).then(|| wrong(cx.text("flows.panel.notJson"), cx)));
+        let size = entered("max-body", &self.size, cx);
+        let rate = entered("rate-limit", &self.rate, cx);
         form.child(hint(cx.text("flows.webhook.lead"), cx))
             .children(refused)
             .children(self.problem.clone().map(|problem| wrong(problem, cx)))
+            .children(self.notice.clone().map(|notice| hint(notice, cx)))
             .children(secret)
             .children(webhook.as_ref().map(|webhook| self.address(webhook, cx)))
-            .child(labeled(cx.text("flows.webhook.hmacMode"), mode, cx).child(hint(said, cx)))
+            .child(labeled(cx.text("flows.webhook.hmacMode"), mode).child(hint(said, cx)))
             .children(own.then(|| self.provider(cx)))
+            .child(labeled(cx.text("flows.webhook.payloadSchema"), schema))
+            .child(labeled(cx.text("flows.webhook.maxBodyBytes"), size))
+            .child(labeled(cx.text("flows.webhook.rateLimit"), rate))
             .child(
-                labeled(cx.text("flows.webhook.payloadSchema"), schema, cx)
-                    .child(hint(cx.text("flows.webhook.payloadSchemaHint"), cx))
-                    .children((!reads).then(|| wrong(cx.text("flows.panel.notJson"), cx))),
-            )
-            .child(labeled(
-                cx.text("flows.webhook.maxBodyBytes"),
-                entered("max-body", &self.size, cx),
-                cx,
-            ))
-            .child(labeled(
-                cx.text("flows.webhook.rateLimit"),
-                entered("rate-limit", &self.rate, cx),
-                cx,
-            ))
-            .child(
-                labeled(cx.text("flows.webhook.runAs"), run_as, cx)
+                labeled(cx.text("flows.webhook.runAs"), run_as)
                     .child(hint(cx.text("flows.webhook.runAsHint"), cx)),
             )
             .children(account)
             .children(accepts)
-            .children(self.notice.clone().map(|notice| hint(notice, cx)))
             .child(
                 row()
+                    .flex_wrap()
+                    .pt(px(4.))
                     .gap(px(8.))
                     .child(save.named("save-webhook"))
                     .children(remove),

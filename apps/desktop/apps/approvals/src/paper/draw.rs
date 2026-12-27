@@ -2,41 +2,36 @@
 
 use super::{Of, Paper, Said};
 use crate::{
+    model::Preview,
     preview,
-    tone::{category_tile, group_title},
+    tone::{box_title, boxed, unfolds},
 };
-use gpui::{AnyElement, App, Context, Div, IntoElement, Render, Window, div, prelude::*, px};
-use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
+use gpui::{
+    App, Context, Div, IntoElement, Pixels, Render, SharedString, Window, div, prelude::*, px,
+    relative,
+};
+use gpui_component::{
+    Disableable,
+    button::{Button, ButtonVariants},
+    scroll::ScrollableElement,
+};
 use ows_ui::{
     Loaded, Named, Off, Paints, Words,
     parts::{
-        HEAD, Worded, button, chip, column, failed, field, heading, icon_button, input, main_head,
-        measured, quiet, row, small_button, symbol, waiting_rows,
+        Waits, Worded, bare, button, chip, column, field, icon_button, input, quiet, row,
+        small_button, symbol, waiting,
     },
 };
 
-/// From how much room on the way a request will take stands beside it.
-const BESIDE: f32 = 640.;
+/// Up to how wide a window the way stands below the form.
+const NARROW: f32 = 860.;
+
+/// Words that explain what one is about to fill in.
+fn lead(words: impl Into<SharedString>, cx: &App) -> Div {
+    quiet(words, cx).text_size(px(13.)).line_height(px(20.))
+}
 
 impl Paper {
-    fn draw_head(&self, cx: &mut Context<Self>) -> Div {
-        let title = match &self.of {
-            Of::New(template) => template.title(cx),
-            Of::Again(request) => request.title.clone(),
-        };
-        main_head(cx)
-            .child(
-                icon_button(
-                    "leave-paper",
-                    "arrow_back",
-                    cx.text("approvals.action.cancel"),
-                )
-                .on_click(cx.listener(|_, _, _, cx| cx.emit(Said::Left)))
-                .named("leave-paper"),
-            )
-            .child(div().flex_1().min_w_0().child(heading(title)))
-            .children(self.draw_kept(cx))
-    }
     fn draw_kept(&self, cx: &mut Context<Self>) -> Option<Div> {
         let word = if self.restored {
             "approvals.chooser.restored"
@@ -45,235 +40,319 @@ impl Paper {
         };
         let kept = self.project.is_none() && matches!(self.of, Of::New(_));
         (self.dirty && kept).then(|| {
-            row().gap(px(4.)).child(quiet(cx.text(word), cx)).child(
-                small_button("discard")
-                    .ghost()
-                    .worded(cx.text("approvals.chooser.discard"))
-                    .on_click(cx.listener(|this, _, window, cx| this.discard(window, cx)))
-                    .named("discard"),
-            )
+            row()
+                .justify_between()
+                .gap(px(8.))
+                .child(lead(cx.text(word), cx))
+                .child(
+                    small_button("discard")
+                        .ghost()
+                        .text_color(cx.paint().primary)
+                        .worded(cx.text("approvals.chooser.discard"))
+                        .disabled(self.busy)
+                        .on_click(cx.listener(|this, _, window, cx| this.discard(window, cx)))
+                        .named("discard"),
+                )
         })
     }
-    fn draw_about(&self, cx: &App) -> Option<Div> {
+    /// What the template is for.
+    fn draw_about(&self, cx: &App) -> Vec<Div> {
         let Of::New(template) = &self.of else {
-            return Some(quiet(cx.text("approvals.detail.resubmitHeading"), cx));
+            return vec![];
         };
         let category = template
             .published_category
             .as_ref()
             .unwrap_or(&template.category);
         let category = self.about.read(cx).category(category);
-        let category = quiet(
-            cx.text_with(
-                "approvals.categoryLabel",
-                &[("name", category.as_str().into())],
-            ),
-            cx,
-        );
+        let name = ("name", category.as_str().into());
+        let category = cx.text_with("approvals.categoryLabel", &[name]);
         let about = template.about(cx);
-        let icon = self.about.read(cx).icon(template);
-        Some(
-            row()
-                .gap(px(12.))
-                .child(category_tile(&icon, 40., cx))
-                .child(
-                    column()
-                        .flex_1()
-                        .min_w_0()
-                        .gap(px(2.))
-                        .children((!about.is_empty()).then(|| div().child(about)))
-                        .child(category),
-                ),
-        )
+        let about = (!about.is_empty()).then(|| lead(about, cx));
+        std::iter::once(lead(category, cx)).chain(about).collect()
     }
-    fn draw_preview(&self, narrow: bool, cx: &mut Context<Self>) -> Div {
+    fn draw_preview(&self, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let version = self.preview.ready().map(|preview| {
-            let words = cx.text_with(
-                "approvals.versionBadge",
-                &[("version", preview.template_version.into())],
-            );
+            let version = ("version", preview.template_version.into());
             chip(
-                words,
-                paint.surface_container_high,
-                paint.on_surface_variant,
+                cx.text_with("approvals.versionBadge", &[version]),
+                paint.secondary_container,
+                paint.on_secondary_container,
             )
         });
-        let body: AnyElement = match &self.preview {
-            Loaded::Waiting => waiting_rows(3).into_any_element(),
-            Loaded::Failed(error) => {
-                let again = cx.listener(|this, _, _, cx| {
-                    this.preview = Loaded::Waiting;
-                    this.look_ahead(cx);
-                    cx.notify();
-                });
-                failed(error, again, cx).into_any_element()
-            }
-            Loaded::Ready(preview) => div()
-                .when(!self.current, |old| old.opacity(0.6))
-                .child(preview::draw(preview, cx))
-                .into_any_element(),
+        let body = match &self.preview {
+            Loaded::Waiting => None,
+            Loaded::Failed(error) => Some(
+                column()
+                    .items_start()
+                    .gap(px(8.))
+                    .child(div().text_color(paint.error).child(cx.problem(error)))
+                    .child(
+                        small_button("preview-again")
+                            .worded(cx.text("ui.retry"))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.preview = Loaded::Waiting;
+                                this.look_ahead(cx);
+                                cx.notify();
+                            }))
+                            .named("retry"),
+                    ),
+            ),
+            Loaded::Ready(preview) => Some(preview::draw(preview, cx)),
         };
+        // The line runs in the room over the title, so that nothing moves while one writes.
+        let waits = !self.current && !matches!(self.preview, Loaded::Failed(_));
+        let waits = waits.then(|| {
+            let line = div().absolute().top_0().left(px(12.)).right(px(12.));
+            line.h(px(3.)).child(waiting(cx))
+        });
         column()
-            .flex_none()
-            .map(|way| {
-                if narrow {
-                    way.w_full().h_1_3().border_t_1()
-                } else {
-                    way.w(px(320.)).h_full().border_l_1()
-                }
-            })
-            .border_color(paint.outline_variant)
-            .bg(paint.surface_container_low)
+            .relative()
+            .gap(px(12.))
+            .px(px(18.))
+            .py(px(16.))
+            .rounded(px(8.))
+            .bg(paint.surface_tonal)
+            .children(waits)
             .child(
                 row()
-                    .flex_none()
                     .justify_between()
-                    .px(px(16.))
-                    .h(px(HEAD))
+                    .gap(px(10.))
                     .child(
                         row()
                             .gap(px(6.))
-                            .child(symbol("admin_panel_settings").size(px(16.)))
-                            .child(group_title(cx.text("approvals.preview.title"))),
+                            .child(symbol("admin_panel_settings").size(px(16.)).flex_none())
+                            .child(box_title(cx.text("approvals.preview.title"))),
                     )
                     .children(version),
             )
-            .child(
-                div()
-                    .id("way")
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .px(px(16.))
-                    .pb(px(16.))
-                    .child(body),
-            )
-            .relative()
+            .children(body)
             .named("preview")
     }
 }
 
-impl Render for Paper {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
+impl Paper {
+    /// Whether the request can be sent. A form with gaps can be: that shows where they are. A way that cannot be found
+    /// stops it.
+    fn is_ready(&self, cx: &App) -> bool {
+        let covered = self.cover.as_ref();
+        let whole = covered.is_none_or(|cover| cover.read(cx).is_whole(cx));
+        let stopped = self
+            .preview
+            .ready()
+            .is_none_or(|preview| stops(preview).next().is_some());
+        !self.busy && whole && self.current && !stopped
+    }
+    /// What is written, from the title to the note.
+    fn draw_form(&self, cx: &mut Context<Self>) -> Div {
         let again = matches!(self.of, Of::Again(_));
-        let whole = self
-            .cover
-            .as_ref()
-            .is_none_or(|cover| cover.read(cx).is_whole(cx));
-        // A form with gaps can be sent: that shows where they are. A way that cannot be found stops it here.
-        let stopped = self.preview.ready().is_none_or(|preview| {
-            preview.blocking_errors.iter().any(|message| {
-                !preview
-                    .field_errors
-                    .iter()
-                    .any(|error| error.message == *message)
-            })
-        });
-        let ready = !self.busy && whole && self.current && !stopped;
         let title = div()
             .relative()
             .child(input(&self.title, cx).off(self.busy, cx))
             .named("request-title");
         let copy = (!again).then(|| {
-            let people = div()
-                .relative()
-                .child(self.copy_to.clone())
-                .named("copy-to");
-            field(cx.text("approvals.new.copyTo"), people, cx)
+            let people = self.copying.then(|| {
+                div()
+                    .relative()
+                    .child(self.copy_to.clone())
+                    .named("copy-to")
+            });
+            let words = cx.text("approvals.new.copyTo");
+            let ink = cx.paint().primary;
+            let fold = unfolds("fold-copy-to", None, words, self.copying, ink, cx)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.copying = !this.copying;
+                    cx.notify();
+                }))
+                .named("fold copy-to");
+            column()
+                .gap(px(5.))
+                .child(row().child(fold))
+                .children(people)
         });
         let note = again.then(|| {
             let note = div()
                 .relative()
-                .child(input(&self.note, cx))
+                .child(input(&self.note, cx).off(self.busy, cx))
                 .named("resubmit-note");
             field(cx.text("approvals.detail.resubmitNote"), note, cx)
         });
-        let send = if again {
-            "approvals.action.resubmit"
-        } else {
-            "approvals.action.submit"
-        };
         // A request of a project rests on what the project links.
         let materials = self.project.is_none().then(|| {
             let heading = cx.text("approvals.materials.heading");
-            field(heading, self.materials.clone(), cx)
+            let heading = div().font_weight(ows_ui::MEDIUM).child(heading);
+            column()
+                .gap(px(8.))
+                .child(heading)
+                .child(self.materials.clone())
         });
-        let form = column()
-            .max_w(px(720.))
-            .mx_auto()
-            .gap(px(20.))
-            .px(px(24.))
-            .py(px(20.))
-            .children(self.draw_about(cx))
+        column()
+            .gap(px(12.))
             .child(field(cx.text("approvals.new.customTitle"), title, cx))
             .child(self.form.clone())
             .children(self.cover.clone())
             .children(self.project.clone())
             .children(materials)
             .children(copy)
-            .children(note);
-        // One that is written anew stands under the head of its request.
-        let head = (!again).then(|| self.draw_head(cx));
-        let room = |this: &mut Self, room: gpui::Size<gpui::Pixels>, cx: &mut Context<Self>| {
-            if std::mem::replace(&mut this.room, room.width) != room.width {
-                cx.notify();
-            }
+            .children(note)
+    }
+    fn draw_send(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let ready = self.is_ready(cx);
+        let word = match &self.of {
+            Of::New(_) => "approvals.action.submit",
+            Of::Again(_) => "approvals.action.resubmit",
         };
-        let narrow = self.room < px(BESIDE);
-        let both = if narrow { column() } else { row() };
-        let page = column().relative().size_full().child(measured(room, cx));
-        page.children(head).child(
-            both.flex_1()
-                .min_h_0()
-                .items_stretch()
+        button("send")
+            .primary()
+            .label(cx.text(word))
+            .loading(self.busy)
+            .waits(!ready, cx)
+            .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
+            // A walk presses it when it can be pressed: the route is worked out on the server first.
+            .named(if ready { "send" } else { "send-waits" })
+    }
+    fn draw_leave(&self, cx: &mut Context<Self>) -> Button {
+        bare(button("cancel-paper"), cx)
+            .label(cx.text("approvals.action.cancel"))
+            .disabled(self.busy)
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(Said::Left)))
+    }
+
+    /// A request that goes out again is written in a box over what it said before. Its way is the one below it, so only
+    /// what stops it is said here.
+    fn draw_again(&self, cx: &mut Context<Self>) -> Div {
+        let trouble: Vec<_> = match &self.preview {
+            Loaded::Ready(preview) => stops(preview).cloned().collect(),
+            _ => vec![],
+        };
+        let error = cx.paint().error;
+        let trouble = trouble
+            .into_iter()
+            .map(|words| div().text_color(error).child(words));
+        let unread = match &self.preview {
+            Loaded::Failed(error) => Some(cx.problem(error)),
+            _ => None,
+        };
+        let unread = unread.map(|words| {
+            row()
+                .gap(px(8.))
+                .child(div().min_w_0().text_color(error).child(words))
                 .child(
-                    column()
-                        .flex_1()
-                        .min_w_0()
-                        .min_h_0()
-                        .child(
-                            div()
-                                .relative()
-                                .flex_1()
-                                .min_h_0()
-                                .child(div().size_full().overflow_y_scrollbar().child(form))
-                                .named("paper"),
-                        )
-                        .child(
-                            row()
-                                .flex_none()
-                                .flex_row_reverse()
-                                .gap(px(8.))
-                                .px(px(16.))
-                                .py(px(10.))
-                                .border_t_1()
-                                .border_color(paint.outline_variant)
-                                .child(
-                                    button("send")
-                                        .primary()
-                                        .label(cx.text(send))
-                                        .loading(self.busy)
-                                        .disabled(!ready)
-                                        .on_click(
-                                            cx.listener(|this, _, window, cx| {
-                                                this.send(window, cx)
-                                            }),
-                                        )
-                                        // A walk presses it when it can be pressed: the route is worked out on the server first.
-                                        .named(if ready { "send" } else { "send-waits" }),
-                                )
-                                .child(
-                                    button("cancel-paper")
-                                        .label(cx.text("approvals.action.cancel"))
-                                        .disabled(self.busy)
-                                        .on_click(cx.listener(|_, _, _, cx| cx.emit(Said::Left)))
-                                        .named("cancel-paper"),
-                                ),
-                        ),
+                    small_button("preview-again")
+                        .worded(cx.text("ui.retry"))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.preview = Loaded::Waiting;
+                            this.look_ahead(cx);
+                            cx.notify();
+                        }))
+                        .named("retry"),
                 )
-                .child(self.draw_preview(narrow, cx)),
+        });
+        boxed(cx)
+            .relative()
+            .child(box_title(cx.text("approvals.detail.resubmitHeading")))
+            .child(self.draw_form(cx))
+            .children(trouble)
+            .children(unread)
+            .child(
+                row()
+                    .gap(px(8.))
+                    .child(self.draw_send(cx))
+                    .child(self.draw_leave(cx).named("cancel-paper")),
+            )
+            .named("paper")
+    }
+
+    /// What sends a new request, and what leaves it.
+    pub fn draw_ends(&self, ends: Div, cx: &mut Context<Self>) -> Div {
+        // Where the way stands below the form, a button leads to it.
+        let jump = icon_button(
+            "to-preview",
+            "admin_panel_settings",
+            cx.text("approvals.preview.title"),
         )
+        .on_click(cx.listener(|this, _, window, cx| this.way.scroll_to(window, cx)));
+        ends.children(self.narrow.then(|| {
+            let room = div().flex_1();
+            room.child(row().child(jump.named("to-preview")))
+        }))
+        .child(self.draw_leave(cx).named("cancel-paper"))
+        .child(self.draw_send(cx))
+    }
+    /// A new request: what is written at the left, and at the right its way, which stays in sight. `top` stands over
+    /// what is written and scrolls with it.
+    pub fn draw_new(
+        &mut self,
+        top: Div,
+        most: Pixels,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let width = ows_ui::frame::inner(window).size.width;
+        self.narrow = width <= px(NARROW);
+        let written = column()
+            .gap(px(12.))
+            .child(top)
+            .children(self.draw_kept(cx))
+            .children(self.draw_about(cx))
+            .child(self.draw_form(cx));
+        let way = self.draw_preview(cx);
+        let (written, way) = if self.narrow {
+            let anchor = Some(self.way.clone());
+            let way = div().id("way").anchor_scroll(anchor).child(way);
+            (written.gap(px(24.)).child(way), None)
+        } else {
+            let way = div()
+                .id("way")
+                .w(relative(0.4))
+                .min_w(px(280.))
+                .flex_none()
+                .max_h(most)
+                .overflow_y_scroll()
+                .child(way);
+            (written, Some(way))
+        };
+        let form = div()
+            .relative()
+            .flex_1()
+            .min_w_0()
+            .child(
+                div()
+                    .id("written")
+                    .max_h(most)
+                    .overflow_y_scroll()
+                    .track_scroll(&self.scroll)
+                    // What has the focus has a ring, which goes out over the edge, and the scrollbar a place beside it.
+                    .pl(px(3.))
+                    .pr(px(12.))
+                    .child(written),
+            )
+            .vertical_scrollbar(&self.scroll)
+            .named("paper");
+        row()
+            .items_start()
+            .ml(px(-3.))
+            .gap(px(12.))
+            .child(form)
+            .children(way)
+    }
+}
+
+/// What stops a request and stands at none of its fields.
+fn stops(preview: &Preview) -> impl Iterator<Item = &String> {
+    preview.blocking_errors.iter().filter(|message| {
+        let fields = &preview.field_errors;
+        !fields.iter().any(|error| error.message == **message)
+    })
+}
+
+impl Render for Paper {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        match &self.of {
+            // The dialog draws it, with what is chosen before it.
+            Of::New(_) => div(),
+            Of::Again(_) => self.draw_again(cx),
+        }
     }
 }

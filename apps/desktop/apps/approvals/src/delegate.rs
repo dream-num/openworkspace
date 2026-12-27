@@ -1,20 +1,21 @@
-//! Who decides while the person is away, and what the person's own agent may decide for them.
+//! Who decides while the person is away, and what the person's own agent may decide for them: a dialog over the list,
+//! as the page's `DelegationModal.tsx`.
 
 use crate::{
     about::About,
-    cover::{Changed, Scope},
+    amount,
+    cover::{Changed, Scope, around},
     model::{
         AgentDelegation, AgentDelegationList, AgentDelegationSet, Delegate, DelegateGet,
-        DelegateSet,
+        DelegateSet, Template,
     },
-    tone::cards,
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
+    Disableable, WindowExt,
     button::{Button, ButtonVariants},
     calendar::Date as Picked,
     checkbox::Checkbox,
@@ -28,15 +29,38 @@ use ows_ui::{
     money::money,
     open,
     parts::{
-        Worded, button, column, confirm, failed, field, heading, input, main_head, part, pointed,
-        quiet, row, small_button, toast, toast_problem, waiting_rows,
+        Waits, Worded, bare, button, column, confirm, failed, field, framed, input, pointed, quiet,
+        row, small_button, toast, toast_problem, waiting_rows,
     },
-    pick::{Chosen, Day, People, Someone, choice_button},
-    pieces::page,
+    pick::{Chosen, Day, People, Someone, choice_field},
+    said,
 };
 
-pub struct Delegations {
+/// Opens the dialog.
+pub fn ask(about: Entity<About>, window: &mut Window, cx: &mut App) {
+    said::done(window, cx);
+    let page = cx.new(|cx| Delegations::new(about, window, cx));
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let close = bare(button("close-delegations"), cx)
+            .label(cx.text("approvals.action.close"))
+            .on_click(|_, window, cx| window.close_dialog(cx))
+            .named("close-delegations");
+        framed(dialog, cx.text("approvals.delegation.title"), 640.)
+            .child(page.clone())
+            .footer(row().w_full().justify_end().child(close))
+    });
+}
+
+/// Which of the two the dialog shows.
+#[derive(Clone, Copy, PartialEq)]
+enum Tab {
+    Away,
+    Agent,
+}
+
+struct Delegations {
     about: Entity<About>,
+    tab: Tab,
     away: Loaded<Option<Delegate>>,
     person: Entity<People>,
     from: Entity<DatePickerState>,
@@ -48,13 +72,16 @@ pub struct Delegations {
     approve: bool,
     decline: bool,
     most: Entity<InputState>,
+    /// It follows the template until somebody writes one: a limit in a currency its requests are never in would not
+    /// hold.
     currency: Entity<InputState>,
+    typed: bool,
     busy: bool,
     _heard: Vec<Subscription>,
 }
 
 impl Delegations {
-    pub fn new(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(about: Entity<About>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let line =
             |hint: SharedString, value: &str, window: &mut Window, cx: &mut Context<Self>| {
                 let value = value.to_owned();
@@ -72,20 +99,29 @@ impl Delegations {
         );
         let hint = cx.text("approvals.delegation.reasonPlaceholder");
         let reason = line(hint, "", window, cx);
-        let most = line("0".into(), "1000", window, cx);
-        let currency = line("USD".into(), "USD", window, cx);
+        let most = line("".into(), "1000", window, cx);
+        let currency = line("".into(), "", window, cx);
         let scope = cx.new(|_| Scope::new(about.clone(), None, false));
         let heard = vec![
-            cx.observe(&about, |_, _, cx| cx.notify()),
+            cx.observe_in(&about, window, |this, _, window, cx| {
+                this.follow_currency(window, cx);
+                cx.notify();
+            }),
             cx.subscribe(&person, |_, _, _: &Chosen, cx| cx.notify()),
             cx.subscribe(&from, |_, _, _: &DatePickerEvent, cx| cx.notify()),
             cx.subscribe(&to, |_, _, _: &DatePickerEvent, cx| cx.notify()),
             cx.subscribe(&scope, |_, _, _: &Changed, cx| cx.notify()),
             cx.subscribe(&most, |_, _, _: &InputEvent, cx| cx.notify()),
+            cx.subscribe(&currency, |this, field, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    this.typed = field.read(cx).value().trim() != this.own_currency(cx);
+                }
+            }),
             cx.follow(&["approvals."], |this, cx| this.read_agent(cx)),
         ];
         let mut this = Self {
             about,
+            tab: Tab::Away,
             away: Loaded::Waiting,
             person,
             from,
@@ -98,10 +134,12 @@ impl Delegations {
             decline: false,
             most,
             currency,
+            typed: false,
             busy: false,
             _heard: heard,
         };
         this.show(None, window, cx);
+        this.follow_currency(window, cx);
         this.read(window, cx);
         this.read_agent(cx);
         this
@@ -122,6 +160,18 @@ impl Delegations {
                 cx.notify();
             },
         );
+    }
+    /// The currency requests of the chosen template are in.
+    fn own_currency(&self, cx: &App) -> String {
+        let template = self.chosen(cx);
+        template.map_or_else(|| "USD".into(), |one| amount::currency_of(&one))
+    }
+    fn follow_currency(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let own = self.own_currency(cx);
+        if !self.typed && self.currency.read(cx).value() != own {
+            self.currency
+                .update(cx, |field, cx| field.set_value(own, window, cx));
+        }
     }
     fn read_agent(&mut self, cx: &mut Context<Self>) {
         cx.read::<AgentDelegationList>("", api::AgentDelegationListInput {}, |this, answer, _| {
@@ -276,18 +326,19 @@ impl Delegations {
 
     /// Lets the person's agent decide requests of a template. It acts in the person's name, so it is asked about.
     fn grant(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((template, name)) = self.chosen(cx) else {
+        let Some(template) = self.chosen(cx) else {
             return;
         };
+        let name = template.title(cx);
         let most = self.most.read(cx).value().trim().replace(',', "");
         let currency = self.currency.read(cx).value().trim().to_uppercase();
         let input = api::AgentDelegationSetInput {
-            template_id: template,
+            template_id: template.id.clone(),
             allow_approve: Some(self.approve),
             allow_decline: Some(self.decline),
             max_amount: Some(most.parse().ok()),
             currency: Some(Some(if currency.is_empty() {
-                "USD".into()
+                self.own_currency(cx)
             } else {
                 currency
             })),
@@ -330,14 +381,12 @@ impl Delegations {
         });
     }
     /// The template the agent is to decide, the first until another is chosen.
-    fn chosen(&self, cx: &Context<Self>) -> Option<(String, String)> {
+    fn chosen(&self, cx: &App) -> Option<Template> {
         let all = self.about.read(cx).published();
         let known = all
             .iter()
-            .find(|template| Some(&template.id) == self.template.as_ref());
-        known
-            .or(all.first())
-            .map(|template| (template.id.clone(), template.title(cx)))
+            .position(|one| Some(&one.id) == self.template.as_ref());
+        all.into_iter().nth(known.unwrap_or_default())
     }
 
     fn draw_away(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -357,17 +406,18 @@ impl Delegations {
                         .link()
                         .label(cx.text("approvals.cover.source"))
                         .on_click(move |_, window, cx| {
+                            window.close_dialog(cx);
                             open(Route::of(["approvals", &id]), window, cx)
                         })
                         .named("leave-request"),
                 )
             });
-        let day = |state: &Entity<DatePickerState>, name: &'static str| {
-            div()
+        let day = |state: &Entity<DatePickerState>, name: &'static str, words: &str, cx: &App| {
+            let day = div()
                 .relative()
-                .w(px(200.))
                 .child(Day::new(state).disabled(self.busy))
-                .named(name)
+                .named(name);
+            field(cx.text(words), day, cx).flex_1().min_w_0()
         };
         let clear = away.map(|_| {
             button("clear-delegate")
@@ -385,7 +435,8 @@ impl Delegations {
             .child(input(&self.reason, cx).off(self.busy, cx))
             .named("delegate-reason");
         column()
-            .gap(px(16.))
+            .gap(px(12.))
+            .child(lead("approvals.delegation.awayHelp", cx))
             .children(leave)
             .child(field(
                 cx.text("approvals.delegation.delegatePerson"),
@@ -394,28 +445,31 @@ impl Delegations {
             ))
             .child(
                 row()
-                    .gap(px(16.))
-                    .child(field(
-                        cx.text("approvals.delegation.startDate"),
-                        day(&self.from, "delegate-from"),
+                    .items_start()
+                    .gap(px(10.))
+                    .child(day(
+                        &self.from,
+                        "delegate-from",
+                        "approvals.delegation.startDate",
                         cx,
                     ))
-                    .child(field(
-                        cx.text("approvals.delegation.endDate"),
-                        day(&self.to, "delegate-to"),
+                    .child(day(
+                        &self.to,
+                        "delegate-to",
+                        "approvals.delegation.endDate",
                         cx,
                     )),
             )
             .child(field(cx.text("approvals.delegation.reason"), reason, cx))
-            .child(self.scope.clone())
+            .child(around(cx).child(self.scope.clone()))
             .child(
                 row()
-                    .gap(px(8.))
+                    .gap(px(10.))
                     .child(
                         button("save-delegate")
                             .primary()
                             .label(cx.text("approvals.action.save"))
-                            .disabled(self.busy || !self.is_whole(cx))
+                            .waits(self.busy || !self.is_whole(cx), cx)
                             .on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
                             .named("save-delegate"),
                     )
@@ -425,20 +479,21 @@ impl Delegations {
     }
 
     fn draw_grant(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let (chosen, _) = self.chosen(cx)?;
+        let chosen = self.chosen(cx)?.id;
         let templates = self.about.read(cx).published();
         let templates = templates
             .iter()
             .map(|one| (one.id.clone(), one.title(cx).into()))
             .collect();
         let this = cx.entity();
-        let template = choice_button(
+        let template = choice_field(
             "agent-template",
             &chosen,
             templates,
-            move |template, _, cx| {
+            move |template, window, cx| {
                 this.update(cx, |this, cx| {
                     this.template = Some(template);
+                    this.follow_currency(window, cx);
                     cx.notify();
                 });
             },
@@ -461,25 +516,22 @@ impl Delegations {
         let fits = most.is_empty() || most.parse::<f64>().is_ok_and(|most| most >= 0.);
         let amount = div()
             .relative()
-            .w(px(160.))
-            .child(input(&self.most, cx))
+            .child(input(&self.most, cx).off(self.busy, cx))
             .named("agent-most");
         let currency = div()
             .relative()
-            .w(px(90.))
-            .child(input(&self.currency, cx))
+            .child(input(&self.currency, cx).off(self.busy, cx))
             .named("agent-currency");
         Some(
-            column()
-                .gap(px(16.))
-                .child(field(
-                    cx.text("approvals.new.template"),
-                    row().child(template),
-                    cx,
-                ))
+            around(cx)
+                .gap(px(10.))
+                .py(px(14.))
+                .child(field(cx.text("approvals.new.template"), template, cx))
                 .child(
                     row()
-                        .gap(px(20.))
+                        .flex_wrap()
+                        .min_h(px(40.))
+                        .gap(px(10.))
                         .child(tick(
                             "agent-approve",
                             "approvals.delegation.allowApprove",
@@ -497,22 +549,26 @@ impl Delegations {
                 )
                 .child(
                     row()
-                        .gap(px(16.))
-                        .child(field(cx.text("approvals.delegation.maxAmount"), amount, cx))
-                        .child(field(
-                            cx.text("approvals.delegation.currency"),
-                            currency,
-                            cx,
-                        )),
+                        .gap(px(10.))
+                        .child(
+                            field(cx.text("approvals.delegation.maxAmount"), amount, cx)
+                                .flex_1()
+                                .min_w_0(),
+                        )
+                        .child(
+                            field(cx.text("approvals.delegation.currency"), currency, cx)
+                                .w(px(110.))
+                                .flex_none(),
+                        ),
                 )
                 .child(
-                    row().child(
-                        button("grant")
-                            .label(cx.text("approvals.delegation.grant"))
-                            .disabled(self.busy || !fits || !(self.approve || self.decline))
-                            .on_click(cx.listener(|this, _, window, cx| this.grant(window, cx)))
-                            .named("grant"),
-                    ),
+                    button("grant")
+                        .primary()
+                        .w_full()
+                        .label(cx.text("approvals.delegation.grant"))
+                        .waits(self.busy || !fits || !(self.approve || self.decline), cx)
+                        .on_click(cx.listener(|this, _, window, cx| this.grant(window, cx)))
+                        .named("grant"),
                 ),
         )
     }
@@ -528,55 +584,49 @@ impl Delegations {
             .map(|template| template.title(cx))
             .or(one.template_name.clone())
             .unwrap_or(one.template_id.clone());
-        let rights = [
-            (one.allow_approve, "approvals.delegation.allowApprove"),
-            (one.allow_decline, "approvals.delegation.allowDecline"),
-        ];
-        let rights = rights
-            .iter()
-            .filter(|(on, _)| *on)
-            .map(|(_, word)| cx.text(word).to_string());
         let most = one.max_amount.map(|most| {
             let most = money(most, Some(one.currency.as_deref().unwrap_or("USD")), cx);
             cx.text_with(
                 "approvals.delegation.limitLabel",
                 &[("amount", most.as_ref().into())],
             )
-            .to_string()
         });
-        let words = rights.chain(most).collect::<Vec<_>>().join(" \u{b7} ");
         let id = one.template_id.clone();
-        row()
-            .gap(px(12.))
-            .py(px(10.))
-            .border_t_1()
-            .border_color(paint.divider_soft)
+        column()
+            .gap(px(8.))
+            .px(px(18.))
+            .py(px(16.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(paint.outline_variant)
             .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
+                row()
+                    .gap(px(12.))
                     .child(
                         div()
+                            .flex_1()
+                            .min_w_0()
                             .truncate()
-                            .font_weight(ows_ui::MEDIUM)
+                            .font_weight(FontWeight::BOLD)
                             .child(ows_ui::cut::cut(name.clone())),
                     )
-                    .child(quiet(words, cx)),
+                    .child(
+                        small_button(SharedString::from(format!("revoke {id}")))
+                            .worded(cx.text("approvals.delegation.revoke"))
+                            .disabled(self.busy)
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                let input = api::AgentDelegationSetInput {
+                                    template_id: id.clone(),
+                                    active: Some(false),
+                                    ..Default::default()
+                                };
+                                let said = "approvals.delegation.agentRevoked";
+                                this.set_agent(input, said, window, cx);
+                            }))
+                            .named(format!("revoke {name}")),
+                    ),
             )
-            .child(
-                small_button(SharedString::from(format!("revoke {id}")))
-                    .worded(cx.text("approvals.delegation.revoke"))
-                    .disabled(self.busy)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        let input = api::AgentDelegationSetInput {
-                            template_id: id.clone(),
-                            active: Some(false),
-                            ..Default::default()
-                        };
-                        this.set_agent(input, "approvals.delegation.agentRevoked", window, cx);
-                    }))
-                    .named(format!("revoke {name}")),
-            )
+            .children(most.map(|words| quiet(words, cx)))
     }
     fn draw_agent(&self, cx: &mut Context<Self>) -> AnyElement {
         match &self.agent {
@@ -591,34 +641,60 @@ impl Delegations {
                     .map(|one| self.draw_granted(one, cx))
                     .collect();
                 column()
-                    .gap(px(16.))
+                    .gap(px(12.))
+                    .child(lead("approvals.delegation.agentHelp", cx))
                     .children(self.draw_grant(cx))
-                    .child(column().children(granted))
+                    .children(granted)
                     .into_any_element()
             }
         }
     }
 }
 
+/// What a tab is about.
+fn lead(words: &str, cx: &App) -> Div {
+    quiet(cx.text(words), cx)
+        .text_size(px(13.))
+        .line_height(px(20.))
+}
+
 impl Render for Delegations {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let (away, agent) = (self.draw_away(cx), self.draw_agent(cx));
-        let away = part(
-            cx.text("approvals.delegation.awayTab"),
-            Some(cx.text("approvals.delegation.awayHelp")),
-            away,
-            cx,
-        );
-        let agent = part(
-            cx.text("approvals.delegation.agentTab"),
-            Some(cx.text("approvals.delegation.agentHelp")),
-            agent,
-            cx,
-        );
-        let body = page(728.).child(away).child(agent);
+        let tab = |tab: Tab, id: &'static str, words: &str, cx: &mut Context<Self>| {
+            let on = self.tab == tab;
+            button(id)
+                .map(|button| if on { button.primary() } else { button })
+                .label(cx.text(words))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.tab = tab;
+                    cx.notify();
+                }))
+                .named(id)
+        };
+        let tabs = row()
+            .flex_wrap()
+            .gap(px(8.))
+            .child(tab(
+                Tab::Away,
+                "away-tab",
+                "approvals.delegation.awayTab",
+                cx,
+            ))
+            .child(tab(
+                Tab::Agent,
+                "agent-tab",
+                "approvals.delegation.agentTab",
+                cx,
+            ));
+        let body = match self.tab {
+            Tab::Away => self.draw_away(cx),
+            Tab::Agent => self.draw_agent(cx),
+        };
         column()
-            .size_full()
-            .child(main_head(cx).child(heading(cx.text("approvals.delegation.title"))))
-            .child(cards("delegations-page", body, cx))
+            .relative()
+            .gap(px(20.))
+            .child(tabs)
+            .child(body)
+            .named("delegations-page")
     }
 }

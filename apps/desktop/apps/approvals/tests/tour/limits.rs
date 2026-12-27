@@ -6,8 +6,11 @@ use crate::common::*;
 use ows_client::{Address, Api, Client};
 use ows_ui::{Language, tour::Tour};
 use serde_json::{Value, json};
+use std::time::Duration;
 
 const DESIGN: &str = "design";
+/// The settings of what is chosen in the route.
+const CHOSEN: &str = "inspector";
 const NODE: &str = "/chainSpec/nodes/0";
 
 /// Two roles with limits, the person of the walk in the lower and the other in the higher one, and somebody the person
@@ -114,26 +117,63 @@ impl Drop for Team {
     }
 }
 
+/// What the settings of the step scroll in: beside the chart they do so by themselves.
+fn pane(tour: &Tour) -> &'static str {
+    if tour.sees("inspector") {
+        "inspector"
+    } else {
+        DESIGN
+    }
+}
 /// Chooses something from a button of the step whose name ends in the step's own id.
 fn choose(tour: &mut Tour, begins: &str, label: &str) {
     reach_first(tour, begins);
     let name = tour.first(begins).expect("the button");
-    pick(tour, DESIGN, &name, label);
+    pick(tour, pane(tour), &name, label);
     settle(tour);
 }
 fn reach_first(tour: &mut Tour, begins: &str) {
-    for _ in 0..40 {
-        if let Some(name) = tour.first(begins) {
-            return reach(tour, DESIGN, &name);
+    look(tour, |tour| tour.first(begins));
+}
+/// Brings something of the step into view. Beside the chart its settings scroll alone, and the page only once they are
+/// at an end.
+fn beside(tour: &mut Tour, name: &str) {
+    look(tour, |tour| tour.sees(name).then(|| name.to_owned()));
+}
+fn look(tour: &mut Tour, find: impl Fn(&Tour) -> Option<String>) {
+    if pane(tour) == DESIGN && !tour.sees("full-route") {
+        for by in [200., -200.] {
+            for _ in 0..60 {
+                if let Some(name) = find(tour) {
+                    return reach(tour, DESIGN, &name);
+                }
+                tour.scroll(DESIGN, by);
+                tour.pass(Duration::from_millis(60));
+            }
         }
-        tour.scroll(DESIGN, 200.);
-        settle(tour);
+        panic!("it does not come into view: {:?}", tour.names());
     }
-    panic!("nothing begins with {begins}: {:?}", tour.names());
+    for by in [200., -200.] {
+        clear(tour);
+        tour.click("part chain");
+        settle(tour);
+        for _ in 0..20 {
+            if let Some(name) = find(tour) {
+                return reach(tour, CHOSEN, &name);
+            }
+            if !tour.sees(CHOSEN) {
+                break;
+            }
+            tour.scroll(CHOSEN, by);
+            tour.pass(Duration::from_millis(60));
+        }
+    }
+    panic!("it does not come into view: {:?}", tour.names());
 }
 /// Writes an amount to try and waits for what it leads to.
 fn tries(tour: &mut Tour, sum: &str) {
-    press(tour, DESIGN, "sample-amount");
+    beside(tour, "sample-amount");
+    tour.click("sample-amount");
     tour.keys("cmd-a");
     tour.write(sum);
     settle(tour);
@@ -142,17 +182,24 @@ fn tries(tour: &mut Tour, sum: &str) {
 }
 /// Says what a role holds for this template alone.
 fn limits(tour: &mut Tour, role: &str, sum: &str) {
-    press(tour, DESIGN, "draft-limit");
+    // What was opened once stays open for the step.
+    beside(tour, "draft-limit");
+    if tour.first("limit-role ").is_none() {
+        tour.click("draft-limit");
+        settle(tour);
+    }
     choose(tour, "limit-role ", role);
-    press(tour, DESIGN, "maximum");
+    beside(tour, "maximum");
+    tour.click("maximum");
     tour.keys("cmd-a");
     tour.write(sum);
     settle(tour);
-    press(tour, DESIGN, "apply-limit");
+    beside(tour, "apply-limit");
+    tour.click("apply-limit");
     settle(tour);
     tour.wait_gone("waiting");
     settle(tour);
-    reach(tour, DESIGN, &format!("undo-limit {role}"));
+    beside(tour, &format!("undo-limit {role}"));
 }
 
 #[test]
@@ -177,10 +224,6 @@ fn decides_by_amount() {
         press(&mut tour, "templates-page", starter);
         tour.wait(DESIGN);
         settle(&mut tour);
-        if tour.sees("discard-design") {
-            tour.click("discard-design");
-            settle(&mut tour);
-        }
         let name = of_now("Tour by amount");
         press(&mut tour, DESIGN, "at /name");
         tour.keys("cmd-a");
@@ -223,12 +266,6 @@ fn decides_by_amount() {
         tour.shot("draft-limit");
         reach(&mut tour, DESIGN, "route-now");
         tour.shot("compared");
-        // One step back is the limit, and one forward sets it again.
-        tour.click("undo");
-        settle(&mut tour);
-        tour.wait_gone(&format!("undo-limit {}", team.lead));
-        tour.click("redo");
-        settle(&mut tour);
         let undo = format!("undo-limit {}", team.lead);
         press(&mut tour, DESIGN, &undo);
         tour.wait_gone(&undo);
@@ -236,9 +273,10 @@ fn decides_by_amount() {
         tour.wait_gone("before-change");
 
         // The advanced setup, by the roles alone.
-        tour.click("setup");
+        press(&mut tour, DESIGN, "setup");
         settle(&mut tour);
-        reach_first(&mut tour, "edit ");
+        tour.click("part chain");
+        settle(&mut tour);
         let edit = first(&mut tour, "edit ");
         press(&mut tour, DESIGN, &edit);
         settle(&mut tour);
@@ -250,13 +288,13 @@ fn decides_by_amount() {
         tour.wait_gone("waiting");
         limits(&mut tour, &team.lead, "6000");
         tries(&mut tour, "12000");
-        reach(&mut tour, DESIGN, &format!("at {NODE}/target/kind"));
+        beside(&mut tour, &format!("at {NODE}/target/kind"));
         tour.shot("by-role");
-        reach(&mut tour, DESIGN, "route-now");
+        beside(&mut tour, "route-now");
         tour.shot("roles");
 
         // The whole form, tried as somebody.
-        tour.click("simulate");
+        press(&mut tour, DESIGN, "simulate");
         opens(&mut tour, "trial-requester");
         tour.click("trial-requester");
         tour.write(&team.asker);
@@ -279,10 +317,9 @@ fn decides_by_amount() {
         // A draft keeps the limit without its counting yet.
         tour.click("save-draft");
         settle(&mut tour);
-        tour.wait_gone("discard-design");
         tour.wait_gone("waiting");
         team.template = team.stored(&name)["id"].as_str().unwrap().to_owned();
-        reach(&mut tour, DESIGN, &undo);
+        beside(&mut tour, &undo);
         clear(&mut tour);
         tour.click("publish");
         opens(&mut tour, "limits");
@@ -293,7 +330,7 @@ fn decides_by_amount() {
         tour.wait_gone(&undo);
         settle(&mut tour);
         tour.wait_gone("waiting");
-        reach(&mut tour, DESIGN, "effective-limits");
+        beside(&mut tour, &format!("limit {}", team.lead));
         clear(&mut tour);
         tour.shot("published");
         tour.click("leave-design");
@@ -317,6 +354,11 @@ fn decides_by_amount() {
             agree(&mut tour);
             tour.wait_gone("discard");
         }
+        if tour.sees("cancel-paper") {
+            tour.click("cancel-paper");
+            tour.wait_gone("cancel-paper");
+            settle(&mut tour);
+        }
 
         // Nobody joins a step that goes by amount: another approver comes after it.
         let title = of_now("Tour: chairs");
@@ -333,15 +375,13 @@ fn decides_by_amount() {
         tour.wait(&line);
         settle(&mut tour);
         tour.click(&line);
-        tour.wait("request-menu");
+        tour.wait("facts");
         settle(&mut tour);
-        tour.click("request-menu");
-        settle(&mut tour);
-        tour.click("add-approver");
+        do_with(&mut tour, &title, "add-approver");
         opens(&mut tour, "approver");
         assert!(!tour.sees("approver-place"));
         tour.shot("after-only");
-        tour.keys("escape");
+        press(&mut tour, "acts", "never-mind");
         tour.wait_gone("approver");
     }
 }

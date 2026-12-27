@@ -11,7 +11,6 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
 };
@@ -26,8 +25,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, open, open_link,
     parts::{
-        Worded, button, card, chip, column, glyph, heading, icon_button, main_head, quiet, row,
-        signed, small_button, symbol, toast_problem, waiting_rows,
+        Waits, Worded, button, card, chip, column, glyph, heading, icon_button, main_head, quiet,
+        row, signed, small_button, symbol, toast_problem, waiting_rows,
     },
 };
 use serde_json::json;
@@ -350,7 +349,7 @@ impl RecordPage {
                         button("save-status")
                             .primary()
                             .loading(self.saving)
-                            .disabled(is_empty)
+                            .waits(is_empty, cx)
                             .label(cx.text(if self.saving {
                                 "flows.extref.refreshing"
                             } else {

@@ -31,7 +31,13 @@ impl Editor {
             let path = path.map(|path| format!("{path}.entry.{key}"));
             let label = words::label(path.as_deref(), key, cx);
             let text = words::of_input(path.as_deref(), "hint", own, cx);
-            hint(format!("{label}: {text}"), cx)
+            row()
+                .items_start()
+                .flex_wrap()
+                .gap_x(px(4.))
+                .text_color(cx.paint().on_surface_variant)
+                .child(div().font_weight(gpui::FontWeight::BOLD).child(label))
+                .child(div().min_w_0().child(text))
         });
         let lines: Vec<_> = lines.collect();
         Some(column().gap(px(4.)).child(head).children(lines))
@@ -82,12 +88,18 @@ impl Editor {
                 column()
                     .gap(px(2.))
                     .child(
-                        row().gap(px(6.)).text_size(px(12.)).child(label).child(
-                            div()
-                                .font_family("Menlo")
-                                .text_color(paint.on_surface_variant)
-                                .child(key.replace("item.", "")),
-                        ),
+                        row()
+                            .gap(px(4.))
+                            .text_size(px(11.))
+                            .line_height(px(16.))
+                            .font_weight(ows_ui::MEDIUM)
+                            .child(label)
+                            .child(
+                                div()
+                                    .font_family("Menlo")
+                                    .text_color(paint.on_surface_variant)
+                                    .child(key.replace("item.", "")),
+                            ),
                     )
                     .children(said)
                     .children(choices)

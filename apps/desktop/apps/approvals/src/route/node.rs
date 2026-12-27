@@ -1,327 +1,142 @@
-//! One step of a route and its branches, as lines of the tree.
+//! The settings of the step that is chosen in the chart: what it is called and whom it asks, or the ways a condition
+//! leads.
 
 use super::blank_condition;
 use crate::{
-    amount,
-    designer::{Designer, Kind, step},
-    edit::{self, fresh, list, renew, text},
-    outline::{condition_words, target_words},
+    designer::{Designer, Kind, help, step},
+    edit::{self, fresh, list, text},
 };
-use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, Selectable, Sizable, button::ButtonVariants};
+use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{
-        Worded, button, chip, column, field, glyph, icon_button, quiet, row, small_button, symbol,
-    },
+    parts::{Worded, chip, column, field, glyph, icon_button, quiet, row, small_button},
 };
 use serde_json::json;
 
 impl Designer {
-    pub(super) fn draw_node(
-        &mut self,
-        path: &str,
-        at: usize,
-        count: usize,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Div {
-        let paint = cx.paint();
-        let place = format!("{path}/{at}");
-        let node = self.design.pointer(&place).cloned().unwrap_or_default();
-        let id = text(&node, "/id").to_owned();
-        let is_branch = text(&node, "/kind") == "branch";
-        let label = match text(&node, "/label") {
-            "" => cx.text("approvals.designer.branchTitle").to_string(),
-            label => crate::starters::say(&self.slug, &format!("node.{id}"), label, cx),
-        };
-        let open = self.open.as_ref() == Some(&id);
-        let words = if is_branch {
-            cx.text("approvals.author.firstMatch")
-        } else if amount::rule(&node["target"]).is_some() {
-            cx.text("approvals.stopRule.until_approval_limit")
-        } else {
-            target_words(
-                &node["target"],
-                &self.design["formSchema"],
-                &self.names(cx),
-                cx,
-            )
-        };
-        let several = !is_branch && amount::asks_several(&node["target"]);
-        let mode = several.then(|| {
-            let mode = if text(&node, "/mode") == "all" {
-                "approvals.mode.all"
-            } else {
-                "approvals.mode.any_one"
-            };
-            chip(
-                cx.text(mode),
-                paint.surface_container_high,
-                paint.on_surface_variant,
-            )
-        });
-        let moved = |icon: &'static str, word: &str, to: Option<usize>, cx: &mut Context<Self>| {
-            let list = path.to_owned();
-            icon_button(
-                SharedString::from(format!("{icon} {id}")),
-                icon,
-                cx.text(word),
-            )
-            .disabled(to.is_none())
-            .on_click(cx.listener(move |this, _, _, cx| {
-                if let Some(to) = to {
-                    this.change(cx, |design| edit::list_mut(design, &list).swap(at, to));
-                }
-            }))
-        };
-        let up = moved(
-            "arrow_upward",
-            "approvals.routing.up",
-            at.checked_sub(1),
-            cx,
-        )
-        .named(format!("up {label}"));
-        let down = moved(
-            "arrow_downward",
-            "approvals.routing.down",
-            Some(at + 1).filter(|to| *to < count),
-            cx,
-        )
-        .named(format!("down {label}"));
-        let (from, twin) = (path.to_owned(), node.clone());
-        let copy = icon_button(
-            SharedString::from(format!("copy {id}")),
-            "content_copy",
-            cx.text("approvals.author.copy"),
-        )
-        .on_click(cx.listener(move |this, _, _, cx| {
-            let mut twin = twin.clone();
-            renew(&mut twin);
-            this.insert(&from, at + 1, twin, cx);
-        }))
-        .named(format!("copy {label}"));
-        let from = path.to_owned();
-        let remove = icon_button(
-            SharedString::from(format!("remove {id}")),
-            "delete",
-            cx.text("approvals.action.remove"),
-        )
-        .on_click(cx.listener(move |this, _, _, cx| {
-            this.change(cx, |design| drop(edit::list_mut(design, &from).remove(at)))
-        }))
-        .named(format!("remove {label}"));
-        let toggle = {
-            let id = id.clone();
-            icon_button(
-                SharedString::from(format!("open {id}")),
-                "edit",
-                cx.text("approvals.action.edit"),
-            )
-            .selected(open)
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.open = if this.open.as_ref() == Some(&id) {
-                    None
-                } else {
-                    Some(id.clone())
-                };
-                cx.notify();
-            }))
-        };
-        let head = row()
-            .gap(px(8.))
-            .child(symbol(if is_branch { "call_split" } else { "group" }).size(px(18.)))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .font_weight(ows_ui::MEDIUM)
-                            .child(ows_ui::cut::cut(format!("{}. {label}", at + 1))),
-                    )
-                    .child(quiet(words, cx)),
-            )
-            .children(mode)
-            .child(toggle.named(format!("edit {label}")))
-            .child(up)
-            .child(down)
-            .child(copy)
-            .child(remove);
-        let name = open.then(|| {
-            let line = self.line(&format!("{place}/label"), Kind::Text, "", window, cx);
-            field(cx.text("approvals.detail.stepLabel"), line, cx)
-        });
-        let settings = (open && !is_branch).then(|| self.draw_target(&place, window, cx));
-        let folded = self.folded.contains(&id);
-        let fold = is_branch.then(|| {
-            let (icon, word) = if folded {
-                ("chevron_right", "approvals.author.expand")
-            } else {
-                ("keyboard_arrow_down", "approvals.author.collapse")
-            };
-            let button = button(SharedString::from(format!("fold {id}")));
-            row().child(
-                button
-                    .ghost()
-                    .small()
-                    // Its mark stands under the texts, not its edge.
-                    .ml(px(-12.))
-                    .icon(glyph(icon).size(px(16.)))
-                    .label(cx.text(word))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if !this.folded.remove(&id) {
-                            this.folded.insert(id.clone());
-                        }
-                        cx.notify();
-                    }))
-                    .named(format!("fold {label}")),
-            )
-        });
-        let shown = is_branch && !folded;
-        let branches = shown.then(|| self.draw_branches(&place, open, window, cx));
-        column()
-            .gap(px(12.))
-            .p(px(12.))
-            .rounded(px(8.))
-            .border_1()
-            .border_color(if open {
-                paint.primary
-            } else {
-                paint.outline_variant
-            })
-            .bg(paint.surface)
-            .child(head)
-            .children(name)
-            .children(settings)
-            .children(fold)
-            .children(branches)
-    }
-
-    fn draw_branches(
+    pub(super) fn draw_settings(
         &mut self,
         place: &str,
-        open: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
+        if text(&self.design, &format!("{place}/kind")) != "branch" {
+            return self.draw_target(place, window, cx);
+        }
+        let label = self.line(&format!("{place}/label"), Kind::Text, "", window, cx);
+        column()
+            .gap(px(10.))
+            .child(field(cx.text("approvals.detail.stepLabel"), label, cx))
+            .child(help(cx.text("approvals.author.help.branch"), cx))
+            .child(self.draw_branches(place, window, cx))
+    }
+
+    fn draw_branches(&mut self, place: &str, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
-        let count = list(&self.design, &format!("{place}/branches")).len();
-        let lane = || {
+        let all = format!("{place}/branches");
+        let count = list(&self.design, &all).len();
+        let way = || {
             column()
-                .gap(px(8.))
-                .pl(px(16.))
-                .border_l_2()
-                .border_color(paint.outline_variant)
+                .gap(px(12.))
+                .p(px(12.))
+                .rounded(px(8.))
+                .bg(paint.surface_tonal)
         };
-        let lanes = (0..count).map(|at| {
-            let all = format!("{place}/branches");
-            let when = format!("{all}/{at}/when");
-            let acts = open.then(|| {
-                let swap =
-                    |icon: &'static str, word: &str, to: Option<usize>, cx: &mut Context<Self>| {
-                        let all = all.clone();
-                        icon_button(
-                            SharedString::from(format!("{icon} {all} {at}")),
-                            icon,
-                            cx.text(word),
-                        )
-                        .disabled(to.is_none())
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Some(to) = to {
-                                this.change(cx, |design| edit::list_mut(design, &all).swap(at, to));
-                            }
-                        }))
-                    };
-                let gone = all.clone();
-                row()
-                    .gap(px(4.))
-                    .child(swap(
-                        "arrow_upward",
-                        "approvals.routing.up",
-                        at.checked_sub(1),
-                        cx,
-                    ))
-                    .child(swap(
-                        "arrow_downward",
-                        "approvals.routing.down",
-                        Some(at + 1).filter(|to| *to < count),
-                        cx,
-                    ))
-                    .child(
-                        icon_button(
-                            SharedString::from(format!("remove {all} {at}")),
-                            "delete",
-                            cx.text("approvals.action.remove"),
-                        )
-                        .disabled(count < 2)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.change(cx, |design| {
-                                drop(edit::list_mut(design, &gone).remove(at))
-                            });
-                        })),
-                    )
+        let strong = |words: SharedString| div().font_weight(FontWeight::BOLD).child(words);
+        // The steps of a way are set in the chart; here they are only named.
+        let steps = |this: &Self, path: &str, cx: &Context<Self>| {
+            let steps = list(&this.design, path).iter().map(|node| {
+                let label = this.node_label(path, node, cx);
+                chip(
+                    label,
+                    paint.secondary_container,
+                    paint.on_secondary_container,
+                )
+                .flex_shrink(1.)
+                .min_w_0()
             });
-            let condition = if open {
-                self.draw_condition(&when, window, cx)
-            } else {
-                let words = condition_words(
-                    &self.design.pointer(&when).cloned().unwrap_or_default(),
-                    self.fields(),
-                    cx,
-                );
-                div().text_color(paint.primary).child(words)
+            steps.collect::<Vec<_>>()
+        };
+        let ways = (0..count).map(|at| {
+            let condition = self.draw_condition(&format!("{all}/{at}/when"), window, cx);
+            let act = |name: &str, icon: &'static str, word: &str, cx: &Context<Self>| {
+                let id = format!("{name} {all} {at}");
+                icon_button(SharedString::from(id), icon, cx.text(word))
             };
-            let steps = self.draw_route(&format!("{all}/{at}/steps"), window, cx);
-            lane()
+            let swap = |name: &str, icon, word: &str, to: Option<usize>, cx: &mut Context<Self>| {
+                let list = all.clone();
+                act(name, icon, word, cx)
+                    .disabled(to.is_none_or(|to| to >= count))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if let Some(to) = to {
+                            this.change(cx, |design| edit::list_mut(design, &list).swap(at, to));
+                        }
+                    }))
+            };
+            let gone = all.clone();
+            let remove = (count > 1).then(|| {
+                act("remove", "delete", "approvals.action.remove", cx).on_click(cx.listener(
+                    move |this, _, _, cx| {
+                        this.change(cx, |design| drop(edit::list_mut(design, &gone).remove(at)));
+                    },
+                ))
+            });
+            let moves = (count > 1).then(|| {
+                let (up, down) = ("approvals.routing.up", "approvals.routing.down");
+                [
+                    swap("up", "arrow_upward", up, at.checked_sub(1), cx),
+                    swap("down", "arrow_downward", down, Some(at + 1), cx),
+                ]
+            });
+            let steps = steps(self, &format!("{all}/{at}/steps"), cx);
+            way()
+                .child(condition)
                 .child(
                     row()
-                        .items_start()
-                        .gap(px(8.))
-                        .child(div().flex_1().min_w_0().child(condition))
-                        .children(acts),
+                        .min_h(px(28.))
+                        .child(strong(cx.text("approvals.routing.then")).flex_1())
+                        .children(remove),
                 )
-                .child(quiet(cx.text("approvals.routing.then"), cx))
-                .child(steps)
+                .child(
+                    row()
+                        .flex_wrap()
+                        .gap(px(10.))
+                        .children(moves.into_iter().flatten())
+                        .children(steps),
+                )
         });
-        let lanes: Vec<_> = lanes.collect();
-        let more = open.then(|| {
-            let all = format!("{place}/branches");
-            row().child(
-                small_button(SharedString::from(format!("another {place}")))
-                    .ghost()
-                    .icon(glyph("add"))
-                    .worded(cx.text("approvals.routing.another"))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        let field = this.fields().first().map(|field| text(field, "/id").to_owned()).unwrap_or_default();
-                        let label = cx.text("approvals.draft.branch");
-                        let one = step(cx.text("approvals.draft.step"), "any_one", json!({ "kind": "manager", "level": 1 }));
-                        let branch = json!({ "id": fresh(), "label": label.as_ref(), "when": blank_condition(&field), "steps": [one] });
-                        this.change(cx, |design| edit::list_mut(design, &all).push(branch));
-                    }))
-                    .named(format!("another {place}")),
-            )
-        });
-        let rest = format!("{place}/defaultSteps");
-        let none = list(&self.design, &rest)
+        let ways: Vec<_> = ways.collect();
+        let to = all.clone();
+        let another = row().child(
+            small_button(SharedString::from(format!("another {place}")))
+                .ghost()
+                .icon(glyph("add"))
+                .worded(cx.text("approvals.routing.another"))
+                .text_color(paint.primary)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let field = this.fields().first();
+                    let field = field.map(|field| text(field, "/id").to_owned());
+                    let when = blank_condition(&field.unwrap_or_default());
+                    let label = cx.text("approvals.draft.branch");
+                    let manager = json!({ "kind": "manager", "level": 1 });
+                    let one = step(cx.text("approvals.draft.step"), "any_one", manager);
+                    let branch = json!({
+                        "id": fresh(), "label": label.as_ref(), "when": when, "steps": [one],
+                    });
+                    this.change(cx, |design| edit::list_mut(design, &to).push(branch));
+                }))
+                .named(format!("another {place}")),
+        );
+        let rest = steps(self, &format!("{place}/defaultSteps"), cx);
+        let none = rest
             .is_empty()
-            .then(|| quiet(cx.text("approvals.routing.skip"), cx));
-        let rest = self.draw_route(&rest, window, cx);
-        column()
-            .gap(px(16.))
-            .children(open.then(|| quiet(cx.text("approvals.author.help.branch"), cx)))
-            .children(lanes)
-            .children(more)
-            .child(
-                lane()
-                    .child(
-                        div()
-                            .font_weight(ows_ui::MEDIUM)
-                            .child(cx.text("approvals.routing.otherwise")),
-                    )
-                    .children(none)
-                    .child(rest),
-            )
+            .then(|| quiet(cx.text("approvals.routing.skip"), cx).text_size(px(14.)));
+        column().gap(px(10.)).children(ways).child(another).child(
+            way()
+                .child(strong(cx.text("approvals.routing.otherwise")))
+                .children(none)
+                .child(row().flex_wrap().gap(px(10.)).children(rest)),
+        )
     }
 }

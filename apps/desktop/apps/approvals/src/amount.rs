@@ -1,7 +1,11 @@
 //! What a step that decides by amount goes by, after the rules of `platform/core/src/approvals.ts`: which field holds
 //! the amount, what a sample of it looks like, and what an amount is in another currency.
 
-use crate::edit::{self, list, text};
+use crate::{
+    designer::asks_for_money,
+    edit::{self, list, text},
+    model::{Schema, Template},
+};
 use ows_api::Value;
 use serde_json::json;
 
@@ -71,6 +75,36 @@ pub fn field(form: &Value) -> Option<Value> {
         .into_iter()
         .find(|field| text(field, "/id") == chosen)
 }
+/// The currency a limit on a template's requests starts in. Where people choose one it is the one new requests start in,
+/// or the first they can choose without it. Where they cannot, it is the one every request is in, since a limit in
+/// another would never hold.
+pub fn currency_of(template: &Template) -> String {
+    let form = &template.form_schema;
+    let start = template.request_currency.as_deref().unwrap_or("USD");
+    let (schema, asked) = (Schema::of(form), text(form, "/currencyFieldId"));
+    let fields = schema.fields();
+    let choice = fields.iter().find(|field| {
+        let kind = field.r#type.as_str();
+        field.id == asked && matches!(kind, "single_select" | "dropdown" | "multiple_choice")
+    });
+    if let Some(first) = choice.and_then(|field| field.options.first()) {
+        let options = choice.iter().flat_map(|field| &field.options);
+        let mut same = options.filter(|one| one.label.trim().eq_ignore_ascii_case(start));
+        return same.next().unwrap_or(first).label.clone();
+    }
+    if !asked.is_empty() || !asks_for_money(form) {
+        return start.to_owned();
+    }
+    let amount = fields
+        .iter()
+        .find(|field| Some(&field.id) == schema.amount_field_id.as_ref());
+    let own = amount.and_then(|field| field.line_item_currency.clone());
+    let own = own.or(schema.default_currency.clone());
+    own.map(|code| code.trim().to_owned())
+        .filter(|code| !code.is_empty())
+        .unwrap_or_else(|| "USD".into())
+}
+
 /// Chooses the only field there is, for a step that needs one.
 pub fn choose(design: &mut Value) {
     let form = &design["formSchema"];

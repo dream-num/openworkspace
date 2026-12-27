@@ -287,7 +287,7 @@ pub fn target(action: &str, key: &str) -> Option<Target> {
     })
 }
 
-/// The name a file's field carries on the panel, on the card and in what is found wrong with it.
+/// The name a file's field carries on the card and in what is found wrong with it.
 pub fn label(target: Target, key: &str) -> &'static str {
     match key {
         "sources" | "sourceFiles" => "flows.drive.sources",
@@ -298,6 +298,14 @@ pub fn label(target: Target, key: &str) -> &'static str {
         "destinationFolderId" | "targetFolderId" => "flows.drive.destination",
         "supersedesFileId" => "flows.drive.supersedes",
         _ => target.label(),
+    }
+}
+
+/// Its name on the panel, where the form of a sync has words of its own for the file it fills.
+pub fn asked(target: Target, key: &str) -> &'static str {
+    match key {
+        "targetFileId" => "flows.datasync.step.targetFile",
+        _ => label(target, key),
     }
 }
 

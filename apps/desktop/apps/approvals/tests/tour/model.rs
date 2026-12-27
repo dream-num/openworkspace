@@ -10,9 +10,6 @@ fn begin_design(tour: &mut Tour) {
     tour.wait("new-template");
     tour.click("new-template");
     tour.wait("design");
-    if tour.sees("discard-design") {
-        tour.click("discard-design");
-    }
     settle(tour);
 }
 /// Asks for a change in a dialog that is open.
@@ -41,7 +38,7 @@ fn drafts_with_a_model() {
             { "action": "addField", "field": cost },
             { "action": "insert", "node": branch },
         ] });
-        if !has_model() || !answers(&goal, [busy(), json!({ "text": draft.to_string() })]) {
+        if !has_model() || std::env::var("OWS_TOUR_MODEL").is_err() {
             return println!("approvals-model was left out: OWS_TOUR_MODEL or a model is missing");
         }
         let Some(mut tour) = begin("approvals-model", look, language) else {
@@ -50,6 +47,8 @@ fn drafts_with_a_model() {
         begin_design(&mut tour);
         tour.click("assistant");
         opens(&mut tour, "goal");
+        // Told right before it is asked: another app's walk may make the stand-in forget what it was told.
+        answers(&goal, [busy(), json!({ "text": draft.to_string() })]);
         ask(&mut tour, &goal);
         settle(&mut tour);
         tour.shot("waiting");
@@ -67,7 +66,7 @@ fn drafts_with_a_model() {
         tour.click("undo");
         settle(&mut tour);
 
-        tour.click("assistant");
+        press(&mut tour, "design", "assistant");
         opens(&mut tour, "goal");
         let goal = of_now("Lunches again");
         let question = "Who decides when the manager eats along?";
@@ -85,9 +84,7 @@ fn drafts_with_a_model() {
         opens(&mut tour, "proposal");
         tour.shot("question");
         // A question is no draft: there is nothing to take over.
-        tour.click("confirm");
-        settle(&mut tour);
-        assert!(tour.sees("goal"));
+        assert!(!tour.sees("confirm") && tour.sees("goal"));
         tour.click("generate");
         opens(&mut tour, "problem");
         tour.shot("refused");

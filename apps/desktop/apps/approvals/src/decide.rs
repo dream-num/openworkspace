@@ -2,14 +2,13 @@
 //! version that was read, so that a decision never lands on something newer.
 
 use crate::model::HubItem;
-use gpui::{AnyElement, App, AppContext, Context, Entity, Window, div, prelude::*, px};
-use gpui_component::input::InputState;
+use gpui::{Context, SharedString, Window, prelude::*, px};
 use ows_api::{Capability, Value, approvals::RequestDecide};
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, Words,
-    parts::{Ask, column, field, input, quiet, row},
-    pieces::app_tile,
+    Calls, Paints, Words,
+    money::money,
+    parts::{Ask, column},
 };
 use serde_json::json;
 
@@ -61,90 +60,65 @@ pub fn joins(item: &HubItem) -> bool {
     item.can_decide && item.actionable_step_id.is_some() && known
 }
 
-/// Asks before a decision, with a note for whoever asked. `then` hears the note. The buttons that act wait for a click.
-pub fn ask<V: 'static>(
+/// Asks before a line of the list is decided: what it is, whose, and what it is worth. It is decided as it was read, so
+/// the version stands there too.
+pub fn ask_line<V: 'static>(
+    item: &HubItem,
     approve: bool,
-    title: &str,
-    who: &str,
     window: &mut Window,
     cx: &mut Context<V>,
-    then: impl Fn(&mut V, String, &mut Window, &mut Context<V>) + 'static,
+    then: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static,
 ) {
-    ask_with(approve, title, who, String::new(), window, cx, then);
+    let (question, action) = words(approve);
+    let name = item.requester.name.as_str();
+    let mut whose = cx
+        .text_with("approvals.detail.requester", &[("name", name.into())])
+        .to_string();
+    if let Some(version) = item.file_version_number {
+        let version = cx.text_with("approvals.fileVersion", &[("version", version.into())]);
+        whose = format!("{whose} \u{b7} {version}");
+    }
+    let sum = item
+        .amount
+        .map(|sum| money(sum, item.currency.as_deref(), cx));
+    let lines: Vec<_> = [Some(item.title.clone().into()), Some(whose.into()), sum]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<SharedString>>();
+    let view = cx.entity();
+    Ask::new(cx.text(question), cx.text(action))
+        .width(440.)
+        .careful()
+        .open(
+            move |_, cx| {
+                let lines = lines.iter().cloned();
+                column()
+                    .gap(px(4.))
+                    .text_color(cx.paint().on_surface_variant)
+                    .children(lines)
+                    .into_any_element()
+            },
+            move |window, cx| {
+                view.update(cx, |view, cx| then(view, window, cx));
+                true
+            },
+            window,
+            cx,
+        );
 }
-
-/// The same, with words the note begins with.
-pub fn ask_with<V: 'static>(
-    approve: bool,
-    title: &str,
-    who: &str,
-    begun: String,
-    window: &mut Window,
-    cx: &mut Context<V>,
-    then: impl Fn(&mut V, String, &mut Window, &mut Context<V>) + 'static,
-) {
-    let (question, action, lead) = if approve {
+/// What is asked before a decision, and what the button says that takes it.
+pub fn words(approve: bool) -> (&'static str, &'static str) {
+    if approve {
         (
             "approvals.decision.approveTitle",
             "approvals.decision.confirmApprove",
-            "approvals.decision.hears",
         )
     } else {
         (
             "approvals.decision.declineTitle",
             "approvals.decision.confirmDecline",
-            "approvals.decision.final",
         )
-    };
-    let hint = cx.text("approvals.detail.decisionCommentPlaceholder");
-    let note = cx.new(|cx| {
-        InputState::new(window, cx)
-            .placeholder(hint)
-            .default_value(begun)
-    });
-    let lead = cx.text_with(lead, &[("name", who.into())]);
-    let (shown, title, view) = (note.clone(), title.to_owned(), cx.entity());
-    let mut ask = Ask::new(cx.text(question), cx.text(action)).careful();
-    ask.danger = !approve;
-    ask.open(
-        move |_, cx| draw_question(&title, &lead, &shown, cx),
-        move |window, cx| {
-            let note = note.read(cx).value().trim().to_owned();
-            view.update(cx, |view, cx| then(view, note, window, cx));
-            true
-        },
-        window,
-        cx,
-    );
-}
-
-fn draw_question(title: &str, lead: &str, note: &Entity<InputState>, cx: &App) -> AnyElement {
-    column()
-        .gap(px(16.))
-        .child(
-            row()
-                .gap(px(12.))
-                .p(px(12.))
-                .rounded(px(8.))
-                .bg(cx.paint().surface_container)
-                .child(app_tile("approvals", 32., cx))
-                .child(
-                    div()
-                        .min_w_0()
-                        .font_weight(ows_ui::MEDIUM)
-                        .child(title.to_owned()),
-                ),
-        )
-        .child(quiet(lead.to_owned(), cx))
-        .child(field(
-            cx.text("approvals.detail.decisionComment"),
-            div()
-                .relative()
-                .child(input(note, cx))
-                .named("decision-note"),
-            cx,
-        ))
-        .into_any_element()
+    }
 }
 
 /// Decides one line, and tells how it went.

@@ -24,12 +24,6 @@ fn show(tour: &mut Tour, title: &str) {
     tour.wait(&format!("open {title}"));
     settle(tour);
 }
-fn choose(tour: &mut Tour, entry: &str) {
-    clear(tour);
-    tour.click("request-menu");
-    opens(tour, entry);
-    tour.click(entry);
-}
 
 #[test]
 #[ignore = "needs a workspace that runs"]
@@ -63,9 +57,9 @@ fn decides() {
         tour.keys("escape");
         tour.wait_gone("decision-note");
         assert!(tour.sees("decline"));
+        // What was written waits for the next time.
         tour.click("decline");
         opens(&mut tour, "decision-note");
-        tour.write("Not this month.");
         agree(&mut tour);
         tour.wait_gone(&format!("request {title}"));
         settle(&mut tour);
@@ -85,33 +79,37 @@ fn sends_back_and_asks_another() {
         };
         let title = act("return", language);
         show(&mut tour, &title);
-        tour.click("return");
+        do_with(&mut tour, &title, "return");
         opens(&mut tour, "return-words");
         tour.shot("return");
         // Without words nothing is sent.
-        agree(&mut tour);
+        press(&mut tour, "acts", "send-back");
         settle(&mut tour);
         assert!(tour.sees("return-words"));
+        press(&mut tour, "acts", "return-words");
         tour.write("Which day suits them?");
-        agree(&mut tour);
+        press(&mut tour, "acts", "send-back");
         tour.wait_gone(&format!("request {title}"));
 
         let title = act("extra", language);
         show(&mut tour, &title);
-        press(&mut tour, &format!("open {title}"), "comment");
+        let request = format!("open {title}");
+        press(&mut tour, &request, "discussion");
+        press(&mut tour, &request, "comment");
         tour.write("Somebody else knows them best.");
         tour.keys("enter");
         settle(&mut tour);
-        choose(&mut tour, "add-approver");
+        do_with(&mut tour, &title, "add-approver");
         opens(&mut tour, "approver");
         let name = ows_shell::testing::colleague(&mut tour);
         tour.write(&name);
         tour.wait(&format!("found {name}"));
         tour.click(&format!("found {name}"));
-        tour.click("step-label");
+        press(&mut tour, "acts", "step-label");
         tour.write("Sales");
+        settle(&mut tour);
         tour.shot("approver");
-        agree(&mut tour);
+        press(&mut tour, "acts", "ask-approver");
         tour.wait_gone("approver");
         settle(&mut tour);
         tour.shot("asked");
@@ -128,7 +126,7 @@ fn follows_what_was_sent() {
         tour.click("sent");
         let title = act("remind", language);
         show(&mut tour, &title);
-        choose(&mut tour, "remind");
+        do_with(&mut tour, &title, "remind");
         opens(&mut tour, "confirm");
         tour.shot("remind");
         agree(&mut tour);
@@ -138,30 +136,31 @@ fn follows_what_was_sent() {
 
         let title = act("withdraw", language);
         show(&mut tour, &title);
-        choose(&mut tour, "withdraw");
+        do_with(&mut tour, &title, "withdraw");
         opens(&mut tour, "confirm");
         tour.shot("withdraw");
         agree(&mut tour);
-        tour.wait_gone("confirm");
+        tour.wait_gone("withdraw");
         settle(&mut tour);
         tour.shot("withdrawn");
 
         let title = act("again", language);
         show(&mut tour, &title);
         tour.shot("returned");
-        tour.click("write-again");
+        let request = format!("open {title}");
+        press(&mut tour, &request, "write-again");
         tour.wait("paper");
         settle(&mut tour);
-        press(&mut tour, "paper", "field Reason & coverage plan");
+        press(&mut tour, &request, "field Reason & coverage plan");
         tour.keys("cmd-a");
         tour.write("They meet us on Tuesday.");
-        press(&mut tour, "paper", "resubmit-note");
+        press(&mut tour, &request, "resubmit-note");
         tour.write("The day is in it now.");
         settle(&mut tour);
         tour.shot("again");
-        tour.click("send");
+        press(&mut tour, &request, "send");
         tour.wait_gone("paper");
-        tour.wait("request-menu");
+        tour.wait("facts");
         settle(&mut tour);
         tour.shot("resubmitted");
     }
@@ -175,15 +174,14 @@ fn decides_several() {
             return;
         };
         let two = [act("first", language), act("second", language)];
-        tour.wait(&format!("request {}", two[0]));
-        tour.click("choose-several");
+        press(&mut tour, "requests", "choose-several");
         settle(&mut tour);
         for title in &two {
             press(&mut tour, "requests", &format!("choose {title}"));
         }
         settle(&mut tour);
         tour.shot("chosen");
-        tour.click("approve-chosen");
+        press(&mut tour, "requests", "approve-chosen");
         opens(&mut tour, "confirm");
         tour.shot("ask");
         agree(&mut tour);
@@ -192,9 +190,9 @@ fn decides_several() {
         }
         settle(&mut tour);
         tour.shot("done");
+        // What narrows a list is always over it.
         tour.click("all");
         clear(&mut tour);
-        tour.click("filters");
         tour.wait("filter-person");
         tour.click("filter-person");
         tour.write("grace");
@@ -207,7 +205,6 @@ fn decides_several() {
         tour.wait("filter-person");
         tour.wait_gone("clear-filters");
         settle(&mut tour);
-        tour.keys("escape");
     }
 }
 
@@ -220,7 +217,7 @@ fn sums_up_a_request() {
         };
         let title = act("sum", language);
         show(&mut tour, &title);
-        choose(&mut tour, "summarize");
+        do_with(&mut tour, &title, "summarize");
         tour.wait("summary");
         settle(&mut tour);
         tour.shot("summary");
@@ -236,7 +233,7 @@ fn sums_up_a_request() {
         tour.click("close-summary");
         tour.wait_gone("summary");
         tour.click("leave-place");
-        tour.wait_gone("request-menu");
+        tour.wait_gone("facts");
         settle(&mut tour);
         tour.shot("closed");
     }
@@ -256,16 +253,17 @@ fn keeps_what_is_written_anew() {
         show(&mut tour, &title);
         tour.shot("returned");
         // What was only looked at closes without a question.
-        tour.click("write-again");
+        let request = format!("open {title}");
+        press(&mut tour, &request, "write-again");
         tour.wait("paper");
         settle(&mut tour);
         tour.shot("paper");
-        tour.click("cancel-paper");
-        tour.wait("write-again");
-        tour.click("write-again");
+        press(&mut tour, &request, "cancel-paper");
+        tour.wait_gone("paper");
+        press(&mut tour, &request, "write-again");
         tour.wait("paper");
         settle(&mut tour);
-        tour.click("request-title");
+        press(&mut tour, &request, "request-title");
         tour.write(" once more");
         // Closed, it waits as it was left.
         tour.click("leave-place");
@@ -285,7 +283,8 @@ fn keeps_what_is_written_anew() {
         agree(&mut tour);
         tour.wait_gone("alone-grip");
         tour.turn_to(1);
-        tour.wait("write-again");
+        tour.wait("facts");
+        assert!(!tour.sees("paper"));
         tour.keys("secondary-w");
         tour.turn_to(0);
     }
@@ -340,9 +339,7 @@ fn sends_a_request_and_sees_it_beside() {
         tour.write(&title);
         pick(&mut tour, "paper", kind, of_kind);
         for day in [start, end] {
-            press(&mut tour, "paper", day);
-            settle(&mut tour);
-            in_the_month(&mut tour, day);
+            some_day(&mut tour, day);
         }
         press(&mut tour, "paper", days);
         tour.write("2");
@@ -357,9 +354,9 @@ fn sends_a_request_and_sees_it_beside() {
         tour.wait("alone-grip");
         settle(&mut tour);
         tour.shot("sent");
-        choose(&mut tour, "withdraw");
+        do_with(&mut tour, &title, "withdraw");
         agree(&mut tour);
-        tour.wait_gone("confirm");
+        tour.wait_gone("withdraw");
         settle(&mut tour);
         tour.shot("withdrawn");
     }

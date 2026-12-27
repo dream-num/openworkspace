@@ -3,26 +3,26 @@
 use super::{Editor, Side, Status, export, sides::drift, test::Test};
 use crate::{
     chart::Chart,
-    flow::{Flow, needs_review},
+    flow::{Flow, is_personal, needs_review},
     model::{schedule::Start, tree::STARTER},
+    told::Told,
 };
 use gpui::{
-    AnyElement, App, Context, Div, Entity, Focusable, Pixels, Render, SharedString, Window, div,
-    prelude::*, px,
+    Anchor, AnyElement, App, Context, Div, Entity, Focusable, Hsla, Pixels, Render, SharedString,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
-    button::{Button, ButtonVariants},
+    Disableable, Selectable,
+    button::{Button, ButtonCustomVariant, ButtonVariants},
     menu::{DropdownMenu, PopupMenuItem},
 };
 use ows_api::Capability;
 use ows_ui::{
-    Loaded, Named, Paints, Route, Words, Workspace, apart,
-    cards::Tone,
+    Loaded, Named, Paints, Route, Words, apart,
     pane::Pane,
     parts::{
-        Worded, banner, column, glyph, icon_button, measured, menu_item, row, small_button,
-        small_input, waiting,
+        Waits, Worded, bare, button, column, glyph, held, icon_button, icon_mark, large, measured,
+        menu_danger, menu_item, row, small_button, small_input, waiting,
     },
     place::Head,
 };
@@ -32,44 +32,68 @@ use serde_json::json;
 const CHECKS_FROM: f32 = 680.;
 const RUNS_FROM: f32 = 820.;
 
-/// The button of the panel that is shown.
-fn shown(button: Button, on: bool, cx: &App) -> Button {
-    let paint = cx.paint();
-    match on {
-        true => button
-            .bg(paint.primary_container)
-            .text_color(paint.on_primary_container),
-        false => button,
-    }
-}
-
 impl Editor {
-    /// A strip about the whole flow, with what can be done about it.
-    fn strip(icon: &str, text: impl Into<SharedString>, act: Option<Button>, cx: &App) -> Div {
-        banner(icon, text, cx).children(act.map(|act| div().flex_none().child(act)))
+    /// A line about the whole flow over its chart, on the chart's ground, with what can be done about it.
+    fn strip(said: impl IntoElement, act: Option<Button>, cx: &App) -> Div {
+        row()
+            .flex_none()
+            .w_full()
+            .gap(px(8.))
+            .px(px(16.))
+            .py(px(8.))
+            .bg(cx.paint().surface_container)
+            .child(div().min_w_0().child(said))
+            .children(act.map(|act| div().flex_none().child(act)))
+    }
+    /// Several of them in a box of a color.
+    fn boxed(ground: Hsla, ink: Hsla, lines: Vec<Div>, cx: &App) -> Div {
+        let lines = column()
+            .w_full()
+            .gap(px(6.))
+            .px(px(14.))
+            .py(px(10.))
+            .rounded(px(8.))
+            .bg(ground)
+            .text_color(ink)
+            .text_size(px(13.))
+            .children(lines);
+        div()
+            .flex_none()
+            .w_full()
+            .px(px(16.))
+            .py(px(8.))
+            .bg(cx.paint().surface_container)
+            .child(lines)
+    }
+    fn line(said: impl Into<SharedString>, act: Option<Button>) -> Div {
+        row()
+            .w_full()
+            .gap(px(8.))
+            .child(div().flex_1().min_w_0().child(said.into()))
+            .children(act.map(|act| div().flex_none().child(act)))
     }
 
     fn strips(&mut self, flow: &Flow, cx: &mut Context<Self>) -> Vec<Div> {
+        let paint = cx.paint();
+        let (wrong, wrong_ink) = (paint.error_container, paint.on_error_container);
         let mut strips = vec![];
         if let Some(problem) = &self.problem {
-            strips.push(Self::strip("error", problem.clone(), None, cx).named("problem"));
+            let said = Self::line(problem.clone(), None);
+            strips.push(Self::boxed(wrong, wrong_ink, vec![said], cx).named("problem"));
         }
-        if let Some(paused) = &flow.paused
-            && !paused.reason.contains("paused_schema_drift")
-        {
+        if let Some(paused) = &flow.paused {
             let words = [("reason", (&paused.reason).into())];
-            let said = cx.text_with("flows.editor.paused", &words);
-            strips.push(Self::strip("pause_circle", said, None, cx).named("paused"));
+            let said = div()
+                .px(px(8.))
+                .py(px(2.))
+                .rounded(px(10.))
+                .bg(wrong)
+                .text_color(wrong_ink)
+                .text_size(px(12.))
+                .child(cx.text_with("flows.editor.paused", &words));
+            strips.push(Self::strip(said, None, cx).named("paused"));
         }
-        if !self.is_editable() {
-            let words = [("name", (&flow.owner.name).into())];
-            let copy = small_button("make-copy")
-                .worded(cx.text("flows.editor.copy"))
-                .on_click(cx.listener(|this, _, window, cx| this.copy(window, cx)))
-                .named("make-copy");
-            let said = cx.text_with("flows.editor.readOnly", &words);
-            strips.push(Self::strip("visibility", said, Some(copy), cx));
-        }
+        let mut newest = vec![];
         for (at, newer) in flow.node_upgrades.iter().flatten().enumerate() {
             let latest = newer.latest_version;
             let words = [
@@ -92,11 +116,25 @@ impl Editor {
                     .named(id)
             });
             let said = cx.text_with("flows.datasync.newerVersionBanner", &words);
-            strips.push(Self::strip("info", said, upgrade, cx));
+            newest.push(Self::line(said, upgrade));
+        }
+        if !newest.is_empty() {
+            let (ground, ink) = (paint.secondary_container, paint.on_secondary_container);
+            strips.push(Self::boxed(ground, ink, newest, cx));
         }
         let paused = flow.paused.as_ref().map(|paused| paused.reason.clone());
         if let Some(reason) = paused.filter(|reason| reason.contains("paused_schema_drift")) {
-            strips.extend(self.drifted(reason, cx));
+            let drifted = self.drifted(reason, cx);
+            strips.push(Self::boxed(wrong, wrong_ink, drifted, cx));
+        }
+        if !self.is_editable() {
+            let words = [("name", (&flow.owner.name).into())];
+            let copy = small_button("make-copy").worded(cx.text("flows.editor.copy"));
+            let copy = bare(copy, cx)
+                .on_click(cx.listener(|this, _, window, cx| this.copy(window, cx)))
+                .named("make-copy");
+            let said = cx.text_with("flows.editor.readOnly", &words);
+            strips.push(Self::strip(said, Some(copy), cx));
         }
         strips
     }
@@ -109,35 +147,25 @@ impl Editor {
             .ready();
         let known = known.as_ref().and_then(|known| known["schemas"].as_array());
         let title = cx.text("flows.datasync.schemaDriftTitle");
-        let mut strips = vec![];
+        let mut lines = vec![Self::line(title, None).font_weight(gpui::FontWeight::BOLD)];
         for (step, said) in known.into_iter().flatten().filter_map(|one| drift(one, cx)) {
             let id = SharedString::from(format!("accept {step}"));
             let accept = self.is_editable().then(|| {
                 small_button(id.clone())
                     .primary()
-                    .disabled(self.busy)
+                    .waits(self.busy, cx)
                     .worded(cx.text("flows.datasync.acceptSchemaResume"))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.accept_columns(step.clone(), window, cx);
                     }))
                     .named(id)
             });
-            strips.push(Self::strip(
-                "warning",
-                format!("{title}. {said}"),
-                accept,
-                cx,
-            ));
+            lines.push(Self::line(said, accept));
         }
-        if strips.is_empty() {
-            strips.push(Self::strip(
-                "warning",
-                format!("{title}. {reason}"),
-                None,
-                cx,
-            ));
+        if lines.len() == 1 {
+            lines.push(Self::line(reason, None));
         }
-        strips
+        lines
     }
 
     /// Its name with what is undone right beside it, how it stands, and what can be done with it.
@@ -146,15 +174,9 @@ impl Editor {
         let name = self.called().unwrap_or_default();
         let mut head = Head::of("flows", name);
         head.route = Some(Route::of(["flows", "f", &self.id]));
-        let Some(flow) = self.flow.ready() else {
+        if self.flow.ready().is_none() {
             return head.draw(room, window, cx);
-        };
-        let tone = if flow.enabled {
-            Tone::Good
-        } else {
-            Tone::Plain
-        };
-        head.badges = vec![(cx.text(flow.state_words()), tone)];
+        }
         head.field = Some(self.named_field(window, cx));
         head.actions = vec![
             self.draw_status(room, cx),
@@ -189,14 +211,23 @@ impl Editor {
             .disabled(self.status != Status::Saved)
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Checks, window, cx)));
         let wrong = self.status == Status::Failed || self.status == Status::Saved && errors > 0;
-        let status = if wrong {
-            status.text_color(paint.error)
-        } else {
-            status
-        };
         let shows = self.side == Side::Checks && self.adding.is_none();
+        // What is wrong stays red while its list is shown.
+        let status = match (wrong, shows) {
+            (true, true) => status
+                .selected(true)
+                .bg(paint.error_container)
+                .text_color(paint.on_error_container),
+            (true, false) => status.custom(
+                ButtonCustomVariant::new(cx)
+                    .foreground(paint.error)
+                    .hover(paint.state_hover)
+                    .active(paint.state_hover),
+            ),
+            (false, _) => held(status, shows, cx),
+        };
         div()
-            .child(shown(status, shows, cx).named("checks"))
+            .child(status.named("checks"))
             .named(if self.is_checked() {
                 "checked"
             } else {
@@ -217,7 +248,7 @@ impl Editor {
         let runs = runs
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Activity, window, cx)));
         let shows = self.side == Side::Activity && self.adding.is_none();
-        shown(runs, shows, cx).named("runs").into_any_element()
+        held(runs, shows, cx).named("runs").into_any_element()
     }
 
     /// The name reads as the title of the page, and is a field as soon as the pointer is over it. It is as wide as its
@@ -286,9 +317,24 @@ impl Editor {
             .into_any_element()
     }
 
-    fn more(&self, cx: &mut Context<Self>) -> Div {
+    /// Whether the menu offers to run the flow as the organization, and whether it can be done now.
+    fn organization_run(&mut self, cx: &mut Context<Self>) -> Option<bool> {
+        let manages = self.manages_flows(cx);
+        let flow = self
+            .flow
+            .ready()
+            .filter(|_| manages && self.is_editable())?;
+        let offers = if flow.enabled {
+            flow.service.is_some()
+        } else {
+            !needs_review(&self.definition) && !is_personal(&self.definition)
+        };
+        offers.then(|| flow.enabled || self.may_run())
+    }
+    fn more(&mut self, cx: &mut Context<Self>) -> Div {
         let view = cx.entity().downgrade();
         let editable = self.is_editable();
+        let organization = self.organization_run(cx);
         let item = {
             let view = view.clone();
             move |id: &'static str,
@@ -303,7 +349,7 @@ impl Editor {
             }
         };
         let button = icon_button("more", "more_horiz", cx.text("flows.editor.more"));
-        let button = button.dropdown_menu(move |menu, _, cx| {
+        let button = button.dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
             let menu = menu
                 .item(item(
                     "versions",
@@ -326,15 +372,27 @@ impl Editor {
                         );
                     },
                 ));
+            let menu = match organization {
+                None => menu,
+                Some(ready) => {
+                    let label = cx.text("flows.orgApprovals.organization");
+                    let settings = item(
+                        "organization",
+                        "admin_panel_settings",
+                        label,
+                        Self::settle_organization,
+                    );
+                    menu.item(settings.disabled(!ready))
+                }
+            };
             if !editable {
                 return menu;
             }
-            menu.separator().item(item(
-                "trash",
-                "delete",
-                cx.text("flows.editor.trash"),
-                |this, window, cx| this.trash(window, cx),
-            ))
+            let trash = menu_danger("trash", "delete", cx.text("flows.editor.trash"), cx);
+            let view = view.clone();
+            menu.separator().item(trash.on_click(move |_, window, cx| {
+                view.update(cx, |this, cx| this.trash(window, cx)).ok();
+            }))
         });
         div().child(button).named("more")
     }
@@ -355,7 +413,11 @@ impl Editor {
                    label: &str,
                    act: fn(&mut Chart, &mut Context<Chart>)| {
             let chart: Entity<Chart> = chart.clone();
-            icon_button(id, icon, cx.text(label)).on_click(move |_, _, cx| chart.update(cx, act))
+            // As large as on the page, where these stand alone over the chart.
+            icon_mark(id, large(icon).size(px(24.)), cx.text(label))
+                .size(px(36.))
+                .text_color(paint.on_surface_variant)
+                .on_click(move |_, _, cx| chart.update(cx, act))
         };
         let out = act(
             "zoom-out",
@@ -370,48 +432,72 @@ impl Editor {
         });
         let fit = act("fit", "fullscreen", "flows.editor.fit", Chart::fit);
         let testing = self.side == Side::Test && self.adding.is_none();
-        let test = small_button("test")
+        let test = button("test")
+            .min_w(px(108.))
+            .h(px(40.))
+            .border_color(paint.outline_variant)
+            .text_color(paint.on_surface_variant)
             .icon(glyph("science"))
             .disabled(!editable)
-            .worded(cx.text("flows.editor.test"))
+            .when(!editable, |test| test.opacity(0.5))
+            .label(cx.text("flows.editor.test"))
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Test, window, cx)));
         // What runs as the organization's own account is turned on by those who may review it.
         let reviewed = flow.service.is_some() || needs_review(&self.definition);
-        let allowed = !reviewed || Workspace::of(cx).me.administers();
-        let turn = small_button("turn")
-            .disabled(self.busy || !editable || !allowed || !flow.enabled && !self.may_run())
+        let allowed = !reviewed || self.manages_flows(cx);
+        // It stays the main button once the flow is on, as on the page.
+        let turn = button("turn")
+            .min_w(px(108.))
+            .h(px(40.))
+            .primary()
+            .waits(
+                self.busy || !editable || !allowed || !flow.enabled && !self.may_run(),
+                cx,
+            )
             .loading(self.busy)
-            .worded(cx.text(if flow.enabled {
+            .label(cx.text(if flow.enabled {
                 "flows.editor.turnOff"
             } else {
                 "flows.editor.turnOn"
             }))
             .on_click(cx.listener(|this, _, window, cx| this.turn(window, cx)));
-        let turn = if flow.enabled { turn } else { turn.primary() };
-        row()
-            .flex_none()
-            .h(px(49.))
-            .px(px(16.))
-            .gap(px(4.))
-            .border_t_1()
-            .border_color(paint.divider)
+        // Two boxes in the middle under the chart: how large it is seen, and what is done with the flow.
+        let frame = || {
+            row()
+                .p(px(4.))
+                .gap(px(4.))
+                .rounded(px(8.))
+                .bg(paint.surface)
+        };
+        let line = div().w(px(1.)).h(px(20.)).bg(paint.outline_variant);
+        let scale = frame()
             .child(out.disabled(zoom <= 30).named("zoom-out"))
             .child(
                 row()
                     .w(px(44.))
                     .justify_center()
-                    .text_size(px(12.))
+                    .font_weight(ows_ui::MEDIUM)
                     .child(format!("{zoom}%"))
                     .named("zoom"),
             )
             .child(into.disabled(zoom >= 150).named("zoom-in"))
-            .child(fit.named("fit"))
-            .child(div().flex_1())
-            .child(shown(test, testing, cx).named("test"))
-            .child(
-                turn.ml(px(4.))
-                    .named(if flow.enabled { "turn-off" } else { "turn" }),
-            )
+            .child(line)
+            .child(fit.named("fit"));
+        let runs = frame()
+            .p(px(6.))
+            .gap(px(6.))
+            .child(held(test, testing, cx).named("test"))
+            .child(turn.named(if flow.enabled { "turn-off" } else { "turn" }));
+        row()
+            .flex_none()
+            .flex_wrap()
+            .justify_center()
+            .gap_x(px(16.))
+            .gap_y(px(6.))
+            .p(px(8.))
+            .bg(paint.surface_container)
+            .child(scale)
+            .child(runs)
     }
 
     fn panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -434,11 +520,12 @@ impl Editor {
                 let title = cx.text("flows.editor.side.activity");
                 column()
                     .w_full()
-                    .child(div().p(px(16.)).child(super::step::heading(
-                        "format_list_bulleted",
-                        title,
-                        cx,
-                    )))
+                    .child(
+                        div()
+                            .px(px(16.))
+                            .pt(px(16.))
+                            .child(super::form::heading(title)),
+                    )
                     .children(self.aside.clone())
             }
             Side::Versions => div().w_full().children(self.aside.clone()),

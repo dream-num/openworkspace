@@ -4,7 +4,7 @@ use crate::{
     about::About,
     designer::{self, Begin, Designer},
     model::{Review, Starter, Template, TemplateArchive, TemplateCreate, TemplatePublish},
-    tone::{beside, cards, category_tile, group_title},
+    tone::{beside, cards, group_title},
     tools,
 };
 use gpui::{
@@ -16,7 +16,7 @@ use ows_api::approvals as api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words,
     parts::{
-        Worded, card, chip, column, confirm, empty, failed, glyph, heading, main_head, quiet, row,
+        Waits, Worded, card, chip, column, confirm, failed, glyph, heading, main_head, quiet, row,
         small_button, toast, toast_problem, waiting_rows,
     },
     pieces::page,
@@ -81,7 +81,7 @@ impl Templates {
             .and_then(|all| all.iter().find(|one| one.slug == wanted))
             .cloned();
         if let Some(template) = known {
-            self.design(Begin::template(&template, false, cx), cx);
+            self.design(self.begin(&template, false, cx), cx);
         } else if let Some(starter) = starter {
             self.customize(&starter, cx);
         }
@@ -105,6 +105,10 @@ impl Templates {
             .is_some_and(|all| all.templates.iter().any(|one| one.slug == slug))
     }
 
+    fn begin(&self, template: &Template, copy: bool, cx: &Context<Self>) -> Begin {
+        let starters = self.about.read(cx).starters.ready();
+        Begin::template(template, copy, starters.map_or(&[], Vec::as_slice), cx)
+    }
     fn design(&mut self, begin: Begin, cx: &mut Context<Self>) {
         self.wanted = None;
         let about = self.about.clone();
@@ -182,7 +186,8 @@ impl Templates {
     fn publish(&mut self, template: &Template, window: &mut Window, cx: &mut Context<Self>) {
         // The designer knows the names a route leads to; it is made for them alone and not shown.
         let about = self.about.clone();
-        let helper = cx.new(|cx| Designer::new(Begin::template(template, false, cx), about, cx));
+        let begin = self.begin(template, false, cx);
+        let helper = cx.new(|cx| Designer::new(begin, about, cx));
         let names = helper.update(cx, |helper, cx| helper.names(cx));
         let (id, view) = (template.id.clone(), cx.entity());
         let then = move |review: &Review, window: &mut Window, cx: &mut gpui::App| {
@@ -231,42 +236,34 @@ impl Templates {
         );
     }
 
-    fn draw_template(&self, template: &Template, last: bool, cx: &mut Context<Self>) -> Div {
+    fn draw_template(&self, template: &Template, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let about = self.about.read(cx);
         let name = template.title(cx);
-        let icon = about.icon(template);
         let status = cx.text(&format!("approvals.status.{}", template.status));
         let state = if template.status == "published" {
             chip(status, paint.success_container, paint.on_success_container)
         } else {
-            chip(
-                status,
-                paint.surface_container_high,
-                paint.on_surface_variant,
-            )
+            chip(status, paint.surface_tonal, paint.on_surface_variant)
         };
         let version = (template.active_version > 0).then(|| {
-            cx.text_with(
+            let words = cx.text_with(
                 "approvals.versionBadge",
                 &[("version", template.active_version.into())],
+            );
+            chip(
+                words,
+                paint.secondary_container,
+                paint.on_secondary_container,
             )
         });
-        let words: Vec<_> = [about.category(&template.category), template.about(cx)]
-            .into_iter()
-            .filter(|text| !text.is_empty())
-            .collect();
         let button = |act: &'static str, word: &str| {
             small_button(SharedString::from(format!("{act} {}", template.id)))
                 .worded(cx.text(word))
                 .disabled(self.busy)
         };
-        let id = template.id.clone();
-        let start = (template.status == "published").then(|| {
-            button("start", "approvals.action.startRequest")
-                .on_click(cx.listener(move |_, _, _, cx| cx.emit(Said::Begin(id.clone()))))
-                .named(format!("start {name}"))
-        });
+        let category = about.category(&template.category);
+        let words = template.about(cx);
         let (one, two, three, four) = (
             template.clone(),
             template.clone(),
@@ -275,9 +272,8 @@ impl Templates {
         );
         let edit = template.can_edit.then(|| {
             button("edit", "approvals.action.edit")
-                .ghost()
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    let begin = Begin::template(&one, false, cx);
+                    let begin = this.begin(&one, false, cx);
                     this.design(begin, cx);
                 }))
                 .named(format!("edit {name}"))
@@ -285,8 +281,9 @@ impl Templates {
         let copy = template.can_edit.then(|| {
             button("copy", "approvals.routing.copy")
                 .ghost()
+                .text_color(paint.primary)
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    let begin = Begin::template(&two, true, cx);
+                    let begin = this.begin(&two, true, cx);
                     this.design(begin, cx);
                 }))
                 .named(format!("copy {name}"))
@@ -298,52 +295,59 @@ impl Templates {
         });
         let archive = (template.can_edit && template.status != "archived").then(|| {
             button("archive", "approvals.action.archive")
-                .ghost()
                 .icon(glyph("archive"))
                 .on_click(cx.listener(move |this, _, window, cx| this.archive(&four, window, cx)))
                 .named(format!("archive {name}"))
         });
-        // What manages the template stays quiet until the pointer is on its line.
-        let manages = row()
-            .gap(px(4.))
-            .opacity(0.)
-            .group_hover("template", |acts| acts.opacity(1.))
-            .children(edit)
-            .children(copy)
-            .children(archive);
-        row()
-            .group("template")
-            .gap(px(12.))
+        let id = template.id.clone();
+        let start = (template.status == "published").then(|| {
+            button("start", "approvals.action.startRequest")
+                .primary()
+                .on_click(cx.listener(move |_, _, _, cx| cx.emit(Said::Begin(id.clone()))))
+                .named(format!("start {name}"))
+        });
+        let about =
+            (!words.is_empty()).then(|| quiet(SharedString::from(words), cx).text_size(px(13.)));
+        card(cx)
+            .relative()
+            .gap(px(8.))
             .px(px(16.))
-            .py(px(12.))
-            .when(!last, |line| {
-                line.border_b_1().border_color(paint.divider_soft)
-            })
-            .hover(|line| line.bg(paint.state_hover))
-            .child(category_tile(&icon, 36., cx))
+            .py(px(14.))
+            .hover(|card| card.bg(paint.surface_tonal))
             .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(2.))
+                row()
+                    .flex_wrap()
+                    .justify_between()
+                    .gap(px(10.))
                     .child(
                         row()
-                            .gap(px(8.))
+                            .flex_wrap()
+                            .min_w_0()
+                            .gap(px(10.))
                             .child(
                                 div()
-                                    .truncate()
-                                    .font_weight(ows_ui::MEDIUM)
-                                    .child(ows_ui::cut::cut(name.clone())),
+                                    .min_w_0()
+                                    .font_weight(FontWeight::BOLD)
+                                    .child(SharedString::from(name.clone())),
                             )
                             .child(state)
-                            .children(version.map(|words| quiet(words, cx))),
+                            .children((!category.is_empty()).then(|| {
+                                quiet(SharedString::from(category), cx).text_size(px(13.))
+                            }))
+                            .children(version),
                     )
-                    .child(quiet(words.join(" \u{b7} "), cx).truncate()),
+                    .child(
+                        row()
+                            .flex_wrap()
+                            .gap(px(8.))
+                            .children(edit)
+                            .children(publish)
+                            .children(archive)
+                            .children(copy)
+                            .children(start),
+                    ),
             )
-            .child(manages)
-            .children(publish)
-            .children(start)
-            .relative()
+            .children(about)
             .named(format!("line {name}"))
     }
 
@@ -354,11 +358,13 @@ impl Templates {
         let (one, two) = (starter.clone(), starter.clone());
         let acts = manages.then(|| {
             row()
-                .gap(px(8.))
+                .flex_wrap()
+                .gap(px(10.))
                 .child(
                     small_button(SharedString::from(format!("use {}", starter.slug)))
+                        .primary()
                         .worded(cx.text("approvals.templates.usePublish"))
-                        .disabled(self.busy)
+                        .waits(self.busy, cx)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.use_starter(&one, window, cx)
                         }))
@@ -366,47 +372,46 @@ impl Templates {
                 )
                 .child(
                     small_button(SharedString::from(format!("customize {}", starter.slug)))
-                        .ghost()
                         .worded(cx.text("approvals.templates.customize"))
+                        .disabled(self.busy)
                         .on_click(cx.listener(move |this, _, _, cx| this.customize(&two, cx)))
                         .named(format!("customize {name}")),
                 )
         });
-        let about = self.about.read(cx);
-        let icon = about.categories().iter().find(|one| one.id == category);
-        let icon = icon.map_or("folder", |one| one.icon.as_str());
+        let category = chip(
+            self.about.read(cx).category(&category),
+            paint.secondary_container,
+            paint.on_secondary_container,
+        );
         card(cx)
+            .justify_between()
             .gap(px(12.))
             .p(px(16.))
             .child(
-                row()
-                    .gap(px(12.))
-                    .child(category_tile(icon, 40., cx))
+                column()
+                    .gap(px(6.))
                     .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
+                        row()
+                            .items_start()
+                            .justify_between()
+                            .gap(px(10.))
                             .child(
                                 div()
-                                    .truncate()
-                                    .text_size(px(15.))
-                                    .line_height(px(22.))
+                                    .min_w_0()
                                     .font_weight(FontWeight::BOLD)
-                                    .child(ows_ui::cut::cut(name.clone())),
+                                    .child(SharedString::from(name.clone())),
                             )
-                            .child(quiet(about.category(&category), cx)),
+                            .child(category),
+                    )
+                    .child(
+                        quiet(SharedString::from(starter.about(cx).to_owned()), cx)
+                            .text_size(px(13.)),
                     ),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .text_color(paint.on_surface_variant)
-                    .child(starter.about(cx).to_owned()),
             )
             .children(acts)
     }
 
-    fn draw_all(&self, beside: u16, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_all(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let about = self.about.read(cx);
         let manages = about.manages(cx);
         let templates = match &about.templates {
@@ -419,33 +424,26 @@ impl Templates {
             Loaded::Ready(all) => all.templates.clone(),
         };
         let starters = about.starters.ready().cloned().unwrap_or_default();
-        let none = templates.is_empty().then(|| {
-            empty(
-                "space_dashboard",
-                cx.text("approvals.empty.templates"),
-                Some(cx.text("approvals.templates.empty")),
-                cx,
-            )
-        });
+        let none = templates
+            .is_empty()
+            .then(|| quiet(cx.text("approvals.templates.empty"), cx).text_size(px(14.)));
         let lines: Vec<_> = templates
             .iter()
-            .enumerate()
-            .map(|(at, one)| self.draw_template(one, at + 1 == templates.len(), cx))
+            .map(|one| self.draw_template(one, cx))
             .collect();
-        let mine = column()
-            .gap(px(12.))
-            .child(group_title(cx.text("approvals.templates.yourTemplates")))
-            .child(
-                card(cx)
-                    .overflow_hidden()
-                    .children(none.map(|none| none.py(px(32.))))
-                    .children(lines),
-            );
+        // Who can make templates sees what there is to begin with instead.
+        let mine = (!templates.is_empty() || !manages).then(|| {
+            column()
+                .gap(px(14.))
+                .child(group_title(cx.text("approvals.templates.yourTemplates")))
+                .children(none)
+                .child(column().gap(px(10.)).children(lines))
+        });
         let groups = [
-            (true, "approvals.setup.quick"),
-            (false, "approvals.templates.startersHeading"),
+            (true, "approvals.setup.quick", 2),
+            (false, "approvals.templates.startersHeading", beside(window)),
         ]
-        .map(|(simple, id)| {
+        .map(|(simple, id, beside)| {
             let cards: Vec<_> = starters
                 .iter()
                 .filter(|one| one.simple == simple)
@@ -453,19 +451,15 @@ impl Templates {
                 .collect();
             (!cards.is_empty()).then(|| {
                 column()
-                    .gap(px(12.))
+                    .gap(px(14.))
                     .child(group_title(cx.text(id)))
-                    .child(div().grid().grid_cols(beside).gap(px(16.)).children(cards))
+                    .child(div().grid().grid_cols(beside).gap(px(14.)).children(cards))
             })
         });
         column()
             .gap(px(24.))
-            .child(
-                div()
-                    .text_color(cx.paint().on_surface_variant)
-                    .child(cx.text("approvals.templates.subtitle")),
-            )
-            .child(mine)
+            .child(quiet(cx.text("approvals.templates.subtitle"), cx).text_size(px(14.)))
+            .children(mine)
             .children(groups.into_iter().flatten())
             .into_any_element()
     }
@@ -479,7 +473,6 @@ impl Render for Templates {
         let new = self.about.read(cx).manages(cx).then(|| {
             small_button("new-template")
                 .primary()
-                .icon(glyph("add"))
                 .worded(cx.text("approvals.templates.create"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     let begin = Begin::blank(this.category("general", cx), cx);
@@ -487,7 +480,7 @@ impl Render for Templates {
                 }))
                 .named("new-template")
         });
-        let body = self.draw_all(beside(window), cx);
+        let body = self.draw_all(window, cx);
         column()
             .size_full()
             .child(

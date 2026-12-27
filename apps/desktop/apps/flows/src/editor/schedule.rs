@@ -2,21 +2,27 @@
 
 use super::{
     Editor, Fact,
-    form::{hint, labeled, wrong},
+    form::{boxed, hint, labeled, wrong},
     text::{Kind, Line},
 };
 use crate::{
-    draw::offered,
+    choose::{Offer, choice},
+    draw::{FIELD, INSET, ROUND, seeks},
     library::Zone,
     model::schedule::{Length, Repeat, Timing, Unit, metadata},
+    told::Told,
     words,
 };
-use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{App, AppContext, Context, Div, Focusable, SharedString, Window, div, prelude::*, px};
+use gpui_component::{
+    Disableable,
+    time_field::{HourCycle, TimeField, TimeFieldEvent, TimeFieldState},
+};
 use jiff::civil;
 use ows_api::Capability;
 use ows_ui::{
-    Language, Paints, When, Words,
-    parts::{chip, column, quiet, row},
+    Language, Named, Paints, When, Words,
+    parts::{chip, column, row, symbol},
     when::offset,
 };
 use serde_json::{Value, json};
@@ -104,13 +110,10 @@ impl Editor {
                 cx.notify();
             },
         );
-        let mut form = column().w_full().gap(px(16.)).child(labeled(
-            cx.text("flows.schedule.recurrence"),
-            choice,
-            cx,
-        ));
+        let repeat = labeled(cx.text("flows.schedule.recurrence"), choice);
+        let mut form = boxed(cx).gap(px(12.)).child(repeat);
         if is_cron && timing.repeat != Repeat::Custom {
-            form = form.child(self.clock_time(&timing, cx));
+            form = form.child(self.clock_time(&timing, window, cx));
         }
         if is_cron {
             let line = Line::new("cron", Kind::Name, self.at("/schedule/cron")).hint("0 9 * * 1-5");
@@ -119,7 +122,7 @@ impl Editor {
                 this.put("/schedule/cron", Some(text.into()), cx);
             });
             form = form.child(
-                labeled(cx.text("flows.schedule.cron"), typed, cx)
+                labeled(cx.text("flows.schedule.cron"), typed)
                     .child(hint(cx.text("flows.schedule.cronHint"), cx)),
             );
         }
@@ -139,7 +142,7 @@ impl Editor {
                 let length = self.length(at, window, cx, move |this, text, cx| {
                     this.put(at, Some(text.into()), cx);
                 });
-                form = form.child(labeled(cx.text(label), length, cx));
+                form = form.child(labeled(cx.text(label), length));
             }
         }
         let settings = self.at(SETTINGS);
@@ -150,11 +153,8 @@ impl Editor {
             "skipped": if skipped { "shiftForward" } else { "skip" },
             "repeated": if later { "later" } else { "earlier" },
         });
-        form = form.child(labeled(
-            cx.text("flows.schedule.timeZone"),
-            self.zones(&zone, cx),
-            cx,
-        ));
+        let zones = self.zones(&zone, cx);
+        form = form.child(labeled(cx.text("flows.schedule.timeZone"), zones));
         for (key, label, choices) in [
             (
                 "skipped",
@@ -184,7 +184,7 @@ impl Editor {
                     this.set_timing("dst", Some(next), cx);
                 },
             );
-            form = form.child(labeled(cx.text(label), choice, cx));
+            form = form.child(labeled(cx.text(label), choice));
         }
         let options = ["cancel", "keep"].map(|choice| {
             let label = cx.text(&format!("flows.schedule.expired.{choice}"));
@@ -200,7 +200,7 @@ impl Editor {
                 this.set_timing("expired", Some(chosen.into()), cx);
             },
         );
-        form = form.child(labeled(cx.text("flows.schedule.expired"), choice, cx));
+        form = form.child(labeled(cx.text("flows.schedule.expired"), choice));
         let (coming, first) = match is_cron {
             true => self.upcoming(&zone, &dst, cx),
             false => (None, None),
@@ -210,41 +210,11 @@ impl Editor {
     }
 
     /// The time of the day, and the day where one is chosen.
-    fn clock_time(&mut self, timing: &Timing, cx: &mut Context<Self>) -> Div {
+    fn clock_time(&mut self, timing: &Timing, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let time = civil::time(timing.hour as i8, timing.minute as i8, 0, 0);
-        let editor = cx.entity().downgrade();
-        let before = timing.clone();
-        let chosen = move |time: civil::Time, cx: &mut App| {
-            let next = Timing {
-                hour: time.hour() as u8,
-                minute: time.minute() as u8,
-                ..before.clone()
-            };
-            editor
-                .update(cx, |this, cx| {
-                    this.change("", |definition| next.write(definition), cx);
-                })
-                .ok();
-        };
-        let label = SharedString::from(time.strftime("%H:%M").to_string());
-        let shown = if self.is_editable() {
-            let half_hours = (0..48).map(|half| civil::time(half / 2, half % 2 * 30, 0, 0));
-            let times: Vec<_> = half_hours.collect();
-            let offers = times.iter().map(|one| {
-                let label = one.strftime("%H:%M").to_string();
-                (*one == time, label.into())
-            });
-            offered("time", label, offers.collect(), cx, move |at, _, cx| {
-                chosen(times[at], cx);
-            })
-        } else {
-            div().child(label)
-        };
-        let line = row().items_start().gap(px(12.)).child(labeled(
-            cx.text("flows.schedule.time"),
-            shown,
-            cx,
-        ));
+        let field = self.time_of_day(time, window, cx);
+        let line = row().w_full().items_start().gap(px(8.));
+        let line = line.child(labeled(cx.text("flows.schedule.time"), field).flex_1());
         let before = timing.clone();
         let day = match timing.repeat {
             Repeat::Weekly => {
@@ -267,15 +237,17 @@ impl Editor {
                         this.change("", |definition| next.write(definition), cx);
                     },
                 );
-                labeled(cx.text("flows.schedule.weekday"), choice, cx)
+                labeled(cx.text("flows.schedule.weekday"), choice)
             }
             Repeat::Monthly => {
                 let options = (1..=28).map(|day| (day.to_string(), day.to_string().into()));
                 let current = timing.day.to_string();
-                let choice = self.select(
+                let choice = self.select_of(
                     "month-day",
                     options.collect(),
                     &current,
+                    usize::MAX,
+                    false,
                     cx,
                     move |this, chosen, _, cx| {
                         let next = Timing {
@@ -285,11 +257,74 @@ impl Editor {
                         this.change("", |definition| next.write(definition), cx);
                     },
                 );
-                labeled(cx.text("flows.schedule.dayOfMonth"), choice, cx)
+                labeled(cx.text("flows.schedule.dayOfMonth"), choice)
             }
             _ => return line,
         };
-        line.child(day)
+        line.child(day.flex_1())
+    }
+    /// A field for the time, by the person's clock. It is kept as long as the panel is that of the starter.
+    fn time_of_day(
+        &mut self,
+        time: civil::Time,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let (state, _, shown) = self.time.get_or_insert_with(|| {
+            let cycle = if cx.clock().twelve_hours {
+                HourCycle::H12
+            } else {
+                HourCycle::H23
+            };
+            let state = cx.new(|cx| TimeFieldState::new(window, cx).hour_cycle(cycle));
+            let heard = cx.subscribe(&state, |this, _, event, cx| {
+                let TimeFieldEvent::Change(time) = event;
+                if let Some((_, _, shown)) = &mut this.time {
+                    *shown = Some(*time);
+                }
+                let next = Timing {
+                    hour: time.hour() as u8,
+                    minute: time.minute() as u8,
+                    ..Timing::of(&this.definition)
+                };
+                this.change("time", |definition| next.write(definition), cx);
+            });
+            (state, heard, None)
+        });
+        let state = state.clone();
+        // Undo and another person's change come from outside. What is being typed stands in the field a moment before it
+        // is in the definition, and stays: the next digit belongs to it.
+        if shown.replace(time) != Some(time) {
+            state.update(cx, |state, cx| state.set_time(time, window, cx));
+        }
+        let paint = cx.paint();
+        let writes = state.focus_handle(cx).is_focused(window);
+        let editable = self.is_editable();
+        let field = TimeField::new(&state)
+            .disabled(!editable)
+            // Whoever only reads it reads it as well as what is typed.
+            .opacity(1.)
+            .text_color(paint.on_surface)
+            .w_full()
+            .h(px(FIELD))
+            // The parts of the time have a little room of their own.
+            .pl(px(INSET - 6.))
+            .text_size(px(14.))
+            .rounded(px(ROUND))
+            .bg(paint.surface)
+            .border_color(if writes {
+                paint.focus_ring
+            } else {
+                paint.line()
+            });
+        let sign = row().absolute().top_0().right(px(INSET)).h_full();
+        let sign = sign.child(symbol("schedule").size(px(18.)));
+        div()
+            .relative()
+            .w_full()
+            .child(field)
+            .when(editable, |field| field.child(sign))
+            .named("time")
     }
 
     fn zones(&mut self, zone: &str, cx: &mut Context<Self>) -> Div {
@@ -306,15 +341,31 @@ impl Editor {
         names.extend((!zone.is_empty()).then(|| zone.to_owned()));
         names.sort();
         names.dedup();
-        let mut options = vec![(String::new(), cx.text("flows.starter.scheduleOwnZone"))];
-        options.extend(names.into_iter().map(|name| {
-            let label = format!("{name} \u{b7} {}", cx.text(part(&name)));
-            (name, label.into())
-        }));
-        self.select("time-zone", options, zone, cx, |this, zone, _, cx| {
-            let zone = (!zone.is_empty()).then(|| zone.into());
-            this.set_timing("timeZone", zone, cx);
-        })
+        let own = Offer::new("", cx.text("flows.starter.scheduleOwnZone"));
+        let names = names.into_iter().map(|name| {
+            let group = cx.text(part(&name));
+            Offer::new(name.clone(), name).group(group)
+        });
+        let offers: Vec<_> = std::iter::once(own).chain(names).collect();
+        let shown = match zone {
+            "" => cx.text("flows.starter.scheduleOwnZone"),
+            zone => zone.to_owned().into(),
+        };
+        let field = seeks("time-zone field", shown, cx).disabled(!self.is_editable());
+        let what = cx.text("flows.schedule.timeZone");
+        let view = cx.entity();
+        choice(
+            "time-zone",
+            field,
+            what,
+            zone,
+            offers,
+            move |zone, _, cx| {
+                let zone = (!zone.is_empty()).then(|| zone.into());
+                view.update(cx, |this, cx| this.set_timing("timeZone", zone, cx));
+            },
+            cx,
+        )
     }
 
     /// When the version that is on runs next, unless what is drawn below begins with the same time.
@@ -328,7 +379,17 @@ impl Editor {
         let when = read_as(next, cx)?;
         let zone = schedule.time_zone.clone();
         let words = [("local", when.into()), ("zone", zone.into())];
-        Some(hint(cx.text_with("flows.schedule.nextActive", &words), cx))
+        let paint = cx.paint();
+        let said = div()
+            .w_full()
+            .px(px(12.))
+            .py(px(8.))
+            .rounded(px(8.))
+            .bg(paint.secondary_container)
+            .text_color(paint.on_secondary_container)
+            .line_height(px(20.))
+            .child(cx.text_with("flows.schedule.nextActive", &words));
+        Some(said)
     }
 
     /// The next times of the expression, as the server counts them, and the first of them.
@@ -377,37 +438,49 @@ impl Editor {
             let applied = one["applied"]
                 .as_str()
                 .filter(|applied| *applied != "exact");
-            let when = row()
-                .flex_wrap()
-                .gap_x(px(8.))
-                .children(shown)
-                .children(own.map(|own| quiet(own, cx)));
-            // Beside the times there is no room for it in the panel.
             let mark = applied.map(|applied| {
                 let label = cx.text(&format!("flows.schedule.applied.{applied}"));
-                row().child(chip(
-                    label,
-                    paint.surface_container_high,
-                    paint.on_surface_variant,
-                ))
+                let (ground, ink) = (paint.surface_container_high, paint.on_surface_variant);
+                chip(label, ground, ink)
             });
-            column()
-                .gap(px(4.))
-                .text_size(px(13.))
-                .child(when)
-                .children(mark)
+            let own = own.map(|own| {
+                let own = div().text_size(px(11.)).child(format!("\u{b7} {own}"));
+                own.font_weight(ows_ui::MEDIUM)
+                    .text_color(paint.on_surface_variant)
+            });
+            let dot = div().size(px(4.)).mt(px(6.)).rounded_full();
+            row()
+                .items_start()
+                .gap(px(9.))
+                .pl(px(5.))
+                .child(dot.flex_none().bg(paint.on_surface))
+                .child(
+                    row()
+                        .flex_wrap()
+                        .min_w_0()
+                        .gap_x(px(4.))
+                        .children(shown)
+                        .children(own)
+                        .children(mark),
+                )
         });
+        let title = div()
+            .text_size(px(11.))
+            .text_color(paint.on_surface_variant)
+            .font_weight(gpui::FontWeight::BOLD)
+            .child(title);
         let shown = column()
-            .gap(px(6.))
-            .p(px(12.))
+            .w_full()
+            .gap(px(4.))
+            .px(px(12.))
+            .py(px(10.))
             .rounded(px(8.))
+            .border_1()
+            .border_color(paint.outline_variant)
             .bg(paint.surface_container_low)
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .font_weight(ows_ui::MEDIUM)
-                    .child(title),
-            )
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .child(title.mb(px(2.)))
             .children(lines);
         (Some(shown), first)
     }
@@ -460,9 +533,10 @@ impl Editor {
             .gap(px(4.))
             .child(
                 row()
-                    .gap(px(6.))
-                    .child(number.flex_1())
-                    .child(choice.flex_1()),
+                    .gap(px(8.))
+                    // The room inside of the field counts as well where it is what grows.
+                    .child(div().flex_1().w_0().child(number))
+                    .child(choice.flex_1().w_0()),
             )
             .child(hint(words::length(&value, cx), cx))
     }

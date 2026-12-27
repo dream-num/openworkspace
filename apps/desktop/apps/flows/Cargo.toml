@@ -16,6 +16,8 @@ ows-ui.workspace = true
 serde.workspace = true
 # A definition keeps the order its author gave it: a card says the first two inputs of its step.
 serde_json = { workspace = true, features = ["preserve_order"] }
+# A report is given as the version that was read, which its digest names.
+sha2.workspace = true
 
 [build-dependencies]
 serde_json.workspace = true

@@ -6,6 +6,7 @@ mod about;
 mod amount;
 mod analytics;
 mod answers;
+mod ask;
 mod categories;
 mod chain;
 mod chooser;
@@ -13,6 +14,7 @@ mod cover;
 mod decide;
 mod definition;
 mod delegate;
+mod departments;
 mod designer;
 mod draft;
 mod edit;
@@ -37,15 +39,14 @@ mod take;
 mod templates;
 mod tone;
 mod tools;
+mod waiting;
 mod way;
 
 use about::About;
 use analytics::Analytics;
 use categories::Categories;
-use chooser::Chooser;
-use delegate::Delegations;
 use gpui::{
-    AnyElement, AnyView, AppContext, Context, Div, Entity, IntoElement, Pixels, Render,
+    AnyElement, AnyView, App, AppContext, Context, Div, Entity, IntoElement, Pixels, Render,
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
@@ -55,12 +56,12 @@ use ows_ui::{
     Entry, Named, Page, Paints, Route, Words,
     apart::{self, Alone, Kind},
     edge::Limits,
+    inside::{self, Inside},
     lists::Lists,
     open, page,
-    parts::{column, count, side, side_button, side_head, side_row, side_section, symbol},
+    parts::{column, row, side, side_button, side_head, side_row, side_section, symbol},
     workspace::Neighbor,
 };
-use paper::Paper;
 use templates::Templates;
 
 pub fn entry() -> Entry {
@@ -75,6 +76,12 @@ pub fn entry() -> Entry {
         page: page!(One),
     };
     apart::alone_in("approvals", &OWN, one);
+    // Studio has what waits for the person among its places.
+    inside::add(Inside {
+        app: "flows",
+        id: "approvals",
+        page: page!(waiting::Waiting),
+    });
     Entry {
         id: "approvals",
         name: "approvals.name",
@@ -107,16 +114,14 @@ const VIEWS: [(&str, &str); 5] = [
 ];
 
 /// Those of the icons on the left that are filled while their place is open.
-const FILLED: [&str; 3] = ["schedule", "send", "settings"];
+const FILLED: [&str; 4] = ["schedule", "send", "task_alt", "settings"];
 
 /// What stands beside the list on the left.
 #[derive(Clone, Debug, PartialEq)]
 enum Place {
     View(&'static str),
     Records,
-    New,
     Templates,
-    Delegations,
     Categories,
     Analytics,
 }
@@ -134,9 +139,7 @@ pub struct Approvals {
     changed: Option<i64>,
     /// The pane that fills the page, where it is not the list, with what it says.
     pane: Option<(AnyView, Option<Subscription>)>,
-    /// The project a new request is for.
-    project: Option<String>,
-    _heard: [Subscription; 3],
+    _heard: [Subscription; 4],
 }
 
 impl Page for Approvals {
@@ -147,14 +150,17 @@ impl Page for Approvals {
                     Place::View(view) => Place::View(view),
                     _ => Place::View("awaiting_me"),
                 };
-                self.show(place, cx);
+                self.show(place, window, cx);
             }
+            // Both are dialogs over the list, which has the address.
             Some("new") => {
-                self.project = route.get("project").map(str::to_owned);
-                match route.get("template") {
-                    Some(template) => self.begin(template.to_owned(), window, cx),
-                    None => self.choose(window, cx),
-                }
+                let of = |name| route.get(name).map(str::to_owned);
+                self.write(of("template"), of("project"), window, cx);
+                open(Route::of(["approvals"]), window, cx);
+            }
+            Some("delegations") => {
+                self.delegate(window, cx);
+                open(Route::of(["approvals"]), window, cx);
             }
             Some("templates") => {
                 let wanted = route
@@ -165,17 +171,13 @@ impl Page for Approvals {
                 let heard = cx.subscribe_in(
                     &page,
                     window,
-                    |_, _, templates::Said::Begin(id), window, cx| {
-                        open(inbox::place("new").with("template", id), window, cx);
+                    |this, _, templates::Said::Begin(id), window, cx| {
+                        this.write(Some(id.clone()), None, window, cx);
                     },
                 );
                 self.put(Place::Templates, page.into(), Some(heard), cx);
             }
-            Some("records") => self.show(Place::Records, cx),
-            Some("delegations") => {
-                let page = cx.new(|cx| Delegations::new(self.about.clone(), window, cx));
-                self.put(Place::Delegations, page.into(), None, cx);
-            }
+            Some("records") => self.show(Place::Records, window, cx),
             Some("categories") => {
                 let page = cx.new(|cx| Categories::new(self.about.clone(), cx));
                 self.put(Place::Categories, page.into(), None, cx);
@@ -223,7 +225,11 @@ impl Page for Approvals {
             .beside(other.as_ref().filter(|_| open.is_some()), cx);
         if self.inbox.read(cx).open() != open.as_deref() {
             if open.is_some() && self.pane.take().is_some() {
-                self.show(Place::View("awaiting_me"), cx);
+                // The list is the one that was there last.
+                self.place = match self.inbox.read(cx).stands() {
+                    (_, true) => Place::Records,
+                    (view, false) => Place::View(view),
+                };
             }
             self.unseen = open.is_some();
             self.inbox.update(cx, |inbox, cx| inbox.set_open(open, cx));
@@ -247,6 +253,9 @@ impl Approvals {
             cx.subscribe_in(&inbox, window, |_, _, inbox::Opened(id), window, cx| {
                 open(Route::of(["approvals", id]), window, cx);
             }),
+            cx.subscribe_in(&inbox, window, |this, _, _: &inbox::Begin, window, cx| {
+                this.write(None, None, window, cx);
+            }),
         ];
         Self {
             about,
@@ -257,20 +266,19 @@ impl Approvals {
             unseen: false,
             changed: None,
             pane: None,
-            project: None,
             _heard: heard,
         }
     }
 
-    fn show(&mut self, place: Place, cx: &mut Context<Self>) {
+    fn show(&mut self, place: Place, window: &mut Window, cx: &mut Context<Self>) {
         self.pane = None;
         match &place {
             Place::View(view) => self
                 .inbox
-                .update(cx, |inbox, cx| inbox.show(view, false, cx)),
+                .update(cx, |inbox, cx| inbox.show(view, false, window, cx)),
             Place::Records => self
                 .inbox
-                .update(cx, |inbox, cx| inbox.show("all", true, cx)),
+                .update(cx, |inbox, cx| inbox.show("all", true, window, cx)),
             _ => {}
         }
         self.place = place;
@@ -294,7 +302,7 @@ impl Approvals {
     fn see(&mut self, cx: &mut Context<Self>) {
         cx.notify();
         let inbox = self.inbox.read(cx);
-        let mut items = inbox.items().iter().enumerate();
+        let mut items = inbox.short().enumerate();
         let Some((line, item)) = items.find(|(_, item)| inbox.open() == Some(&item.id)) else {
             return;
         };
@@ -311,7 +319,7 @@ impl Approvals {
             .inbox
             .update(cx, |inbox, cx| (inbox.title(cx), inbox.draw_acts(cx)));
         let head = self.lists.head(|this| &mut this.lists, title, acts, cx);
-        let count = self.inbox.read(cx).items().len();
+        let count = self.inbox.read(cx).short().count();
         let line = |this: &mut Self, at: usize, _: &mut Window, cx: &mut Context<Self>| {
             let inbox = this.inbox.clone();
             inbox.update(cx, |inbox, cx| inbox.draw_short(at, cx))
@@ -328,48 +336,38 @@ impl Approvals {
             .into_any_element()
     }
 
-    fn choose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let chooser = cx.new(|cx| Chooser::new(self.about.clone(), window, cx));
-        let heard = cx.subscribe_in(&chooser, window, |this, _, said, window, cx| match said {
-            chooser::Said::Chosen(template) => this.write((**template).clone(), window, cx),
-            chooser::Said::Templates => open(inbox::place("templates"), window, cx),
-        });
-        self.put(Place::New, chooser.into(), Some(heard), cx);
-    }
-    /// Begins a request of a template a link names, once the templates are read.
-    fn begin(&mut self, template: String, window: &mut Window, cx: &mut Context<Self>) {
-        let known = self
-            .about
-            .read(cx)
-            .published()
-            .into_iter()
-            .find(|one| one.id == template);
-        match known {
-            Some(template) => self.write(template, window, cx),
-            None => self.choose(window, cx),
-        }
-    }
-    fn write(&mut self, template: model::Template, window: &mut Window, cx: &mut Context<Self>) {
-        let (about, project) = (self.about.clone(), self.project.clone());
-        let paper = cx.new(|cx| match project {
-            Some(project) => Paper::of_project(template, project, about, window, cx),
-            None => Paper::new(template, about, window, cx),
-        });
-        let heard = cx.subscribe_in(&paper, window, |this, _, said, window, cx| match said {
-            paper::Said::Sent(request) => {
-                this.show(Place::View("sent"), cx);
-                this.about.update(cx, About::renew);
+    /// Opens the dialog of a new request, of a template and for a project where these are known.
+    fn write(
+        &self,
+        template: Option<String>,
+        project: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (this, about) = (cx.weak_entity(), self.about.clone());
+        let told = move |said, window: &mut Window, cx: &mut App| match said {
+            ask::Said::Sent(request) => {
+                let _ = this.update(cx, |this, cx| {
+                    this.show(Place::View("sent"), window, cx);
+                    this.about.update(cx, About::renew);
+                });
                 open(Route::of(["approvals", &request.id]), window, cx);
             }
-            paper::Said::Left => this.choose(window, cx),
+            ask::Said::Templates => open(inbox::place("templates"), window, cx),
+        };
+        window.defer(cx, move |window, cx| {
+            ask::open(about, template, project, told, window, cx);
         });
-        self.put(Place::New, paper.into(), Some(heard), cx);
+    }
+    fn delegate(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let about = self.about.clone();
+        window.defer(cx, move |window, cx| delegate::ask(about, window, cx));
     }
 
     fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         let about = self.about.read(cx);
         let (waiting, order, analyze, manages) = (
-            about.waiting(),
+            about.waiting_words(),
             about.can_order(),
             about.can_analyze(),
             about.manages(cx),
@@ -377,10 +375,10 @@ impl Approvals {
         let line = |id: &'static str,
                     icon: &'static str,
                     label: &str,
-                    place: Place,
-                    badge: usize,
+                    place: Option<Place>,
+                    badge: Option<String>,
                     cx: &mut Context<Self>| {
-            let open_now = self.place == place;
+            let open_now = place.as_ref() == Some(&self.place);
             let icon = if open_now && FILLED.contains(&icon) {
                 symbol(&format!("{icon}-fill"))
             } else {
@@ -394,20 +392,23 @@ impl Approvals {
                         .truncate()
                         .child(ows_ui::cut::cut(cx.text(label))),
                 )
-                .children(count(badge, cx))
+                .children(badge.map(|badge| draw_count(badge, open_now, cx)))
                 .on_click(cx.listener(move |this, _, window, cx| {
+                    let Some(place) = &place else {
+                        return this.delegate(window, cx);
+                    };
                     this.lists.chose();
-                    this.go_to(&place, window, cx);
+                    this.go_to(place, window, cx);
                 }))
                 .named(id)
         };
         let views = VIEWS.map(|(view, icon)| {
-            let badge = if view == "awaiting_me" { waiting } else { 0 };
+            let badge = waiting.clone().filter(|_| view == "awaiting_me");
             line(
                 view,
                 icon,
                 &format!("approvals.view.{view}"),
-                Place::View(view),
+                Some(Place::View(view)),
                 badge,
                 cx,
             )
@@ -416,16 +417,17 @@ impl Approvals {
             "delegations",
             "settings",
             "approvals.nav.delegations",
-            Place::Delegations,
-            0,
+            // It opens a dialog, and what is open stays so.
+            None,
+            None,
             cx,
         );
         let templates = line(
             "templates",
             "space_dashboard",
             "approvals.nav.templates",
-            Place::Templates,
-            0,
+            Some(Place::Templates),
+            None,
             cx,
         );
         let categories = order.then(|| {
@@ -433,8 +435,8 @@ impl Approvals {
                 "categories",
                 "label",
                 "approvals.categories",
-                Place::Categories,
-                0,
+                Some(Place::Categories),
+                None,
                 cx,
             )
         });
@@ -443,8 +445,8 @@ impl Approvals {
                 "records",
                 "assignment",
                 "approvals.records",
-                Place::Records,
-                0,
+                Some(Place::Records),
+                None,
                 cx,
             )
         });
@@ -453,8 +455,8 @@ impl Approvals {
                 "analytics",
                 "insert_chart",
                 "approvals.analytics",
-                Place::Analytics,
-                0,
+                Some(Place::Analytics),
+                None,
                 cx,
             )
         });
@@ -464,10 +466,10 @@ impl Approvals {
             cx.text("approvals.nav.newRequest"),
             cx,
         )
-        .on_click(cx.listener(|_, _, window, cx| open(inbox::place("new"), window, cx)))
+        .on_click(cx.listener(|this, _, window, cx| this.write(None, None, window, cx)))
         .named("new-request");
         side(cx)
-            .child(side_head(cx.text("approvals.name"), new))
+            .child(side_head(cx.text("approvals.center"), new))
             .child(
                 div().flex_1().min_h_0().child(
                     column()
@@ -476,7 +478,18 @@ impl Approvals {
                         .pb(px(12.))
                         .children(views)
                         .child(away)
-                        .child(side_section(cx.text("approvals.manage")))
+                        .child(
+                            div()
+                                .h(px(1.))
+                                .flex_none()
+                                .mx(px(16.))
+                                .mt(px(8.))
+                                .bg(cx.paint().on_chrome_container.opacity(0.16)),
+                        )
+                        .children(
+                            (manages || order || analyze)
+                                .then(|| side_section(cx.text("approvals.manage"))),
+                        )
                         .child(templates)
                         .children(categories)
                         .children(records)
@@ -491,13 +504,32 @@ impl Approvals {
                 open(Route::of(["approvals"]), window, cx);
             }
             Place::Records => open(inbox::place("records"), window, cx),
-            Place::New => open(inbox::place("new"), window, cx),
             Place::Templates => open(inbox::place("templates"), window, cx),
-            Place::Delegations => open(inbox::place("delegations"), window, cx),
             Place::Categories => open(inbox::place("categories"), window, cx),
             Place::Analytics => open(inbox::place("analytics"), window, cx),
         }
     }
+}
+
+/// How many wait, at the end of a line on the left.
+fn draw_count(count: String, open: bool, cx: &App) -> Div {
+    let paint = cx.paint();
+    let (ground, ink) = if open {
+        (paint.surface, paint.primary)
+    } else {
+        (paint.on_chrome_container, paint.chrome_container)
+    };
+    row()
+        .flex_none()
+        .h(px(20.))
+        .px(px(8.))
+        .rounded_full()
+        .bg(ground)
+        .text_color(ink)
+        .text_size(px(12.))
+        .line_height(px(20.))
+        .font_weight(ows_ui::MEDIUM)
+        .child(count)
 }
 
 impl Render for Approvals {
@@ -530,6 +562,7 @@ mod tests {
                 include_str!("analytics.rs"),
                 include_str!("analytics/draw.rs"),
                 include_str!("answers.rs"),
+                include_str!("ask.rs"),
                 include_str!("categories.rs"),
                 include_str!("chain.rs"),
                 include_str!("chooser.rs"),
@@ -537,6 +570,7 @@ mod tests {
                 include_str!("decide.rs"),
                 include_str!("definition.rs"),
                 include_str!("delegate.rs"),
+                include_str!("departments.rs"),
                 include_str!("filter.rs"),
                 include_str!("form.rs"),
                 include_str!("form/draw.rs"),
@@ -558,6 +592,8 @@ mod tests {
                 include_str!("take.rs"),
                 include_str!("templates.rs"),
                 include_str!("route.rs"),
+                include_str!("route/canvas.rs"),
+                include_str!("route/trial.rs"),
                 include_str!("route/parts.rs"),
                 include_str!("route/node.rs"),
                 include_str!("route/limits.rs"),

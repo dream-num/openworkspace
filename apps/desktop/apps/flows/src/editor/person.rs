@@ -2,9 +2,10 @@
 
 use super::{
     Editor,
-    form::{hint, labeled, listed, of_reference, reference},
+    form::{hint, labeled, listed, reference, round},
 };
 use crate::model::expression::is_expression;
+use crate::told::Told;
 use gpui::{
     AppContext, Context, Div, Entity, SharedString, Subscription, Window, div, prelude::*, px,
 };
@@ -13,8 +14,8 @@ use ows_api::Capability;
 use ows_ui::{
     Named, Words,
     parts::{column, row},
-    people::person,
     pick::{Chosen as Picked, People, Someone},
+    who::{self, Card},
 };
 use serde_json::{Value, json};
 
@@ -25,15 +26,6 @@ pub struct Chosen {
 }
 
 impl Editor {
-    pub(super) fn person_name(&mut self, id: &str, cx: &mut Context<Self>) -> Option<SharedString> {
-        let input = json!({ "ids": [id] });
-        let found = self
-            .fact(ows_api::organization::MemberList::ID, input, cx)
-            .ready()?;
-        let member = found.as_array()?.iter().find(|one| one["userId"] == id)?;
-        member["name"].as_str().map(|name| name.to_owned().into())
-    }
-
     /// The field, made when it is first drawn.
     pub(super) fn find_person(
         &mut self,
@@ -92,7 +84,7 @@ impl Editor {
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect();
-        let mut rows = column().w_full().gap(px(6.));
+        let mut rows = column().w_full().gap(px(8.));
         for (index, id) in ids.iter().enumerate() {
             let name = format!("{at}/{index}");
             let (place, last) = (at.to_owned(), ids.len() == 1);
@@ -118,17 +110,15 @@ impl Editor {
             rows = rows.child(
                 row()
                     .gap(px(8.))
-                    .child(person(id, said.clone(), None, 24., cx))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .child(ows_ui::cut::cut(said)),
-                    )
+                    .child(div().flex_1().min_w_0().child(who::chip(
+                        SharedString::from(format!("asked {name}")),
+                        Card::person(id, said),
+                        24.,
+                        cx,
+                    )))
                     .when(self.is_editable(), |row| {
                         row.child(
-                            ows_ui::parts::icon_button(button.clone(), "close", label)
+                            round(button.clone(), "close", label, cx)
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     remove(this, window, cx);
                                 }))
@@ -159,36 +149,13 @@ impl Editor {
             cx,
             move |this, someone, cx| picked(this, someone.id.into(), cx),
         );
-        let (one, whole) = (add(at.to_owned()), at.to_owned());
-        // A variable is one more person, or all of them where it is a list.
-        let lists: Vec<_> = self
-            .variables
-            .iter()
-            .filter(|variable| crate::model::variables::types(&variable.schema).contains(&"array"))
-            .map(|variable| variable.reference.clone())
-            .collect();
-        let fits = json!({ "type": ["string", "array"] });
-        let variable = self.variable(at, &fits, true, cx, move |this, reference, _, cx| {
-            let value = of_reference(&reference);
-            if lists.contains(&reference) {
-                this.put(&whole, Some(value), cx);
-            } else {
-                one(this, value, cx);
-            }
-        });
-        rows.child(
-            row()
-                .gap(px(4.))
-                .child(
-                    div()
-                        .relative()
-                        .flex_1()
-                        .min_w_0()
-                        .child(find)
-                        .named(at.to_owned()),
-                )
-                .children(variable),
-        )
+        let find = div().relative().w_full().child(find);
+        // By their ids, or by the variables that say who it is.
+        let name = format!("technical {at}");
+        let (head, open) = self.disclosure(&name, cx.text("flows.panel.technicalDetails"), cx);
+        let plain = open.then(|| self.list(at, items, schema, window, cx));
+        rows.child(find.named(at.to_owned()))
+            .child(column().w_full().gap(px(4.)).child(head).children(plain))
     }
 
     /// The skills an AI step applies, by name among those its owner turned on. One the step names that cannot be used
@@ -232,7 +199,8 @@ impl Editor {
             let (place, chosen) = (at.to_owned(), chosen.clone());
             let check = Checkbox::new(name.clone())
                 .checked(chosen.contains(&id))
-                .label(label)
+                .child(div().font_weight(ows_ui::MEDIUM).child(label.clone()))
+                .accessibility_label(label)
                 .disabled(!self.is_editable())
                 .on_click(cx.listener(move |this, on: &bool, _, cx| {
                     let others = chosen.iter().filter(|one| **one != id);
@@ -240,14 +208,14 @@ impl Editor {
                     next.extend(on.then(|| id.clone()));
                     this.put(&place, (!next.is_empty()).then(|| next.into()), cx);
                 }));
-            div().relative().child(check).named(name)
+            row().relative().min_h(px(32.)).child(check).named(name)
         });
         let boxes: Vec<_> = boxes.collect();
         let form = column()
-            .gap(px(6.))
+            .gap(px(4.))
             .child(hint(cx.text("flows.skills.hint"), cx))
             .children(said.map(|id| hint(cx.text(id), cx)))
-            .children(boxes);
-        labeled(cx.text("flows.skills.label"), form, cx).children(self.problem_at(at, cx))
+            .child(column().children(boxes));
+        labeled(cx.text("flows.skills.label"), form).children(self.problem_at(at, cx))
     }
 }

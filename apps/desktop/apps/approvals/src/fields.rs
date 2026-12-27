@@ -1,17 +1,15 @@
 //! What a template asks for: its sections and fields, each with what its type needs.
 
 use crate::{
-    designer::{Designer, Kind},
+    designer::{Designer, Kind, section, share},
     edit::{self, fresh, is_on, list, text},
 };
-use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui::{Context, Div, SharedString, Window, prelude::*, px};
 use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
     parts::{
-        Worded, chip, column, field, glyph, icon_button, part, row, small_button, symbol,
-        tiny_icon_button,
+        Worded, bare, chip, column, field, glyph, icon_button, row, signed, small_button, symbol,
     },
 };
 use serde_json::json;
@@ -73,6 +71,32 @@ fn branch(way: &str) -> Value {
         Some((_, section)) => json!({ "kind": "goto", "sectionId": section }),
         None => json!({ "kind": way }),
     }
+}
+
+/// Writes the choices of every field out, so that each has a place to write to.
+pub fn write_out(design: &mut Value) {
+    for at in 0..list(design, FIELDS).len() {
+        let field = &design["formSchema"]["fields"][at];
+        if is_choice(text(field, "/type")) {
+            let options = choices_of(field);
+            design["formSchema"]["fields"][at]["options"] = options.into();
+        }
+    }
+}
+
+/// The form as the server is told of it: choices that nobody changed stay as they are kept, or an older template would
+/// count as changed when it was only looked at.
+pub fn folded(form: &Value, kept: &Value) -> Value {
+    let mut form = form.clone();
+    for field in edit::list_mut(&mut form, "/fields") {
+        let mut kept = list(kept, "/fields").iter();
+        let kept = kept.find(|kept| kept["id"] == field["id"]);
+        let kept = kept.filter(|kept| json!(choices_of(kept)) == field["options"]);
+        if let Some(options) = kept.and_then(|kept| kept.get("options")) {
+            field["options"] = options.clone();
+        }
+    }
+    form
 }
 
 impl Designer {
@@ -145,7 +169,7 @@ impl Designer {
         self.change(cx, |design| {
             let mut field =
                 json!({ "id": format!("field_{number}"), "label": label, "type": "short_answer" });
-            if let Some(section) = list(design, SECTIONS).last() {
+            if let Some(section) = list(design, SECTIONS).first() {
                 field["sectionId"] = section["id"].clone();
             }
             edit::list_mut(design, FIELDS).push(field);
@@ -244,24 +268,34 @@ impl Designer {
             let id = text(&self.design, &format!("{path}/id")).to_owned();
             let title = self.line(&format!("{path}/title"), Kind::Text, "", window, cx);
             row()
-                .gap(px(8.))
+                .gap(px(10.))
                 .p(px(8.))
                 .rounded(px(8.))
-                .bg(paint.surface_container)
-                .child(symbol("flip_to_front").size(px(14.)))
-                .child(chip(
-                    (at + 1).to_string(),
-                    paint.surface_container_high,
-                    paint.on_surface_variant,
+                .bg(paint.surface_tonal)
+                .child(signed(
+                    chip(
+                        (at + 1).to_string(),
+                        paint.secondary_container,
+                        paint.on_secondary_container,
+                    ),
+                    "flip_to_front",
                 ))
-                .child(div().flex_1().child(title))
-                .child(symbol("call_split").size(px(14.)))
-                .child(self.draw_way(format!("{path}/nextAction"), &id, cx))
+                .child(share(1.5, title))
+                .child(share(
+                    1.,
+                    row()
+                        .gap(px(6.))
+                        .child(symbol("call_split").size(px(14.)).flex_none())
+                        .child(self.draw_way(format!("{path}/nextAction"), &id, cx)),
+                ))
                 .child(
-                    icon_button(
-                        ("remove-section", at),
-                        "delete",
-                        cx.text("approvals.action.remove"),
+                    bare(
+                        icon_button(
+                            ("remove-section", at),
+                            "delete",
+                            cx.text("approvals.action.remove"),
+                        ),
+                        cx,
                     )
                     .on_click(cx.listener(move |this, _, _, cx| this.remove_section(at, cx)))
                     .named(format!("remove-section {}", at + 1)),
@@ -277,33 +311,46 @@ impl Designer {
         if sums.is_empty() {
             return None;
         }
-        let none = (String::new(), cx.text("approvals.designer.none"));
-        let choices = std::iter::once(none).chain(sums).collect();
-        let act = |this: &mut Self, chosen: String, cx: &mut Context<Self>| {
-            this.change(cx, |design| {
-                edit::put(
-                    design,
-                    "/formSchema/amountFieldId",
-                    (!chosen.is_empty()).then(|| chosen.into()),
-                )
+        let known = sums.iter().any(|(id, _)| *id == chosen);
+        let (open, head) = self.fold(
+            "field-settings",
+            cx.text("approvals.designer.fieldSettings"),
+            known,
+            cx,
+        );
+        let body = open.then(|| {
+            let none = (String::new(), cx.text("approvals.designer.none"));
+            let sums = sums.into_iter().map(|(id, label)| {
+                let words = format!("{label} ({id})");
+                (id, words.into())
             });
-        };
-        let sum = self.choice("at /formSchema/amountFieldId", &chosen, choices, act, cx);
-        let currency = (!chosen.is_empty()).then(|| {
-            let line = self.line("/formSchema/defaultCurrency", Kind::Text, "USD", window, cx);
-            field(
-                cx.text("approvals.delegation.currency"),
-                line.w(px(90.)),
-                cx,
-            )
-        });
-        Some(
+            let choices = std::iter::once(none).chain(sums).collect();
+            let act = |this: &mut Self, chosen: String, cx: &mut Context<Self>| {
+                this.change(cx, |design| {
+                    edit::put(
+                        design,
+                        "/formSchema/amountFieldId",
+                        (!chosen.is_empty()).then(|| chosen.into()),
+                    )
+                });
+            };
+            let sum = self.choice("at /formSchema/amountFieldId", &chosen, choices, act, cx);
+            let currency = known.then(|| {
+                let line = self.line("/formSchema/defaultCurrency", Kind::Text, "USD", window, cx);
+                field(cx.text("approvals.delegation.currency"), line, cx)
+                    .flex_none()
+                    .w(px(140.))
+            });
             row()
                 .items_start()
-                .gap(px(16.))
-                .child(field(cx.text("approvals.designer.amountField"), sum, cx))
-                .children(currency),
-        )
+                .gap(px(10.))
+                .child(share(
+                    1.,
+                    field(cx.text("approvals.designer.amountField"), sum, cx),
+                ))
+                .children(currency)
+        });
+        Some(column().child(head).children(body))
     }
 
     fn draw_options(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> Div {
@@ -311,7 +358,7 @@ impl Designer {
         let given = &self.design.pointer(&path).cloned().unwrap_or_default();
         let options = choices_of(given);
         if list(given, "/options") != options.as_slice() {
-            // Written out once, so that every choice has a place to write to.
+            // One that became a choice gets its places here; the others have them from the beginning.
             edit::put(
                 &mut self.design,
                 &format!("{path}/options"),
@@ -328,30 +375,34 @@ impl Designer {
             let label = self.line(&format!("{place}/label"), Kind::Text, "", window, cx);
             let way = leads.then(|| self.draw_way(format!("{place}/branch"), &section, cx));
             let list = format!("{path}/options");
-            row()
-                .gap(px(8.))
-                .child(div().w(px(260.)).child(label))
-                .children(way)
-                .child(
-                    tiny_icon_button(
+            // The last choice stays, since a field without one asks nothing.
+            let remove = (options.len() > 1).then(|| {
+                bare(
+                    icon_button(
                         SharedString::from(format!("remove-option {at} {choice}")),
                         "delete",
                         cx.text("approvals.action.remove"),
-                    )
-                    .disabled(options.len() < 2)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.change(cx, |design| {
-                            drop(edit::list_mut(design, &list).remove(choice))
-                        })
-                    })),
+                    ),
+                    cx,
                 )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.change(cx, |design| {
+                        drop(edit::list_mut(design, &list).remove(choice))
+                    })
+                }))
+                .named(format!("remove-option {} {}", at + 1, choice + 1))
+            });
+            row()
+                .gap(px(10.))
+                .child(share(1.5, label))
+                .children(way.map(|way| share(1., way)))
+                .children(remove)
         });
         let lines: Vec<_> = lines.collect();
         let number = options.len() + 1;
         let label = Self::say_number(cx, "approvals.draft.option", "index", number);
         let to = format!("{path}/options");
         let add = small_button(("add-option", at))
-            .ghost()
             .icon(glyph("add"))
             .worded(cx.text("approvals.designer.addOption"))
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -369,7 +420,7 @@ impl Designer {
         column()
             .gap(px(6.))
             .children(lines)
-            .child(row().gap(px(16.)).child(add).child(other))
+            .child(row().min_h(px(36.)).gap(px(12.)).child(add).child(other))
     }
 
     /// What a type needs besides its name.
@@ -381,80 +432,87 @@ impl Designer {
     ) -> Option<Div> {
         let path = format!("{FIELDS}/{at}");
         let kind = text(&self.design, &format!("{path}/type")).to_owned();
-        let mut lines =
-            |all: &[(&str, &str, Kind, f32)], this: &mut Self, cx: &mut Context<Self>| {
-                let all = all.iter().map(|(name, word, kind, width)| {
-                    let line = this.line(&format!("{path}/{name}"), *kind, "", window, cx);
-                    field(cx.text(word), line.w(px(*width)), cx)
-                });
-                let all: Vec<_> = all.collect();
-                row().flex_wrap().items_start().gap(px(12.)).children(all)
-            };
+        // A width of nothing is the room there is.
+        let mut lines = |all: &[(&str, &str, Kind, f32)],
+                         hint: SharedString,
+                         this: &mut Self,
+                         cx: &mut Context<Self>| {
+            let all = all.iter().map(|(name, word, kind, width)| {
+                let place = format!("{path}/{name}");
+                let line = this.line(&place, *kind, hint.clone(), window, cx);
+                let line = field(cx.text(word), line, cx);
+                match *width > 0. {
+                    true => line.flex_none().w(px(*width)),
+                    false => share(1., line),
+                }
+            });
+            let all: Vec<_> = all.collect();
+            row().flex_wrap().items_start().gap(px(10.)).children(all)
+        };
+        const SCALE: [(&str, &str, Kind, f32); 2] = [
+            (
+                "scaleMin",
+                "approvals.designer.scaleMin",
+                Kind::Number,
+                140.,
+            ),
+            (
+                "scaleMax",
+                "approvals.designer.scaleMax",
+                Kind::Number,
+                140.,
+            ),
+        ];
+        const RATING: (&str, &str, Kind, f32) = (
+            "ratingMax",
+            "approvals.designer.ratingMax",
+            Kind::Number,
+            120.,
+        );
+        const GRID: [(&str, &str, Kind, f32); 2] = [
+            (
+                "gridRows",
+                "approvals.designer.gridRows",
+                Kind::Names("row"),
+                0.,
+            ),
+            (
+                "gridColumns",
+                "approvals.designer.gridColumns",
+                Kind::Names("col"),
+                0.,
+            ),
+        ];
+        const BOUNDS: [(&str, &str, Kind, f32); 2] = [
+            (
+                "validation/min",
+                "approvals.designer.validationMin",
+                Kind::Number,
+                140.,
+            ),
+            (
+                "validation/max",
+                "approvals.designer.validationMax",
+                Kind::Number,
+                140.,
+            ),
+        ];
+        const PATTERN: (&str, &str, Kind, f32) = (
+            "validation/pattern",
+            "approvals.designer.validationPattern",
+            Kind::Text,
+            0.,
+        );
+        let none = SharedString::default();
         Some(match kind.as_str() {
-            "linear_scale" => lines(
-                &[
-                    ("scaleMin", "approvals.designer.scaleMin", Kind::Number, 90.),
-                    ("scaleMax", "approvals.designer.scaleMax", Kind::Number, 90.),
-                ],
-                self,
-                cx,
-            ),
-            "rating" => lines(
-                &[(
-                    "ratingMax",
-                    "approvals.designer.ratingMax",
-                    Kind::Number,
-                    90.,
-                )],
-                self,
-                cx,
-            ),
-            "multiple_choice_grid" | "checkbox_grid" => lines(
-                &[
-                    (
-                        "gridRows",
-                        "approvals.designer.gridRows",
-                        Kind::Names("row"),
-                        340.,
-                    ),
-                    (
-                        "gridColumns",
-                        "approvals.designer.gridColumns",
-                        Kind::Names("col"),
-                        340.,
-                    ),
-                ],
-                self,
-                cx,
-            ),
-            "number" | "currency" => lines(
-                &[
-                    (
-                        "validation/min",
-                        "approvals.designer.validationMin",
-                        Kind::Number,
-                        110.,
-                    ),
-                    (
-                        "validation/max",
-                        "approvals.designer.validationMax",
-                        Kind::Number,
-                        110.,
-                    ),
-                ],
-                self,
-                cx,
-            ),
-            "short_answer" | "short_text" | "paragraph" => lines(
-                &[(
-                    "validation/pattern",
-                    "approvals.designer.validationPattern",
-                    Kind::Text,
-                    340.,
-                )],
-                self,
-                cx,
-            ),
+            "linear_scale" => lines(&SCALE, none, self, cx),
+            "rating" => lines(&[RATING], none, self, cx),
+            "multiple_choice_grid" | "checkbox_grid" => lines(&GRID, none, self, cx),
+            "number" | "currency" => lines(&BOUNDS, none, self, cx),
+            "short_answer" | "short_text" | "paragraph" => {
+                let hint = cx.text("approvals.designer.validationPatternPlaceholder");
+                lines(&[PATTERN], hint, self, cx)
+            }
             kind if is_choice(kind) => self.draw_options(at, window, cx),
             _ => return None,
         })
@@ -487,10 +545,9 @@ impl Designer {
         let sections = list(&self.design, SECTIONS);
         let section = (sections.len() > 1).then(|| {
             let choices = sections.iter().map(|one| {
-                (
-                    text(one, "/id").to_owned(),
-                    SharedString::from(text(one, "/title").to_owned()),
-                )
+                let title = Some(text(one, "/title")).filter(|title| !title.is_empty());
+                let title = title.unwrap_or(text(one, "/id")).to_owned();
+                (text(one, "/id").to_owned(), title.into())
             });
             let now = Some(text(&known, "/sectionId"))
                 .filter(|id| !id.is_empty())
@@ -504,7 +561,10 @@ impl Designer {
                 move |this, chosen, cx| this.put(&to, chosen, cx),
                 cx,
             );
-            field(cx.text("approvals.designer.fieldSection"), button, cx)
+            share(
+                1.,
+                field(cx.text("approvals.designer.fieldSection"), button, cx),
+            )
         });
         let label = self.line(&format!("{path}/label"), Kind::Text, "", window, cx);
         let id = self.line(&format!("{path}/id"), Kind::Text, "", window, cx);
@@ -516,32 +576,13 @@ impl Designer {
             is_on(&known, "/required"),
             cx,
         );
-        let count = self.fields().len();
-        let acts = [
-            ("arrow_upward", "approvals.routing.up", at.checked_sub(1)),
-            (
-                "arrow_downward",
-                "approvals.routing.down",
-                Some(at + 1).filter(|to| *to < count),
-            ),
-        ];
-        let acts = acts.map(|(icon, word, to)| {
+        let remove = bare(
             icon_button(
-                SharedString::from(format!("{icon} field {at}")),
-                icon,
-                cx.text(word),
-            )
-            .disabled(to.is_none())
-            .on_click(cx.listener(move |this, _, _, cx| {
-                if let Some(to) = to {
-                    this.change(cx, |design| edit::list_mut(design, FIELDS).swap(at, to));
-                }
-            }))
-        });
-        let remove = icon_button(
-            ("remove-field", at),
-            "delete",
-            cx.text("approvals.action.remove"),
+                ("remove-field", at),
+                "delete",
+                cx.text("approvals.action.remove"),
+            ),
+            cx,
         )
         .on_click(cx.listener(move |this, _, _, cx| {
             this.change(cx, |design| drop(edit::list_mut(design, FIELDS).remove(at)))
@@ -549,34 +590,31 @@ impl Designer {
         .named(format!("remove-field {}", at + 1));
         column()
             .gap(px(8.))
-            .p(px(12.))
+            .p(px(10.))
             .rounded(px(8.))
-            .bg(paint.surface_container)
+            .bg(paint.surface_tonal)
             .child(
                 row()
-                    .items_start()
-                    .gap(px(12.))
-                    .child(div().flex_1().min_w_0().child(field(
-                        cx.text("approvals.designer.fieldLabel"),
-                        label,
-                        cx,
-                    )))
-                    .child(field(cx.text("approvals.designer.fieldType"), typed, cx))
+                    .flex_wrap()
+                    .items_end()
+                    .gap(px(10.))
+                    .child(share(
+                        1.,
+                        field(cx.text("approvals.designer.fieldId"), id, cx),
+                    ))
+                    .child(share(
+                        1.5,
+                        field(cx.text("approvals.designer.fieldLabel"), label, cx),
+                    ))
+                    .child(share(
+                        1.1,
+                        field(cx.text("approvals.designer.fieldType"), typed, cx),
+                    ))
                     .children(section)
-                    .child(field(
-                        cx.text("approvals.designer.fieldId"),
-                        id.w(px(140.)),
-                        cx,
-                    )),
+                    .child(row().flex_none().h(px(36.)).child(required))
+                    .child(row().flex_none().h(px(36.)).child(remove)),
             )
             .children(needs)
-            .child(
-                row()
-                    .gap(px(4.))
-                    .child(div().flex_1().child(required))
-                    .children(acts)
-                    .child(remove),
-            )
     }
 
     pub fn draw_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
@@ -590,42 +628,29 @@ impl Designer {
                 .worded(cx.text(word))
                 .on_click(cx.listener(move |this, _, _, cx| act(this, cx)))
                 .named(name)
+                .into_any_element()
         };
+        let (add, split) = (
+            "approvals.designer.addField",
+            "approvals.designer.addSection",
+        );
+        let acts = vec![
+            button("add-section", "flip_to_front", split, Self::add_section, cx),
+            button("add-field", "add", add, Self::add_field, cx),
+        ];
         let sections = self.draw_sections(window, cx);
         let amount = self.draw_amount(window, cx);
         let count = self.fields().len();
         let fields: Vec<_> = (0..count)
             .map(|at| self.draw_field(at, window, cx))
             .collect();
+        let sections = (!sections.is_empty()).then(|| column().gap(px(8.)).children(sections));
         let body = column()
-            .gap(px(12.))
+            .gap(px(10.))
             .children(sections)
             .children(amount)
-            .children(fields)
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(button(
-                        "add-field",
-                        "add",
-                        "approvals.designer.addField",
-                        Self::add_field,
-                        cx,
-                    ))
-                    .child(button(
-                        "add-section",
-                        "flip_to_front",
-                        "approvals.designer.addSection",
-                        Self::add_section,
-                        cx,
-                    )),
-            );
-        part(
-            cx.text("approvals.designer.formFields"),
-            None,
-            body.font_weight(FontWeight::NORMAL),
-            cx,
-        )
+            .children(fields);
+        section(cx.text("approvals.designer.formFields"), acts, body, cx)
     }
 }
 
@@ -645,6 +670,20 @@ mod tests {
         assert_eq!(way(&Value::Null), "continue");
     }
 
+    #[test]
+    fn choices_that_nobody_changed_stay_as_they_are_kept() {
+        let kept = json!({ "fields": [{ "id": "a", "type": "single_select", "options": ["One", "Two"] },
+            { "id": "b", "type": "short_text" }] });
+        let mut design = json!({ "formSchema": kept });
+        write_out(&mut design);
+        assert_ne!(design["formSchema"], kept);
+        assert_eq!(folded(&design["formSchema"], &kept), kept);
+        design["formSchema"]["fields"][0]["options"][0]["label"] = "Three".into();
+        assert_eq!(
+            folded(&design["formSchema"], &kept)["fields"][0]["options"][0],
+            json!({ "id": "opt_1", "label": "Three" })
+        );
+    }
     #[test]
     fn choices_of_an_older_template_become_whole() {
         let choices = choices_of(&json!({ "options": ["USD", { "id": "e", "label": "EUR" }] }));

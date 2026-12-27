@@ -2,16 +2,13 @@
 
 use crate::{
     about::About,
-    request::{RequestView, Said},
+    request::{Changed, RequestView},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
     Task, Window, div, prelude::*,
 };
-use ows_ui::{
-    Page, Route, Words, apart, open,
-    parts::{toast, toast_with},
-};
+use ows_ui::{Page, Route, Words, apart};
 
 pub struct One {
     about: Entity<About>,
@@ -31,27 +28,6 @@ impl One {
             _heard: vec![],
         }
     }
-
-    /// Says that a decision is made, with a way on to the next request that waits.
-    fn offer_next(
-        &mut self,
-        id: &str,
-        done: SharedString,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(next) = self.about.read(cx).next_after(id) else {
-            return toast(done, window, cx);
-        };
-        let route = Route::of(["approvals", &next]);
-        toast_with(
-            format!("{done} {}", cx.text("approvals.next.waits")),
-            cx.text("approvals.action.next"),
-            move |window, cx| open(route.clone(), window, cx),
-            window,
-            cx,
-        );
-    }
 }
 
 impl Page for One {
@@ -65,10 +41,7 @@ impl Page for One {
         let request = cx.new(|cx| RequestView::new(id.to_owned(), about, window, cx));
         self._heard = vec![
             cx.observe(&request, |_, _, cx| cx.notify()),
-            cx.subscribe_in(&request, window, |this, _, said, window, cx| {
-                if let Said::Decided(id, done) = said {
-                    this.offer_next(id, done.clone(), window, cx);
-                }
+            cx.subscribe(&request, |this, _, _: &Changed, cx| {
                 this.about.update(cx, About::renew);
             }),
         ];

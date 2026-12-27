@@ -3,223 +3,158 @@
 use super::{Analytics, FREQUENCIES, GROUPS, Group::*, average, label, ratio};
 use crate::model::{Measure, Report};
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px, relative,
+    AnyElement, App, Context, Div, FontWeight, Role, SharedString, div, prelude::*, px, relative,
 };
-use gpui_component::{
-    Selectable,
-    button::{Button, ButtonVariants},
-    tooltip::Tooltip,
-};
-use jiff::{ToSpan, civil::Date};
+use gpui_component::{Selectable, button::ButtonVariants};
 use ows_ui::{
     Named, Paints, When, Words,
     money::number,
-    parts::{Worded, banner, card, column, empty, glyph, icon_button, quiet, row, small_button},
-    pick::choice_button,
-    pieces::{list_head, soft_tile, tab, tabs},
+    parts::{
+        Pressed, Worded, card, column, glyph, icon_button, quiet, row, small_button, tonal, waiting,
+    },
+    pick::choice_field,
 };
 
-/// How many bars the days take at most. A longer time has several days in each.
-const BARS: i32 = 62;
-
-/// How much was asked on each day of the report.
-fn draw_days(report: &Report, cx: &App) -> Option<Div> {
-    let paint = cx.paint();
-    let day = |ms: i64| cx.clock().at(ms).date();
-    let (first, last) = (day(report.date_from), day(report.date_to));
-    let days = first.until(last).ok()?.get_days() + 1;
-    if days < 2 || report.trend.is_empty() {
-        return None;
-    }
-    let step = (days + BARS - 1) / BARS;
-    let mut sums = vec![0; ((days + step - 1) / step) as usize];
-    for one in &report.trend {
-        let Ok(date) = one.id.parse::<Date>() else {
-            continue;
-        };
-        let at = first.until(date).ok()?.get_days() / step;
-        if let Some(sum) = usize::try_from(at).ok().and_then(|at| sums.get_mut(at)) {
-            *sum += one.total;
-        }
-    }
-    let most = sums.iter().copied().max().unwrap_or(0).max(1);
-    let bars = sums.into_iter().enumerate().map(|(at, sum)| {
-        let from = first
-            .checked_add((at as i32 * step).days())
-            .unwrap_or(first);
-        let words = format!(
-            "{} \u{b7} {}",
-            cx.clock().date_of(from),
-            number(sum as f64, 0)
-        );
-        // A day without requests keeps its place on the line.
-        let bar = div()
-            .w_full()
-            .max_w(px(24.))
-            .mx_auto()
-            .rounded_t(px(4.))
-            .map(|bar| {
-                if sum == 0 {
-                    bar.h(px(2.)).bg(paint.surface_container_highest)
-                } else {
-                    bar.h(relative(sum as f32 / most as f32)).bg(paint.primary)
-                }
-            });
-        column()
-            .id(("day", at))
-            .flex_1()
-            .min_w_0()
-            .h_full()
-            .justify_end()
-            .rounded(px(4.))
-            .hover(|day| day.bg(paint.state_hover))
-            .tooltip(move |window, cx| Tooltip::new(words.clone()).build(window, cx))
-            .child(bar)
-    });
-    let bars: Vec<_> = bars.collect();
-    Some(
-        card(cx)
-            .p(px(16.))
-            .gap(px(12.))
-            .child(
-                row()
-                    .justify_between()
-                    .child(crate::tone::group_title(cx.text("approvals.report.trend")))
-                    .child(quiet(number(most as f64, 0), cx)),
-            )
-            .child(
-                row()
-                    .h(px(112.))
-                    .items_stretch()
-                    .gap(px(2.))
-                    .border_t_1()
-                    .border_b_1()
-                    .border_color(paint.divider_soft)
-                    .children(bars),
-            )
-            .child(
-                row()
-                    .justify_between()
-                    .child(quiet(cx.clock().date_of(first), cx))
-                    .child(quiet(cx.clock().date_of(last), cx)),
-            ),
-    )
-}
-
 impl Analytics {
-    fn draw_controls(&self, report: &Report, cx: &mut Context<Self>) -> Div {
-        let count = self.filter.update(cx, |filter, cx| filter.count(cx));
+    /// The time and what narrows it at the left, and the reports that were saved at the right.
+    pub(super) fn draw_controls(&self, report: Option<&Report>, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let (count, dated) = self.filter.update(cx, |filter, cx| {
+            let counted = filter.counted(cx);
+            let dated = counted.date_from.is_some() || counted.date_to.is_some();
+            (filter.count(cx), dated)
+        });
         let word = if count == 0 {
             cx.text("approvals.filter.toggle")
         } else {
             cx.text_with("approvals.filter.count", &[("count", count.into())])
         };
-        let days = format!(
-            "{} \u{2013} {}",
-            cx.clock().date(report.date_from),
-            cx.clock().date(report.date_to)
-        );
-        let presets = (!report.presets.is_empty()).then(|| {
-            let mut choices = vec![(String::new(), cx.text("approvals.report.saved"))];
-            choices.extend(report.presets.iter().map(|one| {
-                let often = FREQUENCIES
-                    .iter()
-                    .find(|(id, _)| *id == one.frequency)
-                    .map_or("approvals.report.off", |(_, word)| word);
-                (
-                    one.id.clone(),
-                    SharedString::from(format!("{} \u{b7} {}", one.name, cx.text(often))),
-                )
-            }));
-            let (this, presets) = (cx.entity(), report.presets.clone());
-            let button = choice_button(
-                "saved-reports",
-                &self.preset,
-                choices,
-                move |id, window, cx| {
-                    this.update(cx, |this, cx| {
-                        match presets.iter().find(|one| one.id == id) {
-                            Some(preset) => this.take(preset.clone(), window, cx),
-                            None => this
-                                .filter
-                                .clone()
-                                .update(cx, |filter, cx| filter.clear(window, cx)),
-                        }
-                    });
-                },
-            );
-            let remove = (!self.preset.is_empty()).then(|| {
-                icon_button(
-                    "remove-report",
-                    "delete",
-                    cx.text("approvals.report.remove"),
-                )
-                .on_click(cx.listener(|this, _, window, cx| this.remove(window, cx)))
-                .named("remove-report")
-            });
-            row().gap(px(4.)).child(button).children(remove)
+        let words = |words: SharedString| quiet(words, cx).text_size(px(14.));
+        let range = (!dated).then(|| words(cx.text("approvals.report.range")));
+        let days = report.map(|report| {
+            let day = |ms: i64| cx.clock().at(ms).date().to_string();
+            let (from, to) = (day(report.date_from), day(report.date_to));
+            words(format!("{from} \u{2013} {to}").into())
         });
+        let clear = (count > 0).then(|| {
+            small_button("clear-filters")
+                .ghost()
+                .worded(cx.text("approvals.filter.clear"))
+                .text_color(paint.primary)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.preset.clear();
+                    let filter = this.filter.clone();
+                    filter.update(cx, |filter, cx| filter.clear(window, cx));
+                }))
+                .named("clear-filters")
+        });
+        let presets = report.filter(|report| !report.presets.is_empty());
+        let presets = presets.map(|report| self.draw_presets(report, cx));
         row()
             .flex_wrap()
+            .justify_between()
             .gap(px(12.))
             .child(
-                small_button("report-filters")
-                    .icon(glyph("filter_list"))
-                    .worded(word)
-                    .selected(self.open)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.open = !this.open;
-                        cx.notify();
-                    }))
-                    .named("report-filters"),
+                row()
+                    .flex_wrap()
+                    .gap(px(8.))
+                    .child(
+                        tonal(small_button("report-filters"), cx)
+                            .icon(glyph("filter_list"))
+                            .worded(word)
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.open = !this.open;
+                                cx.notify();
+                            }))
+                            .named("report-filters"),
+                    )
+                    .children(range)
+                    .children(days)
+                    .children(clear),
             )
-            .child(div().flex_1().child(quiet(days, cx)))
             .children(presets)
+    }
+    fn draw_presets(&self, report: &Report, cx: &mut Context<Self>) -> Div {
+        let mut choices = vec![(String::new(), cx.text("approvals.report.saved"))];
+        choices.extend(report.presets.iter().map(|one| {
+            let often = FREQUENCIES
+                .iter()
+                .find(|(id, _)| *id == one.frequency)
+                .map_or("approvals.report.off", |(_, word)| word);
+            let words = format!("{} \u{b7} {}", one.name, cx.text(often));
+            (one.id.clone(), SharedString::from(words))
+        }));
+        let (this, presets) = (cx.entity(), report.presets.clone());
+        let button = choice_field(
+            "saved-reports",
+            &self.preset,
+            choices,
+            move |id, window, cx| {
+                this.update(cx, |this, cx| {
+                    match presets.iter().find(|one| one.id == id) {
+                        Some(preset) => this.take(preset.clone(), window, cx),
+                        None => this
+                            .filter
+                            .clone()
+                            .update(cx, |filter, cx| filter.clear(window, cx)),
+                    }
+                });
+            },
+        );
+        let remove = (!self.preset.is_empty()).then(|| {
+            icon_button(
+                "remove-report",
+                "delete",
+                cx.text("approvals.report.remove"),
+            )
+            .on_click(cx.listener(|this, _, window, cx| this.remove(window, cx)))
+            .named("remove-report")
+        });
+        row()
+            .gap(px(8.))
+            .child(div().w(px(230.)).child(button))
+            .children(remove)
     }
 
     fn draw_numbers(&self, total: &Measure, cx: &App) -> Div {
         let paint = cx.paint();
         let count = |value: i64| SharedString::from(number(value as f64, 0));
-        // What is late is red only while something is.
-        let late = if total.overdue > 0 {
-            paint.error
-        } else {
-            paint.on_surface_variant
-        };
         let numbers = [
-            ("total", "task_alt", paint.primary, count(total.total)),
-            ("pending", "schedule", paint.warning, count(total.pending)),
-            ("overdue", "warning", late, count(total.overdue)),
-            ("average", "tune", paint.success, average(total, cx)),
+            ("total", count(total.total)),
+            ("pending", count(total.pending)),
+            ("overdue", count(total.overdue)),
+            ("average", average(total, cx)),
         ];
-        let cards = numbers.map(|(word, icon, color, value)| {
-            card(cx)
-                .flex_1()
-                .min_w(px(180.))
-                .flex_row()
-                .items_center()
-                .gap(px(12.))
-                .p(px(16.))
-                .child(soft_tile(icon, color, 40., cx))
+        let (narrow, few) = (self.narrow, if self.narrow { 2 } else { 4 });
+        let tiles = numbers.into_iter().enumerate().map(|(at, (word, value))| {
+            column()
+                .min_w_0()
+                .map(|tile| match narrow {
+                    true => tile.gap(px(6.)).p(px(12.)),
+                    false => tile.gap(px(8.)).p(px(18.)),
+                })
+                .rounded(px(8.))
+                .map(|tile| match at {
+                    0 => tile
+                        .bg(paint.primary_container)
+                        .text_color(paint.on_primary_container),
+                    _ => tile.bg(paint.surface_tonal),
+                })
+                .child(cx.text(&format!("approvals.report.{word}")))
                 .child(
-                    column()
-                        .min_w_0()
-                        .child(quiet(cx.text(&format!("approvals.report.{word}")), cx))
-                        .child(
-                            div()
-                                .truncate()
-                                .text_size(px(20.))
-                                .line_height(px(28.))
-                                .font_weight(FontWeight::BOLD)
-                                .child(ows_ui::cut::cut(value)),
-                        ),
+                    div()
+                        .text_size(px(if narrow { 20. } else { 24. }))
+                        .line_height(px(if narrow { 28. } else { 32. }))
+                        .font_weight(ows_ui::MEDIUM)
+                        .child(value),
                 )
         });
-        row()
-            .items_stretch()
-            .flex_wrap()
-            .gap(px(16.))
-            .children(cards)
+        div()
+            .grid()
+            .grid_cols(few)
+            .gap(px(if narrow { 8. } else { 12. }))
+            .mb(px(if narrow { 4. } else { 12. }))
+            .children(tiles)
     }
     /// What stands out: the step with the most that is late, and the template that comes back most.
     fn draw_advice(&self, report: &Report, cx: &App) -> Option<Div> {
@@ -256,13 +191,17 @@ impl Analytics {
         let words: Vec<_> = late.into_iter().chain(back).collect();
         (!words.is_empty()).then(|| {
             column()
-                .gap(px(6.))
+                .gap(px(8.))
+                .p(px(12.))
+                .rounded(px(8.))
+                .bg(cx.paint().surface_tonal)
+                .text_color(cx.paint().on_surface_variant)
                 .child(
                     div()
-                        .font_weight(ows_ui::MEDIUM)
+                        .font_weight(FontWeight::BOLD)
                         .child(cx.text("approvals.author.insights")),
                 )
-                .children(words.into_iter().map(|words| banner("info", words, cx)))
+                .children(words)
         })
     }
 
@@ -270,16 +209,47 @@ impl Analytics {
         let paint = cx.paint();
         let rows = report.group(self.group);
         if rows.is_empty() {
-            return empty("insert_chart", cx.text("approvals.report.empty"), None, cx)
+            return row()
+                .justify_center()
+                .py(px(40.))
+                .child(quiet(cx.text("approvals.report.empty"), cx).text_size(px(14.)))
                 .into_any_element();
         }
         let most = rows.iter().map(|row| row.total).max().unwrap_or(1).max(1);
-        let cell = |text: SharedString| div().w(px(96.)).flex_none().text_right().child(text);
-        let head = ["total", "pending", "rate", "returned", "average"]
-            .map(|word| cell(cx.text(&format!("approvals.report.{word}"))));
-        let head = list_head(cx)
-            .child(div().flex_1().child(cx.text("approvals.report.name")))
-            .children(head);
+        // The columns of the page: the name 2.4, the number of requests 1.5, and the others 1 each.
+        let cell = |share: f32| {
+            let mut cell = div().flex_1().min_w_0();
+            cell.style().flex_grow = Some(share);
+            cell
+        };
+        let numbers = |texts: [SharedString; 5]| {
+            let cells = texts.into_iter().enumerate();
+            let cells = cells.map(|(at, text)| {
+                cell(if at == 0 { 1.5 } else { 1. })
+                    .text_right()
+                    .child(text)
+            });
+            cells.collect::<Vec<_>>()
+        };
+        let line = || row().items_center().gap(px(12.)).py(px(14.));
+        let words = ["total", "pending", "rate", "returned", "average"]
+            .map(|word| cx.text(&format!("approvals.report.{word}")));
+        let narrow = self.narrow;
+        // Without a head over them the numbers say themselves what they are.
+        let said = |at: usize, text: SharedString| {
+            column()
+                .min_w_0()
+                .gap(px(4.))
+                .child(quiet(words[at].clone(), cx))
+                .child(text)
+        };
+        let head = words.clone();
+        let head = line()
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .text_color(paint.on_surface_variant)
+            .child(cell(2.4).child(cx.text("approvals.report.name")))
+            .children(numbers(head));
         let lines = rows.iter().enumerate().map(|(at, one)| {
             let name = label(one, self.group, cx);
             let share = if self.group == Categories {
@@ -287,7 +257,7 @@ impl Analytics {
             } else {
                 String::new()
             };
-            let numbers: [SharedString; 5] = [
+            let texts: [SharedString; 5] = [
                 format!("{}{share}", number(one.total as f64, 0)).into(),
                 number(one.pending as f64, 0).into(),
                 ratio(one.overdue, one.pending).into(),
@@ -299,57 +269,90 @@ impl Analytics {
                 let one = one.clone();
                 row()
                     .child(
-                        Button::new(("line", at))
-                            .link()
-                            .label(name.clone())
-                            .on_click(cx.listener(move |this, _, _, cx| this.follow_line(&one, cx)))
+                        div()
+                            .id(("line", at))
+                            .role(Role::Button)
+                            .relative()
+                            .min_w_0()
+                            .font_weight(ows_ui::MEDIUM)
+                            .text_color(paint.primary)
+                            .hover(|name| name.underline())
+                            .pressed(paint.focus_ring)
+                            .child(name.clone())
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                if !this.busy {
+                                    this.follow_line(&one, cx);
+                                }
+                            }))
                             .named(format!("line {name}")),
                     )
                     .into_any_element()
             } else {
                 div()
-                    .truncate()
-                    .child(ows_ui::cut::cut(name))
+                    .text_size(px(16.))
+                    .line_height(px(22.))
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(name)
                     .into_any_element()
             };
             let bar = div()
-                .h(px(4.))
+                .h(px(6.))
                 .w_full()
-                .max_w(px(360.))
-                .rounded_full()
-                .bg(paint.surface_container_high)
+                .mt(px(6.))
+                .rounded(px(8.))
+                .bg(paint.surface_tonal)
                 .child(
                     div()
                         .h_full()
-                        .rounded_full()
+                        .rounded(px(8.))
                         .bg(paint.primary)
                         .w(relative(one.total as f32 / most as f32)),
                 );
-            row()
-                .gap(px(12.))
-                .px(px(16.))
-                .py(px(10.))
-                .when(at > 0, |line| {
-                    line.border_t_1().border_color(paint.divider_soft)
-                })
-                .hover(|line| line.bg(paint.state_hover))
-                .child(
-                    column()
-                        .flex_1()
-                        .min_w_0()
-                        .gap(px(6.))
-                        .child(title)
-                        .child(bar),
-                )
-                .children(numbers.map(cell))
+            if narrow {
+                let [total, rest @ ..] = texts;
+                let rest = rest.into_iter().enumerate();
+                let title = div().col_span(3).min_w_0().child(title).child(bar);
+                return div()
+                    .grid()
+                    .grid_cols(4)
+                    .gap(px(12.))
+                    .py(px(14.))
+                    .when(at > 0, |line| {
+                        line.border_t_1().border_color(paint.outline_variant)
+                    })
+                    .child(title)
+                    .child(said(0, total).items_end())
+                    .children(rest.map(|(at, text)| said(at + 1, text)));
+            }
+            line()
+                .border_t_1()
+                .border_color(paint.outline_variant)
+                .child(cell(2.4).child(title).child(bar))
+                .children(numbers(texts))
         });
         let lines: Vec<_> = lines.collect();
-        column().child(head).children(lines).into_any_element()
+        column()
+            .children((!narrow).then_some(head))
+            .children(lines)
+            .into_any_element()
     }
 
     pub(super) fn draw_report(&self, report: &Report, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
         let groups = GROUPS.map(|(group, word)| {
-            tab(word, cx.text(word), self.group == group, cx)
+            let on = self.group == group;
+            small_button(word)
+                .ghost()
+                .worded(cx.text(word))
+                // The ground of what is chosen stays under the pointer.
+                .selected(on)
+                .map(|pill| match on {
+                    true => pill
+                        .bg(paint.primary_container)
+                        .text_color(paint.on_primary_container),
+                    false => pill.text_color(paint.on_surface_variant),
+                })
+                .aria_selected(on)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.group = group;
                     cx.notify();
@@ -362,28 +365,28 @@ impl Analytics {
             "approvals.report.drill"
         };
         column()
-            .gap(px(16.))
-            .when(self.busy, |old| old.opacity(0.6))
-            .child(self.draw_controls(report, cx))
-            .children(self.open.then(|| self.filter.clone()))
+            .gap(px(12.))
             .child(self.draw_numbers(&report.total, cx))
             .children(self.draw_advice(report, cx))
-            .children(draw_days(report, cx))
             .child(
                 card(cx)
-                    .overflow_hidden()
-                    .child(tabs(cx).children(groups))
-                    .child(self.draw_lines(report, cx))
+                    .map(|card| match self.narrow {
+                        true => card.p(px(12.)),
+                        false => card.px(px(20.)).pt(px(18.)).pb(px(6.)),
+                    })
+                    .child(row().flex_wrap().gap(px(4.)).children(groups))
                     .child(
-                        column()
-                            .px(px(16.))
-                            .py(px(12.))
-                            .gap(px(2.))
-                            .border_t_1()
-                            .border_color(cx.paint().divider_soft)
-                            .child(quiet(cx.text(hint), cx))
-                            .child(quiet(cx.text("approvals.report.note"), cx)),
-                    ),
+                        quiet(cx.text(hint), cx)
+                            .text_size(px(14.))
+                            .mt(px(12.))
+                            .mb(px(8.)),
+                    )
+                    .child(self.draw_lines(report, cx)),
             )
+            .child(quiet(cx.text("approvals.report.note"), cx).text_size(px(14.)))
+    }
+    /// That another answer is on its way. The line keeps its place, so that nothing moves under the pointer.
+    pub(super) fn draw_wait(&self, cx: &App) -> Div {
+        div().h(px(3.)).children(self.busy.then(|| waiting(cx)))
     }
 }

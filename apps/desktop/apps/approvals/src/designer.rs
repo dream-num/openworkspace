@@ -10,32 +10,43 @@ use crate::{
     about::About,
     amount,
     edit::{self, fresh, is_open, list, text},
+    fields,
     model::{
         GroupList, Named as Entry, Role, RoleList, Template, TemplateCreate, TemplateGet,
         TemplateUpdate,
     },
-    route::Limits,
-    starters,
-    tone::cards,
-    tools,
+    route::{Canvas, Limits},
+    starters, tools,
 };
 use gpui::{
-    Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window,
-    prelude::*,
+    AnyElement, Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Pixels,
+    Render, ScrollHandle, SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::input::InputState;
-use ows_api::Value;
+use gpui_component::{
+    input::{InputState, TextareaState},
+    scroll::ScrollableElement,
+};
+use ows_api::{Capability, Value};
 use ows_ui::{
-    Calls, Words, Workspace,
-    parts::{column, toast, toast_problem},
+    Calls, Named, Words, Workspace,
+    parts::{column, measured, row, toast, toast_problem},
     pick::People,
-    pieces::page,
+    pieces::ground,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::{HashMap, HashSet};
 
-pub use begin::{Begin, rules};
+pub use begin::{Begin, asks_for_money, rules};
+pub use controls::{help, section, share, summary, wrong};
+
+/// The currency of the organization, which the first amount of a form is in.
+struct Money;
+impl Capability for Money {
+    const ID: &'static str = "localization.preferences.get";
+    type Input = Value;
+    type Output = Value;
+}
 
 pub enum Said {
     /// The template was saved.
@@ -125,6 +136,8 @@ pub struct Designer {
     pub groups: Vec<Entry>,
     pub design: Value,
     original: Value,
+    /// The form as the server keeps it, whose choices may be words alone.
+    kept_form: Value,
     pub id: Option<String>,
     pub revision: Option<i64>,
     pub slug: String,
@@ -140,23 +153,43 @@ pub struct Designer {
     pub drawn: HashSet<String>,
     pub versions: Vec<Value>,
     pub compared: usize,
-    /// The step whose settings are open.
-    pub open: Option<String>,
-    /// The conditions whose branches are out of the way.
-    pub folded: HashSet<String>,
+    /// What the template is for, in several lines.
+    words: Option<(Entity<TextareaState>, Subscription)>,
+    /// What is out of the way or not, where somebody chose so.
+    folds: HashMap<String, bool>,
+    /// How each route is looked at, by its place in the design.
+    pub canvases: HashMap<String, Canvas>,
+    /// The route that has all the room.
+    pub full: Option<String>,
+    /// Whether the last step of the route is chosen at first, as after the assistant wrote it.
+    pub ends: bool,
+    /// The design before the assistant changed it.
+    planned: Option<Value>,
     /// The routes of the quick setup that were left for another, to come back to.
     pub left: HashMap<String, Value>,
-    pub before: Vec<Value>,
-    pub after: Vec<Value>,
+    /// The answers the route is tried with, by the field they are to.
+    pub tries: HashMap<String, (Entity<InputState>, Subscription)>,
     typing: Option<String>,
+    /// Whether it asked for an amount from the beginning, and the currency for one that comes to it.
+    had_money: bool,
+    currency: SharedString,
+    /// The part of the design that is looked at, and how wide the design is.
+    part: &'static str,
+    pub width: Pixels,
+    pub scroll: ScrollHandle,
+    pub focus: FocusHandle,
     pub report_file: Option<String>,
     pub busy: bool,
+    /// Whether another route was asked for where there is one already.
+    pub twice: bool,
     _heard: Vec<Subscription>,
 }
 impl EventEmitter<Said> for Designer {}
 
 impl Designer {
-    pub fn new(begin: Begin, about: Entity<About>, cx: &mut Context<Self>) -> Self {
+    pub fn new(mut begin: Begin, about: Entity<About>, cx: &mut Context<Self>) -> Self {
+        let kept_form = begin.design["formSchema"].clone();
+        fields::write_out(&mut begin.design);
         let key = key_of(&begin.of);
         let workspace = Workspace::of(cx);
         let kept = workspace
@@ -172,12 +205,14 @@ impl Designer {
             this.people.retain(|_, (_, nameless, _)| !*nameless);
             cx.notify();
         })];
+        let had_money = begin::asks_for_money(&design["formSchema"]);
         let mut this = Self {
             about,
             roles: vec![],
             groups: vec![],
             design,
             original: begin.design,
+            kept_form,
             id: begin.id,
             revision: begin.revision,
             slug: begin.slug,
@@ -190,14 +225,24 @@ impl Designer {
             drawn: HashSet::new(),
             versions: vec![],
             compared: 0,
-            open: None,
-            folded: HashSet::new(),
+            words: None,
+            folds: HashMap::new(),
+            canvases: HashMap::new(),
+            full: None,
+            ends: false,
+            planned: None,
             left: HashMap::new(),
-            before: vec![],
-            after: vec![],
+            tries: HashMap::new(),
             typing: None,
+            had_money,
+            currency: "USD".into(),
+            part: "basics",
+            width: px(0.),
+            scroll: ScrollHandle::new(),
+            focus: cx.focus_handle(),
             report_file: None,
             busy: false,
+            twice: false,
             _heard: heard,
         };
         cx.read::<RoleList>("", json!({}), |this, answer, _| {
@@ -208,6 +253,13 @@ impl Designer {
         cx.read::<GroupList>("", json!({}), |this, answer, _| {
             if let Ok(groups) = answer {
                 this.groups = groups;
+            }
+        });
+        cx.read::<Money>("", json!({}), |this, answer, _| {
+            if let Ok(answer) = answer
+                && let Some(currency) = answer["context"]["defaultCurrency"].as_str()
+            {
+                this.currency = currency.to_owned().into();
             }
         });
         this.read_versions(cx);
@@ -242,22 +294,41 @@ impl Designer {
             .store
             .keep(&workspace.account(), &key_of(&self.of), &draft);
     }
-    fn remember(&mut self) {
-        self.before.push(self.design.clone());
-        let more = self.before.len().saturating_sub(30);
-        self.before.drain(..more);
-        self.after.clear();
+    /// The steps of every route as they are now. The quick setup has no steps back.
+    fn routes(&self) -> Vec<(String, Value)> {
+        if !self.advanced {
+            return vec![];
+        }
+        let others = 0..list(&self.design, "/departmentOverrides").len();
+        let others = others.map(|at| format!("/departmentOverrides/{at}/chainSpec/nodes"));
+        std::iter::once("/chainSpec/nodes".to_owned())
+            .chain(others)
+            .filter_map(|root| Some((root.clone(), self.design.pointer(&root)?.clone())))
+            .collect()
+    }
+    /// Keeps what a change took from a route, so that it can be taken back there.
+    fn remember(&mut self, was: Vec<(String, Value)>) {
+        for (root, nodes) in was {
+            if self.design.pointer(&root).is_some_and(|now| *now != nodes) {
+                self.canvases.entry(root).or_default().remember(nodes);
+            }
+        }
+        // The first amount of a form is in the organization's currency, however it came to it.
+        if !self.had_money {
+            begin::in_currency(&mut self.design["formSchema"], &self.currency);
+        }
     }
     /// Changes the design. The fields are made anew, because the places they write to may have moved.
     pub fn change(&mut self, cx: &mut Context<Self>, act: impl FnOnce(&mut Value)) {
-        self.remember();
+        let was = self.routes();
         act(&mut self.design);
+        self.remember(was);
         self.refresh(cx);
     }
-    fn refresh(&mut self, cx: &mut Context<Self>) {
+    pub fn refresh(&mut self, cx: &mut Context<Self>) {
         self.lines.clear();
         self.people.clear();
-        self.typing = None;
+        (self.words, self.typing) = (None, None);
         self.keep(cx);
         cx.notify();
     }
@@ -274,32 +345,24 @@ impl Designer {
     }
     /// What is typed into one field is one step back.
     fn type_in(&mut self, path: &str, value: Option<Value>, cx: &mut Context<Self>) {
-        if self.typing.as_deref() != Some(path) {
-            self.remember();
-            self.typing = Some(path.to_owned());
+        let begins = self.typing.as_deref() != Some(path);
+        let was = if begins { self.routes() } else { vec![] };
+        // A bound is kept at two places, which must not say two things.
+        if let Some(twin) = edit::twin_of(path) {
+            edit::put(&mut self.design, &twin, value.clone());
         }
         edit::put(&mut self.design, path, value);
+        self.typing = Some(path.to_owned());
+        self.remember(was);
         self.keep(cx);
         cx.notify();
     }
-    pub fn undo(&mut self, back: bool, cx: &mut Context<Self>) {
-        let (from, to) = if back {
-            (&mut self.before, &mut self.after)
-        } else {
-            (&mut self.after, &mut self.before)
-        };
-        if let Some(design) = from.pop() {
-            to.push(std::mem::replace(&mut self.design, design));
-            self.refresh(cx);
-        }
-    }
-
     pub fn fields(&self) -> &[Value] {
         list(&self.design, "/formSchema/fields")
     }
 
     /// Whether it says enough to be saved.
-    fn is_whole(&self) -> bool {
+    pub fn is_whole(&self) -> bool {
         let has_amount = amount::field(&self.design["formSchema"]).is_some();
         let route = |at: &Value| {
             let nodes = list(at, "/nodes");
@@ -320,7 +383,7 @@ impl Designer {
         let mut input = json!({
             "scopeDepartmentId": Some(text(&self.design, "/scopeDepartmentId")).filter(|id| !id.is_empty()),
             "design": {
-                "name": part("name"), "formSchema": part("formSchema"), "chainSpec": part("chainSpec"),
+                "name": part("name"), "formSchema": fields::folded(&self.design["formSchema"], &self.kept_form), "chainSpec": part("chainSpec"),
                 "specialCases": part("specialCases"), "departmentOverrides": part("departmentOverrides"),
                 "submitterAudience": part("submitterAudience"),
             },
@@ -340,13 +403,31 @@ impl Designer {
     /// Takes a design the assistant changed.
     pub fn take(&mut self, design: &Value, cx: &mut Context<Self>) {
         let design = design.clone();
-        self.advanced = true;
+        self.planned = Some(self.design.clone());
         self.change(cx, |known| {
             for name in ["name", "formSchema", "chainSpec"] {
                 known[name] = design[name].clone();
             }
             known["specialCases"] = rules(&design["specialCases"]);
         });
+        self.set_up(true, cx);
+        self.ends = true;
+    }
+    /// Goes back to the design as it was before the assistant changed it.
+    fn unplan(&mut self, cx: &mut Context<Self>) {
+        if let Some(design) = self.planned.take() {
+            self.design = design;
+            (self.ends, self.full) = (false, None);
+            self.canvases.clear();
+            self.refresh(cx);
+        }
+    }
+    /// The quick setup, or the advanced one, each looked at from its beginning.
+    pub fn set_up(&mut self, advanced: bool, cx: &mut Context<Self>) {
+        (self.advanced, self.part) = (advanced, "basics");
+        self.canvases.clear();
+        self.keep(cx);
+        cx.notify();
     }
 
     pub fn save(&mut self, publish: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -362,6 +443,8 @@ impl Designer {
         for name in ["reportingBaseFileId", "reportingBaseTableId"] {
             input[name] = json!(some(name));
         }
+        let form = fields::folded(&self.design["formSchema"], &self.kept_form);
+        input["formSchema"] = form.clone();
         input["timeoutConfig"] = self.design["specialCases"]["timeouts"].clone();
         input["publish"] = publish.into();
         self.busy = true;
@@ -374,12 +457,11 @@ impl Designer {
             match answer {
                 Ok(template) => {
                     // The limits go with the draft once, and what is undone does not bring them back.
-                    let steps = this.before.iter_mut().chain(&mut this.after);
-                    for design in steps.chain([&mut this.design]) {
-                        edit::put(design, &format!("/{CHANGES}"), None);
-                    }
+                    edit::put(&mut this.design, &format!("/{CHANGES}"), None);
+                    this.planned = None;
                     // The draft on this computer is of the template that was opened.
                     this.original = this.design.clone();
+                    this.kept_form = form.clone();
                     this.keep(cx);
                     (this.id, this.revision, this.slug) = (
                         Some(template.id.clone()),
@@ -460,33 +542,168 @@ pub fn step(label: SharedString, mode: &str, target: Value) -> Value {
     json!({ "id": fresh(), "kind": "step", "label": label.as_ref(), "mode": mode, "target": target })
 }
 
+impl Designer {
+    /// The parts of the advanced setup, in the order they stand.
+    fn parts(&self) -> Vec<&'static str> {
+        let versions = (!self.versions.is_empty()).then_some("versions");
+        ["basics", "fields", "chain", "specialCases", "reporting"]
+            .into_iter()
+            .chain(versions)
+            .collect()
+    }
+    /// The parts of the advanced setup with their places beside them, or over them where there is little room.
+    fn draw_advanced(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let mut parts = vec![
+            self.draw_basics(window, cx),
+            self.draw_fields(window, cx),
+            self.draw_chain(window, cx),
+        ];
+        parts.extend(self.draw_rest(window, cx));
+        let names = self.parts();
+        let parts: Vec<_> = parts
+            .into_iter()
+            .zip(names)
+            .map(|(part, name)| {
+                let looks = cx.listener(move |this, _: &gpui::MouseDownEvent, _, cx| {
+                    if this.part != name {
+                        this.part = name;
+                        cx.notify();
+                    }
+                });
+                part.flex_none()
+                    .capture_any_mouse_down(looks)
+                    .into_any_element()
+            })
+            .collect();
+        let wide = self.width >= px(WIDE);
+        let bar = self.draw_bar(cx).into_any_element();
+        let all = std::iter::once(bar).chain(parts).collect();
+        let all = self.draw_scroll(all, cx);
+        let places = self.draw_places(wide, cx);
+        match wide {
+            true => row()
+                .size_full()
+                .items_stretch()
+                .child(places)
+                .child(div().relative().flex_1().min_w_0().h_full().child(all))
+                .into_any_element(),
+            false => column()
+                .size_full()
+                .child(places)
+                .child(div().relative().w_full().flex_1().min_h_0().child(all))
+                .into_any_element(),
+        }
+    }
+    /// The quick setup: what it is called over the form and the route, which stand beside each other.
+    fn draw_simple(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let bar = self.draw_bar(cx);
+        let basics = self.draw_basics(window, cx).flex_none();
+        let fields = self.draw_simple_fields(window, cx);
+        let route = self.draw_chain(window, cx);
+        let both = if self.width >= px(WIDE) {
+            row()
+                .items_stretch()
+                .gap(px(16.))
+                .child(fields.flex_1().min_w_0())
+                .child(route.flex_1().min_w_0())
+        } else {
+            column().gap(px(16.)).child(fields).child(route)
+        };
+        let all = vec![
+            bar.into_any_element(),
+            basics.into_any_element(),
+            both.flex_none().into_any_element(),
+        ];
+        self.draw_scroll(all, cx)
+    }
+    /// Each of these is a place that can be scrolled to.
+    fn draw_scroll(&self, all: Vec<AnyElement>, _: &mut Context<Self>) -> AnyElement {
+        div()
+            .relative()
+            .size_full()
+            .child(
+                column()
+                    .id("design")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .track_scroll(&self.scroll)
+                    .px(px(16.))
+                    .pt(px(16.))
+                    // Under the last line stays room, so that a message in the corner never lies over its buttons.
+                    .pb(px(72.))
+                    .gap(px(16.))
+                    .children(all),
+            )
+            .vertical_scrollbar(&self.scroll)
+            .into_any_element()
+    }
+    /// Shows a part, which stands behind the bar with the assistant.
+    fn go(&mut self, name: &'static str, cx: &mut Context<Self>) {
+        self.part = name;
+        let at = self.parts().iter().position(|part| *part == name);
+        self.scroll.scroll_to_top_of_item(at.map_or(0, |at| at + 1));
+        cx.notify();
+    }
+    /// Shows the route of the advanced setup.
+    pub fn show_route(&mut self, cx: &mut Context<Self>) {
+        self.go("chain", cx);
+    }
+    /// What the keys do outside of a field: a step back in the route that is looked at, and Escape gives its room back.
+    fn key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+        let (keys, key) = (event.keystroke.modifiers, event.keystroke.key.as_str());
+        if key == "escape" && self.full.take().is_some() {
+            cx.stop_propagation();
+            cx.notify();
+        } else if self.advanced && keys.secondary(cx) && !keys.alt && matches!(key, "z" | "y") {
+            let root = self.full.clone().unwrap_or("/chainSpec/nodes".into());
+            cx.stop_propagation();
+            self.travel(&root, key == "z" && !keys.shift, cx);
+        }
+    }
+}
+/// Where the places stand beside the parts, and the two halves of the quick setup beside each other.
+const WIDE: f32 = 820.;
+
 impl Render for Designer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.drawn.clear();
-        let basics = self.draw_basics(window, cx);
-        let fields = if self.advanced {
-            self.draw_fields(window, cx)
-        } else {
-            self.draw_simple_fields(window, cx)
-        };
-        let route = self.draw_chain(window, cx);
-        let rest = if self.advanced {
-            self.draw_rest(window, cx)
-        } else {
-            vec![]
+        let full = self.full.clone().filter(|_| self.advanced);
+        let body = match &full {
+            Some(root) => {
+                let route = self.draw_canvas(&root.clone(), window, cx).flex_none();
+                self.draw_scroll(vec![route.into_any_element()], cx)
+            }
+            None if self.advanced => self.draw_advanced(window, cx),
+            None => self.draw_simple(window, cx),
         };
         let drawn = &self.drawn;
         self.limits.retain(|step, _| drawn.contains(step));
-        let page = page(908.)
-            .child(basics)
-            .child(fields)
-            .child(route)
-            .children(rest);
+        let whole = full.is_none();
         column()
             .size_full()
-            .child(self.draw_head(cx))
-            .child(cards("design", page, cx))
-            .child(self.draw_foot(cx))
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(Self::key))
+            .children(whole.then(|| self.draw_head(cx)))
+            .child(
+                ground(cx).child(
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_h_0()
+                        .child(measured(
+                            |this: &mut Self, size, cx| {
+                                if this.width != size.width {
+                                    this.width = size.width;
+                                    cx.notify();
+                                }
+                            },
+                            cx,
+                        ))
+                        .child(body)
+                        .named("design"),
+                ),
+            )
+            .children(whole.then(|| self.draw_foot(cx)))
     }
 }
 

@@ -6,6 +6,7 @@ pub mod page;
 use crate::{
     chart::{Face, State},
     draw::{code, state},
+    editor::form::{hint, lead, link, name_of, title_of},
     flow::{Flow, ended},
     model::tree::{Kind, Node, STARTER, walk},
     words,
@@ -14,58 +15,50 @@ use gpui::{
     AnyElement, App, Context, Div, EventEmitter, IntoElement, SharedString, Subscription, Task,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::{
+    Disableable,
+    button::{Button, ButtonVariants},
+};
 use ows_api::automation::{
     DecisionAnswer, DecisionAnswerInput, RunCancel, RunCancelInput, RunGet, RunGetInput, RunResume,
     RunResumeInput,
     run_get::{Awaiting, Error, Run, Step},
 };
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, When, Words, Workspace,
-    parts::{Worded, chip, column, glyph, heading, quiet, row, small_button, toast_problem},
+    Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    parts::{Waits, button, chip, column, glyph, quiet, row, toast_problem},
 };
 use serde_json::Value;
 use std::{collections::HashMap, time::Duration};
 
-/// How each step of a run went, by its place in the definition the run used.
-pub fn faces(run: &Run, nodes: &[Node], cx: &App) -> HashMap<String, Face> {
+/// Says on the cards of a flow how each step went.
+pub fn went(run: &Run, nodes: &[Node], faces: &mut HashMap<String, Face>, cx: &App) {
     let over = ended(&run.state);
-    let state = |kind: &str| State {
-        label: cx.text(&format!("flows.state.{kind}")),
-        kind: kind.to_owned(),
+    let state = |kind: &str, times: usize| {
+        let label = cx.text(&format!("flows.state.{kind}"));
+        State {
+            label: match times {
+                0 | 1 => label,
+                times => format!("{label} \u{d7}{times}").into(),
+            },
+            kind: kind.to_owned(),
+        }
     };
-    let mut faces: HashMap<String, Face> = walk(nodes)
-        .into_iter()
-        .map(|node| {
-            let recorded = node.recorded();
-            let steps = run.steps.iter().filter(|step| step.pointer == recorded);
-            // A loop runs a step for each item: the one that failed says more than the last.
-            let steps: Vec<_> = steps.collect();
-            let failed = steps.iter().find(|step| step.state == "failed");
-            let last = failed.or(steps.last());
-            let face = Face {
-                line: last
-                    .map(|step| took(step, node, cx))
-                    .unwrap_or_default()
-                    .into(),
-                state: match last {
-                    Some(step) => Some(state(kind_of(step))),
-                    None => over.then(|| state("skipped")),
-                },
-                taken: steps.iter().filter_map(|step| step.path.clone()).collect(),
-                problem: None,
-            };
-            (node.pointer.clone(), face)
-        })
-        .collect();
-    faces.insert(
-        STARTER.to_owned(),
-        Face {
-            line: started(run, cx),
-            ..Face::default()
-        },
-    );
-    faces
+    for node in walk(nodes) {
+        let recorded = node.recorded();
+        let steps = run.steps.iter().filter(|step| step.pointer == recorded);
+        // A loop runs a step for each item: the one that failed says more than the last.
+        let steps: Vec<_> = steps.collect();
+        let failed = steps.iter().find(|step| step.state == "failed");
+        let last = failed.or(steps.last());
+        let face = faces.entry(node.pointer.clone()).or_default();
+        face.state = match last {
+            Some(step) => Some(state(kind_of(step), steps.len())),
+            None => over.then(|| state("skipped", 0)),
+        };
+        face.taken = steps.iter().filter_map(|step| step.path.clone()).collect();
+        face.problem = None;
+    }
 }
 fn kind_of(step: &Step) -> &str {
     match step.state.as_str() {
@@ -84,20 +77,16 @@ fn started(run: &Run, cx: &App) -> SharedString {
         &[("name", name.unwrap_or_default().into())],
     )
 }
-fn took(step: &Step, node: &Node, cx: &App) -> String {
-    let mut said = vec![];
-    // A step that waits to be allowed was not tried yet.
-    if step.attempt > 0 {
-        let tries = cx.text_with("flows.run.attempt", &[("count", step.attempt.into())]);
-        said.push(tries.to_string());
-    }
+fn took(step: &Step, node: Option<&Node>, cx: &App) -> String {
+    let tries = cx.text_with("flows.run.attempt", &[("count", step.attempt.into())]);
+    let mut said = vec![tries.to_string()];
     if let Some(ms) = step.duration_ms {
         let ms = ows_ui::texts::grouped(ms.round() as i64);
         said.push(cx.text_with("flows.run.took", &[("ms", ms.into())]).into());
     }
     if let Some(path) = &step.path {
-        let known = match &node.kind {
-            Kind::Branch(_, paths) => paths.iter().find(|known| known.case == *path),
+        let known = match node.map(|node| &node.kind) {
+            Some(Kind::Branch(_, paths)) => paths.iter().find(|known| known.case == *path),
             _ => None,
         };
         let name = known.map_or(path.clone(), |known| known.label.clone());
@@ -120,10 +109,14 @@ pub struct Watched {
     id: String,
     pub run: Loaded<Run>,
     pub nodes: Vec<Node>,
+    /// Its flow is no longer there: what the run itself kept is all there is of its steps.
+    pub bare: bool,
     pub selected: Option<String>,
     /// The person answered the step that is looked at: the next one that waits takes its place.
     answered: bool,
     busy: bool,
+    /// The person looks after the organization's flows, and answers here what an administrator has to allow.
+    manages: bool,
     again: Option<Task<()>>,
     _changed: Subscription,
 }
@@ -138,13 +131,19 @@ impl Watched {
             id: id.to_owned(),
             run: Loaded::Waiting,
             nodes: vec![],
+            bare: false,
             selected: None,
             answered: false,
             busy: false,
+            manages: false,
             again: None,
             _changed: changed,
         };
         this.read(cx);
+        cx.read::<ows_api::admin::Me>("", Default::default(), |this, answer, cx| {
+            this.manages = answer.is_ok_and(|me| crate::flow::manages(&me));
+            cx.notify();
+        });
         this
     }
     pub fn read(&mut self, cx: &mut Context<Self>) {
@@ -190,6 +189,9 @@ impl Watched {
                         || step.awaiting.is_some())
         };
         let step = run.steps.iter().find(waits)?;
+        if self.bare {
+            return Some(step.pointer.clone());
+        }
         let nodes = walk(&self.nodes);
         let node = nodes.iter().find(|node| node.recorded() == step.pointer);
         node.map(|node| node.pointer.clone())
@@ -250,70 +252,75 @@ impl Watched {
         cx.call_in::<DecisionAnswer>(window, input, Self::did);
     }
 
+    /// Lets a step do what an administrator has to allow, or not.
+    fn decide(&mut self, id: &str, key: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.busy = true;
+        cx.notify();
+        let ask = serde_json::json!({ "id": id, "decision": key });
+        cx.work_in(
+            window,
+            move |api| api.call_value("automation.admin.approval.decide", &ask),
+            Self::did,
+        );
+    }
+    /// One of the two answers to what a run waits for.
+    fn answers(&self, key: &'static str, words: SharedString, yes: bool, cx: &App) -> Button {
+        let button = button(key).icon(glyph(if yes { "check" } else { "close" }).size(px(16.)));
+        let button = match yes {
+            true => button.primary().waits(self.busy, cx),
+            // It stands on a box of a color of its own.
+            false => button.bg(gpui::transparent_black()).disabled(self.busy),
+        };
+        button.label(words)
+    }
+
     /// How the whole run stands, in a line.
-    pub fn summary(
-        &self,
-        flow: Option<&Flow>,
-        headed: bool,
-        cx: &mut Context<Self>,
-    ) -> Option<Div> {
+    pub fn summary(&self, flow: Option<&Flow>, cx: &mut Context<Self>) -> Option<Div> {
         let run = self.run.ready()?;
-        let clock = cx.clock();
         let may = self.is_mine(cx) || flow.is_some_and(|flow| flow.can_edit == Some(true));
         let mode = if run.mode == "test" {
             "flows.run.test"
         } else {
             "flows.run.live"
         };
-        let mut said = vec![cx.text(mode).to_string(), clock.long(run.at as i64)];
+        let mut said: Vec<SharedString> =
+            vec![cx.text(mode), words::when(run.at as i64, cx).into()];
         if let Some(actor) = &run.actor {
-            said.push(
-                cx.text_with("flows.run.as", &[("name", (&actor.name).into())])
-                    .into(),
-            );
+            said.push(cx.text_with("flows.run.as", &[("name", (&actor.name).into())]));
         }
         if let Some(flow) = flow {
             said.push(if Some(run.revision) == flow.active_revision {
-                cx.text("flows.run.activeRevision").into()
+                cx.text("flows.run.activeRevision")
             } else {
-                let when = clock.long(run.revision);
+                let when = words::when(run.revision, cx);
                 cx.text_with("flows.run.revision", &[("when", when.into())])
-                    .into()
             });
         }
-        let error = run.error.as_ref().map(|error| failure(error, cx));
-        let error = error.or_else(|| {
-            run.reason
-                .clone()
-                .filter(|_| run.state == "waiting")
-                .map(Into::into)
+        let paint = cx.paint();
+        let error = run.error.as_ref().map(|error| {
+            let words = div().min_w_0().text_color(paint.error);
+            words.child(failure(error, cx))
         });
+        let why = run.reason.clone().filter(|_| run.state == "waiting");
+        let why = why.map(|why| div().min_w_0().text_size(px(12.)).child(why));
         let name = format!("state {}", run.state);
-        let said = quiet(said.join(" \u{b7} "), cx).min_w_0().max_w_full();
-        // On the page of a run its state stands beside its name.
-        let (became, said) = if headed {
-            (None, said.relative().named(name).into_any_element())
-        } else {
-            let became = state(&run.state, cx).relative().named(name);
-            (Some(became), said.into_any_element())
-        };
+        let became = state(&run.state, cx).relative().named(name);
+        let stop = (may && !ended(&run.state)).then(|| {
+            link("cancel-run", "close", cx.text("flows.run.cancel"), cx)
+                .disabled(self.busy)
+                .on_click(cx.listener(|this, _, window, cx| this.cancel(window, cx)))
+                .named("cancel-run")
+        });
         Some(
             row()
                 .flex_wrap()
-                .gap(px(10.))
-                .children(became)
-                .child(said)
-                .children(error.map(|error| div().min_w_0().child(error)))
-                .when(may && !ended(&run.state), |line| {
-                    line.child(
-                        small_button("cancel-run")
-                            .icon(glyph("close"))
-                            .disabled(self.busy)
-                            .worded(cx.text("flows.run.cancel"))
-                            .on_click(cx.listener(|this, _, window, cx| this.cancel(window, cx)))
-                            .named("cancel-run"),
-                    )
-                }),
+                .gap(px(8.))
+                .text_color(paint.on_surface_variant)
+                .child(became)
+                .children(said.into_iter().map(|said| div().child(said)))
+                .children(error)
+                .children(why)
+                .children(stop),
         )
     }
 
@@ -323,20 +330,21 @@ impl Watched {
             return div().into_any_element();
         };
         let Some(selected) = &self.selected else {
-            return quiet(cx.text("flows.run.pick"), cx).into_any_element();
+            return lead(cx.text("flows.run.pick"), cx).into_any_element();
         };
         if selected == STARTER {
             return column()
                 .gap(px(8.))
-                .child(heading(cx.text("flows.chart.starter")))
-                .child(started(run, cx))
+                .child(title_of(cx.text("flows.chart.starter")))
+                .child(lead(started(run, cx), cx))
                 .into_any_element();
         }
         let nodes = walk(&self.nodes);
-        let Some(node) = nodes.into_iter().find(|node| node.pointer == *selected) else {
+        let node = nodes.into_iter().find(|node| node.pointer == *selected);
+        if node.is_none() && !self.bare {
             return div().into_any_element();
-        };
-        let recorded = node.recorded();
+        }
+        let recorded = node.map_or_else(|| selected.clone(), Node::recorded);
         let steps: Vec<_> = run
             .steps
             .iter()
@@ -348,18 +356,14 @@ impl Watched {
             } else {
                 "flows.run.notYet"
             };
-            return column()
-                .gap(px(8.))
-                .child(heading(words::node_title(node, cx)))
-                .child(quiet(cx.text(why), cx))
-                .into_any_element();
+            return lead(cx.text(why), cx).into_any_element();
         }
         let (more, steps) = (
             steps.len().saturating_sub(20),
             &steps[..steps.len().min(20)],
         );
         column()
-            .gap(px(20.))
+            .gap(px(8.))
             .children(steps.iter().map(|step| self.step(run, step, node, cx)))
             .when(more > 0, |list| {
                 list.child(quiet(
@@ -370,7 +374,7 @@ impl Watched {
             .into_any_element()
     }
 
-    fn step(&self, run: &Run, step: &Step, node: &Node, cx: &Context<Self>) -> Div {
+    fn step(&self, run: &Run, step: &Step, node: Option<&Node>, cx: &Context<Self>) -> Div {
         let paint = cx.paint();
         let mine = self.is_mine(cx);
         let actor = run
@@ -378,7 +382,13 @@ impl Watched {
             .as_ref()
             .map(|actor| actor.name.clone())
             .unwrap_or_default();
-        let mut title = words::node_title(node, cx).to_string();
+        let mut title = match node.map(|node| &node.kind) {
+            Some(Kind::Branch(..)) => cx.text("flows.step.checkIf").to_string(),
+            _ => {
+                let own = || node.map(|node| node.name.clone());
+                step.name.clone().or_else(own).unwrap_or_default()
+            }
+        };
         let mut pass = String::new();
         if let Some(items) = &step.iteration {
             pass = items
@@ -411,11 +421,11 @@ impl Watched {
                     .when(run.state == "failed" && mine, |box_| {
                         box_.child(
                             row().child(
-                                small_button("resume")
+                                button("resume")
                                     .primary()
                                     .icon(glyph("refresh"))
-                                    .disabled(self.busy)
-                                    .worded(cx.text("flows.run.resume"))
+                                    .waits(self.busy, cx)
+                                    .label(cx.text("flows.run.resume"))
                                     .on_click(cx.listener(|this, _, window, cx| {
                                         this.resume(None, window, cx)
                                     }))
@@ -427,15 +437,15 @@ impl Watched {
         let waits = step.state == "waiting";
         let asks = (step.confirm == Some(true) && waits && mine).then(|| {
             let pointer = step.pointer.clone();
-            box_(paint.warning_container, paint.on_warning_container)
+            box_(paint.secondary_container, paint.on_secondary_container)
                 .child(cx.text("flows.run.confirmLead"))
                 .child(
                     row().child(
-                        small_button("confirm-step")
+                        button("confirm-step")
                             .primary()
                             .icon(glyph("play_arrow"))
-                            .disabled(self.busy)
-                            .worded(cx.text("flows.run.confirm"))
+                            .waits(self.busy, cx)
+                            .label(cx.text("flows.run.confirm"))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.resume(Some(vec![pointer.clone()]), window, cx);
                             }))
@@ -446,9 +456,9 @@ impl Watched {
         let waiting = step.waiting.as_ref().filter(|_| waits).map(|waiting| {
             let until = waiting
                 .until
-                .map(|until| cx.clock().long(until as i64))
+                .map(|until| words::when(until as i64, cx))
                 .unwrap_or_default();
-            box_(paint.warning_container, paint.on_warning_container)
+            box_(paint.secondary_container, paint.on_secondary_container)
                 .child(
                     div()
                         .font_weight(ows_ui::MEDIUM)
@@ -459,13 +469,28 @@ impl Watched {
                 } else {
                     cx.text_with("flows.run.waitsCallback", &[("when", until.into())])
                 })
+                .children(waiting.approval.clone().filter(|_| self.manages).map(|id| {
+                    let button =
+                        |key: &'static str, yes: bool| {
+                            let id = id.clone();
+                            let words = cx.text(&format!("flows.connections.{key}"));
+                            self.answers(key, words, yes, cx).on_click(cx.listener(
+                                move |this, _, window, cx| this.decide(&id, key, window, cx),
+                            ))
+                        };
+                    row()
+                        .flex_wrap()
+                        .gap(px(8.))
+                        .child(button("approve", true).named("approve"))
+                        .child(button("decline", false).named("decline"))
+                }))
         });
         let awaiting = step.awaiting.as_ref().filter(|_| waits);
         let awaiting = awaiting.map(|awaiting| {
             self.awaits(
                 run,
                 awaiting,
-                box_(paint.warning_container, paint.on_warning_container),
+                box_(paint.secondary_container, paint.on_secondary_container),
                 cx,
             )
         });
@@ -481,7 +506,7 @@ impl Watched {
                     "flows.run.decidedNo"
                 };
                 Some(
-                    box_(paint.surface_container, paint.on_surface)
+                    box_(paint.secondary_container, paint.on_secondary_container)
                         .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(id)))
                         .child(reason.to_owned()),
                 )
@@ -493,8 +518,16 @@ impl Watched {
                 column()
                     .relative()
                     .gap(px(4.))
-                    .child(quiet(cx.text(label), cx))
-                    .child(code(text, cx))
+                    .child(name_of(cx.text(label)))
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("{name} {pass}")))
+                            .w_full()
+                            .max_h(px(240.))
+                            .rounded(px(8.))
+                            .overflow_y_scroll()
+                            .child(code(text, cx)),
+                    )
                     .named(name.to_owned()),
             )
         };
@@ -504,7 +537,10 @@ impl Watched {
             .filter(|_| mine)
             .and_then(|output| rows(output, cx));
         column()
-            .gap(px(10.))
+            .gap(px(6.))
+            .pb(px(12.))
+            .border_b_1()
+            .border_color(paint.divider_soft)
             .child(
                 row()
                     .gap(px(8.))
@@ -512,12 +548,12 @@ impl Watched {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .child(heading(title))
+                            .child(called(title))
                             .named(format!("pass {pass}")),
                     )
                     .child(state(kind_of(step), cx)),
             )
-            .child(quiet(took(step, node, cx), cx))
+            .child(lead(took(step, node, cx), cx))
             .children(failure)
             .children(asks)
             .children(waiting)
@@ -529,7 +565,7 @@ impl Watched {
             .when(
                 !mine && (step.input.is_some() || step.output.is_some()),
                 |step| {
-                    step.child(quiet(
+                    step.child(hint(
                         cx.text_with("flows.run.notYours", &[("name", actor.into())]),
                         cx,
                     ))
@@ -541,7 +577,7 @@ impl Watched {
     fn awaits(&self, run: &Run, awaiting: &Awaiting, box_: Div, cx: &Context<Self>) -> Div {
         let until = awaiting
             .until
-            .map(|until| cx.clock().long(until as i64))
+            .map(|until| words::when(until as i64, cx))
             .unwrap_or_default();
         let approvers = awaiting.approvers.clone().unwrap_or_default();
         let line = match awaiting.r#for.as_str() {
@@ -578,14 +614,10 @@ impl Watched {
             .children(asked.map(|id| {
                 let button = |key: &'static str, yes: bool| {
                     let id = id.clone();
-                    let button = small_button(key)
-                        .icon(glyph(if yes { "check" } else { "close" }))
-                        .worded(cx.text(&format!("flows.decision.{key}")))
-                        .disabled(self.busy)
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            this.answer(id.clone(), yes, window, cx);
-                        }));
-                    let button = if yes { button.primary() } else { button };
+                    let words = cx.text(&format!("flows.decision.{key}"));
+                    let button = self.answers(key, words, yes, cx).on_click(cx.listener(
+                        move |this, _, window, cx| this.answer(id.clone(), yes, window, cx),
+                    ));
                     button.named(key)
                 };
                 row()
@@ -594,6 +626,11 @@ impl Watched {
                     .child(button("decline", false))
             }))
     }
+}
+
+/// What a step of a run is called: as large as the name of a panel, and lighter.
+fn called(name: String) -> Div {
+    title_of(name).font_weight(gpui::FontWeight::NORMAL)
 }
 
 /// The rows a step that read data shows of them: how many there are, and the first.
@@ -611,12 +648,17 @@ fn rows(output: &Value, cx: &App) -> Option<Div> {
         row()
             .border_b_1()
             .border_color(paint.divider_soft)
-            .when(head, |line| line.font_weight(ows_ui::MEDIUM))
+            .when(head, |line| {
+                line.border_color(paint.divider)
+                    .font_weight(ows_ui::MEDIUM)
+                    .text_color(paint.on_surface_variant)
+            })
             .children(cells.into_iter().map(|cell| {
                 div()
                     .w(px(120.))
                     .flex_none()
-                    .p(px(6.))
+                    .flex_grow(1.)
+                    .p(px(8.))
                     .truncate()
                     .child(ows_ui::cut::cut(cell))
             }))
@@ -632,28 +674,39 @@ fn rows(output: &Value, cx: &App) -> Option<Div> {
     let head = columns.iter().map(|column| (*column).to_owned()).collect();
     let label = output["appliedLabelName"].as_str().map(|name| {
         let said = cx.text_with("flows.datasync.labelApplied", &[("name", name.into())]);
-        chip(said, paint.surface_container_high, paint.on_surface_variant)
+        chip(said, paint.surface_container, paint.on_surface_variant)
     });
+    let count = cx.text_with("flows.datasync.runCounts", &counts);
+    let count = div()
+        .min_w_0()
+        .font_weight(gpui::FontWeight::BOLD)
+        .child(count);
     Some(
         column()
-            .gap(px(6.))
+            .mt(px(8.))
+            .gap(px(8.))
+            .px(px(12.))
+            .py(px(10.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_container_low)
             .child(
-                div()
-                    .w_full()
-                    .child(cx.text_with("flows.datasync.runCounts", &counts)),
+                row()
+                    .flex_wrap()
+                    .gap(px(6.))
+                    .text_size(px(13.))
+                    .child(count)
+                    .children(label),
             )
-            .children(label.map(|label| row().child(label)))
             .child(
-                div()
-                    .id("rows")
-                    .w_full()
-                    .overflow_x_scroll()
-                    .text_size(px(12.))
-                    .child(
-                        column()
-                            .child(line(head, true))
-                            .children(rows.iter().take(20).map(|row| line(shown(row), false))),
-                    ),
+                div().id("rows").w_full().overflow_x_scroll().child(
+                    column()
+                        .min_w_full()
+                        .text_size(px(12.))
+                        .child(line(head, true))
+                        .children(rows.iter().take(20).map(|row| line(shown(row), false))),
+                ),
             ),
     )
 }

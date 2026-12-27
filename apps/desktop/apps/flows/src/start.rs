@@ -2,16 +2,17 @@
 
 use crate::{
     draw::{entered, offered},
+    editor::form::{hint, labeled},
     flow::{Flow, Plain},
 };
 use gpui::{
     App, Context, Div, Entity, Render, SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::input::InputState;
+use gpui_component::input::{InputEvent, InputState};
 use ows_api::automation::FlowRun;
 use ows_ui::{
     Calls, Paints, Route, Words, open,
-    parts::{Ask, column, field, quiet},
+    parts::{Ask, column},
 };
 use serde_json::{Map, Value, json};
 
@@ -47,6 +48,8 @@ pub fn run(flow: &Flow, window: &mut Window, cx: &mut App) {
 pub struct Fields(Vec<Asked>);
 struct Asked {
     name: String,
+    /// What it is called for people.
+    title: Option<String>,
     kind: String,
     hint: Option<String>,
     required: bool,
@@ -85,6 +88,7 @@ impl Fields {
             fields
                 .map(|(name, field)| Asked {
                     name: name.clone(),
+                    title: field["title"].as_str().map(str::to_owned),
                     kind: field["type"].as_str().unwrap_or("string").to_owned(),
                     hint: field["description"].as_str().map(str::to_owned),
                     required: required.iter().any(|one| one == name),
@@ -96,12 +100,21 @@ impl Fields {
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
-    /// Draws the view again as the values change.
-    pub fn follow<V: 'static>(&self, cx: &mut Context<V>) -> Vec<Subscription> {
+    /// Tells the view as the values change.
+    pub fn follow<V: 'static>(
+        &self,
+        changed: fn(&mut V, &mut Context<V>),
+        cx: &mut Context<V>,
+    ) -> Vec<Subscription> {
         let inputs = self.0.iter();
-        inputs
-            .map(|asked| cx.observe(&asked.input, |_, _, cx| cx.notify()))
-            .collect()
+        let heard = inputs.map(|asked| {
+            cx.subscribe(&asked.input, move |this, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    changed(this, cx);
+                }
+            })
+        });
+        heard.collect()
     }
     pub fn values(&self, cx: &App) -> Value {
         let mut values = Map::new();
@@ -120,23 +133,24 @@ impl Fields {
         }
         Value::Object(values)
     }
-    pub fn draw(&self, cx: &App) -> Div {
-        column().gap(px(12.)).children(self.0.iter().map(|asked| {
-            let mark = if asked.required { " *" } else { "" };
-            field(
-                format!("{}{mark}", asked.name),
-                column()
-                    .gap(px(4.))
-                    .children(
-                        asked
-                            .hint
-                            .clone()
-                            .map(|hint| quiet(hint, cx).text_size(px(12.))),
-                    )
-                    .child(asked.control(cx)),
-                cx,
-            )
-        }))
+    /// The fields under each other. One who starts the flow reads the names it knows them by and what each is for, one
+    /// who tries it what they are called.
+    pub fn draw(&self, tries: bool, cx: &App) -> Div {
+        column()
+            .w_full()
+            .gap(px(16.))
+            .children(self.0.iter().map(|asked| {
+                let mark = if asked.required { " *" } else { "" };
+                let title = asked
+                    .title
+                    .as_ref()
+                    .filter(|title| tries && !title.is_empty());
+                let name = title.unwrap_or(&asked.name);
+                let said = asked.hint.clone().filter(|_| !tries);
+                let control = column().w_full().gap(px(4.));
+                let control = control.children(said.map(|said| hint(said, cx)));
+                labeled(format!("{name}{mark}"), control.child(asked.control(cx)))
+            }))
     }
 }
 
@@ -172,7 +186,7 @@ impl Render for Starting {
         let paint = cx.paint();
         column()
             .gap(px(12.))
-            .child(self.fields.draw(cx))
+            .child(self.fields.draw(false, cx))
             .when(self.fields.is_empty(), |form| {
                 form.child(cx.text("flows.starter.manualLine"))
             })

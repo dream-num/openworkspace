@@ -11,11 +11,12 @@ use crate::model::{
     inputs::{Sheet, Target},
     put,
 };
+use crate::told::Told;
 use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use ows_api::Capability;
 use ows_ui::{
     Named, Words,
-    parts::{column, quiet},
+    parts::{column, quiet, row},
 };
 use serde_json::{Value, json};
 use std::rc::Rc;
@@ -101,7 +102,7 @@ impl Editor {
         keys: &[&'static str],
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> Div {
+    ) -> Option<Div> {
         let base = action.base.as_str();
         let input = self.at(base);
         let is_dynamic = |value: &Value| value.as_str().is_some_and(is_expression);
@@ -136,11 +137,11 @@ impl Editor {
                     && (sheet.record || sheet.removal || matches!(*key, "sheet" | "sheetId"))
             });
         if !custom && matches!(places, Fact::Waiting) {
-            return form.child(quiet(cx.text("flows.drive.loading"), cx));
+            return Some(form.child(quiet(cx.text("flows.drive.loading"), cx)));
         }
         let is_set = keys.iter().any(|key| input.get(*key).is_some());
         if !is_sheet && !dynamic && !sheet.creates && !is_set {
-            return div();
+            return None;
         }
         let by_hand = format!("by hand {base}");
         let manual = self.manual.contains_key(&by_hand);
@@ -148,16 +149,16 @@ impl Editor {
         let places = places.ready().filter(|_| !custom && !manual);
         let toggle = |id: &str, on: bool, cx: &mut Context<Self>| {
             let key = by_hand.clone();
-            link("by-hand", "edit", cx.text(id))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    if on {
-                        this.manual.insert(key.clone(), String::new());
-                    } else {
-                        this.manual.remove(&key);
-                    }
-                    cx.notify();
-                }))
-                .named("by-hand")
+            let button = link("by-hand", "", cx.text(id), cx);
+            let button = button.on_click(cx.listener(move |this, _, _, cx| {
+                if on {
+                    this.manual.insert(key.clone(), String::new());
+                } else {
+                    this.manual.remove(&key);
+                }
+                cx.notify();
+            }));
+            row().child(div().relative().child(button).named("by-hand"))
         };
         let Some(places) = places else {
             let mut form = form
@@ -166,7 +167,8 @@ impl Editor {
             for key in keys {
                 form = form.child(self.input(action, key, window, cx));
             }
-            return form.children(manual.then(|| toggle("flows.drive.fromWorkbook", false, cx)));
+            let back = manual.then(|| toggle("flows.drive.fromWorkbook", false, cx));
+            return Some(form.children(back));
         };
 
         let text = |key: &str| input[key].as_str().unwrap_or_default().to_owned();
@@ -221,15 +223,9 @@ impl Editor {
             let label = format!("{}{mark}", cx.text("flows.range.worksheet"));
             let lost = selected.is_none() && !saved_name.is_empty();
             form = form.child(
-                labeled(
-                    label,
-                    ows_ui::parts::row()
-                        .gap(px(4.))
-                        .child(choice)
-                        .children(variable.flatten()),
-                    cx,
-                )
-                .children(lost.then(|| hint(saved_name.clone(), cx))),
+                labeled(label, choice)
+                    .children(lost.then(|| hint(saved_name.clone(), cx)))
+                    .children(variable.flatten()),
             );
         }
         let manual = toggle("flows.drive.manual", true, cx);
@@ -285,14 +281,16 @@ impl Editor {
             for key in keys {
                 problem = problem.or_else(|| self.problem_at(&format!("{base}/{key}"), cx));
             }
-            return form.child(
-                labeled(format!("{label} *"), choice, cx)
-                    .children(none.then(|| hint(cx.text("flows.table.none"), cx)))
-                    .children(problem)
-                    .child(div().child(manual)),
+            return Some(
+                form.child(
+                    labeled(format!("{label} *"), choice)
+                        .children(none.then(|| hint(cx.text("flows.table.none"), cx)))
+                        .child(manual)
+                        .children(problem),
+                ),
             );
         }
-        let form = form.child(div().child(manual));
+        let form = form.child(manual);
         let addresses: Vec<_> = ranges
             .iter()
             .filter(|range| range.sheet == current && !range.range.is_empty())
@@ -306,8 +304,9 @@ impl Editor {
             if matches!(*key, "sheet" | "sheetId") {
                 continue;
             }
-            form = form.child(self.input(action, key, window, cx));
+            let field = self.input(action, key, window, cx);
             if addresses.is_empty() {
+                form = form.child(field);
                 continue;
             }
             let label = cx.text(match *key {
@@ -318,7 +317,7 @@ impl Editor {
             let mut options = vec![(String::new(), label)];
             options.extend(addresses.clone());
             let (place, key) = (format!("{base}/{key}"), *key);
-            form = form.child(self.select(
+            let choice = self.select(
                 format!("address {place}"),
                 options,
                 "",
@@ -334,8 +333,9 @@ impl Editor {
                     };
                     this.put(&place, Some(value.into()), cx);
                 },
-            ));
+            );
+            form = form.child(column().w_full().gap(px(4.)).child(field).child(choice));
         }
-        form
+        Some(form)
     }
 }

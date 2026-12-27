@@ -7,7 +7,7 @@ use crate::model::{
 };
 use gpui::{App, AppContext, Context, Entity, EventEmitter, Global, Subscription, WeakEntity};
 use ows_api::approvals as api;
-use ows_ui::{Calls, Loaded, News, Workspace};
+use ows_ui::{Calls, Loaded, News, Route, Workspace};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -18,6 +18,8 @@ pub struct About {
     pub departments: Vec<Department>,
     /// What waits for the person's decision.
     waiting: Vec<HubItem>,
+    /// Whether more wait than were asked for.
+    more: bool,
     people: BTreeMap<String, String>,
     asked: BTreeSet<String>,
     _heard: [Subscription; 2],
@@ -67,6 +69,7 @@ impl About {
             starters: Loaded::Waiting,
             departments: vec![],
             waiting: vec![],
+            more: false,
             people: BTreeMap::new(),
             asked: BTreeSet::new(),
             _heard: heard,
@@ -91,14 +94,28 @@ impl About {
         self.read(cx);
         cx.emit(Moved);
     }
-    /// How many requests wait for the person.
+    /// How many requests wait for the person, as far as they were counted.
     pub fn waiting(&self) -> usize {
         self.waiting.len()
     }
-    /// The request that waits after one that was just decided.
-    pub fn next_after(&self, id: &str) -> Option<String> {
-        let waits = |item: &&HubItem| item.kind == "template" && item.can_decide && item.id != id;
-        self.waiting.iter().find(waits).map(|item| item.id.clone())
+    /// The same as it is written where there is room for it: `7`, or `100+` where more wait.
+    pub fn waiting_words(&self) -> Option<String> {
+        let more = if self.more { "+" } else { "" };
+        (!self.waiting.is_empty()).then(|| format!("{}{more}", self.waiting.len()))
+    }
+    /// What waits after a request that was just decided, and where it is decided.
+    pub fn next_after(&self, id: &str) -> Option<(String, Route)> {
+        let waits = |item: &HubItem| {
+            let file = item.ap3_request_id.as_deref();
+            let other = item.id != id && item.subject_ref_id != id && file != Some(id);
+            let route = match (item.kind.as_str(), file) {
+                ("template", _) => Route::of(["approvals", &item.id]),
+                ("file", Some(file)) => Route::of(["requests", file]),
+                _ => return None,
+            };
+            (other && item.can_decide).then(|| (item.title.clone(), route))
+        };
+        self.waiting.iter().find_map(waits)
     }
 
     pub fn read(&mut self, cx: &mut Context<Self>) {
@@ -118,7 +135,7 @@ impl About {
         };
         cx.read::<HubList>("waiting", input, |this, answer, _| {
             if let Ok(answer) = answer {
-                this.waiting = answer.items;
+                (this.waiting, this.more) = (answer.items, answer.has_more);
             }
         });
     }
@@ -161,15 +178,6 @@ impl About {
     pub fn category(&self, id: &str) -> String {
         let known = self.categories().iter().find(|category| category.id == id);
         known.map_or(id, |category| &category.name).to_owned()
-    }
-    /// The icon of the category a template stands in.
-    pub fn icon(&self, template: &Template) -> String {
-        let id = template
-            .published_category
-            .as_ref()
-            .unwrap_or(&template.category);
-        let known = self.categories().iter().find(|category| category.id == *id);
-        known.map_or_else(|| "folder".into(), |category| category.icon.clone())
     }
     pub fn department(&self, id: &str) -> Option<String> {
         let known = self

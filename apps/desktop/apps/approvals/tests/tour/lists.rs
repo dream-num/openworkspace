@@ -15,8 +15,8 @@ fn lists() {
             tour.click(view);
             settle(&mut tour);
             tour.shot(view);
-            // Every list leads to a new request. The data that is managed is not a place to begin one.
-            assert_eq!(tour.sees("begin-request"), view != "records", "{view}");
+            // Every list leads to a new request.
+            assert!(tour.sees("begin-request"), "{view}");
         }
         tour.click("awaiting_me");
         settle(&mut tour);

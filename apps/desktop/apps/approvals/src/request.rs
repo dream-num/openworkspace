@@ -15,21 +15,17 @@ use gpui::{
     App, Context, Entity, EventEmitter, Pixels, ScrollHandle, SharedString, Subscription, Task,
     Window, prelude::*, px,
 };
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::input::{InputEvent, InputState, TextareaState};
 use ows_api::approvals as api;
 use ows_ui::{
     Answer, CallError, Calls, Loaded, Words,
     money::money,
-    parts::{confirm, toast, toast_problem},
+    parts::{confirm, toast, toast_note, toast_problem},
 };
-use std::cell::Cell;
+use std::{cell::Cell, collections::BTreeSet};
 
-pub enum Said {
-    /// Something changed that lists show.
-    Changed,
-    /// This person decided, said with the words given, and what waits next may follow.
-    Decided(String, SharedString),
-}
+/// Something was done that lists show.
+pub struct Changed;
 
 pub struct RequestView {
     about: Entity<About>,
@@ -42,6 +38,22 @@ pub struct RequestView {
     note: String,
     /// The request written anew, after it was returned.
     paper: Option<(Entity<Paper>, Subscription)>,
+    /// Whether it is shown.
+    writing: bool,
+    /// What has to change, while this person writes it to send the request back.
+    back: Option<Entity<TextareaState>>,
+    /// Who else is to decide, while they are looked for.
+    approver: Option<Entity<asks::Approver>>,
+    /// Whether its way is shown and not what it says, where there is no room for both.
+    way: bool,
+    /// Whether everything that can be done is shown beside the decision.
+    more: bool,
+    /// Whether the discussion is open.
+    talking: bool,
+    /// The steps whose notes are shown.
+    noted: BTreeSet<String>,
+    /// This person decided it just now: what waits next is offered.
+    decided: bool,
     busy: bool,
     thinking: bool,
     scroll: ScrollHandle,
@@ -49,7 +61,7 @@ pub struct RequestView {
     room: Pixels,
     _heard: [Subscription; 2],
 }
-impl EventEmitter<Said> for RequestView {}
+impl EventEmitter<Changed> for RequestView {}
 
 impl RequestView {
     pub fn new(
@@ -63,8 +75,11 @@ impl RequestView {
         let heard = [
             cx.follow(&["approvals."], Self::read),
             cx.subscribe_in(&comment, window, |this, _, event, window, cx| {
-                if let InputEvent::PressEnter { .. } = event {
-                    this.post(window, cx);
+                match event {
+                    InputEvent::PressEnter { .. } => this.post(window, cx),
+                    // The button waits until there is something to send.
+                    InputEvent::Change => cx.notify(),
+                    _ => {}
                 }
             }),
         ];
@@ -78,6 +93,14 @@ impl RequestView {
             comment,
             note: String::new(),
             paper: None,
+            writing: false,
+            back: None,
+            approver: None,
+            way: false,
+            more: false,
+            talking: false,
+            noted: BTreeSet::new(),
+            decided: false,
             busy: false,
             thinking: false,
             scroll: ScrollHandle::new(),
@@ -100,7 +123,7 @@ impl RequestView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<Task<bool>> {
-        let (paper, _) = self.paper.as_ref()?;
+        let (paper, _) = self.paper.as_ref().filter(|_| self.writing)?;
         if !paper.read(cx).is_dirty() {
             return None;
         }
@@ -125,7 +148,8 @@ impl RequestView {
         Some(cx.spawn(async move |this, cx| {
             let agreed = answer.await.is_ok();
             if agreed {
-                this.update(cx, |this, _| this.paper = None).ok();
+                this.update(cx, |this, _| (this.paper, this.writing) = (None, false))
+                    .ok();
             }
             agreed
         }))
@@ -188,19 +212,19 @@ impl RequestView {
             Ok(request) => {
                 self.summary = None;
                 self.note.clear();
+                (self.back, self.approver) = (None, None);
+                self.decided |= decided;
                 self.show(request, cx);
-                let done = cx.text(done);
-                if decided {
-                    cx.emit(Said::Decided(self.id.clone(), done));
-                } else {
-                    toast(done, window, cx);
-                    cx.emit(Said::Changed);
-                }
+                toast(cx.text(done), window, cx);
+                cx.emit(Changed);
             }
             Err(error) if decide::moved_on(&error) => {
+                self.summary = None;
+                self.note.clear();
+                (self.back, self.approver) = (None, None);
                 self.read(cx);
-                toast(cx.text("approvals.notice.changed"), window, cx);
-                cx.emit(Said::Changed);
+                toast_note(cx.text("approvals.notice.changed"), window, cx);
+                cx.emit(Changed);
             }
             Err(error) => toast_problem(&error, window, cx),
         }
@@ -255,8 +279,17 @@ impl RequestView {
         });
     }
 
-    /// Opens the request to be written anew and sent again.
+    /// Opens the request to be written anew and sent again, or puts it away. What was written stays in it.
     fn write_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.writing = !self.writing;
+        if self.writing {
+            self.way = false;
+            self.scroll.set_offset(gpui::point(px(0.), px(0.)));
+        }
+        cx.notify();
+        if self.paper.is_some() {
+            return;
+        }
         let Some(request) = self.request.ready().cloned() else {
             return;
         };
@@ -264,7 +297,7 @@ impl RequestView {
         let paper = cx.new(|cx| Paper::again(request, about, window, cx));
         let heard = cx.subscribe_in(&paper, window, |this, _, said, window, cx| match said {
             paper::Said::Sent(request) => {
-                this.paper = None;
+                (this.paper, this.writing) = (None, false);
                 this.took(
                     Ok(request.as_ref().clone()),
                     "approvals.notice.resubmitted",
@@ -274,12 +307,11 @@ impl RequestView {
                 );
             }
             paper::Said::Left => {
-                this.paper = None;
+                this.writing = false;
                 cx.notify();
             }
         });
         self.paper = Some((paper, heard));
-        cx.notify();
     }
 }
 
