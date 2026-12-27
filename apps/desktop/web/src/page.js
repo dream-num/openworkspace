@@ -84,12 +84,16 @@
     }, true);
   }
 
-  // The client draws the frame around an editor: the page is told so before it starts, and what the two say of it goes
-  // through the page's own window (platform/core/src/editor-chrome.ts).
+  // The page is told before it starts where it is: it then leaves calls, notices and talking to the client. Where the
+  // client draws the frame around an editor too, it is told so, and what the two say of it goes through the page's own
+  // window (platform/core/src/editor-chrome.ts).
+  const mark = () => {
+    document.documentElement.dataset.client = "desktop";
+    if (given.frame) document.documentElement.dataset.editorChrome = given.frame;
+  };
+  if (document.documentElement) mark();
+  else new MutationObserver((_, seen) => { if (document.documentElement) { mark(); seen.disconnect(); } }).observe(document, { childList: true });
   if (given.frame) {
-    const mark = () => { document.documentElement.dataset.editorChrome = given.frame; };
-    if (document.documentElement) mark();
-    else new MutationObserver((_, seen) => { if (document.documentElement) { mark(); seen.disconnect(); } }).observe(document, { childList: true });
     window.addEventListener("message", (event) => {
       if (event.source !== window || event.origin !== given.origin) return;
       const value = event.data?.openWorkspaceEditor;

@@ -38,6 +38,7 @@
     "./capabilities": "./src/capabilities.ts",
     "./covers": "./src/covers.tsx",
     "./desk": "./src/desk.tsx",
+    "./desktop": "./src/desktop.ts",
     "./widget-kit": "./src/widget-kit.tsx",
     "./direction": "./src/direction.ts",
     "./embed": "./src/embed/Frame.tsx",

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { subscribeSession, useSession } from "@open-workspace/client-core/account";
 import { appById, appName } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { inDesktop } from "@open-workspace/client-core/desktop";
 import { useT } from "@open-workspace/client-core/i18n";
 import { registerPanelHold, setPanelHoldHint, setPanelVoiceState } from "@open-workspace/client-core/panels";
 import { describeSurface, focusSecretaryComposer } from "@open-workspace/client-core/surface";
@@ -57,6 +58,11 @@ function readContextLabel(t: ReturnType<typeof useT>): string {
  * long-pressing the top-right 4-point star header button; releasing sends straight to the secretary.
  */
 export default function VoiceSummon() {
+  // In the desktop client one talks to the client, and no page gets a microphone.
+  return inDesktop() ? null : <Summon/>;
+}
+
+function Summon() {
   const t = useT();
   const who = useSession();
   const { agent } = useAgent();

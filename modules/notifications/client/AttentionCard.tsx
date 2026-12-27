@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
+import { inDesktop } from "@open-workspace/client-core/desktop";
 import { attentionComparison, attentionFacts, attentionDefaultText, attentionSource, attentionText, notifyAttentionChanged, openAttentionDetail, showAttentionSnackbar, useAttentionCardHost, useInlineAttention } from "@open-workspace/client-core/attention";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -48,7 +49,12 @@ import "./notifications.css";
  * - Primary action button is OMITTED whenever `requiresDetailReview && !openedAt` (K.4 / N.4).
  */
 
+// The desktop client shows what is urgent itself: a page inside it would show the same card once more.
 export default function AttentionCard() {
+  return inDesktop() ? null : <NextCard/>;
+}
+
+function NextCard() {
   const t = useT();
   const session = useSession();
   const host = useAttentionCardHost();

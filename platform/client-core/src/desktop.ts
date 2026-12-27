@@ -6,6 +6,12 @@ import { desktopManifest, desktopRoutes, type DesktopArch, type DesktopCodeReque
  * person who is signed in, and gets the address that hands it over. The server builds that address.
  */
 
+/**
+ * Whether the desktop client shows this page in a place of its own. Its script says so before the page starts
+ * (apps/desktop/web/src/page.js). Calls, notices and talking to the agent are then the client's.
+ */
+export const inDesktop = () => document.documentElement.dataset.client === "desktop";
+
 const CONNECTED = "ow.desktop.connected";
 /** Whether a desktop client was connected from this browser: only then is there one to open a place in. */
 export function desktopConnected() {

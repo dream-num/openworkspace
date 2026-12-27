@@ -296,3 +296,25 @@ test("the page prepares the editors before a file is opened", async ({ page }) =
   expect(loaded.some((path) => /\/sheet-/.test(path))).toBe(true);
   expect(loaded.some((path) => /\/doc-/.test(path))).toBe(true);
 });
+
+test("a page inside the desktop client leaves ringing, urgent notices and listening to the client", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const id = request.url().match(/capabilities\/([a-z.]+)$/i)?.[1];
+    if (id) asked.push(id);
+  });
+  await page.goto("/#/drive");
+  await expect.poll(() => asked.includes("rtc.call.ringing")).toBe(true);
+
+  await page.addInitScript(() => {
+    const say = () => { document.documentElement.dataset.client = "desktop"; };
+    if (document.documentElement) say();
+    else new MutationObserver((_, seen) => { if (document.documentElement) { say(); seen.disconnect(); } }).observe(document, { childList: true });
+  });
+  asked.length = 0;
+  await page.reload();
+  await expect(page.locator("main")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(asked.length).toBeGreaterThan(0);
+  expect(asked.filter((id) => /^(rtc\.call\.ringing|notifications\.attention\.nextCard|models\.voice\.get)$/i.test(id))).toEqual([]);
+});

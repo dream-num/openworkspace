@@ -22,6 +22,7 @@ use ows_ui::{
     Calls, Language, Look, Named, News, Paints, Route, Words, Workspace,
     parts::{self, button, empty},
     said::{Kind, Said as Notice},
+    voice::summon::{self, Star},
     workspace::{open_in_browser, open_link},
 };
 use std::{
@@ -872,7 +873,7 @@ fn script(given: &serde_json::Value) -> String {
     SCRIPT.replacen("GIVEN", &given.to_string(), 1)
 }
 
-/// Whether a dialog, a menu or anything else of the client stands over its content.
+/// Whether a dialog, a menu, what is said to the agent or anything else of the client stands over its content.
 fn stands_over(window: &mut Window, cx: &mut App) -> bool {
     let menus = [
         "PopupMenu",
@@ -882,7 +883,8 @@ fn stands_over(window: &mut Window, cx: &mut App) -> bool {
         "Select",
         "DatePicker",
     ];
-    window.has_active_dialog(cx)
+    summon::shown(cx).star != Star::Quiet
+        || window.has_active_dialog(cx)
         || window.has_active_sheet(cx)
         || window
             .context_stack()
