@@ -73,6 +73,15 @@ function findEntry<C>(entries: MenuEntry<C>[], id: string): MenuAction<C> | unde
   }
 }
 
+function shortcutEntry<C>(entries: MenuEntry<C>[], shortcut: string, context: C): MenuAction<C> | undefined {
+  for (const entry of entries) {
+    if (entry === "separator") continue;
+    if (entry.shortcut === shortcut) return entry;
+    const nested = entry.children && shortcutEntry(entry.children, shortcut, context);
+    if (nested) return entry.blocked?.(context) ? entry : nested;
+  }
+}
+
 function hasReviewToolbar(file: WorkspaceFile) {
   return file.kind === "doc" || file.kind === "smartdoc" || file.kind === "slide";
 }
@@ -252,6 +261,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   const importer = useFileImport(kind, file.parentId, importNotice, loaded?.session.exchange);
   const dialogOpen = Boolean(panel || ProductDialog || refusedParts || importer.active);
   const selectAllRef = useRef<(() => void) | undefined>(undefined);
+  const shortcutRef = useRef<((event: KeyboardEvent) => void) | undefined>(undefined);
   // Dual-screen slideshow audience windows open the same file URL with `?playMode=1`: keep only the canvas visible.
   const audienceMode = kind === "slide" && new URLSearchParams(window.location.search).get("playMode") === "1";
   // Keep Mod+A from selecting the editor's header/menu/toolbar DOM across all Office products when focus is outside inputs.
@@ -489,6 +499,11 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       for (const type of inputs) window.removeEventListener(type, touch, true);
     }
     for (const type of inputs) window.addEventListener(type, touch, true);
+    // Register before mounting the SDK, which also listens on window in the capture phase.
+    const shortcut = (event: KeyboardEvent) => {
+      if (!event.defaultPrevented && !composing(event)) shortcutRef.current?.(event);
+    };
+    window.addEventListener("keydown", shortcut, true);
     function persistWhenHidden() {
       if (document.visibilityState === "hidden") void flushRef.current({ allowOffline: true }).catch(() => {});
     }
@@ -656,6 +671,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     return () => {
       document.removeEventListener("visibilitychange", persistWhenHidden);
       window.removeEventListener("beforeunload", warnUnsaved);
+      window.removeEventListener("keydown", shortcut, true);
       for (const type of inputs) window.removeEventListener(type, touch, true);
       alive = false;
       const active = engine;
@@ -879,6 +895,20 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     session: loaded.session, file, kind, locale, zoom, format: readFormat(loaded.session), server, app,
   };
   const selectAllEntry = context && view ? findEntry(view.searchable.flatMap((group) => group.entries), "edit.select-all") : undefined;
+  shortcutRef.current = context && view && !dialogOpen && !lost ? event => {
+    const edit = context.session.handleShortcut?.(event, (shortcut, group) => {
+      for (const menu of view.searchable) {
+        if (group && group !== menu.id) continue;
+        const entry = shortcutEntry(menu.entries, shortcut, context);
+        if (!entry) continue;
+        // Consume a disabled binding too. A different SDK action must not receive the same key.
+        if (entry.run && isAvailable(entry, context)) run(() => entry.run!(context));
+        return true;
+      }
+      return false;
+    });
+    if (editable && edit) run(edit);
+  } : undefined;
   selectAllRef.current = context && selectAllEntry && isAvailable(selectAllEntry, context)
     ? () => run(() => selectAllEntry.run!(context))
     : loaded?.session.selectAll
