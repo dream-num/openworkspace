@@ -108,6 +108,19 @@ test("inspecting a person in the chat tile keeps the conversation and draft unti
     }
     await chat.getByRole("link", { name: /Grace Hopper/ }).click();
     await expect(ada).toHaveURL(new RegExp(`#/chat/c/${direct.id}$`));
+
+    await ada.setViewportSize({ width: 390, height: 844 });
+    await call(hedy, "chat.message.send", { conversation: space.id, text: "Final schedule" });
+    await arrange(ada, ["chat.messages", "xlarge"]);
+    const shortcut = chat.getByRole("button", { name: /messages with Grace Hopper/i });
+    await expect(shortcut).toHaveAttribute("aria-pressed", "false");
+    await shortcut.click();
+    await expect(shortcut).toHaveAttribute("aria-pressed", "true");
+
+    // The only picture in the compact icon can be the sender of a group message.
+    await arrange(ada, ["chat.messages", "icon"]);
+    await chat.getByRole("button", { name: /Launch: Final schedule/ }).click();
+    await expect(ada).toHaveURL(new RegExp(`#/chat/c/${space.id}$`));
   } finally {
     await closeAccounts(accounts);
   }

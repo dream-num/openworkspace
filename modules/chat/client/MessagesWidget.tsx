@@ -131,10 +131,12 @@ const sampleLines = (t: T): Line[] => ["them1", "them2", "me1", "them3", "maya"]
 }));
 
 /** Whom a conversation is with. Beside something said in a group, with `speaker`, it is the one who said it. */
-function Face({ talk, size, speaker, still, children }: { talk: Talk; size: number; speaker?: boolean; still?: boolean; children?: ReactNode }) {
+function Face({ talk, size, speaker, still, plain, children }: { talk: Talk; size: number; speaker?: boolean; still?: boolean; plain?: boolean; children?: ReactNode }) {
   const one = talk.group ? speaker ? talk.by : undefined : talk.person;
   return <span className="cm-face" data-square={!one || undefined} style={{ "--size": size + "px" } as CSSProperties}>
-    {one ? <PersonChip id={one.id} name={one.name} picture={one.picture} size={size} avatarOnly defer={still}/> : <ConversationAvatar conversation={talk.group ?? { id: talk.id, name: talk.name }} size={size}/>}
+    {!one ? <ConversationAvatar conversation={talk.group ?? { id: talk.id, name: talk.name }} size={size}/>
+      : plain ? <Avatar user={one} size={size}/>
+      : <PersonChip id={one.id} name={one.name} picture={one.picture} size={size} avatarOnly defer={still}/>}
     {one && talk.group && <i><Users size={14} aria-hidden/></i>}
     {children}
   </span>;
@@ -320,12 +322,21 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
 
   if (size === "icon") {
     const faces = (count ? talks.filter(({ waiting }) => waiting) : talks).slice(0, compact || !count ? 1 : 3);
+    const label = t("chat.desk.latest", { name: talk.name, text: talk.text, count });
+    const sender = compact && (faces[0].person ?? faces[0].by);
+    const heap = <span className="cm-heap">{faces.map(each => <Face key={each.id} talk={each} size={compact ? 48 : 46} speaker still={preview} plain={compact}/>)}{compact && count > 0 && <b>{displayNumber(count)}</b>}</span>;
+    // On a phone the picture is the whole shortcut, even when it shows the sender in a group.
+    if (sender) return <Widget compact={compact} className="cm">
+      <PersonName id={sender.id} entry={sender} label={label} defer={preview} className="cm-icon" onActivate={() => { window.location.hash = href(talk.id); }}>
+        {heap}
+      </PersonName>
+    </Widget>;
     return <Widget compact={compact} className="cm">
       <div className="cm-icon">
-        <span className="cm-heap">{faces.map(each => <Face key={each.id} talk={each} size={compact ? 48 : 46} speaker still={preview}/>)}{compact && count > 0 && <b>{displayNumber(count)}</b>}</span>
+        {heap}
         {!compact && (count ? <span className="cm-count"><Figure>{displayNumber(count)}</Figure><small>{t("chat.desk.unread")}</small></span>
           : <span className="cm-count"><strong><UserText>{talk.name}</UserText></strong><small>{time(talk.at)}</small></span>)}
-        <a {...open(talk)} aria-label={t("chat.desk.latest", { name: talk.name, text: talk.text, count })}/>
+        <a {...open(talk)} aria-label={label}/>
       </div>
     </Widget>;
   }
@@ -399,8 +410,8 @@ function Other({ talk, size, on, pick, still }: { talk: Talk; size: number; on?:
   const label = t(talk.waiting ? "chat.desk.showNew" : "chat.desk.show", { name: talk.name });
   const dot = talk.waiting && <i className="cm-dot"/>;
   // The face is the entire shortcut. Keep its action on the trigger, outside the profile and its controls.
-  if (talk.person) return <PersonName id={talk.person.id} entry={talk.person} label={label} defer={still} onActivate={() => pick(talk)}>
-    <span className="cm-other" aria-current={on || undefined}><Avatar user={talk.person} size={size}/>{dot}</span>
+  if (talk.person) return <PersonName id={talk.person.id} entry={talk.person} label={label} defer={still} onActivate={() => pick(talk)} pressed={on}>
+    <span className="cm-other"><Avatar user={talk.person} size={size}/>{dot}</span>
   </PersonName>;
   return <button type="button" className="cm-other" aria-pressed={!!on} aria-label={label} title={talk.name} onClick={() => pick(talk)}>
     <Face talk={talk} size={size} still={still}/>{dot}
