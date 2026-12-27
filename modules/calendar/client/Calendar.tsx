@@ -15,7 +15,7 @@ import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { composing } from "@open-workspace/client-core/text";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
-import { DISCUSSION_EVENT, isProjectContentChange, scheduleProjectId, type ProjectRecord } from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT, isProjectContentChange, PROJECT_RESOURCE_TYPE, scheduleProjectId, type ProjectRecord } from "@open-workspace/core/projects";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import {
@@ -199,7 +199,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const refreshSources = () => refresh(value => value + 1);
   useLiveEvents(projectId ? ["projects.project.*", "authorization.access.changed"] : [], event => {
     if (isProjectContentChange(event)) return;
-    if (event.type.startsWith("projects.project.") && event.subject && event.subject !== projectId) return;
+    if (event.type.startsWith(PROJECT_RESOURCE_TYPE + ".") && event.subject && event.subject !== projectId) return;
     refreshSources();
   }, refreshSources);
   useEffect(() => {
