@@ -15,6 +15,14 @@ targets = [
 [advisories]
 version = 2
 yanked = "deny"
+# An exception says who still needs the crate and when it goes. Remove it with what it is for.
+ignore = [
+  # A message from another program of the same person can cut a connection of zbus before 6.9 off from D-Bus: screen
+  # readers and the system's dialogs then fail until the client starts again. Nothing is read or changed. No zbus 5 is
+  # repaired. GPUI 0.3 holds it on Linux, through accesskit_unix (atspi) and ashpd 0.13. What the client itself uses is
+  # on zbus 6.9. To remove once GPUI is on zbus 6.
+  { id = "RUSTSEC-2026-0724", reason = "GPUI 0.3 needs zbus 5 on Linux, and no zbus 5 is repaired" },
+]
 
 [licenses]
 version = 2
