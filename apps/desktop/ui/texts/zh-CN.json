@@ -97,6 +97,7 @@
   "ui.lists.groups": "分类栏的宽度",
   "ui.lists.hide": "隐藏分类",
   "ui.lists.show": "显示分类",
+  "ui.loading": "加载中…",
   "ui.more": "更多操作",
   "ui.needed": "请填写此项。",
   "ui.noFiles": "没有找到文件",

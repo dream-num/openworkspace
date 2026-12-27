@@ -97,6 +97,7 @@
   "ui.lists.groups": "Width of the categories",
   "ui.lists.hide": "Hide categories",
   "ui.lists.show": "Show categories",
+  "ui.loading": "Loading…",
   "ui.more": "More actions",
   "ui.needed": "Fill this in.",
   "ui.noFiles": "No files found",

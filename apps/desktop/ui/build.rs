@@ -22,7 +22,7 @@ const OWN: [(&str, &str); 2] = [
     ("on-side-selected", "on-chrome-selected"),
 ];
 /// The roles the client draws with, as the packs name them.
-const ROLES: [&str; 65] = [
+const ROLES: [&str; 69] = [
     "page",
     "surface",
     "surface-hover",
@@ -88,6 +88,10 @@ const ROLES: [&str; 65] = [
     "file-icon-pdf",
     "file-icon-archive",
     "call-stage",
+    "rich-text-green",
+    "rich-text-yellow",
+    "rich-text-red",
+    "rich-text-blue",
 ];
 /// How many colors a pack has for the names of people without a picture.
 const AVATARS: usize = 8;

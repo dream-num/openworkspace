@@ -3,6 +3,7 @@
 
 use crate::tip::Tip;
 use crate::{
+    loading::{Bar, Shapes},
     look::{Look, Paints, contrast, of_person, over},
     palette::AVATARS,
     picture::picture,
@@ -12,11 +13,10 @@ use crate::{
     workspace::Words,
 };
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div,
-    ElementId, Entity, FocusHandle, Focusable, Font, FontWeight, Hsla, Image, ImageFormat,
-    ImageSource, InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, Role,
-    SharedString, Size, Stateful, StatefulInteractiveElement, Styled, Window, div, ease_in_out,
-    img, prelude::*, px, relative,
+    AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div, ElementId, Entity, FocusHandle,
+    Focusable, Font, FontWeight, Hsla, Image, ImageFormat, ImageSource, InteractiveElement,
+    IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, img, prelude::*, px,
 };
 use gpui_component::{
     ActiveTheme, Disableable, Icon, Selectable, Sizable, WindowExt,
@@ -25,7 +25,6 @@ use gpui_component::{
     input::{Input, InputState, Textarea, TextareaState},
     menu::PopupMenuItem,
     scroll::ScrollableElement,
-    skeleton::Skeleton,
 };
 use ows_client::CallError;
 use std::{
@@ -34,7 +33,6 @@ use std::{
     panic::Location,
     rc::Rc,
     sync::{Arc, LazyLock},
-    time::Duration,
 };
 
 thread_local! {
@@ -916,71 +914,32 @@ pub fn failed(
     )
 }
 
-/// The place of what is being read: a line that runs along its top, as everywhere in the workspace. A place that is
-/// there soon stays quiet instead of flashing something.
-pub fn waiting(cx: &App) -> Div {
-    let ink = cx.paint().primary;
-    let run = Animation::new(Duration::from_millis(1400))
-        .repeat()
-        .with_easing(ease_in_out);
+/// The place of what is being read: the bar that runs along its top, as everywhere in the workspace. It stands right
+/// under what stays, such as a head, and a place that is there soon stays quiet.
+pub fn waiting(_: &App) -> Div {
     div()
         .relative()
         .size_full()
         .overflow_hidden()
-        .child(
-            div()
-                .absolute()
-                .top_0()
-                .left_0()
-                .w_full()
-                .h(px(3.))
-                .overflow_hidden()
-                .bg(ink.opacity(0.1))
-                .child(
-                    div()
-                        .absolute()
-                        .h_full()
-                        .w(relative(0.35))
-                        .rounded_full()
-                        .bg(ink)
-                        .with_animation("runs", run, |line, way| {
-                            line.left(relative(way * 1.4 - 0.4))
-                        }),
-                ),
-        )
+        .child(Bar::default())
         .named("waiting")
 }
-/// Rows that stand in for a list while it is read.
+/// The same with the shapes of the first rows, for a list that is read.
 pub fn waiting_rows(rows: usize) -> Div {
-    waiting_in(rows, Skeleton::new)
+    waiting_in(rows, false)
 }
 /// The same in the list on the left, in its colors.
-pub fn side_waiting_rows(rows: usize, cx: &App) -> Div {
-    let color = cx.paint().on_chrome_container.opacity(0.12);
-    waiting_in(rows, move || Skeleton::new().bg(color))
+pub fn side_waiting_rows(rows: usize, _: &App) -> Div {
+    waiting_in(rows, true)
 }
-fn waiting_in(rows: usize, shape: impl Fn() -> Skeleton) -> Div {
-    column()
+fn waiting_in(rows: usize, on_side: bool) -> Div {
+    div()
         .relative()
         .w_full()
-        .gap(px(14.))
-        .p(px(16.))
-        .children((0..rows).map(|at| {
-            row()
-                .gap(px(10.))
-                .child(
-                    div()
-                        .flex_none()
-                        .child(shape().size(px(32.)).rounded_full())
-                        .named("waiting"),
-                )
-                .child(
-                    shape()
-                        .h(px(12.))
-                        .w(px([180., 130., 160., 110.][at % 4]))
-                        .rounded(px(4.)),
-                )
-        }))
+        .px(px(16.))
+        .py(px(18.))
+        .child(Bar::on_side(on_side))
+        .child(Shapes::new(rows, on_side))
         .named("waiting")
 }
 

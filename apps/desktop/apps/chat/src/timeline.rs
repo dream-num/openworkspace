@@ -778,6 +778,9 @@ impl Render for Timeline {
                     linear_color_stop(ground.opacity(0.), 1.),
                 ))
         };
+        // What waits runs along the head's line itself.
+        let edges = matches!(self.state, Loaded::Ready(()))
+            .then(|| [edge(180.).top_0(), edge(0.).bottom_0()]);
         // Told before the list lays out its rows, which come after it.
         let wide = self.wide.clone();
         let measure = canvas(
@@ -798,8 +801,7 @@ impl Render for Timeline {
                     .min_h_0()
                     .child(measure.absolute().size_full())
                     .child(body)
-                    .child(edge(180.).top_0())
-                    .child(edge(0.).bottom_0())
+                    .children(edges.into_iter().flatten())
                     .children(draft)
                     .children(back)
                     .named("timeline"),

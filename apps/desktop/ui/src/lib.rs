@@ -26,6 +26,7 @@ pub mod frame;
 pub mod inside;
 pub mod kind;
 pub mod lists;
+pub mod loading;
 pub mod look;
 pub mod markdown;
 pub mod marks;
