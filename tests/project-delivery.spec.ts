@@ -174,6 +174,8 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
   await expect(page.locator(".pw-card")).toContainText("Packaging 999");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: info.outputPath("mobile.png") });
+  // Archiving the project during cleanup triggers a real refresh of its bindings.
+  await page.unrouteAll({ behavior: "wait" });
 });
 
 test("the project assistant reads a linked space through the model service and keeps the suggestion private", async ({ page }) => {
