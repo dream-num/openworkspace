@@ -121,6 +121,11 @@ export interface Documents {
    */
   protect?(caller: Caller, id: string, use: ContentUse): Promise<void>;
   /**
+   * Whether a computer may keep what the file holds for a time without a network (`CONTENT_MAY_KEEP`): nothing of a
+   * protected file. It says nothing of who may read it. Without it nothing is kept.
+   */
+  mayKeep?(workspace: string, id: string): Promise<boolean>;
+  /**
    * Authoritative source content for server-side cover generation (DS2). Returns metadata plus either the saved
    * Univer snapshot or the uploaded blob key. Callers serving a cover to a user must still check `allowed(..., "read")`
    * and `protect(..., "preview")` first; files with `protected: true` or `inTrash: true` must never have covers drawn.
