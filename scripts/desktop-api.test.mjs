@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { unanswered, unheard } from "./desktop-api.ts";
+import { isRead, unanswered, unheard } from "./desktop-api.ts";
 
 const events = ["files.file.created", "todos.item.updated", "drive.label.definition.changed"];
 
@@ -25,4 +25,14 @@ test("a capability the desktop client calls by its name alone is one of this ser
   assert.deepEqual(unanswered(`const ID: &'static str = "office.doc.words"; api.call_value("drive.file.revive", &ask)`, capabilities),
     ["office.doc.words", "drive.file.revive"]);
   assert.deepEqual(unanswered(`const ID: &'static str = <api::HubList as Capability>::ID;`, capabilities), []);
+});
+
+test("what only reads is told from what changes something", () => {
+  const described = { paths: {
+    "/workspace-api/capabilities/todos.item.list": { post: {} },
+    "/workspace-api/capabilities/todos.item.create": { post: { parameters: [{ name: "Idempotency-Key", in: "header" }] } },
+  } };
+  assert.equal(isRead(described, "todos.item.list"), true);
+  assert.equal(isRead(described, "todos.item.create"), false);
+  assert.equal(isRead(described, "todos.item.none"), false);
 });

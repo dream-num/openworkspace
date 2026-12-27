@@ -52,4 +52,12 @@ impl<T> OrId<T> {
     }
 }
 
+/// Whether the answer to a capability may be kept on the computer and given again without a network: it only reads, and
+/// `not-kept.txt` has no reason against it. Where it has fields in which somebody searches, they come with it, and the
+/// answer is kept while they are empty.
+pub fn kept(id: &str) -> Option<&'static [&'static str]> {
+    let at = KEPT.binary_search_by_key(&id, |(id, _)| id).ok()?;
+    Some(KEPT[at].1)
+}
+
 include!(concat!(env!("OUT_DIR"), "/api.rs"));

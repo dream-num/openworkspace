@@ -1,0 +1,108 @@
+# The reads whose answers the client never keeps on the computer. Every other one of reads.txt is kept, and answers
+# where the workspace cannot be reached. After `?` stand the fields of the input that must be empty for the answer to be
+# kept: a list is, and what somebody types into its search is not.
+
+# What a file holds. Whether the file is protected is not in the answer, and protected files are never written here.
+drive.archive.read
+mail.attachment.get
+mail.attachment.preview
+mail.message.original.get
+meet.captions.list
+meet.translation.captions
+office.doc.read
+office.slide.read
+office.version.snapshot
+recording.recording.get
+transcription.transcript.export
+transcription.transcript.find
+transcription.transcript.get
+transcription.transcript.search
+
+# Secrets, and what works once.
+mail.app.password.list
+models.key.get
+models.personal.get
+rtc.phone.prepare
+sites.preview.create
+
+# What is so at this moment. An old answer would say that somebody still calls.
+automation.dataconnection.test
+drive.upload.get
+meet.agenda.get
+meet.agent.get
+meet.attendee.agent.availability
+meet.breakout.get
+meet.poll.get
+meet.present.get
+meet.question.list
+meet.reaction.summary
+meet.session.list
+rtc.call.get
+rtc.call.ringing
+rtc.network.check
+rtc.phone.status
+rtc.service.get
+
+# What is found out for one thing that is about to be done, and is asked again for the next.
+approvals.request.preview
+approvals.template.review
+approvals.template.simulate
+automation.externalRef.resolveAnchor
+automation.flow.export
+automation.flow.verify
+automation.schedule.preview
+calendar.conflict.get
+calendar.event.export
+calendar.freebusy.query
+calendar.scheduling.suggest
+chat.file.check
+chat.flowmessage.preview
+chat.forward.preview
+chat.forwardrule.members
+chat.forwardrule.preview
+chat.link.preview
+chat.link.resolve
+chat.message.locate
+chat.spacegroup.preview
+contacts.source.export
+copilot.context.resolve
+drive.file.access.check
+mail.card.check
+meet.attendance.export
+minutes.summary.export
+sites.home.check
+
+# What a model answers to words that nobody types the same way twice, and what it speaks.
+approvals.request.summarize
+approvals.template.generate
+automation.flow.draft
+automation.step.suggest
+calendar.ai.schedule
+chat.agent.ask
+copilot.agent.call.speak
+copilot.mail.answer
+copilot.run.speak
+copilot.skill.draft
+copilot.wake.preview
+drive.ai.organize.preview
+drive.pdf.ask
+knowledge.answer
+mail.ai.ask
+mail.ai.draft
+mail.ai.times.suggest
+mail.draft.proofread
+mail.draft.suggest
+meet.assistant.ask
+models.voice.tidy
+todos.rules.suggest
+
+# Searches, as far as somebody typed something.
+chat.message.search ?query
+chat.recipient.search ?query
+contacts.addressbook.search ?query
+drive.admin.file.search ?query
+drive.file.search ?query,q
+knowledge.expertise.search ?query
+knowledge.search ?query
+mail.message.search ?from,to,subject,body,text
+organization.group.browse ?query

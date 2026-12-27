@@ -1,5 +1,5 @@
 // Writes apps/desktop/api/schema: what the desktop client uses of the server's OpenAPI description, one file per
-// module. The client's build makes its types from these files, so a capability that changes shows itself as a
+// module, and apps/desktop/api/reads.txt: which of it only reads. The client's build makes its types from these files, so a capability that changes shows itself as a
 // changed file here and as an error where the client reads it (apps/desktop/DESIGN.md, "Calls").
 //
 // `pnpm desktop:api` after adding an id to apps/desktop/api/used/<module>.txt or changing a capability in one;
@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const api = join(root, "apps/desktop/api");
 type Schema = { [key: string]: unknown };
-interface Described { paths: Record<string, { post?: { requestBody?: Content; responses?: Record<string, Content> } }> }
+interface Described { paths: Record<string, { post?: { parameters?: { name?: string }[]; requestBody?: Content; responses?: Record<string, Content> } }> }
 interface Content { content?: Record<string, { schema?: Schema }> }
 
 /** The description of a server that keeps the accounts itself: one that signs people in elsewhere has no capabilities for passwords. */
@@ -62,6 +62,7 @@ function shape(schema: Schema | undefined): Schema {
  */
 export async function desktopApi(described: Described, check: boolean): Promise<string[]> {
   const problems: string[] = [];
+  const called = new Set<string>();
   for (const file of (await readdir(join(api, "used"))).filter((name) => name.endsWith(".txt")).sort()) {
     const module = file.slice(0, -4);
     const ids = (await readFile(join(api, "used", file), "utf8")).split("\n").map((line) => line.replace(/#.*/, "").trim()).filter(Boolean);
@@ -71,6 +72,7 @@ export async function desktopApi(described: Described, check: boolean): Promise<
         problems.push(`apps/desktop/api/used/${file}: ${id} is ${!route ? "no capability of this server" : id.startsWith(`${module}.`) ? "named twice" : "of another module"}`);
         return [];
       }
+      called.add(id);
       return [{ id, input: shape(route.requestBody?.content?.["application/json"]?.schema), output: shape(route.responses?.["200"]?.content?.["application/json"]?.schema) }];
     });
     const text = `[\n${capabilities.map((capability) => JSON.stringify(capability)).join(",\n")}\n]\n`;
@@ -79,7 +81,39 @@ export async function desktopApi(described: Described, check: boolean): Promise<
     if (check) problems.push(`apps/desktop/api/schema/${module}.json is not what the server describes: run pnpm desktop:api`);
     else { await writeFile(path, text); console.log(`schema/${module}.json: ${capabilities.length} capabilities`); }
   }
+  for await (const [, source] of sources()) for (const id of namedAlone(source)) called.add(id);
+  const reads = [...called].filter((id) => isRead(described, id)).sort();
+  for (const line of (await readFile(join(api, "not-kept.txt"), "utf8")).split("\n")) {
+    const id = line.replace(/#.*/, "").trim().split(/\s+/)[0];
+    if (id && !reads.includes(id)) problems.push(`apps/desktop/api/not-kept.txt: ${id} is no read that the client uses`);
+  }
+  const text = `${reads.join("\n")}\n`;
+  if (text !== await readFile(join(api, "reads.txt"), "utf8").catch(() => "")) {
+    if (check) problems.push("apps/desktop/api/reads.txt is not what the server describes: run pnpm desktop:api");
+    else { await writeFile(join(api, "reads.txt"), text); console.log(`reads.txt: ${reads.length} capabilities that only read`); }
+  }
   return problems;
+}
+
+/**
+ * Whether a capability only reads. The description gives a command an `Idempotency-Key`, and a query none
+ * (`capabilityDocumentation` of protocols/http). The client may keep the answer of a read and show it without a network.
+ */
+export function isRead(described: Described, id: string): boolean {
+  const route = described.paths[`/workspace-api/capabilities/${id}`]?.post;
+  return route !== undefined && !(route.parameters ?? []).some((parameter) => parameter.name === "Idempotency-Key");
+}
+
+/** Every source of the client, by its path in apps/desktop. */
+async function* sources(): AsyncGenerator<[string, string]> {
+  for await (const file of glob("**/src/**/*.rs", { cwd: join(root, "apps/desktop"), exclude: ["target"] })) {
+    yield [file, await readFile(join(root, "apps/desktop", file), "utf8")];
+  }
+}
+/** The capabilities one source of the client calls by a name of its own, without the generated type. */
+function namedAlone(source: string): string[] {
+  const ids = [...source.matchAll(/(?:\bconst ID: &'static str = |\bcall_value\(\s*)"([a-z][A-Za-z0-9.]*)"/g)].map(([, id]) => id!);
+  return [...new Set(ids)];
 }
 
 /**
@@ -96,16 +130,14 @@ export function unheard(source: string, events: readonly string[]): string[] {
   ];
   return [...new Set(named)].filter((name) => !events.some((event) => event.startsWith(name)));
 }
-/** The capabilities one source of the client calls by a name of its own, without the generated type, and no server has. */
+/** Those of them that no server has. */
 export function unanswered(source: string, capabilities: ReadonlySet<string>): string[] {
-  const ids = [...source.matchAll(/(?:\bconst ID: &'static str = |\bcall_value\(\s*)"([a-z][A-Za-z0-9.]*)"/g)].map(([, id]) => id!);
-  return [...new Set(ids)].filter((id) => !capabilities.has(id));
+  return namedAlone(source).filter((id) => !capabilities.has(id));
 }
 export async function desktopFollows(events: readonly string[], described: Described): Promise<string[]> {
   const problems: string[] = [];
   const capabilities = new Set(Object.keys(described.paths).map((path) => path.replace("/workspace-api/capabilities/", "")));
-  for await (const file of glob("**/src/**/*.rs", { cwd: join(root, "apps/desktop"), exclude: ["target"] })) {
-    const source = await readFile(join(root, "apps/desktop", file), "utf8");
+  for await (const [file, source] of sources()) {
     for (const name of unheard(source, events)) {
       problems.push(`apps/desktop/${file}: follows ${name}, and no event of this server begins so`);
     }

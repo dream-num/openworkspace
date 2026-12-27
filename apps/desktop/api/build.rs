@@ -16,6 +16,8 @@ const WORDS: [&str; 45] = [
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=schema");
+    println!("cargo:rerun-if-changed=reads.txt");
+    println!("cargo:rerun-if-changed=not-kept.txt");
     let mut files: Vec<_> = fs::read_dir("schema")
         .unwrap()
         .map(|entry| entry.unwrap().path())
@@ -37,7 +39,33 @@ fn main() {
         )
         .unwrap();
     }
+    out.push_str(&kept());
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("api.rs"), out).unwrap();
+}
+
+/// The reads whose answers are kept, in the order of their names, each with the fields that must be empty for it.
+fn kept() -> String {
+    let (reads, not) = ["reads.txt", "not-kept.txt"]
+        .map(|file| fs::read_to_string(file).unwrap())
+        .into();
+    let not: HashMap<&str, Option<Vec<&str>>> = not
+        .lines()
+        .filter_map(|line| {
+            let mut words = line.split('#').next().unwrap().split_whitespace();
+            let id = words.next()?;
+            let typed = words.next().and_then(|typed| typed.strip_prefix('?'));
+            Some((id, typed.map(|typed| typed.split(',').collect())))
+        })
+        .collect();
+    let mut kept: Vec<(&str, Vec<&str>)> = reads
+        .lines()
+        .filter_map(|id| match not.get(id) {
+            None => Some((id, vec![])),
+            Some(typed) => Some((id, typed.clone()?)),
+        })
+        .collect();
+    kept.sort();
+    format!("const KEPT: &[(&str, &[&str])] = &{kept:?};\n").replace(", [", ", &[")
 }
 
 /// The types of a module. What a capability takes and answers is named after it, and what is inside of that stands in a
