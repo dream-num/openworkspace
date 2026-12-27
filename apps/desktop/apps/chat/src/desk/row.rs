@@ -122,19 +122,20 @@ impl Messages {
                 .top(u(-2.))
         });
         let loud = talk.waiting;
-        let on = SharedString::from(format!("chat-under-{at}"));
+        // The face has a card of its own, so that the hint is the name's alone.
+        let title = named_with("chat.desk.open", &talk.name, cx);
+        let said = title.clone();
         let name = says(talk.name.clone(), 1, 13., 18.)
             .id("name")
             .max_w_full()
-            .group_hover(on.clone(), |name| name.underline())
+            .hover(Styled::underline)
+            .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
             .when(loud, |name| name.font_weight(MEDIUM))
             .when(!loud, |name| name.text_color(tints.soft));
-        let title = named_with("chat.desk.open", &talk.name, cx);
         let under = column()
             .id(("chat-desk-under", at))
-            .group(on)
             .role(Role::Link)
-            .aria_label(title.clone())
+            .aria_label(title)
             .relative()
             .max_w_full()
             .min_w_0()
@@ -142,7 +143,6 @@ impl Messages {
             .gap(u(if compact { 5. } else { 6. }))
             .cursor_pointer()
             .tab_index(0)
-            .tooltip(move |window, cx| Tooltip::new(title.clone()).build(window, cx))
             .on_click(self.opens(talk))
             .child(
                 face(

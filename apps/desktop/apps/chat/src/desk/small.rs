@@ -2,7 +2,7 @@
 
 use super::{
     Messages, Said,
-    draw::{comes, face, floating, when},
+    draw::{comes, face, face_alone, floating, when},
     talk::Talk,
 };
 use crate::wire::Room;
@@ -43,6 +43,7 @@ impl Messages {
             }
             let ring = u(-3.);
             div()
+                .id(("chat-desk-face", at))
                 .relative()
                 .when(at > 0, |face| face.ml(u(-14.)))
                 .child(
@@ -59,7 +60,12 @@ impl Messages {
                         } + 3.))
                         .bg(tints.tile),
                 )
-                .child(face(&each, size, true, &tints, window, cx))
+                .child(if compact {
+                    // On the narrow desk the picture is the whole shortcut.
+                    face_alone(&each, size, true, &tints, window, cx)
+                } else {
+                    face(&each, size, true, &tints, window, cx)
+                })
         });
         let number = SharedString::from(ows_ui::money::number(count as f64, 0));
         let badge = (compact && count > 0).then(|| {

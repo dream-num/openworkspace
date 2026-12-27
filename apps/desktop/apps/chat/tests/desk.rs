@@ -216,13 +216,24 @@ fn one_of_a_row() {
     };
     tour.wait("chat-desk-bubble-0");
     tour.pass(Duration::from_millis(600));
-    tour.hover("chat-desk-under-0");
+    tour.hover("chat-desk-bubble-0");
     tour.shot("row");
     tour.click("chat-desk-tick-0");
     becomes(&mut tour, "read", || !own.unread());
     tour.click("toast-action");
     becomes(&mut tour, "unread again", || own.unread());
     tour.pass(Duration::from_millis(500));
+
+    // The face opens the card of whoever wrote, and the desk stays.
+    let face = format!("chat-desk-face {}", own.room);
+    tour.hover(&face);
+    tour.wait("card Grace Hopper");
+    tour.click(&face);
+    tour.pass(Duration::from_millis(600));
+    assert!(tour.sees("card Grace Hopper") && tour.sees("bench"));
+    tour.shot("card");
+    tour.keys("escape");
+    tour.wait_gone("card Grace Hopper");
 
     tour.click("chat-desk-bubble-0");
     tour.wait("write");

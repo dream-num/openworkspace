@@ -17,6 +17,7 @@ use ows_ui::{
     open,
     parts::{row, symbol},
     people::person,
+    who::{self, Card},
 };
 use std::{rc::Rc, time::Duration};
 
@@ -100,24 +101,53 @@ pub fn dot(ring: bool, inks: &Inks, tints: &Tints, cx: &App) -> Div {
         .when(ring, |place| place.p(u(2.)).rounded_full().bg(tints.tile))
         .child(dot)
 }
-/// Someone's face, square as everywhere in Chat.
-pub fn person_face(who: &Person, size: f32, window: &Window, cx: &App) -> AnyElement {
-    let scale = scale(window);
-    person(
-        &who.id,
-        who.name.clone(),
-        who.picture.clone(),
-        size * scale,
-        cx,
-    )
-    .on_card(scale)
-    .into_any_element()
+/// Someone's face, square as everywhere in Chat. A press opens their card. Where the face is all of a shortcut,
+/// `leads` leaves the press to that, and the card comes under the pointer alone. Nobody is behind a sample.
+pub fn person_face(
+    who: &Person,
+    size: f32,
+    leads: bool,
+    tints: &Tints,
+    window: &Window,
+    cx: &App,
+) -> AnyElement {
+    let (scale, picture) = (scale(window), who.picture.clone());
+    let face = person(&who.id, who.name.clone(), picture, size * scale, cx).on_card(scale);
+    if tints.sample {
+        return face.plain().into_any_element();
+    }
+    if leads {
+        return face.into_any_element();
+    }
+    let card = Card::person(&who.id, &who.name).picture(who.picture.clone());
+    who::known("face", card, face.plain()).into_any_element()
 }
 /// Whom a conversation is with. Beside something said in a group, with `speaker`, it is the one who said it.
 pub fn face(
     talk: &Talk,
     size: f32,
     speaker: bool,
+    tints: &Tints,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    whose(talk, size, (speaker, false), tints, window, cx)
+}
+/// The same where the face is all there is to press.
+pub fn face_alone(
+    talk: &Talk,
+    size: f32,
+    speaker: bool,
+    tints: &Tints,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    whose(talk, size, (speaker, true), tints, window, cx)
+}
+fn whose(
+    talk: &Talk,
+    size: f32,
+    (speaker, leads): (bool, bool),
     tints: &Tints,
     window: &Window,
     cx: &App,
@@ -129,7 +159,7 @@ pub fn face(
         talk.by.as_ref().filter(|_| speaker)
     };
     let shown = match one {
-        Some(one) => person_face(one, size, window, cx),
+        Some(one) => person_face(one, size, leads, tints, window, cx),
         None => room_face(&talk.room, size * scale(window), cx),
     };
     let mark = (one.is_some() && group).then(|| {
@@ -151,6 +181,7 @@ pub fn face(
         .size(u(size))
         .child(shown)
         .children(mark)
+        .named(format!("chat-desk-face {}", talk.room.id))
 }
 
 /// A round button with an icon alone, as wide and as high as `size` says.

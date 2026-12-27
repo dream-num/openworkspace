@@ -3,7 +3,7 @@
 
 use super::{
     Messages, Said,
-    draw::{Inks, dot, face, named_with, person_face, scale, when},
+    draw::{Inks, dot, face, face_alone, named_with, person_face, scale, when},
     files::{follows, shared},
     talk::{Line, Talk, whole},
 };
@@ -226,9 +226,12 @@ impl Messages {
             .tab_index(0)
             .hover(move |face| face.bg(tints.fill))
             .focus_visible(move |face| face.bg(tints.press))
-            .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
+            // One person is told by their card, a room by its name.
+            .when(talk.is_group() || talk.person.is_none(), |face| {
+                face.tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
+            })
             .on_click(cx.listener(move |view, _, _, cx| view.turn_to(&room, cx)))
-            .child(face(talk, size, false, &tints, window, cx))
+            .child(face_alone(talk, size, false, &tints, window, cx))
             .children(dot)
             .named(format!("chat-desk-other-{at}"))
     }
@@ -406,8 +409,9 @@ impl Messages {
                 });
             let by = (group && !line.mine).then(|| {
                 let by = line.by.as_ref().filter(|_| ends);
-                let by = by.map(|by| person_face(by, 26., window, cx));
-                div().flex_none().size(u(26.)).children(by)
+                let by = by.map(|by| person_face(by, 26., false, tints, window, cx));
+                let place = div().id(("chat-desk-by", at)).flex_none();
+                place.size(u(26.)).children(by)
             });
             let said = column()
                 .min_w_0()
