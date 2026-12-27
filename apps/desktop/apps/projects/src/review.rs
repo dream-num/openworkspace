@@ -4,15 +4,15 @@ use gpui::{
     App, AppContext, Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::TextareaState};
+use gpui_component::{WindowExt, button::ButtonVariants, input::TextareaState};
 use ows_api::projects::{
     self as api, project_report_generate::Report, project_report_list::Report as Report2,
 };
 use ows_ui::{
     Calls, Loaded, Named, Off, Route, Words, open, open_link,
     parts::{
-        Ask, Worded, button, card, column, failed, field, glyph, quiet, row, small_button, symbol,
-        toast_problem, waiting_rows,
+        Ask, Waits, Worded, button, card, column, failed, field, glyph, quiet, row, small_button,
+        symbol, toast_problem, waiting_rows,
     },
     pieces::{app_color, soft_tile},
 };
@@ -231,7 +231,7 @@ impl Render for Review {
                                 .primary()
                                 .label(cx.text(label))
                                 .loading(self.busy)
-                                .disabled(self.busy)
+                                .waits(self.busy, cx)
                                 .on_click(cx.listener(|this, _, window, cx| this.write(window, cx)))
                                 .named("write-review"),
                         )

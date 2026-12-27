@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Look, MEDIUM, Named, Route, Words,
-    desk::{Tints, check, head, note, rings, rings_apart, says, shaded, title, u},
+    desk::{Tints, check, head, mixed, note, rings, rings_apart, says, shaded, title, u},
     look::over,
     open,
     parts::{column, row, symbol},
@@ -408,7 +408,7 @@ impl Progress {
             } else {
                 let size = if compact { 6. } else { 10. };
                 let dot = div().size(u(size)).rounded_full();
-                (size, dot.bg(over(tone.point, 0.62, tints.tile)))
+                (size, dot.bg(mixed(tone.point, 0.62, tints.tile)))
             };
             div()
                 .id(("mark", place))

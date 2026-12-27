@@ -3,7 +3,7 @@
 
 use super::{looks::Looks, scene::LARGEST, state::Own};
 use gpui::{AppContext, Context, Window, div, prelude::*, px};
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
+use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::workbench::{UploadPrepare, UploadPrepareInput};
 use ows_client::{
     Api, CallError,
@@ -14,7 +14,7 @@ use ows_ui::{
     Calls, Named, Words,
     drive::Shelf,
     files,
-    parts::{button, framed, glyph, row, toast_note},
+    parts::{Waits, button, framed, glyph, row, toast_note},
     route::encode,
 };
 use serde::Deserialize;
@@ -87,7 +87,7 @@ impl Looks {
             let choose = button("confirm")
                 .primary()
                 .label(cx.text("ui.choose"))
-                .disabled(chosen.is_none())
+                .waits(chosen.is_none(), cx)
                 .on_click(move |_, window, cx| {
                     let Some(id) = chosen.clone() else {
                         return;

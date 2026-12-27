@@ -9,8 +9,8 @@ use super::{
     short,
 };
 use gpui::{
-    Anchor, AnyElement, App, Context, Div, Entity, IntoElement, PathBuilder, Role, SharedString,
-    Stateful, Subscription, Window, canvas, div, point, prelude::*, relative,
+    Anchor, AnyElement, App, Context, Div, Entity, Focusable, IntoElement, PathBuilder, Role,
+    SharedString, Stateful, Subscription, Window, canvas, div, point, prelude::*, relative,
 };
 use gpui_component::{
     Selectable,
@@ -42,6 +42,9 @@ pub struct Moving {
 impl Moving {
     fn new(stand: &Stand, mark: &Mark, window: &mut Window, cx: &mut Context<Progress>) -> Self {
         let day = date_field(Some(mark.date), window, cx);
+        // The card takes the focus as it opens, and gives it to the day.
+        let first = day.focus_handle(cx);
+        window.defer(cx, move |window, cx| first.focus(window, cx));
         Self {
             project: stand.id.clone(),
             mark: mark.id.clone(),
@@ -241,6 +244,11 @@ impl Progress {
                 self.draw_card(at, place, stand, &mark, said.clone(), &tone, cx)
             };
             let label = said.clone();
+            // Its card says the same and more, and would have the words over it.
+            let opened = self
+                .moving
+                .as_ref()
+                .is_some_and(|moving| moving.project == stand.id && moving.mark == mark.id);
             row()
                 .id((SharedString::from(format!("mark-{at}")), place))
                 .role(Role::Image)
@@ -255,7 +263,11 @@ impl Progress {
                     div()
                         .id("said")
                         .flex_none()
-                        .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+                        .when(!opened, |shown| {
+                            shown.tooltip(move |window, cx| {
+                                Tooltip::new(said.clone()).build(window, cx)
+                            })
+                        })
                         .child(shape),
                 )
                 .into_any_element()
@@ -331,7 +343,7 @@ fn draw_moving(
     let moves = to.is_some_and(|to| to != mark.date);
     let acting = |id: &'static str, text: &str, first: bool| {
         let kind = if first { Act::Filled } else { Act::Tonal };
-        act(id, cx.text(text), kind, &frame, &tints).low()
+        act(id, cx.text(text), kind, &frame, &tints).outside()
     };
     let shift = {
         let (this, stand, mark) = (this.clone(), stand.clone(), mark.clone());
@@ -355,7 +367,7 @@ fn draw_moving(
         let (this, route) = (this.clone(), plan(stand));
         let label = cx.text("projects.desk.open");
         act("milestone-plan", label, Act::Text, &frame, &tints)
-            .low()
+            .outside()
             .on_click(move |_, window, cx| {
                 this.update(cx, |this, cx| {
                     this.moving = None;

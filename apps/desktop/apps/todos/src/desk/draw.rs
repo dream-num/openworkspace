@@ -6,20 +6,21 @@ use super::{
     tasks::{Task, after, day, offer, offered},
 };
 use gpui::{
-    AnyElement, ClickEvent, Context, Div, FontWeight, IntoElement, Render, Role, SharedString,
-    Stateful, Window, div, prelude::*, px,
+    Anchor, AnyElement, ClickEvent, Context, Div, FontWeight, IntoElement, Render, Role,
+    SharedString, Stateful, Window, div, prelude::*, px,
 };
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
     tooltip::Tooltip,
 };
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Words,
     desk::{
-        Act, Size, Tints, act, body, empty, head, note, problem, rings, says, text, title, u, waits,
+        Act, Size, Tints, act, body, empty, head, mixed, note, problem, rings, says, text, title,
+        u, waits,
     },
-    parts::{base_button, column, row, symbol},
+    parts::{base_button, column, menu_choice, menu_item, row, symbol},
 };
 
 /// Where a row stands.
@@ -98,14 +99,7 @@ impl Tasks {
             .accessibility_label(label)
             .tab_stop(!tints.sample)
             .child(shown)
-            .dropdown_menu(move |mut menu, _, cx| {
-                let item = |name: String, text: SharedString| {
-                    let read = text.clone();
-                    PopupMenuItem::element(move |_, _| {
-                        div().relative().child(text.clone()).named(name.clone())
-                    })
-                    .accessibility_label(read)
-                };
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |mut menu, _, cx| {
                 let does = |then: fn(
                     &mut Tasks,
                     &Task,
@@ -122,25 +116,23 @@ impl Tasks {
                 for date in offered(today) {
                     let words = offer(date, today, cx);
                     menu = menu.item(
-                        item(format!("day {date}"), words)
-                            .checked(task.date() == Some(date))
+                        menu_choice(format!("day {date}"), words, task.date() == Some(date))
                             .on_click(does(Tasks::shift, Some(date))),
                     );
                 }
                 menu.item(
-                    item("no-date".into(), cx.text("todos.desk.noDate"))
-                        .checked(task.due.is_none())
+                    menu_choice("no-date", cx.text("todos.desk.noDate"), task.due.is_none())
                         .on_click(does(Tasks::shift, None)),
                 )
                 .separator()
                 .item(
-                    item("change-title".into(), cx.text("todos.desk.rename")).on_click(does(
+                    menu_item("change-title", "", cx.text("todos.desk.rename")).on_click(does(
                         |tile, task, _, window, cx| tile.edit(task, window, cx),
                         None,
                     )),
                 )
                 .item(
-                    item("open-task".into(), cx.text("todos.desk.open")).on_click(does(
+                    menu_item("open-task", "", cx.text("todos.desk.open")).on_click(does(
                         |tile, task, _, window, cx| tile.go(Some(&task.id), window, cx),
                         None,
                     )),
@@ -237,7 +229,7 @@ impl Tasks {
         let row_of = (parts > 1).then(|| {
             let given = [("place", (done + 1).into()), ("total", parts.into())];
             let label = cx.text_with("todos.desk.place", &given);
-            let half = ows_ui::look::over(tints.mark, 0.45, tints.tile);
+            let half = mixed(tints.mark, 0.45, tints.tile);
             let parts = (0..parts.min(12)).map(|at| {
                 let color = match at.cmp(&done) {
                     std::cmp::Ordering::Less => tints.mark,

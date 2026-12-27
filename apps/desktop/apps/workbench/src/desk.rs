@@ -12,9 +12,9 @@ mod state;
 
 use crate::{held::waits_for_me, rows::bar};
 use gpui::{
-    Animation, AnimationExt, AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Div,
-    Entity, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, MouseDownEvent, Pixels, Role,
-    ScrollHandle, SharedString, Stateful, Subscription, Window, canvas, div, prelude::*, px,
+    Anchor, Animation, AnimationExt, AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context,
+    Div, Entity, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, MouseDownEvent, Pixels,
+    Role, ScrollHandle, SharedString, Stateful, Subscription, Window, canvas, div, prelude::*, px,
 };
 use gpui_component::{
     button::{Button, ButtonCustomVariant, ButtonVariants},
@@ -27,14 +27,14 @@ use ows_ui::{
     Calls, Loaded, Named, News, Paints, Route, When, Words, Workspace,
     cut::cut,
     desk::{
-        Frame, Grid, Laid, Put, Size, Step, Widget, card, ground, moved, place_all, reordered,
-        resized, round, step, widget,
+        Frame, Grid, Laid, Put, Size, Step, Widget, card, edge, ground, moved, place_all,
+        reordered, resized, round, scaled, step, widget,
     },
     look::over,
     open,
     parts::{
-        base_button, button, column, failed, glyph, lifted, measured, menu_item, resting, row,
-        symbol, waiting,
+        base_button, button, check, column, failed, glyph, measured, menu_danger, menu_item,
+        menu_line, raised, resting, row, symbol, waiting,
     },
     said::{self, Kind, Said},
 };
@@ -46,6 +46,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// How high the menu of a widget is at most.
+const MENU: f32 = 310.;
+/// How much larger the widget in the hand is.
+const HELD: f32 = 1.02;
 /// The offer to put the desk back, of which there is one at a time.
 const UNDO: &str = "workbench-desk";
 /// A desk that was left for so long is read again by its widgets when the person comes back.
@@ -666,7 +670,7 @@ impl Desk {
             .into_any_element()
     }
 
-    fn draw_menu(&self, tile: &Tile, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_menu(&self, tile: &Tile, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let (sizes, now, columns) = (self.sizes(&tile.id), tile.frame.size, self.grid().columns);
         let seen = self.seen(cx);
@@ -705,15 +709,13 @@ impl Desk {
                     this.update(cx, |this, cx| what(this, &id, window, cx));
                 }
             };
-            let menu = sizes.iter().fold(menu.min_w(px(240.)), |menu, size| {
+            let menu = sizes.iter().fold(menu.min_w(px(220.)), |menu, size| {
                 let (this, id, size) = (this.clone(), id.clone(), *size);
                 let (label, (wide, high)) = (size_name(size, cx), size.span(columns));
                 let read = SharedString::from(format!("{label} {wide} \u{d7} {high}"));
                 menu.item(
                     PopupMenuItem::element(move |_, cx| {
-                        row()
-                            .relative()
-                            .w_full()
+                        menu_line()
                             .gap(px(16.))
                             .child(div().flex_1().child(label.clone()))
                             .child(
@@ -721,10 +723,11 @@ impl Desk {
                                     .text_size(px(12.))
                                     .child(format!("{wide} \u{d7} {high}")),
                             )
-                            .child(shape(size, columns, cx))
+                            .child(shape(size, columns, cx.paint().on_surface))
                             .named(format!("size {}", size.name()))
                     })
                     .accessibility_label(read)
+                    .icon(check(size == now))
                     .checked(size == now)
                     .on_click(move |_, window, cx| {
                         if size != now {
@@ -733,9 +736,7 @@ impl Desk {
                     }),
                 )
             });
-            let error = cx.paint().error;
             let remove = cx.text("workbench.desk.remove");
-            let said = remove.clone();
             let arrow = |step: Option<Step>, beside: &'static str, across: &'static str| {
                 if step.is_some_and(|step| step.beside) {
                     beside
@@ -769,27 +770,22 @@ impl Desk {
                     .on_click(act(|this, id, window, cx| this.step(id, true, window, cx))),
             )
             .separator()
-            .item(
-                PopupMenuItem::element(move |_, _| {
-                    row()
-                        .relative()
-                        .gap(px(10.))
-                        .text_color(error)
-                        .child(symbol("remove").size(px(18.)))
-                        .child(said.clone())
-                        .named("remove")
-                })
-                .accessibility_label(remove)
-                .on_click(act(Self::remove)),
-            )
+            .item(menu_danger("remove", "remove", remove, cx).on_click(act(Self::remove)))
         };
         let (named, this, id) = (
             format!("options {}", tile.id),
             cx.weak_entity(),
             tile.id.clone(),
         );
+        // It opens over the button where there is no room under it.
+        let under = self.board.get().top() + px(tile.motion.at(Instant::now())[1] + 24.);
+        let corner = if under + px(MENU) > window.viewport_size().height {
+            Anchor::BottomRight
+        } else {
+            Anchor::TopRight
+        };
         let menu = button
-            .dropdown_menu(menu)
+            .dropdown_menu_with_anchor(corner, menu)
             .on_open_change(move |open, _, cx| {
                 let _ = this.update(cx, |this, cx| {
                     this.menu = open.then(|| id.clone());
@@ -814,9 +810,12 @@ impl Desk {
             .filter(|held| held.begun && held.id == tile.id);
         let [mut x, mut y, mut wide, mut high] = tile.motion.at(now);
         if let Some((held_x, held_y)) = held.and_then(|held| held.at) {
-            // A little larger than it is, as if it were nearer.
-            (x, y) = (held_x - wide * 0.01, held_y - high * 0.01);
-            (wide, high) = (wide * 1.02, high * 1.02);
+            // A little larger than it is, as if it were nearer. All of it grows, and no word finds another line.
+            (x, y) = (
+                held_x - wide * (HELD - 1.) / 2.,
+                held_y - high * (HELD - 1.) / 2.,
+            );
+            (wide, high) = (wide * HELD, high * HELD);
         }
         let is_held = held.is_some();
         // While one is held, the others are neither pointed at nor offer anything.
@@ -825,9 +824,12 @@ impl Desk {
         let name = name_of(&tile.id, cx);
         let id = tile.id.clone();
         let keyed = tile.focus.is_focused(window) && window.last_input_was_keyboard();
+        let line = edge(cx);
         let body = card(&tile.frame, cx)
             .size_full()
-            .when(is_held, |body| body.shadow(lifted()))
+            .when(is_held, |body| {
+                body.shadow([line].into_iter().chain(raised()).collect())
+            })
             .children(
                 (self.glass.as_ref())
                     .map(|glass| glass.draw(&self.under, round(tile.frame.compact))),
@@ -861,7 +863,7 @@ impl Desk {
                         }
                     }))
             })
-            .child(body)
+            .child(scaled(if is_held { HELD } else { 1. }, body))
             // Nothing in a widget is pressed while the desk is arranged: the whole of it is what is held.
             .when(editing, |place| {
                 place.child(
@@ -922,7 +924,7 @@ impl Desk {
                         menu.opacity(0.)
                             .group_hover(group_of(&tile.id), |menu| menu.opacity(1.))
                     })
-                    .child(self.draw_menu(tile, cx))
+                    .child(self.draw_menu(tile, window, cx))
             }))
     }
     fn focused(&self, id: &str, window: &Window) -> bool {
@@ -990,7 +992,7 @@ impl Desk {
                         .named("empty-looks"),
                 )
                 .child(
-                    tonal("empty-add", cx)
+                    ows_ui::parts::tonal(button("empty-add"), cx)
                         .icon(glyph("add"))
                         .label(cx.text("workbench.desk.add"))
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -1169,8 +1171,8 @@ fn plain_card(cx: &App) -> Hsla {
         paint.surface
     }
 }
-/// The outline of a size on the grid it will stand on.
-fn shape(size: Size, columns: usize, cx: &App) -> Div {
+/// The outline of a size on the grid it will stand on, in the color of the words beside it.
+fn shape(size: Size, columns: usize, ink: Hsla) -> Div {
     let (wide, high) = size.span(columns);
     row()
         .flex_none()
@@ -1183,6 +1185,6 @@ fn shape(size: Size, columns: usize, cx: &App) -> Div {
                 .h(px(high as f32 * 3. + 3.))
                 .rounded(px(3.))
                 .border(px(1.5))
-                .border_color(cx.paint().on_surface_variant),
+                .border_color(ink),
         )
 }

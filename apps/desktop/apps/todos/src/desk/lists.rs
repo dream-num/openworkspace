@@ -199,7 +199,8 @@ impl Tasks {
             row()
                 .flex_none()
                 .justify_center()
-                .w(u(220.))
+                // The page has its padding and its line outside of the 220.
+                .w(u(249.))
                 .pr(u(28.))
                 .border_r_1()
                 .border_color(tints.line)

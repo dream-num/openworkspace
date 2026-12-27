@@ -19,7 +19,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Ask, Worded, column, quiet, row, small_button, symbol},
+    parts::{Ask, Waits, Worded, column, quiet, row, small_button, symbol},
     people::{Face, agent},
 };
 
@@ -362,7 +362,7 @@ impl Detail {
                                 .primary()
                                 .worded(cx.text("todos.ruleAccept"))
                                 .loading(self.busy)
-                                .disabled(self.busy)
+                                .waits(self.busy, cx)
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.accept_offer(taken.clone(), window, cx);
                                 }))

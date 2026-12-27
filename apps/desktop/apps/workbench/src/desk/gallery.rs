@@ -6,12 +6,11 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, Role, SharedString,
     Stateful, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
+use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_ui::{
     Named, Paints, Words,
     desk::{Frame, Grid, Laid, Put, Size, Widget, card, mixed, scaled},
-    parts::{button, column, framed, glyph, row, symbol},
-    pieces::app_symbol,
+    parts::{Waits, button, column, framed, glyph, row, symbol},
 };
 
 const WIDTH: f32 = 760.;
@@ -82,9 +81,8 @@ impl Gallery {
         let choices: Vec<_> = all
             .into_iter()
             .map(|(at, widget)| {
-                let icon = widget.icon.unwrap_or_else(|| app_symbol(widget.app));
                 choice(widget.id, cx.text(widget.label), at == self.chosen, cx)
-                    .child(symbol(icon).size(px(18.)))
+                    .child(symbol(widget.icon).size(px(18.)))
                     .child(cx.text(widget.label))
                     .children(self.size_there(at).map(|_| {
                         let is_empty = self.empty.iter().any(|id| id == widget.id);
@@ -150,7 +148,7 @@ fn choice(
         .tab_index(0)
         .relative()
         .h(px(36.))
-        .px(px(14.))
+        .px(px(13.))
         .gap(px(8.))
         .rounded_full()
         .border_1()
@@ -188,9 +186,14 @@ impl Render for Gallery {
             .named("stage");
         let sizes: Vec<_> = (declared.sizes.iter().copied())
             .map(|size| {
-                let at = self.chosen;
-                choice(size.name(), size_name(size, cx), size == self.size, cx)
-                    .child(shape(size, self.grid.columns, cx))
+                let (at, chosen) = (self.chosen, size == self.size);
+                let ink = if chosen {
+                    paint.on_primary_container
+                } else {
+                    paint.on_surface
+                };
+                choice(size.name(), size_name(size, cx), chosen, cx)
+                    .child(shape(size, self.grid.columns, ink))
                     .child(size_name(size, cx))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.show(at, size, window, cx);
@@ -289,7 +292,7 @@ fn open(gallery: &Entity<Gallery>, desk: Entity<Desk>, window: &mut Window, cx: 
         let put = button("put")
             .primary()
             .label(cx.text(says))
-            .disabled(there == Some(size))
+            .waits(there == Some(size), cx)
             .on_click(move |_, window, cx| {
                 window.close_dialog(cx);
                 let (desk, id) = (desk.clone(), id.clone());

@@ -11,14 +11,14 @@ use gpui::{
 };
 use gpui_component::{
     input::{InputEvent, InputState},
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
     scroll::ScrollableElement,
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, Workspace,
     cut::cut,
     open, open_link,
-    parts::{button, column, icon_button, row, symbol, waiting},
+    parts::{button, column, icon_button, large, menu_choice, row, symbol, waiting},
     pieces::finder,
     texts::grouped,
 };
@@ -182,22 +182,16 @@ impl Duties {
                 .dropdown_menu(move |menu, _, _| {
                     options.iter().fold(menu, |menu, (source, label)| {
                         let (this, source) = (this.clone(), *source);
-                        let (label, read) = (label.clone(), label.clone());
                         let name = format!("app {}", source.map_or("all", Source::id));
-                        menu.item(
-                            PopupMenuItem::element(move |_, _| {
-                                div().relative().child(label.clone()).named(name.clone())
-                            })
-                            .accessibility_label(read)
-                            .checked(source == chosen)
-                            .on_click(move |_, _, cx| {
+                        menu.item(menu_choice(name, label.clone(), source == chosen).on_click(
+                            move |_, _, cx| {
                                 this.update(cx, |this, cx| {
                                     this.chosen = source;
                                     this.limit = PAGE;
                                     cx.notify();
                                 })
-                            }),
-                        )
+                            },
+                        ))
                     })
                 }),
         )
@@ -304,7 +298,7 @@ impl Duties {
                 row()
                     .justify_center()
                     .size(px(44.))
-                    .child(symbol("assignment").size(px(24.))),
+                    .child(large("assignment").size(px(24.))),
             )
             .child(
                 note(said, cx)

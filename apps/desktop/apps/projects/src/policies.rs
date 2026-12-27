@@ -5,7 +5,6 @@ use gpui::{
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
     button::ButtonVariants,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState},
@@ -15,8 +14,8 @@ use ows_api::projects::{self as api, PolicyAnswerForDateOutput, policy_get::Poli
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
-        Pressed, Worded, card, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
-        small_button, small_input, symbol, toast_problem, waiting_rows,
+        Pressed, Waits, Worded, card, chip, column, empty, failed, glyph, heading, main_head,
+        quiet, row, small_button, small_input, symbol, toast_problem, waiting_rows,
     },
     pick::{Day, date_field},
 };
@@ -333,7 +332,7 @@ impl Render for Policies {
             .primary()
             .worded(cx.text("projects.policies.checkButton"))
             .loading(self.asking)
-            .disabled(self.asking)
+            .waits(self.asking, cx)
             .on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
             .named("ask-policy");
         let bar = row()

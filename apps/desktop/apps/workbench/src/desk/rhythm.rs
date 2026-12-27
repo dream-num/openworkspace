@@ -24,7 +24,7 @@ pub const WIDGET: Widget = Widget {
     // In two parts: the test of the texts takes a whole one for the id of a text.
     id: concat!("workbench.", "rhythm"),
     app: "workbench",
-    icon: Some("grid_on"),
+    icon: "grid_on",
     color: 0x1a73_e8ff,
     label: "workbench.widget.rhythm.label",
     about: "workbench.widget.rhythm.description",
@@ -284,7 +284,9 @@ impl RhythmTile {
                     .font_weight(ows_ui::MEDIUM)
                     .id("total")
                     .when(may_ask, |total| {
-                        asks(total).hover(|total| total.underline())
+                        asks(total)
+                            .hover(|total| total.underline())
+                            .focus_visible(|total| total.underline())
                     }),
             )
     }
@@ -294,7 +296,15 @@ impl RhythmTile {
         let compact = self.frame.compact;
         let (wide, high) = self.frame.room();
         let shape = rhythm.weeks as f32 / 7.;
-        let narrow = compact && wide <= 345.;
+        // The page measures by the whole desk here, and by the window in the dialogs.
+        let desk = if self.frame.sample {
+            f32::MAX
+        } else {
+            let (columns, apart) = (self.frame.columns, if compact { 10. } else { 14. });
+            let taken = self.frame.size.span(columns).0 as f32;
+            (self.frame.width + apart) * columns as f32 / taken - apart
+        };
+        let narrow = compact && desk <= 345.;
         let map = self.draw_map(rhythm, cx);
         let map = if compact {
             let map_wide = wide * if narrow { 0.53 } else { 0.58 };
@@ -302,9 +312,10 @@ impl RhythmTile {
         } else {
             map.w(u((high * shape).min(wide * 0.54))).h_full()
         };
-        let gap = match (narrow, wide * 0.05) {
-            (true, _) => 12.,
-            (false, gap) => gap.clamp(16., 40.),
+        let gap = if narrow {
+            12.
+        } else {
+            (desk * 0.05).clamp(16., 40.)
         };
         let beside = if rhythm.total == 0 {
             // Three zeros say nothing: until something was recorded, the sentence stands in their place.
@@ -315,7 +326,7 @@ impl RhythmTile {
                 .into_any_element()
         } else {
             let (label, high) = if compact { (13., 15.) } else { (14., 20.) };
-            let (size, line) = if compact { (16., 22.) } else { (20., 28.) };
+            let asked = if narrow { (13., 15.) } else { (14., 20.) };
             let rows = ["tasks", "files", "decisions"].into_iter().zip(rhythm.week);
             let rows: Vec<_> = rows
                 .enumerate()
@@ -337,14 +348,14 @@ impl RhythmTile {
                         .child(
                             div()
                                 .flex_none()
-                                .text_size(u(size))
-                                .line_height(u(line))
+                                .text_size(u(20.))
+                                .line_height(u(28.))
                                 .font_weight(ows_ui::MEDIUM)
                                 .child(grouped(count as i64)),
                         )
                 })
                 .collect();
-            let fill = tints.fill;
+            let (fill, ring) = (tints.fill, paint.focus_ring);
             // The question is about the week, so all of the week's numbers ask it.
             column()
                 .id("week")
@@ -352,15 +363,20 @@ impl RhythmTile {
                 .flex_1()
                 .min_w_0()
                 .m(u(-8.))
-                .p(u(8.))
+                .p(u(7.))
+                .border_1()
+                .border_color(gpui::transparent_black())
                 .rounded(u(8.))
                 .justify_between()
                 .gap(u(if compact { 2. } else { 8. }))
                 .when(self.may_ask(cx), |week| {
-                    asks(week).hover(move |week| week.bg(fill))
+                    asks(week)
+                        .hover(move |week| week.bg(fill))
+                        .focus_visible(move |week| week.border_color(ring))
                 })
                 .child(
-                    says(cx.text("workbench.rhythm.week"), 1, label, high).text_color(tints.soft),
+                    says(cx.text("workbench.rhythm.week"), 1, asked.0, asked.1)
+                        .text_color(tints.soft),
                 )
                 .child(column().children(rows))
                 .named("week")
@@ -381,9 +397,6 @@ fn asks(what: Stateful<Div>) -> Stateful<Div> {
     what.role(Role::Button)
         .tab_index(0)
         .cursor_pointer()
-        .border_1()
-        .border_color(gpui::transparent_black())
-        .focus_visible(|what| what.underline())
         .tooltip(|window, cx| {
             let said = cx.text("workbench.rhythm.ask");
             Tooltip::new(said).build(window, cx)

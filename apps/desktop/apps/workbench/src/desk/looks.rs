@@ -17,8 +17,7 @@ use ows_ui::{
     Loaded, Named, Paints, Words,
     desk::{Grid, Put, Spot, Widget, ground, place_all, scaled, u, widget},
     look::over,
-    parts::{button, column, framed, measured, row, switch, symbol, waiting},
-    pieces::app_symbol,
+    parts::{Waits, button, column, framed, measured, row, switch, symbol, waiting},
 };
 use std::{cell::RefCell, collections::HashMap, rc::Rc, time::Duration};
 
@@ -76,7 +75,6 @@ fn plan(widgets: &[Put], cx: &App) -> Div {
     let tile = |(id, spot): (&str, &Spot)| {
         let widget = widget(id)?;
         let frame = grid().frame(&widget, ows_ui::desk::Size::Small, true);
-        let icon = widget.icon.unwrap_or_else(|| app_symbol(widget.app));
         Some(
             row()
                 .absolute()
@@ -93,7 +91,7 @@ fn plan(widgets: &[Put], cx: &App) -> Div {
                     ground_of.surface
                 })
                 .text_color(frame.tints(cx).ink)
-                .child(symbol(icon).size(px(14.))),
+                .child(symbol(widget.icon).size(px(14.))),
         )
     };
     let tiles = widgets.iter().map(|(id, _)| id.as_str()).zip(&spots);
@@ -514,9 +512,10 @@ impl Render for Looks {
             .overflow_y_scrollbar()
             .child(
                 column()
-                    .pr(px(12.))
+                    .p(px(2.))
+                    .pr(px(6.))
                     .gap(px(6.))
-                    .child(legend(cx.text("workbench.desk.templates"), cx))
+                    .child(legend(cx.text("workbench.desk.templates"), cx).mb(px(2.)))
                     .children(templates),
             );
         let shown = self.draw_scene(scene.as_ref(), window, cx);
@@ -564,6 +563,9 @@ impl Render for Looks {
                     .flex_1()
                     .min_w_0()
                     .h_full()
+                    // The ring around the chosen ground stands out of its place.
+                    .pr(px(4.))
+                    .pb(px(5.))
                     .gap(px(12.))
                     .child(shown)
                     .child(
@@ -573,8 +575,6 @@ impl Render for Looks {
                             .aria_label(cx.text("workbench.desk.backdrop"))
                             .flex_none()
                             .gap(px(10.))
-                            // The ring around the chosen one stands out of its place.
-                            .px(px(4.))
                             .child(legend(cx.text("workbench.desk.backdrop"), cx))
                             .child(
                                 row()
@@ -634,7 +634,7 @@ impl Desk {
             let agree = button("use")
                 .primary()
                 .label(cx.text(&format!("workbench.desk.{says}")))
-                .disabled(!may)
+                .waits(!may, cx)
                 .on_click(move |_, window, cx| {
                     window.close_dialog(cx);
                     let look = taken.read(cx);

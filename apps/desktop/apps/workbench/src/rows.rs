@@ -1,14 +1,13 @@
 //! What the workbench's pages are put together from, in the measures of `workbench.css` and `management.css`.
 
 use gpui::{
-    App, BoxShadow, Div, ElementId, FontWeight, Hsla, Role, SharedString, Stateful, div,
-    prelude::*, px,
+    App, Div, ElementId, FontWeight, Hsla, Role, SharedString, Stateful, div, prelude::*, px,
 };
 use ows_ui::{
     Named, Paints, Words,
     cut::cut,
     open_link,
-    parts::{column, heading, main_head, row, symbol},
+    parts::{column, heading, main_head, row, shade, symbol},
 };
 
 /// The bar over both pages, with the app's name.
@@ -21,10 +20,9 @@ pub fn bar(cx: &App) -> Div {
 /// A card of the page.
 pub fn card(name: &'static str, close: bool, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
-    let shadow = BoxShadow::new(px(0.), px(2.), paint.on_surface.opacity(0.04));
     let card = column().id(name).relative().w_full().min_w_0();
     let card = card.rounded(px(10.)).bg(paint.surface);
-    card.shadow(vec![shadow.blur_radius(px(8.))])
+    card.shadow(vec![shade(2., 8., paint.on_surface.opacity(0.04))])
         .map(|card| {
             if close {
                 card.p(px(16.))

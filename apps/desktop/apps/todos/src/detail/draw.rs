@@ -12,7 +12,7 @@ use gpui_component::{
     button::{Button, ButtonVariants},
     date_picker::{DatePicker, DatePickerState},
     input::Input,
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
     scroll::ScrollableElement,
 };
 use jiff::civil::{Date, Time};
@@ -20,8 +20,8 @@ use ows_api::todos::{ItemUpdateInput, list_list::List};
 use ows_ui::{
     Named, Off, Paints, When, Words, Workspace, open,
     parts::{
-        Worded, column, glyph, icon_button, main_head, menu_item, quiet, row, small_button, switch,
-        symbol,
+        Worded, column, glyph, icon_button, main_head, menu_choice, menu_item, quiet, row,
+        small_button, switch, symbol,
     },
     pick::People,
 };
@@ -124,9 +124,12 @@ fn time(
             times.fold(menu.scrollable(true).max_h(px(280.)), |menu, time| {
                 let chosen = chosen.clone();
                 menu.item(
-                    PopupMenuItem::new(name(time, &none))
-                        .checked(time == now)
-                        .on_click(move |_, window, cx| chosen(time, window, cx)),
+                    menu_choice(
+                        format!("time {}", name(time, &none)),
+                        name(time, &none),
+                        time == now,
+                    )
+                    .on_click(move |_, window, cx| chosen(time, window, cx)),
                 )
             })
         }))
@@ -192,9 +195,13 @@ impl Detail {
                             .fold(menu, |menu, (id, choice)| {
                                 let this = this.clone();
                                 menu.item(
-                                    PopupMenuItem::new(cx.text(&format!("todos.repeat.{id}")))
-                                        .checked(choice == rule)
-                                        .on_click(move |_, window, cx| {
+                                    menu_choice(
+                                        format!("repeat {id}"),
+                                        cx.text(&format!("todos.repeat.{id}")),
+                                        choice == rule,
+                                    )
+                                    .on_click(
+                                        move |_, window, cx| {
                                             this.update(cx, |this, cx| {
                                                 let changes = ItemUpdateInput {
                                                     repeat: Some(choice.clone()),
@@ -202,7 +209,8 @@ impl Detail {
                                                 };
                                                 this.update(changes, window, cx);
                                             });
-                                        }),
+                                        },
+                                    ),
                                 )
                             })
                     }),
@@ -315,9 +323,8 @@ impl Detail {
                 choices.iter().fold(menu, |menu, (id, name)| {
                     let (this, id) = (this.clone(), id.clone());
                     menu.item(
-                        PopupMenuItem::new(name.clone())
-                            .checked(id == here)
-                            .on_click(move |_, window, cx| {
+                        menu_choice(format!("list {name}"), name.clone(), id == here).on_click(
+                            move |_, window, cx| {
                                 this.update(cx, |this, cx| {
                                     let changes = ItemUpdateInput {
                                         list: Some(id.clone()),
@@ -325,7 +332,8 @@ impl Detail {
                                     };
                                     this.update(changes, window, cx);
                                 });
-                            }),
+                            },
+                        ),
                     )
                 })
             }),

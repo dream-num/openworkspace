@@ -137,7 +137,7 @@ fn walk(look: (&str, Language)) {
     offer(&OTHERS.map(|(id, app, color)| Widget {
         id,
         app,
-        icon: None,
+        icon: "folder",
         color,
         label: "workbench.title",
         about: "workbench.widget.rhythm.description",
@@ -146,7 +146,7 @@ fn walk(look: (&str, Language)) {
     offer(&[Widget {
         id: PROGRESS,
         app: "projects",
-        icon: Some("flag"),
+        icon: "flag",
         color: 0x1967_d2ff,
         label: "workbench.title",
         about: "workbench.widget.rhythm.description",
