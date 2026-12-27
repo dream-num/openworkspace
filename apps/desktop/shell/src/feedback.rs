@@ -19,7 +19,7 @@ use ows_api::admin::{
 use ows_ui::{
     Calls, Look, Named, Paints, Words, Workspace,
     fields::tick,
-    parts::{Pressed, Waits, area, button, column, framed, input, large, quiet, row, symbol},
+    parts::{Pressed, Waits, area, bare, button, column, framed, input, large, quiet, row, symbol},
     pick::choice_field,
 };
 
@@ -271,7 +271,7 @@ impl Feedback {
             .justify_end()
             .gap(px(8.))
             .child(
-                button("cancel")
+                bare(button("cancel"), cx)
                     .label(cx.text("ui.cancel"))
                     .on_click(|_, window, cx| window.close_dialog(cx))
                     .named("feedback-cancel"),

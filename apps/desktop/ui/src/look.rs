@@ -202,6 +202,8 @@ impl Look {
             theme.button_danger_hover = hsla(colors.error).opacity(0.92);
             theme.button_danger_active = hsla(colors.error).opacity(0.86);
             theme.button_danger_foreground = hsla(colors.on_error);
+            // A dialog lies over the page as a menu does. What the components take for it is said nowhere else.
+            theme.tokens.background = paint.raised().into();
             theme.link = hsla(colors.primary);
             theme.link_hover = hsla(colors.primary);
             theme.link_active = hsla(colors.primary);

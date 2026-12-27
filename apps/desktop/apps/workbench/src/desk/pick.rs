@@ -14,7 +14,7 @@ use ows_ui::{
     Calls, Named, Words,
     drive::Shelf,
     files,
-    parts::{Waits, button, framed, glyph, row, toast_note},
+    parts::{Waits, bare, button, framed, glyph, row, toast_note},
     route::encode,
 };
 use serde::Deserialize;
@@ -97,7 +97,7 @@ impl Looks {
                         this.take_from(move |api| read(&id, &api), window, cx);
                     });
                 });
-            let cancel = button("cancel")
+            let cancel = bare(button("cancel"), cx)
                 .label(cx.text("ui.cancel"))
                 .on_click(|_, window, cx| window.close_dialog(cx));
             framed(dialog, title.clone(), 560.)

@@ -13,7 +13,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     CallError, Calls, Named, Words,
-    parts::{Waits, button, column, framed, quiet, row, toast_problem},
+    parts::{Waits, bare, button, column, framed, quiet, row, toast_problem},
     pick::choice_button,
 };
 
@@ -81,7 +81,7 @@ fn ask<V: 'static>(
             (false, true) => "chat.secretary.shareFiles",
             (false, false) => "chat.secretary.backToDraft",
         };
-        let cancel = button("cancel")
+        let cancel = bare(button("cancel"), cx)
             .label(cx.text("ui.cancel"))
             .on_click(|_, window, cx| window.close_dialog(cx))
             .named("cancel");

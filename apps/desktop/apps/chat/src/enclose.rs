@@ -11,7 +11,7 @@ use ows_ui::{
     Named, Paints, Words,
     drive::Shelf,
     kind,
-    parts::{Waits, Worded, button, column, framed, icon_button, quiet, row, small_button},
+    parts::{Waits, Worded, bare, button, column, framed, icon_button, quiet, row, small_button},
 };
 use std::rc::Rc;
 
@@ -162,7 +162,7 @@ impl Render for Enclose {
             .gap(px(8.))
             .child(div().flex_1().min_w_0().children(limit))
             .child(
-                button("cancel")
+                bare(button("cancel"), cx)
                     .label(cx.text("ui.cancel"))
                     .on_click(|_, window, cx| window.close_dialog(cx))
                     .named("cancel"),
