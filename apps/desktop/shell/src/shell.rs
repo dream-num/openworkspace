@@ -166,15 +166,19 @@ impl Begin {
         })
     }
 
-    /// The language the person chose in the workspace, or none where they chose none.
+    /// The language that the person or their organization chose, as on the page, or none where nobody did. The
+    /// workspace says its own messages in the same one.
     pub fn language(&self) -> Option<Language> {
-        let chosen = self.preferences.preferences.ui_locale.own.as_ref()?;
-        Some(Language::of([chosen.clone()]))
+        let locale = &self.preferences.preferences.ui_locale;
+        let chosen = locale.own.is_some() || locale.source != "default";
+        chosen.then(|| Language::of([locale.value.clone()]))
     }
 
     #[cfg(feature = "testing")]
     pub(crate) fn forget_language(&mut self) {
-        self.preferences.preferences.ui_locale.own = None;
+        let locale = &mut self.preferences.preferences.ui_locale;
+        locale.own = None;
+        locale.source = "default".into();
     }
 }
 
