@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Przygotowuje folder na Dysku na pliki przesłane na czacie.",
   "flows.actionDescription.chat.voice.get": "Pobiera nagranie dostępnej wiadomości głosowej.",
   "flows.actionDescription.chat.voice.send": "Wysyła nagranie jako wiadomość głosową w rozmowie.",
+  "flows.actionDescription.chat.style.get": "Odczytuje styl wiadomości bieżącej osoby: dymki, stronę własnych wiadomości, położenie menu, sposób pokazywania nazw i godzin, kto go ustawił i czy osoba może go zmienić.",
+  "flows.actionDescription.chat.style.update": "Zmienia styl wiadomości bieżącej osoby na wszystkich urządzeniach: cały styl, pojedyncze ustawienia lub powrót do stylu dziedziczonego. Odrzucane, jeśli organizacja nie zezwala na własny wybór.",
   "flows.actionDescription.contacts.addressbook.resolve": "Pobiera pełne dane kontaktowe na podstawie osób, grup, agentów, etykiet lub adresów e-mail.",
   "flows.actionDescription.contacts.addressbook.search": "Przeszukuje katalog organizacji i książkę adresową, podpowiadając wyniki podczas pisania.",
   "flows.actionDescription.contacts.batch.create": "Dodaje zbiorczo sprawdzone kontakty do książki adresowej.",

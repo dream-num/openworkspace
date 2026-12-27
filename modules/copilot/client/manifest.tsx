@@ -3,12 +3,24 @@ import { modelFeature, type AppManifest } from "@open-workspace/client-core/apps
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { AgentFaceView } from "./face";
 import OrganizationRequestIdentity from "./OrganizationRequestIdentity";
+import { capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { Assistant, BookOpen, Clock3, Link, Mic, SlidersHorizontal, Sparkles } from "@open-workspace/client-core/ui/icons";
 import { PanelIdentity, PersonalAgentMark, PersonalIdentity, PersonalRequestIdentity } from "./agent-mark";
 
 registerMessages("copilot", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
   locale => import(`./locales/${locale}.ts`));
+
+const model = modelFeature("copilot.run.start");
+/**
+ * Where the organization has no model, a person's assistant is still there when a program on their own computer answers
+ * for it (decision 0149).
+ */
+const ownProgram = async (refresh: boolean) => {
+  if ((await capabilityAvailability("copilot.device.start"))?.state !== "ready") return false;
+  const { ownProgramAnswers } = await import("./device-store");
+  return ownProgramAnswers(refresh).catch(() => false);
+};
 
 /**
  * Copilot: the workspace's own assistant (C1). Its button sits in every app's header and opens its panel beside the
@@ -24,11 +36,13 @@ export const copilot: AppManifest = {
   Identity: PersonalIdentity,
   namedLabel: "copilot.askNamed",
   launcher: false,
-  ...modelFeature("copilot.run.start"),
+  offeredEvents: [...model.offeredEvents, "copilot.device.*"],
+  offered: async options => await model.offered(options) || await ownProgram(options.refresh),
   Page: lazy(() => import("./Page")),
   embeddedPages: { skills: lazy(() => import("./Skills").then((m) => ({ default: m.SkillsPage }))) },
   AgentFace: AgentFaceView,
   AgentIdentityFields: lazy(() => import("./AgentIdentityFields")),
+  ProgramWork: lazy(() => import("./ProgramWork")),
   widgets: { "copilot.secretary": { View: lazy(() => import("./SecretaryWidget")) } },
   requestIdentity: request => request.asker.kind === "service" && request.asker.face ? OrganizationRequestIdentity : undefined,
   memberWelcome: lazy(() => import("./MemberIntroduction")),

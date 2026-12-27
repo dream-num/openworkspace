@@ -134,6 +134,10 @@ export default {
     label: "主持智能体每小时主动发言次数上限",
     description: "主持智能体在单场通话中每小时最多主动发言的次数（AGH-032）。直接点名提问仍会回答。",
   },
+  "copilot.devices.rule": {
+    label: "个人电脑上的智能体",
+    description: "谁可以把自己电脑上的智能体程序（例如 Codex 或 Claude Code）连接到自己的秘书、可以连接哪些程序，以及可以交给它哪些工作区内容。程序使用本人在其厂商处的账号运行。留空表示关闭。",
+  },
   "copilot.maxTurns": {
     label: "每次回答的模型调用次数",
     description: "Copilot 每次回答最多调用模型的次数，含最终答复。默认 30 次，可在部署上限内设置为 1 至 50 次。一次调用可请求多个工具。",

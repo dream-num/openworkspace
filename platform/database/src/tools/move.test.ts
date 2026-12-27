@@ -1804,6 +1804,7 @@ function expectedTables() {
     { table: "copilot_agent_work", rows: 0 }, { table: "copilot_agent_inbox", rows: 0 }, { table: "copilot_activity", rows: 0 }, { table: "copilot_failures", rows: 0 }, { table: "copilot_thread_notices", rows: 0 },
     { table: "copilot_skills", rows: 0 }, { table: "copilot_skill_states", rows: 0 },
     { table: "copilot_gems", rows: 1 }, { table: "copilot_research_reports", rows: 1 }, { table: "copilot_daily_briefings", rows: 1 },
+    { table: "copilot_devices", rows: 0 }, { table: "copilot_device_tasks", rows: 0 }, { table: "copilot_device_messages", rows: 0 },
     { table: "ai_feedback", rows: 1 }, { table: "ai_feedback_requests", rows: 1 }, { table: "ai_feedback_request_prompts", rows: 1 },
     { table: "ai_feedback_user_prefs", rows: 1 }, { table: "ai_output_registry", rows: 1 }, { table: "chat_platform_output_links", rows: 1 },
     { table: "notifications", rows: 1 }, { table: "notification_preferences", rows: 1 }, { table: "notification_devices", rows: 1 }, { table: "notification_deliveries", rows: 1 },

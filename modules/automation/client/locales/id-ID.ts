@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Keterampilan dipublikasikan",
   "flows.event.copilot.skill.shared": "Keterampilan dibagikan",
   "flows.event.copilot.skill.unpublished": "Publikasi keterampilan dibatalkan",
+  "flows.event.copilot.device.asked": "Agen di komputer pribadi menerima permintaan",
+  "flows.event.copilot.device.changed": "Agen di komputer pribadi berubah",
   "flows.event.drive.ai.organized": "Rencana penataan dari asisten Drive diterapkan",
   "flows.event.drive.approval.completed": "Proses persetujuan file selesai",
   "flows.event.drive.approval.decided": "Keputusan diambil pada tahap persetujuan file",

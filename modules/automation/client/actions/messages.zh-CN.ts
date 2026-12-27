@@ -268,6 +268,8 @@ export default {
   "flows.actionDescription.chat.standup.submit": "提交或修改本人本轮站会的工作进展。",
   "flows.actionDescription.chat.starred.list": "查看本人加星标且仍可读的消息。",
   "flows.actionDescription.chat.status.get": "检查本组织的聊天服务和可用功能。",
+  "flows.actionDescription.chat.style.get": "读取当前用户的消息样式，包括气泡、自己消息的位置、菜单位置、姓名和时间的显示方式，以及由谁设定、本人能否更改。",
+  "flows.actionDescription.chat.style.update": "更改当前用户在所有设备上的消息样式，可选整套样式、单独调整某一项，或恢复为沿用组织的设置。组织不允许个人更改时会拒绝。",
   "flows.actionDescription.chat.summary.create": "汇总未加密会话中最近的消息。",
   "flows.actionDescription.chat.survey.answer": "私下提交调查答案，不向会话发布回答。",
   "flows.actionDescription.chat.survey.close": "停止收集回答并汇总调查结果。",

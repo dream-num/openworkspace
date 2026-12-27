@@ -437,6 +437,19 @@ The Copilot side panel uses a single-row header and a two-tier composer across a
 | Settings | Tools in the side panel and the link below conversations open `#/agent/profile` in the personal settings page. | Each section has a link in the desktop rail and phone drawer. |
 | Context and composer | A 24px-radius card with a single focus outline contains pending attachments, the auto-growing field and a 32px action bar with a tonal `+` (**Add to prompt** › **Upload from computer**, **Add from Drive**, **Projects**, **Skills**, **Apps**, **Connectors**), 32×32px microphone (no inline `.ow-voice-settings` gear), and 32×32px round **Send** / **Stop** | Voice listening renders a compact capsule with a 5-bar waveform meter (3px bars in a 22px meter), elapsed timer, Cancel, Stop, and Send |
 
+### Agents on a person's own computer
+
+When a program such as Codex or Claude Code on a person's computer is set as their assistant, the composer has one button more ([decision 0149](../decisions/0149-agents-on-own-computers.md)). Which program answers is set up in Settings › Model service and is not a choice of the conversation. Without such a program nothing is added.
+
+| Part | Here | Notes |
+| --- | --- | --- |
+| Model, effort and speed | A 32px button before the microphone. Its words are measured and never cut: all of them, else the model alone, else the 32×32px icon alone | Its accessible name always says who answers and with what. While a message goes to the organization's model the button is away |
+| Its popover | 300px wide, 16px inline padding: Model, Effort and Speed, then a 12px line with the program, its computer and a link to Settings. Effort and speed are 30px pills, shown for a model that offers them | The choice is kept with the connection and holds on every device. The line also says when the program cannot answer here |
+| A program that cannot answer | A line over the composer with the reason and "Use the organization's model for this message". Send stays off and the words stay in the field | The page never changes the source by itself. Without an organization model the line says so, and the composer stays as long as the organization allows the program |
+| What it wants to do there | The usual approval card, titled "Codex wants to run a command", with the command in the monospace font on its own ground and the name of the computer | What it did shows among the steps of the answer. A command outside the program's sandbox says in a line of the warning color that it runs with the network and the person's sign-ins there |
+
+Shortcuts of an app, such as a rewrite in Docs, use the organization's model. Covered by [local-agents.spec.ts](../../tests/local-agents.spec.ts).
+
 ### Private Agent conversation polish (M3 / Ask Gemini alignment)
 
 In Chat's private agent view (`#/chat/agent`, `modules/copilot/client/PrivateConversation.tsx`, `Conversation.tsx`, `ChatHighlights.tsx`, `AgentCallSettings.tsx`), the thread shares Chat's 28px outer panel radius (`0` below 900px) and 64px header rhythm:

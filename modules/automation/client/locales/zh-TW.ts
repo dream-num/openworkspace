@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "技能已發布",
   "flows.event.copilot.skill.shared": "技能已共用",
   "flows.event.copilot.skill.unpublished": "技能已取消發布",
+  "flows.event.copilot.device.asked": "個人電腦上的代理程式收到一輪工作",
+  "flows.event.copilot.device.changed": "個人電腦上的代理程式有變更",
   "flows.event.drive.ai.organized": "已套用雲端硬碟助理的整理方案",
   "flows.event.drive.approval.completed": "檔案核准流程已完成",
   "flows.event.drive.approval.decided": "檔案核准步驟已有決定",

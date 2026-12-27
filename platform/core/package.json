@@ -48,6 +48,7 @@
     "./data-export": "./src/data-export.ts",
     "./data-sync": "./src/data-sync.ts",
     "./projects": "./src/projects.ts",
+    "./program-work": "./src/program-work.ts",
     "./export-import": "./src/export-import.ts",
     "./departments": "./src/departments.ts",
     "./desk": "./src/desk.ts",

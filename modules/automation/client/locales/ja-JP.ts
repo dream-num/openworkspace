@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "スキルが公開された",
   "flows.event.copilot.skill.shared": "スキルが共有された",
   "flows.event.copilot.skill.unpublished": "スキルの公開が停止された",
+  "flows.event.copilot.device.asked": "個人のパソコン上のエージェントに作業が渡された",
+  "flows.event.copilot.device.changed": "個人のパソコン上のエージェントが変更された",
   "flows.event.drive.ai.organized": "ドライブのアシスタントによる整理案が適用された",
   "flows.event.drive.approval.completed": "ファイルの承認プロセスが完了した",
   "flows.event.drive.approval.decided": "ファイルの承認ステップで判断が下された",

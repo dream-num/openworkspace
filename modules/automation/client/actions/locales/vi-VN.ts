@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Chuẩn bị thư mục Drive để lưu tệp tải lên trong cuộc trò chuyện.",
   "flows.actionDescription.chat.voice.get": "Đọc bản ghi âm của tin nhắn thoại có quyền truy cập.",
   "flows.actionDescription.chat.voice.send": "Gửi bản ghi âm dưới dạng tin nhắn thoại vào cuộc trò chuyện.",
+  "flows.actionDescription.chat.style.get": "Đọc kiểu tin nhắn của người dùng hiện tại: bong bóng, vị trí tin nhắn của chính họ, vị trí trình đơn, cách hiện tên và thời gian, ai đã đặt kiểu và người dùng có được đổi hay không.",
+  "flows.actionDescription.chat.style.update": "Thay đổi kiểu tin nhắn của người dùng hiện tại trên mọi thiết bị: chọn cả bộ kiểu, từng mục riêng hoặc trở lại kiểu kế thừa. Bị từ chối nếu tổ chức không cho phép tự chọn.",
   "flows.actionDescription.contacts.addressbook.resolve": "Tra thông tin liên hệ đầy đủ từ người, nhóm, tác nhân, nhãn hoặc địa chỉ email.",
   "flows.actionDescription.contacts.addressbook.search": "Tìm đồng thời trong thư mục tổ chức và danh bạ để gợi ý khi nhập.",
   "flows.actionDescription.contacts.batch.create": "Thêm hàng loạt liên hệ đã kiểm tra vào danh bạ.",

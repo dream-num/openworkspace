@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { CopilotRepository, StoredActivity, StoredAgent, StoredFailure, StoredInboxItem, StoredNote, StoredRun, StoredSession, StoredSkill, StoredWork } from "./repository.ts";
+import type { CopilotRepository, StoredActivity, StoredAgent, StoredDevice, StoredDeviceTask, StoredFailure, StoredInboxItem, StoredNote, StoredRun, StoredSession, StoredSkill, StoredWork } from "./repository.ts";
 
 /* What every store of Copilot's conversations does, run against each (memory here, both databases in platform/database). */
 
@@ -35,7 +35,71 @@ const failure = (key: string, change: Partial<StoredFailure> = {}): StoredFailur
 const skill = (id: string, change: Partial<StoredSkill> = {}): StoredSkill =>
   ({ workspace: "default", id, scope: "personal", owner: { id: "ada", name: "Ada" }, createdAt: 100, updatedAt: 100, ...change });
 
+export {
+  DEVICE_RULE, DEVICE_SEEN_ROUTE, DEVICE_WORK_ROUTE,
+  type DeviceBind, type DeviceBound, type DeviceList, type DeviceSaid, type DeviceSeenAnswer, type DeviceTold, type DeviceView, type DeviceWork, type DeviceWorkAnswer,
+} from "@open-workspace/copilot-contracts";
 export function copilotRepositoryContract(name: string, make: () => CopilotRepository | Promise<CopilotRepository>) {
+  test(`${name}: a program on a person's computer is theirs alone, and goes with its turns and what was said over them (decision 0149)`, async () => {
+    const store = await make();
+    const device = (id: string, change: Partial<StoredDevice> = {}): StoredDevice => ({
+      workspace: "default", person: "ada", id, device: "mac", deviceName: "Ada's Mac", agent: "codex", name: "Codex", version: "1.0", folder: "site",
+      changes: false, outside: false, remote: false, handover: true, main: false, models: [{ id: "m1", name: "Model 1", efforts: ["low", "high"], preset: true }], choice: { model: "m1" },
+      key: "digest", revision: 1, createdAt: 100, ...change,
+    });
+    assert.equal(await store.putDevice(device("d1"), 0), true);
+    assert.equal(await store.putDevice(device("d1"), 0), false, "one connection is added once");
+    assert.equal(await store.putDevice(device("d2", { createdAt: 200, agent: "claude" }), 0), true);
+    assert.equal(await store.putDevice(device("d3", { person: "bob" }), 0), true);
+    assert.deepEqual((await store.devices("default", "ada")).map(entry => entry.id), ["d1", "d2"]);
+    assert.deepEqual(await store.device("default", "d1"), device("d1"));
+    assert.equal(await store.device("other", "d1"), undefined);
+    await store.seeDevice("default", "d1", 500);
+    assert.equal(await store.putDevice(device("d1", { main: true, revision: 2 }), 1), true);
+    assert.equal(await store.putDevice(device("d1", { main: false, revision: 2 }), 1), false, "a change against an older revision is refused");
+    assert.equal(await store.putDevice(device("d1", { person: "bob", revision: 3 }), 2), false, "nobody takes over somebody's connection");
+    assert.deepEqual(await store.device("default", "d1"), device("d1", { main: true, revision: 2, seenAt: 500 }), "a change leaves when it was seen");
+    await store.seeDevice("default", "d1");
+    assert.equal((await store.device("default", "d1"))?.seenAt, undefined);
+
+    const task = (id: string, change: Partial<StoredDeviceTask> = {}): StoredDeviceTask => ({
+      workspace: "default", person: "ada", id, device: "d1", state: "waiting", createdAt: 100, contactAt: 100,
+      work: { task: id, purpose: "conversation", run: "r1", session: "s1", instructions: "Be brief.", history: [], prompt: "Hello", tools: [], choice: {}, changes: false, outside: false }, ...change,
+    });
+    await store.addDeviceTask(task("t2", { createdAt: 200 }));
+    await store.addDeviceTask(task("t1"));
+    assert.deepEqual((await store.waitingDeviceTasks("default", "d1")).map(entry => entry.id), ["t1", "t2"]);
+    assert.deepEqual(await store.waitingDeviceTasks("default", "d2"), []);
+    assert.deepEqual((await store.recentDeviceTasks("default", "d1", 1)).map(entry => entry.id), ["t2"]);
+    assert.deepEqual((await store.recentDeviceTasks("default", "d1", 9)).map(entry => entry.id), ["t2", "t1"]);
+    const claimed = task("t1", { state: "running", attempt: "a1", contactAt: 300, servedAt: 310 });
+    assert.equal(await store.changeDeviceTask(claimed, "waiting"), true);
+    assert.equal(await store.changeDeviceTask({ ...claimed, attempt: "a2" }, "waiting"), false, "a turn is claimed once");
+    assert.equal(await store.changeDeviceTask({ ...claimed, state: "done" }, "running", "a2"), false, "another claim changes nothing");
+    await store.touchDeviceTask("default", "t1", 400);
+    assert.deepEqual(await store.deviceTask("default", "t1"), { ...claimed, contactAt: 400 });
+
+    await store.addDeviceMessages("default", "t1", "said", [{ seq: 1, message: { type: "text", message: "m", delta: "He" } }, { seq: 2, message: { type: "text", message: "m", delta: "llo" } }]);
+    await store.addDeviceMessages("default", "t1", "said", [{ seq: 2, message: { type: "text", message: "m", delta: "again" } }, { seq: 3, message: { type: "done", state: "done" } }]);
+    await store.addDeviceMessages("default", "t1", "told", [{ seq: 1, message: { type: "steer", text: "Shorter." } }]);
+    await store.addDeviceMessages("default", "gone", "told", [{ seq: 1, message: { type: "steer", text: "Shorter." } }]);
+    assert.deepEqual((await store.deviceMessages("default", "t1", "said", 0, 10)).map(entry => [entry.seq, "delta" in entry.message ? entry.message.delta : entry.message.type]), [[1, "He"], [2, "llo"], [3, "done"]]);
+    assert.deepEqual((await store.deviceMessages("default", "t1", "said", 1, 1)).map(entry => entry.seq), [2]);
+    assert.deepEqual(await store.deviceMessages("default", "t1", "told", 0, 10), [{ seq: 1, message: { type: "steer", text: "Shorter." } }]);
+    await store.removeDeviceMessages("default", "t1");
+    assert.deepEqual(await store.deviceMessages("default", "t1", "said", 0, 10), []);
+
+    await store.changeDeviceTask({ ...claimed, state: "done", endedAt: 450, work: undefined, answer: "Hello." }, "running", "a1");
+    assert.equal((await store.deviceTask("default", "t1"))?.answer, "Hello.");
+    assert.equal(await store.purgeDeviceTasks("default", 300), 1, "one that nobody claimed goes by when it was last heard of");
+    assert.equal(await store.deviceTask("default", "t2"), undefined);
+    assert.equal((await store.deviceTask("default", "t1"))?.state, "done");
+    assert.equal(await store.removeDevice("default", "bob", "d1"), false);
+    assert.equal(await store.removeDevice("default", "ada", "d1"), true);
+    assert.equal(await store.deviceTask("default", "t1"), undefined);
+    assert.deepEqual((await store.devices("default", "ada")).map(entry => entry.id), ["d2"]);
+  });
+
   test(`${name}: skills are kept per organization, each person's state of them apart, and a skill goes with every state of it (WA6)`, async () => {
     const store = await make();
     const mine = skill("s1", { template: "quick-overview" });

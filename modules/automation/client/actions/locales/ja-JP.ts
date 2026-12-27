@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "チャットにアップロードしたファイルを保存するドライブのフォルダを用意します。",
   "flows.actionDescription.chat.voice.get": "閲覧できる音声メッセージの録音を取得します。",
   "flows.actionDescription.chat.voice.send": "録音を音声メッセージとして会話に送信します。",
+  "flows.actionDescription.chat.style.get": "現在のユーザーのメッセージのスタイルを取得します。吹き出し、自分のメッセージの位置、メニューの位置、名前と時刻の表示のほか、だれが設定したか、本人が変更できるかも含まれます。",
+  "flows.actionDescription.chat.style.update": "現在のユーザーのメッセージのスタイルを、すべてのデバイスで変更します。スタイル全体の選択、項目ごとの変更、上位の設定の継承に戻すことができます。組織が個人の変更を許可していない場合は拒否されます。",
   "flows.actionDescription.contacts.addressbook.resolve": "ユーザー、グループ、エージェント、ラベル、メールアドレスから詳しい連絡先情報を取得します。",
   "flows.actionDescription.contacts.addressbook.search": "組織のディレクトリと連絡先をまとめて検索し、入力候補を表示します。",
   "flows.actionDescription.contacts.batch.create": "確認済みの複数の連絡先をアドレス帳に一括追加します。",

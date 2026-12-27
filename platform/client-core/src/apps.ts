@@ -4,6 +4,7 @@ import type { IconComponent } from "./ui/symbol";
 import type { ComponentType, ReactNode } from "react";
 import type { FileCapabilities, Role } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
+import type { ProgramWork } from "@open-workspace/core/program-work";
 import type { CoverUnit, Scope, Session } from "@open-workspace/core/api";
 import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
@@ -454,6 +455,11 @@ export interface AppManifest {
   conversationPicker?: ComponentType<{ onClose(): void; onFound(conversation: string): void }>;
   /** Draws a supplied agent identity with the workspace's avatar engine. */
   AgentFace?: ComponentType<{ face: AgentFace; seed: string; label: string; size: number; state?: FaceState; still?: boolean }>;
+  /**
+   * Draws what a program on the person's own computer does for them, where they asked for it, to them alone (decision
+   * 0149). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`.
+   */
+  ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void }>;
   /** The identity editor owns presentation only. Each host authorizes and saves its own changes. */
   AgentIdentityFields?: ComponentType<{
     seed: string; label: string; name: string; face: AgentFace; first: AgentFace;

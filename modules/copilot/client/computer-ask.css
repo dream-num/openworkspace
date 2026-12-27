@@ -1,0 +1,8 @@
+/* What a program on the person's computer wants to do there, in the assistant's question and where the work was asked for. */
+.cp-ask-command { margin: 0; max-height: 180px; overflow: auto; box-sizing: border-box; padding: 10px 12px; border-radius: var(--ow-radius-8); color: var(--ow-color-on-surface);
+  font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  /* A shade at the edge says that there is more to read. What stands before it comes along with the text's own end. */
+  background: linear-gradient(var(--ow-color-surface-container-low) 0 0) bottom / 100% 16px no-repeat local, linear-gradient(to top, color-mix(in srgb, var(--ow-color-on-surface) 22%, transparent), transparent) bottom / 100% 14px no-repeat, var(--ow-color-surface-container-low); }
+.cp-ask-command:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+.cp-ask-outside { display: flex; gap: 8px; padding: 8px 12px; border-radius: var(--ow-radius-8); background: var(--ow-color-warning-container); color: var(--ow-color-on-warning-container); font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); overflow-wrap: anywhere; }
+.cp-ask-outside svg { flex: none; margin-block-start: 1px; }

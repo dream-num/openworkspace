@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Zručnosť sa zverejnila",
   "flows.event.copilot.skill.shared": "Zručnosť sa zdieľala",
   "flows.event.copilot.skill.unpublished": "Zverejnenie zručnosti sa zrušilo",
+  "flows.event.copilot.device.asked": "Agent v osobnom počítači dostal úlohu",
+  "flows.event.copilot.device.changed": "Agent v osobnom počítači sa zmenil",
   "flows.event.drive.ai.organized": "Použil sa plán usporiadania od asistenta Disku",
   "flows.event.drive.approval.completed": "Schvaľovanie súboru sa skončilo",
   "flows.event.drive.approval.decided": "V kroku schvaľovania súboru sa rozhodlo",

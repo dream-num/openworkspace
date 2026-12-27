@@ -4,6 +4,7 @@ import { platformSteps } from "@open-workspace/core/setup";
 import type { AdminPage } from "@open-workspace/client-core/admin";
 import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
 import { registerMessages } from "@open-workspace/client-core/i18n";
+import { DEVICE_RULE } from "@open-workspace/copilot-contracts";
 
 registerMessages("copilot", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
   locale => import(`./locales/${locale}.ts`));
@@ -17,6 +18,10 @@ export const copilotPages: AdminPage[] = [
   { id: "copilot.agents", section: "apps", name: "Shared agents", messages: "copilot", order: 45, requiresModel: true, requiresSuite: FEATURE_SUITES.aiAssistant, privileges: { organization: [ids.copilotAgentsManage, ids.adminSettingsManage] }, Page: lazy(() => import("./AdminAgents")),
     setup: [{ step: platformSteps.agent, Step: lazy(() => import("./SetupAgent")) }],
   },
+  // Drawn among the assistant's settings, which an organization without a model reaches too: it is the one that needs a
+  // person's own program most (decision 0149).
+  { id: "copilot.devices", section: "apps", name: "Agents on people’s computers", messages: "copilot", order: 48, unlisted: true, managedSettings: [DEVICE_RULE], privileges: { organization: [ids.copilotAgentsManage, ids.adminSettingsManage] },
+    Page: lazy(() => import("./DeviceRulePanel").then(module => ({ default: module.DeviceRulePanel }))) },
   { id: "copilot.setup", section: "apps", name: "Setup help", messages: "copilot", order: 47, unlisted: true, requiresModel: true, requiresSuite: FEATURE_SUITES.aiAssistant, setupHelp: true, Page: lazy(() => import("./SetupHelp")) },
   // The organization's published skills (WA6), each taken away from here.
   { id: "copilot.skills", section: "apps", name: "Skills", messages: "copilot", order: 46, requiresModel: true, requiresSuite: FEATURE_SUITES.aiAssistant, privileges: { organization: [ids.copilotSkillsManage] }, Page: lazy(() => import("./AdminSkills")) },

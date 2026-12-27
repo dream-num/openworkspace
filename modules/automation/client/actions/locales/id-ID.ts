@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Menyiapkan folder Drive untuk menyimpan file yang diupload ke chat.",
   "flows.actionDescription.chat.voice.get": "Mengambil rekaman pesan suara yang dapat diakses.",
   "flows.actionDescription.chat.voice.send": "Mengirim rekaman sebagai pesan suara ke percakapan.",
+  "flows.actionDescription.chat.style.get": "Membaca gaya pesan pengguna saat ini: balon, sisi pesan sendiri, posisi menu, tampilan nama dan waktu, siapa yang menetapkannya, dan apakah pengguna boleh mengubahnya.",
+  "flows.actionDescription.chat.style.update": "Mengubah gaya pesan pengguna saat ini di semua perangkat: satu gaya utuh, pilihan satu per satu, atau kembali ke gaya yang diwarisi. Ditolak jika organisasi tidak mengizinkan pilihan pribadi.",
   "flows.actionDescription.contacts.addressbook.resolve": "Mengambil detail kontak lengkap dari orang, grup, agen, label, atau alamat email.",
   "flows.actionDescription.contacts.addressbook.search": "Menelusuri direktori organisasi dan kontak untuk memberi saran saat mengetik.",
   "flows.actionDescription.contacts.batch.create": "Menambahkan beberapa kontak yang telah diperiksa sekaligus ke buku alamat.",

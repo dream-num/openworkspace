@@ -1,6 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
-  CopilotRepository, StoredActivity, StoredAgent, StoredDailyBriefing, StoredFailure, StoredGem,
+  CopilotRepository, StoredActivity, StoredAgent, StoredDailyBriefing, StoredDevice, StoredDeviceMessage, StoredDeviceTask, StoredFailure, StoredGem,
   StoredInboxItem, StoredNote, StoredNotice, StoredPlaceMemory, StoredResearchReport, StoredRun, StoredSession, StoredSkill, StoredSkillState, StoredWork,
 } from "./repository.ts";
 
@@ -15,11 +15,13 @@ export function memoryCopilot(): CopilotRepository {
     gems: new Map<string, StoredGem>(),
     researchReports: new Map<string, StoredResearchReport>(),
     dailyBriefings: new Map<string, StoredDailyBriefing>(),
+    devices: new Map<string, StoredDevice>(), deviceTasks: new Map<string, StoredDeviceTask>(), deviceMessages: new Map<string, Map<number, StoredDeviceMessage>>(),
   };
   const mine = <T extends { workspace: string; person: string }>(entry: T, workspace: string, person: string) => entry.workspace === workspace && entry.person === person;
   const key = (workspace: string, id: string) => `${workspace}\n${id}`;
   const placeKey = (workspace: string, placeKind: string, placeId: string, id: string) => `${workspace}\n${placeKind}\n${placeId}\n${id}`;
   const copy = <T>(value: T): T => structuredClone(value);
+  const seen = ({ seenAt: _before, ...device }: StoredDevice, at?: number): StoredDevice => ({ ...device, ...(at !== undefined && { seenAt: at }) });
   let queue = Promise.resolve();
   const store: CopilotRepository = {
     async addNotice(workspace, session, notice) {
@@ -249,6 +251,71 @@ export function memoryCopilot(): CopilotRepository {
         .map(copy);
     },
     async putDailyBriefing(entry) { state.dailyBriefings.set(key(entry.workspace, entry.id), copy(entry)); },
+    async devices(workspace, person) {
+      return [...state.devices.values()].filter((entry) => mine(entry, workspace, person))
+        .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id)).map(copy);
+    },
+    async device(workspace, id) { const found = state.devices.get(key(workspace, id)); return found && copy(found); },
+    async putDevice(device, expectedRevision) {
+      const previous = state.devices.get(key(device.workspace, device.id));
+      if (expectedRevision === 0 ? previous : previous?.revision !== expectedRevision || previous.person !== device.person) return false;
+      state.devices.set(key(device.workspace, device.id), copy(seen(device, (previous ?? device).seenAt)));
+      return true;
+    },
+    async seeDevice(workspace, id, at) {
+      const found = state.devices.get(key(workspace, id));
+      if (found) state.devices.set(key(workspace, id), seen(found, at));
+    },
+    async removeDevice(workspace, person, id) {
+      if (state.devices.get(key(workspace, id))?.person !== person) return false;
+      for (const task of [...state.deviceTasks.values()]) if (task.workspace === workspace && task.device === id) {
+        state.deviceTasks.delete(key(workspace, task.id));
+        await store.removeDeviceMessages(workspace, task.id);
+      }
+      return state.devices.delete(key(workspace, id));
+    },
+    async addDeviceTask(task) { state.deviceTasks.set(key(task.workspace, task.id), copy(task)); },
+    async deviceTask(workspace, id) { const found = state.deviceTasks.get(key(workspace, id)); return found && copy(found); },
+    async waitingDeviceTasks(workspace, device) {
+      return [...state.deviceTasks.values()].filter((entry) => entry.workspace === workspace && entry.device === device && entry.state === "waiting")
+        .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id)).map(copy);
+    },
+    async recentDeviceTasks(workspace, device, limit) {
+      return [...state.deviceTasks.values()].filter((entry) => entry.workspace === workspace && entry.device === device)
+        .sort((left, right) => right.createdAt - left.createdAt || right.id.localeCompare(left.id)).slice(0, limit).map(copy);
+    },
+    async changeDeviceTask(task, from, attempt) {
+      const found = state.deviceTasks.get(key(task.workspace, task.id));
+      if (!found || found.state !== from || found.attempt !== attempt) return false;
+      state.deviceTasks.set(key(task.workspace, task.id), copy(task));
+      return true;
+    },
+    async touchDeviceTask(workspace, id, at) {
+      const found = state.deviceTasks.get(key(workspace, id));
+      if (found) state.deviceTasks.set(key(workspace, id), { ...found, contactAt: at });
+    },
+    async addDeviceMessages(workspace, task, side, messages) {
+      if (!state.deviceTasks.has(key(workspace, task))) return;
+      const at = `${key(workspace, task)}\n${side}`;
+      const kept = state.deviceMessages.get(at) ?? new Map<number, StoredDeviceMessage>();
+      for (const entry of messages) if (!kept.has(entry.seq)) kept.set(entry.seq, copy(entry));
+      state.deviceMessages.set(at, kept);
+    },
+    async deviceMessages(workspace, task, side, after, limit) {
+      return [...(state.deviceMessages.get(`${key(workspace, task)}\n${side}`)?.values() ?? [])]
+        .filter((entry) => entry.seq > after).sort((left, right) => left.seq - right.seq).slice(0, limit).map(copy);
+    },
+    async removeDeviceMessages(workspace, task) {
+      for (const side of ["said", "told"]) state.deviceMessages.delete(`${key(workspace, task)}\n${side}`);
+    },
+    async purgeDeviceTasks(workspace, before) {
+      const old = [...state.deviceTasks.values()].filter((entry) => entry.workspace === workspace && (entry.endedAt ?? entry.contactAt) < before);
+      for (const task of old) {
+        state.deviceTasks.delete(key(workspace, task.id));
+        await store.removeDeviceMessages(workspace, task.id);
+      }
+      return old.length;
+    },
     async atomically(change) {
       const previous = queue;
       let release!: () => void;

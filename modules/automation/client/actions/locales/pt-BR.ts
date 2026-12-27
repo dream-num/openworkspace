@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Prepara a pasta do Drive para armazenar os arquivos enviados no chat.",
   "flows.actionDescription.chat.voice.get": "Obtém a gravação de uma mensagem de voz acessível.",
   "flows.actionDescription.chat.voice.send": "Envia a gravação como mensagem de voz na conversa.",
+  "flows.actionDescription.chat.style.get": "Lê o estilo das mensagens da pessoa atual: balões, lado das próprias mensagens, posição do menu, exibição de nomes e horários, quem o definiu e se a pessoa pode alterá-lo.",
+  "flows.actionDescription.chat.style.update": "Altera o estilo das mensagens da pessoa atual em todos os dispositivos: um estilo completo, escolhas avulsas ou de novo o estilo herdado. É recusado se a organização não permite a escolha pessoal.",
   "flows.actionDescription.contacts.addressbook.resolve": "Obtém os dados completos de contato de pessoas, grupos, agentes, marcadores ou endereços de e-mail.",
   "flows.actionDescription.contacts.addressbook.search": "Pesquisa no diretório da organização e nos contatos para sugerir resultados durante a digitação.",
   "flows.actionDescription.contacts.batch.create": "Adiciona em lote os contatos revisados ao catálogo de endereços.",

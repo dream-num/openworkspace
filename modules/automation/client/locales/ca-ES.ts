@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "S’ha publicat una habilitat",
   "flows.event.copilot.skill.shared": "S’ha compartit una habilitat",
   "flows.event.copilot.skill.unpublished": "S’ha retirat la publicació d’una habilitat",
+  "flows.event.copilot.device.asked": "Un agent en un ordinador personal ha rebut una petició",
+  "flows.event.copilot.device.changed": "Ha canviat un agent en un ordinador personal",
   "flows.event.drive.ai.organized": "S’ha aplicat el pla d’organització de l’assistent de Drive",
   "flows.event.drive.approval.completed": "S’ha completat l’aprovació del fitxer",
   "flows.event.drive.approval.decided": "S’ha pres una decisió en un pas d’aprovació del fitxer",

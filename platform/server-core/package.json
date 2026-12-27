@@ -108,6 +108,7 @@
     "./mentionable": "./src/mentionable.ts",
     "./memberships": "./src/memberships.ts",
     "./org-roles": "./src/org-roles.ts",
+    "./own-programs": "./src/own-programs.ts",
     "./privacy": "./src/privacy.ts",
     "./product-feedback": "./src/product-feedback.ts",
     "./resource-roles": "./src/resource-roles.ts",

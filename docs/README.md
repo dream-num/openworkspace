@@ -210,6 +210,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0146](decisions/0146-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
 | [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier and what knowledge, memory, skills or flows it leaves behind. The product is an agentic workspace, no longer a record of decisions |
 | [0148](decisions/0148-mail-services.md) | Domain services, primary mailboxes and independent delivery settings |
+| [0149](decisions/0149-agents-on-own-computers.md) | Codex, Claude Code and other agent programs on a person's own computer: opened by an administrator, set up in Settings, runs and approvals kept on the server |
 | [0150](decisions/0150-the-desktop-client-without-a-network.md) | What the desktop client keeps on the computer, and how it works without a network |
 
 ## Rules

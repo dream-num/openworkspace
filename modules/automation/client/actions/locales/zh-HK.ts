@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "準備存放聊天上載檔案的雲端硬碟資料夾。",
   "flows.actionDescription.chat.voice.get": "讀取可見語音訊息的錄音內容。",
   "flows.actionDescription.chat.voice.send": "將錄音以語音訊息發送至對話。",
+  "flows.actionDescription.chat.style.get": "讀取目前使用者的訊息樣式，包括氣泡、自己訊息的位置、選單位置、姓名和時間的顯示方式，以及由誰設定、本人能否變更。",
+  "flows.actionDescription.chat.style.update": "變更目前使用者在所有裝置上的訊息樣式，可套用整套樣式、單獨調整某一項，或恢復沿用上層設定。組織不允許個人變更時會拒絕。",
   "flows.actionDescription.contacts.addressbook.resolve": "從人員、群組、代理程式、標籤或電郵地址取得完整聯絡人資料。",
   "flows.actionDescription.contacts.addressbook.search": "同時搜尋機構目錄和通訊錄，提供輸入建議。",
   "flows.actionDescription.contacts.batch.create": "將多項已核對的聯絡人資料批量加入通訊錄。",

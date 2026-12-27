@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "채팅에 업로드한 파일을 보관할 드라이브 폴더를 준비합니다.",
   "flows.actionDescription.chat.voice.get": "볼 수 있는 음성 메시지의 녹음을 가져옵니다.",
   "flows.actionDescription.chat.voice.send": "녹음을 음성 메시지로 대화에 보냅니다.",
+  "flows.actionDescription.chat.style.get": "현재 사용자의 메시지 스타일을 읽습니다. 말풍선, 내 메시지 위치, 메뉴 위치, 이름과 시간 표시, 설정한 주체와 본인의 변경 가능 여부가 포함됩니다.",
+  "flows.actionDescription.chat.style.update": "현재 사용자의 메시지 스타일을 모든 기기에서 변경합니다. 전체 스타일을 선택하거나 항목별로 바꾸거나 상위 설정을 다시 상속할 수 있습니다. 조직에서 개인 변경을 허용하지 않으면 거부됩니다.",
   "flows.actionDescription.contacts.addressbook.resolve": "사용자, 그룹, 에이전트, 라벨 또는 이메일 주소로 전체 연락처 정보를 조회합니다.",
   "flows.actionDescription.contacts.addressbook.search": "조직 디렉터리와 주소록을 함께 검색해 자동 완성 후보를 제공합니다.",
   "flows.actionDescription.contacts.batch.create": "검토한 연락처 여러 개를 주소록에 일괄 추가합니다.",

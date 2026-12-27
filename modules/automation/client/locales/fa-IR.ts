@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "مهارت منتشر شد",
   "flows.event.copilot.skill.shared": "مهارت به اشتراک گذاشته شد",
   "flows.event.copilot.skill.unpublished": "انتشار مهارت لغو شد",
+  "flows.event.copilot.device.asked": "عاملی در رایانهٔ شخصی درخواستی دریافت کرد",
+  "flows.event.copilot.device.changed": "عاملی در رایانهٔ شخصی تغییر کرد",
   "flows.event.drive.ai.organized": "طرح سامان‌دهی دستیار درایو اعمال شد",
   "flows.event.drive.approval.completed": "فرایند تأیید فایل پایان یافت",
   "flows.event.drive.approval.decided": "در یکی از مراحل تأیید فایل تصمیم‌گیری شد",

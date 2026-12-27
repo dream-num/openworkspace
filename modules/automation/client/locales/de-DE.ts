@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Fähigkeit veröffentlicht",
   "flows.event.copilot.skill.shared": "Fähigkeit geteilt",
   "flows.event.copilot.skill.unpublished": "Veröffentlichung der Fähigkeit aufgehoben",
+  "flows.event.copilot.device.asked": "Ein Agent auf einem persönlichen Computer hat eine Aufgabe erhalten",
+  "flows.event.copilot.device.changed": "Ein Agent auf einem persönlichen Computer wurde geändert",
   "flows.event.drive.ai.organized": "Ordnungsvorschlag des Drive-Assistenten angewendet",
   "flows.event.drive.approval.completed": "Dateigenehmigung abgeschlossen",
   "flows.event.drive.approval.decided": "Entscheidung in einem Dateigenehmigungsschritt getroffen",

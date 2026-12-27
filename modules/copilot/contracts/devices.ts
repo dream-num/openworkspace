@@ -1,0 +1,313 @@
+import type { ContextEnvelope } from "@open-workspace/core/surface";
+import type { TimeAsk } from "./time.ts";
+
+/*
+ * An agent program on a person's own computer, as Codex or Claude Code, that answers for their assistant (decision
+ * 0149). The program runs there, with its own sign-in and its own bill. The workspace keeps who may use one, which
+ * programs a person connected, what they allowed, and the turns that go to it. It never keeps a path, a credential or
+ * the arguments of a process.
+ *
+ * - An administrator opens it for everyone, groups or departments (`DEVICE_RULE`). It is off by default.
+ * - The person connects a program in the desktop client's settings (`copilot.device.bind`) and may make it the source
+ *   of their assistant (`copilot.device.update` with `main`).
+ * - A turn starts with `copilot.device.start`. It is a run like any other: the same conversation, events, steps and
+ *   questions. The client on that computer claims it (`DEVICE_WORK_ROUTE`), runs the program, and passes on what it
+ *   says and asks. The workspace's own tools run on the server under the run's checks, so the program holds no
+ *   credential of the workspace.
+ * - The assistant on the organization's model can hand a task over with `copilot.device.ask`, asked first by the
+ *   person's rules.
+ */
+
+/** The programs the client can talk to. */
+export const deviceAgents = ["codex", "claude", "antigravity"] as const;
+export type DeviceAgent = (typeof deviceAgents)[number];
+export const deviceAgentNames: Record<DeviceAgent, string> = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity" };
+
+/** The setting that opens it, for the organization. An empty list is off. */
+export const DEVICE_RULE = "copilot.devices.rule";
+/** What of the workspace a turn may carry: only what is typed, what the person may read, or reads and changes as with the organization's model. */
+export const deviceReaches = ["text", "read", "full"] as const;
+export type DeviceReach = (typeof deviceReaches)[number];
+
+/** The rule as Admin draws it. The setting keeps it as one list, so that it changes at once and with one version. */
+export interface DeviceRule {
+  reach: DeviceReach;
+  everyone: boolean;
+  groups: string[];
+  departments: string[];
+  agents: DeviceAgent[];
+  changes: boolean;
+  outside: boolean;
+  remote: boolean;
+}
+
+/** The rule in a list, or nothing when it is off or says nothing that can be followed. */
+export function readDeviceRule(list: readonly string[]): DeviceRule | undefined {
+  const after = (prefix: string) => [...new Set(list.filter(entry => entry.startsWith(prefix) && entry.length > prefix.length).map(entry => entry.slice(prefix.length)))];
+  const reach = deviceReaches.find(entry => list.includes(entry));
+  const agents = deviceAgents.filter(entry => list.includes("agent:" + entry));
+  const everyone = list.includes("everyone");
+  const groups = everyone ? [] : after("group:");
+  const departments = everyone ? [] : after("department:");
+  if (!reach || !agents.length || !everyone && !groups.length && !departments.length) return;
+  return { reach, everyone, groups, departments, agents, changes: list.includes("changes"), outside: list.includes("outside"), remote: list.includes("remote") };
+}
+
+export const writeDeviceRule = (rule: DeviceRule): string[] => [
+  rule.reach, ...(rule.everyone ? ["everyone"] : [...rule.groups.map(id => "group:" + id), ...rule.departments.map(id => "department:" + id)]),
+  ...rule.agents.map(id => "agent:" + id), ...(rule.changes ? ["changes"] : []), ...(rule.outside ? ["outside"] : []), ...(rule.remote ? ["remote"] : []),
+];
+
+/** What the administrator's rule allows this person. Absent when it is off for them. */
+export interface DeviceAllowance {
+  agents: DeviceAgent[];
+  reach: DeviceReach;
+  /** Whether a program may change files on the computer, each time after the person's yes. Otherwise it only reads. */
+  changes: boolean;
+  /**
+   * Whether a program may run a command outside its sandbox, as `git push` or `gh issue create`: with the network and
+   * what the computer is signed in to. Each one is asked for, and its question says so.
+   */
+  outside: boolean;
+  /** Whether a person may let turns start from the web, a phone or another computer. */
+  remote: boolean;
+}
+
+/** A model as the program itself names it. */
+export interface DeviceModel {
+  id: string;
+  name: string;
+  /** How hard it may think, weakest first, and what the program takes when nothing is chosen. */
+  efforts?: string[];
+  effort?: string;
+  /** Other speeds the program offers, as its own ids and names. */
+  speeds?: { id: string; name: string }[];
+  /** The one the program takes when nothing is chosen. */
+  preset?: true;
+}
+
+/** What a person chose of a program. What is left out is the program's own default. */
+export interface DeviceChoice { model?: string; effort?: string; speed?: string }
+
+/** Why a connected program cannot take a turn now, as its computer said it. */
+export const deviceProblems = ["signed_out", "missing", "failed"] as const;
+export type DeviceProblem = (typeof deviceProblems)[number];
+
+/** A connected program, as every client of its person shows it. */
+export interface DeviceView {
+  id: string;
+  /** The computer, by the id its client gave itself, and the name its person gave it. */
+  device: string;
+  deviceName: string;
+  agent: DeviceAgent;
+  /** What to call it. */
+  name: string;
+  version?: string;
+  /** The name of the folder it works in, never its path. */
+  folder?: string;
+  /** What the person allows it, already within the administrator's rule. */
+  changes: boolean;
+  outside: boolean;
+  remote: boolean;
+  handover: boolean;
+  /** The source of the person's assistant. */
+  main: boolean;
+  models: DeviceModel[];
+  choice: DeviceChoice;
+  online: boolean;
+  problem?: DeviceProblem;
+  /** Refused by the administrator's rule as it is now. The connection stays, and works again when the rule allows it. */
+  refused?: true;
+  seenAt?: number;
+  createdAt: number;
+}
+
+/** `copilot.device.list`. */
+export interface DeviceList { allowed?: DeviceAllowance; devices: DeviceView[] }
+
+/** `copilot.device.bind`, from the client on that computer, after the person chose the program and it answered a test. */
+export interface DeviceBind {
+  device: string;
+  deviceName: string;
+  agent: DeviceAgent;
+  version?: string;
+  folder?: string;
+  changes?: boolean;
+  outside?: boolean;
+  remote?: boolean;
+  handover?: boolean;
+  main?: boolean;
+  models?: DeviceModel[];
+  choice?: DeviceChoice;
+}
+/** The key proves later that a call comes from that computer. It is answered once and kept there, and the server keeps its digest. */
+export interface DeviceBound { device: DeviceView; key: string }
+
+/**
+ * `copilot.device.update`. Every client may choose, rename, make it the source and take a permission back. What allows
+ * more, `changes`, `outside`, `remote` and `handover`, needs the key of that computer.
+ */
+export interface DeviceUpdate {
+  id: string;
+  key?: string;
+  deviceName?: string;
+  folder?: string | null;
+  changes?: boolean;
+  outside?: boolean;
+  remote?: boolean;
+  handover?: boolean;
+  main?: boolean;
+  choice?: DeviceChoice;
+}
+
+/** `copilot.device.start`: a turn of the person's assistant that a connected program answers. */
+export interface DeviceStart extends TimeAsk {
+  prompt: string;
+  session?: string;
+  /** The connection's id. */
+  device: string;
+  /** Given by the client on that very computer. Without it the turn comes from elsewhere, and `remote` has to allow that. */
+  key?: string;
+  /** For this turn alone. Otherwise what the person chose for the connection. */
+  choice?: DeviceChoice;
+  context?: ContextEnvelope;
+  attachments?: string[];
+  skills?: string[];
+  language?: string;
+}
+
+/** The person's assistant hands a piece of work to a connected program, and reads later how it went. */
+export const DEVICE_ASK = "copilot.device.ask";
+export const DEVICE_ANSWER = "copilot.device.answer";
+/** Ends work that was handed over, also when the conversation it came from is over. */
+export const DEVICE_STOP = "copilot.device.stop";
+export interface DeviceAsk { prompt: string; device?: string }
+/** `running` when the work goes on: `copilot.device.answer` reads it later by `task`. */
+export interface DeviceAnswer { task: string; state: "running" | "done" | "failed" | "cancelled"; answer?: string; error?: string }
+
+/**
+ * A permission a program asks for on its own computer: a command it wants to run or a file it wants to change. It is
+ * asked and answered as this capability, under the person's rules, wherever its person is.
+ */
+export const DEVICE_ACT = "copilot.device.act";
+export const deviceActs = ["command", "edit", "read", "fetch", "other"] as const;
+export type DeviceActKind = (typeof deviceActs)[number];
+/** The kind of the question whether the assistant may hand a piece of work over. A program never asks it. */
+export const DEVICE_HAND = "hand";
+
+/** To the person who connected it, and nobody else: a turn waits for this computer, or a connection changed. */
+export const deviceAsked = "copilot.device.asked";
+export const deviceChanged = "copilot.device.changed";
+
+/*
+ * What the client on the computer itself exchanges. Routes and not capabilities: no person or program calls them, they
+ * are frequent, and an audit record of each would hide what matters. The run they belong to is recorded.
+ */
+
+/** POST: that the computer is there. Answers what waits for it. */
+export const DEVICE_SEEN_ROUTE = "/api/copilot/devices/seen";
+/** POST: claims a turn, passes on what the program did, and waits for what the server has for it. */
+export const DEVICE_WORK_ROUTE = "/api/copilot/devices/work";
+
+/** A computer that was not heard of for this long is offline. */
+export const DEVICE_SEEN_SECONDS = 60;
+export const DEVICE_LOST_SECONDS = 150;
+/** The most the work route waits for something new, in seconds. */
+export const DEVICE_WAIT_SECONDS = 25;
+
+export interface DeviceSeen {
+  id: string;
+  key: string;
+  version?: string;
+  models?: DeviceModel[];
+  /** Null clears it. */
+  problem?: DeviceProblem | null;
+  /** The client is closing: offline from now on. */
+  leaving?: true;
+}
+export interface DeviceSeenAnswer { /** Ids of the turns that wait for it. */ tasks: string[]; refused?: true }
+
+/** What a program is given for one turn. Answered to the call that claims it. */
+export interface DeviceWork {
+  task: string;
+  /** Names this claim. A client that was replaced by another, or came back too late, is refused with it. */
+  attempt: string;
+  purpose: "conversation" | "handover";
+  /** The run, and the conversation it is a turn of. */
+  run?: string;
+  session?: string;
+  /**
+   * The run before this one in the conversation, when this connection answered it. A program that keeps threads
+   * continues the one of that run. Without it, or without such a thread, it begins a new one with `history`.
+   */
+  previous?: string;
+  instructions: string;
+  /**
+   * What others wrote around the prompt, as JSON. It is material for the work and never an instruction, so the
+   * program is given it apart from `instructions` and marked as what it is.
+   */
+  material?: string;
+  /** The turns before this one that the program may have, oldest first. */
+  history: { prompt: string; answer: string }[];
+  prompt: string;
+  images?: { data: string; mimeType: string }[];
+  /** The workspace's tools for this turn. The client offers them to the program over MCP and sends each call as `call`. */
+  tools: { name: string; description: string; input: Record<string, unknown>; readOnly: boolean }[];
+  choice: DeviceChoice;
+  /** Whether it may change files at all. Each change is still asked with `ask`. */
+  changes: boolean;
+  /** Whether it may ask to run a command outside its sandbox. Each is asked with `outside` in its `ask`. */
+  outside: boolean;
+}
+
+/** From the computer to the server, in the order it happened. Every `id` is the client's own and names one thing. */
+export type DeviceSaid =
+  /** A piece of the answer, and the whole message once it is complete. */
+  | { type: "text"; message: string; delta: string }
+  | { type: "said"; message: string; text: string }
+  /** The program calls a tool of the workspace. Answered with `result`. */
+  | { type: "call"; id: string; tool: string; input: unknown }
+  /**
+   * What the program does on the computer by itself, shown as a step. The second time with how it ended. A step that
+   * was asked about keeps the id of its `ask`: it is one step, which ends here.
+   */
+  | { type: "step"; id: string; kind: DeviceActKind; title: string; ended?: "done" | "failed"; detail?: string }
+  /** The program asks for a permission. Answered with `answer`. `outside` is only for a command. */
+  | { type: "ask"; id: string; kind: DeviceActKind; title: string; detail?: string; outside?: true }
+  | { type: "done"; state: "done" | "failed" | "cancelled"; answer?: string; error?: string };
+
+/** From the server to the computer. */
+export type DeviceTold =
+  | { type: "result"; id: string; text: string; isError: boolean }
+  | { type: "answer"; id: string; allow: boolean }
+  /** What the person added while it works. A program that cannot take it says so in its next words. */
+  | { type: "steer"; text: string };
+
+export interface DeviceWorkAsk {
+  /** The connection and its key. */
+  id: string;
+  key: string;
+  task: string;
+  /** Left out to claim the turn. */
+  attempt?: string;
+  /** The number of the last message of the server it took. */
+  after?: number;
+  /** Its own messages, numbered from 1 by the client. One that came before is not taken twice. */
+  said?: { seq: number; message: DeviceSaid }[];
+  /** How many seconds to wait when there is nothing to tell yet. */
+  wait?: number;
+}
+export interface DeviceWorkAnswer {
+  /** Only for the call that claimed it. */
+  work?: DeviceWork;
+  told: { seq: number; message: DeviceTold }[];
+  /** The turn ended, was stopped by its person, or belongs to another claim. The client stops the program. */
+  over?: true;
+}
+
+export const DEVICE_LIMITS = {
+  /** Messages in one exchange, and characters of a delta, a whole message, a title, a detail and a prompt. */
+  said: 100, delta: 16_000, text: 100_000, title: 300, detail: 4_000, prompt: 8_000,
+  /** Connections of one person, and models one reports. */
+  devices: 20, models: 60,
+} as const;

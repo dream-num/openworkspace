@@ -158,6 +158,25 @@ test("a run that cannot start ends as failed with the reason", async () => {
   broken.close();
 });
 
+test("a run on a person's computer whose process is gone ends by itself or by its person's stop, and a served one goes on", async () => {
+  const repository = memoryCopilot();
+  const served = new Set(["served"]);
+  const api = createRuns({ repository, registry: registry(), contexts, profiles, settings, provider: scripted(async () => ({ answer: "", state: "done" })), servedElsewhere: async (_workspace, _device, run) => served.has(run) });
+  const own = await api.start({ prompt: "Hi" }, ada);
+  const kept = (await repository.run(ada.workspace, own.id))!;
+  const { endedAt: _ended, ...begun } = kept;
+  for (const id of ["served", "gone", "left"]) await repository.putRun({ ...begun, id, provider: "device:mac", state: "running", startedAt: id === "left" ? Date.now() : 1 });
+  assert.equal(await api.recover(), 1);
+  const states = async () => Promise.all(["served", "gone", "left"].map(async id => (await repository.run(ada.workspace, id))?.state));
+  assert.deepEqual(await states(), ["running", "failed", "running"]);
+  assert.match((await repository.run(ada.workspace, "gone"))?.error ?? "", /The workspace was restarted/);
+  // One that just began is left to recovery's next look, and its person's stop ends it at once.
+  assert.equal((await api.cancel("left", ada)).state, "cancelled");
+  await api.cancel("served", ada);
+  assert.deepEqual(await states(), ["running", "failed", "cancelled"]);
+  api.close();
+});
+
 test("startup preserves a worker's live mention, reconciles a cancelled task, and keeps the worker's answer readable only with source access", async () => {
   const repository = memoryCopilot();
   const config = memoryConfig();

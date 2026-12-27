@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "تم نشر مهارة",
   "flows.event.copilot.skill.shared": "تمت مشاركة مهارة",
   "flows.event.copilot.skill.unpublished": "تم إلغاء نشر مهارة",
+  "flows.event.copilot.device.asked": "تلقّى وكيل على كمبيوتر شخصي طلبًا",
+  "flows.event.copilot.device.changed": "تغيّر وكيل على كمبيوتر شخصي",
   "flows.event.drive.ai.organized": "تم تطبيق خطة التنظيم التي اقترحها مساعد Drive",
   "flows.event.drive.approval.completed": "اكتملت عملية الموافقة على الملف",
   "flows.event.drive.approval.decided": "اتُّخذ قرار في خطوة من خطوات الموافقة على الملف",

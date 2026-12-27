@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "스킬 게시됨",
   "flows.event.copilot.skill.shared": "스킬 공유됨",
   "flows.event.copilot.skill.unpublished": "스킬 게시 취소됨",
+  "flows.event.copilot.device.asked": "개인 컴퓨터에 있는 에이전트가 작업을 받음",
+  "flows.event.copilot.device.changed": "개인 컴퓨터에 있는 에이전트가 변경됨",
   "flows.event.drive.ai.organized": "드라이브 어시스턴트의 정리 계획 적용됨",
   "flows.event.drive.approval.completed": "파일 승인 절차 완료됨",
   "flows.event.drive.approval.decided": "파일 승인 단계에서 결정이 내려짐",

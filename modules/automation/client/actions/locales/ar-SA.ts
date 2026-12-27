@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "يجهّز مجلد Drive لحفظ الملفات المرفوعة في الدردشة.",
   "flows.actionDescription.chat.voice.get": "يجلب تسجيل رسالة صوتية متاحة لك.",
   "flows.actionDescription.chat.voice.send": "يرسل التسجيل كرسالة صوتية في المحادثة.",
+  "flows.actionDescription.chat.style.get": "يقرأ نمط رسائل المستخدم الحالي: الفقاعات وجهة رسائله وموضع القائمة وطريقة عرض الأسماء والأوقات، ومن حدّده وهل يمكن للمستخدم تغييره.",
+  "flows.actionDescription.chat.style.update": "يغيّر نمط رسائل المستخدم الحالي على كل الأجهزة: نمط كامل أو خيارات منفردة أو العودة إلى النمط الموروث. يُرفض إذا كانت المؤسسة لا تسمح بالاختيار الشخصي.",
   "flows.actionDescription.contacts.addressbook.resolve": "يجلب بيانات الاتصال الكاملة استنادًا إلى الأشخاص أو المجموعات أو الوكلاء أو التصنيفات أو عناوين البريد.",
   "flows.actionDescription.contacts.addressbook.search": "يبحث في دليل المؤسسة وجهات الاتصال لتقديم اقتراحات أثناء الكتابة.",
   "flows.actionDescription.contacts.batch.create": "يضيف دفعة من جهات الاتصال التي تمت مراجعتها إلى دفتر العناوين.",

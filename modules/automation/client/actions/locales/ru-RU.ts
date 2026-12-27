@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Готовит папку на Диске для файлов, загружаемых в чат.",
   "flows.actionDescription.chat.voice.get": "Получает запись доступного голосового сообщения.",
   "flows.actionDescription.chat.voice.send": "Отправляет запись в беседу как голосовое сообщение.",
+  "flows.actionDescription.chat.style.get": "Показывает стиль сообщений текущего пользователя: фон, сторону своих сообщений, место меню, вид имён и времени, кто задал стиль и может ли пользователь его изменить.",
+  "flows.actionDescription.chat.style.update": "Меняет стиль сообщений текущего пользователя на всех устройствах: стиль целиком, отдельные параметры или возврат к унаследованному. Отклоняется, если организация не разрешает личный выбор.",
   "flows.actionDescription.contacts.addressbook.resolve": "Получает полные контактные данные по людям, группам, агентам, ярлыкам или адресам почты.",
   "flows.actionDescription.contacts.addressbook.search": "Ищет в каталоге организации и адресной книге, подсказывая варианты при вводе.",
   "flows.actionDescription.contacts.batch.create": "Добавляет сразу несколько проверенных контактов в адресную книгу.",

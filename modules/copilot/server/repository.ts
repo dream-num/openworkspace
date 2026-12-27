@@ -1,5 +1,6 @@
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { PlainDate } from "@open-workspace/core/localization";
+import type { ProgramWorkPlace } from "@open-workspace/core/program-work";
 import type { PlaceMemoryCategory, PlaceMemoryEntry, PlaceMemoryKind } from "@open-workspace/core/place-memory";
 import type {
   CopilotGemView,
@@ -8,7 +9,7 @@ import type {
   ResearchReportView,
 } from "@open-workspace/core/outside-connections";
 import type {
-  ActivityView, AgentCallInvitation, AgentCallingSettings, AgentFace, AgentPersona, FailureView, RunAttachment, RunState, RunStep, RunTarget, RunTime, RunView, WorkSource,
+  ActivityView, AgentCallInvitation, AgentCallingSettings, AgentFace, AgentPersona, DeviceAgent, DeviceChoice, DeviceModel, DeviceProblem, DeviceSaid, DeviceTold, DeviceWork, FailureView, RunAttachment, RunState, RunStep, RunTarget, RunTime, RunView, WorkSource,
 } from "@open-workspace/copilot-contracts";
 import type { AgentSkillRole, SkillScope, SkillState, SkillText, UsedSkill } from "@open-workspace/core/skills";
 import { token } from "@open-workspace/server-core/module";
@@ -239,6 +240,35 @@ export type StoredActivity = ActivityView & {
 /** A failure, under the key that makes the same failure one entry: `model`, `routine:<id>`, `budget`. */
 export type StoredFailure = FailureView & { workspace: string; person: string; key: string; resolvedAt?: number };
 
+/** An agent program on a person's computer (decision 0149). `seenAt` is kept apart from the rest, which changes rarely. */
+export interface StoredDevice {
+  workspace: string; person: string; id: string;
+  device: string; deviceName: string; agent: DeviceAgent; name: string; version?: string; folder?: string;
+  changes: boolean; outside: boolean; remote: boolean; handover: boolean; main: boolean;
+  models: DeviceModel[]; choice: DeviceChoice; problem?: DeviceProblem;
+  /** The digest of the key its computer holds. */
+  key: string;
+  revision: number; createdAt: number; seenAt?: number;
+}
+export type DeviceTaskState = "waiting" | "running" | "done" | "failed" | "cancelled";
+/** A turn that waits for such a program, or that it works on. Its messages go with it, and its content once it ended. */
+export interface StoredDeviceTask {
+  workspace: string; person: string; id: string; device: string; state: DeviceTaskState;
+  /** The claim of the client that works on it. */
+  attempt?: string;
+  createdAt: number; contactAt: number; endedAt?: number;
+  /** When the process that serves it last said so. Without it for a while nobody listens to the program any more. */
+  servedAt?: number;
+  /** What the program is given, until the turn ended. */
+  work?: Omit<DeviceWork, "attempt">;
+  /** Kept for work that was handed over, whose answer may be read later. */
+  answer?: string; error?: string;
+  /** The place in another app that it was asked for in. Without a run it could not begin. */
+  from?: ProgramWorkPlace & { run?: string; session?: string };
+}
+export type DeviceSide = "said" | "told";
+export interface StoredDeviceMessage { seq: number; message: DeviceSaid | DeviceTold }
+
 export interface CopilotRepository {
   /** A private thread's deliveries are unique by source and disappear with its session. */
   addNotice(workspace: string, session: string, notice: StoredNotice): Promise<boolean>;
@@ -343,6 +373,31 @@ export interface CopilotRepository {
   dailyBriefing(workspace: string, userId: string, day: string): Promise<StoredDailyBriefing | undefined>;
   dailyBriefings(workspace: string, userId: string, limit: number): Promise<StoredDailyBriefing[]>;
   putDailyBriefing(entry: StoredDailyBriefing): Promise<void>;
+  /** A person's programs, in the order they were connected. */
+  devices(workspace: string, person: string): Promise<StoredDevice[]>;
+  device(workspace: string, id: string): Promise<StoredDevice | undefined>;
+  /** Adds one with revision 0, or changes the one that still has it. False when it does not. `seenAt` is left alone. */
+  putDevice(device: StoredDevice, expectedRevision: number): Promise<boolean>;
+  /** Without a time, it is offline from now on. */
+  seeDevice(workspace: string, id: string, at?: number): Promise<void>;
+  /** Removes it with its turns. */
+  removeDevice(workspace: string, person: string, id: string): Promise<boolean>;
+  addDeviceTask(task: StoredDeviceTask): Promise<void>;
+  deviceTask(workspace: string, id: string): Promise<StoredDeviceTask | undefined>;
+  /** The turns of a program that nobody claimed yet, oldest first. */
+  waitingDeviceTasks(workspace: string, device: string): Promise<StoredDeviceTask[]>;
+  /** The latest turns of a program, whatever became of them, newest first. */
+  recentDeviceTasks(workspace: string, device: string, limit: number): Promise<StoredDeviceTask[]>;
+  /** Changes one that is in this state and under this claim. False when it no longer is. */
+  changeDeviceTask(task: StoredDeviceTask, from: DeviceTaskState, attempt?: string): Promise<boolean>;
+  touchDeviceTask(workspace: string, id: string, at: number): Promise<void>;
+  /** One whose number is there already is not taken again. */
+  addDeviceMessages(workspace: string, task: string, side: DeviceSide, messages: StoredDeviceMessage[]): Promise<void>;
+  deviceMessages(workspace: string, task: string, side: DeviceSide, after: number, limit: number): Promise<StoredDeviceMessage[]>;
+  /** Forgets what was said over a turn once it ended. */
+  removeDeviceMessages(workspace: string, task: string): Promise<void>;
+  /** The turns nobody ended and nobody works on, and the ended ones, from before a time. */
+  purgeDeviceTasks(workspace: string, before: number): Promise<number>;
   atomically<T>(change: (store: CopilotRepository) => Promise<T>): Promise<T>;
 }
 

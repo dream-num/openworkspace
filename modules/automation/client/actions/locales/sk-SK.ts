@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Pripraví priečinok na Disku pre súbory nahrané do četu.",
   "flows.actionDescription.chat.voice.get": "Načíta nahrávku dostupnej hlasovej správy.",
   "flows.actionDescription.chat.voice.send": "Odošle nahrávku do konverzácie ako hlasovú správu.",
+  "flows.actionDescription.chat.style.get": "Zobrazí štýl správ aktuálnej osoby: bubliny, stranu vlastných správ, umiestnenie ponuky, zobrazenie mien a časov, kto ho nastavil a či ho osoba môže zmeniť.",
+  "flows.actionDescription.chat.style.update": "Zmení štýl správ aktuálnej osoby vo všetkých zariadeniach: celý štýl, jednotlivé voľby alebo návrat k zdedenému štýlu. Odmietne sa, ak organizácia nepovoľuje vlastný výber.",
   "flows.actionDescription.contacts.addressbook.resolve": "Načíta úplné kontaktné údaje podľa osôb, skupín, agentov, štítkov alebo e-mailových adries.",
   "flows.actionDescription.contacts.addressbook.search": "Prehľadá adresár organizácie aj kontakty a ponúkne návrhy pri písaní.",
   "flows.actionDescription.contacts.batch.create": "Hromadne pridá skontrolované kontakty do adresára.",

@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Opublikowano umiejętność",
   "flows.event.copilot.skill.shared": "Udostępniono umiejętność",
   "flows.event.copilot.skill.unpublished": "Wycofano publikację umiejętności",
+  "flows.event.copilot.device.asked": "Agent na komputerze osobistym otrzymał zadanie",
+  "flows.event.copilot.device.changed": "Agent na komputerze osobistym się zmienił",
   "flows.event.drive.ai.organized": "Zastosowano plan porządkowania zaproponowany przez asystenta Dysku",
   "flows.event.drive.approval.completed": "Zakończono proces zatwierdzania pliku",
   "flows.event.drive.approval.decided": "Podjęto decyzję na etapie zatwierdzania pliku",

@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Đã xuất bản kỹ năng",
   "flows.event.copilot.skill.shared": "Đã chia sẻ kỹ năng",
   "flows.event.copilot.skill.unpublished": "Đã huỷ xuất bản kỹ năng",
+  "flows.event.copilot.device.asked": "Tác nhân trên máy tính cá nhân đã nhận một yêu cầu",
+  "flows.event.copilot.device.changed": "Tác nhân trên máy tính cá nhân đã thay đổi",
   "flows.event.drive.ai.organized": "Đã áp dụng phương án sắp xếp của trợ lý Drive",
   "flows.event.drive.approval.completed": "Đã hoàn tất quy trình phê duyệt tệp",
   "flows.event.drive.approval.decided": "Đã có quyết định ở một bước phê duyệt tệp",

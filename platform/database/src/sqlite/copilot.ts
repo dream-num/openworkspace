@@ -2,11 +2,11 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CopilotRepository } from "@open-workspace/copilot-server/repository";
 import type {
   StoredActivity, StoredDailyBriefing, StoredFailure, StoredGem,
-  StoredInboxItem, StoredNotice, StoredResearchReport, StoredSkill, StoredWork,
+  StoredDeviceMessage, StoredInboxItem, StoredNotice, StoredResearchReport, StoredSkill, StoredWork,
 } from "@open-workspace/copilot-server/repository";
 import {
-  activityValues, agentColumns, agentRow, agentValues, bodyOf, dailyBriefingValues, failureValues, gemValues, inboxValues, noteRow, placeMemoryColumns, placeMemoryRow, placeMemoryValues, researchReportValues, runColumns, runRow, runValues, sessionRow, sessionValues, skillStateRow, skillValues, workValues,
-  type AgentRow, type BodyRow, type NoteRow, type PlaceMemoryRow, type RunRow, type SessionRow, type SkillStateRow,
+  activityValues, agentColumns, agentRow, agentValues, bodyOf, dailyBriefingValues, deviceBody, deviceRow, deviceTaskBody, deviceTaskRow, failureValues, gemValues, inboxValues, noteRow, placeMemoryColumns, placeMemoryRow, placeMemoryValues, researchReportValues, runColumns, runRow, runValues, sessionRow, sessionValues, skillStateRow, skillValues, workValues,
+  type AgentRow, type BodyRow, type DeviceRow, type DeviceTaskRow, type NoteRow, type PlaceMemoryRow, type RunRow, type SessionRow, type SkillStateRow,
 } from "../schema/copilot.ts";
 import { repositoryOf, type SqliteDatabase } from "./database.ts";
 
@@ -54,6 +54,23 @@ export function sqliteCopilot(database: SqliteDatabase): CopilotRepository {
   const removePlaceMemory = sql("DELETE FROM copilot_place_memories WHERE workspace_id = ? AND place_kind = ? AND place_id = ? AND id = ?");
   const clearPlaceMemoriesAll = sql("DELETE FROM copilot_place_memories WHERE workspace_id = ? AND place_kind = ? AND place_id = ?");
   const clearPlaceMemoriesByCat = sql("DELETE FROM copilot_place_memories WHERE workspace_id = ? AND place_kind = ? AND place_id = ? AND category = ?");
+  const devices = sql("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = ? AND person_id = ? ORDER BY created_at, id");
+  const device = sql("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = ? AND id = ?");
+  const addDevice = sql("INSERT INTO copilot_devices (workspace_id, id, person_id, revision, created_at, seen_at, body) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING");
+  const changeDevice = sql("UPDATE copilot_devices SET revision = ?, body = ? WHERE workspace_id = ? AND id = ? AND person_id = ? AND revision = ?");
+  const seeDevice = sql("UPDATE copilot_devices SET seen_at = ? WHERE workspace_id = ? AND id = ?");
+  const removeDevice = sql("DELETE FROM copilot_devices WHERE workspace_id = ? AND id = ? AND person_id = ?");
+  const addDeviceTask = sql("INSERT INTO copilot_device_tasks (workspace_id, id, device_id, state, attempt, created_at, contact_at, ended_at, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  const deviceTask = sql("SELECT contact_at, body FROM copilot_device_tasks WHERE workspace_id = ? AND id = ?");
+  const waitingDeviceTasks = sql("SELECT contact_at, body FROM copilot_device_tasks WHERE workspace_id = ? AND device_id = ? AND state = 'waiting' ORDER BY created_at, id");
+  const recentDeviceTasks = sql("SELECT contact_at, body FROM copilot_device_tasks WHERE workspace_id = ? AND device_id = ? ORDER BY created_at DESC, id DESC LIMIT ?");
+  const changeDeviceTask = sql("UPDATE copilot_device_tasks SET state = ?, attempt = ?, contact_at = ?, ended_at = ?, body = ? WHERE workspace_id = ? AND id = ? AND state = ? AND attempt IS ?");
+  const touchDeviceTask = sql("UPDATE copilot_device_tasks SET contact_at = ? WHERE workspace_id = ? AND id = ?");
+  const addDeviceMessage = sql(`INSERT INTO copilot_device_messages (workspace_id, task_id, side, seq, body)
+    SELECT ?, ?, ?, ?, ? FROM copilot_device_tasks WHERE workspace_id = ? AND id = ? ON CONFLICT DO NOTHING`);
+  const deviceMessages = sql("SELECT seq, body FROM copilot_device_messages WHERE workspace_id = ? AND task_id = ? AND side = ? AND seq > ? ORDER BY seq LIMIT ?");
+  const removeDeviceMessages = sql("DELETE FROM copilot_device_messages WHERE workspace_id = ? AND task_id = ?");
+  const purgeDeviceTasks = sql("DELETE FROM copilot_device_tasks WHERE workspace_id = ? AND COALESCE(ended_at, contact_at) < ?");
   const purgePlaceMemoriesAll = sql("DELETE FROM copilot_place_memories WHERE workspace_id = ? AND place_kind = ? AND place_id = ?");
   const purgePlaceMemoriesFiltered = sql(`DELETE FROM copilot_place_memories
     WHERE workspace_id = ? AND place_kind = ?
@@ -196,5 +213,34 @@ export function sqliteCopilot(database: SqliteDatabase): CopilotRepository {
     dailyBriefing: (workspace, userId, day) => one<StoredDailyBriefing>(dailyBriefing.get(workspace, userId, day)),
     dailyBriefings: (workspace, userId, limit) => all<StoredDailyBriefing>(dailyBriefings.all(workspace, userId, limit)),
     putDailyBriefing(entry) { putDailyBriefing.run(...dailyBriefingValues(entry)); },
+    devices: (workspace, person) => (devices.all(workspace, person) as unknown as DeviceRow[]).map(deviceRow),
+    device: (workspace, id) => {
+      const row = device.get(workspace, id) as DeviceRow | undefined;
+      return row && deviceRow(row);
+    },
+    putDevice: (entry, expectedRevision) => expectedRevision === 0
+      ? addDevice.run(entry.workspace, entry.id, entry.person, entry.revision, entry.createdAt, entry.seenAt ?? null, deviceBody(entry)).changes > 0
+      : changeDevice.run(entry.revision, deviceBody(entry), entry.workspace, entry.id, entry.person, expectedRevision).changes > 0,
+    seeDevice(workspace, id, at) { seeDevice.run(at ?? null, workspace, id); },
+    removeDevice: (workspace, person, id) => removeDevice.run(workspace, id, person).changes > 0,
+    addDeviceTask(entry) {
+      addDeviceTask.run(entry.workspace, entry.id, entry.device, entry.state, entry.attempt ?? null, entry.createdAt, entry.contactAt, entry.endedAt ?? null, deviceTaskBody(entry));
+    },
+    deviceTask: (workspace, id) => {
+      const row = deviceTask.get(workspace, id) as DeviceTaskRow | undefined;
+      return row && deviceTaskRow(row);
+    },
+    waitingDeviceTasks: (workspace, id) => (waitingDeviceTasks.all(workspace, id) as unknown as DeviceTaskRow[]).map(deviceTaskRow),
+    recentDeviceTasks: (workspace, id, limit) => (recentDeviceTasks.all(workspace, id, limit) as unknown as DeviceTaskRow[]).map(deviceTaskRow),
+    changeDeviceTask: (entry, from, attempt) => changeDeviceTask.run(entry.state, entry.attempt ?? null, entry.contactAt, entry.endedAt ?? null, deviceTaskBody(entry),
+      entry.workspace, entry.id, from, attempt ?? null).changes > 0,
+    touchDeviceTask(workspace, id, at) { touchDeviceTask.run(at, workspace, id); },
+    addDeviceMessages(workspace, task, side, messages) {
+      for (const { seq, message } of messages) addDeviceMessage.run(workspace, task, side, seq, JSON.stringify(message), workspace, task);
+    },
+    deviceMessages: (workspace, task, side, after, limit) => (deviceMessages.all(workspace, task, side, after, limit) as unknown as { seq: number; body: string }[])
+      .map((row): StoredDeviceMessage => ({ seq: row.seq, message: JSON.parse(row.body) })),
+    removeDeviceMessages(workspace, task) { removeDeviceMessages.run(workspace, task); },
+    purgeDeviceTasks: (workspace, before) => Number(purgeDeviceTasks.run(workspace, before).changes),
   });
 }

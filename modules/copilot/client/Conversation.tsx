@@ -17,7 +17,6 @@ import { configLayers } from "@open-workspace/core/configuration";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
-import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
 import { composing, UserText } from "@open-workspace/client-core/text";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -28,7 +27,7 @@ import { ADMIN_CONTEXT_PROVIDER, clearSecretaryFocus, consumeSecretaryPrompt, de
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
-import { ArrowUp, Build, CircleAlert, CircleCheck, Clock3, CloudUpload, FileText, MessageSquare, Mic, Pencil, Pin, Plus, Presentation, ProgressActivity, RefreshCw, ShieldCheck, SpellCheck, Stop, StopCircle, TriangleAlert, Volume2, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, Build, CloudUpload, FileText, MessageSquare, Mic, Pencil, Pin, Plus, Presentation, ProgressActivity, RefreshCw, ShieldCheck, SpellCheck, Stop, StopCircle, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { VoiceHeard } from "@open-workspace/client-core/voice";
 import { isImageAttachment, MAX_COPILOT_ATTACHMENTS, PendingAttachmentTray, TurnAttachments, type PendingAttachment } from "./AttachmentCards";
@@ -47,12 +46,17 @@ import { SlideDraft } from "./SlideDraft";
 import { SlideNarration } from "./SlideNarration";
 import { SpokenDoc } from "./SpokenDoc";
 import { VOICE_LIMITS, VOICE_TIDY, type VoiceEnding, type VoiceTidied } from "@open-workspace/core/voice";
-import { type AgentNotice, type RunAttachment, type ProjectSelection, type RunSourceSelection, COPILOT_VOICE_USE, SETUP_CONTEXT, documentBlocked, documentPassage, driveDocument, openDocument, openPresentation, openSheet, presentationBlocked, sheetBlocked, hasDriveDocuments, matchesPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type PromptInput, type ResolvedContext, type RunStep, type RunView } from "@open-workspace/copilot-contracts";
+import { type AgentNotice, type RunAttachment, type ProjectSelection, type RunSourceSelection, COPILOT_VOICE_USE, DEVICE_ACT, DEVICE_ASK, SETUP_CONTEXT, documentBlocked, documentPassage, driveDocument, openDocument, openPresentation, openSheet, presentationBlocked, sheetBlocked, hasDriveDocuments, matchesPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type PromptInput, type ResolvedContext, type RunStep, type RunView } from "@open-workspace/copilot-contracts";
 import { attend, read, stopReading, useReading } from "./speech";
 import { AgentVoicePlayer } from "./AgentVoicePlayer";
 import { AgentIntro, AgentMark } from "./AgentIntro";
 import { useAgent } from "./agent-store";
+import { Answerer, AnswererLine } from "./Answerer";
+import { ComputerAsk, computerAct } from "./ComputerAsk";
+import { obstacle, trouble } from "./device-choice";
+import { loadDevices, useDevices } from "./device-store";
 import { bindingName, matchesPage, pinPage, type Binding } from "./conversation-context";
+import { askEffect, outcomeIcon, stepWords } from "./step-words";
 import { captureContext, conversationStore, running, type Turn } from "./store";
 import { proposalFor, type TidyProposal } from "./tidy";
 import { MailboxQuestion, routedMailbox } from "./MailboxQuestion";
@@ -258,31 +262,8 @@ function contextLabel(context: ResolvedContext, t: ReturnType<typeof useT>) {
   return t("copilot.context.follows", { name });
 }
 
-const outcomeIcon = (outcome: RunStep["outcome"]) => outcome === "done" ? <CircleCheck size={18}/>
-  : outcome === "running" ? <ProgressActivity size={18} className="cp-spin"/>
-    : outcome === "waiting" ? <Clock3 size={18}/>
-      : outcome === "conflict" ? <TriangleAlert size={18}/> : <CircleAlert size={18}/>;
-
-function stepTitle(capability: string, scoped: boolean, t: ReturnType<typeof useT>) {
-  if (capability === "office.document.create") return t("copilot.step.createOffice");
-  if (capability === "office.document.export") return t("copilot.step.exportOffice");
-  if (capability === "office.doc.read") return t("copilot.step.readDoc");
-  if (capability === "office.doc.write") return t("copilot.step.writeDoc");
-  if (capability === "office.sheet.read") return t("copilot.step.readSheet");
-  if (capability === "office.sheet.write") return t("copilot.step.writeSheet");
-  if (capability === "office.slide.read") return t("copilot.step.readSlides");
-  if (capability === "office.slide.change") return t("copilot.step.changeSlides");
-  if (capability === "office.slide.add") return t("copilot.step.addSlides");
-  if (capability === "workspace.task.get") return t("copilot.step.checkTask");
-  if (capability === "sites.part.read") return t("copilot.sitePart.read");
-  if (capability === "sites.part.replace") return t("copilot.sitePart.replace");
-  if (scoped && capability === "automation.connection.read") return t("copilot.source.read");
-  if (scoped && capability === knowledgeCapabilities.search.id) return t("copilot.source.search");
-}
-
 function Step({ step, labelKey, scoped = false }: { step: RunStep; labelKey?: string; scoped?: boolean }) {
   const t = useT();
-  const title = stepTitle(step.capability, scoped, t);
   // A failed tool can echo a full validation report. Keep it with the
   // capability identifier while showing refusals and recovery advice inline.
   let reason = step.outcome === "done" ? undefined : step.reason;
@@ -299,7 +280,7 @@ function Step({ step, labelKey, scoped = false }: { step: RunStep; labelKey?: st
     <Build size={18} className="cp-step-tool"/>
     <div className="cp-step-title">
       <details>
-        <summary>{title || capabilityLabel(t, step.capability, { description: step.title, key: labelKey })}</summary>
+        <summary>{stepWords(t, step, { key: labelKey, scoped })}</summary>
         <code>{step.capability}</code>
         {diagnostic && <code className="cp-step-diagnostic">{diagnostic}</code>}
       </details>
@@ -460,6 +441,8 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
   const { run } = turn;
   const ask = turn.ask;
   const input = ask?.input;
+  const act = ask?.capability === DEVICE_ACT || ask?.capability === DEVICE_ASK ? computerAct(input) : undefined;
+  const asking = act ? t(`copilot.device.act.${act.kind}`, { name: act.name }) : t("copilot.ask.title");
   const folder = ask?.capability === "drive.folder.create" && input && typeof input === "object" ? input : undefined;
   const article = useRef<HTMLElement>(null);
   const scoped = Boolean(run.sourceSelection?.length || run.searchSources);
@@ -611,13 +594,13 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
         skillId={run.skills?.[0]?.id}
       />}
     </>}
-    {turn.ask && <Card className="cp-notice-card cp-ask" role="alertdialog" aria-label={t("copilot.ask.title")}>
-      <p className="cp-notice-title"><ShieldCheck size={20} aria-hidden/>{t("copilot.ask.title")}</p>
-      <p className="cp-ask-what">
+    {turn.ask && <Card className="cp-notice-card cp-ask" role="alertdialog" aria-label={asking}>
+      <p className="cp-notice-title"><ShieldCheck size={20} aria-hidden/>{asking}</p>
+      {act ? <ComputerAsk act={act}/> : <><p className="cp-ask-what">
         {capabilityLabel(t, turn.ask.capability, { input, description: run.steps.find(step => step.call === turn.ask?.call)?.title })}
         {folder && "name" in folder && typeof folder.name === "string" && <> · <UserText>{folder.name}</UserText></>}
       </p>
-      <p className="cp-ask-effect">{t(turn.ask.effect === "destructive" ? "copilot.ask.destructive" : turn.ask.capability === capability("organization.invitation.create") ? "copilot.ask.invitation" : turn.ask.effect === "write" ? "copilot.ask.write" : "copilot.ask.external")}</p>
+      <p className="cp-ask-effect">{t(askEffect(turn.ask.capability, turn.ask.effect))}</p></>}
       {turn.run.context?.providerId === SETUP_CONTEXT && turn.ask.input !== undefined && <div className="cp-text"><CodeBlock language="json" source={JSON.stringify(turn.ask.input, null, 2)} complete/></div>}
       <details className="cp-ask-details"><summary>{t("copilot.source.details")}</summary><code>{turn.ask.capability}</code></details>
       <div className="cp-ask-actions">
@@ -689,8 +672,16 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   const scheduler = useMeetingScheduler();
   const conversation = useConversation();
   const enterprise = useAvailability();
-  const available = store.personal ? undefined : enterprise;
-  const setupNeeded = available?.state === "not_enabled" || available?.state === "not_configured";
+  const organizationOff = store.personal ? undefined : enterprise;
+  const setupNeeded = organizationOff?.state === "not_enabled" || organizationOff?.state === "not_configured";
+  // A program on the person's own computer can answer, also where the organization has no model (decision 0149).
+  const ownPrograms = !setupStore && !store.personal;
+  const devices = useDevices({ watched: true, off: !ownPrograms });
+  const answering = devices.main;
+  const closed = Boolean(organizationOff) && (!answering || trouble(answering, devices.list?.allowed) === "refused");
+  const [onceFor, setOnceFor] = useState<string>();
+  const once = Boolean(answering) && onceFor === answering?.id;
+  const setOnce = (on: boolean) => setOnceFor(on ? answering?.id : undefined);
   const prompt = usePromptDraft(edited);
   const { text: draft, tokens, field } = prompt;
   const [menu, setMenu] = useState<{ view: "root" | "connection"; limited: boolean } | { view: "manage" }>();
@@ -913,7 +904,10 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   useEffect(() => { if (!privateThread || atEnd.current) end.current?.scrollIntoView?.({ block: "end" }); }, [last?.parts.length, last?.run.answer.length, last?.run.state, last?.ask, conversation.turns.length, conversation.pending, privateThread?.notices.at(-1)?.id]);
   const open = new Set(active.resolved?.resources.map((entry) => entry.ref.id) ?? []);
   const driveSelection = !store.personal && !conversation.binding && active.provider === providerId("drive", "documents");
-  const unavailable = Boolean(available) || (!going && driveSelection && !hasDriveDocuments(active.resolved));
+  // Chosen sources and files go to the organization's model, which is given them under their own checks.
+  const scopedTurn = limited || driveSelection || documents.length > 0;
+  const barred = Boolean(answering) && !going && (scopedTurn || once ? Boolean(organizationOff) : Boolean(answering && obstacle(answering, devices.list?.allowed)));
+  const unavailable = closed || (!going && driveSelection && !hasDriveDocuments(active.resolved));
   const blocked = unavailable || Boolean(conversation.pending);
   const uploads = appById("drive")?.draftUploads;
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
@@ -1211,10 +1205,15 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   // How often the composer itself sent: the voice input is made anew then, see below.
   const [sends, setSends] = useState(0);
   const canSendAttachments = !going && readyAttachments.length > 0;
-  const canSubmit = !tooManySources && !projectConflict && !blocked && !submitting && !hasUploadingAttachments && (!going || !attachments.length) && (Boolean(draft.trim()) || canSendAttachments) && (going || turnSources.ready);
+  const canSubmit = !tooManySources && !projectConflict && !blocked && !barred && !submitting && !hasUploadingAttachments && (!going || !attachments.length) && (Boolean(draft.trim()) || canSendAttachments) && (going || turnSources.ready);
   const deliver = (text: string, input: PromptInput, action?: SurfaceAction, sources = selection) => {
     if (blocked || submitting || hasUploadingAttachments || tooManySources || projectConflict || (going && projects.length)) return false;
     if (attachments.length && (going || action)) return false;
+    if (barred && !action) {
+      // The line over the composer says why. The computer may be back since the page last heard of it.
+      void loadDevices(true);
+      return false;
+    }
     const outgoingAttachments = !going && !action && readyAttachments.length ? readyAttachments : undefined;
     const effectiveText = text.trim() ? text : (outgoingAttachments ? t("copilot.attachments.defaultPrompt") : "");
     if (!effectiveText.trim()) return false;
@@ -1248,15 +1247,26 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
           if (generation !== store.generation || !attachmentsRef.current.some(entry => entry.key === item.key)) return;
         }
         const sent = await say(effectiveText, input, reference ? "referenceDocuments" : undefined, reference ? active.generation : undefined, {
-          attachments: outgoingAttachments, ...(currentDoc && documents.length && !driveSelection ? { documents } : {}),
+          attachments: outgoingAttachments, ...(currentDoc && documents.length && !driveSelection ? { documents } : {}), organization: once,
         });
         if (sent && store.generation === generation) {
+          setOnceFor(undefined);
           settleVoice();
           prompt.reset("");
           clearAttachments();
           setDictated(false);
           if (currentDoc && documents.length) setSources(undefined);
         }
+        requestAnimationFrame(prompt.focus);
+      });
+      return true;
+    }
+    if (answering && !action && !going && !scopedTurn) {
+      // The computer can have gone away since the page last heard of it. What was written stays until it was taken.
+      const generation = store.generation;
+      void requests.run("send", async () => {
+        const sent = await say(effectiveText, input, undefined, undefined, { organization: once });
+        if (sent && store.generation === generation) { setOnceFor(undefined); resetComposer(""); }
         requestAnimationFrame(prompt.focus);
       });
       return true;
@@ -1395,6 +1405,8 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
     if (key === "summarizeFile" && !["base", "board", "slide", "doc", "smartdoc", "sheet", "pdf"].includes(active.resolved?.resources[0]?.kind ?? "")) return;
     return action?.action;
   }
+  // What only the organization's model can do is not offered where it has none.
+  const offeredSuggestions = organizationOff ? suggestions.filter(key => !shortcut(key)) : suggestions;
   const first = who?.principal?.user.name.split(" ")[0];
   const voiceSelection: RunSourceSelection[] = going ? [] : selection.map(item =>
     item.kind === "project" ? { kind: "project", projectId: item.projectId, linkedSince: item.linkedSince } : item);
@@ -1593,8 +1605,8 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !attachments.length && !store.personal && (!showLimited || !!currentProject) && suggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
-          {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>
+        {!blocked && !attachments.length && !store.personal && (!showLimited || !!currentProject) && offeredSuggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+          {offeredSuggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" disabled={barred && !shortcut(key)} onClick={() => send(suggestion(key), "text", shortcut(key))}>
             {suggestion(key)}</button>)}
         </div>}
         {!blocked && !showLimited && !!pageStarters?.actions.length && <div className="cp-suggestions">
@@ -1630,19 +1642,19 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         <p className="cp-prompt">{conversation.pending.prompt}</p>
         <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>
       </article>}
-      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && inlineDocument(active.resolved) && active.resolved?.resources[0]?.may.edit && <div className="cp-suggestions">
+      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && !organizationOff && inlineDocument(active.resolved) && active.resolved?.resources[0]?.may.edit && <div className="cp-suggestions">
         <button type="button" className="cp-chip" onClick={() => {
           if (last?.run.id) void recordImplicitFeedbackSignal(last.run.id, "regenerated", "copilot_answer");
           send(t("copilot.suggest.inlineDocumentSummary"), "text", "inlineDocumentSummary");
         }}>{t("copilot.doc.refreshSummary")}</button>
       </div>}
-      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && chatShortcuts.length > 0 && <div className="cp-suggestions">
+      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && !organizationOff && chatShortcuts.length > 0 && <div className="cp-suggestions">
         {chatShortcuts.map(key => <button key={key} type="button" className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>{suggestion(key)}</button>)}
       </div>}
       <div ref={end}/>
     </div>
-    {available && <p className="cp-unavailable" role="alert" data-off={setupNeeded || undefined}>
-      <strong>{t("copilot.unavailable")}</strong> {available.reason}
+    {closed && organizationOff && (!ownPrograms || devices.list || devices.error) && <p className="cp-unavailable" role="alert" data-off={setupNeeded || undefined}>
+      <strong>{t("copilot.unavailable")}</strong> {organizationOff.reason}
     </p>}
     {conversation.error && <p className="cp-error" role="alert">{conversation.error}
       <button type="button" aria-label={t("copilot.dismiss")} title={t("copilot.dismiss")} onClick={dismissError}><X size={18}/></button></p>}
@@ -1653,8 +1665,8 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
       <p className="cp-tidy-said" role="status">{t("copilot.tidy.proposal")} <q>{proposal.said}</q></p>
       <button type="button" className="cp-tidy-undo" onClick={undoTidy}>{t("copilot.tidy.undo")}</button>
     </div>}
-    {pageAction ?? (mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>)}
-    {currentDoc && !blocked && !going && <DocumentSources key={currentDoc} current={currentDoc} selected={documents}
+    {pageAction ?? (mailbox && !blocked && !going && !organizationOff && <MailboxQuestion key={mailbox} mailbox={mailbox}/>)}
+    {currentDoc && !blocked && !going && !organizationOff && <DocumentSources key={currentDoc} current={currentDoc} selected={documents}
       onChange={ids => setSources({ generation: active.generation, ids })}/>}
     {scheduler.view}
     {offerSources && Manager && <Suspense fallback={<LoadingBar placement="dialog"/>}>
@@ -1695,6 +1707,8 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
       </div>}
       {!showLimited && ((previousRun && exitAfter === previousRun.id) || leftProject) &&
         <div className="cp-project-scope" role="status">{t("copilot.project.workspace")}</div>}
+      {answering && devices.list && !closed && !going && <AnswererLine list={devices.list} main={answering} once={once} scoped={scopedTurn}
+        organizationOff={Boolean(organizationOff)} setOnce={setOnce}/>}
       {tools && following && createPortal(
         <PageTools active={active} showTarget={showTarget} disabled={sourceDisabled} pin={source => { tools.close(); store.pin(source); }}/>,
         tools.menu)}
@@ -1729,7 +1743,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
           removeAttachment(item.key);
           void uploadLocalFiles([item.file]);
         }}/>
-        <PromptField draft={prompt} label={promptLabel} disabled={unavailable || ((limited || !!attachments.length) && submitting)}
+        <PromptField draft={prompt} label={promptLabel} disabled={unavailable || ((limited || !!attachments.length || (!!answering && !going)) && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
           onKeyDown={keys} onPaste={handlePaste} onBlur={mention.close}/>
         <div className="cp-composer-bar">
@@ -1757,6 +1771,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
               drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}
               manage={() => setMenu({ view: "manage" })}/>}
           </div>
+          {answering && devices.list && !closed && !scopedTurn && !once && <Answerer list={devices.list} main={answering} disabled={submitting}/>}
           {!blocked && (privateThread ? privateRecorder : <Suspense fallback={null}>
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>
           </Suspense>)}

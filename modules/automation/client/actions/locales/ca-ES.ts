@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Prepara la carpeta de Drive per desar els fitxers pujats al xat.",
   "flows.actionDescription.chat.voice.get": "Obté l’enregistrament d’un missatge de veu accessible.",
   "flows.actionDescription.chat.voice.send": "Envia l’enregistrament com a missatge de veu a la conversa.",
+  "flows.actionDescription.chat.style.get": "Consulta l’estil dels missatges de la persona actual: bafarades, costat dels seus missatges, posició del menú, com es mostren noms i hores, qui l’ha definit i si la persona el pot canviar.",
+  "flows.actionDescription.chat.style.update": "Canvia l’estil dels missatges de la persona actual a tots els dispositius: un estil complet, opcions soltes o de nou l’estil heretat. Es rebutja si l’organització no permet la tria personal.",
   "flows.actionDescription.contacts.addressbook.resolve": "Obté les dades de contacte completes a partir de persones, grups, agents, etiquetes o adreces de correu.",
   "flows.actionDescription.contacts.addressbook.search": "Cerca al directori de l’organització i als contactes per suggerir resultats mentre escrius.",
   "flows.actionDescription.contacts.batch.create": "Afegeix diversos contactes revisats a la llibreta d’adreces alhora.",

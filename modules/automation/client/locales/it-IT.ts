@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Abilità pubblicata",
   "flows.event.copilot.skill.shared": "Abilità condivisa",
   "flows.event.copilot.skill.unpublished": "Pubblicazione dell’abilità annullata",
+  "flows.event.copilot.device.asked": "Un agente su un computer personale ha ricevuto una richiesta",
+  "flows.event.copilot.device.changed": "Un agente su un computer personale è cambiato",
   "flows.event.drive.ai.organized": "Piano di riordino dell’assistente di Drive applicato",
   "flows.event.drive.approval.completed": "Procedura di approvazione del file completata",
   "flows.event.drive.approval.decided": "Decisione presa in una fase di approvazione del file",

@@ -2,11 +2,11 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CopilotRepository } from "@open-workspace/copilot-server/repository";
 import type {
   StoredActivity, StoredDailyBriefing, StoredFailure, StoredGem,
-  StoredInboxItem, StoredNotice, StoredResearchReport, StoredSkill, StoredWork,
+  StoredDeviceMessage, StoredInboxItem, StoredNotice, StoredResearchReport, StoredSkill, StoredWork,
 } from "@open-workspace/copilot-server/repository";
 import {
-  activityValues, agentColumns, agentRow, agentValues, bodyOf, dailyBriefingValues, failureValues, gemValues, inboxValues, noteRow, placeMemoryColumns, placeMemoryRow, placeMemoryValues, researchReportValues, runColumns, runRow, runValues, sessionRow, sessionValues, skillStateRow, skillValues, workValues,
-  type AgentRow, type BodyRow, type NoteRow, type PlaceMemoryRow, type RunRow, type SessionRow, type SkillStateRow,
+  activityValues, agentColumns, agentRow, agentValues, bodyOf, dailyBriefingValues, deviceBody, deviceRow, deviceTaskBody, deviceTaskRow, failureValues, gemValues, inboxValues, noteRow, placeMemoryColumns, placeMemoryRow, placeMemoryValues, researchReportValues, runColumns, runRow, runValues, sessionRow, sessionValues, skillStateRow, skillValues, workValues,
+  type AgentRow, type BodyRow, type DeviceRow, type DeviceTaskRow, type NoteRow, type PlaceMemoryRow, type RunRow, type SessionRow, type SkillStateRow,
 } from "../schema/copilot.ts";
 import { repositoryOf, type PostgresDatabase } from "./database.ts";
 
@@ -223,5 +223,54 @@ export function postgresCopilot(database: PostgresDatabase): CopilotRepository {
       await on.query(`INSERT INTO copilot_daily_briefings (workspace_id, id, user_id, day, created_at, body) VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (workspace_id, id) DO UPDATE SET day = excluded.day, body = excluded.body`, dailyBriefingValues(entry));
     },
+    devices: async (on, workspace, person) => (await on.query<DeviceRow>(
+      "SELECT seen_at, body FROM copilot_devices WHERE workspace_id = $1 AND person_id = $2 ORDER BY created_at, id", [workspace, person])).rows.map(deviceRow),
+    device: async (on, workspace, id) => {
+      const row = (await on.query<DeviceRow>("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = $1 AND id = $2", [workspace, id])).rows[0];
+      return row && deviceRow(row);
+    },
+    putDevice: async (on, entry, expectedRevision) => Boolean((expectedRevision === 0
+      ? await on.query("INSERT INTO copilot_devices (workspace_id, id, person_id, revision, created_at, seen_at, body) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING",
+        [entry.workspace, entry.id, entry.person, entry.revision, entry.createdAt, entry.seenAt ?? null, deviceBody(entry)])
+      : await on.query("UPDATE copilot_devices SET revision = $1, body = $2 WHERE workspace_id = $3 AND id = $4 AND person_id = $5 AND revision = $6",
+        [entry.revision, deviceBody(entry), entry.workspace, entry.id, entry.person, expectedRevision])).rowCount),
+    async seeDevice(on, workspace, id, at) {
+      await on.query("UPDATE copilot_devices SET seen_at = $1 WHERE workspace_id = $2 AND id = $3", [at ?? null, workspace, id]);
+    },
+    removeDevice: async (on, workspace, person, id) => Boolean((await on.query(
+      "DELETE FROM copilot_devices WHERE workspace_id = $1 AND id = $2 AND person_id = $3", [workspace, id, person])).rowCount),
+    async addDeviceTask(on, entry) {
+      await on.query("INSERT INTO copilot_device_tasks (workspace_id, id, device_id, state, attempt, created_at, contact_at, ended_at, body) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        [entry.workspace, entry.id, entry.device, entry.state, entry.attempt ?? null, entry.createdAt, entry.contactAt, entry.endedAt ?? null, deviceTaskBody(entry)]);
+    },
+    deviceTask: async (on, workspace, id) => {
+      const row = (await on.query<DeviceTaskRow>("SELECT contact_at, body FROM copilot_device_tasks WHERE workspace_id = $1 AND id = $2", [workspace, id])).rows[0];
+      return row && deviceTaskRow(row);
+    },
+    waitingDeviceTasks: async (on, workspace, id) => (await on.query<DeviceTaskRow>(
+      "SELECT contact_at, body FROM copilot_device_tasks WHERE workspace_id = $1 AND device_id = $2 AND state = 'waiting' ORDER BY created_at, id", [workspace, id])).rows.map(deviceTaskRow),
+    recentDeviceTasks: async (on, workspace, id, limit) => (await on.query<DeviceTaskRow>(
+      "SELECT contact_at, body FROM copilot_device_tasks WHERE workspace_id = $1 AND device_id = $2 ORDER BY created_at DESC, id DESC LIMIT $3", [workspace, id, limit])).rows.map(deviceTaskRow),
+    changeDeviceTask: async (on, entry, from, attempt) => Boolean((await on.query(
+      `UPDATE copilot_device_tasks SET state = $1, attempt = $2, contact_at = $3, ended_at = $4, body = $5
+        WHERE workspace_id = $6 AND id = $7 AND state = $8 AND attempt IS NOT DISTINCT FROM $9::text`,
+      [entry.state, entry.attempt ?? null, entry.contactAt, entry.endedAt ?? null, deviceTaskBody(entry), entry.workspace, entry.id, from, attempt ?? null])).rowCount),
+    async touchDeviceTask(on, workspace, id, at) {
+      await on.query("UPDATE copilot_device_tasks SET contact_at = $1 WHERE workspace_id = $2 AND id = $3", [at, workspace, id]);
+    },
+    async addDeviceMessages(on, workspace, task, side, messages) {
+      for (const { seq, message } of messages) {
+        await on.query(`INSERT INTO copilot_device_messages (workspace_id, task_id, side, seq, body)
+          SELECT $1, $2, $3, $4::integer, $5 FROM copilot_device_tasks WHERE workspace_id = $1 AND id = $2 ON CONFLICT DO NOTHING`, [workspace, task, side, seq, JSON.stringify(message)]);
+      }
+    },
+    deviceMessages: async (on, workspace, task, side, after, limit) => (await on.query<{ seq: number; body: string }>(
+      "SELECT seq, body FROM copilot_device_messages WHERE workspace_id = $1 AND task_id = $2 AND side = $3 AND seq > $4 ORDER BY seq LIMIT $5", [workspace, task, side, after, limit]))
+      .rows.map((row): StoredDeviceMessage => ({ seq: Number(row.seq), message: JSON.parse(row.body) })),
+    async removeDeviceMessages(on, workspace, task) {
+      await on.query("DELETE FROM copilot_device_messages WHERE workspace_id = $1 AND task_id = $2", [workspace, task]);
+    },
+    purgeDeviceTasks: async (on, workspace, before) => (await on.query(
+      "DELETE FROM copilot_device_tasks WHERE workspace_id = $1 AND COALESCE(ended_at, contact_at) < $2", [workspace, before])).rowCount ?? 0,
   }, { lock: "copilot" });
 }

@@ -211,6 +211,8 @@ export default {
   "flows.event.copilot.agent.resumed": "个人智能体已恢复运行",
   "flows.event.copilot.agent.stopped": "个人智能体已停止",
   "flows.event.copilot.briefing.created": "简报已创建",
+  "flows.event.copilot.device.asked": "个人电脑上的智能体收到一轮任务",
+  "flows.event.copilot.device.changed": "个人电脑上的智能体有变化",
   "flows.event.copilot.feedback.submitted": "助手反馈已提交",
   "flows.event.copilot.feedbackRequest.ended": "反馈请求已结束",
   "flows.event.copilot.feedbackRequest.started": "反馈请求已启动",

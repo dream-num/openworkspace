@@ -211,6 +211,8 @@ export default {
   "flows.event.copilot.agent.resumed": "Personal agent resumed",
   "flows.event.copilot.agent.stopped": "Personal agent stopped",
   "flows.event.copilot.briefing.created": "Briefing created",
+  "flows.event.copilot.device.asked": "An agent on a personal computer was given a turn",
+  "flows.event.copilot.device.changed": "An agent on a personal computer changed",
   "flows.event.copilot.feedback.submitted": "Assistant feedback submitted",
   "flows.event.copilot.feedbackRequest.ended": "Feedback request ended",
   "flows.event.copilot.feedbackRequest.started": "Feedback request started",

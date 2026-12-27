@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "پوشهٔ Drive را برای ذخیرهٔ فایل‌های بارگذاری‌شده در گفتگو آماده می‌کند.",
   "flows.actionDescription.chat.voice.get": "صدای ضبط‌شدهٔ یک پیام صوتی در دسترس را دریافت می‌کند.",
   "flows.actionDescription.chat.voice.send": "صدای ضبط‌شده را به‌صورت پیام صوتی در گفتگو می‌فرستد.",
+  "flows.actionDescription.chat.style.get": "سبک پیام‌های کاربر فعلی را می‌خواند: حباب‌ها، سمت پیام‌های خودش، جای منو، نمایش نام‌ها و زمان‌ها، اینکه چه کسی آن را تعیین کرده و آیا کاربر می‌تواند تغییرش دهد.",
+  "flows.actionDescription.chat.style.update": "سبک پیام‌های کاربر فعلی را در همهٔ دستگاه‌ها تغییر می‌دهد: یک سبک کامل، گزینه‌های جداگانه یا بازگشت به سبک ارث‌برده. اگر سازمان انتخاب شخصی را مجاز نداند، رد می‌شود.",
   "flows.actionDescription.contacts.addressbook.resolve": "اطلاعات کامل تماس را از روی افراد، گروه‌ها، عامل‌ها، برچسب‌ها یا نشانی‌های ایمیل می‌یابد.",
   "flows.actionDescription.contacts.addressbook.search": "برای پیشنهاد هنگام تایپ، فهرست سازمان و دفترچهٔ نشانی را هم‌زمان جستجو می‌کند.",
   "flows.actionDescription.contacts.batch.create": "چند مخاطب بررسی‌شده را یکجا به دفترچهٔ نشانی می‌افزاید.",

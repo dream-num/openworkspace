@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   actDecisions, agentColors, agentPersonaIds, agentRuleKeys, agentShapes, appAccesses, autonomyLevels,
-  delegationRulings, failureKinds, noticeSteps, projectAlertKinds, stepOutcomes, wakeIntervalMinutes, workStates,
+  delegationRulings, deviceActs, deviceProblems, deviceReaches, failureKinds, noticeSteps, projectAlertKinds, stepOutcomes, wakeIntervalMinutes, workStates,
 } from "@open-workspace/copilot-contracts";
 import { configLayers } from "@open-workspace/core/configuration";
 import { notebookNoteKinds } from "@open-workspace/core/knowledge";
@@ -12,6 +12,7 @@ import { taskStates } from "@open-workspace/core/task";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { readSkillMarkdown, SKILL_LIMITS, skillProblem, skillTemplateCategories, type SkillProblemMessage } from "@open-workspace/core/skills";
 import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
+import { knownEfforts, obstacles } from "./device-choice.ts";
 import { reviewReason } from "./review-reasons.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
@@ -56,6 +57,28 @@ test("every language names Copilot reminders, next steps, outcomes, agent appear
   for (const { tag } of interfaceLanguages) {
     const catalog = await catalogFor(tag);
     for (const id of ids) assert.ok(catalog[id], tag + " " + id);
+  }
+});
+
+test("a program on a person's computer has words for every state, question and choice in both languages (GLB-021)", async () => {
+  await loadMessageRuntime();
+  const values = { name: "Codex", computer: "Mac mini" };
+  const ids = [
+    ...[...obstacles, ...deviceProblems].map(why => "copilot.device.blocked." + why),
+    ...deviceActs.map(kind => "copilot.device.act." + kind),
+    ...deviceReaches.flatMap(reach => ["copilot.device.reach." + reach, "copilot.device.rule.reach." + reach]),
+    ...knownEfforts.map(effort => "copilot.device.effort." + effort),
+  ];
+  for (const id of ids) {
+    const texts = ([["en-US", english], ["zh-CN", chinese]] as const).map(([locale, catalog]) => formatMessage(locale, catalog[id as keyof typeof catalog], values));
+    for (const text of texts) assert.ok(text && !text.includes("{"), id);
+    assert.notEqual(texts[0], texts[1], id);
+  }
+  // A person who is refused has to know what it is about: an offline computer, and otherwise which program on it.
+  for (const [locale, catalog] of [["en-US", english], ["zh-CN", chinese]] as const) for (const why of obstacles) {
+    const text = formatMessage(locale, catalog[`copilot.device.blocked.${why}`], values);
+    assert.match(text, /Mac mini/, why);
+    if (why !== "offline") assert.match(text, /Codex/, why);
   }
 });
 

@@ -1200,7 +1200,10 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
     return deployment || organizationSearchSettings.includes(key) || !searchSettings.includes(key);
   }).map(setting => setting === selected && ocrMode !== setting.effective.value && legacy
     ? { ...setting, effective: { ...setting.effective, value: ocrMode, source: legacy.effective.source } } : setting);
-  const listed = searchable.filter(setting => settingGroup(setting.module) === settingGroup(module) && !minuteFallbacks.has(setting.key));
+  // Copilot draws one of its settings itself, wherever the console would draw its generated field.
+  const agentPrograms = contributedPages.find(entry => `#/admin/p/${entry.id}` === "#/admin/p/copilot.devices");
+  const listed = searchable.filter(setting => settingGroup(setting.module) === settingGroup(module) && !minuteFallbacks.has(setting.key)
+    && !agentPrograms?.managedSettings?.includes(setting.key));
   const results = words ? searchable.filter(setting => matchesSetting(setting, locale, words)) : [];
   // `#/admin/p/<id>` is a page of the console's own or a module's; `#/admin/<module>` a module's settings.
   const rawPageId = module === "p" ? routePath.split("/")[3] ?? "" : module === "projects" ? settingsPageOf(module) : "";
@@ -1328,6 +1331,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
               adminPrivilegeIds.modelsConnectionsManage, adminPrivilegeIds.modelsBudgetManage, adminPrivilegeIds.modelsFeaturesManage,
             ].every(privilege => holdsPrivilege(grants, privilege))}/>
           </div>
+          {agentPrograms && <agentPrograms.Page route=""/>}
         </>}
         {module === "localization" && <>
           <p className="ad-lead">{t("admin.preferencesLead")}</p>
@@ -1391,7 +1395,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
           <span>{sectionName(entry.section)}</span>{name(entry)}<ChevronRight size={18}/>
         </a></li>)}
       </ul>}
-      {results.map(setting => <SettingRow key={`${setting.key}:${setting.own?.version ?? 0}`}
+      {results.map(setting => agentPrograms?.managedSettings?.includes(setting.key) ? <agentPrograms.Page key={setting.key} route=""/> : <SettingRow key={`${setting.key}:${setting.own?.version ?? 0}`}
         setting={setting} context={moduleName(settingGroup(setting.module))} onSaved={load} workspace={principal?.workspace?.id}
         page={module || "settings"} onSelect={setFocusedSetting}/>)}
       {!results.length && !matches.length && <p className="ad-message" role="status">{t("admin.noSettings")}</p>}

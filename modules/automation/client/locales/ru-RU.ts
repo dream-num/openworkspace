@@ -1095,6 +1095,8 @@ export default {
   "flows.event.copilot.skill.published": "Навык опубликован",
   "flows.event.copilot.skill.shared": "Навык предоставлен другим пользователям",
   "flows.event.copilot.skill.unpublished": "Навык снят с публикации",
+  "flows.event.copilot.device.asked": "Агент на личном компьютере получил задание",
+  "flows.event.copilot.device.changed": "Агент на личном компьютере изменился",
   "flows.event.drive.ai.organized": "Применён план упорядочения от помощника Диска",
   "flows.event.drive.approval.completed": "Согласование файла завершено",
   "flows.event.drive.approval.decided": "Принято решение на этапе согласования файла",

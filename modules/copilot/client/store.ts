@@ -8,8 +8,9 @@ import { describeSurface, surfaceDraftTarget, surfaceGeneration, type SurfaceDes
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { requestOperations } from "@open-workspace/core/request";
 import { CONTEXT_PROTOCOL, type ContextEnvelope } from "@open-workspace/core/surface";
-import { IDENTITY_CONTEXT, SETUP_CONTEXT, setupContext, runEventsRoute, documentPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type DocumentPassage, type PromptInput, type RunAsk, type RunAttachment, type RunSourceSelection, type RunEvent, type RunStep, type RunView, type SessionView } from "@open-workspace/copilot-contracts";
+import { IDENTITY_CONTEXT, SETUP_CONTEXT, setupContext, runEventsRoute, documentPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type DocumentPassage, type PromptInput, type DeviceStart, type RunAsk, type RunAttachment, type RunSourceSelection, type RunEvent, type RunStep, type RunView, type SessionView } from "@open-workspace/copilot-contracts";
 import { capability } from "./availability";
+import { answeringDevice, loadDevices } from "./device-store";
 import { answered, recheckSpokenSource, stopReading } from "./speech";
 import { historyBinding, matchesPage, rememberPin, summarySession, type Binding } from "./conversation-context";
 import { visibleAnswers } from "./visible-answers";
@@ -189,7 +190,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
    * its next step. A prompt that was said goes the same way as a typed one, with the same context (VOI-020, VOI-021);
    * `input` only tells the conversation to show it as spoken.
    */
-  async function say(prompt: string, input: PromptInput = "text", action?: SurfaceAction, checkedGeneration?: number, options?: { documents?: string[]; sourceSelection?: RunSourceSelection[]; attachments?: RunAttachment[]; summarizeAttachment?: boolean; refresh?: boolean }) {
+  async function say(prompt: string, input: PromptInput = "text", action?: SurfaceAction, checkedGeneration?: number, options?: { documents?: string[]; sourceSelection?: RunSourceSelection[]; attachments?: RunAttachment[]; summarizeAttachment?: boolean; refresh?: boolean; /** The person asked for the organization's model, for this message. */ organization?: boolean }) {
     const text = prompt.trim();
     const summaryRequest = options?.summarizeAttachment;
     if (state.opening && !summaryRequest) return;
@@ -216,6 +217,8 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       set({ ...state, error: undefined, pending: { prompt: text, attachments } });
       const setup = setupContext(state.turns[0]?.run.context?.providerId)
         ?? (mode === "identity" ? IDENTITY_CONTEXT : mode === "setup" ? SETUP_CONTEXT : undefined);
+      // A shortcut of an app, chosen sources and the setup have instructions and checks that only the organization's model is given.
+      const device = personal || setup || action || sourceSelection || summaryRequest || options?.organization ? undefined : await answeringDevice();
       const draftTarget = action === "draftChatReply" ? surfaceDraftTarget() : undefined;
       // A question limited to chosen sources must never include the open app.
       const fixed = !action || options?.refresh ? state.binding?.surface : undefined;
@@ -258,6 +261,13 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const shortcut = purpose ? { [purpose.field]: purpose.action } : {};
       const run = personal ? await callCapability<RunView>("copilot.personal.start", {
         prompt: text, memberTicket: personal.memberTicket, ...(session && { session }),
+      }) : device ? await callCapability<RunView>("copilot.device.start", {
+        prompt: text, device: device.id, ...(session && { session }), ...(context && { context }),
+        ...(attachments && { attachments: attachments.map(item => item.id) }),
+      } satisfies DeviceStart).catch((failure: unknown) => {
+        // The computer went away or was refused since the page last heard of it.
+        void loadDevices(true);
+        throw failure;
       }) : await callCapability<RunView>("copilot.run.start", {
         prompt: text,
         ...how,

@@ -291,6 +291,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "Bereitet den Drive-Ordner für im Chat hochgeladene Dateien vor.",
   "flows.actionDescription.chat.voice.get": "Ruft die Aufnahme einer zugänglichen Sprachnachricht ab.",
   "flows.actionDescription.chat.voice.send": "Sendet die Aufnahme als Sprachnachricht in der Unterhaltung.",
+  "flows.actionDescription.chat.style.get": "Zeigt den Nachrichtenstil der aktuellen Person: Sprechblasen, Seite der eigenen Nachrichten, Position des Menüs, Anzeige von Namen und Uhrzeiten, wer ihn festgelegt hat und ob die Person ihn ändern darf.",
+  "flows.actionDescription.chat.style.update": "Ändert den Nachrichtenstil der aktuellen Person auf allen Geräten: ein ganzer Stil, einzelne Angaben oder wieder der übernommene Stil. Wird abgelehnt, wenn die Organisation keine eigene Wahl erlaubt.",
   "flows.actionDescription.contacts.addressbook.resolve": "Ermittelt vollständige Kontaktdaten für Personen, Gruppen, Agenten, Labels oder E-Mail-Adressen.",
   "flows.actionDescription.contacts.addressbook.search": "Durchsucht Organisationsverzeichnis und Adressbuch für Eingabevorschläge.",
   "flows.actionDescription.contacts.batch.create": "Fügt mehrere geprüfte Kontakte auf einmal zum Adressbuch hinzu.",

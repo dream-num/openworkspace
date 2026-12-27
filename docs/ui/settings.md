@@ -30,6 +30,8 @@ Both interface packs use a single surface up to 360px wide, with an 8px inset an
 
 **AI assistant** groups peer links for Agent profile, Instructions & style, Memory, Background work, Permissions & approvals, Activity log and Voice & speech. Skills appears when models are available. **Apps & connections** groups Shared agents, Connections, Workspace apps and Model service according to the current account's access. Each link changes the content in the same settings shell. The mobile drawer closes on selection.
 
+**Agents on your computers** stands under the organization's model in Model service. It appears when the organization allows it or while something is connected. Without a connection it is one line and a button that opens the same place in the desktop client. Each connected program is a card up to 640px wide with its computer, folder and state, then its switches: use it as the assistant, let the assistant hand it work, start it from the web and the phone, change files, and run commands that use the network and the sign-ins of that computer. What allows a program more is turned on only at its own computer, and the line under the switch says so. Taking it back, renaming the computer and removing the connection work from any device.
+
 **Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. The Pending changes link in Permissions & approvals opens this queue. When Ask is unavailable, it opens the review page for outside agents directly. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.
 
 ## Reference review
