@@ -434,6 +434,11 @@ test("Slides pastes plain text and an image separately from the same clipboard c
 test("PDF Find uses the search panel and matches text on the page", async ({ page }) => {
   await blank(page, "PDF");
   await page.getByRole("button", { name: "Text box", exact: true }).click();
+  // The new box hears no keys before it has finished loading, and nothing says when it does.
+  await expect(page.locator("[data-pdf-docs-text-editor]")).toBeVisible();
+  await saved(page, 30_000);
+  await expect(page.locator('[data-u-comp="editor"][contenteditable="true"]:focus')).toBeAttached();
+  await page.waitForTimeout(300);
   await page.keyboard.type("Find this text");
   await page.mouse.click(690, 710);
   await menu(page, "Edit", "Find");
