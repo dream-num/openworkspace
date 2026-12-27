@@ -4,7 +4,7 @@ use crate::{Drive, file::File};
 use gpui::{
     AppContext, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{WindowExt, button::Button, button::ButtonVariants, radio::Radio};
+use gpui_component::{WindowExt, button::Button, button::ButtonVariants};
 use ows_api::notifications::{
     SubscriptionGet, SubscriptionGetInput, SubscriptionSet, SubscriptionSetInput,
 };
@@ -13,6 +13,7 @@ use ows_ui::{
     fields::{hint, problem},
     open,
     parts::{Waits, bare, button, column, row, toast},
+    radio::Radio,
 };
 
 const COMMENTS: [&str; 3] = ["all", "yours", "none"];

@@ -10,7 +10,6 @@ use gpui_component::{
     Disableable, Selectable,
     checkbox::Checkbox,
     input::{InputEvent, InputState},
-    radio::Radio,
     scroll::ScrollableElement,
 };
 use ows_ui::{
@@ -20,6 +19,7 @@ use ows_ui::{
         Ask, Worded, button, column, icon_button, input, quiet, row, small_button, symbol, tonal,
     },
     people::person,
+    radio::Radio,
 };
 use std::{
     collections::{BTreeSet, HashSet},

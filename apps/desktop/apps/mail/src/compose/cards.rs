@@ -10,10 +10,7 @@ use super::{
 };
 use crate::known::Reader;
 use gpui::{AppContext, Context, Div, Render, SharedString, Window, div, prelude::*, px};
-use gpui_component::{
-    button::ButtonVariants,
-    radio::{Radio, RadioGroup},
-};
+use gpui_component::button::ButtonVariants;
 use ows_api::mail::{CardCheck, CardCheckInput, CardCheckOutput};
 use ows_client::{
     CallError,
@@ -23,6 +20,7 @@ use ows_ui::{
     Answer, Calls, Named, Paints, Words, kind,
     parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
     pick::{choice_button, small_choice_button},
+    radio::{Radio, RadioGroup},
 };
 use picker::Picker;
 use serde::Deserialize;

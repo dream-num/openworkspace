@@ -6,6 +6,7 @@ use crate::{
     look::Paints,
     parts::{Ask, Named, area, button, column, glyph, input, quiet, row, switch, symbol},
     pick::{Day, People, Someone, choice_field},
+    radio::Radio,
     work::{self, Found, found},
     workspace::{Calls, Words, Workspace},
 };
@@ -19,7 +20,6 @@ use gpui_component::{
     checkbox::Checkbox,
     date_picker::DatePickerState,
     input::{InputState, TextareaState},
-    radio::Radio,
     scroll::ScrollableElement,
     spinner::Spinner,
 };

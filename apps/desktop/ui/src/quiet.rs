@@ -6,16 +6,13 @@ use crate::{
     Calls, Named, Paints, When, Words, Workspace,
     parts::{Ask, Worded, column, quiet, row, small_button},
     pick::{Day, date_field, time_button},
+    radio::{Radio, RadioGroup},
     when::Clock,
 };
 use gpui::{
     App, Context, Entity, EntityId, Global, Render, SharedString, Task, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, WindowExt,
-    date_picker::DatePickerState,
-    radio::{Radio, RadioGroup},
-};
+use gpui_component::{Disableable, WindowExt, date_picker::DatePickerState};
 use jiff::civil::{Date, Time};
 use ows_api::notifications::{
     AttentionPreferencesGet, AttentionPreferencesGetInput, AttentionPreferencesUpdate,
@@ -290,7 +287,7 @@ impl Render for Asking {
                     .children(radios)
                     .selected_index(self.chosen)
                     .disabled(self.busy)
-                    .on_change(cx.listener(|this, at: &usize, _, cx| {
+                    .on_click(cx.listener(|this, at: &usize, _, cx| {
                         (this.chosen, this.problem) = (Some(*at), None);
                         cx.notify();
                     })),

@@ -12,7 +12,6 @@ use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
-    radio::Radio,
 };
 use ows_api::Value;
 use ows_ui::{
@@ -21,6 +20,7 @@ use ows_ui::{
     money::number,
     parts::{button, column, glyph, input, pointed, quiet, row, tiny_icon_button},
     pick::{Day, choice_field},
+    radio::Radio,
 };
 
 /// A field that shows what cannot be written in it: a sum, or a choice of a form that is being sent.

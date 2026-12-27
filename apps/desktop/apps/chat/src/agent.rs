@@ -15,8 +15,7 @@ use gpui::{
     Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, radio::Radio,
-    scroll::ScrollableElement,
+    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, scroll::ScrollableElement,
 };
 use notes::Notes;
 use ows_api::chat;
@@ -29,6 +28,7 @@ use ows_ui::{
     },
     people::{self, Face},
     pieces::star,
+    radio::Radio,
     tip::Tip,
 };
 use questions::Questions;

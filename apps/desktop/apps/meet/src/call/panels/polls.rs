@@ -11,7 +11,6 @@ use gpui_component::{
     button::ButtonVariants,
     checkbox::Checkbox,
     input::{InputEvent, InputState},
-    radio::Radio,
 };
 use ows_api::meet::{
     PollClose, PollCloseInput, PollCreate, PollCreateInput, PollGet, PollGetInput, PollVote,
@@ -23,6 +22,7 @@ use ows_ui::{
     parts::{
         Waits, button, card, chip, column, failed, glyph, input, quiet, row, symbol, waiting_rows,
     },
+    radio::Radio,
     tip::Tip,
 };
 use std::collections::HashMap;

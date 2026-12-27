@@ -43,6 +43,7 @@ pub mod pieces;
 pub mod place;
 pub mod prose;
 pub mod quiet;
+pub mod radio;
 pub mod records;
 pub mod report;
 pub mod route;

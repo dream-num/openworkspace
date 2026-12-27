@@ -2,7 +2,6 @@
 //! and the rules of its `access-logic.ts`. Nothing is given that the person may not give, nor to whom it cannot be.
 
 use gpui::{App, Div, SharedString, div, prelude::*, px};
-use gpui_component::radio::Radio;
 use ows_api::drive::{
     FileAccessCheck, FileAccessCheckInput, FileAccessCheckOutput,
     file_access_check::{CannotOpenItem, Recipient},
@@ -12,6 +11,7 @@ use ows_ui::{
     Answer, Named, Words,
     fields::{Offer, hint, select},
     parts::{banner, column, heading, row},
+    radio::Radio,
 };
 use serde_json::{Value, json};
 use std::rc::Rc;

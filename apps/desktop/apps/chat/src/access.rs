@@ -5,16 +5,13 @@ use gpui::{
     AppContext, Context, IntoElement, ParentElement, Render, SharedString, Styled, Window, div,
     prelude::*, px,
 };
-use gpui_component::{
-    WindowExt,
-    button::ButtonVariants,
-    radio::{Radio, RadioGroup},
-};
+use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
     CallError, Calls, Named, Words,
     parts::{Waits, bare, button, column, framed, quiet, row, toast_problem},
     pick::choice_button,
+    radio::{Radio, RadioGroup},
 };
 
 const ROLES: [&str; 3] = ["viewer", "commenter", "editor"];

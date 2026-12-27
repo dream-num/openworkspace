@@ -15,13 +15,13 @@ use gpui_component::{
     button::ButtonVariants,
     checkbox::Checkbox,
     input::{InputState, TextareaState},
-    radio::Radio,
 };
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
     parts::{Ask, Worded, column, field, icon_button, input, quiet, row, small_button, symbol},
     pick::choice_button,
+    radio::Radio,
 };
 use std::collections::BTreeMap;
 
