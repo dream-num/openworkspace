@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer, type PreviewServer } from "vite";
 import react from "@vitejs/plugin-react";
@@ -66,6 +66,38 @@ function interfacePackManifestPlugin(): Plugin {
 }
 
 /**
+ * Lists where the build put the pictures of the templates, whose names carry their content's hash: `sheet/target`,
+ * `site/folio`. A client that is no page asks for `/starter-covers.json` and has them from here, instead of bringing
+ * its own copies along.
+ */
+function starterCoversPlugin(): Plugin {
+  const folders = { "modules/office/client/covers": "", "modules/sites/client/covers": "site/" };
+  const known = (path: string) => {
+    const file = path.replaceAll("\\", "/");
+    const [folder, kind] = Object.entries(folders).find(([folder]) => file.includes(`${folder}/`)) ?? [];
+    return folder && file.endsWith(".webp") ? kind + file.slice(file.indexOf(`${folder}/`) + folder.length + 1, -".webp".length) : undefined;
+  };
+  return {
+    name: "workspace-starter-covers",
+    configureServer(server) {
+      server.middlewares.use("/starter-covers.json", (_request, response) => {
+        const files = Object.keys(folders).flatMap((folder) => readdirSync(folder, { recursive: true, encoding: "utf8" }).map((file) => `${folder}/${file.replaceAll("\\", "/")}`));
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify(Object.fromEntries(files.flatMap((file) => known(file) ? [[known(file), `/${file}`]] : []))));
+      });
+    },
+    generateBundle(_options, bundle) {
+      const list: Record<string, string> = {};
+      for (const output of Object.values(bundle)) {
+        const name = output.type === "asset" ? output.originalFileNames.map(known).find(Boolean) : undefined;
+        if (name) list[name] = `/${output.fileName}`;
+      }
+      this.emitFile({ type: "asset", fileName: "starter-covers.json", source: JSON.stringify(list) });
+    },
+  };
+}
+
+/**
  * A failed import can stay in the browser's module map for the life of the page. Keep Rollup's
  * original chunk URL on first load. Only a subsequent request for a failed catalog needs a new
  * URL. The caller still controls when to retry, so a settings form can keep its unsaved fields.
@@ -108,6 +140,7 @@ export default defineConfig({
     tailwindcss(),
     { name: "workspace-embedded-pages", configureServer: serveEmbeddedEntries, configurePreviewServer: serveEmbeddedEntries },
     interfacePackManifestPlugin(),
+    starterCoversPlugin(),
     retryCatalogImports(),
   ],
   server: { proxy },

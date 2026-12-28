@@ -18,7 +18,7 @@ use ows_ui::{
     picture::picture,
     pieces::finder,
     start::{
-        Start, Starts,
+        Start, Starts, cover,
         recent::{
             File, Owner, Row, Says, Sort, draw_card, draw_layout, draw_line, draw_owner, draw_page,
             draw_sort, draw_title, rows, section_of, strip, tool, when,
@@ -271,12 +271,15 @@ impl Home {
         }
         let template = file.template_id.as_deref();
         let template = template.filter(|_| file.preview.is_none());
-        if let Some(picture) = template.and_then(|id| self.office.picture_of(id)) {
-            let picture = img(picture)
-                .size_full()
-                .rounded_t(px(7.))
-                .object_fit(ObjectFit::Cover);
-            return div().size_full().child(picture);
+        if let Some(id) = template.filter(|id| self.office.starts_with(id)) {
+            let picture = cover(kind, id, window, cx);
+            let picture = picture.flatten().map(|picture| {
+                img(picture)
+                    .size_full()
+                    .rounded_t(px(7.))
+                    .object_fit(ObjectFit::Cover)
+            });
+            return div().size_full().children(picture);
         }
         if let Some((words, colors)) = template.and_then(kinds::sample) {
             return mini::drawn(kind, margins, &cx.text(&words), Some(colors), width, cx);

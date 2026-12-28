@@ -2,7 +2,8 @@
 //! page drawn small, as `SiteMiniature` of the page draws it.
 
 use crate::start;
-use gpui::{Div, ObjectFit, Rgba, div, img, prelude::*, px, rgb};
+use gpui::{App, Div, ObjectFit, Rgba, Window, div, img, prelude::*, px, rgb};
+use ows_ui::start::cover;
 
 /// The colors of sites from the first templates there were, and of all others: the banner's and the page's.
 fn look(template: Option<&str>) -> (Rgba, Rgba) {
@@ -19,16 +20,31 @@ fn look(template: Option<&str>) -> (Rgba, Rgba) {
 
 /// Drawn as wide as `width` in a frame four to three, with these round corners above and below. A site is a light page
 /// in every look, so the colors are its own.
-pub fn drawn(template: Option<&str>, width: f32, (above, below): (f32, f32)) -> Div {
-    if let Some(picture) = template.and_then(start::picture_of) {
-        return div().size_full().child(
-            img(picture)
+pub fn drawn(
+    template: Option<&str>,
+    width: f32,
+    (above, below): (f32, f32),
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
+    let known = template.filter(|id| start::is_template(id));
+    match known.map(|id| cover(start::ABOUT.kind, id, window, cx)) {
+        Some(Some(Some(picture))) => {
+            let picture = img(picture)
                 .size_full()
                 .rounded_t(px(above))
                 .rounded_b(px(below))
-                .object_fit(ObjectFit::Cover),
-        );
+                .object_fit(ObjectFit::Cover);
+            div().size_full().child(picture)
+        }
+        // It is on its way.
+        Some(None) => div().size_full(),
+        _ => small(template, width, (above, below)),
     }
+}
+
+/// The page that is drawn small.
+pub fn small(template: Option<&str>, width: f32, (above, below): (f32, f32)) -> Div {
     let at = |size: f32| px(size * width / 160.);
     let (banner, page) = look(template);
     let part = |(left, top): (f32, f32), (wide, high): (f32, f32), color: Rgba| {

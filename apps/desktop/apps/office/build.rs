@@ -1,4 +1,4 @@
-//! Takes the templates of the page with their pictures, and the words that it says of each kind of file, so that both
+//! Takes the templates of the page, and the words that it says of each kind of file, so that both
 //! have the same and nothing is written twice. What only this client says is in `texts/`.
 
 use serde_json::{Map, Value};
@@ -65,7 +65,7 @@ fn main() {
     let templates = between(&templates, "officeStarters: Template[] = [", "\n];");
     let starters: Vec<_> = templates.lines().filter_map(starter).collect();
     assert!(starters.len() > 100, "templates.ts has no templates");
-    pictures(&starters);
+    table(&starters);
     let whole = read(&format!("{OFFICE}/templates.ts"));
     let samples = samples(&whole);
 
@@ -136,30 +136,14 @@ fn between<'a>(source: &'a str, begins: &str, ends: &str) -> &'a str {
     &rest[..rest.find(ends).unwrap_or_else(|| panic!("no {ends}"))]
 }
 
-/// Writes the table of the templates, each with the picture that the page's `starter-covers.ts` names for it.
-fn pictures(starters: &[Starter]) {
-    let covers = read(&format!("{OFFICE}/starter-covers.ts"));
-    let named: HashMap<_, _> = covers
-        .lines()
-        .filter_map(|line| {
-            let (name, rest) = line.strip_prefix("import ")?.split_once(" from \"./")?;
-            Some((name, rest.split_once('?')?.0))
-        })
-        .collect();
-    let root = fs::canonicalize(format!("{ROOT}/{OFFICE}")).unwrap();
+/// Writes the table of the templates. Their pictures stay with the workspace, which says where they are.
+fn table(starters: &[Starter]) {
     let mut table = String::from("&[\n");
     for Starter {
         kind, id, category, ..
     } in starters
     {
-        let picture = named.get(id.as_str());
-        let picture = root.join(picture.unwrap_or_else(|| panic!("{id} has no picture")));
-        println!("cargo:rerun-if-changed={}", picture.display());
-        writeln!(
-            table,
-            "({kind:?}, {id:?}, {category:?}, include_bytes!({picture:?})),"
-        )
-        .unwrap();
+        writeln!(table, "({kind:?}, {id:?}, {category:?}),").unwrap();
     }
     table.push(']');
     write("starters.rs", &table);

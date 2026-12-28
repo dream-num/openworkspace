@@ -1,7 +1,9 @@
 //! The templates over the files of an app: the product's in the groups of the administrators, and beside them the ones
 //! that the organization published. The page's `TemplateRow.tsx`.
 
-use super::{EDGE, GAP, Shown, card, eye, lines, new_mark, over_card, published::Published, sheet};
+use super::{
+    EDGE, GAP, Shown, card, cover, eye, lines, new_mark, over_card, published::Published, sheet,
+};
 use crate::{
     Calls, Loaded, Named, Paints, Route, Words, Workspace,
     cut::cut,
@@ -14,8 +16,8 @@ use crate::{
     tip::Tip,
 };
 use gpui::{
-    Anchor, AnyElement, App, AppContext, Context, Div, Entity, FontWeight, Image, Pixels,
-    SharedString, Stateful, Subscription, Window, div, prelude::*, px,
+    Anchor, AnyElement, App, AppContext, Context, Div, Entity, FontWeight, Pixels, SharedString,
+    Stateful, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     button::Button,
@@ -30,7 +32,6 @@ use ows_api::{
     },
 };
 use serde_json::{Value, json};
-use std::sync::Arc;
 
 /// Which templates administrators took out of the gallery, and the groups they made.
 pub type Groups = TemplateBuiltinGalleryOutput;
@@ -51,7 +52,6 @@ pub struct About {
 pub struct Starter {
     pub id: &'static str,
     pub category: &'static str,
-    pub picture: Arc<Image>,
 }
 
 /// How the templates of an app stand on its page.
@@ -82,7 +82,7 @@ pub trait Starts: Sized + 'static {
     }
     /// The frame a template is looked at in.
     fn look(&self, window: &Window) -> (f32, f32);
-    /// What stands for a published template as long as the workspace has no picture of it: `words` are its first ones.
+    /// What stands for a template of which the workspace has no picture: `words` are the first ones of a published one.
     fn unseen(&self, words: &str, frame: (f32, f32), cx: &App) -> Div;
     /// Reads the files again: there is a new one.
     fn made(&mut self, cx: &mut Context<Self>);
@@ -281,7 +281,7 @@ impl Start {
                 .collect();
             let rest = this.offered(view.starters(), &words, kind.as_deref(), cx);
             let rest = rest.into_iter().take(most.saturating_sub(cards.len()));
-            cards.extend(rest.map(|one| Self::draw_starter(view, one, tiles.frame, cx)));
+            cards.extend(rest.map(|one| Self::draw_starter(view, one, tiles.frame, window, cx)));
             cards
         };
         let none = cards
@@ -443,7 +443,7 @@ impl Start {
         cx: &mut Context<V>,
     ) {
         let (name, about) = view.start().said_of(one.id, cx);
-        let (frame, maker) = (view.look(window), cx.entity());
+        let (frame, maker, drawn) = (view.look(window), cx.entity(), cx.entity());
         let shown = Shown {
             name: name.clone(),
             about,
@@ -452,7 +452,7 @@ impl Start {
             refused: view.start().refusal.is_some(),
         };
         shown.show(
-            move |_, _| sheet(one.picture.clone(), frame),
+            move |window, cx| Self::pictured(&drawn, one, frame, window, cx),
             move |window, cx| {
                 maker.update(cx, |view, cx| {
                     Self::make(view, Some(one.id), name.clone(), window, cx);
@@ -461,6 +461,22 @@ impl Start {
             window,
             cx,
         );
+    }
+
+    /// The picture of a template, what stands for it, or nothing as long as it is on its way.
+    fn pictured<V: Starts>(
+        view: &Entity<V>,
+        one: &Starter,
+        frame: (f32, f32),
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Div {
+        let kind = view.read(cx).start().about.kind;
+        match cover(kind, one.id, window, cx) {
+            Some(Some(picture)) => sheet(picture, frame),
+            Some(None) => view.read(cx).unseen("", frame, cx),
+            None => div(),
+        }
     }
 
     /// Shows the gallery, or the other templates, from the beginning.
@@ -570,6 +586,7 @@ impl Start {
         view: &V,
         one: &'static Starter,
         frame: (f32, f32),
+        window: &mut Window,
         cx: &mut Context<V>,
     ) -> AnyElement {
         let this = view.start();
@@ -578,7 +595,11 @@ impl Start {
             let look = cx.listener(move |view, _, window, cx| Self::look_at(view, one, window, cx));
             over_card(one.id, eye(one.id, &name, cx).on_click(look))
         });
-        let sheet = sheet(one.picture.clone(), frame);
+        let sheet = match cover(this.about.kind, one.id, window, cx) {
+            Some(Some(picture)) => sheet(picture, frame),
+            Some(None) => view.unseen("", frame, cx),
+            None => div(),
+        };
         let card = card(one.id, sheet, (name.clone(), about), frame, cx).children(look);
         this.offers(card, cx, move |view, window, cx| {
             Self::make(view, Some(one.id), name.clone(), window, cx);

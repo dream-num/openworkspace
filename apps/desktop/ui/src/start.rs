@@ -4,10 +4,12 @@
 //! elsewhere, takes the parts.
 
 pub mod cover;
+mod covers;
 mod gallery;
 mod published;
 pub mod recent;
 
+pub use covers::cover;
 pub use gallery::{About, Groups, Start, Starter, Starts, Tiles, is_hidden, kind_of, kinds, pills};
 
 use crate::{

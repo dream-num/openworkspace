@@ -211,7 +211,8 @@ pub(crate) fn may_be_kept(id: &str, body: &[u8]) -> bool {
 /// a file holds is another route.
 pub(crate) fn is_kept_route(path: &str) -> bool {
     let Some(path) = path.strip_prefix("/workspace-api/") else {
-        return false;
+        // Where the pictures of the templates are, which are kept too.
+        return path == "/starter-covers.json";
     };
     let file = |rest: &str| !rest.is_empty() && !rest.contains(['/', '?']);
     ["session", "files", "capabilities"].contains(&path)
@@ -322,6 +323,7 @@ mod tests {
         ] {
             assert!(!is_kept_route(&format!("/workspace-api/{path}")), "{path}");
         }
+        assert!(is_kept_route("/starter-covers.json") && !is_kept_route("/index.html"));
     }
 
     #[test]

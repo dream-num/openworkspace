@@ -216,7 +216,7 @@ impl Sites {
                     .rounded(px(3.))
                     .object_fit(ObjectFit::Cover),
             ),
-            None => cover::drawn(self.template_of(site), wide, (3., 3.)),
+            None => cover::drawn(self.template_of(site), wide, (3., 3.), window, cx),
         };
         div()
             .flex_none()
@@ -395,7 +395,7 @@ impl Sites {
                     .rounded_t(px(7.))
                     .object_fit(ObjectFit::Fill),
             ),
-            None => cover::drawn(self.template_of(site), width - 2., (7., 0.)),
+            None => cover::drawn(self.template_of(site), width - 2., (7., 0.), window, cx),
         };
         let says = self.says(site, self.happened(site, cx), cx);
         let card = draw_card(says, sheet, (width, high(width)), cx);

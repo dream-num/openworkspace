@@ -2,13 +2,13 @@
 //! with the templates one begins with.
 
 use crate::home;
-use gpui::{App, Hsla, Image, ImageFormat, Window};
+use gpui::{App, Hsla, Window};
 use ows_ui::{
     look::hsla,
     start::{About, EDGE, GAP, Starter, Tiles, fit, share},
     workspace::Opened,
 };
-use std::sync::{Arc, LazyLock};
+use std::sync::LazyLock;
 
 pub struct Office {
     pub about: About,
@@ -139,18 +139,14 @@ pub static KINDS: [Office; 7] = kinds![
     6 "pdf" Page false brings!(PDFS),
 ];
 
-/// A kind, the id of a template of it, its category and its picture, out of the page's own files.
-type Known = (&'static str, &'static str, &'static str, &'static [u8]);
+/// A kind, the id of a template of it and its category, out of the page's own files.
+type Known = (&'static str, &'static str, &'static str);
 static ALL: &[Known] = include!(concat!(env!("OUT_DIR"), "/starters.rs"));
 static STARTERS: LazyLock<Vec<Vec<Starter>>> = LazyLock::new(|| {
     let of = |office: &Office| {
         let own = ALL.iter().filter(|one| one.0 == office.about.kind);
-        own.map(|(_, id, category, picture)| Starter {
-            id,
-            category,
-            picture: Arc::new(Image::from_bytes(ImageFormat::Webp, picture.to_vec())),
-        })
-        .collect()
+        own.map(|(_, id, category)| Starter { id, category })
+            .collect()
     };
     KINDS.iter().map(of).collect()
 });
@@ -172,11 +168,9 @@ impl Office {
         let at = KINDS.iter().position(|one| one.kind() == self.kind());
         &STARTERS[at.expect("it is one of them")]
     }
-    /// The picture of one of the templates.
-    pub fn picture_of(&self, template: &str) -> Option<Arc<Image>> {
-        let mut all = self.starters().iter();
-        all.find(|one| one.id == template)
-            .map(|one| one.picture.clone())
+    /// Whether something is one of the templates of the product.
+    pub fn starts_with(&self, template: &str) -> bool {
+        self.starters().iter().any(|one| one.id == template)
     }
 }
 
@@ -184,6 +178,7 @@ impl Office {
 mod tests {
     use super::*;
     use ows_ui::start::GAP;
+    use std::path::Path;
 
     #[test]
     fn every_kind_has_its_templates_with_words_and_a_picture() {
@@ -203,8 +198,12 @@ mod tests {
         }
         let known: usize = KINDS.iter().map(|office| office.starters().len()).sum();
         assert_eq!(known, ALL.len());
-        let is_webp = |(.., bytes): &Known| bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP";
-        assert!(ALL.iter().all(is_webp));
+        // The workspace names their pictures by the kind and the id: each is where its name says.
+        let covers = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../modules/office/client/covers");
+        for (kind, id, _) in ALL {
+            let picture = Path::new(covers).join(kind).join(format!("{id}.webp"));
+            assert!(picture.exists(), "{}", picture.display());
+        }
     }
 
     #[test]
