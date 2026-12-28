@@ -89,7 +89,7 @@ impl Drive {
                     out.push(div().h(px(11.)).flex_none().into_any_element());
                 }
                 let (name, to) = (format!("extension {at} {turn}"), link.href.clone());
-                let words = SharedString::from(link.label.say(cx.language()));
+                let words = link.label.say(cx.language());
                 let line = side_row(SharedString::from(name.clone()), words.clone(), false, cx)
                     .child(symbol("link").size(px(18.)))
                     .child(div().flex_1().truncate().child(ows_ui::cut::cut(words)))
