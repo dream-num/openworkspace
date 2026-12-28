@@ -3,7 +3,9 @@
 
 use crate::{
     Drive,
+    acts::path_of,
     file::{File, editors},
+    images,
 };
 use gpui::{
     App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*,
@@ -14,13 +16,15 @@ use gpui_component::{
     button::ButtonVariants,
     input::{InputEvent, InputState},
 };
+use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Route, Words,
+    Answer, Named, Route, Words, Workspace,
     fields::{panel, problem},
     open,
     parts::{Waits, bare, button, column, field, input, row},
     radio::Radio,
     said::{Kind, Said},
+    work,
 };
 use serde_json::{Value, json};
 
@@ -46,7 +50,7 @@ pub fn ask_for_copy(file: &File, kind: &'static str, window: &mut Window, cx: &m
 impl Drive {
     /// Says of a file that was just sent that it stays as it is, and offers a copy to edit where an editor can make one.
     pub fn offer_a_copy(&self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(kind) = editors(file).first().copied() else {
+        let Some(kind) = editors(file, cx).first().copied() else {
             return;
         };
         let name = [("name", file.name.as_str().into())];
@@ -72,6 +76,16 @@ impl Drive {
         }
         said.say(window, cx);
     }
+}
+
+/// Makes a file of an app from an uploaded one, and answers its id.
+pub fn copy_as(api: &Api, file: &File, wish: &Value, name: &str) -> Answer<String> {
+    let path = format!("{}/conversion", path_of(&file.id));
+    let made: File = api.post(&path, wish)?;
+    if made.name != name {
+        api.patch::<Value>(&path_of(&made.id), &json!({ "name": name }))?;
+    }
+    Ok(made.id)
 }
 
 struct Copying {
@@ -109,31 +123,32 @@ impl Copying {
         if name.is_empty() || self.busy {
             return;
         }
-        let (id, kind) = (ows_ui::route::encode(&self.file.id), self.kind);
+        let (file, kind) = (self.file.clone(), self.kind);
         (self.busy, self.problem) = (true, None);
-        cx.work_in(
-            window,
-            move |api| {
-                let path = format!("/workspace-api/files/{id}/conversion");
-                let made: File = api.post(&path, &json!({ "kind": kind }))?;
-                if made.name != name {
-                    let path = format!("/workspace-api/files/{}", ows_ui::route::encode(&made.id));
-                    api.patch::<Value>(&path, &json!({ "name": name }))?;
-                }
-                Ok(made.id)
-            },
-            |this, answer: Answer<String>, window, cx| {
+        let (api, vectors) = (Workspace::of(cx).api.clone(), cx.svg_renderer());
+        // A picture is looked at first, and some are read by a service of the workspace, which takes its time.
+        let made = work::apart(move || match kind {
+            "image" => images::make(&api, &file, &name, &vectors),
+            _ => copy_as(&api, &file, &json!({ "kind": kind }), &name).map(Ok),
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(answer) = made.await else {
+                return;
+            };
+            let _ = this.update_in(cx, |this, window, cx| {
                 this.busy = false;
                 match answer {
-                    Ok(id) => {
+                    Ok(Ok(id)) => {
                         window.close_dialog(cx);
                         open(Route::of(["file", &id]), window, cx);
                     }
+                    Ok(Err(why)) => this.problem = Some(cx.text(why)),
                     Err(error) => this.problem = Some(cx.problem(&error)),
                 }
                 cx.notify();
-            },
-        );
+            });
+        })
+        .detach();
         cx.notify();
     }
 }
@@ -145,7 +160,7 @@ impl Render for Copying {
             "drive.copyDialog.body",
             &[("name", name.into()), ("app", app.as_ref().into())],
         );
-        let kinds = editors(&self.file);
+        let kinds = editors(&self.file, cx);
         let empty = self.name.read(cx).value().trim().is_empty();
         let choices: Vec<_> = kinds
             .iter()

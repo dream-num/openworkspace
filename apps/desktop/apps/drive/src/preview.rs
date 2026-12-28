@@ -1,6 +1,8 @@
 //! An uploaded file as it is, to look at: pictures, text, code, Markdown, PDF and what is in an archive are drawn here.
-//! Sound and video play in the system's own player. An Office file is shown by the editors, where Drive opens it. The
-//! page's `Preview.tsx`.
+//! Sound and video play in place. An Office file is shown by the editors, where Drive opens it. The page's `Preview.tsx`.
+
+mod play;
+mod zoom;
 
 use crate::{
     Drive,
@@ -8,14 +10,14 @@ use crate::{
     content::{Archive, Content, Packed, SELECTABLE, Way, fenced, fetch, path_of, read, way_of},
     convert::{ask_for_copy, edit_in},
     disk::name_on_disk,
-    file::{File, editors},
+    file::{File, documents, editors},
     menus,
     pages::Pages,
     place::{Cited, Place, Seen},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, Image, IntoElement, ObjectFit,
-    Render, Role, SharedString, UniformListScrollHandle, Window, div, img, prelude::*, px,
+    Pixels, Render, Role, SharedString, UniformListScrollHandle, Window, div, img, prelude::*, px,
     uniform_list,
 };
 use gpui_component::{
@@ -26,6 +28,7 @@ use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace, apart,
     beside::Leaves,
+    capture::capture,
     fields::{hint, problem},
     markdown::markdown,
     parts::{
@@ -46,6 +49,7 @@ enum Shown {
     Lines(Rc<Vec<SharedString>>),
     Pages(Entity<Pages>),
     Archive(Archive),
+    Played(play::Played),
     Nothing,
 }
 
@@ -61,6 +65,12 @@ pub struct Preview {
     more: bool,
     /// A picture is drawn at its own size, and not as large as there is room.
     whole: bool,
+    /// Set where it stands in a review, which has the name and the version over it: how large a picture is, in percent
+    /// of the size it fits in.
+    zoom: Option<u32>,
+    /// How large the picture is, where it says so, and the room for it.
+    natural: Option<(f32, f32)>,
+    room: gpui::Size<Pixels>,
     /// The files of an archive whose text is shown, or nothing for one that has none.
     unfolded: HashMap<String, Loaded<Option<SharedString>>>,
     lines: UniformListScrollHandle,
@@ -87,6 +97,9 @@ impl Preview {
             shown: Loaded::Waiting,
             more: false,
             whole: false,
+            zoom: None,
+            natural: None,
+            room: gpui::Size::default(),
             unfolded: HashMap::new(),
             lines: UniformListScrollHandle::new(),
             fetching: false,
@@ -139,9 +152,13 @@ impl Preview {
         if !self.file.capabilities.can_download && self.file.source.is_none() {
             return;
         }
+        if way_of(&self.file) == Way::Play {
+            return self.open_to_play(cx);
+        }
         let (file, version) = (self.file.clone(), self.seen.version.clone());
+        let system = capture(cx);
         cx.work(
-            move |api| read(&api, &file, version.as_deref()),
+            move |api| read(&api, &file, version.as_deref(), system.as_deref()),
             |this, content, cx| {
                 let shown = content.map(|content| this.show(content, cx));
                 this.shown.take(shown);
@@ -151,8 +168,9 @@ impl Preview {
     }
     fn show(&mut self, content: Content, cx: &mut Context<Self>) -> Shown {
         match content {
-            Content::Picture(format, bytes) => {
-                Shown::Picture(Arc::new(Image::from_bytes(format, bytes)))
+            Content::Picture(picture) => {
+                self.natural = zoom::natural(picture.bytes());
+                Shown::Picture(Arc::new(picture))
             }
             Content::Text(text, more) => {
                 self.more = more;
@@ -167,32 +185,12 @@ impl Preview {
             }
             Content::Pages(pdf) => {
                 let first = self.page.map(|page| page.saturating_sub(1));
-                Shown::Pages(cx.new(|_| Pages::new(pdf, first)))
+                let focus = self.focus.clone();
+                Shown::Pages(cx.new(|_| Pages::new(pdf, first, focus)))
             }
             Content::Archive(archive) => Shown::Archive(archive),
             Content::Nothing => Shown::Nothing,
         }
-    }
-
-    /// Fetches the file and gives it to the system's player.
-    fn play(&mut self, cx: &mut Context<Self>) {
-        let (path, name) = (
-            path_of(&self.file, self.seen.version.as_deref()),
-            name_on_disk(&self.file.name),
-        );
-        (self.fetching, self.problem) = (true, None);
-        cx.work(
-            move |api| fetch(&api, &path, &name),
-            |this, answer, cx| {
-                this.fetching = false;
-                match answer {
-                    Ok(path) => cx.open_with_system(&path),
-                    Err(error) => this.problem = Some(cx.problem(&error)),
-                }
-                cx.notify();
-            },
-        );
-        cx.notify();
     }
 
     /// Its head, which is the bar of its window where it has one of its own.
@@ -201,7 +199,7 @@ impl Preview {
         let file = &self.file;
         let format = file.extension().to_uppercase();
         let made: Vec<&'static str> = match self.seen.version {
-            None => editors(file).to_vec(),
+            None => editors(file, cx).to_vec(),
             Some(_) => vec![],
         };
         let can_copy = file.capabilities.can_duplicate && file.capabilities.can_download;
@@ -272,7 +270,7 @@ impl Preview {
             .child(file.mark(20., cx))
             .child(div().min_w_0().truncate().child(heading(file.name.clone())))
             .children(version)
-            .when(!editors(file).is_empty(), |bar| {
+            .when(!documents(file).is_empty(), |bar| {
                 let text =
                     cx.text_with("drive.preview.originalBadge", &[("format", format.into())]);
                 bar.child(signed(
@@ -294,6 +292,14 @@ impl Preview {
                             .update(cx, |drive, cx| drive.download(vec![file], window, cx));
                     }))
                     .named("fetch"),
+            )
+            .children(
+                matches!(&self.shown, Loaded::Ready(Shown::Pages(_))).then(|| {
+                    icon_button("print", "print", cx.text("drive.preview.print"))
+                        .disabled(self.fetching)
+                        .on_click(cx.listener(|this, _, window, cx| this.print(window, cx)))
+                        .named("print")
+                }),
             )
             .child(
                 icon_button("browser", "open_in_new", cx.text("drive.openInBrowser"))
@@ -496,6 +502,7 @@ impl Preview {
     fn draw_content(&self, shown: &Shown, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         match shown {
+            Shown::Picture(picture) if self.zoom.is_some() => self.draw_zoomed(picture, cx),
             Shown::Picture(picture) => {
                 let whole = self.whole;
                 div()
@@ -534,21 +541,8 @@ impl Preview {
             Shown::Lines(lines) => self.draw_lines(lines.clone(), cx),
             Shown::Pages(pages) => pages.clone().into_any_element(),
             Shown::Archive(archive) => self.draw_archive(archive, cx),
-            Shown::Nothing if way_of(&self.file) == Way::Play => {
-                let text = cx.text(if self.fetching {
-                    "drive.waitingForFileContent"
-                } else {
-                    "drive.preview.play"
-                });
-                let play = button("play")
-                    .primary()
-                    .label(text)
-                    .waits(self.fetching, cx)
-                    .on_click(cx.listener(|this, _, _, cx| this.play(cx)))
-                    .named("play")
-                    .into_any_element();
-                self.draw_card("drive.preview.playedOutside", Some(play), cx)
-            }
+            Shown::Played(played) => self.draw_played(played, cx),
+            Shown::Nothing if way_of(&self.file) == Way::Play => self.draw_outside(cx),
             Shown::Nothing => self.draw_card("drive.noPreviewAvailable", None, cx),
         }
     }
@@ -567,6 +561,7 @@ impl Render for Preview {
         } else {
             match &self.shown {
                 Loaded::Waiting => waiting(cx).into_any_element(),
+                Loaded::Failed(_) if self.zoom.is_some() => self.draw_unread(cx),
                 Loaded::Failed(error) => {
                     failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx)
                         .into_any_element()
@@ -574,15 +569,25 @@ impl Render for Preview {
                 Loaded::Ready(shown) => self.draw_content(shown, cx),
             }
         };
+        let has_bar = !apart && self.zoom.is_none();
         column()
             .size_full()
             .track_focus(&self.focus)
-            .on_key_down(move |event: &gpui::KeyDownEvent, _, cx| {
-                if event.keystroke.key == "escape" && !apart {
-                    Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves));
-                }
-            })
-            .children((!apart).then(|| self.draw_bar(window, cx)))
+            .on_key_down(
+                cx.listener(move |this, event: &gpui::KeyDownEvent, window, cx| {
+                    if let Loaded::Ready(Shown::Pages(pages)) = &this.shown
+                        && pages
+                            .clone()
+                            .update(cx, |pages, cx| pages.key(event, window, cx))
+                    {
+                        return cx.stop_propagation();
+                    }
+                    if event.keystroke.key == "escape" && !apart {
+                        Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves));
+                    }
+                }),
+            )
+            .children(has_bar.then(|| self.draw_bar(window, cx)))
             .when(self.outdated, |view| {
                 view.child(banner("info", cx.text("drive.citationChanged"), cx).named("outdated"))
             })

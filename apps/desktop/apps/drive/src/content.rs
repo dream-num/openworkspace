@@ -2,17 +2,22 @@
 //! the app of their kind.
 
 use crate::{
-    file::{File, editors},
+    file::{File, documents},
+    images::TAKEN,
     pages,
 };
-use gpui::ImageFormat;
+use gpui::Image;
 use hayro::hayro_syntax::Pdf;
 use ows_api::{Capability, drive::ArchiveRead};
 use ows_client::{Api, CallError};
-use ows_ui::{Answer, picture};
+use ows_ui::{Answer, capture::Capture, picture};
 use serde::Deserialize;
 use serde_json::json;
-use std::{io::Read as _, path::PathBuf, sync::Arc};
+use std::{
+    io::Read as _,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 /// Text beyond this is left to the download, as on the page.
 const TEXT: u64 = 2 * 1024 * 1024;
@@ -42,7 +47,7 @@ pub enum Way {
     Text,
     Pages,
     Archive,
-    /// In the system's player.
+    /// Sound and video.
     Play,
     Nothing,
 }
@@ -60,6 +65,8 @@ pub fn way_of(file: &File) -> Way {
         "image" => Way::Picture,
         "pdf" => Way::Pages,
         _ if PLAYED.contains(&extension.as_str()) => Way::Play,
+        // Drive's own types leave these out, such as TIFF.
+        _ if TAKEN.contains(&extension.as_str()) => Way::Picture,
         "archive" if extension == "zip" => Way::Archive,
         _ if media.starts_with("text/") || media == "application/json" => Way::Text,
         _ => Way::Nothing,
@@ -67,12 +74,12 @@ pub fn way_of(file: &File) -> Way {
 }
 /// Whether Drive draws a file itself, or leaves it to the app that opens files.
 pub fn is_shown_here(file: &File) -> bool {
-    file.kind == "upload" && (way_of(file) != Way::Nothing || editors(file).is_empty())
+    file.kind == "upload" && (way_of(file) != Way::Nothing || documents(file).is_empty())
 }
 
 /// What was read of a file.
 pub enum Content {
-    Picture(ImageFormat, Vec<u8>),
+    Picture(Image),
     /// The text, and whether there is more of it.
     Text(String, bool),
     Pages(Arc<Pdf>),
@@ -103,7 +110,13 @@ pub fn path_of(file: &File, version: Option<&str>) -> String {
     })
 }
 
-pub fn read(api: &Api, file: &File, version: Option<&str>) -> Answer<Content> {
+/// `system` reads the pictures that the client does not, such as AVIF and HEIC.
+pub fn read(
+    api: &Api,
+    file: &File,
+    version: Option<&str>,
+    system: Option<&dyn Capture>,
+) -> Answer<Content> {
     let path = path_of(file, version);
     Ok(match way_of(file) {
         Way::Markdown | Way::Text => {
@@ -124,10 +137,7 @@ pub fn read(api: &Api, file: &File, version: Option<&str>) -> Answer<Content> {
         }
         Way::Picture if file.bytes() as u64 <= WHOLE => {
             let (kind, bytes) = api.small_file(&path, WHOLE)?;
-            match picture::format(&kind, &bytes) {
-                Some(format) => Content::Picture(format, bytes),
-                None => Content::Nothing,
-            }
+            picture::drawn(&kind, bytes, system).map_or(Content::Nothing, Content::Picture)
         }
         Way::Pages if file.bytes() as u64 <= WHOLE => {
             let (_, bytes) = api.small_file(&path, WHOLE)?;
@@ -153,18 +163,23 @@ pub fn fenced(text: &str, language: &str) -> String {
     format!("{fence}{language}\n{}\n{fence}", text.trim_end())
 }
 
-/// Puts the file into a folder of the system for things that do not last.
-pub fn fetch(api: &Api, path: &str, name: &str) -> Answer<PathBuf> {
+/// Puts the file into a folder of the system for things that do not last, under its own name: as it is on the computer
+/// already, or from the workspace.
+pub fn fetch(api: &Api, path: &str, name: &str, here: Option<&Path>) -> Answer<PathBuf> {
     let unreadable = |error: std::io::Error| CallError::Unreadable(error.to_string());
     let folder = std::env::temp_dir().join("open-workspace-played");
     // One file at a time is enough, and what was played before does not stay.
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).map_err(unreadable)?;
-    let (_, mut content) = api.open(path)?;
-    let path = folder.join(name);
-    let mut file = std::fs::File::create(&path).map_err(unreadable)?;
-    std::io::copy(&mut content, &mut file).map_err(unreadable)?;
-    Ok(path)
+    let to = folder.join(name);
+    if let Some(here) = here {
+        std::fs::copy(here, &to).map_err(unreadable)?;
+    } else {
+        let (_, mut content) = api.open(path)?;
+        let mut file = std::fs::File::create(&to).map_err(unreadable)?;
+        std::io::copy(&mut content, &mut file).map_err(unreadable)?;
+    }
+    Ok(to)
 }
 
 #[cfg(test)]
@@ -184,7 +199,7 @@ mod tests {
         let here = |name| is_shown_here(&upload(name));
         assert!(
             [
-                "a.png", "a.md", "a.rs", "a.csv", "a.pdf", "a.zip", "a.mp3", "a.xyz"
+                "a.png", "a.md", "a.rs", "a.csv", "a.pdf", "a.zip", "a.mp3", "a.tif", "a.xyz"
             ]
             .into_iter()
             .all(here)

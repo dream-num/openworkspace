@@ -117,8 +117,9 @@ fn preview(look: &str, language: Language) {
     tour.click("fit");
     tour.wait("painted 3");
     tour.click("preview-more");
-    tour.wait("info");
+    tour.pass(settle);
     tour.shot("more");
+    tour.open_level("info");
     tour.click("info");
     tour.wait("details");
     tour.pass(settle);

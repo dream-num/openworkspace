@@ -1,8 +1,12 @@
 //! A file as Drive lists it, and the kinds of files there are. The list is the page's own route, `/workspace-api/files`:
 //! it says what the person may do to each file, which the capabilities' lists leave out.
 
+use crate::images::TAKEN;
 use gpui::{AnyElement, App, Hsla};
-use ows_ui::kind::{look, mark, of_media};
+use ows_ui::{
+    Workspace,
+    kind::{look, mark, of_media},
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
@@ -187,6 +191,12 @@ impl File {
         if self.is_folder() || self.is_protected() || self.source.is_some() {
             return None;
         }
+        // What was sent with it, or what its editor drew.
+        if let Some(own) = &self.preview
+            && own.starts_with("data:image/")
+        {
+            return Some(own.clone());
+        }
         let version = self.saved_at.unwrap_or(self.modified_at) as i64;
         let id = ows_ui::route::encode(&self.id);
         match self.type_of() {
@@ -240,8 +250,19 @@ pub const MADE: [&str; 9] = [
     "doc", "smartdoc", "sheet", "slide", "base", "board", "pdf", "form", "site",
 ];
 
-/// The kinds that make a copy of their own of an uploaded file, by what its name ends in.
-pub fn editors(file: &File) -> &'static [&'static str] {
+/// The apps that edit a copy of an uploaded file, of those this workspace has.
+pub fn editors(file: &File, cx: &App) -> &'static [&'static str] {
+    let has = |module| Workspace::of(cx).has(module);
+    let is_picture = || TAKEN.contains(&file.extension().as_str());
+    match documents(file) {
+        [] if file.kind == "upload" && is_picture() && has("media") => &["image"],
+        kinds if has("office") => kinds,
+        _ => &[],
+    }
+}
+
+/// The kinds of documents an uploaded file is a copy of, by what its name ends in.
+pub fn documents(file: &File) -> &'static [&'static str] {
     if file.kind != "upload" {
         return &[];
     }
@@ -285,8 +306,26 @@ mod tests {
         assert_eq!(upload("clip", "video/mp4").type_of(), "video");
         assert_eq!(upload("notes.md", "text/markdown").type_of(), "file");
         assert_eq!(upload("v1. final", "").extension(), "");
-        assert_eq!(editors(&upload("a.csv", "")), ["sheet", "base"]);
+        assert_eq!(documents(&upload("a.csv", "")), ["sheet", "base"]);
         assert_eq!((stem("plan.v2.docx"), stem(".env")), ("plan.v2", ".env"));
+    }
+
+    #[test]
+    fn a_file_shows_the_small_picture_it_has() {
+        let own = |kind: &str, protected| File {
+            id: "a".into(),
+            kind: kind.into(),
+            preview: Some("data:image/webp;base64,AA==".into()),
+            protected: Some(protected),
+            ..upload("clip.mp4", "video/mp4")
+        };
+        for kind in ["upload", "image", "sheet"] {
+            assert_eq!(own(kind, false).cover(), own(kind, false).preview, "{kind}");
+            assert_eq!(own(kind, true).cover(), None);
+        }
+        // Without one, a picture shows itself and a film its icon.
+        assert_eq!(upload("clip.mp4", "video/mp4").cover(), None);
+        assert!(upload("a.png", "image/png").cover().is_some());
     }
 
     #[test]
