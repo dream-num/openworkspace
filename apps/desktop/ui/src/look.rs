@@ -218,6 +218,9 @@ impl Look {
             // button of ours asks for it.
             theme.button = hsla(colors.surface);
             theme.button_foreground = hsla(colors.on_surface);
+            // The sign on the red under the window's close button, which is pale in the dark.
+            theme.danger_foreground = hsla(colors.on_error);
+            theme.danger_active = over(hsla(colors.error), 0.86, gpui::black());
             // What destroys is filled, as on the page: the components' pale one looks as if it could not be pressed.
             theme.button_danger = hsla(colors.error);
             theme.button_danger_hover = over(hsla(colors.error), 0.92, gpui::black());
