@@ -8,6 +8,7 @@ use gpui::{
     App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render, Subscription, Window,
     div, prelude::*, px,
 };
+use gpui_component::scroll::ScrollableElement;
 use ows_api::approvals as api;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
@@ -88,10 +89,10 @@ impl Render for Scope {
             column()
                 .id("templates")
                 .max_h(px(184.))
-                .overflow_y_scroll()
                 .pl(px(24.))
                 .children(ticks)
                 .children(none)
+                .overflow_y_scrollbar()
         });
         let pending = Checkbox::new("pending")
             .label(cx.text("approvals.cover.transfer"))

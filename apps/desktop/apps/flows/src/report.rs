@@ -15,6 +15,7 @@ use gpui_component::{
     WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::{
     Capability,
@@ -399,17 +400,20 @@ impl Report {
             Loaded::Ready(reviewed) => labeled(
                 cx.text("flows.report.reviewText"),
                 div()
-                    .id("report-text")
                     .w_full()
-                    .max_h(px(300.))
-                    .overflow_y_scroll()
-                    .px(px(16.))
-                    .py(px(12.))
                     .rounded(px(12.))
                     .border_1()
                     .border_color(paint.outline_variant)
                     .bg(paint.surface)
-                    .child(reviewed.text.clone()),
+                    .child(
+                        div()
+                            .id("report-text")
+                            .max_h(px(300.))
+                            .px(px(16.))
+                            .py(px(12.))
+                            .child(reviewed.text.clone())
+                            .overflow_y_scrollbar(),
+                    ),
             )
             .into_any_element(),
         });

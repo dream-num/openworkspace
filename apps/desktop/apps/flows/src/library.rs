@@ -12,7 +12,7 @@ use gpui::{
     App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, Role, SharedString,
     Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt};
+use gpui_component::{Disableable, WindowExt, scroll::ScrollableElement};
 use ows_api::automation::{FlowList, TemplateList};
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open,
@@ -287,7 +287,6 @@ impl Render for Details {
         column()
             .id("entry-details")
             .max_h(px(560.))
-            .overflow_y_scroll()
             .gap(px(12.))
             .child(div().child(kinds.join(" \u{b7} ")))
             .child(div().text_color(paint.on_surface_variant).child(lead))
@@ -313,6 +312,7 @@ impl Render for Details {
             .child(flows)
             .children(refused)
             .child(make)
+            .overflow_y_scrollbar()
     }
 }
 

@@ -12,6 +12,7 @@ use gpui_component::{
     Disableable,
     button::ButtonVariants,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::{
     drive::{FileSearch, FileSearchInput, file_search::File},
@@ -166,8 +167,8 @@ impl Render for Files {
                 div()
                     .id("files")
                     .h(px(320.))
-                    .overflow_y_scroll()
-                    .child(list),
+                    .child(list)
+                    .overflow_y_scrollbar(),
             )
     }
 }

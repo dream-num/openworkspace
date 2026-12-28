@@ -18,6 +18,7 @@ use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_client::{Api, transfer::media_type};
 use ows_ui::{
@@ -235,13 +236,8 @@ impl Render for Media {
             .is_ready(cx)
             .then(|| said::media("preview", &self.made(cx), window, cx));
         let shown = shown.flatten().map(|shown| {
-            div()
-                .id("preview-place")
-                .relative()
-                .max_h(px(280.))
-                .overflow_y_scroll()
-                .child(shown)
-                .named("media-preview")
+            let shown = div().max_h(px(280.)).child(shown).overflow_y_scrollbar();
+            div().relative().child(shown).named("media-preview")
         });
         column()
             .gap(px(12.))

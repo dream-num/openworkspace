@@ -5,7 +5,10 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Role,
     SharedString, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::input::{InputEvent, InputState, TextareaState};
+use gpui_component::{
+    input::{InputEvent, InputState, TextareaState},
+    scroll::ScrollableElement,
+};
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     fields::{hint, problem},
@@ -192,8 +195,8 @@ impl SkillForm {
             .id("flows-offered")
             .w_full()
             .max_h(px(240.))
-            .overflow_y_scroll()
             .child(column().gap(px(8.)).children(rows))
+            .overflow_y_scrollbar()
             .into_any_element()
     }
 }

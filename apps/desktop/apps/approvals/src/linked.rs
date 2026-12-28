@@ -15,6 +15,7 @@ use gpui_component::{
     Selectable, WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::approvals as api;
 use ows_ui::{
@@ -108,12 +109,10 @@ pub fn show(request: Request, window: &mut Window, cx: &mut App) {
                     let state = cx.text(&format!("approvals.stepStatus.{}", step.status));
                     div().child(format!("{} \u{b7} {state}", step.label))
                 });
-                column()
+                let shown = column()
                     .id("linked-request")
-                    .relative()
                     .gap(px(16.))
                     .max_h(px(480.))
-                    .overflow_y_scroll()
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
@@ -128,8 +127,9 @@ pub fn show(request: Request, window: &mut Window, cx: &mut App) {
                             .child(cx.text("approvals.detail.chainHeading")),
                     )
                     .children(steps)
-                    .named("linked-request")
-                    .into_any_element()
+                    .overflow_y_scrollbar();
+                let shown = div().relative().child(shown);
+                shown.named("linked-request").into_any_element()
             },
             move |window, cx| {
                 window.close_all_dialogs(cx);

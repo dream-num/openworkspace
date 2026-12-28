@@ -12,7 +12,10 @@ use gpui::{
     App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Role, SharedString,
     Styled, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::{
+    input::{InputEvent, InputState},
+    scroll::ScrollableElement,
+};
 use ows_api::drive::{FileSearch, FileSearchInput, file_search::File};
 use std::time::Duration;
 
@@ -254,8 +257,8 @@ impl Render for Shelf {
                 div()
                     .id("files")
                     .h(px(320.))
-                    .overflow_y_scroll()
-                    .child(list),
+                    .child(list)
+                    .overflow_y_scrollbar(),
             )
     }
 }
