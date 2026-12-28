@@ -210,24 +210,23 @@ impl Player {
         let play = icon_button("film-play", icon, cx.text(label));
         let line = self.line.clone();
         let view = cx.entity();
-        let held = self.held.then(|| {
-            canvas(
-                |_, _, _| {},
-                move |_, _, window, _| {
-                    let moving = view.clone();
-                    window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
-                        if phase.bubble() {
-                            moving.update(cx, |this, cx| this.point(event.position.x, cx));
-                        }
-                    });
-                    window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
-                        if phase.bubble() {
-                            view.update(cx, |this, _| this.held = false);
-                        }
-                    });
-                },
-            )
-        });
+        // It listens before the line is held as well: a tap lets go before the next frame.
+        let hears = canvas(
+            |_, _, _| {},
+            move |_, _, window, _| {
+                let moving = view.clone();
+                window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
+                    if phase.bubble() && moving.read(cx).held {
+                        moving.update(cx, |this, cx| this.point(event.position.x, cx));
+                    }
+                });
+                window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
+                    if phase.bubble() {
+                        view.update(cx, |this, _| this.held = false);
+                    }
+                });
+            },
+        );
         let accent = cx.paint().primary;
         row()
             .w_full()
@@ -253,7 +252,7 @@ impl Player {
                             .inset_0()
                             .size_full(),
                     )
-                    .children(held.map(|held| held.absolute().inset_0().size_full()))
+                    .child(hears.absolute().inset_0().size_full())
                     .child(
                         div()
                             .relative()
@@ -404,7 +403,70 @@ fn fits((wide, high): (u32, u32), room: Size<Pixels>) -> (f32, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::size;
+    use gpui::{Modifiers, PlatformInput, TestAppContext, point, size};
+    use std::sync::Mutex;
+
+    /// A film of ten seconds that only stands somewhere.
+    #[derive(Default)]
+    struct Stands(Mutex<Duration>);
+    impl Film for Stands {
+        fn length(&self) -> Duration {
+            Duration::from_secs(10)
+        }
+        fn size(&self) -> (u32, u32) {
+            (0, 0)
+        }
+        fn at(&self) -> Duration {
+            *self.0.lock().unwrap()
+        }
+        fn plays(&self) -> bool {
+            false
+        }
+        fn play(&self) {}
+        fn pause(&self) {}
+        fn seek(&self, to: Duration) {
+            *self.0.lock().unwrap() = to;
+        }
+    }
+
+    /// A tap on a touchpad lets go before the window is drawn again.
+    #[gpui::test]
+    fn a_tap_on_the_line_holds_nothing(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_component::init(cx);
+            crate::look::Look::parse("clear:light").unwrap().apply(cx);
+        });
+        let film = Arc::new(Stands::default());
+        let shown: Arc<dyn Film> = film.clone();
+        let (player, cx) = cx.add_window_view(|_, cx| {
+            let mut player = Player::new(PathBuf::new(), None, false, cx);
+            (player.film, player.trouble) = (Some(shown), None);
+            player
+        });
+        cx.run_until_parked();
+        let line = player.read_with(cx, |player, _| player.line.get());
+        let at = |part: f32| point(line.left() + line.size.width * part, line.center().y);
+        cx.update(|window, cx| {
+            let position = at(0.25);
+            let down = MouseDownEvent {
+                button: MouseButton::Left,
+                position,
+                click_count: 1,
+                ..MouseDownEvent::default()
+            };
+            let up = MouseUpEvent {
+                button: MouseButton::Left,
+                position,
+                click_count: 1,
+                ..MouseUpEvent::default()
+            };
+            window.dispatch_event(PlatformInput::MouseDown(down), cx);
+            window.dispatch_event(PlatformInput::MouseUp(up), cx);
+        });
+        cx.simulate_mouse_move(at(0.75), None, Modifiers::default());
+        assert_eq!(film.at().as_secs_f32().round(), 3.);
+        assert!(!player.read_with(cx, |player, _| player.held));
+    }
 
     #[test]
     fn a_film_fits_its_room_and_is_not_made_larger() {

@@ -427,14 +427,13 @@ impl Annotator {
             all = all.children(self.dimmed()).children(self.frames());
             all = all.children(self.field(cx));
         }
-        all.children(self.hears(cx))
+        all.child(Self::hears(cx))
             .named("annotator-stage")
             .into_any_element()
     }
 
-    /// Hears the pointer wherever it goes while something is held.
-    fn hears(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.drag.as_ref()?;
+    /// Hears the pointer wherever it goes while something is held, and before that: a tap lets go before the next frame.
+    fn hears(cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity();
         let heard = canvas(
             |_, _, _| {},
@@ -452,7 +451,7 @@ impl Annotator {
                 });
             },
         );
-        Some(heard.absolute().inset_0().size_full().into_any_element())
+        heard.absolute().inset_0().size_full().into_any_element()
     }
 
     /// What a crop leaves out is half as bright, and what it keeps has a white edge.

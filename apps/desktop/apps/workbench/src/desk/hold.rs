@@ -148,9 +148,8 @@ impl Desk {
         .detach();
     }
 
-    /// Hears the pointer wherever it goes while something is held.
-    pub(super) fn hears(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.held.as_ref()?;
+    /// Hears the pointer wherever it goes while something is held, and before that: a tap lets go before the next frame.
+    pub(super) fn hears(cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity();
         let heard = canvas(
             |_, _, _| {},
@@ -168,7 +167,7 @@ impl Desk {
                 });
             },
         );
-        Some(heard.absolute().inset_0().size_full().into_any_element())
+        heard.absolute().inset_0().size_full().into_any_element()
     }
 }
 

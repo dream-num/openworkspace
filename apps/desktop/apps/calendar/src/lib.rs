@@ -669,7 +669,7 @@ impl Render for Calendar {
                     .bg(paint.surface)
                     .child(main),
             )
-            .children(self.draw_drag(cx))
+            .child(Self::draw_drag(cx))
             .children(self.draw_float(window, cx))
             .named("calendar")
     }
