@@ -26,6 +26,7 @@ mod beginning;
 mod beside;
 mod blocks;
 mod edit;
+mod ends;
 mod files;
 mod keeping;
 mod lists;
