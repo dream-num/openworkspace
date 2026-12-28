@@ -1373,7 +1373,11 @@ export function createRequests(options: RequestsOptions): Requests {
         if (after) await publish(context, "cancelled", after);
         return after;
       });
-      if (ended) await wake(ended);
+      if (ended) {
+        await wake(ended);
+        // Retire the outstanding decisions without sending a cancellation alert to the asker.
+        await tell("cancelled", ended, []);
+      }
       return appliesOnApproval(request)
         ? service.get(context, id)
         : viewOf(ended ?? (await repository.get(id))!, keys, context);

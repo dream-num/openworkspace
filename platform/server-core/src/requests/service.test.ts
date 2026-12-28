@@ -745,13 +745,18 @@ test("a confirmation is bound to what its capability resolved the act to do, not
 });
 
 test("whoever asked takes a request back, and nobody else does", async () => {
-  const { requests, published } = setup();
+  const { requests, published, news } = setup();
   const asked = (await requests.askAccess(person("ada"), { type: "drive.file", id: "sales/q2" }, "read"))!;
   assert.equal((await refusal(requests.cancel(person("grace"), asked.id))).code, "forbidden");
   assert.equal((await requests.cancel(person("ada"), asked.id)).state, "cancelled");
   assert.equal((await requests.cancel(person("ada"), asked.id)).state, "cancelled");
   assert.equal((await refusal(requests.decide(person("grace"), asked.id, "approve"))).code, "not_found");
   assert.deepEqual(published, ["created", "cancelled"]);
+  assert.deepEqual(
+    news.slice(1).map(({ what, recipients, deciders }) => ({ what, recipients, deciders })),
+    [{ what: "cancelled", recipients: [], deciders: ["grace", "hedy"] }],
+    "clear both managers' pending decisions once without a second alert",
+  );
 });
 
 test("a task whose step waits for a request goes on when it is approved, and fails with the reason when it is declined or lapses (AGP-031)", async () => {
