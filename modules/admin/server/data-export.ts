@@ -856,7 +856,7 @@ export function dataExportService(options: DataExportServiceOptions) {
       }
 
       const found = await repository.get(workspace, id);
-      if (!found) {
+      if (!found || (found.scope ?? "organization") !== "organization") {
         return reply.code(404).send({ code: "not_found", message: "There is no such data export in this organization." });
       }
       const settled = await settleExpiry(found, execContext);

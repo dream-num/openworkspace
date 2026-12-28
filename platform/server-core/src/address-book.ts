@@ -50,8 +50,8 @@ export interface AddressBookDirectoryPort {
   memberDepartmentScopes(context: ExecutionContext): Promise<Set<string>>;
   /** Maps lowercased email addresses to active non-guest organization members visible to `context`. */
   membersByEmail(context: ExecutionContext, emails: string[]): Promise<Map<string, { userId: string; name: string; email: string }>>;
-  /** Maps user ids to active organization member email and name in `workspace`. */
-  membersById(workspace: string, userIds: string[]): Promise<Map<string, { userId: string; name: string; email?: string }>>;
+  /** Maps user ids to active non-guest organization members visible to `context`. */
+  membersById(context: ExecutionContext, userIds: string[]): Promise<Map<string, { userId: string; name: string; email?: string }>>;
 }
 
 /** Provided by `contacts` for unified address-book autocomplete, resolution, label expansion and interaction capture. */

@@ -95,7 +95,8 @@ export function createHuawei(now?: () => number): PushProvider {
       // Every token of the request was invalid, or the one of this request is among the illegal ones.
       if (body?.code === "80300007" || (body?.code === "80100000" && body.msg?.includes(device.token))) return { state: "gone", detail: body.code };
       if (body?.code === "80200001" || body?.code === "80200003") { tokens.forget(id(tokenEndpoint, appId, secret)); return { state: "retry", detail: body.code, afterMs: 1000 }; }
-      return byStatus(answer.status === 200 ? 400 : answer.status, `Huawei answered ${body?.code ?? answer.status}: ${body?.msg ?? answer.text}`, answer.retryAfter);
+      // Provider response text is untrusted and can echo request credentials; persist only the stable code.
+      return byStatus(answer.status === 200 ? 400 : answer.status, `Huawei answered ${body?.code ?? answer.status}: [provider response redacted]`, answer.retryAfter);
     },
   };
 }

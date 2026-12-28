@@ -784,7 +784,7 @@ export function eventCapabilities(options: {
       const ab = options.addressBook?.();
       const dir = options.addressBookDirectory?.();
       if (ab && dir) {
-        const people = await dir.membersById(context.workspace, record.attendees).catch(() => undefined);
+        const people = await dir.membersById(context, record.attendees).catch(() => undefined);
         const list = [...(people?.values() ?? [])].filter((p): p is { userId: string; name: string; email: string } => Boolean(p.email));
         if (list.length) {
           await ab.recordInteraction(context, { people: list.map(p => ({ email: p.email, name: p.name })), source: "calendar" }).catch(() => undefined);

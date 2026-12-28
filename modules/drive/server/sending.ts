@@ -195,10 +195,10 @@ export function sendingCapabilities(options: {
 }): Capability[] {
   const { repository, access, authorization, memberships, grantAllows } = options;
   const base = { version: 1, module: "drive", channels: ["http", "mcp", "cli", "automation"], execution: "inline", openWorld: false, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
-  const names = async (workspace: string, ids: string[]) => {
+  const names = async (context: ExecutionContext, ids: string[]) => {
     const directory = options.directory?.();
     if (!directory || !ids.length) return new Map<string, string>();
-    const found = await directory.membersById(workspace, [...new Set(ids)]).catch(() => undefined);
+    const found = await directory.membersById(context, [...new Set(ids)]).catch(() => undefined);
     return new Map([...found?.values() ?? []].map((member) => [member.userId, member.name]));
   };
   const unknown = (id: string) => new WorkspaceError("not_found", `There is no file ${id} you can open.`);
@@ -245,7 +245,7 @@ export function sendingCapabilities(options: {
       const caller = callerOf(context);
       if (!await access.may(caller, id, "read")) throw unknown(id);
       const stored = await readableSentPlaces(context, await repository.sentPlaces(context.workspace, id), authorization, grantAllows);
-      const people = await names(context.workspace, stored.map((entry) => entry.by));
+      const people = await names(context, stored.map((entry) => entry.by));
       return stored.map((entry): FileSentRecord => ({
         app: entry.app, place: entry.place, resource: entry.resource, ...(entry.name !== undefined ? { name: entry.name } : {}),
         by: { id: entry.by, ...(people.has(entry.by) ? { name: people.get(entry.by) } : {}) },
@@ -263,7 +263,7 @@ export function sendingCapabilities(options: {
       const users = [...new Set(recipients.filter((each) => each.kind === "user").map((each) => each.id))].filter((user) => user !== caller.user);
       const groups = [...new Set(recipients.filter((each) => each.kind === "group").map((each) => each.id))];
       // The directory is closed to guests, so the answer names nobody to them: the app knows whom it asked about.
-      const people = context.role === "guest" ? new Map<string, string>() : await names(context.workspace, users);
+      const people = context.role === "guest" ? new Map<string, string>() : await names(context, users);
       const roles: Map<string, WorkspaceRole> = memberships?.roles ? await memberships.roles(context.workspace, users).catch(() => new Map()) : new Map();
       const out: FileAccessCheck["files"] = [];
       for (const id of [...new Set(files)]) {

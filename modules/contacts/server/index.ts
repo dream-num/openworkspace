@@ -229,7 +229,7 @@ function createAddressBookService(options: {
   events: Events;
   configuration?: ConfigurationService;
   directory: () => AddressBookDirectoryPort | undefined;
-  accountEmails: (workspace: string, userId: string) => Promise<Set<string>>;
+  accountEmails: (context: ExecutionContext) => Promise<Set<string>>;
   now: () => number;
 }): AddressBookPort {
   const { repository, events, configuration, directory, accountEmails, now } = options;
@@ -591,7 +591,7 @@ function createAddressBookService(options: {
       const enabled = await configuration.value<boolean>(contactsSettingKeys.autoCaptureOther, { organization: ctx.workspace });
       if (enabled === false) return;
     }
-    const ownEmails = await accountEmails(ctx.workspace, ctx.actor.id);
+    const ownEmails = await accountEmails(ctx);
     const ts = now();
     await repository.atomically(contactBook(ctx.workspace, ctx.actor.id), async (store) => {
       const personal = await store.list(ctx.workspace, ctx.actor.id);
@@ -1677,11 +1677,11 @@ export const contacts: ServerModule = {
       events,
       configuration,
       directory: () => services.find(ADDRESS_BOOK_DIRECTORY),
-      accountEmails: async (workspace, userId) => {
+      accountEmails: async (context) => {
         const result = new Set<string>();
         const dir = services.find(ADDRESS_BOOK_DIRECTORY);
-        const byId = dir ? await dir.membersById(workspace, [userId]) : undefined;
-        const memberEmail = byId?.get(userId)?.email;
+        const byId = dir ? await dir.membersById(context, [context.actor.id]) : undefined;
+        const memberEmail = byId?.get(context.actor.id)?.email;
         if (memberEmail) result.add(fold(memberEmail));
         return result;
       },

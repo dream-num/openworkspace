@@ -481,12 +481,25 @@ export function createAddressBookDirectory(options: {
     return result;
   }
 
-  async function membersById(workspace: string, userIds: string[]) {
+  async function membersById(context: ExecutionContext, userIds: string[]) {
     const result = new Map<string, { userId: string; name: string; email?: string }>();
-    if (!userIds.length) return result;
-    const members = await repository.members(workspace, userIds);
+    if (!userIds.length || context.role === "guest" || !context.role || context.actor.kind === "system") return result;
+    const orgAdmin = isOrgAdmin(context);
+    const rules = await loadDirectoryRules(context.workspace);
+    if (!orgAdmin && rules?.sharing === "disabled") return result;
+    const [members, visibleDepts] = await Promise.all([
+      repository.members(context.workspace, userIds),
+      visibleDepartmentIds(context),
+    ]);
+    const memberDepts = visibleDepts !== undefined
+      ? await repository.allMemberDepartments(context.workspace, members.map(member => member.userId))
+      : undefined;
     for (const m of members) {
-      if (m.state !== "active") continue;
+      if (m.state !== "active" || m.role === "guest") continue;
+      if (memberHiddenFrom(m, context)) continue;
+      if (visibleDepts !== undefined && memberDepts && !memberVisibleUnder(m.userId, context.actor.id, visibleDepts, memberDepts)) {
+        continue;
+      }
       result.set(m.userId, { userId: m.userId, name: m.name, ...(m.email ? { email: m.email } : {}) });
     }
     return result;

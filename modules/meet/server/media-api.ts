@@ -70,6 +70,9 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
     if (!meetingRecord && call.origin.type === MEETING_ORIGIN) {
       meetingRecord = await repository.meeting(context.workspace, call.origin.id);
     }
+    if (meetingRecord && (call.origin.type !== MEETING_ORIGIN || call.origin.id !== meetingRecord.id)) {
+      throw new WorkspaceError("not_found", "The meeting does not belong to this call.");
+    }
     return { call, meeting: meetingRecord };
   }
 
