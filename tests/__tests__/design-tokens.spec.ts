@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { paletteContexts, readTokens, tokenValue } from "../interfaces/tools/tokens.mjs";
-import { PAGE } from "./support/accounts";
-import { openAccountSettings } from "./support/workspace";
+import { paletteContexts, readTokens, tokenValue } from "../../interfaces/tools/tokens.mjs";
+import { PAGE } from "../support/accounts";
+import { openAccountSettings } from "../support/workspace";
 
 for (const viewport of [
   { width: 1440, height: 900 },
