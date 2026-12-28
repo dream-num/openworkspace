@@ -136,7 +136,7 @@
   white-space: nowrap;
 }
 .og-sample-menu.ow-ui-menu-trigger:is(:hover, [aria-expanded="true"]) {
-  background: color-mix(in srgb, var(--ow-color-primary-container), var(--ow-color-on-primary-container) 8%);
+  background: color-mix(in srgb, var(--ow-color-primary-container), var(--ow-color-on-primary-container) 4%);
 }
 @media (max-width: 800px) {
   .og-sample-menu.ow-ui-menu-trigger {

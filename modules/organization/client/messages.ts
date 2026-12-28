@@ -1200,7 +1200,7 @@ export default {
   "organization.starterPack.target": "Add new items to {name} in {language}.",
   "organization.starterPack.language": "Pack language",
   "organization.starterPack.industry": "Industry example",
-  "organization.starterPack.quickTeam": "Adds {count} employees, chats, projects and files to {name}. Remove in Admin.",
+  "organization.starterPack.quickTeam": "Adds {count} employees, chats and files to {name}. Remove the pack in Admin.",
   "organization.starterPack.quickFiles":
     "Add files, departments, roles, skills and approval templates to {name}. You can remove the pack in Admin.",
   "organization.starterPack.customize": "Customize starter pack",

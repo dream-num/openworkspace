@@ -1413,7 +1413,7 @@ export default {
   "organization.starterPack.target": "将在「{name}」中以{language}创建新内容。",
   "organization.starterPack.language": "启动包语言",
   "organization.starterPack.industry": "行业案例",
-  "organization.starterPack.quickTeam": "向「{name}」添加 {count} 位员工、对话、项目和文件。可在管理控制台移除。",
+  "organization.starterPack.quickTeam": "向「{name}」添加 {count} 位员工、对话和文件。可在管理控制台移除启动包。",
   "organization.starterPack.quickFiles":
     "在「{name}」中添加示例文件、部门、角色、技能和审批模板。可在管理控制台移除启动包。",
   "organization.starterPack.customize": "自定义启动包",
