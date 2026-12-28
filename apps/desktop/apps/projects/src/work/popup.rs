@@ -2,8 +2,9 @@
 
 use gpui::{
     Anchor, AnyElement, App, Entity, Focusable, IntoElement, Render, RenderOnce, SharedString,
-    StyleRefinement, Window, prelude::*, px,
+    StyleRefinement, Window, div, prelude::*, px,
 };
+use gpui_base::actions::Confirm;
 use gpui_component::{Selectable, popover::Popover};
 
 /// What a popup hangs from, whatever it looks like.
@@ -50,6 +51,10 @@ pub fn popup<V: Render + Focusable>(
         .p_0()
         .w(px(width))
         .rounded(px(13.))
-        .content(move |_, _, _| shown.clone())
+        .content(move |_, _, _| {
+            // In a dialog Enter is also its answer. The popover would take that as its own and close, before what is
+            // written in it was saved.
+            div().on_action(|_: &Confirm, _, _| {}).child(shown.clone())
+        })
         .into_any_element()
 }
