@@ -13,7 +13,7 @@ import type { Headers } from "./testing.ts";
  * A space agent's summaries through the server's ways in (CA5; requirements-agent-host, AGH-240 to AGH-243), over HTTP
  * and MCP on both databases. The keeper of appointments and the agent's run are the chat module's stand-ins, and the
  * models module a stand-in that quotes each message it is given and keeps what reached it, so that a test reads
- * exactly what a reader's summary was made from. What a person sees is tests/chat-space-summaries.spec.ts.
+ * exactly what a reader's summary was made from. What a person sees is tests/__tests__/chat-space-summaries.spec.ts.
  */
 
 interface Message {

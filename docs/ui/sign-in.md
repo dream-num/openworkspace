@@ -72,7 +72,7 @@ After signing in, the link from a notification opens the proposed action and the
 
 An email from a connected app goes through the same review as an email from an agent. When an older request has lost its full draft, the page explains how to request a fresh copy and keeps approval disabled. The reviewer can still decline.
 
-The [file access scenario](../../tests/requests.spec.ts) captures the list and review at both widths. The [mail scenario](../../tests/meeting-report-delivery.spec.ts) captures a pending send, exercises To, Cc and Bcc and checks the old reviewer's page after reassignment. The [organization identity scenario](../../tests/organization-request-identity.spec.ts) captures the configured agent on a calendar request.
+The [file access scenario](../../tests/__tests__/requests.spec.ts) shows the reader requesting access on a phone and the owner reviewing it on desktop. The [mail scenario](../../tests/meeting-report-delivery.spec.ts) captures a pending send, exercises To, Cc and Bcc and checks the old reviewer's page after reassignment. The [organization identity scenario](../../tests/organization-request-identity.spec.ts) captures the configured agent on a calendar request.
 
 ## Agent access and activity
 

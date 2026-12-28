@@ -627,7 +627,7 @@ Admin › Connections › Chat platforms (BRG-001): the first page of the consol
 - **A target**: its name as the 24px/32px title; a Test card with **Send test message** (filled, with the send icon) at the right of its heading and a status line, "Test message sent." or "Not sent:" and the reason (BRG-004); "What it can do" as the platform cards' grid of features with Supported or Not supported (a webhook: Send messages alone); Shown as (names, **Save names**); for a webhook, Address and secrets with one password input per value and "Set, never shown again" or "Not set" as its state line, **Replace**; Who may send with **Save**; and **Remove**, confirmed in the console's dialog. The 16px gaps between cards and the inputs' 40px height are the installation detail's.
 - At 390px the page keeps the installation detail's 16px padding; the targets table scrolls inside its section, and the section's two buttons wrap under its heading.
 
-The [targets scenario](../../tests/chat-targets.spec.ts) checks at 1440×900 and 390×844 that a webhook offers only sending, says in words that it was removed, takes a new address that is never shown, sends a test and is removed, and that no address reaches the page. Not compared with a Google screen: there is none, and no Google page was measured for this step.
+The [targets scenario](../../tests/__tests__/chat-targets.spec.ts) starts on desktop and switches to phone width before submission. It checks that a webhook offers only sending, says in words that it was removed, takes a new address that is never shown, sends a test and is removed, and that no address reaches the page. Not compared with a Google screen: there is none, and no Google page was measured for this step.
 
 ### Default member avatar
 
