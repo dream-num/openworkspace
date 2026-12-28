@@ -334,11 +334,14 @@ impl Render for Team {
             .children(team)
             .children(people);
         let links = goal.bindings.iter().filter(|binding| {
-            binding.resource.r#type == GROUP || Kind::of(binding) == Some(Kind::Conversation)
+            let kind = binding.resource.r#type.as_str();
+            kind == GROUP || kind == Kind::Conversation.resource().0
         });
         let links = links.map(|one| self.draw_group(one, manages, cx));
         let links = links.collect::<Vec<_>>();
-        let has_groups = Workspace::of(cx).has("groups");
+        let workspace = Workspace::of(cx);
+        let role = workspace.me.workspace.as_ref().map(|one| one.role.as_str());
+        let has_groups = workspace.has("organization") && role != Some("guest");
         if !has_groups && links.is_empty() {
             return people;
         }

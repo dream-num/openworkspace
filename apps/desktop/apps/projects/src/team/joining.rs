@@ -88,7 +88,11 @@ impl Render for Join {
         );
         column()
             .gap(px(12.))
-            .child(row().child(choose))
+            .child(field(
+                cx.text("projects.team.choose"),
+                row().child(choose),
+                cx,
+            ))
             .child(quiet(cx.text("projects.team.independent"), cx))
     }
 }

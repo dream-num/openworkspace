@@ -531,48 +531,45 @@ impl Share {
     }
 }
 
+/// What the dialog has above and below its list.
+const AROUND: f32 = 420.;
+/// Someone who has access already.
+fn line(cx: &App) -> Div {
+    row()
+        .flex_none()
+        .h(px(42.))
+        .gap(px(12.))
+        .border_b_1()
+        .border_color(cx.paint().divider_soft)
+}
 impl Render for Share {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(goal) = self.goal.read(cx).ready() else {
             return column();
         };
+        let inner = f32::from(ows_ui::frame::inner(window).size.height);
         let paint = cx.paint();
         let manages = goal.manages();
         let groups = manages.then(|| self.draw_team(&goal, cx));
         let team = goal.participants.iter().enumerate().map(|(at, one)| {
             let name = name_of(one);
-            row()
-                .flex_none()
-                .h(px(36.))
-                .gap(px(8.))
-                .child(row().flex_1().min_w_0().child(whose(
-                    ("team", at),
-                    (&one.user_id, &name),
-                    None,
-                    24.,
-                    cx,
-                )))
-                .child(chip(
-                    role_text(&one.role, cx),
-                    paint.surface_container_high,
-                    paint.on_surface_variant,
-                ))
+            let who = whose(("team", at), (&one.user_id, &name), None, 24., cx);
+            line(cx).child(row().min_w_0().child(who)).child(chip(
+                role_text(&one.role, cx),
+                paint.surface_container_high,
+                paint.on_surface_variant,
+            ))
         });
         let title = |text: &str| div().font_weight(FontWeight::BOLD).child(cx.text(text));
         let others = goal.team_members.iter().flatten().enumerate();
         let others = others.map(|(at, one)| {
             let name = one.name.clone().or(one.email.clone()).unwrap_or_default();
             let who = whose(("other", at), (&one.user_id, &name), None, 24., cx);
-            row()
-                .flex_none()
-                .h(px(36.))
-                .gap(px(8.))
-                .child(row().flex_1().min_w_0().child(who))
-                .child(chip(
-                    cx.text("projects.collab.team"),
-                    paint.surface_container_high,
-                    paint.on_surface_variant,
-                ))
+            line(cx).child(row().min_w_0().child(who)).child(chip(
+                cx.text("projects.collab.team"),
+                paint.surface_container_high,
+                paint.on_surface_variant,
+            ))
         });
         let others = others.collect::<Vec<_>>();
         let team = column()
@@ -609,7 +606,7 @@ impl Render for Share {
             .child(
                 column()
                     .id("who has access")
-                    .max_h(px(340.))
+                    .max_h(px((inner - AROUND).clamp(240., 620.)))
                     .overflow_y_scroll()
                     .gap(px(16.))
                     // Where more follows than fits, the line says that the list goes on below it.

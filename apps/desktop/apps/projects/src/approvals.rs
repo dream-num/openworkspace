@@ -411,6 +411,8 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
     let to = Route::of(["approvals", request.id.as_str()]);
     let shown = request.clone();
     Ask::new(request.title.clone(), cx.text(act))
+        .icon("open_in_new")
+        .closes()
         .width(560.)
         .open(
             move |_, cx| {
