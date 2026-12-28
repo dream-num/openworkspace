@@ -93,17 +93,18 @@
   else watch();
   window.addEventListener("load", soon);
 
-  // Where the system has no menu that hears it first, the key that quits the client comes to the page alone while the
-  // person works in it.
+  // Where the system has no menu that hears them first, the keys that quit the client and that close a window come to the
+  // page alone while the person works in it.
   if (given.quits)
     window.addEventListener(
       "keydown",
       (event) => {
         const more = event.shiftKey || event.altKey || event.metaKey;
-        if (!event.isTrusted || !event.ctrlKey || more || event.key.toLowerCase() !== "q") return;
+        const kind = { q: "quit", w: "close" }[event.key.toLowerCase()];
+        if (!event.isTrusted || !event.ctrlKey || more || !kind) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        say({ kind: "quit" });
+        say({ kind });
       },
       true,
     );

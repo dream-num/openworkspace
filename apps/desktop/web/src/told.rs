@@ -74,6 +74,8 @@ pub(crate) enum Said {
     Touched,
     /// The key that quits the client was pressed in the page.
     Quit,
+    /// The key that closes a window was pressed in the page.
+    Close,
     /// More of what the page is made of has arrived, while it has not drawn yet.
     Coming,
     /// What the page was opened for is drawn (`Part::until`), and whether a head of the page's own is over it.
@@ -132,6 +134,10 @@ mod tests {
         assert_eq!(
             Said::parse(r#"word{"kind":"quit"}"#, "word"),
             Some(Said::Quit)
+        );
+        assert_eq!(
+            Said::parse(r#"word{"kind":"close"}"#, "word"),
+            Some(Said::Close)
         );
         for message in [
             "",

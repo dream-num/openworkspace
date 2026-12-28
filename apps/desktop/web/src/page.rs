@@ -744,10 +744,8 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
-            // Quitting asks the pages, and this one is busy hearing it.
-            Said::Quit => window.defer(cx, |window, cx| {
-                window.dispatch_keystroke(Keystroke::parse("ctrl-q").expect("a key"), cx);
-            }),
+            Said::Quit => press_key("ctrl-q", window, cx),
+            Said::Close => press_key("ctrl-w", window, cx),
             Said::Coming => {
                 if self.draws.is_some() {
                     self.waits_to_draw(cx);
@@ -1029,6 +1027,13 @@ impl Render for WebPage {
 }
 
 /// The main color of the client's palette, as the page names the shades of its own.
+/// Hands a key on that the page alone had. Both keys ask the pages, and this one is busy hearing it.
+fn press_key(key: &'static str, window: &mut Window, cx: &mut App) {
+    window.defer(cx, move |window, cx| {
+        window.dispatch_keystroke(Keystroke::parse(key).expect("a key"), cx);
+    });
+}
+
 fn accent(cx: &App) -> String {
     let shades = cx.global::<Look>().palette.accent.iter();
     shades
