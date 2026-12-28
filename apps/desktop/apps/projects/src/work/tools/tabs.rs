@@ -199,7 +199,13 @@ impl Tools {
         row()
             .min_w_0()
             .gap(px(3.))
-            .child(row().min_w_0().gap(px(3.)).children(tabs))
+            .child(
+                row()
+                    .min_w_0()
+                    .gap(px(3.))
+                    .when(room <= 710., Styled::flex_1)
+                    .children(tabs),
+            )
             .children(more)
             .child(add)
             .children(kept)

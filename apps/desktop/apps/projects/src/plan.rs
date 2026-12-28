@@ -419,10 +419,10 @@ impl Planning {
         let turn = move |window: &mut Window, cx: &mut App| {
             this.update(cx, |this, cx| this.turn(at, window, cx));
         };
-        let line = fold(name, words, self.shown[at], turn, cx).named(name);
+        let line = fold(name, words, self.shown[at], turn, cx).text_size(px(16.));
+        let line = line.named(name);
         column()
-            .px(px(16.))
-            .py(px(10.))
+            .p(px(16.))
             .gap(px(10.))
             .rounded(px(12.))
             .border_1()

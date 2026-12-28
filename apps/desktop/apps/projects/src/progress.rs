@@ -2,8 +2,8 @@
 //! is shown and how, and what they come from below.
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, Pixels, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use jiff::civil::Date;
@@ -17,6 +17,7 @@ use ows_ui::{
 
 use crate::{
     bits::small,
+    dashboard::{TIGHT, WHOLE},
     days::{self, Days},
     details,
     gantt::{self, Gantt, Unscheduled},
@@ -164,7 +165,8 @@ impl Progressing {
         cx.notify();
     }
     /// What stands in the head of the project while this is open: the plan, and what can be made.
-    pub fn head(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub fn head(&self, room: Pixels, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let is_tight = room <= px(TIGHT);
         let paint = cx.paint();
         let work = self.work.read(cx);
         let all = work.tasks.iter().filter(|task| task.status != "dismissed");
@@ -174,18 +176,16 @@ impl Progressing {
             done += usize::from(task.done());
         }
         let meter = (count > 0).then(|| {
-            [
+            let share = (room >= px(WHOLE)).then(|| {
                 bar(done as f32 / count as f32, paint.success, cx)
                     .h(px(5.))
                     .w(px(58.))
                     .mx(px(4.))
-                    .into_any_element(),
-                div()
-                    .text_size(px(12.))
-                    .text_color(paint.on_surface_variant)
-                    .child(format!("{done}/{count}"))
-                    .into_any_element(),
-            ]
+            });
+            row()
+                .gap(px(4.))
+                .children(share)
+                .child(format!("{done}/{count}"))
         });
         let told = match count {
             0 => cx.text("projects.plan.overview"),
@@ -212,8 +212,10 @@ impl Progressing {
             .pressed(paint.focus_ring)
             .hover(|button| button.bg(paint.state_hover))
             .tip(told)
-            .child(label("planShort", cx))
-            .children(meter.into_iter().flatten())
+            .when(!is_tight || count == 0, |button| {
+                button.child(label("planShort", cx))
+            })
+            .children(meter)
             .child(
                 symbol(match self.planning {
                     true => "keyboard_arrow_up",
@@ -227,10 +229,10 @@ impl Progressing {
             }))
             .named("plan-overview");
         let mut parts = vec![plan.into_any_element()];
-        parts.extend(self.draw_create(cx));
+        parts.extend(self.draw_create(is_tight, cx));
         parts
     }
-    fn draw_create(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn draw_create(&self, is_tight: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.goal.read(cx).ready().filter(|goal| goal.editable())?;
         let work_layout = self.work.read(cx).view.layout.clone();
         let goal = self.goal.clone();
@@ -246,10 +248,16 @@ impl Progressing {
         let create = button("create")
             .primary()
             .rounded(px(8.))
-            .px(px(10.))
             .icon(glyph("add").size(px(20.)))
-            .label(cx.text("projects.plan.create"))
-            .dropdown_caret(true)
+            .map(|button| match is_tight {
+                true => button
+                    .w(px(38.))
+                    .accessibility_label(cx.text("projects.plan.create")),
+                false => button
+                    .px(px(10.))
+                    .label(cx.text("projects.plan.create"))
+                    .dropdown_caret(true),
+            })
             .dropdown_menu(move |menu, _, cx| {
                 let act = |then: fn(&Entity<Goal>, &mut Window, &mut App)| {
                     let goal = goal.clone();

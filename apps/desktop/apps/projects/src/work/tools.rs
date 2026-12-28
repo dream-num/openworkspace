@@ -183,13 +183,19 @@ impl Tools {
         };
         let wide = (Anchor::TopRight, 512_f32.min(self.room.max(300.)));
         let filter = popup("filters", filter, shown, wide, closed.clone(), cx);
-        let mut tools = vec![search.into_any_element(), filter];
+        // On a line of their own the tools with words share what is left.
+        let is_small = self.room <= 710.;
+        let share = |tool: AnyElement| match is_small {
+            true => column().flex_grow_1().child(tool).into_any_element(),
+            false => tool,
+        };
+        let line = row()
+            .flex_none()
+            .gap(px(if is_small { 2. } else { 3. }))
+            .when(is_small, Styled::w_full);
+        let mut tools = vec![search.into_any_element(), share(filter)];
         if !grid {
-            return row()
-                .flex_none()
-                .gap(px(3.))
-                .children(tools)
-                .into_any_element();
+            return line.children(tools).into_any_element();
         }
         let words = label("sortTool", cx);
         let sort = self
@@ -200,8 +206,9 @@ impl Tools {
             Some((Panel::Sorts(shown), _)) => Some(shown),
             _ => None,
         };
-        tools.push(popup("sorts", sort, shown, wide, closed.clone(), cx));
-        tools.push(self.draw_group(cx));
+        let sort = popup("sorts", sort, shown, wide, closed.clone(), cx);
+        tools.push(share(sort));
+        tools.push(share(self.draw_group(cx)));
         let fields = {
             let work = self.work.clone();
             self.draw_tool("fields", "tune", label("fields", cx), 0, cx)
@@ -210,7 +217,7 @@ impl Tools {
                 })
                 .named("fields")
         };
-        tools.push(fields.into_any_element());
+        tools.push(share(fields.into_any_element()));
         let more = icon_button("view-options", "more_horiz", label("viewOptions", cx))
             .size(px(34.))
             .text_color(paint.on_surface_variant)
@@ -226,12 +233,7 @@ impl Tools {
         };
         let wide = (Anchor::TopRight, 340_f32.min(self.room.max(280.)));
         tools.push(popup("options", more, shown, wide, closed, cx));
-        row()
-            .flex_none()
-            .gap(px(3.))
-            .when(self.room <= 710., |tools| tools.w_full().justify_between())
-            .children(tools)
-            .into_any_element()
+        line.children(tools).into_any_element()
     }
     fn draw_group(&self, cx: &App) -> AnyElement {
         let work = self.work.read(cx);
@@ -278,7 +280,7 @@ impl Tools {
                     },
                 )
             });
-        div()
+        column()
             .id("group")
             .relative()
             .flex_none()

@@ -12,8 +12,8 @@ use crate::{
     sources::{self, Kind},
 };
 use gpui::{
-    AnyElement, App, Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
-    px,
+    AnyElement, App, Bounds, Context, Entity, IntoElement, Pixels, Render, Subscription, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, WindowExt,
@@ -25,13 +25,16 @@ use ows_ui::{
     parts::{column, glyph, measured, row, waiting_rows},
 };
 use std::{
+    cell::Cell,
     collections::{HashMap, HashSet},
+    rc::Rc,
     sync::Arc,
 };
 
-/// How much of the window stands above the graph, with the project's head and without it.
-const ABOVE: f32 = 320.;
-const ABOVE_WIDE: f32 = 190.;
+/// What stays free under the graph.
+const BELOW: f32 = 16.;
+/// How wide the graph is and how high the window, and where the graph begins in it.
+type Stands = ((Pixels, Pixels), Option<f32>);
 const PAGE: usize = 40;
 /// How many connections of one thing are listed before more are asked for.
 const SOME: usize = 30;
@@ -69,6 +72,7 @@ pub struct Graph {
     filters: bool,
     /// How wide the section is.
     room: f32,
+    stands: Rc<Cell<Stands>>,
     limit: usize,
     /// By how many minutes the first project's bookings are moved to see whether they would overlap.
     minutes: i64,
@@ -130,6 +134,7 @@ impl Graph {
             aside: None,
             filters: false,
             room: 0.,
+            stands: Rc::default(),
             limit: SOME,
             minutes: 0,
             offers: None,
@@ -363,11 +368,14 @@ impl Graph {
         let pages = shown.groups.len().div_ceil(PAGE).max(1);
         let page = self.page.min(pages - 1);
         let chosen = self.focus_of(shown).map(|group| group.item().key.clone());
+        let is_narrow = self.is_narrow();
         let is_two = self.other.is_some();
         let lines = shown.groups.iter().skip(page * PAGE).take(PAGE);
         let lines = lines.map(|group| {
             let item = group.item();
-            let on = chosen.as_ref() == Some(&item.key);
+            // With nothing beside the list, a line is marked only once it was opened.
+            let on = chosen.as_ref() == Some(&item.key)
+                && (!is_narrow || self.chosen.as_ref() == Some(&item.key));
             let key = item.key.clone();
             let choose = cx.listener(move |this, _, window, cx| {
                 this.look(key.clone(), window, cx);
@@ -407,7 +415,6 @@ impl Graph {
                 .child(format!("{} / {pages}", page + 1))
                 .child(turn("graph-after", "projects.graph.next", after, cx))
         });
-        let is_narrow = self.is_narrow();
         column()
             .relative()
             .size_full()
@@ -447,6 +454,24 @@ fn bundles(kinds: &[&'static str], lines: &[Line]) -> Vec<Bundle> {
     all
 }
 
+impl Graph {
+    /// Notes where the graph begins in the window, for the height that is left for it. What is scrolled away does not
+    /// change that.
+    fn draw_place(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let (stands, this) = (self.stands.clone(), cx.entity_id());
+        let note = move |bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App| {
+            let room = ows_ui::frame::inner(window);
+            let place = (bounds.size.width, room.size.height);
+            let top = f32::from(bounds.top() - room.top());
+            let (before, known) = stands.get();
+            if before != place || known.is_none_or(|known| known < top) {
+                stands.set((place, Some(top)));
+                cx.notify(this);
+            }
+        };
+        gpui::canvas(note, |_, (), _, _| {}).absolute().size_full()
+    }
+}
 impl Render for Graph {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
@@ -522,9 +547,9 @@ impl Render for Graph {
             let is_dense = shown.groups.len() > if other.is_some() { FEW_OF_TWO } else { FEW };
             // Beside what is known, both have the height that is left. Alone, a map has a part of the window, a few
             // cards what they need, and a list all of its lines.
-            let above = if wide { ABOVE_WIDE } else { ABOVE };
             let high = if !is_narrow {
-                Some((inner - above).max(350.))
+                let above = self.stands.get().1.unwrap_or(inner * 0.36);
+                Some((inner - above - BELOW).max(350.))
             } else if self.list {
                 None
             } else if is_dense {
@@ -540,6 +565,8 @@ impl Render for Graph {
                 .border_color(paint.outline_variant)
                 .bg(paint.surface_tonal)
                 .when_some(high, |frame, high| frame.h(px(high)))
+                .relative()
+                .child(self.draw_place(cx))
                 .child(
                     div()
                         .flex_1()

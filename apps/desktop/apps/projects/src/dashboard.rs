@@ -67,7 +67,9 @@ pub const MORE: [&str; 7] = [
 const FACES: usize = 3;
 /// From how much room on the sections stand beside the name, and from how much the head has everything.
 const ONE_LINE: f32 = 960.;
-const WHOLE: f32 = 1200.;
+pub const WHOLE: f32 = 1200.;
+/// Up to here the head over the tasks has signs and numbers alone.
+pub const TIGHT: f32 = 760.;
 /// Up to here the button for the access is a sign alone.
 const SMALL: f32 = 680.;
 
@@ -311,7 +313,10 @@ impl Dashboard {
         if let Some(goal) = goal.filter(|_| self.published.is_none()) {
             let state = (state_text(&goal.state, cx), tone_of(&goal.state));
             if self.room < px(ONE_LINE) {
-                head.badges.push(state);
+                // Over the tasks a small room is for the name and what can be done.
+                if self.section != "progress" || self.room > px(TIGHT) {
+                    head.badges.push(state);
+                }
             } else {
                 let share = if self.section == "progress" {
                     0.26
@@ -321,7 +326,7 @@ impl Dashboard {
                 let badge = (self.room >= px(WHOLE)).then(|| cards::state(state.0, state.1, cx));
                 let front = row()
                     .flex_none()
-                    .max_w(relative(share))
+                    .max_w(self.room * share)
                     .gap(px(8.))
                     .child(
                         div()
@@ -359,7 +364,7 @@ impl Dashboard {
         if self.section == "progress"
             && let Some(progress) = self.progress.clone()
         {
-            all.extend(progress.update(cx, |progress, cx| progress.head(cx)));
+            all.extend(progress.update(cx, |progress, cx| progress.head(self.room, cx)));
         }
         all.push(self.draw_access(goal, cx));
         all.push(self.draw_menu(goal, cx));
@@ -574,6 +579,8 @@ impl Dashboard {
             .px_0()
             .gap(px(gap))
             .border_b_0()
+            // On a line of its own it takes the room, and the menu stands at the other edge.
+            .when(!tall, Styled::flex_1)
             .overflow_x_scroll()
             .track_scroll(&self.strip)
             .children(each.collect::<Vec<_>>());
@@ -774,7 +781,12 @@ fn plain(cx: &App) -> Div {
 /// The section that is open, under the head: both begin at the same edge. Under its last line stays room, so that a
 /// message in the corner never lies over its buttons.
 fn sheet(name: &str, above: Vec<AnyElement>, section: Option<AnyView>) -> Div {
-    let page = page(f32::MAX).pb(px(88.)).children(above).children(section);
+    // The graph goes down to the edge itself.
+    let below = if name == "graph" { 16. } else { 88. };
+    let page = page(f32::MAX)
+        .pb(px(below))
+        .children(above)
+        .children(section);
     div()
         .relative()
         .flex_1()

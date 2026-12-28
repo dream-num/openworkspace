@@ -284,9 +284,9 @@ pub fn cell(
                 div()
                     .flex_none()
                     .when(!stays, |caret| {
-                        caret
-                            .invisible()
-                            .group_hover("owner", |caret| caret.visible())
+                        // On a card it comes with everything else that can be changed there.
+                        let over = if look == Look::Card { "card" } else { "owner" };
+                        caret.invisible().group_hover(over, |caret| caret.visible())
                     })
                     .child(caret),
             )
