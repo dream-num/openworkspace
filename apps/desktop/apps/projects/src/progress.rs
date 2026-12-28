@@ -20,6 +20,7 @@ use crate::{
     dashboard::{TIGHT, WHOLE},
     days::{self, Days},
     details,
+    fold::unfolds,
     gantt::{self, Gantt, Unscheduled},
     goal::{Goal, Record},
     history::History,
@@ -333,18 +334,8 @@ impl Progressing {
         let open = self.sources.is_some();
         let pages = rows.len().div_ceil(SOURCES);
         let page = self.sources.unwrap_or_default().min(pages - 1);
-        let toggle = small_button("sources")
-            .ghost()
-            .text_color(cx.paint().on_surface_variant)
-            .worded(cx.text_with("projects.plan.sourceCount", &[("count", rows.len().into())]))
-            .child(
-                symbol(if open {
-                    "keyboard_arrow_up"
-                } else {
-                    "keyboard_arrow_down"
-                })
-                .size(px(16.)),
-            )
+        let words = cx.text_with("projects.plan.sourceCount", &[("count", rows.len().into())]);
+        let toggle = unfolds("sources", words, open, cx)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.sources = if this.sources.is_some() {
                     None
@@ -418,6 +409,7 @@ impl Progressing {
         Some(
             column()
                 .gap(px(4.))
+                .when(open, Styled::w_full)
                 .child(row().child(toggle))
                 .children(lines)
                 .children(turn)
@@ -457,11 +449,18 @@ impl Render for Progressing {
             .children(self.planning.then(|| self.plan.clone()))
             .child(body)
             .child(
-                column()
+                // Beside each other, but what is unfolded has the line for itself.
+                row()
+                    .flex_wrap()
+                    .items_start()
                     .gap(px(8.))
                     .mt(px(12.))
                     .children(sources)
-                    .child(self.history.clone()),
+                    .child(
+                        div()
+                            .when(self.history.read(cx).is_open(), Styled::w_full)
+                            .child(self.history.clone()),
+                    ),
             )
     }
 }
