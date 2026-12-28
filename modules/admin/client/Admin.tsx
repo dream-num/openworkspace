@@ -32,7 +32,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { askSecretary, focusAdminReview, provideAdminSurface } from "@open-workspace/client-core/surface";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { ArrowLeft, ChevronRight, Layers, Lock, Menu, Pencil, Search } from "@open-workspace/client-core/ui/icons";
-import { useInputsChanged, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
@@ -246,6 +246,16 @@ const layers: Record<ConfigLayer, string> = {
   user: "admin.layer.user",
 };
 
+// Activity reconnects refs when a filter reveals a draft. Only opening the editor should take focus.
+function useFieldFocus() {
+  const focused = useRef(false);
+  return useCallback((field: HTMLElement | null) => {
+    if (!field || focused.current) return;
+    focused.current = true;
+    field.focus();
+  }, []);
+}
+
 function RepeatIntervalField({
   value,
   disabled,
@@ -256,6 +266,7 @@ function RepeatIntervalField({
   onChange: (value: string) => void;
 }) {
   const t = useT();
+  const focus = useFieldFocus();
   const [initial] = useState(() => parseRepeatInterval(value));
   const [count, setCount] = useState(String(initial.interval));
   const [unit, setUnit] = useState<Frequency>(initial.freq);
@@ -267,7 +278,7 @@ function RepeatIntervalField({
   return (
     <div className="ad-repeat">
       <input
-        ref={focusOnMount}
+        ref={focus}
         className="ad-input"
         type="number"
         required
@@ -313,13 +324,14 @@ function Field({
   const t = useT();
   const locale = useLocale();
   const list = useId();
+  const focus = useFieldFocus();
   if (setting.repeatInterval) return <RepeatIntervalField value={value} disabled={disabled} onChange={onChange} />;
   if (setting.type === "boolean") {
     const checked = value === "true";
     return (
       <label className="ad-switch">
         <input
-          ref={focusOnMount}
+          ref={focus}
           type="checkbox"
           role="switch"
           aria-label={name}
@@ -335,7 +347,7 @@ function Field({
   if (setting.key === workspaceSettingKey("startPage")) {
     return (
       <SelectControl
-        ref={focusOnMount}
+        ref={focus}
         className="ad-input"
         required
         disabled={disabled}
@@ -353,7 +365,7 @@ function Field({
   if (setting.key === localizationSettingKeys.uiLocale) {
     return (
       <SelectControl
-        ref={focusOnMount}
+        ref={focus}
         className="ad-input"
         disabled={disabled}
         aria-label={name}
@@ -371,7 +383,7 @@ function Field({
   if (setting.key === localizationSettingKeys.defaultCurrency) {
     return (
       <SelectControl
-        ref={focusOnMount}
+        ref={focus}
         className="ad-input"
         disabled={disabled}
         aria-label={name}
@@ -391,7 +403,7 @@ function Field({
     return (
       <>
         <input
-          ref={focusOnMount}
+          ref={focus}
           className="ad-input"
           disabled={disabled}
           aria-label={name}
@@ -418,7 +430,7 @@ function Field({
   if (setting.type === "enum") {
     return (
       <SelectControl
-        ref={focusOnMount}
+        ref={focus}
         className="ad-input"
         disabled={disabled}
         aria-label={name}
@@ -443,7 +455,7 @@ function Field({
           : "text";
   return (
     <input
-      ref={focusOnMount}
+      ref={focus}
       className="ad-input"
       disabled={disabled}
       aria-label={name}
