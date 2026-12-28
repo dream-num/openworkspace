@@ -8,36 +8,15 @@
       "Travel request takes the same route each time. Make it a flow?",
       "「Travel request」每次都走同样的审批路径，要做成流程吗？"
     ],
-    "method": [
-      "You repeated a task. Review the suggested skill.",
-      "你多次完成了同类任务，要保存为技能吗？"
-    ],
-    "preference": [
-      "Save this recurring preference?",
-      "要记住你多次提到的偏好吗？"
-    ],
-    "sources": [
-      "A source changed or expired. Review the affected work.",
-      "有资料已变更或到期，查看受影响的工作"
-    ],
-    "terms": [
-      "Review recurring topics before adding a business definition.",
-      "有几个反复讨论的主题，查看相关资料"
-    ]
+    "method": ["You repeated a task. Review the suggested skill.", "你多次完成了同类任务，要保存为技能吗？"],
+    "preference": ["Save this recurring preference?", "要记住你多次提到的偏好吗？"],
+    "sources": ["A source changed or expired. Review the affected work.", "有资料已变更或到期，查看受影响的工作"],
+    "terms": ["Review recurring topics before adding a business definition.", "有几个反复讨论的主题，查看相关资料"]
   },
   "actions": {
-    "accept": [
-      "Save draft",
-      "存为草稿"
-    ],
-    "enable": [
-      "Enable weekly",
-      "按周启用"
-    ],
-    "decline": [
-      "Decline",
-      "拒绝"
-    ]
+    "accept": ["Save draft", "存为草稿"],
+    "enable": ["Enable weekly", "按周启用"],
+    "decline": ["Decline", "拒绝"]
   },
   "mine": {
     "notice": "Your organization improves its AI from structure-only work patterns by default. No content is collected without administrator enablement and stated purpose. You can opt out at any time.",
@@ -45,9 +24,7 @@
     "departmentName": "Store operations",
     "structureCaptureEnabled": true,
     "contentCaptureEnabled": false,
-    "contentEnabledApps": [
-      "mail"
-    ],
+    "contentEnabledApps": ["mail"],
     "applicablePolicies": [
       {
         "scopeType": "organization",
@@ -99,10 +76,7 @@
           "suggestedLocalTime": "14:30",
           "canEnable": true,
           "preserveSteps": true,
-          "capabilityIds": [
-            "todos.item.list",
-            "office.sheet.read"
-          ],
+          "capabilityIds": ["todos.item.list", "office.sheet.read"],
           "sourcePreviews": [
             {
               "id": "f-budget",
@@ -141,11 +115,7 @@
               }
             ]
           },
-          "evidence": [
-            "r-1",
-            "r-2",
-            "r-3"
-          ],
+          "evidence": ["r-1", "r-2", "r-3"],
           "preview": {
             "templateVersion": 3,
             "policyCheck": {
@@ -222,10 +192,7 @@
         "evidenceCount": 3,
         "draftPayload": {
           "label": "Check the balance",
-          "capabilityIds": [
-            "todos.item.list",
-            "todos.list.list"
-          ],
+          "capabilityIds": ["todos.item.list", "todos.list.list"],
           "sourcePreviews": [
             {
               "id": "f-budget",
@@ -239,11 +206,7 @@
             }
           ],
           "methodPreview": {
-            "days": [
-              "2026-12-14",
-              "2026-12-21",
-              "2026-12-28"
-            ],
+            "days": ["2026-12-14", "2026-12-21", "2026-12-28"],
             "outcomes": {
               "accepted": 3,
               "approved": 0,
@@ -275,10 +238,7 @@
         "id": "m-1",
         "assetId": "sk-reorder",
         "title": "Reorder what runs low",
-        "capabilityIds": [
-          "office.sheet.read",
-          "todos.item.create"
-        ]
+        "capabilityIds": ["office.sheet.read", "todos.item.create"]
       }
     ]
   },
