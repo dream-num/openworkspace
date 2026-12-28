@@ -138,6 +138,7 @@ impl Overview {
         let is_on = self.state == Some(state);
         let color = color(state, cx);
         let ground = over(color, 0.14, paint.surface);
+        let label = cx.text(&format!("projects.summary.{name}"));
         let number = row()
             .gap(px(7.))
             .text_size(px(25.))
@@ -148,6 +149,7 @@ impl Overview {
         column()
             .id(name)
             .role(gpui::Role::Button)
+            .aria_label(format!("{label} {count}"))
             .relative()
             .flex_1()
             .items_center()
@@ -171,7 +173,7 @@ impl Overview {
                     }))
             })
             .child(number)
-            .child(cx.text(&format!("projects.summary.{name}")))
+            .child(label)
             .named(format!("tasks {name}"))
             .into_any_element()
     }

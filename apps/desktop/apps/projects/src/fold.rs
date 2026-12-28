@@ -20,7 +20,7 @@ pub fn fold(
     turn: impl Fn(&mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Stateful<Div> {
-    let paint = cx.paint();
+    let (paint, words) = (cx.paint(), words.into());
     let sign = if is_open {
         "keyboard_arrow_down"
     } else {
@@ -29,6 +29,7 @@ pub fn fold(
     row()
         .id(name.into())
         .role(Role::Button)
+        .aria_label(words.clone())
         .aria_expanded(is_open)
         .relative()
         .min_h(px(28.))
@@ -43,7 +44,7 @@ pub fn fold(
                 .flex_none()
                 .text_color(paint.on_surface_variant),
         )
-        .child(div().min_w_0().truncate().child(cut(words.into())))
+        .child(div().min_w_0().truncate().child(cut(words)))
         .on_click(move |_, window, cx| turn(window, cx))
 }
 /// Words that do something, in the palette's color and without a line around them.
@@ -58,10 +59,11 @@ pub fn way(
     cx: &App,
 ) -> AnyElement {
     let paint = cx.paint();
-    let name = name.into();
+    let (name, words) = (name.into(), words.into());
     row()
         .id(name.clone())
         .role(Role::Link)
+        .aria_label(words.clone())
         .relative()
         .min_w_0()
         .max_w_full()
@@ -71,7 +73,7 @@ pub fn way(
         .pressed(paint.focus_ring)
         .hover(|line| line.underline())
         .on_click(move |_, window, cx| leave(&to, window, cx))
-        .child(div().min_w_0().truncate().child(cut(words.into())))
+        .child(div().min_w_0().truncate().child(cut(words)))
         .named(name)
         .into_any_element()
 }

@@ -467,6 +467,7 @@ impl Portfolio {
                 div()
                     .id(SharedString::from(format!("health {}", goal.id)))
                     .role(gpui::Role::Link)
+                    .aria_label(label.clone())
                     .relative()
                     .pressed(paint.focus_ring)
                     .on_click(move |_, window, cx| ows_ui::open(to.clone(), window, cx))

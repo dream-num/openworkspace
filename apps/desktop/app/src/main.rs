@@ -663,10 +663,6 @@ mod tests {
     fn every_control_has_a_name() {
         let mut nameless = vec![];
         for (path, code) in code() {
-            // Projects gets its names in a change of its own, which takes this away.
-            if path.components().any(|part| part.as_os_str() == "projects") {
-                continue;
-            }
             let lines: Vec<_> = code.lines().collect();
             for (at, line) in lines.iter().enumerate() {
                 let is_code = !line.trim_start().starts_with(['/', '"']);

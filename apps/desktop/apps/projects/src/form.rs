@@ -470,6 +470,7 @@ impl Form {
             row()
                 .id(SharedString::from(format!("past {id}")))
                 .role(gpui::Role::Button)
+                .aria_label(goal.title.clone())
                 .aria_toggled(chosen.into())
                 .relative()
                 .flex_none()

@@ -447,6 +447,7 @@ fn state_button(id: &'static str, label: SharedString, on: bool, cx: &App) -> St
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(label.clone())
         .aria_toggled(on.into())
         .relative()
         .flex_none()

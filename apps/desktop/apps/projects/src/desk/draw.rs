@@ -52,6 +52,7 @@ pub(super) struct Next {
 fn leads(id: impl Into<ElementId>, route: Route, sample: bool) -> Stateful<Div> {
     div()
         .id(id)
+        // Its name: who calls this gives it.
         .role(Role::Link)
         .relative()
         .min_w_0()
@@ -220,6 +221,7 @@ impl Progress {
             let name = note(stand.title.clone(), 1, &tints);
             let (fill, whole) = (tints.fill, SharedString::from(stand.title.clone()));
             let link = leads(("project", at), place(stand), frame.sample)
+                .aria_label(whole.clone())
                 .tip(whole)
                 .rounded(u(12.))
                 .flex()
@@ -304,6 +306,7 @@ impl Progress {
             .children(mark)
             .child(
                 leads(("next", at), plan(stand), frame.sample)
+                    .aria_label(next.title.clone())
                     .flex_1()
                     .group("next")
                     .child(led(next.title, "next"))
@@ -313,6 +316,7 @@ impl Progress {
     }
     pub(super) fn draw_name(at: usize, stand: &Stand, sample: bool) -> Stateful<Div> {
         leads(("project", at), place(stand), sample)
+            .aria_label(stand.title.clone())
             .group("project")
             .named(format!("project-{at}"))
     }

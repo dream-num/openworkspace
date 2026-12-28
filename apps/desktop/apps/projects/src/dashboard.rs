@@ -611,6 +611,7 @@ impl Dashboard {
             let entry = row()
                 .id(section)
                 .role(gpui::Role::MenuItem)
+                .aria_label(label.clone())
                 .relative()
                 .flex_1()
                 .min_w_0()

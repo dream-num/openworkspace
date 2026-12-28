@@ -165,6 +165,7 @@ impl Review {
             row()
                 .id(id)
                 .role(Role::Button)
+                .aria_label(cx.text(label))
                 .aria_toggled(on.into())
                 .relative()
                 .flex_none()
@@ -523,7 +524,7 @@ pub fn fold(
     is_open: bool,
     cx: &App,
 ) -> Stateful<Div> {
-    let paint = cx.paint();
+    let (paint, label) = (cx.paint(), label.into());
     let sign = if is_open {
         "arrow_drop_down"
     } else {
@@ -532,6 +533,7 @@ pub fn fold(
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(label.clone())
         .aria_expanded(is_open)
         .relative()
         .min_w_0()
@@ -541,7 +543,7 @@ pub fn fold(
         .pressed(paint.focus_ring)
         // The sign has room around it, and stands at the edge like the words above it.
         .child(symbol(sign).size(px(18.)).flex_none().ml(px(-6.)))
-        .child(div().min_w_0().child(label.into()))
+        .child(div().min_w_0().child(label))
 }
 /// Words that lead somewhere, in this color until the pointer is on them.
 pub fn link(
@@ -551,10 +553,11 @@ pub fn link(
     to: Route,
     cx: &App,
 ) -> gpui::Stateful<Div> {
-    let paint = cx.paint();
+    let (paint, words) = (cx.paint(), words.into());
     div()
         .id(SharedString::from(id))
         .role(Role::Link)
+        .aria_label(words.clone())
         .relative()
         .min_w_0()
         .font_weight(MEDIUM)
@@ -562,7 +565,7 @@ pub fn link(
         .pressed(paint.focus_ring)
         .hover(|link| link.text_color(paint.primary).underline())
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
-        .child(words.into())
+        .child(words)
 }
 /// How much of the most something is. The line stands in more height than it takes, as a browser's does.
 fn bar(share: f32, cx: &App) -> Div {
