@@ -21,3 +21,4 @@ serde_json.workspace = true
 
 [dev-dependencies]
 ows-shell = { workspace = true, features = ["testing"] }
+ows-todos = { path = "../todos" }

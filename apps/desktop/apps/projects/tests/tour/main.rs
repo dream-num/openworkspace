@@ -21,6 +21,7 @@ mod plan;
 mod planning;
 mod rare;
 mod rest;
+mod slot;
 mod start;
 mod unanswered;
 mod updates;
