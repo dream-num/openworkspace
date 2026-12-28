@@ -414,10 +414,8 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     const adaTurn = adaSide2.locator(".cp-turn").first();
     await expect(adaTurn).toContainText("Engineering sprint roadmap is on track.");
 
-    const reqBar = adaTurn.getByTestId("ai-feedback-request-bar");
+    const reqBar = adaTurn.getByRole("region", { name: "Feedback request" });
     await expect(reqBar).toBeVisible();
-    // Strictly inline non-modal region (never a dialog/modal!) naming IT!
-    await expect(reqBar).toHaveAttribute("role", "region");
     await expect(ada.getByRole("dialog")).toHaveCount(0);
     await expect(reqBar).toContainText("IT is collecting feedback on Copilot assistant");
     await expect(reqBar).toContainText("Was this assistant response useful?");

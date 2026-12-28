@@ -283,7 +283,7 @@ test("users can customize their push-to-talk shortcut and the floating capsule a
   await expect(page.getByText("Voice settings saved.")).toBeVisible();
 
   // Verify the start/finish sound cues toggle defaults on and can be toggled cleanly.
-  const soundToggle = page.getByLabel(/Play start and finish sounds/);
+  const soundToggle = page.getByRole("checkbox", { name: /Play start and finish sounds/ });
   await expect(soundToggle).toBeChecked();
   await soundToggle.uncheck();
   await expect(soundToggle).not.toBeChecked();
