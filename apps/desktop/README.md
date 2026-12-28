@@ -97,16 +97,16 @@ Windows packages are signed by the command in `OWS_WINDOWS_SIGN`, which the work
 | DT4.2 | Mail and Contacts | in progress |
 | DT4.3 | Calendar | in progress |
 | DT5.1 | Pages in the client: the editors, Sites and the company home | in progress |
-| DT5.2 | Drive and the search with answers | in progress |
+| DT5.2 | Drive and the search with answers. Drive imports from other tools in a dialog of its own | in progress |
 | DT6.1 | The engine of the sync folder | in progress |
-| DT6.2 | The folder in Settings and in the first run | in progress |
+| DT6.2 | The folder in Drive and in the first run | in progress |
 | DT6.3 | Files only in Drive that come when they are opened, with signs in Explorer and in the file managers of Linux | in progress |
 | DT6.4 | The same in the Finder, by an extension that needs the project's signing | planned |
 | DT7.1 | Copilot and the Workspace Agent | in progress |
 | DT7.2 | Approvals, Projects, Flows and Workbench | in progress |
 | DT7.3 | Groups, and the person's own sign-in and security | in progress |
 | DT8.1 | The call and its engine | in progress |
-| DT8.2 | Meet around the call | in progress |
+| DT8.2 | Meet around the call. Presented files are followed and led without access of one's own, and the call floats by itself | in progress |
 | DT9.1 | The download on the page, packages for the three systems, updates from the workspace, reports of an unexpected end, and what the client changes on the computer | in progress |
 | DT9.2 | Signed releases, and the whole client accepted on the three systems | planned |
 
