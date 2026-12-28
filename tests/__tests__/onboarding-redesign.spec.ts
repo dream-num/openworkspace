@@ -3,9 +3,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { LocalizationPreferencesView } from "../platform/core/src/localization-settings";
-import { STARTER_PACKS, starterTeamScenario } from "../platform/core/src/starter-packs";
-import type { AppliedStarterPack } from "../platform/core/src/starter-packs";
+import type { LocalizationPreferencesView } from "../../platform/core/src/localization-settings";
+import { STARTER_PACKS, starterTeamScenario } from "../../platform/core/src/starter-packs";
+import type { AppliedStarterPack } from "../../platform/core/src/starter-packs";
 import {
   chooseInitialLayout,
   CORE,
@@ -15,9 +15,9 @@ import {
   openAgentSetup,
   skipStarterPack,
   WITH_AI,
-} from "./support/first-run";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { openAccountSettings } from "./support/workspace";
+} from "../support/first-run";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { openAccountSettings } from "../support/workspace";
 
 /*
  * End-to-end Chrome verification of the Open Workspace onboarding redesign:

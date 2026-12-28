@@ -14,7 +14,7 @@ Needs: W6.
 
 1. The contracts package; `AgentProfile` kept as configuration with organization and personal scope. Done: `contracts/`, `server/profile.ts`, Admin's forms for the organization's items and the panel's agent.md for the person's.
 
-Proves: SAT-03 (`apps/api/src/copilot.test.ts`, `tests/copilot.spec.ts`).
+Proves: SAT-03 (`apps/api/src/copilot.test.ts`, `tests/__tests__/copilot.spec.ts`).
 
 ## C1.2: Context and acting
 
@@ -25,7 +25,7 @@ Needs: W5, W9.
 
 Mail supplies one readable thread reference. A summary run can read that thread; a reply run can also save a new draft against its selected message. Chat and Mail shortcuts require the selected conversation to be read before publishing an answer. Mail offers draft creation after the successful read. Both use current permissions and the normal confirmation policy. [The browser case](../../tests/mail-conversation.spec.ts) covers the two modes, an attempted read of another thread, and membership withdrawal. The explicit Mail reply asks the model for the body, saves it through the ordinary draft permission and reports success only after the provider accepts it.
 
-Proves: SAT-02, SAT-04 (`apps/api/src/copilot.test.ts`, `tests/copilot.spec.ts`).
+Proves: SAT-02, SAT-04 (`apps/api/src/copilot.test.ts`, `tests/__tests__/copilot.spec.ts`).
 
 ## C1.3: An agent and the panel
 
@@ -50,7 +50,7 @@ Needs: V1 (the shared voice input in `platform/client-core/src/voice/` and the m
 2. A prompt says how it was given: `input` on `copilot.run.start` and `copilot.run.steer`, kept with the run and carried by `run.started`, `steered` and the event `copilot.run.started`. Done: `contracts/runs.ts`, `server/runs.ts`, `server/capabilities.ts`, migration 41 in `platform/database`.
 3. The composer: `VoiceInput` in the panel and on the page, Send sending as typed text is sent at that moment, Stop leaving the text to review, the microphone mark on a spoken prompt. Done: `client/Conversation.tsx`, `client/store.ts`, `client/copilot.css`.
 
-Proves: VAT-01, VAT-02 as a person sees them (`tests/copilot.spec.ts`, "voice input in the composer"); what a program does of them over HTTP and MCP on both databases (`apps/api/src/copilot.test.ts`); the run and its store (`server/runs.test.ts`, `server/testing.ts` against memory, SQLite and PostgreSQL).
+Proves: VAT-01, VAT-02 as a person sees them (`tests/__tests__/copilot.spec.ts`, "voice input in the composer"); what a program does of them over HTTP and MCP on both databases (`apps/api/src/copilot.test.ts`); the run and its store (`server/runs.test.ts`, `server/testing.ts` against memory, SQLite and PostgreSQL).
 
 ## V5: Tidied transcripts and answers read aloud
 
@@ -65,11 +65,11 @@ The package has scenarios of its own, from VOI-013 and VOI-022 of [requirements-
 
 | Id | Scenario | Requirements | Held by |
 | --- | --- | --- | --- |
-| V5-04 | With tidying on, what was said waits in the composer tidied, with the words as said beside it; Undo brings them back; nothing is sent until Send, and what is sent is marked as spoken; the model saw the words said and nothing typed around them. A transcript the model left as it was, or an answer with words that were not said, goes as it would without tidying | VOI-013, VOI-002, VOI-020 | `client/tidy.test.ts`; `tests/copilot.spec.ts`, "tidied transcripts and answers read aloud (V5)", written and not run |
+| V5-04 | With tidying on, what was said waits in the composer tidied, with the words as said beside it; Undo brings them back; nothing is sent until Send, and what is sent is marked as spoken; the model saw the words said and nothing typed around them. A transcript the model left as it was, or an answer with words that were not said, goes as it would without tidying | VOI-013, VOI-002, VOI-020 | `client/tidy.test.ts`; `tests/__tests__/copilot.spec.ts`, "tidied transcripts and answers read aloud (V5)", written and not run |
 | V5-07 | Only the answer's text reaches the voice, without Markdown's marks and code: no call Copilot made, nothing a call gave back, no prompt; another person's run is not found; a run still working, or without text, is refused and no model is called | VOI-022, VOI-011 | `contracts/speech.test.ts`, `server/speech.test.ts`; `apps/api/src/copilot-speech.test.ts` over HTTP and MCP on SQLite and PostgreSQL |
 | V5-08 | Reading each new answer is off until a person turns it on for themselves, over HTTP and MCP; one person's choice is theirs alone; an organization's lock holds | VOI-022, VOI-040 | `server/speech.test.ts`; `apps/api/src/copilot-speech.test.ts` on both databases |
-| V5-09 | Without a speech model the device's own voice reads an answer when its person asks: the answer's text alone, by a voice that stays on the device, with nothing sent to the server; nothing is read unasked; reading stops on the stop control, on typing, on a new prompt and on leaving. A device whose only voice is its maker's service, or an organization that turned engines on the device off, reads nothing, and the button says why | VOI-022, VOI-007, VOI-010 | `tests/copilot.spec.ts`, written and not run |
-| V5-10 | With a speech model the answer is read by it, its text alone, with the organization's voice; a person who chose to have answers read hears each new one as it arrives, until they turn that off | VOI-022, VOI-040 | `tests/copilot.spec.ts`, written and not run |
+| V5-09 | Without a speech model the device's own voice reads an answer when its person asks: the answer's text alone, by a voice that stays on the device, with nothing sent to the server; nothing is read unasked; reading stops on the stop control, on typing, on a new prompt and on leaving. A device whose only voice is its maker's service, or an organization that turned engines on the device off, reads nothing, and the button says why | VOI-022, VOI-007, VOI-010 | `tests/__tests__/copilot.spec.ts`, written and not run |
+| V5-10 | With a speech model the answer is read by it, its text alone, with the organization's voice; a person who chose to have answers read hears each new one as it arrives, until they turn that off | VOI-022, VOI-040 | `tests/__tests__/copilot.spec.ts`, written and not run |
 
 ## WA1: The agent's identity
 
@@ -215,7 +215,7 @@ Needs: G3, G4, C1. Requirements: GLB-051, GLB-052.
 
 | Id | Scenario | Held by |
 | --- | --- | --- |
-| GAT-28 | Copilot interprets "next Monday", outside MCP starts a task, the task resumes later: zone, week rule and target explicit; ambiguities clarified; an old context never replaces current permissions | `server/time.test.ts`, `server/runs.test.ts`; `apps/api/src/copilot-time.test.ts` over HTTP and MCP on both databases; `tests/copilot.spec.ts`, written and not run |
+| GAT-28 | Copilot interprets "next Monday", outside MCP starts a task, the task resumes later: zone, week rule and target explicit; ambiguities clarified; an old context never replaces current permissions | `server/time.test.ts`, `server/runs.test.ts`; `apps/api/src/copilot-time.test.ts` over HTTP and MCP on both databases; `tests/__tests__/copilot.spec.ts`, written and not run |
 
 Left for G10: the support matrix's line for Copilot's languages of time, and more languages than English and Chinese.
 
@@ -277,7 +277,7 @@ The [weekly report and mail routines](server/secretary.ts) run at the times thei
 
 - [x] Read one selected Chat timeline and its accessible native Docs and Smart Docs attachments for a combined summary, preserving read markers. The API tests change access and remove an attached message while the model is responding.
 
-The Docs panel's Sources control includes other readable Docs and Smart Docs files in a question (COP-03, COP-09). The selected documents are read through the ordinary Office capability, and access to every source is checked again before the answer. The HTTP, MCP and desktop cases are in [copilot.test.ts](../../apps/api/src/copilot.test.ts) and [copilot.spec.ts](../../tests/copilot.spec.ts).
+The Docs panel's Sources control includes other readable Docs and Smart Docs files in a question (COP-03, COP-09). The selected documents are read through the ordinary Office capability, and access to every source is checked again before the answer. The HTTP, MCP and desktop cases are in [copilot.test.ts](../../apps/api/src/copilot.test.ts) and [copilot.spec.ts](../../tests/__tests__/copilot.spec.ts).
 
 ## MA3: Live call hosting loop
 
