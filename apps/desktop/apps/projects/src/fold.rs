@@ -4,7 +4,7 @@
 use gpui::{
     AnyElement, App, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px,
 };
-use gpui_component::button::Button;
+use gpui_component::button::{Button, ButtonVariants};
 use ows_ui::{
     MEDIUM, Named, Paints, Route,
     cut::cut,
@@ -46,6 +46,19 @@ pub fn fold(
         )
         .child(div().min_w_0().truncate().child(cut(words)))
         .on_click(move |_, window, cx| turn(window, cx))
+}
+/// What unfolds something at the foot of a view, where several of them stand beside each other.
+pub fn unfolds(name: &'static str, words: SharedString, is_open: bool, cx: &App) -> Button {
+    let sign = if is_open {
+        "keyboard_arrow_up"
+    } else {
+        "keyboard_arrow_down"
+    };
+    small_button(name)
+        .ghost()
+        .text_color(cx.paint().on_surface_variant)
+        .worded(words)
+        .child(symbol(sign).size(px(16.)))
 }
 /// Words that do something, in the palette's color and without a line around them.
 pub fn act(name: impl Into<SharedString>, words: impl Into<SharedString>, cx: &App) -> Button {

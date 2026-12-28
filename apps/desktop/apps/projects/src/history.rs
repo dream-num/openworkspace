@@ -12,13 +12,14 @@ use ows_api::Value;
 use ows_client::{Api, api::Answer};
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{column, field, glyph, quiet, row, waiting_rows},
+    parts::{column, field, quiet, row, waiting_rows},
     pick::{Day, choice_button, date_field},
 };
 use serde_json::json;
 
 use crate::{
     bits::{exactly, small, tool},
+    fold::unfolds,
     goal::{Goal, zone},
     sources::{EVENT, Item, Kind, ms, start_of},
 };
@@ -179,6 +180,9 @@ impl History {
             turn: 0,
             _heard: None,
         }
+    }
+    pub fn is_open(&self) -> bool {
+        self.open
     }
     /// Each visible event once, with when it was linked first.
     fn events(&self, cx: &App) -> Vec<(Item, i64)> {
@@ -371,15 +375,10 @@ impl Render for History {
         if events.is_empty() {
             return column();
         }
-        let toggle = tool(
-            "event-history",
-            "",
-            cx.text("projects.schedule.history"),
-            cx,
-        )
-        .child(glyph("keyboard_arrow_down").size(px(16.)))
-        .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
-        .named("event-history");
+        let words = cx.text("projects.schedule.history");
+        let toggle = unfolds("event-history", words, self.open, cx)
+            .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
+            .named("event-history");
         let line = column().gap(px(12.)).child(row().child(toggle));
         if !self.open {
             return line;

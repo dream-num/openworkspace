@@ -13,7 +13,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
     cut::cut,
     open,
-    parts::{Ask, Worded, column, icon_button, quiet, row, signed, small_button, symbol},
+    parts::{Ask, Worded, bare, column, icon_button, quiet, row, signed, small_button, symbol},
     pieces::filter,
     tip::Tip,
 };
@@ -392,8 +392,9 @@ impl Gantt {
             .named("events-track");
         let is_there = axis.holds(axis.today);
         let ink = cx.paint().primary;
+        // A color of its own would stay on a button that can do nothing.
         let to_today = small_button("timeline-today")
-            .text_color(ink)
+            .when(is_there, |button| button.text_color(ink))
             .worded(cx.text("projects.month.today"))
             .disabled(!is_there)
             .on_click(cx.listener(|this, _, _, cx| {
@@ -403,14 +404,14 @@ impl Gantt {
         let fit = icon_button("fit", "filter_center_focus", cx.text("projects.plan.fit"))
             .text_color(ink)
             .on_click(cx.listener(|this, _, _, cx| this.fit(cx)));
-        let out = icon_button("zoom-out", "zoom_out", cx.text("projects.plan.zoomOut"))
-            .text_color(ink)
+        let out = icon_button("zoom-out", "zoom_out", cx.text("projects.plan.zoomOut"));
+        let out = bare(out, cx)
             .disabled(self.zoom == 0)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.set_zoom(this.zoom.saturating_sub(1), cx);
             }));
-        let closer = icon_button("zoom-in", "zoom_in", cx.text("projects.plan.zoomIn"))
-            .text_color(ink)
+        let closer = icon_button("zoom-in", "zoom_in", cx.text("projects.plan.zoomIn"));
+        let closer = bare(closer, cx)
             .disabled(self.zoom == WIDTHS.len() - 1)
             .on_click(cx.listener(|this, _, _, cx| this.set_zoom(this.zoom + 1, cx)));
         let wide = wide_button(

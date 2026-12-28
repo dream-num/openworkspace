@@ -278,6 +278,9 @@ fn reads_what_was_known_on_a_day() {
         };
         atlas(&mut tour);
         section(&mut tour, "progress");
+        reach(&mut tour, "project progress", "event-history");
+        let (sources, history) = (tour.wait("sources"), tour.wait("event-history"));
+        assert_eq!(sources.top(), history.top(), "they stand beside each other");
         press(&mut tour, "project progress", "event-history");
         settle(&mut tour);
         settle(&mut tour);

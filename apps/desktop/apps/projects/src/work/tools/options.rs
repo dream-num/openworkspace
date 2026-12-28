@@ -12,7 +12,7 @@ use gpui_component::{
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     checkbox::Checkbox,
-    parts::{Worded, column, input, row, small_button},
+    parts::{Worded, bare, column, input, row, small_button},
     pick::choice_line,
 };
 
@@ -185,7 +185,6 @@ impl Options {
     }
     /// What was not finished in this cycle, and the button that takes it on to the next.
     fn draw_carry(&self, cx: &Context<Self>) -> Vec<gpui::AnyElement> {
-        let paint = cx.paint();
         let work = self.work.read(cx);
         let cycles = work
             .model
@@ -237,9 +236,7 @@ impl Options {
             return parts;
         }
         let words = format!("{} \u{b7} {}", label("carry", cx), left.len());
-        let carry = small_button("carry")
-            .ghost()
-            .text_color(paint.primary)
+        let carry = bare(small_button("carry"), cx)
             .worded(words)
             .disabled(is_busy)
             .on_click(cx.listener(move |this, _, window, cx| {

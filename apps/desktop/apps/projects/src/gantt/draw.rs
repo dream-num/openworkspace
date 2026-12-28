@@ -184,7 +184,7 @@ impl Gantt {
         let around = {
             let ring =
                 |wide: f32, color| BoxShadow::new(px(0.), px(0.), color).spread_radius(px(wide));
-            vec![ring(4., color), ring(2., paint.card)]
+            vec![ring(4., color), ring(2., paint.surface)]
         };
         let bar = if is_point {
             bar.left(px(left + (width - POINT) / 2.))
@@ -328,7 +328,7 @@ impl Gantt {
                 .rounded_full()
                 .border(px(3.))
                 .border_color(color)
-                .bg(paint.card)
+                .bg(paint.surface)
                 .opacity(if holds || self.over == Some(at) {
                     1.
                 } else {
@@ -399,7 +399,7 @@ impl Gantt {
                 .h(px(18.))
                 .rounded(px(7.))
                 .border_1()
-                .border_color(paint.card)
+                .border_color(paint.surface)
                 .bg(paint.success_container)
                 .text_color(paint.on_success_container)
                 .hover(|pin| pin.border_color(paint.success))
@@ -575,7 +575,7 @@ impl Gantt {
             .rounded_full()
             .border_1()
             .border_color(paint.outline_variant)
-            .bg(paint.card)
+            .bg(paint.surface)
             .text_color(color)
             .shadow_sm()
             .flex()

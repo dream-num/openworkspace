@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
-    parts::{Worded, column, glyph, icon_button, row, small_button, symbol},
+    parts::{Worded, bare, column, glyph, icon_button, row, small_button, symbol},
     pick::choice_line,
 };
 
@@ -367,9 +367,7 @@ impl Criteria {
         let lines = lines.collect::<Vec<_>>();
         let next = fields.iter().find(|(id, _)| is_free(id, usize::MAX));
         let next = next.map(|(id, _)| id.clone());
-        let add = small_button("add-sort")
-            .ghost()
-            .text_color(paint.primary)
+        let add = bare(small_button("add-sort"), cx)
             .icon(glyph("add").size(px(16.)))
             .worded(label("addSort", cx))
             .disabled(next.is_none())
@@ -481,7 +479,9 @@ impl Render for Criteria {
         };
         let clear = small_button("clear-rules")
             .ghost()
-            .text_color(paint.on_surface_variant)
+            .when(!is_empty, |button| {
+                button.text_color(paint.on_surface_variant)
+            })
             .worded(label("clear", cx))
             .disabled(is_empty)
             .on_click(cx.listener(|this, _, _, cx| {
