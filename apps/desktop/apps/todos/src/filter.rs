@@ -22,10 +22,12 @@ pub const VIEWS: [(&str, &str); 10] = [
     ("done", "task_alt"),
 ];
 
-/// Whether a list is a project's, by its id.
+/// The project whose list this is, by the list's id.
+pub fn project_of(list: &str) -> Option<&str> {
+    list.strip_prefix("project:").filter(|id| !id.is_empty())
+}
 pub fn is_project(list: &str) -> bool {
-    list.strip_prefix("project:")
-        .is_some_and(|id| !id.is_empty())
+    project_of(list).is_some()
 }
 /// Whether a list is a space's, by its id.
 pub fn is_space(list: &str) -> bool {

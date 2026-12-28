@@ -3,7 +3,7 @@
 
 use crate::{
     Place, Todos,
-    filter::{list_name, may_delete},
+    filter::{list_name, may_delete, project_of},
     order::Sort,
 };
 use gpui::{
@@ -18,7 +18,9 @@ use ows_api::todos::{
     ItemUpdate, ItemUpdateInput, item_list::Item,
 };
 use ows_ui::{
-    Calls, Named, Words, Workspace,
+    Calls, Named, Route, Words, Workspace,
+    collect::collect_task,
+    open,
     parts::{
         check, confirm, icon_button, menu_choice, menu_danger, menu_item, menu_words, on_row,
         symbol, toast_problem,
@@ -193,7 +195,13 @@ impl Todos {
         // To which list or to-do it belongs is for its owner to say.
         let manages = item.access == "manage";
         let moves = manages && !step && !lists.is_empty();
-        if !(may_edit || follows || deletes) {
+        // A project's own work is seen there, and any task can be linked with another. A step goes with its to-do.
+        let project = Workspace::of(cx).has("projects") && !step;
+        let project = project_of(&item.list)
+            .filter(|_| project)
+            .map(str::to_owned);
+        let collects = self.collects && !step;
+        if !(may_edit || follows || deletes || collects || project.is_some()) {
             return None;
         }
         let (this, item) = (cx.entity(), item.clone());
@@ -203,6 +211,23 @@ impl Todos {
         let menu = move |menu: PopupMenu, window: &mut Window, cx: &mut Context<PopupMenu>| {
             let of = item.id.clone();
             let mut menu = menu;
+            if let Some(project) = &project {
+                let there = Route::of(["projects", "p", project]).with("section", "progress");
+                let there = there.with("task", &item.id);
+                let label = cx.text("todos.openProject");
+                menu = menu.item(
+                    menu_item("open-project", "folder_special", label)
+                        .on_click(move |_, window, cx| open(there.clone(), window, cx)),
+                );
+            }
+            if collects {
+                let (id, title) = (item.id.clone(), item.title.clone());
+                let label = cx.text("todos.addToProject");
+                menu = menu.item(
+                    menu_item("add-to-project", "folder_special", label)
+                        .on_click(move |_, window, cx| collect_task(&id, &title, window, cx)),
+                );
+            }
             if may_edit && !step {
                 let (this, of) = (this.clone(), of.clone());
                 let label = cx.text("todos.addStep");
