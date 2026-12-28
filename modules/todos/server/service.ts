@@ -1172,7 +1172,10 @@ export function todoService(options: {
         case "today": return record.state === "open" && dateIn(record) === today;
         case "upcoming": return record.state === "open" && (dateIn(record) ?? "") > today;
         case "undated": return record.state === "open" && !record.due && !record.parent;
-        case "assigned": return record.assignedTo === me || (record.owner === me && Boolean(record.assignedBy) && record.assignedBy !== me);
+        case "assigned":
+          if (record.assignedTo === me) return true;
+          if (record.owner !== me) return false;
+          return !!scheduleProjectId(record.list) || (Boolean(record.assignedBy) && record.assignedBy !== me);
         case "shared": return record.owner !== me && record.related.includes(me);
         case "starred": return record.state === "open" && Boolean(record.starred);
         case "done": return record.state === "done";

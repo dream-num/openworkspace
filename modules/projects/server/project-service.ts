@@ -1403,7 +1403,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         if (!result.reasons.includes(reason)) result.reasons.push(reason);
       };
       if (rule.from && rule.from !== previous) add("path");
-      const values = (id: string) => row.values.find(v => v.fieldId === id)?.values ?? [];
+      const values = (id: string) => row.values.find(v => v.fieldId === id)?.values
+        ?? work?.fields.find(field => field.id === id)?.defaults ?? [];
       for (const id of rule.required ?? []) {
         if (!values(id).length) {
           add("fields");
@@ -1982,9 +1983,15 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     if (!matches.length) return { removed: false };
     if (matches.length > 1) throw new WorkspaceError("invalid_input", "Select the specific revision to unlink.");
     const [binding] = matches;
-    await checkRemoval(context, goal, participants, binding);
+    if (binding.resourceType === "todos.item" && goal.plan?.work?.gates?.some(rule => rule.taskId === binding.resourceId)) {
+      await requireGoalAccess(context, projectId, "manage");
+    }
+    const bindings = await checkRemoval(context, goal, participants, binding);
+    // Cells refer to a file, while individual pins retain specific revisions.
+    const stillLinked = bindings.some(other => other.id !== binding.id
+      && other.resourceType === binding.resourceType && other.resourceId === binding.resourceId);
     const saved = await goalsRepository.atomically(async store => {
-      const plan = goal.plan && projectPlanWhere(goal.plan,
+      const plan = !goal.plan || stillLinked ? goal.plan : projectPlanWhere(goal.plan,
         id => binding.resourceType !== "todos.item" || binding.resourceId !== id,
         (type, id) => binding.resourceType !== type || binding.resourceId !== id,
         id => binding.resourceType !== "drive.file" || binding.resourceId !== id);

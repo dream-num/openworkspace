@@ -131,8 +131,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.deepEqual((await http<ProjectRecord>(caps.goalGet, { projectId }, participant)).bindings, []);
       await assertDenied(caps.materialRead, read, participant);
       assert.equal((await api.capability(caps.goalUnbind, { projectId, resource }, owner)).status, 400);
+      const assetTask = await http<{ id: string }>("todos.item.create", { title: "Check the offer" });
+      const source = { workspace: project.workspaceId, type: "todos.item", id: assetTask.id };
+      await run(caps.goalBind, { projectId, resource: source, bindingRole: "supporting" });
+      const asset = { fieldId: "asset", values: [fileId] };
+      await run(caps.goalUpdate, { ...change(await get()), work: {
+        fields: [{ id: "asset", kind: "file", name: "Offer", options: [] }], stages: [], views: [],
+        rows: [{ taskId: assetTask.id, values: [asset] }],
+      } });
       assert.deepEqual(await run(caps.goalUnbind, { projectId, resource, bindingId: latest.id }), { removed: true });
       await assertDenied(caps.materialRead, { projectId, bindingId: latest.id }, owner);
+      assert.deepEqual((await get()).plan?.work?.rows[0]?.values, [asset]);
+      await run(caps.goalUnbind, { projectId, resource: source });
       const unlinked = await get();
       assert.deepEqual(unlinked.bindings.map(b => b.id), [original.id]);
 
@@ -337,6 +347,28 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await http("todos.item.complete", { item: a, steps: "complete" });
     const accepted = await tool<ProjectRecord>(caps.goalUpdate, { ...change(await readWork()), work: next });
     assert.equal(accepted.plan?.work?.rows.find(row => row.taskId === c)?.stage, "qa");
+
+    const reviewProject = await http<ProjectRecord>(caps.goalCreate, { title: "Design review",
+      participants: [{ userId: "bob", role: "contributor" }] });
+    const { id: taskId } = await http<{ id: string }>("todos.item.create", { title: "Proof", list: reviewProject.scheduleId });
+    const target = { projectId: reviewProject.id, taskId, stage: "qa" };
+    const check = () => http<{ reasons: string[] }>(caps.workCheck, target, participant);
+    const reviewBoard = {
+      fields: [{ id: "area", kind: "text", name: "Area", options: [], defaults: ["Design"] }],
+      stages: board.stages, views: [], rows: [{ taskId, values: [] }],
+      gates: [{ taskId, stage: "qa", required: ["area"] }],
+    };
+    const current = await http<ProjectRecord>(caps.goalGet, { projectId: reviewProject.id });
+    const initial = await http<ProjectRecord>(caps.goalUpdate, { ...change(current), work: reviewBoard });
+    const unlink = { projectId: reviewProject.id, resource: { workspace: reviewProject.workspaceId, type: "todos.item", id: taskId } };
+    await assertDenied(caps.goalUnbind, unlink, participant);
+    assert.deepEqual((await check()).reasons, []);
+    const cleared = await http<ProjectRecord>(caps.goalUpdate, { ...change(initial), work: {
+      ...reviewBoard, rows: [{ taskId, values: [{ fieldId: "area", values: [] }] }],
+    } });
+    assert.deepEqual((await check()).reasons, ["fields"]);
+    await tool(caps.goalUpdate, { ...change(cleared), work: { ...reviewBoard, rows: [{ taskId, stage: "qa", values: [] }] } });
+    assert.deepEqual(await http(caps.goalUnbind, unlink), { removed: true });
   });
 }
 
@@ -365,6 +397,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await api.capability("todos.item.update", { ...handover, projectAssignee: "eve" }, editor)).status, 400);
     await read("todos.item.update", handover, editor);
     assert.equal((await read<{ owner: { id: string } }>("todos.item.get", { item: reassigned.id })).owner.id, "bob");
+    const direct = await read<{ id: string }>("todos.item.create", { title: "Review", list: calendar, projectAssignee: "bob" });
+    const assigned = (actor: Headers) => read<{ items: { id: string }[] }>("todos.item.list", { view: "assigned" }, actor);
+    assert.deepEqual((await assigned(editor)).items.map(item => item.id).sort(), [direct.id, reassigned.id].sort());
+    assert.deepEqual((await assigned(owner)).items, []);
+    await read("todos.item.delete", { item: direct.id });
     await read("todos.item.delete", { item: reassigned.id });
     const projectId = project.id;
     assert.ok(calendar);
