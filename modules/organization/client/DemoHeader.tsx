@@ -6,6 +6,7 @@ import type { AppliedStarterPack, DemoShareStatus } from "@open-workspace/core/s
 import { lazy, Suspense, useEffect, useState } from "react";
 import { localDemoHost } from "./demo-host";
 
+const SampleMenu = lazy(() => import("./SampleMenu"));
 const DemoShare = lazy(() => import("./DemoShare"));
 type Pack = { applied?: AppliedStarterPack; sharing?: DemoShareStatus };
 
@@ -22,9 +23,9 @@ export default function DemoHeader() {
   }, []);
   const home = /^#?\/?$|^#\/workbench(?:[/?]|$)/.test(hash);
   if (!admin || !workspace || !session?.methods.some((method) => method.id === OWN_ACCOUNTS)) return null;
-  if (!home && (localDemoHost(location.hostname) || !hash.startsWith("#/chat/c/"))) return null;
+  if (!home && !hash.startsWith("#/chat/c/")) return null;
   return (
-    <InstalledDemo key={JSON.stringify([workspace.id, principal?.user.id])} room={home ? "" : hash.split("/")[3]} />
+    <InstalledDemo key={JSON.stringify([workspace.id, principal?.user.id])} room={home ? "" : hash.split(/[/?]/)[3]} />
   );
 }
 
@@ -49,14 +50,18 @@ function InstalledDemo({ room }: { room: string }) {
       window.removeEventListener("focus", refresh);
     };
   }, []);
-  const pack = packs.find(
-    (p) =>
-      p.sharing?.prompt !== "hidden" && (!room || encodeURIComponent(p.applied!.resources.team!.spaceId!) === room),
-  );
-  if (!pack) return null;
+  const pack = packs.find((item) => {
+    const space = item.applied?.resources.team?.spaceId;
+    return room ? space && encodeURIComponent(space) === room : item.sharing?.prompt !== "hidden";
+  });
+  const team = pack?.applied?.resources.team;
+  if (!team || !pack?.applied || !pack.sharing) return null;
+  const explore = room && (team.inbox || team.caseSpaceIds?.length);
+  const share = pack.sharing.prompt !== "hidden" && (!room || !localDemoHost(location.hostname));
   return (
     <Suspense fallback={null}>
-      <DemoShare key={pack.applied!.resources.team!.spaceId} applied={pack.applied!} sharing={pack.sharing!} />
+      {explore ? <SampleMenu team={team} /> : null}
+      {share && <DemoShare key={team.spaceId} applied={pack.applied} sharing={pack.sharing} />}
     </Suspense>
   );
 }

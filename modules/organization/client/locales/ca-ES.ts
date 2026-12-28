@@ -766,6 +766,7 @@ export default {
   "organization.csv.stepInput": "1. Puja o enganxa el CSV",
   "organization.csv.title": "Importació massiva de CSV",
   "organization.csv.uploadFile": "Tria un fitxer CSV",
+  "organization.demo.allProjects": "Tots els projectes",
   "organization.demo.audit": "Marca per a auditoria",
   "organization.demo.booth": "Estand de congrés",
   "organization.demo.boothReason":
@@ -785,6 +786,7 @@ export default {
   "organization.demo.docHint": "Proves, responsables i resposta del client",
   "organization.demo.evidence":
     "Vendes preveu l’octubre. L’annex signat indica el novembre. A 55 $ per llicència al mes, quina és la diferència al quart trimestre?",
+  "organization.demo.explore": "Explora l’exemple",
   "organization.demo.finance": "Aprovació de finances",
   "organization.demo.heading": "Northstar Meridian · Safata de decisions",
   "organization.demo.hide": "Amaga els casos",
@@ -811,6 +813,7 @@ export default {
   "organization.demo.outage": "Interrupció de l’inici de sessió",
   "organization.demo.outageReason":
     "Ningú de l’equip del client pot iniciar sessió. Avisa immediatament l’enginyer de guàrdia i indica l’hora d’inici i el nombre d’usuaris afectats.",
+  "organization.demo.overview": "Visió general del projecte",
   "organization.demo.page": "Avisa enginyeria de guàrdia · P0",
   "organization.demo.preview": "Previsualitza el paquet de Northstar",
   "organization.demo.previewMaterials": "Previsualitza els fitxers del cas",

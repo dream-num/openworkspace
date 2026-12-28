@@ -757,6 +757,7 @@ export default {
   "organization.csv.stepInput": "1. Tải lên hoặc dán CSV",
   "organization.csv.title": "Nhập hàng loạt bằng CSV",
   "organization.csv.uploadFile": "Chọn tệp CSV",
+  "organization.demo.allProjects": "Tất cả dự án",
   "organization.demo.audit": "Đánh dấu để kiểm toán",
   "organization.demo.booth": "Gian hàng hội nghị",
   "organization.demo.boothReason":
@@ -776,6 +777,7 @@ export default {
   "organization.demo.docHint": "Bằng chứng, người phụ trách và phản hồi của khách hàng",
   "organization.demo.evidence":
     "Bộ phận kinh doanh dự kiến tháng 10. Phụ lục đã ký ghi tháng 11. Với mức 55 USD mỗi chỗ mỗi tháng, số tiền quý IV chênh lệch bao nhiêu?",
+  "organization.demo.explore": "Khám phá ví dụ",
   "organization.demo.finance": "Bộ phận tài chính phê duyệt",
   "organization.demo.heading": "Northstar Meridian · Hộp thư quyết định",
   "organization.demo.hide": "Ẩn tình huống",
@@ -802,6 +804,7 @@ export default {
   "organization.demo.outage": "Sự cố đăng nhập",
   "organization.demo.outageReason":
     "Toàn bộ nhóm của khách hàng không thể đăng nhập. Hãy báo ngay cho kỹ sư trực, kèm thời điểm bắt đầu sự cố và số người dùng bị ảnh hưởng.",
+  "organization.demo.overview": "Tổng quan dự án",
   "organization.demo.page": "Báo khẩn cho kỹ sư trực · P0",
   "organization.demo.preview": "Xem trước gói Northstar",
   "organization.demo.previewMaterials": "Xem trước tệp của tình huống",

@@ -2436,7 +2436,8 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
                 !(await repository.hasApprovedGroupPost(context.workspace, groupId, context.actor.id))
               ? "pending"
               : "approved";
-        const now = Date.now();
+        // A fast reply can share its parent's millisecond. Posts with equal times sort by random ID.
+        const now = Math.max(Date.now(), topic.lastPostAt + 1, topic.updatedAt + 1);
         const postId = randomUUID();
         await repository.atomically(async (store) => {
           await store.putGroupPost({
@@ -2702,7 +2703,6 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
       },
       async ({ groupId, topicId, status, assigneeId, resolutionNote }, context) => {
         requireMember(context);
-        const now = Date.now();
         await repository.atomically(async (store) => {
           await requireGroup(store, context, groupId);
           const settings = effectiveSettingsOf(await store.groupSettings(context.workspace, groupId));
@@ -2756,7 +2756,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
             ...(nextAssignee ? { assigneeId: nextAssignee } : {}),
             ...(nextNote ? { resolutionNote: nextNote } : {}),
             createdAt: topic.createdAt,
-            updatedAt: now,
+            updatedAt: Math.max(Date.now(), topic.updatedAt + 1),
             lastPostAt: topic.lastPostAt,
           });
           await events?.publish(

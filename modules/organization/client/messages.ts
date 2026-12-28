@@ -1233,9 +1233,12 @@ export default {
     "Join Northstar’s renewal discussion or choose another industry. Try a case to explore the decisions without saving anything.",
   "organization.demo.teamStart": "Open sample workspace",
   "organization.demo.teamLead":
-    "These {count} employees join as members. Enabled apps also add two private meetings, a project and a draft workflow.",
+    "These {count} employees join as members. Enabled apps also add private meetings, projects, team discussions and a draft workflow.",
   "organization.demo.teamRequirement":
     "To try a team, use an organization with only you, built-in Chat, Drive and Office, and no directory sync.",
+  "organization.demo.explore": "Explore sample",
+  "organization.demo.overview": "Project overview",
+  "organization.demo.allProjects": "All projects",
   "organization.demo.teamSpace": "Team discussion",
   "organization.demo.teamGroup": "Group chat",
   "organization.demo.teamDirect": "Message {name}",
@@ -1246,7 +1249,7 @@ export default {
   "organization.demo.teamMeetings": "Meetings",
   "organization.demo.previewMaterials": "Preview the case files",
   "organization.demo.teamCleanup":
-    "This also removes the sample members and their chat notifications, hides your direct messages, leaves the chats, archives the project and deletes the meetings and workflow, including changes. Chat history may be retained.",
+    "This also removes the sample members and their chat notifications, hides your direct messages, leaves the chats, archives projects and deletes sample meetings and workflows, including changes. Chat history may remain. An untouched sample inbox is deleted. Inboxes with new replies stay.",
   "organization.demo.open": "Open case",
   "organization.demo.evidence":
     "Sales expects October. The signed addendum says November. At $55 a seat each month, what changes for Q4?",

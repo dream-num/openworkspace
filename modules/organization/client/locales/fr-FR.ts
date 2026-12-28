@@ -771,6 +771,7 @@ export default {
   "organization.csv.stepInput": "1. Importer ou coller le CSV",
   "organization.csv.title": "Importation groupée par CSV",
   "organization.csv.uploadFile": "Choisir un fichier CSV",
+  "organization.demo.allProjects": "Tous les projets",
   "organization.demo.audit": "Signaler pour audit",
   "organization.demo.booth": "Stand de conférence",
   "organization.demo.boothReason":
@@ -790,6 +791,7 @@ export default {
   "organization.demo.docHint": "Justificatifs, responsables et réponse du client",
   "organization.demo.evidence":
     "Les ventes prévoient octobre. L’avenant signé indique novembre. À 55 $ par licence et par mois, quelle est la différence au quatrième trimestre ?",
+  "organization.demo.explore": "Explorer l’exemple",
   "organization.demo.finance": "Approbation du service financier",
   "organization.demo.heading": "Northstar Meridian · Boîte de réception des décisions",
   "organization.demo.hide": "Masquer les cas",
@@ -816,6 +818,7 @@ export default {
   "organization.demo.outage": "Panne de connexion",
   "organization.demo.outageReason":
     "Aucun membre de l’équipe cliente ne peut se connecter. Alertez immédiatement l’ingénieur d’astreinte en indiquant l’heure de début et le nombre d’utilisateurs touchés.",
+  "organization.demo.overview": "Aperçu du projet",
   "organization.demo.page": "Alerter l’ingénieur d’astreinte · P0",
   "organization.demo.preview": "Aperçu du kit Northstar",
   "organization.demo.previewMaterials": "Prévisualiser les fichiers du cas",

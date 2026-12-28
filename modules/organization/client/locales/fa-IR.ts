@@ -750,6 +750,7 @@ export default {
   "organization.csv.stepInput": "۱. بارگذاری یا جای‌گذاری CSV",
   "organization.csv.title": "درون‌ریزی گروهی CSV",
   "organization.csv.uploadFile": "انتخاب فایل CSV",
+  "organization.demo.allProjects": "همه پروژه‌ها",
   "organization.demo.audit": "علامت‌گذاری برای حسابرسی",
   "organization.demo.booth": "غرفهٔ همایش",
   "organization.demo.boothReason":
@@ -769,6 +770,7 @@ export default {
   "organization.demo.docHint": "شواهد، مسئولان و پاسخ مشتری",
   "organization.demo.evidence":
     "تیم فروش انتظار دارد از اکتبر شروع کنیم. در الحاقیهٔ امضاشده نوامبر ذکر شده است. با هزینهٔ ماهانهٔ ۵۵ دلار برای هر جایگاه، تفاوت در سه‌ماههٔ چهارم چقدر است؟",
+  "organization.demo.explore": "بررسی نمونه",
   "organization.demo.finance": "تأیید بخش مالی",
   "organization.demo.heading": "Northstar Meridian · صندوق ورودی تصمیم‌ها",
   "organization.demo.hide": "پنهان کردن نمونه‌ها",
@@ -795,6 +797,7 @@ export default {
   "organization.demo.outage": "اختلال در ورود",
   "organization.demo.outageReason":
     "هیچ‌یک از اعضای تیم مشتری نمی‌توانند وارد شوند. فوراً مهندس کشیک را خبر کنید و زمان شروع اختلال و تعداد کاربران متأثر را بفرستید.",
+  "organization.demo.overview": "نمای کلی پروژه",
   "organization.demo.page": "فراخوانی مهندس کشیک · P0",
   "organization.demo.preview": "پیش‌نمایش بستهٔ Northstar",
   "organization.demo.previewMaterials": "پیش‌نمایش فایل‌های این نمونه",

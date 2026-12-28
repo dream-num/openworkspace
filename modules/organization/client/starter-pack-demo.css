@@ -152,6 +152,46 @@
 .og-sp-example .og-demo-copy {
   flex-basis: 160px;
 }
+.og-sp-impact {
+  display: grid;
+  gap: 4px;
+  width: 178px;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.og-sp-impact > strong {
+  color: var(--ow-color-primary);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-24) / 1.1 var(--ow-font-family-display);
+}
+.og-sp-impact > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.og-sp-impact > div > div {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 2px;
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-16);
+}
+.og-sp-impact > div > :last-child {
+  color: var(--ow-color-primary);
+}
+.og-sp-impact div strong {
+  font-size: var(--ow-font-size-18);
+  line-height: var(--ow-font-line-24);
+}
+.og-sp-impact [aria-hidden] {
+  height: 5px;
+  border-radius: var(--ow-radius-full);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.og-sp-impact [aria-hidden] > div {
+  height: 100%;
+  background: currentColor;
+  border-radius: inherit;
+}
 .og-sp-example .og-team-preview {
   gap: 10px;
   padding: 14px 18px;
@@ -307,6 +347,16 @@
   }
 }
 @container (max-width: 480px) {
+  .og-sp-impact {
+    grid-column: 1 / -1;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    align-items: center;
+  }
+  .og-sp-impact div strong {
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-font-line-16);
+  }
   .og-sp-attachments {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -321,6 +371,9 @@
   gap: 12px;
 }
 @media (max-width: 560px) {
+  .og-sp-shell.og-sp-quick {
+    gap: 8px;
+  }
   .og-sp-checks {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;

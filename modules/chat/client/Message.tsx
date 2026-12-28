@@ -1406,9 +1406,10 @@ function MessageRow({
   }
   const reviewedReply =
     message.sender.kind === "app" && message.sender.personalAgent && message.id.startsWith("secretary-");
-  // A reviewed native activity already displays its question and options. Its fallback text is for other readers.
-  const reviewedActivity = reviewedReply && (message.poll || message.survey);
-  const hasBubble = !taskLink && !reviewedActivity && Boolean(message.text || message.quote || message.voice);
+  // A native poll already shows the opening text. Keep edits and the reader's translation visible.
+  const pollOpening = message.poll?.messageId === message.id && !message.edited && (!translation || original);
+  const activityCard = pollOpening || (reviewedReply && (message.poll || message.survey));
+  const hasBubble = !taskLink && !activityCard && Boolean(message.text || message.quote || message.voice);
   const [sheetOpen, setSheetOpen] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -1804,7 +1805,7 @@ function MessageRow({
   const pastedMeet = googleMeeting(outside) ? outside : undefined;
   const pending = message.pendingCards;
   const post =
-    reviewedReply && !reviewedActivity && !message.unavailable && (!translation || original) ? message.post : undefined;
+    reviewedReply && !activityCard && !message.unavailable && (!translation || original) ? message.post : undefined;
   const fileLinks =
     files.length + (message.links?.length ?? 0) > 1 && (!message.links || message.links.every(opensResourceInNewTab));
   const attachments = !removed && !post && (pending || files.length > 0 || (message.links?.length ?? 0) > 0) && (
@@ -1852,7 +1853,7 @@ function MessageRow({
     ) : (
       !removed &&
       !taskLink &&
-      !reviewedActivity && (
+      !activityCard && (
         <div
           data-message-content={hasBubble || message.unavailable || undefined}
           className={(() => {

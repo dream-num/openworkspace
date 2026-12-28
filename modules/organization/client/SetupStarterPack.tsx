@@ -186,8 +186,9 @@ function totalTrackedCount(applied: AppliedStarterPack): number {
       team.eventIds.length +
       team.directIds.length +
       (team.projectIds?.length ?? 0) +
+      (team.caseSpaceIds?.length ?? 0) +
       (team.requestIds?.length ?? 0) +
-      [team.spaceId, team.roomId, team.groupId, team.projectId, team.flowId].filter(Boolean).length
+      [team.spaceId, team.roomId, team.groupId, team.projectId, team.flowId, team.inbox].filter(Boolean).length
     : 0;
   return (
     teamItems +

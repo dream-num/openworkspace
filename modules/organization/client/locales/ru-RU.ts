@@ -763,6 +763,7 @@ export default {
   "organization.csv.stepInput": "1. Загрузите или вставьте CSV",
   "organization.csv.title": "Массовый импорт из CSV",
   "organization.csv.uploadFile": "Выбрать файл CSV",
+  "organization.demo.allProjects": "Все проекты",
   "organization.demo.audit": "Пометить для аудита",
   "organization.demo.booth": "Стенд на конференции",
   "organization.demo.boothReason":
@@ -782,6 +783,7 @@ export default {
   "organization.demo.docHint": "Обоснование, ответственные и ответ клиента",
   "organization.demo.evidence":
     "Отдел продаж рассчитывает на октябрь. В подписанном допсоглашении указан ноябрь. Какова разница за IV квартал при цене 55 $ за место в месяц?",
+  "organization.demo.explore": "Изучить пример",
   "organization.demo.finance": "Согласование с финансовым отделом",
   "organization.demo.heading": "Northstar Meridian · Входящие решения",
   "organization.demo.hide": "Скрыть примеры",
@@ -808,6 +810,7 @@ export default {
   "organization.demo.outage": "Сбой входа в систему",
   "organization.demo.outageReason":
     "Вся команда клиента потеряла доступ. Немедленно вызовите дежурного инженера, указав время начала сбоя и число затронутых пользователей.",
+  "organization.demo.overview": "Обзор проекта",
   "organization.demo.page": "Вызвать дежурного инженера · P0",
   "organization.demo.preview": "Предпросмотр набора Northstar",
   "organization.demo.previewMaterials": "Просмотреть файлы примера",

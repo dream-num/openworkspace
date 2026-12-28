@@ -156,6 +156,9 @@ export interface StarterPackTeam {
   spaceId?: string;
   /** The space of the project that others lead. */
   roomId?: string;
+  caseSpaceIds?: string[];
+  /** Only remove a collaborative inbox while its membership and conversations are still the sample's. */
+  inbox?: { id: string; name: string; topics: { id: string; updatedAt: number }[] };
   /** The administrator's Workbench desk as the sample left it, to take back only what nobody has arranged since. */
   deskVersion?: number;
   projectId?: string;
@@ -2866,6 +2869,25 @@ const appliedResourcesSchema: JsonSchema = {
         groupId: { type: "string" },
         spaceId: { type: "string" },
         roomId: { type: "string" },
+        caseSpaceIds: { type: "array", items: { type: "string" } },
+        inbox: {
+          type: "object",
+          additionalProperties: false,
+          required: ["id", "name", "topics"],
+          properties: {
+            id: { type: "string" },
+            name: { type: "string" },
+            topics: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["id", "updatedAt"],
+                properties: { id: { type: "string" }, updatedAt: { type: "integer" } },
+              },
+            },
+          },
+        },
         deskVersion: { type: "integer" },
         projectId: { type: "string" },
         flowId: { type: "string" },

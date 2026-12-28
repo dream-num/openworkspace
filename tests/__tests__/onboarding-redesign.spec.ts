@@ -1350,6 +1350,12 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     );
     const { resources } = packs.find((pack) => pack.id === "small-team")!.applied!;
     expect(resources.team!.projectId).toBeUndefined();
+    expect(resources.team!.caseSpaceIds).toHaveLength(2);
+    await page.getByRole("button", { name: "Explore sample" }).click();
+    await expect(page.getByRole("menuitem", { name: "All projects" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: resources.team!.inbox!.name })).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(resources.team!.inbox?.topics).toHaveLength(4);
     const pack = STARTER_PACKS.find((pack) => pack.id === "small-team")!;
     const story = starterTeamScenario(pack, "en-US");
     const activity = async () =>
@@ -1461,6 +1467,9 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
       const example = page.getByRole("region", { name: story.title, exact: true });
       await expect(example).toContainText(story.question);
       await expect(example).toContainText(story.brief);
+      const impact = example.locator(".og-sp-impact");
+      await expect(impact).toBeVisible();
+      if (pack.review) await expect(impact).toContainText(pack.review.metric.en);
       await expect(page.locator(".og-sp-quick .og-hint")).toContainText(`${story.people.length} employees`);
       await expect(example.locator(".og-demo-faces .avatar")).toHaveCount(5);
       if (story.people.length > 5)
@@ -1593,6 +1602,14 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     const team = applied.resources.team!;
     expect(page.url()).toBe(server.origin + "/#/chat/c/" + team.spaceId);
     expect(team.locale).toBe("zh-CN");
+    const vote = page.getByRole("button", { name: "先备 250 席，签字后再扩容" });
+    await expect(vote).toBeInViewport();
+    await expect(page.locator(".ch-bubble").filter({ hasText: "Globex 确认了 250 席" })).toHaveCount(0);
+    await vote.click();
+    await expect(vote).toHaveAttribute("aria-pressed", "true");
+    expect(await call("chat.poll.list", { conversation: team.spaceId })).toMatchObject({
+      polls: [{ myVotes: [0], options: [{ count: 3 }, { count: 2 }] }],
+    });
     const people = (await members()).filter((member) => member.source === "starter-team");
     expect(people).toHaveLength(20);
     await checkSeats(20);
@@ -1607,10 +1624,10 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     // Colleagues who ask for something also write to the administrator, each in a conversation of their own.
     await expect
       .poll(async () => (await rooms()).map((room) => room.kind).sort())
-      .toEqual([...Array(5).fill("direct"), "group", "space", "space"]);
+      .toEqual([...Array(5).fill("direct"), "group", ...Array(4).fill("space")]);
     const posts = await messages(team.spaceId!);
     for (const person of people) expect(posts.some((post) => post.sender.id === person.userId)).toBe(true);
-    for (const room of [team.groupId!, team.roomId!, ...team.directIds])
+    for (const room of [team.groupId!, team.roomId!, ...team.caseSpaceIds!, ...team.directIds])
       expect((await messages(room)).length).toBeGreaterThan(0);
     expect(team.eventIds).toHaveLength(18);
     for (const event of team.eventIds.slice(0, 2)) {
@@ -1625,7 +1642,27 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     });
     expect(project.state).toBe("active");
     expect((await call<{ items: unknown[] }>("todos.item.list", { list: project.scheduleId })).items).toHaveLength(3);
-    expect(team.projectIds).toHaveLength(3);
+    expect(team.projectIds).toHaveLength(5);
+    const explore = page.getByRole("button", { name: "Explore sample" });
+    await explore.press("Enter");
+    await page.getByRole("menuitem", { name: "All projects" }).click();
+    await expect(page.getByRole("heading", { name: "My projects" })).toBeVisible();
+    const projects = page.locator(".prj-list .prj-row");
+    await expect(projects).toHaveCount(6);
+    await expect(projects.first()).toContainText("Globex 续约");
+    await expect(projects.nth(3)).toContainText("灯塔科技季度回顾");
+    await info.attach("sample-team-projects", { body: await page.screenshot(), contentType: "image/png" });
+    await projects.filter({ hasText: "子午线集团单点登录上线" }).click();
+    await expect(page.locator('.pd-health[data-health="atRisk"]').first()).toBeVisible();
+    await expect(page.getByText("核对 20 个账号地址", { exact: true }).first()).toBeVisible();
+    await page.goto(server.origin + "/#/chat/c/" + team.spaceId);
+    await explore.click();
+    await page.getByRole("menuitem", { name: team.inbox!.name }).click();
+    await expect(page.getByRole("heading", { name: team.inbox!.name })).toBeVisible();
+    await page.getByRole("button", { name: /Globex 席位预留/, pressed: false }).click();
+    await expect(page.locator(".grp-post-body").first()).toHaveText(
+      "Globex 确认了 250 席，另 50 席待定。11 月上线要预留多少？",
+    );
     expect(team.requestIds).toHaveLength(4);
     const flow = await call<{ enabled: boolean; definition: { do: unknown[] } }>("automation.flow.get", {
       id: team.flowId,

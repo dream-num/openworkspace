@@ -693,6 +693,7 @@ export default {
   "organization.csv.stepInput": "1. 上載或貼上 CSV",
   "organization.csv.title": "批量匯入 CSV",
   "organization.csv.uploadFile": "選擇 CSV 檔案",
+  "organization.demo.allProjects": "所有項目",
   "organization.demo.audit": "標記以供審計",
   "organization.demo.booth": "會議展位費",
   "organization.demo.boothReason": "已附上發票。金額仍超過 2,000 美元的門檻，需由財務部批准。",
@@ -709,6 +710,7 @@ export default {
   "organization.demo.docHint": "佐證、負責人和客戶回覆",
   "organization.demo.evidence":
     "銷售部預計由 10 月起計，已簽署的補充協議卻列明 11 月。以每個名額每月 55 美元計算，第四季的金額相差多少？",
+  "organization.demo.explore": "瀏覽範例",
   "organization.demo.finance": "交由財務部批准",
   "organization.demo.heading": "Northstar Meridian · 待決事項收件箱",
   "organization.demo.hide": "隱藏案例",
@@ -733,6 +735,7 @@ export default {
   "organization.demo.outage": "登入服務中斷",
   "organization.demo.outageReason":
     "客戶的整個團隊都無法登入。請立即通知值班工程師，並附上故障開始時間和受影響的用戶人數。",
+  "organization.demo.overview": "項目概覽",
   "organization.demo.page": "緊急通知值班工程師 · P0",
   "organization.demo.preview": "預覽 Northstar 入門套件",
   "organization.demo.previewMaterials": "預覽案例檔案",

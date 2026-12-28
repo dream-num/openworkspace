@@ -138,7 +138,7 @@ import { consumesSeat, createSeatManagement, seatSettings } from "./seats.ts";
 import type { SeatManagement } from "./seats.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { createStarterPacks, starterPackStep } from "./starter-packs.ts";
-import { starterTeams } from "./starter-team.ts";
+import { starterTeams, untouchedStarterInbox } from "./starter-team.ts";
 import { texts } from "./texts.ts";
 import { createTrustedDomains, trustedDomainSettings } from "./trusted-domains.ts";
 import { memberIntroduction, welcomeSettings } from "./welcome.ts";
@@ -1859,7 +1859,7 @@ export function organizationCapabilities(
         return enrichGroup(context.workspace, await repository.group(context.workspace, saved.id));
       },
     ),
-    capability<{ id: string }>(
+    capability<{ id: string; onlyIfStarterInbox?: boolean }>(
       {
         ...command,
         ...admin,
@@ -1869,14 +1869,28 @@ export function organizationCapabilities(
         acts: [{ act: "delete", resource: "organization.group" }],
         description:
           "Deletes a group. Its members stay members of the organization; what was shared with the group is no longer theirs through it. Automatic department groups cannot be deleted manually.",
-        input: { type: "object", required: ["id"], additionalProperties: false, properties: { id: groupId } },
+        input: {
+          type: "object",
+          required: ["id"],
+          additionalProperties: false,
+          properties: {
+            id: groupId,
+            onlyIfStarterInbox: {
+              type: "boolean",
+              description: "Only remove an untouched inbox from your own starter pack. Treat other groups as absent.",
+            },
+          },
+        },
         output: { type: "object", required: ["removed"], properties: { removed: { type: "string" } } },
       },
-      async ({ id }, context) => {
+      async ({ id, onlyIfStarterInbox }, context) => {
         check.administering(context);
         // Group membership is part of the authorization a file transaction reads.
         await repository.atomically(async (store) => {
           const existing = await group(context, id, store);
+          if (onlyIfStarterInbox && !(await untouchedStarterInbox(store, context, existing))) {
+            throw new WorkspaceError("not_found", "No untouched starter inbox found.");
+          }
           if (existing.kind === "department") {
             throw new WorkspaceError(
               "forbidden",
