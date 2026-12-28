@@ -11,6 +11,8 @@ use serde_json::{Value, json};
 struct Evening {
     id: String,
     title: String,
+    /// They are the person's own, so they do not go with the project.
+    tasks: Vec<Value>,
 }
 impl Evening {
     fn new(words: &str) -> Self {
@@ -18,7 +20,11 @@ impl Evening {
         let input = json!({ "title": title, "summary": "A quiet evening, with lanterns." });
         let made = call("projects.project.create", &input);
         let id = made["id"].as_str().expect("an id").to_owned();
-        let own = Self { id, title };
+        let mut own = Self {
+            id,
+            title,
+            tasks: vec![],
+        };
         for (version, task) in ["Ask for the square", "Find a band"].iter().enumerate() {
             let task = call("todos.item.create", &json!({ "title": task }));
             let resource = json!({
@@ -32,6 +38,7 @@ impl Evening {
                 "projectId": own.id, "version": version, "action": "submit", "taskId": task["id"],
             });
             call("projects.progress.change", &submit);
+            own.tasks.push(task["id"].clone());
         }
         own
     }
@@ -42,6 +49,9 @@ impl Drop for Evening {
         let known = workspace().call_value("projects.project.get", &input);
         let progress = known.map_or(Value::Null, |goal| goal["progress"].clone());
         away(&self.id);
+        for task in &self.tasks {
+            let _ = workspace().call_value("todos.item.delete", &json!({ "item": task }));
+        }
         for (made, capability, key) in [
             ("teamId", "organization.group.delete", "id"),
             ("roomId", "chat.conversation.delete", "conversation"),

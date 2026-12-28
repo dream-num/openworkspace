@@ -19,7 +19,7 @@ use ows_ui::{
 };
 
 use crate::{
-    bits::{again, pill, pills, request_chip, small, tool, whose},
+    bits::{again, exactly, pill, pills, request_chip, small, tool, whose},
     goal::{Asked, Assigned, Goal, Record, Request, Step},
     link,
     sources::Kind,
@@ -346,7 +346,7 @@ fn draw_step(step: &Step, is_last: bool, cx: &App) -> impl IntoElement + use<> {
                     .gap(px(6.))
                     .children(who)
                     .children(how)
-                    .child(small(cx.long(one.decided_at), false, cx)),
+                    .child(small(exactly(one.decided_at, cx), false, cx)),
             )
             .children(words)
     });
@@ -488,7 +488,7 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
                                 24.,
                                 cx,
                             ))
-                            .child(quiet(cx.long(request.created_at), cx)),
+                            .child(quiet(exactly(request.created_at, cx), cx)),
                     )
                     .children(said)
                     .children((!steps.is_empty()).then(|| {

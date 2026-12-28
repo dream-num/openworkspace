@@ -16,7 +16,10 @@ use ows_ui::{
 };
 
 use crate::{
-    bits::{badge, event_ties, leads, line, on_day, place, small, soft_card, when, whose},
+    bits::{
+        badge, event_ties, leads, line, on_day, place, short_day, short_time, small, soft_card,
+        when, whose,
+    },
     brief::Brief,
     checks::Checks,
     facts::requests,
@@ -320,9 +323,9 @@ fn sign(icon: &str, at: usize, cx: &App) -> Div {
 /// When something is: with its time, or as the day it takes whole.
 fn day_of(at: i64, is_whole: bool, cx: &App) -> SharedString {
     if is_whole {
-        cx.clock().date(at).into()
+        short_day(at, cx).into()
     } else {
-        cx.long(at)
+        short_time(at, cx)
     }
 }
 /// An event of the project opens in the project's own schedule, on its day.

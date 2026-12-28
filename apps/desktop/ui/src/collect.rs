@@ -6,19 +6,21 @@
 use crate::{
     look::Paints,
     parts::{
-        Ask, Named, Worded, chip, column, failed, quiet, row, small_button, toast_problem,
-        toast_with, waiting,
+        Ask, Named, Worded, chip, column, failed, menu_choice, quiet, row, small_button,
+        toast_problem, toast_with, waiting,
     },
     passage::{FILE, Passage, Resource},
     pick::choice_button,
     route::Route,
+    schedule::{Who, scheduled, target},
+    when::When,
     workspace::{Calls, Loaded, Words, Workspace, open},
 };
 use gpui::{
-    App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Styled, Window,
-    div, prelude::*, px,
+    AnyElement, App, AppContext, Context, FontWeight, IntoElement, ParentElement, Render,
+    SharedString, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{WindowExt, button::ButtonVariants};
+use gpui_component::{WindowExt, button::ButtonVariants, menu::DropdownMenu};
 use ows_api::{
     Capability, Value,
     projects::{
@@ -26,6 +28,7 @@ use ows_api::{
         identity_me::{ActiveGoal, BindingTarget},
     },
 };
+use ows_client::Api;
 use serde_json::{Map, json};
 
 /// As much of a text as a project keeps.
@@ -125,14 +128,32 @@ impl Collect {
         let input = IdentityMeInput {
             binding_targets: Some(belongs_to(&self.passage).into_iter().collect()),
         };
-        cx.call::<IdentityMe>(input, |this, answer, _| {
-            let here = &this.passage.resource.workspace;
-            let found = answer.map(|me| takers(me, here));
-            if let Ok((_, Some(chosen))) = &found {
-                this.chosen.clone_from(chosen);
-            }
-            this.projects.take(found.map(|(projects, _)| projects));
+        cx.call::<IdentityMe>(input, |this, answer, cx| {
+            let me = match answer {
+                Ok(me) => me,
+                Err(error) => return this.projects.take(Err(error)),
+            };
+            let who = Who::of(&me);
+            let (projects, meant) = takers(me, &this.passage.resource.workspace);
+            let ids = match meant {
+                Meant::One(id) => return this.took(projects, Some(id)),
+                Meant::Among(_) if projects.is_empty() => return this.took(projects, None),
+                Meant::Among(ids) => ids,
+            };
+            let now = cx.clock().now().timestamp().as_millisecond();
+            let work = move |api: Api| scheduled(&api, &who, &ids, now);
+            cx.work(work, move |this, found, _| {
+                // A workspace without a calendar leaves the choice to the person.
+                let found = found.ok().flatten();
+                this.took(projects, found.and_then(|(project, _)| project));
+            });
         });
+    }
+    /// The projects are there, and the one that is meant is chosen where it takes something.
+    fn took(&mut self, projects: Vec<ActiveGoal>, meant: Option<String>) {
+        let meant = meant.filter(|id| projects.iter().any(|one| one.id == *id));
+        self.chosen = meant.unwrap_or_default();
+        self.projects.take(Ok(projects));
     }
     fn add(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.is_ready() {
@@ -163,6 +184,53 @@ impl Collect {
             let there = move |window: &mut Window, cx: &mut App| open(there.clone(), window, cx);
             toast_with(words, look, there, window, cx);
         });
+    }
+    /// The project it goes into, with the way to another one, or the choice where none is meant.
+    fn draw_into(&self, projects: &[ActiveGoal], cx: &mut Context<Self>) -> AnyElement {
+        let all = projects.iter();
+        let mut all: Vec<(String, SharedString)> = all
+            .map(|one| (one.id.clone(), one.title.clone().into()))
+            .collect();
+        let this = cx.entity();
+        let choose = move |id: String, _: &mut Window, cx: &mut App| {
+            this.update(cx, |this, cx| {
+                this.chosen = id;
+                cx.notify();
+            });
+        };
+        let line = row().flex_wrap().gap(px(6.));
+        let Some(at) = all.iter().position(|one| one.0 == self.chosen) else {
+            all.insert(0, (String::new(), cx.text("ui.collect.choose")));
+            return line
+                .gap(px(10.))
+                .child(cx.text("ui.collect.project"))
+                .child(choice_button("collect-into", &self.chosen, all, choose))
+                .into_any_element();
+        };
+        let title = div().min_w_0().font_weight(FontWeight::BOLD);
+        let name = all[at].1.clone();
+        let line = line.child(title.child(name.clone()).named(format!("into {name}")));
+        if all.len() == 1 {
+            return line.into_any_element();
+        }
+        let change = small_button("collect-into")
+            .ghost()
+            .text_color(cx.paint().primary)
+            .worded(cx.text("ui.collect.change"))
+            .dropdown_menu(move |menu, _, _| {
+                let menu = menu.scrollable(true).max_h(px(320.));
+                all.iter()
+                    .enumerate()
+                    .fold(menu, |menu, (one, (id, name))| {
+                        let (choose, id) = (choose.clone(), id.clone());
+                        let choice = menu_choice(format!("choose {name}"), name, one == at);
+                        menu.item(
+                            choice.on_click(move |_, window, cx| choose(id.clone(), window, cx)),
+                        )
+                    })
+            });
+        line.child(div().relative().child(change).named("collect-into"))
+            .into_any_element()
     }
 }
 impl Render for Collect {
@@ -197,26 +265,7 @@ impl Render for Collect {
                         .named("to-projects"),
                 )
                 .into_any_element(),
-            Loaded::Ready(projects) => {
-                let mut choices: Vec<(String, SharedString)> = vec![];
-                if self.chosen.is_empty() {
-                    choices.push((String::new(), cx.text("ui.collect.choose")));
-                }
-                let all = projects.iter();
-                choices.extend(all.map(|one| (one.id.clone(), one.title.clone().into())));
-                let this = cx.entity();
-                let choose = move |id: String, _: &mut Window, cx: &mut App| {
-                    this.update(cx, |this, cx| {
-                        this.chosen = id;
-                        cx.notify();
-                    });
-                };
-                row()
-                    .gap(px(10.))
-                    .child(cx.text("ui.collect.project"))
-                    .child(choice_button("collect-into", &self.chosen, choices, choose))
-                    .into_any_element()
-            }
+            Loaded::Ready(projects) => self.draw_into(projects, cx),
         };
         column()
             .gap(px(12.))
@@ -273,26 +322,34 @@ fn belongs_to(passage: &Passage) -> Option<BindingTarget> {
         "task" => (TASK, of("taskId")?),
         _ => return None,
     };
-    Some(BindingTarget {
-        r#type: kind.into(),
-        id,
-    })
+    Some(target(kind, &id))
 }
-/// The projects that take something, and the only one it belongs to, if there is one.
-fn takers(me: IdentityMeOutput, workspace: &str) -> (Vec<ActiveGoal>, Option<String>) {
+/// The project that is meant, where it is not said.
+#[derive(Debug, PartialEq)]
+enum Meant {
+    One(String),
+    /// The one of these that the person's meeting of now is about.
+    Among(Vec<String>),
+}
+/// The projects that take something, and which is meant: the only one it belongs to. Where it belongs to several, their
+/// meeting says which of these, and where it belongs to none, which of all.
+fn takers(me: IdentityMeOutput, workspace: &str) -> (Vec<ActiveGoal>, Meant) {
     if me.workspace_id != workspace {
-        return (vec![], None);
+        return (vec![], Meant::Among(vec![]));
     }
-    let linked = me.active_goals.iter();
-    let linked = linked.filter(|one| !one.bound_resources.is_empty());
-    let only = match linked.collect::<Vec<_>>()[..] {
-        [one] => Some(one.id.clone()),
-        _ => None,
-    };
     let mut takers = me.active_goals;
+    let ids = |all: &[ActiveGoal], linked: bool| -> Vec<String> {
+        let all = all.iter();
+        let all = all.filter(|one| !linked || !one.bound_resources.is_empty());
+        all.map(|one| one.id.clone()).collect()
+    };
+    let meant = match &ids(&takers, true)[..] {
+        [one] => Meant::One(one.clone()),
+        [] => Meant::Among(ids(&takers, false)),
+        several => Meant::Among(several.to_vec()),
+    };
     takers.retain(|one| one.state == "active" && one.can_collect_evidence);
-    let only = only.filter(|id| takers.iter().any(|one| one.id == *id));
-    (takers, only)
+    (takers, meant)
 }
 /// What the project keeps: where it was said, the words, and of a message the version that was shown. Of a task it keeps
 /// nothing but the link.
@@ -380,20 +437,24 @@ mod tests {
             active_goals: goals,
             ..IdentityMeOutput::default()
         };
-        let (all, only) = takers(me(vec![goal("a", true, false), goal("b", true, true)]), "w");
-        assert_eq!((all.len(), only.as_deref()), (2, Some("b")));
-        // One that only reads the project cannot add to it, and where two are linked a person chooses.
-        let (all, only) = takers(
-            me(vec![goal("a", true, false), goal("b", false, true)]),
-            "w",
-        );
-        assert_eq!((all.len(), only), (1, None));
-        let (_, only) = takers(me(vec![goal("a", true, true), goal("b", true, true)]), "w");
-        assert_eq!(only, None);
-        assert!(
-            takers(me(vec![goal("a", true, true)]), "other")
-                .0
-                .is_empty()
-        );
+        let several = |ids: &[&str]| Meant::Among(ids.iter().map(|id| (*id).to_owned()).collect());
+        let one = |id: &str| Meant::One(id.to_owned());
+        let (all, meant) = takers(me(vec![goal("a", true, false), goal("b", true, true)]), "w");
+        assert_eq!((all.len(), meant), (2, one("b")));
+        // One that only reads the project cannot add to it: then none is chosen, and no other one is guessed.
+        let of_reader = me(vec![goal("a", true, false), goal("b", false, true)]);
+        let (all, meant) = takers(of_reader, "w");
+        assert_eq!((all.len(), meant), (1, one("b")));
+        // Where several are linked their meeting decides among these, and where none is, among all.
+        let linked = vec![
+            goal("a", true, true),
+            goal("b", true, true),
+            goal("c", true, false),
+        ];
+        assert_eq!(takers(me(linked), "w").1, several(&["a", "b"]));
+        let free = vec![goal("a", true, false), goal("b", false, false)];
+        assert_eq!(takers(me(free), "w").1, several(&["a", "b"]));
+        let (all, meant) = takers(me(vec![goal("a", true, true)]), "other");
+        assert_eq!((all.len(), meant), (0, several(&[])));
     }
 }

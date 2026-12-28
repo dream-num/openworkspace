@@ -4,6 +4,9 @@
 //! this is one. `OWS_TOUR_MEETING` is the title of a to-do that waits there from the minutes of a meeting the person
 //! organized.
 
+#[path = "tour/meant.rs"]
+mod meant;
+
 use jiff::ZonedDateTime;
 use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Route, When, Workspace, open, tour::Tour};

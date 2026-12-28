@@ -15,7 +15,7 @@ use ows_ui::{
 use serde_json::json;
 
 use crate::{
-    bits::{place as section, whose},
+    bits::{place as section, short_time, whose},
     fold::{act, fold, leave, part, way},
     goal::{Goal, Record, Request},
     rooms,
@@ -290,7 +290,7 @@ impl Related {
             let to = item.route.clone().or(known).unwrap_or(event);
             let when = match (item.kind, item.start) {
                 (Kind::Meeting, _) | (_, None) => cx.text("projects.plan.roomReady"),
-                (_, Some(at)) => cx.long(at),
+                (_, Some(at)) => short_time(at, cx),
             };
             row()
                 .id(SharedString::from(format!("about {}", item.key())))

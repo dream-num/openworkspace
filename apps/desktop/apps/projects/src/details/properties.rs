@@ -19,6 +19,7 @@ use ows_ui::{
 };
 
 use crate::{
+    bits::short_time,
     fold::{fold, way, wrong},
     goal::me,
     sources::{Item, TASK},
@@ -260,7 +261,7 @@ impl Properties {
         let icon = icon_of(model.kind(key));
         let value = match (key, item.start) {
             ("due", Some(start)) => {
-                let planned = item.end.map(|_| cx.long(start).to_string());
+                let planned = item.end.map(|_| short_time(start, cx).to_string());
                 let due = item.due_date.as_ref().map(|due| {
                     let day = due.parse::<Date>();
                     let day = day.map_or_else(|_| due.clone(), |day| cx.clock().date_of(day));

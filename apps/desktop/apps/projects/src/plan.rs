@@ -28,6 +28,7 @@ use ows_ui::{
 use serde_json::json;
 
 use crate::{
+    bits::short_day,
     dashboard::change,
     fold::{fold, wrong},
     goal::{Goal, Record, Update, zone},
@@ -42,17 +43,17 @@ pub use milestone::{milestone, milestone_on};
 /// How many tasks or connections a form shows at once.
 const MANY: usize = 50;
 
-fn ordered(plan: &Plan) -> Vec<Milestone> {
+pub fn ordered(plan: &Plan) -> Vec<Milestone> {
     let mut all = plan.milestones.clone();
     all.sort_by(|a, b| a.date.cmp(&b.date));
     all
 }
-fn day_of(mark: &Milestone, cx: &App) -> String {
+pub fn day_of(mark: &Milestone, cx: &App) -> String {
     let day = mark.date.parse::<Date>().unwrap_or_default();
-    cx.clock().date(start_of(day, &zone(cx)))
+    short_day(start_of(day, &zone(cx)), cx)
 }
 /// How much of the plan is done: of its milestones, or of its tasks where it has none.
-fn share(plan: &Plan, tasks: &[Item]) -> Option<f32> {
+pub fn share(plan: &Plan, tasks: &[Item]) -> Option<f32> {
     let (done, all) = if plan.milestones.is_empty() {
         let done = tasks.iter().filter(|task| task.done()).count();
         (done, tasks.len())
@@ -63,7 +64,7 @@ fn share(plan: &Plan, tasks: &[Item]) -> Option<f32> {
     (all > 0).then(|| done as f32 / all as f32 * 100.)
 }
 /// When the last task that is still open is planned to end.
-fn finish(tasks: &[Item]) -> Option<i64> {
+pub fn finish(tasks: &[Item]) -> Option<i64> {
     let open = tasks.iter().filter(|task| !task.done());
     open.filter_map(|task| task.end).max()
 }
@@ -112,7 +113,7 @@ pub fn summary(goal: &Project, tasks: &[Item], edit: Option<Button>, cx: &App) -
     let next = marks.iter().find(|mark| !mark.done).map(|mark| {
         let recent = cx.text("projects.plan.recent");
         let last = finish(tasks).map(|last| {
-            let date = cx.clock().date(last);
+            let date = short_day(last, cx);
             let is_late = goal.deadline().is_some_and(|deadline| last > deadline);
             let words = cx.text_with("projects.plan.estimate", &[("date", date.into())]);
             quiet(words, cx).when(is_late, |line| line.text_color(paint.error))

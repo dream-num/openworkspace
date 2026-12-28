@@ -1,24 +1,34 @@
-//! What became of a sent message, for each of its recipients.
+//! What became of a sent message, for each of its recipients, or why nobody knows.
 
 use crate::known::Delivered;
 use crate::told::full_time;
-use gpui::{App, Div, prelude::*, px};
+use gpui::{App, Div, HighlightStyle, StyledText, div, prelude::*, px};
 use ows_api::mail::DeliveryGetOutput;
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    Answer, MEDIUM, Named, Paints, When, Words,
     parts::{column, quiet, row},
 };
 
-pub fn draw(answer: &DeliveryGetOutput, cx: &App) -> Div {
+pub fn draw(answer: &Answer<DeliveryGetOutput>, cx: &App) -> Div {
     let paint = cx.paint();
+    let answer = match answer {
+        Ok(answer) => answer,
+        Err(error) => {
+            return div()
+                .pt(px(8.))
+                .child(quiet(cx.problem(error), cx))
+                .named("delivery-problem");
+        }
+    };
     if !answer.available {
-        let reason = answer.reason.clone().unwrap_or_default();
-        return row()
-            .flex_wrap()
+        // One text, so that a long reason goes on in the next line.
+        let known = cx.text("mail.web.deliveryUnavailable");
+        let text = format!("{known} {}", answer.reason.as_deref().unwrap_or_default());
+        let why = HighlightStyle::color(paint.on_surface_muted);
+        let why = [(known.len()..text.len(), why)];
+        return div()
             .pt(px(8.))
-            .gap(px(8.))
-            .child(quiet(cx.text("mail.web.deliveryUnavailable"), cx))
-            .child(quiet(reason, cx).text_color(paint.on_surface_muted))
+            .child(quiet("", cx).child(StyledText::new(text).with_highlights(why)))
             .named("no-delivery");
     }
     let lines = answer.recipients.iter().map(|one| {
@@ -54,7 +64,7 @@ pub fn draw(answer: &DeliveryGetOutput, cx: &App) -> Div {
     });
     column()
         .gap(px(2.))
-        .pt(px(12.))
+        .pt(px(8.))
         .child(
             quiet(cx.text("mail.read.delivery"), cx)
                 .font_weight(MEDIUM)

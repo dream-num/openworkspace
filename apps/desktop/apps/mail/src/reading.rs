@@ -23,7 +23,7 @@ use ows_api::mail::{
     StatusGetOutput, ThreadGet, ThreadGetInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, apart,
+    Answer, Calls, Loaded, Named, Paints, Words, apart,
     parts::{button, column, failed, glyph, icon_button, measured, quiet, row, waiting_rows},
 };
 use std::collections::{HashMap, HashSet};
@@ -56,7 +56,8 @@ pub struct Reading {
     message: String,
     thread: Loaded<Thread>,
     letters: HashMap<String, (Entity<Letter>, [Subscription; 2])>,
-    delivery: HashMap<String, DeliveryGetOutput>,
+    /// What became of the messages the person sent. One that could not be read says why.
+    delivery: HashMap<String, Answer<DeliveryGetOutput>>,
     invites: HashMap<String, invite::Answered>,
     /// Marked as read already, or left unread by the reader.
     marked: HashSet<String>,
@@ -231,9 +232,7 @@ impl Reading {
             message: id.clone(),
         };
         cx.call::<DeliveryGet>(input, move |this, answer, _| {
-            if let Ok(answer) = answer {
-                this.delivery.insert(id, answer);
-            }
+            this.delivery.insert(id, answer);
         });
     }
 

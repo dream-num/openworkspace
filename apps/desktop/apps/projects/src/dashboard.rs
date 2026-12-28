@@ -16,7 +16,7 @@ use gpui_component::{
 };
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Route, When, Words, apart,
+    Loaded, MEDIUM, Named, Paints, Route, Words, apart,
     cards::{self, Tone},
     cut::cut,
     open,
@@ -32,7 +32,7 @@ use ows_ui::{
 use crate::{
     actions,
     approvals::Requests,
-    bits::{face_of, place, plain_chip},
+    bits::{face_of, on_day, place, plain_chip},
     communication::Communication,
     details, form,
     goal::{self, Goal, Record, me, people_of, role_text, state_text},
@@ -646,7 +646,7 @@ impl Dashboard {
         let about = about.split_whitespace().collect::<Vec<_>>().join(" ");
         let about = Some(about).filter(|words| !words.is_empty());
         let due = goal.deadline().map(|at| {
-            let when = [("when", cx.long(at).into())];
+            let when = [("when", on_day(at, cx).into())];
             let words = cx.text_with("projects.workspace.deadlineDue", &when);
             plain_chip(words, cx)
                 .h(px(22.))

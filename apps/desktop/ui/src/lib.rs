@@ -55,6 +55,7 @@ pub mod report;
 pub mod review;
 pub mod route;
 pub mod said;
+pub mod schedule;
 pub mod setup;
 pub mod share;
 pub mod small;

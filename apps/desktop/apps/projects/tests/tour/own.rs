@@ -1,6 +1,8 @@
 //! A project of a walk's own, made through the workspace's interface: its people, a room, tasks that wait for each
 //! other, milestones and rules. The walk takes it away again when it ends.
 
+use std::cell::RefCell;
+
 use ows_client::Api;
 use serde_json::{Value, json};
 
@@ -13,6 +15,7 @@ pub struct Own {
     list: String,
     space: String,
     room: Option<String>,
+    events: RefCell<Vec<String>>,
 }
 impl Own {
     pub fn new(words: &str) -> Self {
@@ -26,6 +29,7 @@ impl Own {
             space: text("workspaceId"),
             title,
             room: None,
+            events: RefCell::default(),
             api,
         }
     }
@@ -58,6 +62,24 @@ impl Own {
         let made = self.call("todos.item.create", &input);
         made["id"].as_str().expect("a task").to_owned()
     }
+    /// An event the project is linked to, from one time to another in Shanghai. `again` says how it repeats.
+    pub fn event(&self, title: &str, (start, end): (&str, &str), again: Option<&str>) -> String {
+        let mut input = json!({ "title": title, "time": {
+            "kind": "zoned", "timeZone": "Asia/Shanghai", "start": start, "end": end,
+        } });
+        if let Some(again) = again {
+            input["recurrence"] = again.into();
+        }
+        let made = self.call("calendar.event.create", &input);
+        let id = made["id"].as_str().expect("an event").to_owned();
+        self.events.borrow_mut().push(id.clone());
+        let resource = json!({ "workspace": self.space, "type": "calendar.event", "id": id });
+        let input = json!({
+            "projectId": self.id, "resource": resource, "bindingRole": "supporting",
+        });
+        self.call("projects.project.bind", &input);
+        id
+    }
     /// Changes the plan as it is now.
     pub fn plan(&self, change: impl FnOnce(&mut Value)) {
         let now = self.read();
@@ -75,6 +97,12 @@ impl Own {
 /// It goes when the walk ends, also when that fails on the way.
 impl Drop for Own {
     fn drop(&mut self) {
+        for event in self.events.borrow().iter() {
+            let input = json!({ "event": event });
+            if let Err(error) = self.api.call_value("calendar.event.delete", &input) {
+                eprintln!("an event is still there: {error:?}");
+            }
+        }
         away(&self.id);
         if let Some(room) = &self.room {
             let gone = self

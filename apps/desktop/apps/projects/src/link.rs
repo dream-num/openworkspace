@@ -18,7 +18,7 @@ use ows_ui::{
 };
 
 use crate::{
-    bits::{state_badge, tool, whose},
+    bits::{exactly, state_badge, tool, whose},
     goal::{Goal, zone},
     sources::{self, Item, Kind},
 };
@@ -81,7 +81,7 @@ fn asks_first(kind: Kind) -> bool {
 pub fn details(item: &Item, cx: &App) -> String {
     if item.kind == Kind::Request {
         let state = cx.text(&format!("projects.approval.state.{}", item.status));
-        let at = item.start.map(|at| format!(" \u{b7} {}", cx.long(at)));
+        let at = item.start.map(|at| format!(" \u{b7} {}", exactly(at, cx)));
         return format!("{state}{}", at.unwrap_or_default());
     }
     let mut parts = vec![

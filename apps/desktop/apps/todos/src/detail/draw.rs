@@ -632,6 +632,9 @@ impl Render for Detail {
         if std::mem::take(&mut self.dates_moved) {
             cx.defer_in(window, |this, window, cx| this.show_dates(window, cx));
         }
+        if std::mem::take(&mut self.went) {
+            cx.defer_in(window, |this, window, cx| this.read_talk(window, cx));
+        }
         let paint = cx.paint();
         let edit = self.may_edit();
         let mine = self.item.owner.id == Workspace::of(cx).me.user.id;
@@ -698,6 +701,11 @@ impl Render for Detail {
                             .child(self.draw_words(window, cx).flex_none())
                             .child(column().flex_none().gap(px(4.)).children(lines))
                             .children(steps.map(|steps| steps.flex_none()))
+                            .children(
+                                self.talk
+                                    .as_ref()
+                                    .map(|talk| div().flex_none().child(talk.view())),
+                            )
                             .children(self.draw_assistant(cx).map(|part| part.flex_none()))
                             .children(self.draw_source(cx).map(|source| source.flex_none()))
                             .children(made.map(|made| made.flex_none())),

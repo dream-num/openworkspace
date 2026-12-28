@@ -64,6 +64,7 @@
   "ui.collect.addTask": "将任务加入项目",
   "ui.collect.added": "已添加到「{project}」的沟通内容。",
   "ui.collect.addedTask": "任务已关联到「{project}」。",
+  "ui.collect.change": "更改项目",
   "ui.collect.choose": "请选择项目",
   "ui.collect.comment": "文档评论",
   "ui.collect.mail": "邮件段落",

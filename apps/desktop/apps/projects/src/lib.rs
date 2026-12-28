@@ -3,6 +3,7 @@
 
 mod actions;
 mod approvals;
+mod around;
 mod axis;
 mod bits;
 mod brief;
@@ -49,6 +50,7 @@ mod review;
 mod rooms;
 mod rules;
 mod share;
+mod slot;
 mod sources;
 mod span;
 mod suggest;
@@ -73,6 +75,7 @@ use ows_ui::{
     apart::{self, Alone, Kind},
     desk::Widget,
     edge::Limits,
+    inside::{self, Inside},
     lists::{self, Lists},
     open, page,
     parts::{column, icon_button, row, side, side_button, side_head, side_row, symbol},
@@ -97,6 +100,11 @@ pub fn entry() -> Entry {
         about: "projects.widget.progress.description",
         view: tile!(desk::Progress),
     }]);
+    inside::add(Inside {
+        app: "tasks",
+        id: "discussion",
+        page: page!(slot::Slot),
+    });
     apart::alone(Alone {
         under: &["projects", "p"],
         module: "projects",
@@ -477,6 +485,7 @@ mod tests {
             &[
                 include_str!("actions.rs"),
                 include_str!("approvals.rs"),
+                include_str!("around.rs"),
                 include_str!("axis.rs"),
                 include_str!("bits.rs"),
                 include_str!("brief.rs"),
@@ -501,6 +510,7 @@ mod tests {
                 include_str!("follow.rs"),
                 include_str!("form.rs"),
                 include_str!("gantt.rs"),
+                include_str!("gantt/drag.rs"),
                 include_str!("gantt/draw.rs"),
                 include_str!("gantt/head.rs"),
                 include_str!("goal.rs"),
@@ -540,6 +550,7 @@ mod tests {
                 include_str!("rooms.rs"),
                 include_str!("rules.rs"),
                 include_str!("share.rs"),
+                include_str!("slot.rs"),
                 include_str!("sources.rs"),
                 include_str!("sources/offered.rs"),
                 include_str!("span.rs"),

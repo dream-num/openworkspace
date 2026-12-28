@@ -15,14 +15,14 @@ use ows_api::projects::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, Named, Paints, Route, Words,
     fields::{Offer, select},
     loading,
     parts::{column, quiet, row, symbol},
 };
 
 use crate::{
-    bits::whose,
+    bits::{whose, zoned_time},
     fold::{act, fold, way, wrong},
     sources::ms,
     work::{Work, label, model::Put, tone::dot},
@@ -389,7 +389,10 @@ impl Preview {
     fn draw_one(goal: &Project, one: &work_query::Item, cx: &App) -> Div {
         let end = one.projected_end.as_deref().and_then(ms);
         let when = match end {
-            Some(at) => cx.text_with("projects.plan.estimate", &[("date", cx.long(at).into())]),
+            Some(at) => cx.text_with(
+                "projects.plan.estimate",
+                &[("date", zoned_time(at, cx).into())],
+            ),
             None => cx.text("projects.plan.noBlock"),
         };
         let marks = goal.plan.iter().flat_map(|plan| &plan.milestones);

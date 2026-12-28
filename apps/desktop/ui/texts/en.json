@@ -64,6 +64,7 @@
   "ui.collect.addTask": "Add task to project",
   "ui.collect.added": "Added to {project} under Communication.",
   "ui.collect.addedTask": "Task linked to {project}.",
+  "ui.collect.change": "Change project",
   "ui.collect.choose": "Choose a project",
   "ui.collect.comment": "Office comment",
   "ui.collect.mail": "Email paragraph",
