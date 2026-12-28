@@ -1145,6 +1145,7 @@ export default {
   "flows.event.copilot.image.generated": "이미지 생성됨",
   "flows.event.copilot.injection.cleared": "프롬프트 인젝션 표시 해제됨",
   "flows.event.copilot.injection.flagged": "프롬프트 인젝션 위험 표시됨",
+  "flows.event.copilot.assets.changed": "자산 종속 항목 변경됨",
   "flows.event.copilot.memory.changed": "메모리 변경됨",
   "flows.event.copilot.pendingchange.changesrequested": "확인 대기 중인 변경사항에 수정 요청됨",
   "flows.event.copilot.pendingchange.confirmed": "제안된 변경사항 확인됨",

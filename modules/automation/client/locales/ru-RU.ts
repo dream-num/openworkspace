@@ -1178,6 +1178,7 @@ export default {
   "flows.event.copilot.image.generated": "Изображение сгенерировано",
   "flows.event.copilot.injection.cleared": "Снята отметка о внедрении инструкций",
   "flows.event.copilot.injection.flagged": "Отмечен риск внедрения инструкций",
+  "flows.event.copilot.assets.changed": "Зависимости ресурсов изменены",
   "flows.event.copilot.memory.changed": "Память изменена",
   "flows.event.copilot.pendingchange.changesrequested": "Запрошены исправления для ожидающего подтверждения изменения",
   "flows.event.copilot.pendingchange.confirmed": "Предложенное изменение подтверждено",

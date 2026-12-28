@@ -1180,6 +1180,7 @@ export default {
   "flows.event.copilot.image.generated": "Imagen generada",
   "flows.event.copilot.injection.cleared": "Aviso de inyección de instrucciones retirado",
   "flows.event.copilot.injection.flagged": "Riesgo de inyección de instrucciones señalado",
+  "flows.event.copilot.assets.changed": "Dependencias de recursos modificadas",
   "flows.event.copilot.memory.changed": "Memoria modificada",
   "flows.event.copilot.pendingchange.changesrequested": "Se han solicitado revisiones de un cambio pendiente",
   "flows.event.copilot.pendingchange.confirmed": "Cambio propuesto confirmado",

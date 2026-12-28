@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "최솟값",
   "flows.actionInput.option.maximum": "최댓값",
   "flows.actionInput.option.completion": "완료율",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "미리 본 템플릿 버전",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "게시된 버전이 미리 본 버전과 일치할 때만 제출합니다.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "담당자 검토 필수",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "건너뛰거나 자동 승인할 수 있는 단계가 있으면 제출하지 않습니다.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "자산 사용량만",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "대상 필터나 수집한 내용 없이 허용된 범위의 요약만 반환합니다.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "철회",
   "flows.actionInput.projects.progress.change.action.option.publish": "게시",
   "flows.actionInput.projects.progress.change.action.option.team": "팀 및 스페이스 지정",

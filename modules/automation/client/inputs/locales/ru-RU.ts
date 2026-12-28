@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Минимум",
   "flows.actionInput.option.maximum": "Максимум",
   "flows.actionInput.option.completion": "Выполнение",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Версия шаблона при просмотре",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Отправлять, только если опубликована та же версия, что и при просмотре.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Требовать проверки человеком",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Не отправлять, если этап будет пропущен или может быть одобрен автоматически.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Только использование ресурсов",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Сводка в пределах разрешённой области без фильтров групп и записанных данных.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Отозвать",
   "flows.actionInput.projects.progress.change.action.option.publish": "Опубликовать",
   "flows.actionInput.projects.progress.change.action.option.team": "Выбрать команду и пространство",

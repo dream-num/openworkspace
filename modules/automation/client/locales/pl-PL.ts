@@ -1183,6 +1183,7 @@ export default {
   "flows.event.copilot.image.generated": "Wygenerowano obraz",
   "flows.event.copilot.injection.cleared": "Usunięto oznaczenie wstrzyknięcia instrukcji",
   "flows.event.copilot.injection.flagged": "Oznaczono ryzyko wstrzyknięcia instrukcji",
+  "flows.event.copilot.assets.changed": "Zmieniono zależności zasobów",
   "flows.event.copilot.memory.changed": "Zmieniono pamięć",
   "flows.event.copilot.pendingchange.changesrequested": "Poproszono o poprawki do oczekującej zmiany",
   "flows.event.copilot.pendingchange.confirmed": "Potwierdzono proponowaną zmianę",

@@ -1163,6 +1163,7 @@ export default {
   "flows.event.copilot.image.generated": "Đã tạo hình ảnh",
   "flows.event.copilot.injection.cleared": "Đã gỡ cờ cảnh báo chèn câu lệnh",
   "flows.event.copilot.injection.flagged": "Đã gắn cờ nguy cơ chèn câu lệnh",
+  "flows.event.copilot.assets.changed": "Các phụ thuộc của tài sản đã thay đổi",
   "flows.event.copilot.memory.changed": "Đã thay đổi bộ nhớ",
   "flows.event.copilot.pendingchange.changesrequested": "Đã yêu cầu chỉnh sửa thay đổi đang chờ xác nhận",
   "flows.event.copilot.pendingchange.confirmed": "Đã xác nhận thay đổi được đề xuất",

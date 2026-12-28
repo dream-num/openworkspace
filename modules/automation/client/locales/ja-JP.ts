@@ -1154,6 +1154,7 @@ export default {
   "flows.event.copilot.image.generated": "画像が生成された",
   "flows.event.copilot.injection.cleared": "プロンプトインジェクションのフラグが解除された",
   "flows.event.copilot.injection.flagged": "プロンプトインジェクションのリスクが検出された",
+  "flows.event.copilot.assets.changed": "資産の依存関係が変更されました",
   "flows.event.copilot.memory.changed": "メモリが変更された",
   "flows.event.copilot.pendingchange.changesrequested": "確認待ちの変更に対して修正が依頼された",
   "flows.event.copilot.pendingchange.confirmed": "提案された変更が確認された",

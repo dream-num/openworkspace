@@ -1189,6 +1189,7 @@ export default {
   "flows.event.copilot.image.generated": "Bild generiert",
   "flows.event.copilot.injection.cleared": "Markierung für Prompt-Injection entfernt",
   "flows.event.copilot.injection.flagged": "Risiko einer Prompt-Injection markiert",
+  "flows.event.copilot.assets.changed": "Ressourcenabhängigkeiten geändert",
   "flows.event.copilot.memory.changed": "Gedächtnis geändert",
   "flows.event.copilot.pendingchange.changesrequested": "Überarbeitung einer ausstehenden Änderung angefordert",
   "flows.event.copilot.pendingchange.confirmed": "Vorgeschlagene Änderung bestätigt",

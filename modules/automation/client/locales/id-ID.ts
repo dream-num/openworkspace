@@ -1166,6 +1166,7 @@ export default {
   "flows.event.copilot.image.generated": "Gambar dibuat",
   "flows.event.copilot.injection.cleared": "Tanda injeksi prompt dihapus",
   "flows.event.copilot.injection.flagged": "Risiko injeksi prompt ditandai",
+  "flows.event.copilot.assets.changed": "Dependensi aset berubah",
   "flows.event.copilot.memory.changed": "Memori diubah",
   "flows.event.copilot.pendingchange.changesrequested": "Revisi diminta untuk perubahan tertunda",
   "flows.event.copilot.pendingchange.confirmed": "Usulan perubahan dikonfirmasi",

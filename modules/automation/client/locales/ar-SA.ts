@@ -1156,6 +1156,7 @@ export default {
   "flows.event.copilot.image.generated": "تم إنشاء صورة",
   "flows.event.copilot.injection.cleared": "تمت إزالة علامة خطر حقن التعليمات",
   "flows.event.copilot.injection.flagged": "تم الإبلاغ عن خطر حقن التعليمات",
+  "flows.event.copilot.assets.changed": "تغيّرت تبعيات الأصول",
   "flows.event.copilot.memory.changed": "تم تغيير الذاكرة",
   "flows.event.copilot.pendingchange.changesrequested": "طُلبت مراجعات لتغيير في انتظار التأكيد",
   "flows.event.copilot.pendingchange.confirmed": "تم تأكيد التغيير المقترح",

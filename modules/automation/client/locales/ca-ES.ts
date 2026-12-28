@@ -1174,6 +1174,7 @@ export default {
   "flows.event.copilot.image.generated": "S’ha generat una imatge",
   "flows.event.copilot.injection.cleared": "S’ha tret l’avís d’injecció d’instruccions",
   "flows.event.copilot.injection.flagged": "S’ha marcat el risc d’injecció d’instruccions",
+  "flows.event.copilot.assets.changed": "S’han canviat les dependències dels recursos",
   "flows.event.copilot.memory.changed": "S’ha modificat la memòria",
   "flows.event.copilot.pendingchange.changesrequested": "S’han demanat revisions d’un canvi pendent",
   "flows.event.copilot.pendingchange.confirmed": "S’ha confirmat el canvi proposat",

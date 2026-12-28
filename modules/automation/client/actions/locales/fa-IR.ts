@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "بررسی کنید که آیا وابستگی‌های شخصی مانع اجرای گردش کار می‌شوند، بدون بازگرداندن منابع یا محتوای حافظه.",
   "flows.actionDescription.projects.progress.draft": "از آمار فعلی کارها پیش‌نویسی خصوصی برای مدیر تهیه کنید.",
   "flows.actionDescription.projects.progress.get":
     "فقط گزارش‌های منتشرشده را بدون کارها، افراد، منابع یا پیش‌نویس‌ها بخوانید.",

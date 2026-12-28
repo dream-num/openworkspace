@@ -1155,6 +1155,7 @@ export default {
   "flows.event.copilot.image.generated": "تصویر تولید شد",
   "flows.event.copilot.injection.cleared": "علامت خطر تزریق دستور برداشته شد",
   "flows.event.copilot.injection.flagged": "خطر تزریق دستور علامت‌گذاری شد",
+  "flows.event.copilot.assets.changed": "وابستگی‌های دارایی تغییر کرد",
   "flows.event.copilot.memory.changed": "حافظه تغییر کرد",
   "flows.event.copilot.pendingchange.changesrequested": "برای تغییر در انتظار تأیید درخواست بازبینی شد",
   "flows.event.copilot.pendingchange.confirmed": "تغییر پیشنهادی تأیید شد",

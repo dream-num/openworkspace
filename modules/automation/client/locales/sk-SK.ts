@@ -1172,6 +1172,7 @@ export default {
   "flows.event.copilot.image.generated": "Vygeneroval sa obrázok",
   "flows.event.copilot.injection.cleared": "Odstránilo sa označenie vloženia škodlivých pokynov",
   "flows.event.copilot.injection.flagged": "Označilo sa riziko vloženia škodlivých pokynov",
+  "flows.event.copilot.assets.changed": "Závislosti zdrojov sa zmenili",
   "flows.event.copilot.memory.changed": "Pamäť sa zmenila",
   "flows.event.copilot.pendingchange.changesrequested": "Vyžiadali sa úpravy čakajúcej zmeny",
   "flows.event.copilot.pendingchange.confirmed": "Navrhovaná zmena sa potvrdila",

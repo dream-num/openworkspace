@@ -1114,6 +1114,7 @@ export default {
   "flows.event.copilot.image.generated": "圖片已產生",
   "flows.event.copilot.injection.cleared": "提示詞注入風險標記已移除",
   "flows.event.copilot.injection.flagged": "已標記提示詞注入風險",
+  "flows.event.copilot.assets.changed": "資產相依性已變更",
   "flows.event.copilot.memory.changed": "記憶已變更",
   "flows.event.copilot.pendingchange.changesrequested": "已要求修改待確認的變更",
   "flows.event.copilot.pendingchange.confirmed": "已確認代理程式提議的變更",

@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Nhỏ nhất",
   "flows.actionInput.option.maximum": "Lớn nhất",
   "flows.actionInput.option.completion": "Mức độ hoàn thành",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Phiên bản mẫu đã xem trước",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Chỉ gửi khi phiên bản đã xuất bản khớp với bản xem trước.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Yêu cầu người xét duyệt",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Chặn gửi nếu có bước bị bỏ qua hoặc có thể được tự động phê duyệt.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Chỉ mức sử dụng tài sản",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Tóm tắt phạm vi được phép mà không lọc nhóm hoặc trả về nội dung đã ghi nhận.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Rút lại",
   "flows.actionInput.projects.progress.change.action.option.publish": "Đăng",
   "flows.actionInput.projects.progress.change.action.option.team": "Chọn nhóm và không gian",
