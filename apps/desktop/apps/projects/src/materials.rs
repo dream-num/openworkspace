@@ -468,7 +468,7 @@ impl Render for Versions {
                 field(cx.text("projects.version"), row().child(choose), cx).into_any_element()
             }
             Loaded::Ready(Some(source)) => {
-                let date = cx.long(source.saved);
+                let date = exactly(source.saved, cx);
                 div()
                     .child(cx.text_with("projects.saved", &[("date", date.into())]))
                     .into_any_element()

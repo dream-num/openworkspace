@@ -18,7 +18,7 @@ use ows_ui::{
 use serde_json::json;
 
 use crate::{
-    bits::{small, tool},
+    bits::{exactly, small, tool},
     goal::{Goal, zone},
     sources::{EVENT, Item, Kind, ms, start_of},
 };
@@ -316,7 +316,7 @@ impl History {
             };
             small(format!("{id} \u{b7} {time}"), false, cx)
         });
-        let recorded = cx.long(entry.recorded);
+        let recorded = exactly(entry.recorded, cx);
         column()
             .relative()
             .gap(px(2.))
@@ -391,7 +391,7 @@ impl Render for History {
         let named = |item: &Item| {
             let when = item
                 .start
-                .map(|at| format!(" \u{b7} {}", cx.long(at)))
+                .map(|at| format!(" \u{b7} {}", exactly(at, cx)))
                 .unwrap_or_default();
             SharedString::from(format!("{}{when}", item.title))
         };
@@ -424,7 +424,7 @@ impl Render for History {
             choices.extend(moments.iter().map(|(at, title)| {
                 (
                     *at,
-                    SharedString::from(format!("{title} \u{b7} {}", cx.long(*at))),
+                    SharedString::from(format!("{title} \u{b7} {}", exactly(*at, cx))),
                 )
             }));
             let at = self

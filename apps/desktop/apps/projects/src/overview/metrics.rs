@@ -5,7 +5,6 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_component::progress::Progress;
-use jiff::civil::Date;
 use ows_api::projects::project_get::Project;
 use ows_ui::{
     Named, Paints, When, Words,
@@ -16,9 +15,10 @@ use ows_ui::{
 
 use super::{Overview, day_of, heading};
 use crate::{
-    bits::{leads, small, way, whose},
-    goal::{Record, zone},
-    sources::{Item, Kind, start_of},
+    bits::{leads, short_day, small, way, whose},
+    goal::Record,
+    plan::{finish, ordered, share},
+    sources::{Item, Kind},
 };
 
 /// The tasks by how they stand, in the order of the band under them.
@@ -218,17 +218,13 @@ fn draw_line(task: &Item, is_late: bool, cx: &App) -> Div {
 pub fn draw_plan(goal: &Project, tasks: &[Item], cx: &App) -> Option<Div> {
     let paint = cx.paint();
     let plan = goal.plan();
-    let mut marks = plan.milestones.clone();
-    marks.sort_by(|one, other| one.date.cmp(&other.date));
+    let marks = ordered(&plan);
     let said = |text: &Option<String>| text.clone().filter(|text| !text.is_empty());
     let (objective, criteria) = (said(&plan.objective), said(&plan.criteria));
     if objective.is_none() && criteria.is_none() && marks.is_empty() {
         return None;
     }
-    let share = |done: usize, all: usize| (all > 0).then(|| done as f32 / all as f32 * 100.);
-    let reached = marks.iter().filter(|mark| mark.done).count();
-    let finished = tasks.iter().filter(|task| task.done()).count();
-    let share = share(reached, marks.len()).or(share(finished, tasks.len()));
+    let share = share(&plan, tasks);
     let strong = |words: String| {
         div()
             .mt(px(3.))
@@ -254,13 +250,11 @@ pub fn draw_plan(goal: &Project, tasks: &[Item], cx: &App) -> Option<Div> {
             .children(criteria)
     });
     let next = marks.iter().find(|mark| !mark.done).map(|mark| {
-        let day = mark.date.parse::<Date>().unwrap_or_default();
-        let day = cx.clock().date(start_of(day, &zone(cx)));
-        let ends = tasks.iter().filter(|task| !task.done());
-        let last = ends.filter_map(|task| task.end).max();
+        let day = crate::plan::day_of(mark, cx);
+        let last = finish(tasks);
         let is_late = goal.deadline().is_some_and(|due| last > Some(due));
         let last = last.map(|last| {
-            let date = cx.clock().date(last);
+            let date = short_day(last, cx);
             let words = cx.text_with("projects.plan.estimate", &[("date", date.into())]);
             quiet(words.to_string())
                 .mt(px(4.))

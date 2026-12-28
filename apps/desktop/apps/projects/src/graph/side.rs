@@ -2,7 +2,7 @@
 
 use super::{Graph, SOME, Shown};
 use crate::{
-    bits::{assistant, small, tool, way, whose},
+    bits::{assistant, on_day, small, tool, way, whose},
     goal::role_text,
     map::icon,
     relations::{Group, Path, overlap},
@@ -55,8 +55,8 @@ impl Graph {
             Some((start, end)) => cx.text_with(
                 "projects.graph.overlap",
                 &[
-                    ("start", cx.long(start).into()),
-                    ("end", cx.long(end).into()),
+                    ("start", on_day(start, cx).into()),
+                    ("end", on_day(end, cx).into()),
                 ],
             ),
             None => cx.text("projects.graph.separate"),
@@ -193,7 +193,7 @@ impl Graph {
                 )
                 .to_string();
             if self.days > 0 {
-                let since = cx.long(self.since(cx));
+                let since = on_day(self.since(cx), cx);
                 let since = cx.text_with("projects.graph.since", &[("when", since.into())]);
                 words = format!("{words} {since}");
             }
@@ -282,7 +282,7 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
     });
     let time = row_of.start.map(|start| match row_of.end {
         Some(end) => cx.clock().span(start, end),
-        None => cx.long(start).to_string(),
+        None => on_day(start, cx).to_string(),
     });
     let source = row_of.to.clone().map(|to| {
         let id = SharedString::from(format!("open-source {at}"));
@@ -295,7 +295,7 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
             .child(glyph("open_in_new").size(px(16.)))
             .named(format!("open source {at}"))
     });
-    let added = cx.long(row_of.added);
+    let added = on_day(row_of.added, cx);
     let added = cx.text_with("projects.graph.date", &[("when", added.into())]);
     let role = row_of.role.as_ref().map(|role| role_text(role, cx));
     let state = row_of.status.as_ref();

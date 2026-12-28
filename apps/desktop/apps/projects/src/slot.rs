@@ -8,7 +8,7 @@ use ows_ui::{Named, Page, Route};
 
 use crate::{
     discussion::Discussion,
-    goal::{Goal, Record},
+    goal::Goal,
     prefs::Prefs,
     sources::TASK,
     work::Work,

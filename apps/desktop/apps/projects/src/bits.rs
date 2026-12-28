@@ -349,12 +349,7 @@ pub fn on_day(at: i64, cx: &App) -> SharedString {
 }
 /// The same to the second, for what was published.
 pub fn exactly(at: i64, cx: &App) -> SharedString {
-    let clock = cx.clock();
-    let (time, second) = (clock.time(at), clock.at(at).second());
-    let end = time.rfind(|one: char| one.is_ascii_digit());
-    let (time, rest) = time.split_at(end.map_or(time.len(), |end| end + 1));
-    let day = clock.dated(clock.at(at).date());
-    format!("{day}{}{time}:{second:02}{rest}", joint(cx)).into()
+    cx.clock().exact(at).into()
 }
 fn joint(cx: &App) -> &'static str {
     if cx.clock().language == Language::English {
@@ -466,6 +461,28 @@ pub fn short_day(at: i64, cx: &App) -> String {
         ows_ui::Language::Chinese => "%-m\u{6708}%-d\u{65e5}",
     };
     day.strftime(form).to_string()
+}
+/// The same with its time: `Dec 23, 9:46 PM`.
+pub fn short_time(at: i64, cx: &App) -> SharedString {
+    format!("{}{}{}", short_day(at, cx), joint(cx), cx.clock().time(at)).into()
+}
+/// The same with how far the clock here is from Greenwich, where a time is said to somebody who may be elsewhere.
+pub fn zoned_time(at: i64, cx: &App) -> SharedString {
+    let clock = cx.clock();
+    let seconds = clock.at(at).offset().seconds();
+    let (hours, minutes) = (seconds.abs() / 3600, seconds.abs() / 60 % 60);
+    let sign = if seconds < 0 { '-' } else { '+' };
+    let zone = match (hours, minutes) {
+        (0, 0) => "GMT".to_owned(),
+        (_, 0) => format!("GMT{sign}{hours}"),
+        _ => format!("GMT{sign}{hours}:{minutes:02}"),
+    };
+    let (day, time) = (short_day(at, cx), clock.time(at));
+    match clock.language {
+        Language::English => format!("{day}, {time} {zone}"),
+        Language::Chinese => format!("{day} {zone} {time}"),
+    }
+    .into()
 }
 /// The days of a cycle, with their year: `Jan 4 \u{2013} 17, 2027`, as the page's `formatRange` writes them.
 pub fn span_of(
