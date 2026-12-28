@@ -118,6 +118,7 @@ const resourceKindFlags = {
   "projects.hold": true, // A decision or project legal hold preserving decisions, rationale, evidence, and pinned material versions past retention (Z.9).
   "projects.measures": true, // Aggregate S.1-protected decision value measures by type, department, and process (Z.11).
   "projects.policy": true, // Approved locked organization or department policy in force with effective dates (BP84-Lite).
+  "projects.progress": true,
   "projects.project": true, // A first-class Project container with participants, resource bindings, advisor findings, watches, and flexible reports (ADR 0117).
   "drive.storage": true, // A person's own pooled storage usage and effective quota summary.
   "office.input": false, // Content supplied by the caller without a stored Office file.

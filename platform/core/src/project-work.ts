@@ -41,18 +41,36 @@ export interface ProjectActionSource {
   anchor?: { kind: string; id: string; at?: number; thread?: string };
 }
 export type ProjectHealth = "onTrack" | "atRisk" | "offTrack";
-export interface ProjectPost {
+export interface ProjectUpdate {
   id: string;
   author: string;
-  replyTo?: string;
   at: string;
   text: string;
-  taskId?: string;
-  health?: ProjectHealth;
+  health: ProjectHealth;
   help?: string;
   next?: string;
 }
-export const projectOptionalTabs = ["people", "approvals", "delivery", "graph", "related", "reference", "review", "automation"] as const;
+export interface ProjectSubmission {
+  taskId: string;
+  author: string;
+  at: string;
+  message?: string;
+}
+export interface TaskThread { taskId: string; conversation: string; root: string }
+export interface ProjectProgress {
+  version: number;
+  updates: ProjectUpdate[];
+  pending: ProjectSubmission[];
+  roomId?: string;
+  teamId?: string;
+  history?: (ProjectSubmission & { id: string; text: string; replyTo?: string })[];
+}
+export type ProgressChange = { projectId: string; version: number } & (
+  | { action: "submit" | "withdraw"; taskId: string; message?: string }
+  | { action: "publish"; text: string; health: ProjectHealth; help?: string; next?: string; tasks: string[]; confirm: true }
+  | { action: "team"; roomId?: string; teamId?: string }
+);
+export const projectOptionalTabs = ["people", "approvals", "graph", "related", "reference", "review", "automation"] as const;
 export type ProjectOptionalTab = typeof projectOptionalTabs[number];
 
 export interface ProjectPreferences {
@@ -97,11 +115,21 @@ export const projectPreferencesSchema = record([], {
   portfolios: list(record(["id", "name", "projects"], { id, name, projects: list(id, 500) })),
   follows: list(record(["projectId", "kind", "id"], { projectId: id, kind: { type: "string", enum: ["project", "task", "approval"] }, id }), 2000),
 });
-export const postFields = {
-  text: { ...string, minLength: 1 }, replyTo: id, taskId: id, health: { type: "string", enum: ["onTrack", "atRisk", "offTrack"] }, help: string, next: string,
-};
-export const projectPostSchema = record(["text"], postFields);
-export const projectUpdatesSchema = list(record(["id", "text", "at", "author"], { ...postFields, id, author: id, at: id }), 10000);
+const health = { type: "string", enum: ["onTrack", "atRisk", "offTrack"] };
+const updateFields = { text: { ...string, minLength: 1 }, health, help: string, next: string };
+const signal = { taskId: id, author: id, at: id, message: id };
+export const taskThreadSchema = record(["taskId", "conversation", "root"], { taskId: id, conversation: id, root: id });
+export const progressSchema = record(["version", "updates", "pending"], {
+  version: { type: "integer" }, teamId: id, roomId: id,
+  updates: list(record(["id", "at", "author", "text", "health"], { ...updateFields, id, author: id, at: id }), 10000),
+  pending: list(record(["taskId", "author", "at"], signal), 10000),
+  history: list(record(["taskId", "author", "at", "id", "text"], { ...signal, id, text: string, replyTo: id }), 10000),
+});
+export const progressChangeSchema = record(["projectId", "version", "action"], {
+  projectId: id, version: { type: "integer", minimum: 0 },
+  action: { type: "string", enum: ["submit", "withdraw", "publish", "team"] },
+  taskId: id, message: id, teamId: id, roomId: id, ...updateFields, tasks: list(id, 10000), confirm: flag,
+});
 
 export const projectWorkSchema: JsonSchema = record(["stages", "fields", "rows", "views"], {
   stages: options, defaultView: id,

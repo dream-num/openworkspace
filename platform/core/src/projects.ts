@@ -1,4 +1,4 @@
-import { projectUpdatesSchema, projectWorkSchema, type ProjectPost, type ProjectActionSource, type ProjectWork } from "./project-work.ts";
+import { progressSchema, taskThreadSchema, projectWorkSchema, type ProjectProgress, type TaskThread, type ProjectActionSource, type ProjectWork } from "./project-work.ts";
 export * from "./project-work.ts";
 import type { JsonSchema } from "./capability.ts";
 import { passageAnchorHref, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
@@ -13,12 +13,39 @@ import { resourceRefSchema, type ResourceRef } from "./resource.ts";
  */
 
 export const PROJECT_RESOURCE_TYPE = "projects.project";
+export const PROGRESS_RESOURCE_TYPE = "projects.progress";
+
+/** Only counts from the reader's projection can enter the suggested text or its model prompt. */
+export function projectProgressFacts(goal: Pick<ProjectRecord, "bindings" | "progress" | "plan">) {
+  const since = goal.progress?.updates.at(-1)?.at;
+  let open = 0, completed = 0, finished = 0, overdue = 0;
+  const unfinished = new Set<string>();
+  const seen = new Set<string>();
+  for (const { resource, taskSchedule: item } of goal.bindings) {
+    if (!item || item.state === "dismissed" || seen.has(resource.id)) continue;
+    seen.add(resource.id);
+    if (item.state === "done") {
+      completed++;
+      if (!since || (item.completedAt && Date.parse(item.completedAt) > Date.parse(since))) finished++;
+    } else {
+      open++;
+      unfinished.add(resource.id);
+      if (item.overdue) overdue++;
+    }
+  }
+  const submitted = new Set(goal.progress?.pending.map(item => item.taskId)).size;
+  const waiting = new Set<string>();
+  for (const edge of goal.plan?.dependencies ?? []) {
+    if (unfinished.has(edge.before) && unfinished.has(edge.after)) waiting.add(edge.after);
+  }
+  return { open, completed, overdue, finished, submitted, waiting: waiting.size, firstShare: !since };
+}
 
 /** Edits to project views, rules and updates leave membership and personal schedules untouched. */
 export function isProjectContentChange(event: { type: string; data: unknown }) {
   const fields = (event.data as { fields?: unknown } | undefined)?.fields;
   return event.type === PROJECT_EVENTS.goalUpdated && Array.isArray(fields) && fields.length > 0 &&
-    fields.every(field => field === "work" || field === "comment" || field === "health");
+    fields.every(field => field === "work" || field === "progress" || field === "thread");
 }
 
 /** Calendar and Tasks resolve this shared scope through the project's live membership. */
@@ -140,6 +167,7 @@ export interface GoalParticipant {
 }
 
 export interface GoalShareGrantView {
+  progressOnly?: boolean;
   subject:
     | { kind: "user"; id: string }
     | { kind: "group"; id: string }
@@ -185,7 +213,6 @@ export interface TaskDiscussion {
 
 export interface ProjectPlan {
   work?: ProjectWork;
-  posts?: ProjectPost[];
   discussions?: TaskDiscussion[];
   featuredEvents?: string[];
   baselines?: TaskBaseline[];
@@ -200,7 +227,6 @@ export const projectPlanSchema: JsonSchema = {
   type: "object", additionalProperties: false, required: ["milestones", "dependencies"],
   properties: {
     work: projectWorkSchema,
-    posts: projectUpdatesSchema,
     objective: { type: "string", maxLength: 1000 },
     discussions: { type: "array", maxItems: 20000, items: {
       type: "object", additionalProperties: false, required: ["taskId", "type", "id"],
@@ -333,6 +359,10 @@ export interface GoalReportArtifact {
 }
 
 export interface ProjectRecord {
+  teamMembers?: { userId: string; name?: string; email?: string }[];
+  progress?: ProjectProgress;
+  threads?: TaskThread[];
+  unavailableDiscussions?: string[];
   scheduleId?: string;
   plan?: ProjectPlan;
   canEdit?: boolean;
@@ -418,6 +448,10 @@ export const PROJECT_CAPABILITIES = {
   materialRead: "projects.material.read",
   goalCreate: "projects.project.create",
   goalGet: "projects.project.get",
+  progressGet: "projects.progress.get",
+  progressDraft: "projects.progress.draft",
+  progressChange: "projects.progress.change",
+  attachThread: "projects.thread.attach",
   workQuery: "projects.work.query",
   workChange: "projects.work.change",
   workCheck: "projects.work.check",
@@ -652,6 +686,12 @@ export const projectRecordSchema: JsonSchema = {
     state: { type: "string", enum: [...PROJECT_STATES] },
     ownerId: { type: "string" },
     scheduleId: { type: "string" },
+    teamMembers: { type: "array", items: { type: "object", required: ["userId"], properties: {
+      userId: { type: "string" }, name: { type: "string" }, email: { type: "string" },
+    } } },
+    progress: progressSchema,
+    threads: { type: "array", items: taskThreadSchema },
+    unavailableDiscussions: { type: "array", items: { type: "string" } },
     plan: projectPlanSchema,
     deadlineAt: { type: "string" },
     canManage: { type: "boolean" },
