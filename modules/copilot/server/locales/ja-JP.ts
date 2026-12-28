@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "ファイル {id} として保存済みです。そのファイルを読み取って直接修正してください。別の成果物を作る場合だけ、異なる名前を使用してください。",
   "copilot.output.newSite": "新しいサイトの作成が依頼されました。sites_project_create を使用し、今回の実行で返された ID のサイトだけを編集してください。",
   "copilot.output.reviewRequired": "このファイルにはレビューが必要ですが、組織でワークツリーが無効です。変更は保存されていません。編集を中止してください。他のツールでの再試行、設定変更、コピーの作成は行わないでください。阻止された編集は成功した変更と分けて報告してください。",
+  "copilot.output.incompleteCall": "最後のツールへのリクエストは不完全なため実行されませんでした。これまでの手順を確認してから続けてください。",
   "copilot.output.unverified": "下書きを保存しました。依頼された変更をすべて確認する前に上限に達しました。",
   "copilot.policy.asks": "{effect, select, external {ワークスペースの外部に影響します。} destructive {元に戻すことはできません。} other {}}エージェントは先に確認します。{basis}",
   "copilot.policy.basis": "「{rule}」は「{value}」です（設定元：{level}{locked, select, yes {、ロック中} other {}}）。",

@@ -86,6 +86,23 @@ test("native diagram tables, cardinalities and shared mind map paths survive a r
   });
 });
 
+test("the saved bounds include a return above a straight row without detaching its ends", async () => {
+  const unit = { id: "return", type: kinds.board };
+  await withUniver(license, unit, api => {
+    const board = openBoard(api, unit.id, "Delivery", undefined);
+    const { elements: [pack, send, , retry] } = addToBoard(board, [
+      { type: "shape", key: "pack", text: "Pack" },
+      { type: "shape", key: "send", text: "Send" },
+      { type: "connector", from: "pack", to: "send" },
+      { type: "connector", from: "send", to: "pack", text: "Failed", feedback: true },
+    ]);
+    assert.equal(retry.from, send.id);
+    assert.equal(retry.to, pack.id);
+    assert.ok(retry.top < pack.top && retry.height > 1);
+    assert.equal(board.getConnectorConnection(retry.id)?.waypoints.length, 2);
+  });
+});
+
 test("a retry uses the native graph planner and keeps its bound endpoints", async () => {
   const unit = { id: "review", type: kinds.board };
   await withUniver(license, unit, api => {

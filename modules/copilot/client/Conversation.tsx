@@ -28,7 +28,7 @@ import { ADMIN_CONTEXT_PROVIDER, clearSecretaryFocus, consumeSecretaryPrompt, de
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
-import { ArrowUp, Build, CircleAlert, CircleCheck, Clock3, CloudUpload, FileText, MessageSquare, Mic, Pencil, Pin, Plus, Presentation, ProgressActivity, RefreshCw, ShieldCheck, SpellCheck, Stop, StopCircle, TriangleAlert, Volume2, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, ChevronDown, CircleAlert, CircleCheck, Clock3, CloudUpload, FileText, MessageSquare, Mic, Pencil, Pin, Plus, Presentation, ProgressActivity, RefreshCw, ShieldCheck, SpellCheck, Stop, StopCircle, TriangleAlert, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { VoiceHeard } from "@open-workspace/client-core/voice";
 import { isImageAttachment, MAX_COPILOT_ATTACHMENTS, PendingAttachmentTray, TurnAttachments, type PendingAttachment } from "./AttachmentCards";
@@ -47,13 +47,13 @@ import { SlideDraft } from "./SlideDraft";
 import { SlideNarration } from "./SlideNarration";
 import { SpokenDoc } from "./SpokenDoc";
 import { VOICE_LIMITS, VOICE_TIDY, type VoiceEnding, type VoiceTidied } from "@open-workspace/core/voice";
-import { type AgentNotice, type RunAttachment, type ProjectSelection, type RunSourceSelection, COPILOT_VOICE_USE, SETUP_CONTEXT, documentBlocked, documentPassage, driveDocument, openDocument, openPresentation, openSheet, presentationBlocked, sheetBlocked, hasDriveDocuments, matchesPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type PromptInput, type ResolvedContext, type RunStep, type RunView } from "@open-workspace/copilot-contracts";
+import { delivery, type AgentNotice, type RunAttachment, type ProjectSelection, type RunSourceSelection, COPILOT_VOICE_USE, SETUP_CONTEXT, documentBlocked, documentPassage, driveDocument, openDocument, openPresentation, openSheet, presentationBlocked, sheetBlocked, hasDriveDocuments, matchesPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type PromptInput, type ResolvedContext, type RunStep, type RunView } from "@open-workspace/copilot-contracts";
 import { attend, read, stopReading, useReading } from "./speech";
 import { AgentVoicePlayer } from "./AgentVoicePlayer";
 import { AgentIntro, AgentMark } from "./AgentIntro";
 import { useAgent } from "./agent-store";
 import { bindingName, matchesPage, pinPage, type Binding } from "./conversation-context";
-import { captureContext, conversationStore, running, type Turn } from "./store";
+import { captureContext, conversationStore, running, type Part, type Turn } from "./store";
 import { proposalFor, type TidyProposal } from "./tidy";
 import { MailboxQuestion, routedMailbox } from "./MailboxQuestion";
 import { NoticeCard } from "./NoticeCard";
@@ -280,9 +280,13 @@ function stepTitle(capability: string, scoped: boolean, t: ReturnType<typeof use
   if (scoped && capability === knowledgeCapabilities.search.id) return t("copilot.source.search");
 }
 
+function StepLabel({ step, labelKey, scoped }: { step: RunStep; labelKey?: string; scoped: boolean }) {
+  const t = useT();
+  return stepTitle(step.capability, scoped, t) || capabilityLabel(t, step.capability, { description: step.title, key: labelKey });
+}
+
 function Step({ step, labelKey, scoped = false }: { step: RunStep; labelKey?: string; scoped?: boolean }) {
   const t = useT();
-  const title = stepTitle(step.capability, scoped, t);
   // A failed tool can echo a full validation report. Keep it with the
   // capability identifier while showing refusals and recovery advice inline.
   let reason = step.outcome === "done" ? undefined : step.reason;
@@ -296,17 +300,51 @@ function Step({ step, labelKey, scoped = false }: { step: RunStep; labelKey?: st
     }
   }
   return <li className={`cp-step cp-step-${step.outcome}`} data-capability={step.capability}>
-    <Build size={18} className="cp-step-tool"/>
+    <span className="cp-step-tool" aria-hidden>{outcomeIcon(step.outcome)}</span>
     <div className="cp-step-title">
       <details>
-        <summary>{title || capabilityLabel(t, step.capability, { description: step.title, key: labelKey })}</summary>
+        <summary><StepLabel step={step} labelKey={labelKey} scoped={scoped}/></summary>
         <code>{step.capability}</code>
         {diagnostic && <code className="cp-step-diagnostic">{diagnostic}</code>}
       </details>
       {reason && <span className="cp-step-reason">{reason}</span>}
     </div>
-    <span className="cp-step-outcome">{outcomeIcon(step.outcome)}{t(`copilot.step.${step.outcome}`)}</span>
+    <span className="cp-step-outcome">{t(`copilot.step.${step.outcome}`)}</span>
   </li>;
+}
+
+type ToolPart = Extract<Part, { kind: "step" }>;
+type TextPart = Extract<Part, { kind: "text" }>;
+
+/** Preserve the order of streamed text, including text between two batches of calls. */
+function groupCalls(parts: Part[]) {
+  const groups: ((TextPart & { index: number }) | ToolPart[])[] = [];
+  parts.forEach((part, index) => {
+    const previous = groups.at(-1);
+    if (part.kind === "text") groups.push({ ...part, index });
+    else if (Array.isArray(previous)) previous.push(part);
+    else groups.push([part]);
+  });
+  return groups;
+}
+
+function ToolSteps({ calls, complete, scoped }: { calls: ToolPart[]; complete: boolean; scoped: boolean }) {
+  const t = useT();
+  const list = <ul className="cp-steps" aria-label={t("copilot.steps")}>
+    {calls.map(({ step, labelKey }) => <Step key={step.call} step={step} labelKey={labelKey} scoped={scoped}/>)}
+  </ul>;
+  // Keep short runs, pending decisions and diagnostics visible in the conversation.
+  if (!complete || calls.length < 3 || calls.some(part => part.step.outcome !== "done")) return list;
+  const last = calls[calls.length - 1];
+  return <details className="cp-call-group">
+    <summary>
+      <CircleCheck size={18} aria-hidden/>
+      <span className="cp-call-title"><StepLabel step={last.step} labelKey={last.labelKey} scoped={scoped}/></span>
+      <span className="cp-call-count">{t("copilot.steps.completed", { count: calls.length })}</span>
+      <ChevronDown size={16} aria-hidden/>
+    </summary>
+    {list}
+  </details>;
 }
 
 /**
@@ -453,6 +491,45 @@ function ReadAloud({ run, owner }: { run: RunView; owner: symbol }) {
   </p>;
 }
 
+function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[]; outputs: string[] }) {
+  const t = useT();
+  const action = usePendingAction();
+  const [status, setStatus] = useState<"confirmed" | "pending" | "unknown">();
+  const { recovery } = delivery(run.state, steps);
+  if (!recovery) return steps.some(step => (step.retried || step.corrects) && step.outcome === "done")
+    ? <p className="cp-note" role="status">{t("copilot.recovery.recovered")}</p> : null;
+  const issue = recovery;
+  const step = steps.find(entry => entry.call === issue.call);
+  if (step?.outcome === "declined" || step?.outcome === "proposed") return null;
+  async function check() {
+    setStatus(undefined);
+    try {
+      if (issue.task) {
+        const task = await callCapability<{ state: string }>("workspace.task.get", { id: issue.task });
+        if (task.state === "running" || task.state === "waiting" || task.state === "queued") return setStatus("pending");
+        if (task.state === "done") {
+          await callCapability("office.tool.result", { id: issue.task });
+          return setStatus("confirmed");
+        }
+      } else {
+        // Never substitute another file or start a new run while the original result is unknown.
+        const { run: fresh } = await callCapability<{ run: RunView }>("copilot.run.read", { id: run.id });
+        const original = fresh.steps.find(item => item.call === issue.call);
+        if (original?.outcome === "done" && original.outputFile) return setStatus("confirmed");
+      }
+    } catch { /* The task may no longer be accessible. */ }
+    setStatus("unknown");
+  }
+  return <div className="cp-recovery" role="status">
+    <strong>{t(outputs.length ? "copilot.recovery.partialSave" : "copilot.recovery.stopped")}</strong>
+    <span>{issue.circularTotal ? t("copilot.recovery.circular", issue.circularTotal)
+      : issue.fields?.length && issue.nextAction === "correct_input" ? t("copilot.recovery.fields", { field: issue.fields.join(", ") })
+      : t(`copilot.recovery.${issue.nextAction}`)}</span>
+    {issue.nextAction === "check_original_task" && <Button variant="outlined" {...action.click("check", check)}>{t("copilot.recovery.check")}</Button>}
+    {status && <span>{t(`copilot.recovery.${status}`)}</span>}
+  </div>;
+}
+
 function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { turn: Turn; target: boolean; store: typeof conversationStore; sourceLabels?: ReadonlyMap<string, SourceOption>; showFeedbackRequest?: boolean }) {
   const { say, answer } = store;
   const decisions = usePendingAction();
@@ -570,9 +647,11 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
     {working && target && run.target?.name && <p className="cp-target" role="status">{t("copilot.workingOn", { name: run.target.name })}</p>}
     <TimeNote run={run} onChoose={(text) => say(text, "text")}/>
     <div className="cp-answer">
-      {run.adminReview ? <AdminReview run={run} card={run.adminReview}/> : turn.parts.map((part, index) => part.kind === "step"
-        ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
-        : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
+      {run.adminReview ? <AdminReview run={run} card={run.adminReview}/> : groupCalls(turn.parts).map(part => Array.isArray(part)
+        ? <ToolSteps key={part[0].step.call} calls={part} complete={run.state === "done"} scoped={scoped}/>
+        : dismissed || preview ? null : <div key={part.message + part.index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
+      {!working && !scoped && !run.adminReview && !preview && !dismissed && run.state !== "cancelled" &&
+        <RecoveryNotice key={run.id} run={run} steps={turn.parts.flatMap(part => part.kind === "step" ? [part.step] : [])} outputs={outputs}/>}
       {showOutputs && <div className="cp-outputs" data-multiple={savedOutputs.length > 1 || undefined}>
         {run.state === "failed" && <div className="cp-failed" role="alert">
           <strong>{t("copilot.failed")}</strong> {t("copilot.output.partial")}
@@ -603,6 +682,8 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
         <ReadAloud run={run} owner={store.voiceOwner}/>
         <CopyText kind="answer" text={run.answer} onCopy={() => void recordImplicitFeedbackSignal(run.id, "copied", "copilot_answer")}/>
         <AiFeedbackControls outputId={run.id} outputKind="copilot_answer"/>
+        {run.state === "done" && run.endedAt !== undefined && run.endedAt > run.startedAt && turn.parts.some(part => part.kind === "step") &&
+          <span className="cp-turn-time"><Clock3 size={14} aria-hidden/>{t("copilot.steps.elapsed", { seconds: Math.ceil((run.endedAt - run.startedAt) / 1000) })}</span>}
       </div>
       {showFeedbackRequest && <AiFeedbackRequestBar
         outputId={run.id}
@@ -627,7 +708,15 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {/* The question is a request (AP3): it is decided here, on its page, or on a phone, by the same decision. */}
       <p className="cp-ask-elsewhere">{t("copilot.ask.elsewhere")} <a href={turn.ask.link ?? `#/requests/${encodeURIComponent(turn.ask.id)}`}>{t("copilot.ask.open")}</a></p>
     </Card>}
-    {run.state === "failed" && !showOutputs && <p className="cp-failed" role="alert"><strong>{t("copilot.failed")}</strong> {run.error}</p>}
+    {run.state === "failed" && !showOutputs && <div className="cp-failed" role="alert">
+      <strong>{t("copilot.failed")}</strong>
+      {run.error && (scoped || !turn.parts.some(part => part.kind === "step" && part.step.outcome === "failed")
+        ? <span> {run.error}</span>
+        : <details className="cp-ask-details">
+          <summary>{t("copilot.source.details")}</summary>
+          <code className="cp-step-diagnostic">{run.error}</code>
+        </details>)}
+    </div>}
     {run.state === "done" && run.error && <p className="cp-note" role="note">
       {run.sourceSelection?.some(s => s.kind === "project") && !run.sourceCitations?.some(c => c.kind === "project")
         ? t("copilot.project.cannotVerify") : run.error}
@@ -1211,7 +1300,9 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   // How often the composer itself sent: the voice input is made anew then, see below.
   const [sends, setSends] = useState(0);
   const canSendAttachments = !going && readyAttachments.length > 0;
-  const canSubmit = !tooManySources && !projectConflict && !blocked && !submitting && !hasUploadingAttachments && (!going || !attachments.length) && (Boolean(draft.trim()) || canSendAttachments) && (going || turnSources.ready);
+  const editorToken = tokens.find(token => token.kind === "app");
+  const onlyEditor = editorToken && !draft.slice(0, editorToken.start).trim() && !draft.slice(editorToken.end).trim();
+  const canSubmit = !onlyEditor && !tooManySources && !projectConflict && !blocked && !submitting && !hasUploadingAttachments && (!going || !attachments.length) && (Boolean(draft.trim()) || canSendAttachments) && (going || turnSources.ready);
   const deliver = (text: string, input: PromptInput, action?: SurfaceAction, sources = selection) => {
     if (blocked || submitting || hasUploadingAttachments || tooManySources || projectConflict || (going && projects.length)) return false;
     if (attachments.length && (going || action)) return false;
@@ -1335,7 +1426,32 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         prompt.focus();
       });
   };
+  const guide = wide && !setupStore && !admin && !privateThread && !going && !submitting && !blocked &&
+    !sourceConflict && !conversation.binding && !projects.length && !tidying && !proposal;
+  const offerEditors = guide && !editorToken && !limited;
+  const sourceApp = selection.length === 1 ? turnSources.current(selection[0])?.app : undefined;
+  function completion() {
+    if (!guide) return;
+    if (onlyEditor && !limited && editorToken) return t(`copilot.composer.example.${editorToken.app}`);
+    if (draft) return;
+    if (sourceApp === "calendar") return t("copilot.suggest.todayEvents");
+    if (sourceApp === "tasks") return t("copilot.suggest.openTasks");
+    if (sourceApp === "drive") return t("copilot.suggest.recentFiles");
+    if (sourceApp === "chat") return t("copilot.suggest.summarizeUnreadChat");
+    if (sourceApp === "mail") return t("copilot.composer.example.mail");
+    if (!limited && !attachments.length && !selection.length && !active.resolved?.resources.length &&
+        previousRun?.state === "done" && !previousRun.sourceSelection?.length && !previousRun.searchSources) {
+      const files = previousRun.steps.filter(step => step.outcome === "done" && step.outputFile);
+      if (files.length && files.every(step => step.outputFile === files[0].outputFile && !step.outputWorktree &&
+          step.capability.startsWith("office.") && step.capability !== "office.document.export")) {
+        return t("copilot.composer.example.verify");
+      }
+    }
+    if (!limited && !conversation.turns.length && !active.resolved?.resources.length) return t("copilot.composer.example.default");
+  }
+  const example = completion();
   const mention = useSkillMention(prompt, offerSources && !sourceConflict && !menu ? {
+    offerEditors,
     projectScope: hasConnection ? undefined : scope, onlySources: limited && !projects.length,
     options: (turnSources.catalog?.entries ?? []).filter(option =>
       (!projects.length || option.selection.kind !== "connection") && selection.length < CONTEXT_MAX_RESOURCES &&
@@ -1345,7 +1461,12 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     // The microphone owns Enter while it listens.
     if (event.defaultPrevented || composing(event) || prompt.keys(event) || mention.keys(event)) return;
-    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); }
+    if (event.key === "ArrowRight" && example && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      field.current?.selectionStart === draft.length && field.current.selectionEnd === draft.length) {
+      event.preventDefault();
+      prompt.replace(draft.length, draft.length, example);
+    }
+    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); if (!onlyEditor) send(); }
   };
   // Names likely to be said, for engines that take hints: what is open (VOI-009).
   const hints = conversation.binding ? [bindingName(conversation.binding).slice(0, VOICE_LIMITS.hintLength)].filter(Boolean) : (active.resolved?.resources ?? []).flatMap((entry) => entry.name ? [entry.name.slice(0, VOICE_LIMITS.hintLength)] : []).slice(0, VOICE_LIMITS.hints);
@@ -1729,7 +1850,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
           removeAttachment(item.key);
           void uploadLocalFiles([item.file]);
         }}/>
-        <PromptField draft={prompt} label={promptLabel} disabled={unavailable || ((limited || !!attachments.length) && submitting)}
+        <PromptField draft={prompt} label={promptLabel} suggestion={example} disabled={unavailable || ((limited || !!attachments.length) && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
           onKeyDown={keys} onPaste={handlePaste} onBlur={mention.close}/>
         <div className="cp-composer-bar">
@@ -1746,7 +1867,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
             >
               <Plus size={24} aria-hidden/>
             </button>
-            {plusOpen && <ComposerMenu prompt={prompt} sources={turnSources} offerSources={offerSources}
+            {plusOpen && <ComposerMenu prompt={prompt} sources={turnSources} offerSources={offerSources} offerEditors={offerEditors}
               projectScope={offerSources && !sourceConflict && !hasConnection ? scope : undefined}
               selectedProjects={projects}
               schedule={!setupStore && scheduler.open && !unavailableProject ? () => scheduler.open?.({

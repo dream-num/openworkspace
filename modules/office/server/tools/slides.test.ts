@@ -64,6 +64,8 @@ test("CLI SVG pages persist native text and geometry, preserve adjacent pages an
     const deck = openPresentation(api, unit.id, "Board review", undefined);
     const first = await compileSlide(api, deck, { page: 1, svg: svg("目标"), notes: "Verify next week" });
     await compileSlide(api, deck, { page: 2, svg: svg("Risks") });
+    await assert.rejects(compileSlide(api, deck, { page: 1, svg: svg("Q1    Q2") }), /Page 1 was not changed.*consecutive spaces/s);
+    assert.equal(readPresentation(deck).slides[0].elements[2].text, "目标");
     const revised = await compileSlide(api, deck, { page: 1, svg: svg("新目标") });
     assert.equal(revised.slides[0].id, first.slides[0].id);
     await assert.rejects(compileSlide(api, deck, { page: 4, svg: svg("Wrong") }), /append/);

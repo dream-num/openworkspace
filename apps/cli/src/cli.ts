@@ -89,6 +89,8 @@ type Schema = { [keyword: string]: unknown };
 
 interface CatalogEntry {
   id: string;
+  targetKinds?: string[];
+  inputByKind?: Record<string, string[]>;
   kind: string;
   oneTimeResult?: true;
   description: string;
@@ -276,6 +278,7 @@ Options:
 
 With no tool, print the agent interface. Read a selected schema before executing its API.
   ows agent find_workspace_tools '{"query":"file search"}'
+  ows agent find_workspace_tools '{"query":"*","targetKind":"base"}'
   ows agent describe_workspace_tool '{"name":"drive_file_search"}'
   ows agent read_workspace_context '{"source":"skills"}'
 Pass next as offset with the same source and filters. Changes use a caller-supplied idempotencyKey.`,
@@ -1018,6 +1021,8 @@ function describe(terminal: Terminal, entry: CatalogEntry) {
   terminal.out(`${entry.id.split(".").join(" ")}   (${entry.id}, a ${entry.kind}${entry.execution === "task" ? " that runs as a task" : ""})`);
   terminal.out("");
   terminal.out(entry.description);
+  for (const [kind, fields] of Object.entries(entry.inputByKind ?? {})) terminal.out("  " + kind + ": " + fields.join(", "));
+  if (entry.targetKinds) terminal.out("Target kinds: " + entry.targetKinds.join(", "));
   if (entry.availability.state !== "ready") terminal.out(`\nNot ready here: ${entry.availability.reason ?? entry.availability.state}`);
   if (canPage(entry)) terminal.out("  --all  Follow the last file id until the search ends. --limit sets each page size.");
   const names = Object.keys(properties);

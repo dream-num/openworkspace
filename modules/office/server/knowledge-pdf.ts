@@ -5,7 +5,9 @@ import type { AddPassage } from "./knowledge.ts";
 export function indexPdf(unit: IPdfUnitData, add: AddPassage, done?: () => boolean) {
   const pageCount = unit.documentShell?.pageDirectory.length ?? unit.document?.pages?.length ?? 0;
   const ocrPages: number[] = [];
-  if (!unit.document?.pages?.length || !unit.editState) return { pageCount, ocrPages };
+  if (!unit.document?.pages?.length || !unit.editState) {
+    return { pageCount, ocrPages, ...firstPageOrientation(unit.documentShell?.pageDirectory[0] ?? unit.document?.pages?.[0]) };
+  }
   const session = createPdfEditorSession({ id: unit.id, documentId: unit.id, baseDocumentRevision: unit.rev });
   const { document } = createPdfEditorEditedDocumentJsonExport({ document: unit.document, session: { ...session, editState: unit.editState } });
   const runsText = (runs: (IPdfTextRun | undefined)[] = []) => runs.filter(run => run && !run.visualOnly).map(run => run!.text).join("");
@@ -43,5 +45,14 @@ export function indexPdf(unit: IPdfUnitData, add: AddPassage, done?: () => boole
       ocrPages.push(index + 1);
     }
   }
-  return { pageCount: document.pages.length, ocrPages, ...(redacted && { redacted: true }) };
+  return { pageCount: document.pages.length, ocrPages, ...firstPageOrientation(document.pages[0]), ...(redacted && { redacted: true }) };
+}
+
+function firstPageOrientation(page?: { size: { width: number; height: number }; rotation: number }) {
+  if (!page?.size) return;
+  const { width, height } = page.size;
+  if (!(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height))) return;
+  const rotated = page.rotation === 90 || page.rotation === 270;
+  const firstPageOrientation = width === height ? "square" : (width > height) !== rotated ? "landscape" : "portrait";
+  return { firstPageOrientation } as const;
 }

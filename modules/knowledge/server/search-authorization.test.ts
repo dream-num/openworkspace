@@ -92,11 +92,24 @@ function fixture(resources: ResourceRef[], withLabels = true) {
     store: repository, sources: types, off, now, authorization,
     events: createEvents({ outbox: memoryOutbox(), tasks: createTasks({ repository: memoryTasks() }) }),
   });
+  const repairs: { resource: ResourceRef; revision: string }[] = [];
   const index = knowledgeService(repository, types, () => Buffer.from("secret"), undefined,
-    (id, context) => graph.require(id, context), undefined, now, () => bitemporal, authorization);
+    (id, context) => graph.require(id, context), undefined, now, () => bitemporal, authorization,
+    async (resource, revision) => { repairs.push({ resource, revision }); });
   const graph = knowledgeGraph({ store: repository, sources: types, visiblePassages: index.visible, ontology: ontologyOf([]), off, extractionTypes: off });
-  return { index, bitemporal, calls, queries, authorization, repository };
+  return { index, bitemporal, calls, queries, authorization, repository, hits, repairs };
 }
+
+test("repair is deduplicated and limited to readable, live Drive hits", async () => {
+  const { index, hits, repairs } = fixture([file("old"), file("old"), file("protected"), file("other", "projects.policy"), file("fresh")]);
+  for (const hit of hits) if (hit.id !== "fresh") hit.revision = "stale";
+  const input = { query: "revenue", ranking: "keyword" as const };
+  await index.search({ ...input, asOf: 10 }, reader);
+  await assert.rejects(index.get("old", reader), missing);
+  assert.deepEqual(repairs, []);
+  assert.deepEqual((await index.search(input, reader)).passages.map(hit => hit.id), ["fresh"]);
+  assert.deepEqual(repairs, [{ resource: file("old"), revision: "live" }]);
+});
 
 test("live search shares settings within each response and rechecks distinct connections after reopening", async () => {
   const { port, queries } = passageSources();

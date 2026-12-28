@@ -30,18 +30,31 @@ const cellName = (row: number, column: number) => `${columnName(column)}${row + 
 /** Reads "B2" as a row and a column, counted from 0. */
 export function position(cell: string) {
   const match = /^\$?([A-Za-z]{1,3})\$?([1-9]\d{0,6})$/.exec(cell.trim());
-  if (!match) throw new SheetError(`"${cell}" is not a cell. Name one like B2.`);
+  if (!match) throw new SheetError(`"${cell}" is not a cell. Name one like B2.`, {
+    detail: { expected: "A1" }, hint: "Use an A1 cell such as B2 or, for a range, two valid cells such as A1:D10. Rows start at 1.",
+  });
   const column = [...match[1].toUpperCase()].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
   const row = Number(match[2]) - 1;
   if (row >= MOST_ROWS || column >= MOST_COLUMNS) throw new SheetError(`${cell} is outside what a sheet can hold.`);
   return { row, column };
 }
 
-/** Reads "A1:C10" or "B2" as a block inside the sheet. */
-function block(sheet: Worksheet, range: string) {
-  const [from, to = from] = range.split(":");
-  const start = position(from);
-  const end = position(to);
+/** Whole rows and columns in a read stop at the used extent. Writes still require a cell. */
+function block(sheet: Worksheet, range: string, holds: { rows: number; columns: number }) {
+  const [from, to = from, extra] = range.split(":");
+  if (extra !== undefined) throw new SheetError("A range has only two endpoints.", {
+    detail: { fields: ["range"] }, hint: "Read one rectangular range at a time, such as A1:D10.",
+  });
+  let first = from.trim(), last = to.trim();
+  if (/^\$?[1-9]\d{0,6}\s*:\s*\$?[1-9]\d{0,6}$/.test(range.trim())) {
+    first = "A" + first;
+    last = columnName(Math.max(0, holds.columns - 1)) + last;
+  } else if (/^\$?[a-z]{1,3}\s*:\s*\$?[a-z]{1,3}$/i.test(range.trim())) {
+    first += "1";
+    last += Math.max(1, holds.rows);
+  }
+  const start = position(first);
+  const end = position(last);
   const top = Math.min(start.row, end.row);
   const left = Math.min(start.column, end.column);
   // A range may reach past the sheet's edge; what is read ends at the edge.
@@ -84,6 +97,7 @@ const listed = (workbook: Workbook) => workbook.getSheets().map((sheet) => ({ na
 export interface SheetView {
   /** Every sheet of the workbook, with how far its content reaches. */
   sheets: { name: string; rows: number; columns: number }[];
+  sheetId: string;
   sheet: string;
   /** The block the values are of, or `null` for a sheet with nothing in it. */
   range: string | null;
@@ -104,10 +118,10 @@ export function readSheet(workbook: Workbook, sheetName?: string, range?: string
   if (!sheet || (sheetId !== undefined && sheetName !== undefined && sheet.getSheetName() !== sheetName)) {
     throw new SheetError("The selected worksheet changed or is no longer available.");
   }
-  const view: SheetView = { sheets: includeSheets ? listed(workbook) : [], sheet: sheet.getSheetName(), range: null, values: [] };
+  const view: SheetView = { sheets: includeSheets ? listed(workbook) : [], sheetId: sheet.getSheetId(), sheet: sheet.getSheetName(), range: null, values: [] };
   const holds = extent(sheet);
   if (!range && !holds.rows) return view;
-  const asked = range ? block(sheet, range) : { top: 0, left: 0, ...holds };
+  const asked = range ? block(sheet, range, holds) : { top: 0, left: 0, ...holds };
   const rows = Math.max(1, Math.min(asked.rows, Math.floor(MOST_CELLS / asked.columns)));
   const cells = sheet.getRange(asked.top, asked.left, rows, asked.columns);
   view.range = `${cellName(asked.top, asked.left)}:${cellName(asked.top + rows - 1, asked.left + asked.columns - 1)}`;

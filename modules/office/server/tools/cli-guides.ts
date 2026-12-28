@@ -64,6 +64,14 @@ export async function readCliGuide({ unit, resource = "SKILL.md", start, ...page
       const items = [authoring, columns ?? ""].filter(Boolean);
       return { ...meta, items };
     }
+    // The Facade stores option IDs. This adapter resolves the caller's option names itself.
+    // Keep the unabridged, versioned CLI pages available through ordinary paged reads.
+    if (unit === "base") {
+      return { ...meta, items: [
+        "Workspace smart tables use kind base. Create a base with base.fields and base.records. The first field is text. Select fields take option names as strings. In records use values keyed by field name and supply the option name or list of names. The adapter resolves native option IDs.",
+        "Read with office.base.read. Verify types, options, exact values, total and record IDs. Follow hasMore using offset. Use office.base.write with the existing record ID to update, omit it only to insert. Use office.base.reshape for fields and options. Only field types listed by the current tool are writable. Never use sheet rows, cell ranges, merged cells, frozen panes or spreadsheet formulas on a base.",
+      ] };
+    }
     const headings = sections[unit];
     const items = headings.length ? headings.map(title => excerpt(entry, title)) : [excerpt(entry)];
     if (resource !== "SKILL.md") items.push(resource + "\n" + excerpt(text));

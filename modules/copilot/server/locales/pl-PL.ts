@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Zapisano już jako plik {id}. Odczytaj i popraw ten sam plik. Innej nazwy użyj tylko w przypadku osobnego rezultatu.",
   "copilot.output.newSite": "Poproszono o nową witrynę. Użyj sites_project_create i edytuj tylko witrynę z ID zwróconym w tym uruchomieniu.",
   "copilot.output.reviewRequired": "Plik wymaga przeglądu, ale organizacja wyłączyła drzewa robocze. Nie zapisano zmian. Zatrzymaj edycję. Nie ponawiaj próby innym narzędziem, nie zmieniaj ustawień ani nie twórz kopii. Zgłoś zablokowaną edycję oddzielnie od udanych zmian.",
+  "copilot.output.incompleteCall": "Ostatnie żądanie do narzędzia było niepełne i nie zostało wykonane. Sprawdź poprzednie kroki przed kontynuowaniem.",
   "copilot.output.unverified": "Zapisano wersję roboczą. Limit został osiągnięty przed sprawdzeniem wszystkich żądanych zmian.",
   "copilot.policy.asks": "{effect, select, external {To działanie wykracza poza obszar roboczy. } destructive {Tego działania nie można cofnąć. } other {}}Agent najpierw pyta. {basis}",
   "copilot.policy.basis": "„{rule}”: „{value}”. Źródło ustawienia: {level}{locked, select, yes { (zablokowane)} other {}}.",

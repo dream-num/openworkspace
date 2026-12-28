@@ -14,7 +14,7 @@ import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { OfficeRepository } from "../locale/repository.ts";
 import { texts } from "../texts.ts";
-import { capability, command, id, present, query } from "../tools/define.ts";
+import { capability, command, generationTargets, id, present, query } from "../tools/define.ts";
 import { officeEvents } from "../tools/events.ts";
 import type { HeadlessLicense } from "../tools/headless.ts";
 import { initialContent } from "../tools/initial-content.ts";
@@ -163,7 +163,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   };
 
   const outline = capability<{ instructions: string; slides?: number; sources?: string[]; outline?: Outline }>({
-    ...query, id: "office.presentation.outline", openWorld: true,
+    ...query, id: "office.presentation.outline", targetKinds: generationTargets.slide, openWorld: true,
     acts: [{ act: "read", resource: "drive.file" }],
     description: "Plans a presentation from instructions, with the model the organization chose: answers an outline, its title and its slides in order, each with a title and the points it makes. It changes nothing and makes no file. Name source documents to take facts from; each is read as the caller, and one the caller may not read refuses the whole request before any model is asked. Give the outline back with new instructions to have it planned again. A person reviews the outline, changes it as they like, and passes it to office.presentation.generate.",
     input: {
@@ -192,7 +192,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   });
 
   const generate = capability<{ outline: Outline; instructions?: string; sources?: string[]; id?: string; expectedRevision?: number; at?: number; name?: string; folder?: string }>({
-    ...command, id: "office.presentation.generate", idempotent: false, openWorld: true,
+    ...command, id: "office.presentation.generate", targetKinds: generationTargets.slide, idempotent: false, openWorld: true,
     acts: [
       { act: "create", resource: "drive.file", undo: "drive.file.trash", unless: "id" },
       { act: "edit", resource: "drive.file", target: "id", when: "id" },
@@ -231,7 +231,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
     // Everything the person can be refused for is asked before the sources are read and the model is called, so a
     // refusal costs nothing: the presentation, the right to change it, its revision and where the slides go; or the
     // folder a new presentation goes in.
-    const target = adding ? await kit.fileOf(context, input.id!, "slide") : undefined;
+    const target = adding ? await kit.fileOf(context, input.id!, ...generationTargets.slide) : undefined;
     if (target) {
       if (!await documents.allowed(owner, target.id, "edit")) {
         throw new WorkspaceError("forbidden", target.protected ? protectedEdit(target.name) : "Editing this presentation requires edit access.", target.protected ? { detail: { protected: true } } : {});
@@ -300,7 +300,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   });
 
   const draft = capability<{ id: string; instructions: string; slideId?: string; expectedRevision?: number; sources?: string[] }>({
-    ...query, id: "office.slide.draft", openWorld: true,
+    ...query, id: "office.slide.draft", targetKinds: generationTargets.slide, openWorld: true,
     acts: [{ act: "read", resource: "drive.file", target: "id" }],
     description: "Drafts one slide for a presentation from instructions, with the model the organization chose, as Gemini drafts a slide: its layout, title, text as bullets and speaker notes. With slideId it drafts a change to that slide, the whole slide as it should be afterwards. It changes nothing: a person reviews the draft, and office.slide.place inserts it or replaces the slide with it. The model is given the presentation's slide titles, the selected slide in full, and the sources named, each read as the caller. With expectedRevision it drafts only while the presentation is at that saved revision.",
     input: {
@@ -323,7 +323,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   }, async (input, context) => {
     const words = asked(input.instructions);
     if (!words) throw new WorkspaceError("invalid_input", "Say what the slide should say.");
-    const file = await kit.fileOf(context, input.id, "slide");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.slide);
     // The presentation's own titles and the selected slide go to the model: a protected one never does (decision 0044).
     if (file.protected) throw new WorkspaceError("forbidden", `${file.name} is protected: its content opens only in an approved browser and is never sent to a model. Nothing was sent to a model.`, { detail: { protected: true } });
     // The presentation as the caller reads it, at the revision they see; the selected slide must still be there.
@@ -347,7 +347,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   });
 
   const docDraft = capability<{ instructions: string; id?: string; expectedRevision?: number; style?: string; sample?: string; sources?: string[] }>({
-    ...query, id: "office.doc.draft", openWorld: true,
+    ...query, id: "office.doc.draft", targetKinds: generationTargets.doc, openWorld: true,
     acts: [
       { act: "read", resource: "drive.file", target: "id", when: "id" },
       { act: "read", resource: "drive.file", unless: "id" },
@@ -400,7 +400,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
     let target: Awaited<ReturnType<typeof kit.fileOf>> | undefined;
     let docContext: { name: string; text: string } | undefined;
     if (input.id !== undefined) {
-      target = await kit.fileOf(context, input.id, "doc", "smartdoc");
+      target = await kit.fileOf(context, input.id, ...generationTargets.doc);
       if (target.protected) {
         throw new WorkspaceError("forbidden", `${target.name} is protected: its content opens only in an approved browser and is never sent to a model. Nothing was sent to a model.`, { detail: { protected: true } });
       }
@@ -485,7 +485,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   } as const;
 
   const docSpeak = capability<{ id: string; voice?: string; language?: string; name?: string; folder?: string | null; expectedRevision?: number }>({
-    ...command, execution: "task", id: "office.doc.speak", idempotent: false, openWorld: true,
+    ...command, execution: "task", id: "office.doc.speak", targetKinds: generationTargets.doc, idempotent: false, openWorld: true,
     acts: [{ act: "export", resource: "drive.file", target: "id", undo: "drive.file.trash" }],
     description: "Reads a doc or smart doc aloud section by section through the organization's speech model on the worker queue, saves the combined audio as a file beside the document in Drive, and records which document revision it reads. Refuses unreadable, non-exportable, empty or protected documents before calling any model. Returns a queued task whose output is the audio file, its sections and its source revision.",
     input: {
@@ -629,7 +629,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   });
 
   const docSpokenGet = capability<{ id: string }>({
-    ...query, id: "office.doc.spoken.get", openWorld: false,
+    ...query, id: "office.doc.spoken.get", targetKinds: generationTargets.doc, openWorld: false,
     acts: [{ act: "read", resource: "drive.file", target: "id" }],
     description: "Reads the latest spoken audio version generated for a doc or smart doc, which document revision it reads, and whether the document has moved to a newer revision (outOfDate). Returns null for spoken when none exists or its audio file is no longer readable.",
     input: {
@@ -700,7 +700,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   });
 
   const slideNarrate = capability<{ id: string; slideId?: string; voice?: string; language?: string; includeAudio?: boolean }>({
-    ...query, id: "office.slide.narrate", openWorld: true,
+    ...query, id: "office.slide.narrate", targetKinds: generationTargets.slide, openWorld: true,
     acts: [{ act: "read", resource: "drive.file", target: "id" }],
     description: "Returns a narration script and synthesized speech audio per slide of a presentation. Uses each slide's speaker notes when present, or writes a narration script from the slide's title and text where it has none. Pass slideId (native slide ID or 1-based slide number) to narrate one slide, or leave it out for the whole presentation. Refuses unreadable or protected presentations before any model is called.",
     input: {
@@ -863,7 +863,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   } as const;
 
   const slideIllustrate = capability<{ prompt: string; style?: string; shape?: ImageShape; id?: string; slideId?: string; expectedRevision?: number; useSlideContext?: boolean }>({
-    ...query, id: "office.slide.illustrate", openWorld: true,
+    ...query, id: "office.slide.illustrate", targetKinds: generationTargets.slide, openWorld: true,
     acts: [
       { act: "read", resource: "drive.file", target: "id", when: "id" },
       { act: "read", resource: "drive.file", unless: "id" },
@@ -901,7 +901,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
     let target: Awaited<ReturnType<typeof kit.fileOf>> | undefined;
     let slideContext: string | undefined;
     if (input.id !== undefined) {
-      target = await kit.fileOf(context, input.id, "slide");
+      target = await kit.fileOf(context, input.id, ...generationTargets.slide);
       if (target.protected) {
         throw new WorkspaceError("forbidden", `${target.name} is protected: its content opens only in an approved browser and is never sent to a model. Nothing was sent to a model.`, { detail: { protected: true } });
       }
@@ -947,7 +947,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
   });
 
   const docIllustrate = capability<{ prompt: string; style?: string; shape?: ImageShape; id?: string; expectedRevision?: number; useDocContext?: boolean }>({
-    ...query, id: "office.doc.illustrate", openWorld: true,
+    ...query, id: "office.doc.illustrate", targetKinds: generationTargets.doc, openWorld: true,
     acts: [
       { act: "read", resource: "drive.file", target: "id", when: "id" },
       { act: "read", resource: "drive.file", unless: "id" },
@@ -980,7 +980,7 @@ export function generationTools(options: GenerationOptions): Capability[] {
     let target: Awaited<ReturnType<typeof kit.fileOf>> | undefined;
     let docContext: string | undefined;
     if (input.id !== undefined) {
-      target = await kit.fileOf(context, input.id, "doc", "smartdoc");
+      target = await kit.fileOf(context, input.id, ...generationTargets.doc);
       if (target.protected) {
         throw new WorkspaceError("forbidden", `${target.name} is protected: its content opens only in an approved browser and is never sent to a model. Nothing was sent to a model.`, { detail: { protected: true } });
       }

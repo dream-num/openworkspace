@@ -309,6 +309,7 @@ function onDay(frame: TimeFrame, time: ITimeService, candidate: TimeReading, clo
  * readings to ask about. `calendar` is the business calendar the frame names, for working days.
  */
 export function readTimes(text: string, frame: TimeFrame, time: ITimeService, calendar?: BusinessCalendarRules): TimeMention[] {
+  const cities: Record<string, string> = { "纽约": "America/New_York", "伦敦": "Europe/London", "上海": "Asia/Shanghai", "北京": "Asia/Shanghai", "东京": "Asia/Tokyo" };
   const found: { start: number; end: number; read: Read }[] = [];
   for (const rule of rules) {
     rule.pattern.lastIndex = 0;
@@ -330,13 +331,36 @@ export function readTimes(text: string, frame: TimeFrame, time: ITimeService, ca
     mentions.push(...lonelyClocks(text, covered, entry.start, frame, time));
     let { end } = entry;
     let { read } = entry;
-    const clock = read.values.length && read.values.every((value) => value.value.kind === "date") ? clockAt(text, end) : undefined;
+    // A named local time can stand between a written calendar date and its clock.
+    // Only bind a known zone to an explicit day. Leave bare and unfamiliar clocks alone.
+    const zone = /\d\s*[\u65e5\u53f7]$/u.test(text.slice(entry.start, end))
+      ? /^\s*(纽约|伦敦|上海|北京|东京|[A-Za-z]+\/[A-Za-z_]+)(?:当地(?:时间)?|时间)?/u.exec(text.slice(end)) : null;
+
+    const zoneId = zone && (cities[zone[1]] ?? zone[1]);
+    const local = zoneId && time.isZone(zoneId) ? { ...frame, timeZone: zoneId } : frame;
+    const from = zone && local !== frame ? end + zone[0].length : end;
+    const clock = read.values.length && read.values.every((value) => value.value.kind === "date") ? clockAt(text, from) : undefined;
     if (clock && (index + 1 >= kept.length || clock.end <= kept[index + 1].start)) {
-      read = choose(`${read.meaning}, at ${clock.time} in ${frame.timeZone}`, read.values.flatMap((value) => onDay(frame, time, value, clock.time)));
+      const day = read;
+      const readingAt = (hour: string) => {
+        const result = choose(`${day.meaning}, at ${hour} in ${local.timeZone}`, day.values.flatMap(value => onDay(local, time, value, hour)));
+        const value = result.values[0]?.value;
+        if (result.values.length === 1 && value?.kind === "dateTime" && value.local.slice(11, 16) !== hour) {
+          result.question = `${hour} does not exist on that day in ${local.timeZone}: is ${value.local.slice(11, 16)} meant?`;
+        }
+        return result;
+      };
+      read = readingAt(clock.time);
       end = clock.end;
-      const value = read.values[0]?.value;
-      if (read.values.length === 1 && value?.kind === "dateTime" && value.local.slice(11, 16) !== clock.time) {
-        read = { ...read, question: `${clock.time} does not exist on that day in ${frame.timeZone}: is ${value.local.slice(11, 16)} meant?` };
+      // Only a directly joined, increasing interval shares this day and zone. Leave overnight
+      // intervals and intervals with a second date to the ordinary clarification logic.
+      const join = /^\s*(?:到|至|–|—)\s*/u.exec(text.slice(end));
+      const until = join ? clockAt(text, end + join[0].length) : undefined;
+      if (until && until.time > clock.time && (index + 1 >= kept.length || until.end <= kept[index + 1].start)) {
+        mentions.push(mention(text, entry.start, end, read));
+        mentions.push(mention(text, until.end - until.said.length, until.end, readingAt(until.time)));
+        covered = until.end;
+        continue;
       }
     }
     mentions.push(mention(text, entry.start, end, read));
@@ -355,6 +379,8 @@ function lonelyClocks(text: string, from: number, to: number, frame: TimeFrame, 
     const clock = clockAt(text, at);
     if (!clock || clock.end > to || !/[:\p{L}\u70b9\u9ede\u65f6]/u.test(clock.said)) continue;
     const start = at + text.slice(at).indexOf(clock.said);
+    // The “一时” in “同一时间” refers to an existing time, never 01:00.
+    if (clock.said === "一时" && /[间間刻段]/u.test(text[clock.end])) continue;
     // An item count in an outline request is not a standalone hour.
     // A day, a daypart or an explicit minute still identifies a clock.
     if (/[\u70b9\u9ede]$/.test(clock.said) && !/[\u65e9\u5348\u665a]/.test(clock.said) &&
@@ -415,7 +441,18 @@ export function clarify(mentions: TimeMention[], said: TimeMention[]): { mention
  * Whether a call's input names a day or a time as a typed value: what a guess at an ambiguous expression becomes. A
  * call that carries only words, such as a text to summarize, does not decide what the person meant.
  */
-export const carriesTime = (input: unknown): boolean => /\d{4}-\d{2}-\d{2}|\b\d{2}:\d{2}(:\d{2})?\b/.test(JSON.stringify(input ?? null));
+export function carriesTime(input: unknown, capability?: string): boolean {
+  let values = input;
+  if (input && typeof input === "object" && !Array.isArray(input)) {
+    // Only drop literal content on these specific file operations. Keep every other field,
+    // including closing dates, deadlines and scheduled actions in other tools.
+    const content = capability === "office.document.create" ? ["text", "slides", "name"]
+      : capability === "sites.project.create" ? ["files", "name"]
+      : capability === "sites.draft.update" ? ["put"] : undefined;
+    if (content) values = Object.fromEntries(Object.entries(input).filter(([key]) => !content.includes(key)));
+  }
+  return /\d{4}-\d{2}-\d{2}|\b\d{2}:\d{2}(:\d{2})?\b/.test(JSON.stringify(values ?? null));
+}
 
 /** A run's mentions that still wait for the person, as the sentence a refused call gives the model. */
 export function waitingFor(mentions: TimeMention[]): string | undefined {

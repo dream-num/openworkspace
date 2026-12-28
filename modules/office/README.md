@@ -8,9 +8,24 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 ## Agent authoring
 
+### Discovering editor tools (T1, AGF-019)
+
+Use the file kind returned by Drive. The Office tools run against Univer Facade inside the server, using the existing headless SDK. Neither the command line nor a second tool server is required. The capability registry publishes `targetKinds` for operations tied to editors. Operations on accounts, queues, templates or other resources can remain outside a kind filter.
+
+Use `office.document.create` with its published `inputByKind` fields. A whiteboard starts empty and takes elements through `office.board.add`. A document and a smart doc share the document tools. Only a sheet accepts cells and named ranges. Read the created ID through the matching reader to check saved content. For a task involving two editors, resolve and check each ID separately.
+
+The same file declaration drives discovery, queue admission and opening the file again in the worker. A kind filter grants no access. A missing or inaccessible file never discloses its kind. For a readable, incompatible file, inspect `detail.actual`, `detail.allowed.kind` and the correction hint. Do not repeat the same payload or change editors automatically.
+
+### Content and formatting
 The agent reads [pinned Univer CLI skills](cli-guides/README.md) through `office.skill.read`. Select `unit` and optionally a linked `resource`. Search with a literal `query`, then send the same parameters with `offset` set to `next` until there is no next page. The initial excerpts only select the applicable unit and reference.
 
 Pass `brief: true` to `office.document.create` to use the agent's native heading, table, spreadsheet and slide styles for new content such as starter samples. Organization branding takes precedence.
+
+To save a populated smart table in one operation, pass `kind: "base"` and `base: { fields: [{ name: "Code" }, { name: "Stock", type: "number" }], records: [{ values: { Code: "0007", Stock: 0 } }] }` to `office.document.create`. Use text for the first field. The server validates fields and records before saving. Read back `office.base.read` with the returned file ID to verify types and values.
+
+A smart table stores typed fields and records. Use `office.base.read` for record IDs, types and options, `office.base.write` for values and `office.base.reshape` for supported schema changes. An update needs the existing record ID. At the Workspace boundary, pass option names as strings. The adapter resolves the native IDs. The Base startup guide from `office.skill.read` explains that translation. Ordinary paginated reads retain the pinned Facade reference.
+
+Sheet rows, A1 ranges, frozen panes, merged cells and spreadsheet formulas do not apply to smart tables. Computed fields are read-only through the current Base tools. Ask before switching editors. A request for both kinds needs two distinct files and a native read of each.
 
 Both document layouts accept Markdown for `office.document.create` and full `office.doc.write` replacement. Use `smartdoc` for Modern, pageless content and `doc` for Traditional, Word-compatible pages. The SDK compiler targets a Modern document. For physical pages the server compiles in an isolated unit, transfers editable content into the paged model and fits tables to the printable width. Modern column groups require a smart doc. This workflow does not run Typst. Plain append and revision-bound selection edits retain their existing contracts.
 

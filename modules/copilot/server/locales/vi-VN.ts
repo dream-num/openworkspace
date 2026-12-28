@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Đã lưu dưới dạng tệp {id}. Đọc và sửa trực tiếp tệp đó. Chỉ dùng tên khác khi cần tạo một sản phẩm riêng.",
   "copilot.output.newSite": "Đã có yêu cầu tạo trang web mới. Dùng sites_project_create và chỉ chỉnh sửa ID trả về trong lần chạy này.",
   "copilot.output.reviewRequired": "Tệp này cần được xét duyệt nhưng tổ chức đã tắt cây làm việc. Không có thay đổi nào được lưu. Dừng chỉnh sửa tệp này. Không thử lại bằng công cụ khác, thay đổi cài đặt hoặc tạo bản sao. Báo cáo riêng phần chỉnh sửa bị chặn và các thay đổi thành công.",
+  "copilot.output.incompleteCall": "Yêu cầu dùng công cụ cuối cùng chưa đầy đủ nên không được thực hiện. Hãy kiểm tra các bước trước khi tiếp tục.",
   "copilot.output.unverified": "Đã lưu bản nháp. Tôi đã đạt giới hạn trước khi xác minh được mọi thay đổi theo yêu cầu.",
   "copilot.policy.asks": "{effect, select, external {Thao tác này ra ngoài không gian làm việc. } destructive {Không thể hoàn tác thao tác này. } other {}}Tác nhân hỏi trước. {basis}",
   "copilot.policy.basis": "“{rule}” đang là “{value}”. Nguồn: {level}{locked, select, yes { (đã khóa)} other {}}.",

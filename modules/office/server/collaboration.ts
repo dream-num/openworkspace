@@ -1,4 +1,4 @@
-import { portableSnapshot } from "@open-workspace/core/files";
+import { fileRef, portableSnapshot } from "@open-workspace/core/files";
 import { randomUUID } from "node:crypto";
 import { DocumentFlavor, getBasesEmptySnapshot, getDocsEmptySnapshot, LocaleType, type IDocumentData, type IMutationInfo, type IWorkbookData } from "@univerjs/core";
 import {
@@ -31,6 +31,7 @@ import type { EmojiCatalog } from "@open-workspace/server-core/emoji";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import { reviewHeld, type DocumentReview } from "@open-workspace/server-core/document-review";
 import type { Caller, Documents } from "@open-workspace/server-core/documents";
+import type { PassageSources } from "@open-workspace/server-core/knowledge";
 import { isPresentableKind } from "@open-workspace/core/call-presentation";
 import type { CallPresentations, PresentationCollab, PresentationPageContent } from "@open-workspace/server-core/call-presentations";
 import { mergeBaseRecordLocks, type BaseRecordLocks } from "@open-workspace/server-core/office-tables";
@@ -150,6 +151,8 @@ export interface CollaborationOptions {
   runtime: ConstructorParameters<typeof UnitSnapshotMaterializer>[0];
   /** How long after the last change of a document its copy in Drive is written. */
   mirrorDelayMs?: number;
+  /** The first native revision replaces Drive's indexing revision, even for a read-only open. */
+  snapshotSaved?: PassageSources["snapshotSaved"];
   /** Called after non-comment content changes commit so subscribers watching edits on the file are notified. */
   onContentEdited?: (context: ExecutionContext, file: string, revision: number) => Promise<void>;
   /**
@@ -1028,6 +1031,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
           : { type: unitTypes[file.kind], data: { ...(reboundSnapshot as object), id, rev: 1 } } as CreateUnitFromDataInput;
         const result = await service.createUnitFromData({ ...made, metadata: { file: true, workspace: caller.workspace, kind: file.kind } satisfies FileUnit },
           { userID: caller.user, customData: { trusted: true, context: caller.context } });
+        await options.snapshotSaved?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         // The first content of a file that had none is Drive's too. Lazily persisting a branded blank
         // template on first open must not bump versions or reset an existing pending approval.
         if (stored.snapshot === undefined && reboundSnapshot !== undefined) {

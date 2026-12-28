@@ -185,7 +185,13 @@ export function documentStructure(snapshot: IDocumentData | undefined, revision:
   let checked = 0;
   let unchecked = 0;
   let listItems = 0;
+  const headings: Record<number, number> = {};
   for (const paragraph of body?.paragraphs ?? []) {
+    const style = paragraph.paragraphStyle?.namedStyleType;
+    if (style !== undefined && style >= NamedStyleType.HEADING_1 && style <= NamedStyleType.HEADING_5) {
+      const level = style - NamedStyleType.HEADING_1 + 1;
+      headings[level] = (headings[level] ?? 0) + 1;
+    }
     if (!paragraph.bullet) continue;
     listItems++;
     if (paragraph.bullet.listType === PresetListType.CHECK_LIST) unchecked++;
@@ -194,7 +200,7 @@ export function documentStructure(snapshot: IDocumentData | undefined, revision:
   return {
     revision, layout: (snapshot ? isModern(snapshot) : kind === "smartdoc") ? "pageless" : "paged",
     paragraphs: body?.paragraphs?.length ?? 0, tables: body?.tables?.length ?? 0,
-    columnGroups: body?.columnGroups?.length ?? 0, listItems, checked, unchecked,
+    columnGroups: body?.columnGroups?.length ?? 0, headings, listItems, checked, unchecked,
   };
 }
 

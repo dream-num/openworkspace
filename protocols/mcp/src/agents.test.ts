@@ -18,6 +18,9 @@ const definition = (id: string, overrides: Partial<CapabilityDefinition> = {}): 
 
 test("a tool is in its module's toolset, admin when it administers, core when people's work is what it finds, reads or writes (AGF-017)", () => {
   assert.deepEqual([...toolsetsOf(definition("drive.file.list"))].sort(), ["core", "drive"]);
+  for (const id of ["office.base.read", "office.base.reshape", "office.base.write", "office.board.read", "office.board.add"]) {
+    assert.deepEqual([...toolsetsOf(definition(id))].sort(), ["core", "office"]);
+  }
   assert.deepEqual([...toolsetsOf(definition("drive.drive.member.add"))], ["drive"]);
   assert.deepEqual([...toolsetsOf(definition("admin.setting.list", { administrative: true }))].sort(), ["admin"]);
   assert.deepEqual([...toolsetsOf(definition("chat.room.create", { toolsets: ["core"] }))].sort(), ["chat", "core"]);

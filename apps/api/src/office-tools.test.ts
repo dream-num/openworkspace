@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { inflateRawSync } from "node:zlib";
+import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
 import type { TaskView } from "@open-workspace/core/task";
 import { test, type TestContext } from "node:test";
 import fastify from "fastify";
@@ -93,6 +94,93 @@ async function workspace(context: TestContext, variables: Record<string, string>
   const made = async (kind: string, name: string) => (await http("office.document.create", { kind, name })).id as string;
   return { server, call, http, mcp, made };
 }
+
+test("the Office catalog and MCP agree on every editor target and creation field", async context => {
+  const { server, call } = await workspace(context);
+  const catalog = (await call("GET", "/workspace-api/capabilities")).body as CatalogEntry[];
+  const office = catalog.filter(entry => entry.module === "office");
+  const editors = ["base", "board", "doc", "sheet", "slide", "smartdoc"];
+  const create = office.find(entry => entry.id === "office.document.create")!;
+  assert.deepEqual(Object.keys(create.inputByKind!).sort(), editors);
+  assert.deepEqual([...create.targetKinds!].sort(), editors);
+  const fields = new Set(Object.values(create.inputByKind!).flat());
+  assert.deepEqual([...fields].sort(), Object.keys(create.input.properties ?? {}).sort());
+  const families: Record<string, string[]> = {
+    base: ["base"], board: ["board"], doc: ["doc", "smartdoc"], sheet: ["sheet"], range: ["sheet"],
+    slide: ["slide"], presentation: ["slide"], image: ["doc", "smartdoc", "slide"],
+  };
+  for (const [family, expected] of Object.entries(families)) {
+    const tools = office.filter(entry => entry.id.startsWith("office." + family + "."));
+    assert.ok(tools.length, family);
+    for (const tool of tools) assert.deepEqual(tool.targetKinds, expected, tool.id);
+  }
+  const visible = office.filter(entry => entry.availability.state === "ready" && entry.channels.includes("mcp"));
+  const listed = new Map<string, Record<string, unknown>>();
+  let cursor: string | undefined;
+  do {
+    const response = await server.app.inject({
+      method: "POST", url: "/workspace-api/mcp?toolsets=office", headers: { host: "127.0.0.1:3010", accept: "application/json, text/event-stream" },
+      payload: { jsonrpc: "2.0", id: 1, method: "tools/list", params: { cursor } },
+    });
+    const { result } = response.json();
+    for (const tool of result.tools) listed.set(tool.name, tool._meta);
+    cursor = result.nextCursor;
+  } while (cursor);
+  assert.deepEqual([...listed.keys()].sort(), visible.map(entry => toolName(entry.id)).sort());
+  for (const entry of visible) {
+    const meta = listed.get(toolName(entry.id))!;
+    assert.deepEqual(meta["open-workspace/targetKinds"], entry.targetKinds, entry.id);
+    assert.deepEqual(meta["open-workspace/inputByKind"], entry.inputByKind, entry.id);
+  }
+  context.diagnostic(office.length + " Office capabilities, " + visible.length + " visible MCP tools, " +
+    office.filter(entry => entry.targetKinds).length + " declaring editor targets");
+});
+
+test("all six file kinds reject incompatible readers and queued edits before opening the wrong editor", async context => {
+  const { http, call, mcp, made } = await workspace(context);
+  const readers: Record<string, string> = { sheet: "sheet", doc: "doc", smartdoc: "doc", slide: "slide", base: "base", board: "board" };
+  const payloads = [
+    { field: "rows", value: [[1]], reader: "sheet" },
+    { field: "decimalPlaces", value: 2, reader: "sheet" },
+    { field: "text", value: "Hello", reader: "doc" },
+    { field: "slides", value: [{ title: "Example" }], reader: "slide" },
+    { field: "base", value: { fields: [{ name: "Code" }] }, reader: "base" },
+  ];
+  const operations = ["base.read", "board.read", "doc.read", "sheet.read", "range.list", "slide.read"];
+  for (const [kind, reader] of Object.entries(readers)) {
+    const id = await made(kind, "File for " + kind);
+    const read = "office." + reader + ".read";
+    const before = await http(read, { id });
+    for (const { field, value, reader: editor } of payloads) {
+      if (editor === reader) continue;
+      const input = { name: "Rejected " + kind, kind, [field]: value };
+      const answer = await call("POST", "/workspace-api/capabilities/office.tool.submit", { capability: "office.document.create", input });
+      assert.equal(answer.status, 400, JSON.stringify(answer.body));
+      assert.deepEqual(answer.body.detail.fields, [field]);
+      assert.equal(answer.body.retryable, false);
+    }
+    for (const operation of operations) {
+      const capability = "office." + operation;
+      if (capability === read || kind === "sheet" && operation === "range.list") continue;
+      const input = { id };
+      const direct = await call("POST", "/workspace-api/capabilities/" + capability, input);
+      assert.equal(direct.status, 400, JSON.stringify(direct.body));
+      assert.equal(direct.body.code, "invalid_input");
+      assert.equal(direct.body.detail.actual, kind);
+      assert.ok(direct.body.hintCapabilities.includes(read));
+      assert.equal(direct.body.retryable, false);
+      const nested = await mcp("office.tool.submit", { capability, input });
+      assert.ok(nested.refused, JSON.stringify(nested.output));
+      assert.match(nested.output, /works on/);
+    }
+    const edit = kind === "base" ? { capability: "office.sheet.write", input: { id, rows: [[12]] } }
+      : { capability: "office.base.write", input: { id, records: [{ values: { Title: "Wrong" } }] } };
+    const queued = await call("POST", "/workspace-api/capabilities/office.tool.submit", edit);
+    assert.equal(queued.status, 400, JSON.stringify(queued.body));
+    assert.equal(queued.body.detail.actual, kind);
+    assert.deepEqual(await http(read, { id }), before);
+  }
+});
 
 test("native Markdown survives a cross-file read, collaborative replacement and a Drive reload in both layouts", async context => {
   const { http, mcp, call } = await workspace(context);
@@ -680,6 +768,14 @@ test("a conditional cell edit preserves a formula committed after the cell was r
   const ranges = await capability("office.range.list", { id }, owner);
   assert.equal(ranges.status, 200);
   const sheetId = ranges.body.sheets[0].id;
+  const selected = await capability("office.sheet.read", { id, range: "A1", includeSheets: false }, owner);
+  assert.equal(selected.status, 200);
+  assert.equal(selected.body.sheetId, sheetId);
+  assert.equal(selected.body.fileName, "Quote");
+  assert.deepEqual(selected.body.sheets, []);
+  const header = await capability("office.sheet.read", { id, sheetId, range: "1:1" }, owner);
+  assert.equal(header.status, 200);
+  assert.deepEqual(header.body.values, [[3]]);
   const submit = collaboration.submit.bind(collaboration);
   context.mock.method(collaboration, "submit", async (...args: Parameters<Collaboration["submit"]>) => {
     const [caller, file, , revision] = args;

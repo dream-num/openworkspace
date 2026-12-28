@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type ClipboardEvent, type 
 import { ProjectChip } from "./ProjectMentions";
 import { serializePrompt, type Mention, type PromptToken } from "./project-references";
 import { SkillChip } from "./SkillChip";
+import { ProductIcon } from "@open-workspace/client-core/shell";
 
 interface Draft { text: string; tokens: PromptToken[] }
 interface Edit extends Draft { caret: number }
@@ -172,8 +173,8 @@ export function usePromptDraft(onEdit: (text: string) => void) {
 }
 
 /** Keep the plain textarea as the shared voice input's selection mirror, as in the Chat composer. */
-export function PromptField({ draft, label, disabled, controls, selected, onKeyDown, onPaste, onBlur }: {
-  draft: ReturnType<typeof usePromptDraft>; label: string; disabled: boolean; controls?: string; selected?: string;
+export function PromptField({ draft, label, suggestion, disabled, controls, selected, onKeyDown, onPaste, onBlur }: {
+  draft: ReturnType<typeof usePromptDraft>; label: string; suggestion?: string; disabled: boolean; controls?: string; selected?: string;
   onKeyDown(event: KeyboardEvent<HTMLElement>): void; onPaste(event: ClipboardEvent<HTMLElement>): void; onBlur(): void;
 }) {
   const { text, tokens, editor, field, replace, history, setCaret } = draft;
@@ -198,9 +199,11 @@ export function PromptField({ draft, label, disabled, controls, selected, onKeyD
     root.addEventListener("beforeinput", before);
     return () => root.removeEventListener("beforeinput", before);
   }, [editor, replace, history]);
-  const props = { "aria-label": label, "aria-controls": controls, "aria-activedescendant": selected, "aria-autocomplete": "list" as const, onKeyDown, onBlur };
+  const props = { "aria-label": label, "aria-controls": controls, "aria-activedescendant": selected,
+    "aria-keyshortcuts": suggestion ? "ArrowRight" : undefined, "aria-autocomplete": "list" as const, onKeyDown, onBlur };
   return <>
     {tokens.length > 0 && <div key={revision} {...props} ref={editor} className="cp-prompt-field" role="textbox" aria-multiline="true"
+      aria-placeholder={suggestion} data-placeholder={suggestion}
       aria-disabled={disabled} contentEditable={!disabled} suppressContentEditableWarning
       onSelect={event => {
         const selection = window.getSelection(), root = event.currentTarget;
@@ -238,7 +241,9 @@ export function PromptField({ draft, label, disabled, controls, selected, onKeyD
         return <Fragment key={start}>
           {start > from && <span>{text.slice(from, start)}</span>}
           <span contentEditable={false} data-mention={token.kind}>
-            {text[start] === " " && " "}{token.kind === "project"
+            {text[start] === " " && " "}{token.kind === "app"
+              ? <span className="cp-inline-app"><ProductIcon kind={token.app} size={16} menu/><span>{mention.slice(1)}</span></span>
+              : token.kind === "project"
               ? <ProjectChip mention={mention}/>
               : <SkillChip mention={mention}/>}{" "}
           </span>
@@ -247,7 +252,7 @@ export function PromptField({ draft, label, disabled, controls, selected, onKeyD
       {tokens.at(-1)!.end < text.length && <span>{text.slice(tokens.at(-1)!.end)}</span>}
       {text.endsWith("\n") && <br/>}
     </div>}
-    <textarea {...props} hidden={tokens.length > 0} ref={field} rows={1} value={text} disabled={disabled} placeholder={label}
+    <textarea {...props} hidden={tokens.length > 0} ref={field} rows={1} value={text} disabled={disabled} placeholder={suggestion || label}
       onChange={event => draft.typed(event.target)} onPaste={onPaste} onSelect={event => setCaret(event.currentTarget.selectionStart)}/>
   </>;
 }

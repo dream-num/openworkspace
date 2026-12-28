@@ -57,7 +57,11 @@ function supportedDraft(value: unknown, review: NonNullable<AgentTask["answerRev
   for (const row of value) {
     if (typeof row?.quote !== "string" || !row.quote.trim() || !source.includes(compact(row.quote)) ||
         typeof row.text !== "string" || !row.text.trim() || markup.test(row.text)) continue;
-    if (row.text.match(/\p{N}+/gu)?.some((n: string) => !numbers.has(n))) continue;
+    // A whole hour can be written as 14:00 even if the source said 14点.
+    // Accept the zero minutes only on hours explicitly stated in this quote.
+    const hours = new Set([...compact(row.quote).matchAll(/(?:^|[^\d])(\d{1,2})(?=点|时|[至到–-]\d{1,2}[点时])/gu)].map(m => m[1]));
+    const checked = row.text.replace(/\b(\d{1,2})[:：]00\b/gu, (clock: string, hour: string) => hours.has(hour) ? hour : clock);
+    if (checked.match(/\p{N}+/gu)?.some((n: string) => !numbers.has(n))) continue;
     sentences.push(row.text.trim());
   }
   return sentences.join("\n").replace(/([\u3001\uff0c\uff1a])\n/g, "$1");
@@ -184,6 +188,7 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
   ]));
   const messages: Message[] = [
     { role: "system", content: policy + rules +
+      (passages.some(p => p.kind === "draft") ? "\nWhen a time or location applies to multiple recipients, repeat the affected place, the original time range, reason and consequence in each message. Copy the source quote verbatim including punctuation and numerals. Keep the original time notation in the text." : "") +
       (ranges.length ? "\nThe host shows the chart already. Answer and advise directly from the original data. Compare extrema with the supplied ranges. No extra tables. Describe proportions only as observations, never as impact. Give a reason for your choice. State what would be needed to measure any future effect." : "") +
       (quotedData ? "\n" + recordRules : "") },
     { role: "user", content: JSON.stringify({ question: review.question, dates: review.dates, ranges: ranges.length ? ranges : undefined, passages: fields, responseShape: { texts: shape } }) },

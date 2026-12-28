@@ -234,7 +234,20 @@ export const knowledge: ServerModule = {
     services.provide(UPLOAD_PASSAGES, uploads.port);
     const now = host.now ?? Date.now;
     let bitemporalRef: ReturnType<typeof createBitemporalKnowledge> | undefined;
-    const index = knowledgeService(store, types, key, services.find(MODELS), (id, context) => graph.require(id, context), ranking, now, () => bitemporalRef, authorization);
+    const index = knowledgeService(store, types, key, services.find(MODELS), (id, context) => graph.require(id, context), ranking, now, () => bitemporalRef, authorization,
+      async (resource, revision) => {
+        const id = JSON.stringify(["knowledge.stale", resource, revision]);
+        try {
+          // A native checkpoint means normal incremental indexing already owns this file.
+          // A Drive projection from before the first native open has no such checkpoint.
+          if (await store.checkpoint(resource) !== undefined) return;
+          const task = await tasks.enqueue("knowledge.resource.index", resource, syncContext(resource.workspace, id), { idempotencyKey: id, priority: "batch" });
+          if (task.state === "failed") await tasks.retry(task.id);
+        } catch (error) {
+          // Search must remain available when the background queue is full.
+          host.app.log.warn({ err: error }, "Could not schedule a stale Drive index update");
+        }
+      });
     async function extractionEnabled(workspace: string, type: string) {
       const source = extractionSources.find(entry => entry.type === type);
       return Boolean(source && await host.isOn(workspace, { fresh: true }) && await services.get(CONFIGURATION).value<boolean>(source.setting, { organization: workspace }));

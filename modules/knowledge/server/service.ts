@@ -63,7 +63,8 @@ export interface ServiceBitemporalHooks {
  */
 export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMap<string, IndexedSource>, secret: () => Buffer, models?: ModelService,
   entityVisible?: (id: string, context: ExecutionContext) => Promise<void>, external?: ReturnType<typeof searchRankers>,
-  now: () => number = Date.now, bitemporal?: () => ServiceBitemporalHooks | undefined, authorization?: Pick<Authorization, "indexTokensFor">) {
+  now: () => number = Date.now, bitemporal?: () => ServiceBitemporalHooks | undefined, authorization?: Pick<Authorization, "indexTokensFor">,
+  repair?: (resource: ResourceRef, revision: string) => Promise<void>) {
   /**
    * Indexes a resource as it is now. `facts` are what an event stated with this resource as their source (KG2): they
    * are kept only together with a current index of the resource, so a fact is never held for a source that is gone,
@@ -177,7 +178,8 @@ export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMa
     if (published && extractionRevision !== undefined) return { resource, revision: extractionRevision };
   }
 
-  async function visible(context: ExecutionContext, candidates: KnowledgePassage[], additional?: SharedAnswerScope["passages"], mode?: "candidate", entityType?: string) {
+  async function visible(context: ExecutionContext, candidates: KnowledgePassage[], additional?: SharedAnswerScope["passages"], mode?: "candidate", entityType?: string,
+    stale?: Map<string, { resource: ResourceRef; revision: string }>) {
     const groups = new Map<string, KnowledgePassage[]>();
     for (const p of candidates) {
       if (p.resource.workspace !== context.workspace) continue;
@@ -195,7 +197,16 @@ export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMa
       const revisions = await readableSourceRevisions(source, reader, refs, authorization, mode, entityType, context);
       const byRef = new Map([...unique.keys()].map((key, i) => [key, revisions[i]]));
       for (const p of entries) {
-        if (p.revision !== byRef.get(JSON.stringify(identityOf(p.resource)))) continue;
+        const key = JSON.stringify(identityOf(p.resource));
+        const revision = byRef.get(key);
+        if (p.revision !== revision) {
+          // Older files may have switched to a native snapshot without an indexing event. Only a
+          // readable current revision can trigger repair. Bound the work across all denied batches.
+          if (stale && stale.size < 8 && type === "drive.file" && revision && !revision.endsWith(":protected")) {
+            stale.set(key, { resource: p.resource, revision });
+          }
+          continue;
+        }
         if (source.admitPassage && !await source.admitPassage(reader, p, mode)) continue;
         allowed.add(p.id);
       }
@@ -426,7 +437,9 @@ export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMa
     let after: CandidateCursor | undefined = position;
     const kept: IndexCandidate[] = [];
     const mode = needsProductGrant(context) ? "candidate" : undefined;
+    const stale = repair && !shared && !mode ? new Map<string, { resource: ResourceRef; revision: string }>() : undefined;
     async function page(nextCursor?: string) {
+      if (stale && repair) for (const { resource, revision } of stale.values()) await repair(resource, revision);
       let passages = kept.map(hit => hit.passage);
       if (mode) {
         // Lookahead and denied-fanout scans must not spend a one-time grant on a resource outside this page.
@@ -464,7 +477,7 @@ export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMa
           return search(input, context, shared, [...failed, ranked.id]);
         }
       } else batch = await store.search(rankedQuery);
-      const allowed = await visible(context, batch.map(c => c.passage), shared?.passages, mode, entityType);
+      const allowed = await visible(context, batch.map(c => c.passage), shared?.passages, mode, entityType, stale);
       const matches = await filter.matches(batch.filter(hit => allowed.has(hit.passage.id)).map(hit => hit.passage.resource));
       for (const hit of batch) {
         if (!allowed.has(hit.passage.id) || !matches(hit.passage.resource, hit.passage.id)) continue;

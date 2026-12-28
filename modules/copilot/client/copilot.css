@@ -249,6 +249,11 @@
 .cp-output-preview .ph-thumb { height: var(--preview-height); }
 .cp-output-preview[data-whole="true"] .ph-thumb { height: 100%; }
 .cp-output-preview .ph-thumb-sheet td { min-width: 0; padding: 0 1.4cqw; vertical-align: middle; line-height: 1.3; }
+.cp-output-records { width: 100%; align-self: stretch; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 4px; padding: 7px; box-sizing: border-box; }
+.cp-output-record { min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 8px;
+  border-radius: var(--ow-radius-8); background: var(--ow-color-surface); padding-inline: 10px; font-size: var(--ow-font-size-12); font-variant-numeric: tabular-nums; }
+.cp-output-record > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-output-record > span:first-child { font-weight: var(--ow-font-weight-medium); color: var(--ow-color-primary); }
 .cp-output-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px; }
 .cp-output-actions .ow-ui-icon-btn > svg { width: 20px; height: 20px; }
 .cp-output-forward > svg { transform: scaleX(-1); }
@@ -308,16 +313,33 @@
 .cp-checklist .task-list-item { padding-inline-start: 28px; }
 .cp-checklist .ow-checkbox { margin-inline: -28px 6px; vertical-align: middle; }
 .cp-checklist .task-list-item:has(> .ow-checkbox input:checked) { color: var(--ow-color-on-surface-variant); }
-.cp-steps { margin: 0; padding: 0; list-style: none; }
-.cp-step { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: 8px; background: var(--ow-color-page); color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); }
-.cp-step-tool { flex: 0 0 auto; margin-top: 1px; color: var(--ow-color-on-surface-variant); }
+.cp-call-group, .cp-steps { background: var(--ow-color-surface-container-low); border-radius: var(--ow-radius-16);
+  font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface-variant); }
+.cp-call-group > summary { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: inherit;
+  cursor: pointer; list-style: none; font-weight: var(--ow-font-weight-medium); }
+.cp-call-group > summary::-webkit-details-marker { display: none; }
+.cp-call-group > summary:hover { background: var(--ow-color-surface-container); }
+.cp-call-group > summary:focus-visible, .cp-step-title summary:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
+.cp-call-group > summary svg:first-child, .cp-step-done .cp-step-tool { color: var(--ow-color-success); }
+.cp-call-group > summary svg { flex: none; }
+.cp-call-title { color: var(--ow-color-on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-call-count { margin-inline-start: auto; flex: none; font-size: var(--ow-font-size-12); font-weight: normal; }
+.cp-call-group[open] > summary svg:last-child { transform: rotate(180deg); }
+.cp-steps { margin: 0; padding: 4px 0; list-style: none; }
+.cp-step { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 6px 14px; }
+.cp-step:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 23px; inset-block: 29px -6px;
+  border-inline-start: 1px solid var(--ow-color-outline-variant); }
+.cp-step-tool { display: inline-flex; flex: 0 0 auto; margin-block-start: 3px; }
+.cp-step-running .cp-step-tool { color: var(--ow-color-primary); }
+.cp-step:is(.cp-step-failed, .cp-step-refused, .cp-step-declined, .cp-step-conflict) .cp-step-tool { color: var(--ow-color-error); }
 .cp-step-title { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .cp-step-title summary, .cp-ask-details summary { cursor: pointer; }
 .cp-step-title code, .cp-ask-details code { color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); overflow-wrap: anywhere; }
 .cp-step-diagnostic { display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; background: var(--ow-color-surface-container-low); white-space: pre-wrap; max-height: min(14em, 35vh); overflow: auto; }
 .cp-step-reason { margin-top: 2px; color: var(--ow-color-on-error-container); }
 .cp-step-outcome { display: inline-flex; align-items: center; gap: 4px; max-width: 50%; }
-.cp-step-outcome svg { flex: none; }
+.cp-turn-time { display: inline-flex; align-items: center; gap: 5px; margin-inline-start: auto; color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12); font-variant-numeric: tabular-nums; }
 .cp-step-done .cp-step-outcome { color: var(--ow-color-success); }
 .cp-step-failed .cp-step-outcome, .cp-step-refused .cp-step-outcome, .cp-step-declined .cp-step-outcome, .cp-step-conflict .cp-step-outcome { color: var(--ow-color-error); }
 .cp-thinking { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ow-color-on-surface-variant); }
@@ -335,6 +357,18 @@
 .cp-failed, .cp-error, .cp-unavailable { margin: 0 16px 8px; padding: 8px 12px; border-radius: 8px; background: var(--ow-color-error-container); color: var(--ow-color-on-error-container); font-size: var(--ow-font-size-13); }
 .cp-unavailable[data-off] { padding: 12px 16px; border-radius: var(--ow-radius-12); background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface-variant); line-height: var(--ow-font-line-20); }
 .cp-failed { margin: 0; }
+.cp-recovery {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  border-inline-start: 3px solid var(--ow-color-outline);
+  padding: 4px 12px;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-13);
+  overflow-wrap: anywhere;
+}
+.cp-recovery strong { color: var(--ow-color-on-surface); }
+.cp-recovery button { margin-block-start: 4px; }
 .cp-error { display: flex; align-items: center; gap: 8px; } .cp-error button { margin-inline-start: auto; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .cp-note { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); }
 /* An answer read aloud (V5; docs/ui/copilot.md, "Voice"). The button stands under the answer, where Gemini has the
@@ -591,6 +625,15 @@
 .cp-main .cp-wide .cp-dock { padding-block-end: 12px; }
 .cp-main .cp-agent-intro .cp-agent-label { display: none; }
 .cp-main .cp-composer { padding: 16px; box-shadow: 0 3px 14px color-mix(in srgb, var(--ow-color-on-surface) 6%, transparent); }
+.cp-prompt-field[data-placeholder]::after { content: attr(data-placeholder); pointer-events: none; }
+.cp-prompt-field[data-placeholder]::after, .cp-main .cp-composer textarea[aria-keyshortcuts]::placeholder {
+  color: var(--ow-color-on-surface-variant); opacity: 0.78;
+}
+.cp-inline-app { display: inline-flex; align-items: center; gap: 4px; padding-inline: 6px; border-radius: var(--ow-radius-8);
+  vertical-align: bottom; color: var(--ow-color-on-surface); background: var(--ow-color-surface-container-low); }
+.cp-composer-menu:has(.cp-editor-choices) { width: min(300px, 100%); }
+.cp-editor-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cp-composer-menu .cp-menu-choices:has(.cp-editor-choices) { max-height: calc(8 * var(--cp-row)); }
 .cp-main .cp-composer :is(textarea, .cp-prompt-field) { font: var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-body); }
 .cp-main .cp-composer:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ow-color-primary) 10%, transparent); }
 .cp-wide .cp-scroll, .cp-wide .cp-dock, .cp-wide .cp-tidy,

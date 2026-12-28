@@ -14,7 +14,11 @@ export interface OfferedTool {
   description: string;
   inputSchema: CatalogEntry["input"];
   annotations: ToolAnnotations;
-  _meta: { "open-workspace/acts": CatalogEntry["acts"] };
+  _meta: {
+    "open-workspace/acts": CatalogEntry["acts"];
+    "open-workspace/targetKinds"?: CatalogEntry["targetKinds"];
+    "open-workspace/inputByKind"?: CatalogEntry["inputByKind"];
+  };
 }
 
 /**
@@ -55,7 +59,11 @@ export const toolsOf = (catalog: CatalogEntry[]): OfferedTool[] => catalog
   .filter((entry) => entry.channels.includes("mcp") && entry.availability.state === "ready")
   .map((entry) => ({
     name: toolName(entry.id), id: entry.id, description: entry.description, inputSchema: inputSchemaOf(entry), annotations: annotationsOf(entry),
-    _meta: { "open-workspace/acts": entry.acts },
+    _meta: {
+      "open-workspace/acts": entry.acts,
+      ...(entry.targetKinds && { "open-workspace/targetKinds": entry.targetKinds }),
+      ...(entry.inputByKind && { "open-workspace/inputByKind": entry.inputByKind }),
+    },
   }));
 
 /** How many tools one answer to tools/list carries. */

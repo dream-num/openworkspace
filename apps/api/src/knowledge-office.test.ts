@@ -61,6 +61,52 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": original 
     }, { timeout: 20_000 });
     return hit!;
   };
+  await t.test("a first native read preserves searchable content and access without editing the file", async () => {
+    const word = "Cedarword";
+    for (const [kind, anchor, content] of [
+      ["sheet", "cell", { rows: [["Item", "Status"], ["A", word]] }],
+      ["base", "baseRecord", { base: { fields: [{ name: "Status" }], records: [{ values: { Status: word } }] } }],
+      ["doc", "paragraph", { text: word }],
+    ] as const) {
+      const { id } = await ok("office.document.create", { name: "Inventory", kind, ...content });
+      const before = await find(id, word, anchor);
+      const read = () => ok("office." + kind + ".read", { id });
+      await read();
+      const native = await find(id, word, anchor);
+      assert.notEqual(native.revision, before.revision);
+      assert.equal(native.text, before.text);
+      assert.deepEqual(native.anchor, before.anchor);
+      assert.equal((await ok("knowledge.passage.get", { id: native.id })).resource.id, id);
+      await read();
+      assert.equal((await find(id, word, anchor)).revision, native.revision);
+    }
+    assert.equal((await search(word)).filter(p => p.text.includes(word)).length, 3);
+    assert.deepEqual(await search(word, bob), []);
+  });
+  await t.test("a live search repairs a pre-upgrade Drive index without opening or editing the sheet again", async t => {
+    const word = "Alderword";
+    const { id } = await ok("office.document.create", { name: "Archive", kind: "sheet", rows: [["Label"], [word]] });
+    const original = await find(id, word, "cell");
+    await ok("office.sheet.read", { id });
+    const native = await find(id, word, "cell");
+    assert.notEqual(native.revision, original.revision);
+    // Reproduce the old projection, where indexing only knew the Drive version.
+    const reader = sources.canonical!("sheet")!;
+    const fallback = t.mock.method(reader, "revisions", async () => new Map<string, string>());
+    try {
+      await sources.snapshotSaved!(fileRef(caller.workspace, id), -1);
+      assert.equal((await find(id, word, "cell")).revision, original.revision);
+    } finally {
+      fallback.mock.restore();
+    }
+    assert.deepEqual(await search(word, bob), []);
+    assert.deepEqual(await search(word), []);
+    const repaired = await find(id, word, "cell");
+    assert.equal(repaired.revision, native.revision);
+    assert.deepEqual(repaired.anchor, native.anchor);
+    assert.equal(repaired.text, native.text);
+    assert.deepEqual(await search(word, bob), []);
+  });
   const upload = async (name: string, bytes: Buffer) => {
     const made = await site.call("POST", routes.files, { name, kind: "upload", parentId: null, size: bytes.length, mediaType: "application/octet-stream" }, ada);
     assert.equal(made.status, 201);

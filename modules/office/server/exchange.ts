@@ -389,6 +389,7 @@ export const exchange: ServerModule = {
         const defaults = await readBrandingDefaults(configuration, workspace);
         return brandedBlankSnapshot(kind, id, name, defaults.effective);
       },
+      snapshotSaved: snapshots,
       onContentEdited: async (context, file) => {
         const notifications = services.find(NOTIFICATIONS);
         if (!notifications?.resourceSubscribers) return;

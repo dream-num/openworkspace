@@ -25,6 +25,7 @@ export const toolsetAliases: Readonly<Record<string, string>> = { files: "drive"
  */
 export const coreCapabilities: readonly string[] = [
   "drive.file.*", "drive.folder.create", "office.document.*", "office.sheet.*", "office.doc.*", "office.slide.*",
+  "office.base.*", "office.board.*",
   "workspace.task.get", "workspace.task.cancel", "workspace.skills.*", "workspace.result.continue",
   "organization.people.*", "knowledge.search", "chat.message.send", "mail.message.search", "calendar.event.list", "todos.item.list",
 ];

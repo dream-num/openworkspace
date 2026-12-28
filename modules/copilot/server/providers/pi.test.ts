@@ -5,6 +5,7 @@ import { productLocalization } from "@open-workspace/server-core/localization";
 import { requestCost } from "@open-workspace/server-core/models";
 import type { GenerateInput, GenerateResult, ModelService } from "@open-workspace/server-core/models";
 import type { AgentHooks, AgentRun, AgentTool, GateAnswer, ProviderEvent } from "../agent.ts";
+import { createOfficeReceipts } from "../office-output.ts";
 import { matchingTools } from "../tool-discovery.ts";
 import { skillsBlock } from "../prompt.ts";
 import { lookupIntent, lookupSession } from "../lookup.ts";
@@ -66,13 +67,16 @@ test("project verification rejects invented evidence before streaming and reauth
   const bad = { ...draft, inputs: [{ ...forecast, source: "S1" }] };
   const { models, asked } = scriptedModels([{ text: "Private plan", output: bad }, { text: "Internal draft", output: draft }]);
   let reads = 0;
+  let modelCalls = 0;
   const { events, hooks } = recorder();
+  hooks.modelCall = () => { modelCalls++; };
   const result = await piProvider(models).start({
     system: "S", history: [], prompt: question, use: "copilot.chat", maxTurns: 2, context, projectJudgment: check,
     authorizeSources: async () => { reads++; },
   }, [], hooks).done;
   assert.equal(reads, 2);
   assert.equal(asked.length, 2);
+  assert.equal(modelCalls, asked.length);
   assert.ok(asked.every(request => request.output && !request.tools?.length));
   assert.match(result.answer, /0\.2 kg/);
   assert.match(result.answer, /\[S1\]\[S2\]/);
@@ -496,6 +500,50 @@ test("only a successful Site save pages out earlier source for the same draft", 
   }
 });
 
+test("a malformed first-call envelope cannot leak through chat deltas or execute as a command", async () => {
+  const invalid = '{"tool_call":{"name":"office_sheet_read","arguments":{"id":"hidden"}}';
+  const { models, asked } = scriptedModels([{ text: invalid, delayMs: 1 }, { text: "Please confirm the title." }]);
+  const { hooks, events, after } = recorder();
+  const run = piProvider(models).start({
+    prompt: "Find my spreadsheet", system: "S", history: [], use: "copilot.chat", maxTurns: 4, context,
+  }, [sheetRead], hooks);
+  const result = await run.done;
+  assert.equal(result.answer, "Please confirm the title.");
+  assert.equal(asked.length, 2);
+  assert.deepEqual(after, []);
+  assert.doesNotMatch(JSON.stringify(events), /hidden|tool_call/);
+  const example = scriptedModels([{ text: invalid }]);
+  const displayed = piProvider(example.models).start({
+    prompt: "Show a tool_call example.", system: "S", history: [], use: "copilot.chat", maxTurns: 4, context,
+  }, [sheetRead], recorder().hooks);
+  assert.equal((await displayed.done).answer, invalid);
+});
+
+test("an incomplete provider envelope is withheld and only a fresh structured page call can run", async () => {
+  const pages: number[] = [];
+  const compile: AgentTool = {
+    name: "office_slide_compile", capability: "office.slide.compile", effect: "write", description: "Compile one page",
+    input: { type: "object", required: ["page"], properties: { page: { type: "integer" } } },
+    async execute(_call, input) {
+      pages.push((input as { page: number }).page);
+      return { text: "Saved.", isError: false };
+    },
+  };
+  const call = (page: number) => ({ toolCalls: [{ id: "page" + page, name: compile.name, input: { page } }] });
+  const invalid = '{"tool_call":{"name":"office_slide_compile","arguments":{"page":99}}';
+  for (const recover of [true, false]) {
+    pages.length = 0;
+    const { models, asked } = scriptedModels([call(1), { text: invalid }, recover ? call(2) : { text: invalid }, { text: "Ready." }]);
+    const { hooks, events } = recorder();
+    const run = piProvider(models).start({ system: "S", history: [], prompt: "Make two slides", officeFiles: createOfficeReceipts(),
+      initialTools: [compile.name], use: "copilot.chat", maxTurns: 5, context }, [compile], hooks);
+    const result = await run.done;
+    assert.equal(result.state, recover ? "done" : "failed");
+    assert.deepEqual(pages, recover ? [1, 2] : [1]);
+    assert.doesNotMatch(JSON.stringify([events, result, asked[2].messages]), /tool_call|page\\?":99/);
+  }
+});
+
 test("the latest small rejected SVG remains available for correction until the next page succeeds", async () => {
   const tool: AgentTool = {
     name: "office_slide_compile", capability: "office.slide.compile", effect: "write", description: "Compile one page",
@@ -590,6 +638,92 @@ test("a compound discovery request retains native readers and excludes search ad
   const tools = names.map(name => ({ ...sheetRead, name, capability: name.replaceAll("_", ".") }));
   assert.deepEqual(matchingTools(tools, "knowledge search drive file lookup office_doc_read office document create"),
     ["knowledge_search", "drive_file_lookup", "office_doc_read", "office_document_create"]);
+});
+
+test("a successful source lookup prioritizes the offered cell operations without adding a writer", async () => {
+  const names = ["drive_file_lookup", "knowledge_search", "office_document_create", "office_sheet_read", "office_sheet_cell_get", "office_sheet_cell_set"];
+  const tools = names.map(name => ({ ...sheetRead, name, capability: name.replaceAll("_", ".") }));
+  for (const edit of [false, true]) {
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ id: "lookup", name: "drive_file_lookup", input: { id: "inventory" } }] },
+      { text: "Found." },
+    ]);
+    const initialTools = edit ? names : names.slice(0, -1);
+    const run = piProvider(models).start({ system: "S", history: [], prompt: "Check the source cell.", initialTools,
+      use: "copilot.chat", maxTurns: 5, context }, tools, recorder().hooks);
+    assert.equal((await run.done).state, "done");
+    const offered = asked[1].tools!.map(tool => tool.name);
+    assert.equal(offered.includes("office_sheet_cell_set"), edit);
+    for (const name of initialTools.filter(name => name.startsWith("office_"))) {
+      assert.ok(offered.includes(name) && offered.indexOf(name) < offered.indexOf("drive_file_lookup"), name);
+    }
+  }
+});
+
+test("a malformed tool request after a revision read never reports a save or a call limit", async () => {
+  const read = { ...sheetRead, name: "office_slide_read", capability: "office.slide.read" };
+  const version = { ...sheetRead, name: "office_version_current", capability: "office.version.current" };
+  const edit: AgentTool = { ...read, name: "office_slide_change", capability: "office.slide.change", effect: "write" };
+  const call = (tool: AgentTool) => ({ toolCalls: [{ id: tool.name, name: tool.name, input: { id: "deck" } }] });
+  const malformed = { text: '{"tool_call":{"name":"office_slide_change","arguments":{' };
+  for (const retry of [true, false]) {
+    const { models } = scriptedModels([call(read), call(version), malformed, retry ? call(edit) : malformed, { text: "Done" }]);
+    const { hooks, after, events } = recorder();
+    const run = piProvider(models).start({ system: "S", history: [], prompt: "Update slide 2.", officeFiles: createOfficeReceipts(),
+      initialTools: [read.name, version.name, edit.name], use: "copilot.chat", maxTurns: 7, context }, [read, version, edit], hooks);
+    const result = await run.done;
+    assert.equal(result.state, retry ? "done" : "failed");
+    if (!retry) assert.match(result.error ?? "", /incomplete.*did not run/);
+    assert.deepEqual(after, ["office.slide.read:ok", "office.version.current:ok", ...(retry ? ["office.slide.change:ok"] : [])]);
+    assert.doesNotMatch(JSON.stringify([events, result]), /tool_call|draft was saved|call limit/i);
+  }
+});
+
+test("a stopped slide edit can reconsider once after a read, and never repeats a write", async () => {
+  const read = { ...sheetRead, name: "office_slide_read", capability: "office.slide.read" };
+  const edit: AgentTool = { ...read, name: "office_slide_change", capability: "office.slide.change", effect: "write" };
+  const call = (id: string, tool: AgentTool) => ({ toolCalls: [{ id, name: tool.name, input: { id: "deck" } }] });
+  for (const prompt of ["Update the speaker notes on slide 2.", "Read the speaker notes on slide 2."]) {
+    const update = prompt.startsWith("Update");
+    const { hooks, after } = recorder();
+    const { models, asked } = scriptedModels([
+      call("first", read), { text: "I only read the deck." }, call("edit", edit), call("verify", read), { text: "Saved." },
+    ]);
+    const run = piProvider(models).start({ system: "S", history: [], prompt, officeFiles: createOfficeReceipts(),
+      initialTools: [read.name, edit.name], use: "copilot.chat", maxTurns: 8, context }, [read, edit], hooks);
+    assert.equal((await run.done).state, "done");
+    assert.deepEqual(after, update ? ["office.slide.read:ok", "office.slide.change:ok", "office.slide.read:ok"] : ["office.slide.read:ok"]);
+    assert.equal(asked.length, update ? 5 : 2);
+    if (update) assert.deepEqual(asked[2].tools?.map(tool => tool.name), [edit.name]);
+  }
+});
+
+test("the authorized diagram tool is retained after a blank board receipt", async () => {
+  const officeFiles = createOfficeReceipts();
+  const create: AgentTool = {
+    ...sheetRead, name: "office_document_create", capability: "office.document.create", effect: "write",
+    input: { type: "object", properties: {} },
+    async execute() {
+      officeFiles.set("board", "Handover");
+      return { text: JSON.stringify({ id: "board", kind: "board" }), isError: false };
+    },
+  };
+  const add: AgentTool = { ...create, name: "office_board_add", capability: "office.board.add",
+    input: { type: "object", properties: { items: { type: "array", items: { type: "object" } } }, required: ["items"] },
+    async execute() { return { text: "Two connected shapes", isError: false }; } };
+  const { hooks, after } = recorder();
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "empty", name: create.name, input: {} }] },
+    { text: "I saved an empty board." },
+    { toolCalls: [{ id: "draw", name: add.name, input: { items: JSON.stringify([{ type: "shape", text: "Start" }]) } }] },
+    { text: "Saved the diagram." },
+  ]);
+  const run = piProvider(models).start({ system: "S", history: [], prompt: "Draw a process", officeFiles,
+    initialTools: [create.name], use: "copilot.chat", maxTurns: 4, context }, [create, add], hooks);
+  assert.equal((await run.done).state, "done");
+  assert.deepEqual(after, ["office.document.create:ok", "office.board.add:ok"]);
+  assert.match(JSON.stringify(asked[1]), /Only the empty file was saved/);
+  assert.deepEqual(asked[2].tools?.map(tool => tool.name), [add.name]);
 });
 
 test("a successful document creation uses one authorized structural read before the answer", async () => {
@@ -1059,6 +1193,20 @@ test("a factual edit keeps code, data and local actions outside the model's writ
   assert.match(JSON.stringify(asked[1].messages), /Never share personal details/);
   assert.doesNotMatch(JSON.stringify(asked[1].messages), /Private notes|workspace-view|Queue|Alex|tomorrow/);
   assert.doesNotMatch(JSON.stringify(events), /Alex|tomorrow/);
+});
+
+test("draft review keeps a supplied whole-hour range but rejects invented minutes", async () => {
+  const prompt = "北店周二14至16点因清洁不接件。南店正常。";
+  const draft = (body: string) => "```workspace-draft\n" + body + "\n```";
+  const revised = "北店周二14:00至16:00因清洁不接件。";
+  const { models } = scriptedModels([{ text: draft("北店暂停接件。") }, { text: JSON.stringify({ texts: { p0: [
+    { quote: "北店周二14至16点因清洁不接件", text: revised },
+    { quote: "南店正常", text: "南店14:30开门。" },
+    { quote: "南店正常", text: "南店正常。" },
+  ] } }) }]);
+  const result = await piProvider(models).start({ system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 2, context,
+    answerReview: { question: prompt } }, [], recorder().hooks).done;
+  assert.equal(result.answer, draft(revised + "\n南店正常。"));
 });
 
 test("an interpretation is independent of predicted effects in chart commentary", async () => {

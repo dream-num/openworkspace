@@ -42,6 +42,15 @@ test("the shared Markdown guide includes native column syntax without obsolete l
   assert.doesNotMatch(modern.items?.join("") ?? "", /Typst|worktree|compile-markdown/i);
 });
 
+test("the Base startup guide describes the OWS adapter while the original CLI contract stays searchable", async () => {
+  const start = (await readCliGuide({ unit: "base", start: true })).items?.join(" ") ?? "";
+  assert.match(start, /option name/);
+  assert.match(start, /office.base.reshape/);
+  assert.doesNotMatch(start, /FBaseTable|univer inspect|execute\x60/);
+  const original = await readCliGuide({ unit: "base", query: "option IDs" });
+  assert.match(original.items?.join("") ?? "", /option IDs/);
+});
+
 test("the board guide routes to the selected workflow, restricts paths and supports literal search", async () => {
   const input = { unit: "board", resource: "references/flow-state.md" } as const;
   const start = (await readCliGuide({ ...input, start: true })).items?.join("\n") ?? "";
