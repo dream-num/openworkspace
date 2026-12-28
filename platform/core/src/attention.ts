@@ -54,6 +54,12 @@ export const ATTENTION_LIVE_EVENTS = [
   "notifications.attention.digest.created",
 ] as const;
 
+/** Private inbox contributions shared by the notice producers and their review panel. */
+export const LEARNING_ATTENTION_KINDS = {
+  flow: "models.learning.proposal",
+  suggestion: "copilot.learning",
+} as const;
+
 /** Common attention kind filters offered in the Bell popover and Notifications page (K.2). */
 export const ATTENTION_FILTER_KINDS = [
   { id: "todos.task.due", key: "todosDue" },
@@ -61,7 +67,7 @@ export const ATTENTION_FILTER_KINDS = [
   { id: "copilot.pending_change", key: "pendingChanges" },
   { id: "copilot.proposal", key: "copilotProposals" },
   { id: "admin.incident", key: "incidents" },
-  { id: "models.learning.proposal", key: "learningProposals" },
+  { id: LEARNING_ATTENTION_KINDS.flow, key: "learningProposals" },
   { id: "notifications.request.pending", key: "requests" },
   { id: "notifications.mention", key: "mentions" },
   { id: "notifications.digest", key: "digest" },
