@@ -458,7 +458,7 @@ The components of `gpui-component` get these colors by role in `look.rs`; nothin
 
 **What the page has taken away the client does not carry.** Some addresses of the page serve old bookmarks alone, with nothing that leads there, such as the research notebooks. This client has no old bookmarks: it opens such an address in the browser.
 
-Light or dark follows the system until the person chooses. The choice is the computer's. The language is the one the person chose in the workspace, then their organization's, and the computer's where neither did. Times follow the account's time zone and format.
+The window opens where it stood last on this computer, as large as it was and maximized if it was, while the display it stood on is there. Light or dark follows the system until the person chooses. The choice is the computer's, and a document inside the client has it too, whatever the account says for the page. The language is the one the person chose in the workspace, then their organization's, and the computer's where neither did. Times follow the account's time zone and format.
 
 ## Acceptance
 

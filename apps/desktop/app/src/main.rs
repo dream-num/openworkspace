@@ -7,6 +7,7 @@ mod arriving;
 mod begin;
 mod first_run;
 mod home;
+mod place;
 mod tray;
 
 use arriving::Arriving;
@@ -15,8 +16,8 @@ use first_run::Services;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
-    AnyWindowHandle, App, AppContext, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, Window,
-    WindowBounds, WindowOptions, actions, point, px, size,
+    AnyWindowHandle, App, AppContext, KeyBinding, Menu, MenuItem, TitlebarOptions, Window,
+    WindowOptions, actions, point, px,
 };
 use gpui_component::{Root, TitleBar};
 use home::Front;
@@ -206,13 +207,11 @@ fn main() {
         })
         .detach();
 
+        let (bounds, display) = place::kept(&store, cx);
         let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                None,
-                size(px(1180.), px(760.)),
-                cx,
-            ))),
-            window_min_size: Some(size(px(860.), px(560.))),
+            window_bounds: Some(bounds),
+            display_id: display,
+            window_min_size: Some(place::LEAST),
             app_id: Some(ID.into()),
             show: !start.background,
             focus: !start.background,
@@ -244,7 +243,9 @@ fn main() {
                 // A page with changes saves them first, and the window goes after that.
                 ows_web::may_close(window, cx, |window, _| window.remove_window())
             });
+            let places = store.clone();
             let home = cx.new(|cx| Front::new(services, store, ended, window, cx));
+            place::follow(&home, places, window, cx);
             // Links wait in the channel until there is a window to ask in.
             let view = home.downgrade();
             window

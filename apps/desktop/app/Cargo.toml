@@ -48,6 +48,7 @@ ows-todos = { path = "../apps/todos" }
 ows-ui = { path = "../ui" }
 ows-web = { path = "../web" }
 ows-workbench = { path = "../apps/workbench" }
+serde.workspace = true
 url.workspace = true
 
 [dev-dependencies]

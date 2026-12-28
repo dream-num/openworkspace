@@ -6632,6 +6632,7 @@ dependencies = [
  "ows-web",
  "ows-workbench",
  "raw-window-handle",
+ "serde",
  "serde_json",
  "ureq",
  "url",
