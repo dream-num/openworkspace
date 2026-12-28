@@ -48,9 +48,11 @@ mod rules;
 mod share;
 mod sources;
 mod span;
+mod suggestions;
 mod talk;
 mod task;
 mod team;
+mod updates;
 mod work;
 
 use gpui::{
@@ -442,10 +444,14 @@ mod tests {
                 include_str!("sources.rs"),
                 include_str!("sources/offered.rs"),
                 include_str!("span.rs"),
+                include_str!("suggestions.rs"),
+                include_str!("suggestions/weekly.rs"),
                 include_str!("talk.rs"),
                 include_str!("task.rs"),
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
+                include_str!("updates.rs"),
+                include_str!("updates/facts.rs"),
                 include_str!("work.rs"),
                 include_str!("work/cells.rs"),
                 include_str!("work/changes.rs"),
