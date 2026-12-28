@@ -11,6 +11,8 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Dossier",
   "drive.creation.kind.upload": "Importer un fichier",
+  "drive.approvals.completed":
+    "{outcome, select, approved {Fichier approuvé} declined {Fichier refusé} other {Examen du fichier terminé}} : {name} (version {version})",
   "drive.approvals.categoryUnavailable":
     "Les catégories d’activité sont indisponibles. Effacez la catégorie et réessayez.",
 };

@@ -6,6 +6,7 @@ export default {
   "notifications.notice.delivery.author": "Tác giả không còn quyền gửi thông báo.",
   "notifications.notice.delivery.cancelled": "Đã hủy gửi.",
   "notifications.notice.delivery.stopped": "Đã dừng gửi. Hãy kiểm tra quyền và thông báo trước khi thử lại.",
+  "notifications.request.fileReview": "{who} đề nghị bạn phê duyệt tệp “{name}” (phiên bản {version})",
   "notifications.request.review": "{who} đã yêu cầu xem xét các thay đổi đối với “{name}”",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Đã bàn giao: {title}",

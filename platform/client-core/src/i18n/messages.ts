@@ -168,6 +168,7 @@ export default {
   "workspace.attention.kindName.copilot.worktree.stale": "Stale agent workspaces",
   "workspace.attention.kindName.projects.policy.updated": "Updated policies",
   "workspace.attention.kindName.drive.approval.pending": "Pending file approvals",
+  "workspace.attention.kindName.files.approval.decided": "File approval results",
   "workspace.attention.kindName.exchange.comment.reply": "Comment replies",
   "workspace.attention.kindName.exchange.comment.created": "Followed file comments",
   "workspace.attention.kindName.exchange.document.edited": "Followed file edits",

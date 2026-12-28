@@ -11,5 +11,7 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "폴더",
   "drive.creation.kind.upload": "파일 업로드",
+  "drive.approvals.completed":
+    "{name}(버전 {version}) {outcome, select, approved {승인됨} declined {거절됨} other {검토 종료}}",
   "drive.approvals.categoryUnavailable": "업무 카테고리를 사용할 수 없습니다. 카테고리를 지우고 다시 시도하세요.",
 };

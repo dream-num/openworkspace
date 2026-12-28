@@ -36,6 +36,7 @@ export default {
   "notifications.mail.open": "打开：{link}",
   "notifications.mail.footer": "你收到此邮件是因为工作区会通知你此事。可在工作区的“通知”中更改通知内容。",
   "notifications.request.review": "{who} 提交了“{name}”的变更申请",
+  "notifications.request.fileReview": "{who} 请你审批文件“{name}”（版本 {version}）",
   "notifications.request.asked":
     "{kind, select, confirmation {{who} 请你确认一项操作} access {{named, select, yes {{who} 申请访问“{name}”} other {{who} 申请访问一个文件}}} grant {{who} 向你申请一项权限} exception {{who} 申请规则例外} other {{who} 等待你的决定}}",
   "notifications.request.ended":

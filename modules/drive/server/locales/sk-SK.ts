@@ -11,5 +11,7 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Priečinok",
   "drive.creation.kind.upload": "Nahrať súbor",
+  "drive.approvals.completed":
+    "{outcome, select, approved {Súbor bol schválený} declined {Súbor bol zamietnutý} other {Kontrola súboru sa skončila}}: {name} (verzia {version})",
   "drive.approvals.categoryUnavailable": "Kategórie činností nie sú k dispozícii. Vymažte kategóriu a skúste to znova.",
 };

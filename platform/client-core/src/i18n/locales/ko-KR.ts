@@ -1889,6 +1889,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "에이전트 제안",
   "workspace.attention.kindName.copilot.worktree.stale": "오래된 에이전트 워크스페이스",
   "workspace.attention.kindName.projects.policy.updated": "업데이트된 정책",
+  "workspace.attention.kindName.files.approval.decided": "파일 승인 결과",
   "workspace.attention.kindName.drive.approval.pending": "승인 대기 중인 파일",
   "workspace.attention.kindName.exchange.comment.reply": "댓글 답글",
   "workspace.attention.kindName.exchange.comment.created": "팔로우한 파일의 댓글",

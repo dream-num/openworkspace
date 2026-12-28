@@ -167,6 +167,7 @@ export default {
   "workspace.attention.kindName.copilot.worktree.stale": "智能体工作区过期",
   "workspace.attention.kindName.projects.policy.updated": "制度已更新",
   "workspace.attention.kindName.drive.approval.pending": "文件待审批",
+  "workspace.attention.kindName.files.approval.decided": "文件审批结果",
   "workspace.attention.kindName.exchange.comment.reply": "评论回复",
   "workspace.attention.kindName.exchange.comment.created": "关注文件的评论",
   "workspace.attention.kindName.exchange.document.edited": "关注文件的修改",

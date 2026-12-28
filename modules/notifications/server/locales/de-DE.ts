@@ -8,6 +8,7 @@ export default {
   "notifications.notice.delivery.cancelled": "Die Zustellung wurde abgebrochen.",
   "notifications.notice.delivery.stopped":
     "Zustellung gestoppt. Vor dem erneuten Senden Berechtigungen und Mitteilung prüfen.",
+  "notifications.request.fileReview": "{who} bittet Sie um die Freigabe von „{name}“ (Version {version})",
   "notifications.request.review": "{who} hat die Prüfung der Änderungen an „{name}“ beantragt",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Übergeben: {title}",

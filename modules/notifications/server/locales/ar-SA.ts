@@ -7,6 +7,7 @@ export default {
   "notifications.notice.delivery.author": "لم يعد بإمكان المؤلف إرسال إعلانات.",
   "notifications.notice.delivery.cancelled": "أُلغي الإرسال.",
   "notifications.notice.delivery.stopped": "توقف الإرسال. راجع الأذونات والإعلان قبل إعادة المحاولة.",
+  "notifications.request.fileReview": "طلب منك {who} الموافقة على الملف «{name}» (الإصدار {version})",
   "notifications.request.review": "طلب {who} مراجعة التغييرات في «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "تم التسليم: {title}",

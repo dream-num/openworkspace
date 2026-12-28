@@ -6,6 +6,7 @@ export default {
   "notifications.notice.delivery.author": "作成者にお知らせの送信権限がありません。",
   "notifications.notice.delivery.cancelled": "配信をキャンセルしました。",
   "notifications.notice.delivery.stopped": "配信を停止しました。再試行する前に権限とお知らせを確認してください。",
+  "notifications.request.fileReview": "{who} さんが「{name}」（バージョン {version}）の承認を依頼しました",
   "notifications.request.review": "{who} さんが「{name}」の変更の審査を申請しました",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "引き継ぎ：{title}",

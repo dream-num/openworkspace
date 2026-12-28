@@ -1889,6 +1889,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "エージェントの提案",
   "workspace.attention.kindName.copilot.worktree.stale": "古いエージェントのワークスペース",
   "workspace.attention.kindName.projects.policy.updated": "更新されたポリシー",
+  "workspace.attention.kindName.files.approval.decided": "ファイルの承認結果",
   "workspace.attention.kindName.drive.approval.pending": "承認待ちのファイル",
   "workspace.attention.kindName.exchange.comment.reply": "コメントへの返信",
   "workspace.attention.kindName.exchange.comment.created": "フォロー中のファイルのコメント",
