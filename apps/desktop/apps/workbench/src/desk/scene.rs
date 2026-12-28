@@ -523,9 +523,8 @@ mod tests {
             assert_eq!((scene.wide, scene.high), (1920., 1200.), "{}", built.id);
             assert_eq!(scene.soft.dimensions(), (960, 600), "{}", built.id);
         }
-        let page = include_str!("../../../../../../platform/core/src/desk.ts");
-        let list = page.split("deskBackdrops = [").nth(1).unwrap();
-        let list = list.split(']').next().unwrap();
+        let page = ows_page::flat(include_str!("../../../../../../platform/core/src/desk.ts"));
+        let list = ows_page::between(&page, "deskBackdrops = [", "]");
         let ids: Vec<_> = list.split('"').skip(1).step_by(2).collect();
         let ours = BUILT.iter().map(|built| built.id);
         let theirs = ids.into_iter().filter(|id| !["calm", "own"].contains(id));

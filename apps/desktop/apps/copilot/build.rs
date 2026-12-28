@@ -33,12 +33,9 @@ fn main() {
     for (language, files) in WORDS {
         let mut words = Map::new();
         for file in files {
-            let file = format!("{ROOT}/{file}");
-            println!("cargo:rerun-if-changed={file}");
-            let source =
-                fs::read_to_string(&file).unwrap_or_else(|error| panic!("{file}: {error}"));
+            let catalog = ows_page::read(ROOT, file);
             let before = words.len();
-            entries(&source, &mut words);
+            words.extend(ows_page::entries(&catalog).filter_map(said));
             assert!(words.len() > before, "{file} has no texts");
         }
         let out = Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{language}.json"));
@@ -46,34 +43,16 @@ fn main() {
     }
 }
 
-/// `"id": "text",`, the text on the same line or the next, as every catalog is written.
-fn entries(source: &str, words: &mut Map<String, Value>) {
-    let mut rest = source;
-    while let Some(at) = rest.find("\n  \"") {
-        rest = &rest[at + 3..];
-        let mut id = serde_json::Deserializer::from_str(rest).into_iter::<String>();
-        let Some(Ok(key)) = id.next() else {
-            continue;
-        };
-        let after = rest[id.byte_offset()..].trim_start();
-        let Some(after) = after.strip_prefix(':').map(str::trim_start) else {
-            continue;
-        };
-        let mut text = serde_json::Deserializer::from_str(after).into_iter::<String>();
-        let Some(Ok(text)) = text.next() else {
-            continue;
-        };
-        // Some families of words are the whole page's: here they are said in the assistant alone.
-        let key = key
-            .replace("workspace.capability.", "copilot.capability.")
-            .replace("workspace.feedback.", "copilot.rating.")
-            .replace("workspace.attention.", "copilot.attention.")
-            .replace("workspace.search.", "copilot.find.")
-            .replace("workspace.voice.", "copilot.hear.")
-            .replace("workspace.agentAvatar.", "copilot.whose.");
-        if key.starts_with("copilot.") && !APART.iter().any(|apart| key.starts_with(apart)) {
-            // The client says the familiar "you" everywhere.
-            words.insert(key, Value::String(text.replace('\u{60a8}', "\u{4f60}")));
-        }
-    }
+/// Some families of words are the whole page's: here they are said in the assistant alone.
+fn said((id, text): (String, String)) -> Option<(String, Value)> {
+    let id = id
+        .replace("workspace.capability.", "copilot.capability.")
+        .replace("workspace.feedback.", "copilot.rating.")
+        .replace("workspace.attention.", "copilot.attention.")
+        .replace("workspace.search.", "copilot.find.")
+        .replace("workspace.voice.", "copilot.hear.")
+        .replace("workspace.agentAvatar.", "copilot.whose.");
+    let ours = id.starts_with("copilot.") && !APART.iter().any(|apart| id.starts_with(apart));
+    // The client says the familiar "you" everywhere.
+    ours.then(|| (id, text.replace('\u{60a8}', "\u{4f60}").into()))
 }

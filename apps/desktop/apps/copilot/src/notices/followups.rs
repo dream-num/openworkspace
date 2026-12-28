@@ -208,7 +208,11 @@ impl Told {
         }
         let told = cx.new(|cx| {
             let notices = cx.new(|_| Notices::new());
-            let kinds = &["copilot.agent.", "copilot.session.", "copilot.pending"];
+            let kinds = &[
+                "copilot.agent.",
+                "copilot.session.",
+                "copilot.pendingchange.",
+            ];
             let mut this = Self {
                 _heard: [
                     cx.follow(kinds, Self::read),

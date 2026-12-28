@@ -355,20 +355,17 @@ mod tests {
     /// The page keeps the same list, and says the names of its buttons in it as well.
     #[test]
     fn every_line_the_workspace_writes_has_a_text() {
-        let page = include_str!("../../../../../platform/client-core/src/attention.ts");
-        let (_, list) = page.split_once("const attentionDefaults").unwrap();
-        let (list, _) = list.split_once("};").unwrap();
-        let lines = list.lines().filter_map(|line| {
-            let (line, key) = line.trim().strip_prefix('"')?.split_once("\": \"")?;
-            Some((line, key.split_once('"')?.0))
-        });
-        let said = |(line, _): &(&str, &str)| line.ends_with('.') || line.starts_with("Action: ");
-        let lines: Vec<_> = lines.filter(said).collect();
+        let page = ows_page::flat(include_str!(
+            "../../../../../platform/client-core/src/attention.ts"
+        ));
+        let list = ows_page::between(&page, "const attentionDefaults", "};");
+        let said = |(line, _): &(String, _)| line.ends_with('.') || line.starts_with("Action: ");
+        let lines: Vec<_> = ows_page::entries(list).filter(said).collect();
         assert!(lines.len() > 8, "the page's list is found");
         for (line, key) in lines {
             let id = SAID.iter().find(|(known, _)| *known == line);
             let id = id.map(|(_, id)| id.trim_start_matches("copilot.attention.defaultText."));
-            assert_eq!(id, Some(key), "{line}");
+            assert_eq!(id, Some(key.as_str()), "{line}");
         }
     }
 

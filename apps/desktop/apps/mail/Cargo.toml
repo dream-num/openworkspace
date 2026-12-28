@@ -23,6 +23,7 @@ serde_json.workspace = true
 tempfile.workspace = true
 
 [dev-dependencies]
+ows-page.workspace = true
 ows-shell = { workspace = true, features = ["testing"] }
 ows-web = { workspace = true, features = ["testing"] }
 

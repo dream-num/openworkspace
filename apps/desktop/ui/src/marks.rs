@@ -182,10 +182,10 @@ mod tests {
     /// The colors are the pack's: they change there, and this says that they did.
     #[test]
     fn the_colors_are_the_pages() {
-        let pack = include_str!("../../../../interfaces/google/index.ts");
-        let colors = pack.split("colors: {").nth(1).unwrap().split('}').next();
+        let pack = ows_page::flat(include_str!("../../../../interfaces/google/index.ts"));
+        let colors = ows_page::between(&pack, "colors: {", "}");
         let mut seen = 0;
-        for one in colors.unwrap().split(',') {
+        for one in colors.split(',') {
             let Some((app, color)) = one.split_once(':') else {
                 continue;
             };

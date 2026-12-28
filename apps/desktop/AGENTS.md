@@ -8,6 +8,7 @@ This applies together with the [repository guide](../../AGENTS.md). [README.md](
 | --- | --- |
 | `api` (`ows-api`) | The types of the capabilities the client calls, made from the server's own description. Never written by hand |
 | `client` (`ows-client`) | The address, the session, calls, the live channel, uploads and downloads, the store on the computer, and the editors' door to the workspace (`gate/`). No window |
+| `page` (`ows-page`) | Reads the page's sources, for build scripts and for tests that hold both together |
 | `ui` (`ows-ui`) | What every app is drawn with: colors, texts, times, faces, fields for people, parts, routes, the workspace as a global, the tour |
 | `shell` (`ows-shell`) | The bar, the rail, search, notices, settings, and going from place to place |
 | `web` (`ows-web`) | Pages of the workspace and given text in the system's web view. The only place that opens one |
@@ -52,7 +53,7 @@ pub fn entry() -> Entry {
 - **A widget for the Workbench's desk** is a view with `ows_ui::desk::Tile`, said in `entry` with `desk::offer(&[…])` under the server's id. Its `icon` is the one the page's gallery shows for it. It is built from `ows_ui::desk` alone, with every measure in `u(…)` and none in `px(…)`, a face as `person(…).on_card(scale)`, and a mix of colors as `desk::mixed`, and follows its page's side for each size. Where `Frame::sample` is set it shows the page's made-up content, reads nothing and does nothing. The app's `tests/desk.rs` draws each size.
 - **A page of cards** is `Board`, or `pieces::ground(cx)` with `pieces::page(width)`, whose content begins under the title in the head; `pieces::middle(width)` is for a place without such a title. `pieces::group` with `pieces::choice` for lines of settings, `cards::listed` for a list of things, `pieces::tab` for tabs, `pieces::segment` for two to four choices, `pieces::app_tile` for an app, `pieces::tile` and `soft_tile` for another icon on a ground of its color. Look there before drawing one.
 - **The page and the client change together**, as the [frontend standards](../../docs/ui/frontend-standards.md#the-page-and-the-desktop-client) say.
-- **What reads the page's sources**, as a build script or a test that holds both together, takes either line ending: a checkout on Windows has CRLF. `.lines()` does, and `"},\n"` does not.
+- **What reads the page's sources**, as a build script or a test that holds both together, does it through `ows-page`. The page's formatter decides how lines break, which quotes stand around a text and whether a comma ends a list, and a checkout on Windows ends its lines another way. `ows_page::flat` gives one form for all of them.
 - **Look at the page before drawing a function**: what no button, link or menu of the newest page leads to is not carried over.
 - **Over the list on the left** the one filled button is `side_main(id, cx)`, which stands out on every palette's color. A row's own menu is `on_row(id, group, …)`: it is seen under the pointer and with the keyboard's focus. A search in the head of the content is `pieces::finder`.
 - **A button of no variant is the outlined one**, `.primary()` the one action of a place, `.danger()` what destroys. Never `.outline()`: the components mix its colors too dark. A field that cannot be written in is `field.off(…, cx)`, not `.disabled(…)`.

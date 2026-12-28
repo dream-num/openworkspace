@@ -84,11 +84,11 @@ mod tests {
 
     #[test]
     fn templates_are_the_pages() {
-        let page = include_str!("../../../../../modules/sites/client/starter-titles.ts");
-        let ids: Vec<_> = page
-            .lines()
-            .filter_map(|line| line.trim().strip_prefix("{ id: \"")?.split('"').next())
-            .collect();
+        let page = ows_page::flat(include_str!(
+            "../../../../../modules/sites/client/starter-titles.ts"
+        ));
+        let each = page.split("{ id: \"").skip(1);
+        let ids: Vec<_> = each.filter_map(|one| one.split('"').next()).collect();
         let ours: Vec<_> = TEMPLATES.iter().map(|template| template.id).collect();
         assert_eq!(ours, ids);
         let covers = concat!(

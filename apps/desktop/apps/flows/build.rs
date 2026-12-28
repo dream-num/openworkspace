@@ -161,35 +161,10 @@ fn providers() -> String {
 }
 
 fn texts(file: &str) -> Map<String, Value> {
-    let file = format!("{ROOT}/{file}");
-    println!("cargo:rerun-if-changed={file}");
-    let source = fs::read_to_string(&file).unwrap_or_else(|error| panic!("{file}: {error}"));
-    let mut words = Map::new();
-    entries(&source, &mut words);
+    let catalog = ows_page::read(ROOT, file);
+    let words: Map<_, _> = ows_page::entries(&catalog)
+        .map(|(id, text)| (id.replace("workspace.capability.", CAPABILITY), text.into()))
+        .collect();
     assert!(!words.is_empty(), "{file} has no texts");
     words
-}
-
-/// `"id": "text",`, the text on the same line or the next, as every catalog is written.
-fn entries(source: &str, words: &mut Map<String, Value>) {
-    let mut rest = source;
-    while let Some(at) = rest.find("\n  \"") {
-        rest = &rest[at + 3..];
-        let mut id = serde_json::Deserializer::from_str(rest).into_iter::<String>();
-        let Some(Ok(key)) = id.next() else {
-            continue;
-        };
-        let after = rest[id.byte_offset()..].trim_start();
-        let Some(after) = after.strip_prefix(':').map(str::trim_start) else {
-            continue;
-        };
-        if !after.starts_with('"') {
-            continue;
-        }
-        let mut text = serde_json::Deserializer::from_str(after).into_iter::<String>();
-        if let Some(Ok(text)) = text.next() {
-            let key = key.replace("workspace.capability.", CAPABILITY);
-            words.insert(key, Value::String(text));
-        }
-    }
 }

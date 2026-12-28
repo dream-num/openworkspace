@@ -51,6 +51,7 @@ ows-workbench = { path = "../apps/workbench" }
 url.workspace = true
 
 [dev-dependencies]
+ows-page.workspace = true
 gpui = { workspace = true, features = ["test-support"] }
 gpui_platform = { workspace = true, features = ["test-support"] }
 ows-client = { path = "../client", features = ["testing"] }

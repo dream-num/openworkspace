@@ -16,6 +16,7 @@ gpui-component.workspace = true
 jiff.workspace = true
 ows-api.workspace = true
 ows-client.workspace = true
+ows-page.workspace = true
 ows-ui.workspace = true
 serde.workspace = true
 serde_json.workspace = true

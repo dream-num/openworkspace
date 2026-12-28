@@ -168,7 +168,9 @@ mod tests {
     /// The colours of the page, so that a change there is noticed here.
     #[test]
     fn the_colours_and_places_are_those_of_the_page() {
-        let page = include_str!("../../../../../../../modules/meet/client/call/background.ts");
+        let page = ows_page::flat(include_str!(
+            "../../../../../../../modules/meet/client/call/background.ts"
+        ));
         for (id, colours) in COLOURS {
             let colours =
                 colours.map(|[red, green, blue]| format!("\"#{red:02x}{green:02x}{blue:02x}\""));

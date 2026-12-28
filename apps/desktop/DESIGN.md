@@ -8,6 +8,7 @@ The choices and their reasons are in [decision 0139](../../docs/decisions/0139-n
 | --- | --- | --- |
 | `ows-api` | The types of the capabilities the client calls, made from the server's description when it is built | nothing of ours |
 | `ows-client` | The address, the hand-over, the session, calls, the live channel, moving files and the store on the computer. No interface | `ows-api` |
+| `ows-page` in `page/` | Reads what the client takes from the page's sources, its words above all, when it is built and in its tests, whatever their layout | nothing |
 | `ows-ui` | What every app is drawn with and works through: colors, texts, times, faces, fields for people, parts, routes, the workspace, and the tour that tests drive | `ows-api`, `ows-client` |
 | `ows-computer` | What the client does to the computer it is installed on: one client at a time, starting with the computer, the command line, reports of an unexpected end and coming back after it, the sign in the menu bar or tray, and updates. No interface | `ows-client` |
 | `ows-command` in `command/` | The command line `ows`, a program of its own beside the client | `ows-client` |

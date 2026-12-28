@@ -1,6 +1,7 @@
 //! Takes the templates of the page, and the words that it says of each kind of file, so that both
 //! have the same and nothing is written twice. What only this client says is in `texts/`.
 
+use ows_page::{between, text_after as after};
 use serde_json::{Map, Value};
 use std::{collections::HashMap, env, fmt::Write, fs, path::Path};
 
@@ -47,12 +48,11 @@ enum Form {
     Many,
 }
 
-/// A checkout on Windows ends its lines with two marks, and what follows looks for one.
 fn read(path: &str) -> String {
-    let path = format!("{ROOT}/{path}");
-    println!("cargo:rerun-if-changed={path}");
-    let text = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
-    text.replace("\r\n", "\n")
+    ows_page::read(ROOT, path)
+}
+fn entries(catalog: &str) -> HashMap<String, String> {
+    ows_page::entries(catalog).collect()
 }
 fn write(name: &str, text: &str) {
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join(name);
@@ -62,17 +62,16 @@ fn write(name: &str, text: &str) {
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     let templates = read(&format!("{OFFICE}/templates.ts"));
-    let templates = between(&templates, "officeStarters: Template[] = [", "\n];");
-    let starters: Vec<_> = templates.lines().filter_map(starter).collect();
+    let starters = between(&templates, "officeStarters: Template[] = [", "}];");
+    let starters: Vec<_> = starters.split("{ id: ").filter_map(starter).collect();
     assert!(starters.len() > 100, "templates.ts has no templates");
     table(&starters);
-    let whole = read(&format!("{OFFICE}/templates.ts"));
-    let samples = samples(&whole);
+    let samples = samples(&templates);
 
     let manifest = read(&format!("{OFFICE}/manifest.tsx"));
     let chinese = entries(&read(&format!("{OFFICE}/messages.zh-CN.ts")));
     let kinds = KINDS.map(|kind| {
-        let of = between(&manifest, &format!("\n  {kind}: {{"), "},\n");
+        let of = between(&manifest, &format!(" {kind}: {{"), "},");
         let said = |what: &str| after(of, &format!("{what}: ")).expect("a kind has its words");
         let own = |what: &str| chinese[&format!("office.kind.{kind}.{what}")].clone();
         let name = chinese[&format!("office.app.{kind}.name")].clone();
@@ -113,27 +112,16 @@ struct Starter {
     subtitle: String,
     category: String,
 }
-/// `{ id: "…", kind: "…", name: "…", subtitle: "…", category: "…", style: "…" },`
-fn starter(line: &str) -> Option<Starter> {
-    let own = |what: &str| after(line, &format!("{what}: "));
+/// `"…", kind: "…", name: "…", subtitle: "…", category: "…", style: "…" },`, the first of them its id.
+fn starter(one: &str) -> Option<Starter> {
+    let own = |what: &str| after(one, &format!("{what}: "));
     Some(Starter {
         kind: own("kind")?,
-        id: own("{ id")?,
+        id: after(one, "")?,
         name: own("name")?,
         subtitle: own("subtitle")?,
         category: own("category")?,
     })
-}
-/// The text in quotes that stands behind `lead`.
-fn after(source: &str, lead: &str) -> Option<String> {
-    let rest = &source[source.find(lead)? + lead.len()..];
-    let mut text = serde_json::Deserializer::from_str(rest).into_iter::<String>();
-    text.next()?.ok()
-}
-fn between<'a>(source: &'a str, begins: &str, ends: &str) -> &'a str {
-    let at = source.find(begins).unwrap_or_else(|| panic!("no {begins}"));
-    let rest = &source[at + begins.len()..];
-    &rest[..rest.find(ends).unwrap_or_else(|| panic!("no {ends}"))]
 }
 
 /// Writes the table of the templates. Their pictures stay with the workspace, which says where they are.
@@ -227,10 +215,10 @@ struct Sample {
     rows: Vec<Vec<(String, Value)>>,
 }
 fn samples(source: &str) -> Vec<Sample> {
-    let all = between(source, "legacyTemplates: Template[] = [", "\n];");
-    let styles = between(source, "templateStyles = {", "\n}");
+    let all = between(source, "legacyTemplates: Template[] = [", "}];");
+    let styles = between(source, "templateStyles = {", " } as const");
     let mut table = String::from("&[\n");
-    let samples = all.split("\n  { id: ").skip(1).map(|one| {
+    let samples = all.split("{ id: ").skip(1).map(|one| {
         let own = |what: &str| after(one, what).expect("a sample has it");
         let id = own("");
         let style = between(styles, &format!("{}: {{", own("style: ")), "}");
@@ -342,26 +330,4 @@ fn calculated(rows: &[Vec<String>], cell: &str) -> String {
     } else {
         less(formula).to_string()
     }
-}
-
-/// `"id": "text",`, the text on the same line or the next, as every catalog is written.
-fn entries(source: &str) -> HashMap<String, String> {
-    let mut words = HashMap::new();
-    let mut rest = source;
-    while let Some(at) = rest.find("\n  \"") {
-        rest = &rest[at + 3..];
-        let mut id = serde_json::Deserializer::from_str(rest).into_iter::<String>();
-        let Some(Ok(key)) = id.next() else {
-            continue;
-        };
-        let after = rest[id.byte_offset()..].trim_start();
-        let Some(after) = after.strip_prefix(':').map(str::trim_start) else {
-            continue;
-        };
-        let mut text = serde_json::Deserializer::from_str(after).into_iter::<String>();
-        if let Some(Ok(text)) = text.next() {
-            words.insert(key, text);
-        }
-    }
-    words
 }

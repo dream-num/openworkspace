@@ -423,8 +423,13 @@ const RHODES: Scores = [
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::LazyLock;
 
-    const PAGE: &str = include_str!("../../../../../../platform/client-core/src/sound.ts");
+    static PAGE: LazyLock<String> = LazyLock::new(|| {
+        ows_page::flat(include_str!(
+            "../../../../../../platform/client-core/src/sound.ts"
+        ))
+    });
 
     /// The number after `name:`, which may be a pitch by its name.
     fn number(text: &str, name: &str) -> Option<f32> {
@@ -460,10 +465,10 @@ mod tests {
             (Pack::Rhodes, "RHODES"),
         ] {
             let scores = PAGE.split(&format!("const {name}_SCORES")).nth(1).unwrap();
-            let scores = scores.split("\n};").next().unwrap();
+            let scores = scores.split("] };").next().unwrap();
             for (cue, name) in Cue::ALL.into_iter().zip(names) {
                 let score = scores.split(&format!("\"{name}\": [")).nth(1).unwrap();
-                let score = score.split("\n  ],").next().unwrap();
+                let score = score.split("}],").next().unwrap();
                 // A knock says its own overtones, which have no pitch of their own.
                 let notes: Vec<_> = score.split("freq: ").skip(1).collect();
                 let own = of(pack, cue);

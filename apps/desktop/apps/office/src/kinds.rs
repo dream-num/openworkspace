@@ -211,13 +211,14 @@ mod tests {
 
     #[test]
     fn the_kinds_are_the_pages() {
-        let page = include_str!("../../../../../modules/office/client/manifest.tsx");
-        // A checkout on Windows ends its lines with two marks.
-        let page = page.replace("\r\n", "\n");
+        let page = ows_page::flat(include_str!(
+            "../../../../../modules/office/client/manifest.tsx"
+        ));
         for office in &KINDS {
-            let begins = format!("\n  {}: {{", office.kind());
+            let begins = format!(" {}: {{ name: ", office.kind());
             let of = page.split(&begins).nth(1).expect("the page has it");
-            let of = of.split("},\n").next().unwrap_or_default();
+            // The next one of all begins with its name as well.
+            let of = of.split(": { name: ").next().unwrap_or_default();
             assert_eq!(of.contains("margins: true"), office.margins, "{begins}");
             let frame = match office.frame {
                 Frame::Page => None,

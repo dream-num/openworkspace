@@ -46,3 +46,6 @@ required-features = ["testing"]
 [[test]]
 name = "presses"
 required-features = ["testing"]
+
+[dev-dependencies]
+ows-page.workspace = true

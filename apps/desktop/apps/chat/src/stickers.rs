@@ -26,38 +26,42 @@ pub struct Sticker {
 pub fn stickers() -> &'static [Sticker] {
     static ALL: OnceLock<Vec<Sticker>> = OnceLock::new();
     ALL.get_or_init(|| {
-        let file = include_str!(concat!(
+        let contract = ows_page::flat(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../../../modules/chat/contracts/index.ts"
-        ));
-        let listed = file.split_once("export const emojiPacks = {");
-        let listed = listed.and_then(|(_, rest)| rest.split_once("\n};"));
-        let (mut pack, mut group, mut all) = ("", "", vec![]);
-        for line in listed.map_or("", |(listed, _)| listed).lines() {
-            match line.trim().strip_suffix(": {") {
-                Some(name) if name.starts_with('"') => pack = name.trim_matches('"'),
-                Some(name) => group = name,
-                None => {
-                    for one in line.split("\",") {
-                        let Some((name, glyph)) = one.trim().split_once(": \"") else {
-                            continue;
-                        };
-                        let folder = if pack == "3d" { "fluent" } else { "blob" };
-                        let before = all.iter().rev();
-                        let before = before.take_while(|one: &&Sticker| {
-                            one.group == group && one.token.starts_with(&format!(":{pack}_"))
-                        });
-                        all.push(Sticker {
-                            token: format!(":{pack}_{name}:"),
-                            glyph: glyph.trim_end_matches('"').to_owned(),
-                            animated: pack == "anim",
-                            group: group.to_owned(),
-                            featured: before.count() < 5,
-                            path: format!("/emoji/{folder}/{name}.webp"),
-                        });
-                    }
+        )));
+        let listed = ows_page::between(&contract, "export const emojiPacks = { ", " };");
+        let (mut words, mut place, mut all) = (listed.split(' '), vec![], vec![]);
+        while let Some(word) = words.next() {
+            let Some(name) = word.strip_suffix(':') else {
+                // A group or a pack ends.
+                place.pop();
+                continue;
+            };
+            let name = name.trim_matches('"');
+            let glyph = match words.next() {
+                Some("{") => {
+                    place.push(name);
+                    continue;
                 }
-            }
+                glyph => glyph.unwrap_or_default().trim_matches([',', '"']),
+            };
+            let &[pack, group] = &place[..] else {
+                panic!("{name} stands in no group");
+            };
+            let folder = if pack == "3d" { "fluent" } else { "blob" };
+            let before = all.iter().rev();
+            let before = before.take_while(|one: &&Sticker| {
+                one.group == group && one.token.starts_with(&format!(":{pack}_"))
+            });
+            all.push(Sticker {
+                token: format!(":{pack}_{name}:"),
+                glyph: glyph.to_owned(),
+                animated: pack == "anim",
+                group: group.to_owned(),
+                featured: before.count() < 5,
+                path: format!("/emoji/{folder}/{name}.webp"),
+            });
         }
         all
     })

@@ -645,7 +645,9 @@ mod tests {
     /// What a service asks of a program, and where, is the page's.
     #[test]
     fn the_services_are_the_pages() {
-        let page = include_str!("../../../../../../platform/core/src/mail-import.ts");
+        let page = ows_page::flat(include_str!(
+            "../../../../../../platform/core/src/mail-import.ts"
+        ));
         for name in ["gmail", "microsoft"] {
             let known = of_service(name).unwrap();
             let line = format!(

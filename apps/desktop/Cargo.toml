@@ -9,6 +9,7 @@ members = [
   "computer",
   "engine",
   "harness",
+  "page",
   "sound",
   "sync",
   "ui",
@@ -36,6 +37,7 @@ ows-client = { path = "client" }
 ows-computer = { path = "computer" }
 ows-engine = { path = "engine" }
 ows-harness = { path = "harness" }
+ows-page = { path = "page" }
 ows-ui = { path = "ui" }
 ows-shell = { path = "shell" }
 ows-sound = { path = "sound" }

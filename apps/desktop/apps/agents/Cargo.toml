@@ -16,6 +16,7 @@ ows-ui.workspace = true
 serde_json.workspace = true
 
 [build-dependencies]
+ows-page.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

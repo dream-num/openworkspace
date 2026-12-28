@@ -446,20 +446,24 @@ mod tests {
         for module in std::fs::read_dir(modules).unwrap().flatten() {
             let declared = std::fs::read_to_string(module.path().join("server/index.ts"));
             let declared = declared.unwrap_or_default();
-            for line in declared.lines().filter(|line| line.contains(", sizes: [")) {
-                let said = |name: &str| {
-                    let after = line.split(&format!("{name}: \"")).nth(1)?;
-                    after.split('"').next()
-                };
+            let declared = ows_page::flat(&declared);
+            for (at, _) in declared.match_indices(", sizes: [") {
+                let begins = declared[..at].rfind("{ id: ").unwrap_or(at);
+                let one = &declared[begins..at];
+                let said = |name: &str| ows_page::text_after(one, &format!("{name}: "));
                 let (Some(id), Some(label)) = (said("id"), said("label")) else {
-                    panic!("a widget is declared another way: {line}");
+                    let near = &declared[at..declared.len().min(at + 200)];
+                    panic!(
+                        "a widget of {:?} is declared another way: {near}",
+                        module.path()
+                    );
                 };
-                let widget = ows_ui::desk::widget(id);
+                let widget = ows_ui::desk::widget(&id);
                 let widget = widget.unwrap_or_else(|| panic!("no app draws {id}"));
                 assert_eq!(Language::English.text(widget.label), label, "{id}");
                 assert!(Language::Chinese.has(widget.label), "{id}");
                 assert!(Language::Chinese.has(widget.about), "{id}");
-                drawn.insert(id.to_owned());
+                drawn.insert(id);
             }
         }
         assert!(

@@ -51,14 +51,6 @@ const SOME: [(&str, &str); 21] = [
     ),
 ];
 
-fn read(path: &str) -> String {
-    let path = format!("{ROOT}/{path}");
-    println!("cargo:rerun-if-changed={path}");
-    let text = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
-    // A checkout on Windows ends its lines with two marks, and what follows looks for one.
-    text.replace("\r\n", "\n")
-}
-
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     const SHARED: &str = "platform/client-core/src/i18n";
@@ -75,7 +67,10 @@ fn main() {
 fn words(language: &str, catalogs: &[String]) {
     let page: BTreeMap<_, _> = catalogs
         .iter()
-        .flat_map(|one| entries(&read(one)))
+        .flat_map(|one| {
+            let catalog = ows_page::read(ROOT, one);
+            ows_page::entries(&catalog).collect::<Vec<_>>()
+        })
         .collect();
     let mut words = Map::new();
     // The client says the familiar "you" everywhere.
@@ -100,26 +95,4 @@ fn words(language: &str, catalogs: &[String]) {
     words.extend(own);
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{language}.json"));
     fs::write(out, Value::Object(words).to_string()).unwrap();
-}
-
-/// `"id": "text",`, the text on the same line or the next, as every catalog is written.
-fn entries(source: &str) -> Vec<(String, String)> {
-    let mut words = vec![];
-    let mut rest = source;
-    while let Some(at) = rest.find("\n  \"") {
-        rest = &rest[at + 3..];
-        let mut id = serde_json::Deserializer::from_str(rest).into_iter::<String>();
-        let Some(Ok(key)) = id.next() else {
-            continue;
-        };
-        let after = rest[id.byte_offset()..].trim_start();
-        let Some(after) = after.strip_prefix(':').map(str::trim_start) else {
-            continue;
-        };
-        let mut text = serde_json::Deserializer::from_str(after).into_iter::<String>();
-        if let Some(Ok(text)) = text.next() {
-            words.push((key, text));
-        }
-    }
-    words
 }

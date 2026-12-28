@@ -32,6 +32,7 @@ serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+ows-page.workspace = true
 ows-client = { workspace = true, features = ["testing"] }
 ows-contacts = { path = "../contacts" }
 ows-shell = { workspace = true, features = ["testing"] }
