@@ -990,7 +990,7 @@ export default {
   "chat.joinRequested": "已提交申请",
   "chat.pins": "置顶消息",
   "chat.noPins": "暂无置顶消息。",
-  "chat.pin.action": "固定到看板",
+  "chat.pin.action": "添加到置顶板",
   "chat.pin.unpin": "取消置顶",
   "chat.pin.byAgent": "由智能体置顶",
   "chat.spaceAgent.rules": "聊天室规则与欢迎语",

@@ -678,7 +678,7 @@
   "chat.pauseNotifications": "暂停通知",
   "chat.people": "成员",
   "chat.pin": "置顶",
-  "chat.pin.action": "固定到看板",
+  "chat.pin.action": "添加到置顶板",
   "chat.pin.byAgent": "由智能体置顶",
   "chat.pin.unpin": "取消置顶",
   "chat.pinned": "已置顶",
