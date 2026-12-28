@@ -800,3 +800,29 @@ jobs:
           start
           docker exec -i offline-workspace node --input-type=module - "$id" < "$GITHUB_WORKSPACE/.github/scripts/verify-offline-image.mjs"
           docker stop offline-workspace
+
+  # Keep the five existing branch checks authoritative while reviewers use one diagnostic summary.
+  verify:
+    name: ${{ needs.changes.outputs.required == 'true' && 'CI / Verify' || 'Additional verification' }}
+    needs:
+      [changes, docs, static, unit, native-mail, check, e2e-build, e2e-shard, e2e, build-image, image, offline-image]
+    if: "!cancelled() && needs.changes.result != 'skipped'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Summarize verification results
+        run: node .github/scripts/verify-summary.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: ${{ toJSON(needs) }}

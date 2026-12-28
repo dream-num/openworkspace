@@ -35,8 +35,12 @@ export default class PlaywrightFailures implements Reporter {
     ]
       .filter((name) => process.env[name])
       .map((name) => name + "=" + quote(process.env[name]!));
+    const fold = process.env.GITHUB_JOB === "e2e-shard";
+    const failed = tests.filter((test) => test.outcome() === "unexpected").length;
     const lines = [
-      "### Playwright failures and retries",
+      fold
+        ? `<details><summary>Playwright details · ${failed} failed · ${tests.length - failed} passed on retry</summary>`
+        : "### Playwright failures and retries",
       "",
       `Checkout <code>${escapeHtml(sha)}</code> · ${escapeHtml(profile.join(", "))}`,
       "",
@@ -86,6 +90,7 @@ export default class PlaywrightFailures implements Reporter {
         "/index.html</code> to inspect the first retry's trace.",
       "",
     );
+    if (fold) lines.push("</details>", "");
     appendFileSync(summary, lines.join("\n") + "\n");
     if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, "PLAYWRIGHT_HAD_FAILURES=true\n");
   }
