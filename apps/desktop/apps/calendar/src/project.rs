@@ -59,6 +59,9 @@ impl Calendar {
         }
     }
     pub(crate) fn read_linked(&mut self, cx: &mut Context<Self>) {
+        if self.within.is_some() {
+            return;
+        }
         let project = self.only.as_deref().and_then(project_of);
         let Some(project) = project.filter(|_| Workspace::of(cx).has("projects")) else {
             return;
@@ -85,7 +88,7 @@ impl Calendar {
         let button = small_button("open-project")
             .ghost()
             .text_color(cx.paint().primary)
-            .worded(cx.text("calendar.project.open"))
+            .worded(cx.text("calendar.tasks.openProject"))
             .child(symbol("open_in_new").size(px(16.)))
             .on_click(move |_, window, cx| open(there.clone(), window, cx));
         Some(button.named("open-project"))

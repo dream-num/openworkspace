@@ -146,8 +146,15 @@ pub struct Plan {
     pub finding: bool,
 }
 
+/// The project whose calendar it is written in.
+#[derive(Clone, Debug, Default)]
+pub struct Project {
+    pub deadline: Option<jiff::civil::Date>,
+}
+
 /// What a form begins with.
 pub struct Start {
+    pub project: Option<Project>,
     pub kind: Kind,
     pub slot: Slot,
     pub zone: String,
@@ -157,7 +164,7 @@ pub struct Start {
     pub description: (Vec<Line>, String),
     pub rule: Option<String>,
     pub guests: Vec<Someone>,
-    /// The members of the conversation it was asked for in, whom one press invites.
+    /// The members of the conversation or the project it was asked for in, whom one press invites.
     pub members: Vec<Someone>,
     pub meet: Meet,
     /// It begins with a time that suits everybody.
@@ -169,6 +176,7 @@ pub struct Start {
 impl Start {
     pub fn at(slot: Slot, zone: String) -> Self {
         Self {
+            project: None,
             kind: Kind::Event,
             slot,
             zone,
@@ -221,6 +229,9 @@ pub struct Clocks {
 }
 
 pub struct Form {
+    pub(crate) project: Option<Project>,
+    /// The event that was made, and the day it is on.
+    pub(crate) new_event: Option<(String, jiff::civil::Date)>,
     pub(crate) kind: Kind,
     pub(crate) stand: Stand,
     /// What is changed, and which of its occurrences was opened.
@@ -431,7 +442,12 @@ impl Form {
             }),
             cx.subscribe_in(&helper, window, Self::take_help),
         ];
+        if let Some(project) = &start.project {
+            times.update(cx, |times, _| times.deadline = project.deadline);
+        }
         let mut this = Self {
+            project: start.project,
+            new_event: None,
             kind: start.kind,
             stand: start.stand,
             event: None,
@@ -522,10 +538,11 @@ impl Form {
         let (todos, rtc) = (workspace.has("todos"), workspace.has("rtc"));
         if todos {
             cx.call::<ListList>(ListListInput {}, |this, answer, _| {
-                let lists = answer.unwrap_or_default();
+                let lists = answer.unwrap_or_default().into_iter();
+                let in_project = this.project.is_some();
                 this.lists = lists
-                    .into_iter()
                     .filter(|one| one.access != "read")
+                    .filter(|one| !in_project || one.id == this.calendar)
                     .collect();
                 let usual = this
                     .lists

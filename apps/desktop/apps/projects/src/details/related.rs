@@ -16,7 +16,9 @@ use serde_json::json;
 
 use crate::{
     bits::{place as section, short_time, whose},
+    days,
     fold::{act, fold, leave, part, way},
+    gantt::show,
     goal::{Goal, Record, Request},
     rooms,
     sources::{self, EVENT, FILE, Item, Kind, ROOM, TASK, ms},
@@ -130,7 +132,7 @@ impl Related {
                 .worded(words)
         };
         let may = self.work.read(cx).can_edit() && rooms::may(cx);
-        let plans = may && Workspace::of(cx).has("calendar") && self.work.read(cx).list().is_some();
+        let plans = may && days::there(&self.goal, cx);
         let (now, later) = (self.goal.clone(), self.goal.clone());
         let (talked, planned) = (task.clone(), task.clone());
         let mut all: Vec<AnyElement> = vec![];
@@ -148,7 +150,7 @@ impl Related {
             let plan = one("task-schedule-meeting", "calendar_month", words).disabled(is_busy);
             let plan = plan.on_click(move |_, window, cx| {
                 window.close_dialog(cx);
-                rooms::schedule(&later, Some(&planned), None, window, cx);
+                days::plan(&later, Some(&planned), None, window, cx);
             });
             all.push(plan.named("task-schedule-meeting").into_any_element());
         }
@@ -286,8 +288,11 @@ impl Related {
         let lines = shown.map(|item| {
             let known = rows.iter().find(|row| row.binding.resource.id == item.id);
             let known = known.and_then(|row| row.item.as_ref()?.route.clone());
-            let event = Route::of(["calendar", "event", item.id.as_str()]);
-            let to = item.route.clone().or(known).unwrap_or(event);
+            let shown = Item {
+                route: item.route.clone().or(known),
+                ..item.clone()
+            };
+            let project = self.goal.clone();
             let when = match (item.kind, item.start) {
                 (Kind::Meeting, _) | (_, None) => cx.text("projects.plan.roomReady"),
                 (_, Some(at)) => short_time(at, cx),
@@ -303,7 +308,10 @@ impl Related {
                 .text_size(px(13.))
                 .pressed(paint.focus_ring)
                 .hover(|line| line.bg(paint.surface_hover))
-                .on_click(move |_, window, cx| leave(&to, window, cx))
+                .on_click(move |_, window, cx| {
+                    window.close_dialog(cx);
+                    show(&project, &shown, window, cx);
+                })
                 .child(
                     symbol("videocam")
                         .size(px(16.))

@@ -109,7 +109,9 @@ impl Form {
             if !self.lists.is_empty() {
                 kinds.push((Kind::Task, "task", "calendar.createTask"));
             }
-            kinds.extend([out, focus]);
+            if self.project.is_none() {
+                kinds.extend([out, focus]);
+            }
             kinds
         } else {
             let event = (Kind::Event, "event", "calendar.eventKind.default");
@@ -145,6 +147,10 @@ impl Form {
                 ),
                 ("schedule", "calendar.schedule.new", || Said::Schedule),
             ];
+            // A project has no booking pages.
+            let others = others
+                .into_iter()
+                .take(if self.project.is_some() { 1 } else { 2 });
             chips.extend(others.map(|(name, text, said)| {
                 chip(name, text, false)
                     .on_click(cx.listener(move |_, _, _, cx| cx.emit(said())))
@@ -273,7 +279,8 @@ impl Form {
         self.line("schedule", column().child(said).children(fields), cx)
     }
     pub(crate) fn draw_times(&self, cx: &mut Context<Self>) -> Div {
-        let ends = self.event.is_none() && self.has_meeting(cx);
+        let ends = self.project.is_some() || !self.members.is_empty() || self.has_meeting(cx);
+        let ends = ends && self.event.is_none();
         self.times.update(cx, |times, _| {
             (times.stand, times.ends) = (self.stand, ends)
         });
@@ -440,10 +447,11 @@ impl Form {
         let calendars = calendars.map(|one| (one.id.clone(), one.name.clone().into()));
         let changed = this.clone();
         // An occurrence stays with its series, and what belongs to a project with that.
-        let locked = self.event.as_ref().is_some_and(|(event, occurrence)| {
-            (event.recurrence.is_some() && occurrence.is_some())
-                || event.calendar.starts_with("project:")
-        });
+        let locked = self.project.is_some() && self.event.is_none()
+            || self.event.as_ref().is_some_and(|(event, occurrence)| {
+                (event.recurrence.is_some() && occurrence.is_some())
+                    || event.calendar.starts_with("project:")
+            });
         let where_it_is = row()
             .flex_wrap()
             .gap(px(8.))
@@ -660,7 +668,14 @@ impl Form {
             .px(px(24.))
             .loading(self.saving)
             .waits(waits, cx)
-            .label(cx.text("calendar.save"))
+            .label(
+                match (&self.project, self.event.is_none(), self.guests.len()) {
+                    (Some(_), true, count @ 1..) if self.kind != Kind::Task => {
+                        cx.text_with("calendar.project.send", &[("count", count.into())])
+                    }
+                    _ => cx.text("calendar.save"),
+                },
+            )
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
             .named("save")
     }

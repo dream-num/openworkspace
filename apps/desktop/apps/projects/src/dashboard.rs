@@ -34,7 +34,7 @@ use crate::{
     approvals::Requests,
     bits::{face_of, on_day, place, plain_chip},
     communication::Communication,
-    details, form,
+    days, details, form,
     goal::{self, Goal, Record, me, people_of, role_text, state_text},
     graph::Graph,
     links::{Links, Which},
@@ -46,6 +46,7 @@ use crate::{
     report,
     review::Review,
     share,
+    sources::Kind,
     team::Team,
     work::Work,
 };
@@ -91,6 +92,8 @@ pub struct Dashboard {
     material: Option<String>,
     /// A task a route asks for, until the project is there.
     task: Option<String>,
+    /// An event a route asks for, with its day and which of its times, until the project is there.
+    event: Option<(jiff::civil::Date, String, Option<String>)>,
     /// What is left for somebody who may not open the project: what was published of its progress.
     published: Option<Entity<Published>>,
     /// The line of the sections moves where they have no room, and the menu behind it is open or not.
@@ -134,6 +137,7 @@ impl Dashboard {
             graph: None,
             material: None,
             task: None,
+            event: None,
             published: None,
             strip: ScrollHandle::new(),
             more: false,
@@ -151,6 +155,21 @@ impl Dashboard {
         }
         self.show_material(window, cx);
         self.show_task(window, cx);
+        self.show_event(window, cx);
+    }
+    /// An event of the project that a link leads to opens over its day.
+    fn show_event(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(goal) = self.goal.read(cx).ready() else {
+            return;
+        };
+        let Some((day, event, occurrence)) = self.event.take() else {
+            return;
+        };
+        let linked = goal.of(Kind::Event);
+        if linked.iter().any(|one| one.resource.id == event) && days::there(&self.goal, cx) {
+            let occurrence = occurrence.as_deref();
+            days::look(&self.goal, &event, occurrence, day, window, cx);
+        }
     }
     pub fn id(&self, cx: &App) -> String {
         self.goal.read(cx).id.clone()
@@ -185,6 +204,11 @@ impl Dashboard {
         }
         if let (Some(day), Some(progress)) = (day, &self.progress) {
             progress.update(cx, |progress, cx| progress.show_day(day, cx));
+            self.event = route.get("event").map(|event| {
+                let occurrence = route.get("occurrence").map(str::to_owned);
+                (day, event.to_owned(), occurrence)
+            });
+            self.show_event(window, cx);
         }
         if let Some(view) = view {
             self.work.update(cx, |work, cx| work.open_shared(view, cx));

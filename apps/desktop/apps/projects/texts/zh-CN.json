@@ -581,7 +581,7 @@
   "projects.plan.objective": "项目目标",
   "projects.plan.occupied": "将负责人标为忙碌",
   "projects.plan.onlyGantt": "计划 · 仅在甘特图中显示",
-  "projects.plan.openCalendar": "在新标签页打开日历",
+  "projects.plan.openCalendar": "打开日历",
   "projects.plan.overlap": "排期冲突",
   "projects.plan.overview": "项目计划",
   "projects.plan.pickDay": "点击在 {date} 新建，或拖选多天",

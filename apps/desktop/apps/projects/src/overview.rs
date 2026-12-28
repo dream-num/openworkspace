@@ -335,7 +335,17 @@ fn way_of(goal: &Project, event: &Item, cx: &App) -> Option<Route> {
         return event.route.clone();
     };
     let day = cx.clock().at(start).date();
-    Some(place(&goal.id, "progress").with("on", day.to_string()))
+    let to = place(&goal.id, "progress").with("on", day.to_string());
+    let linked = goal.of(Kind::Event);
+    if !linked.iter().any(|one| one.resource.id == event.id) {
+        return Some(to);
+    }
+    let to = to.with("event", &event.id);
+    let occurrence = event.route.as_ref().and_then(|to| to.get("occurrence"));
+    Some(match occurrence {
+        Some(at) => to.with("occurrence", at),
+        None => to,
+    })
 }
 
 /// A report as a card that opens it.

@@ -444,7 +444,10 @@ impl Calendar {
         cx: &mut Context<Self>,
     ) {
         match answer {
-            Ok(()) => toast(cx.text(said), window, cx),
+            Ok(()) => {
+                toast(cx.text(said), window, cx);
+                self.changed(None, window, cx);
+            }
             Err(error) => toast_problem(&error, window, cx),
         }
         // What was refused goes back to its place.

@@ -1185,6 +1185,8 @@ pub fn confirm(
 pub struct Ask {
     pub title: SharedString,
     pub action: SharedString,
+    /// What its button says once more is known, as how many it reaches.
+    says: Option<Says>,
     /// What stands before the word on its button, where the page has something there.
     pub icon: Option<&'static str>,
     pub width: f32,
@@ -1209,11 +1211,13 @@ type Agreed = dyn Fn(&mut Window, &mut App) -> bool;
 type Then = Rc<dyn Fn(&mut Window, &mut App)>;
 pub type Unsaved = Rc<dyn Fn(&App) -> bool>;
 pub type Ready = Rc<dyn Fn(&App) -> bool>;
+type Says = Box<dyn Fn(&App) -> SharedString>;
 impl Ask {
     pub fn new(title: impl Into<SharedString>, action: impl Into<SharedString>) -> Self {
         Self {
             title: title.into(),
             action: action.into(),
+            says: None,
             icon: None,
             width: 480.,
             danger: false,
@@ -1231,6 +1235,11 @@ impl Ask {
     }
     pub fn icon(mut self, icon: &'static str) -> Self {
         self.icon = Some(icon);
+        self
+    }
+    /// The button says something else as what is written changes.
+    pub fn says(mut self, says: impl Fn(&App) -> SharedString + 'static) -> Self {
+        self.says = Some(Box::new(says));
         self
     }
     /// For what reaches others: Enter does not do it, and Cancel has the focus.
@@ -1320,8 +1329,9 @@ impl Ask {
             let (entered, clicked) = (then.clone(), then.clone());
             let (left, escaped) = (self.unsaved.clone(), self.unsaved.clone());
             let ready = self.ready.as_ref().is_none_or(|ready| ready(cx));
+            let says = self.says.as_ref().map(|says| says(cx));
             let agree = button("confirm")
-                .label(self.action.clone())
+                .label(says.unwrap_or_else(|| self.action.clone()))
                 .when_some(self.icon, |agree, icon| agree.icon(glyph(icon)));
             let agree = if self.danger {
                 agree.danger().disabled(!ready)

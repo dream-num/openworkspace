@@ -6,13 +6,7 @@ use gpui::{
 };
 use ows_ui::{Named, Page, Route};
 
-use crate::{
-    discussion::Discussion,
-    goal::Goal,
-    prefs::Prefs,
-    sources::TASK,
-    work::Work,
-};
+use crate::{discussion::Discussion, goal::Goal, prefs::Prefs, sources::TASK, work::Work};
 
 struct Shown {
     task: String,

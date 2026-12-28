@@ -169,6 +169,24 @@ impl Clock {
         }
     }
 
+    /// `December 27, 2026`.
+    pub fn dated_in_full(&self, date: Date) -> String {
+        match self.language {
+            Language::English => date.strftime("%B %-d, %Y").to_string(),
+            Language::Chinese => self.dated(date),
+        }
+    }
+    /// The months some days are of: `December 2026 \u{2013} January 2027`.
+    pub fn months(&self, first: Date, last: Date) -> String {
+        let write = |date: Date, form: &str| date.strftime(form).to_string();
+        let (from, to) = match self.language {
+            Language::English if first.year() == last.year() => ("%B", "%B %Y"),
+            Language::English => ("%B %Y", "%B %Y"),
+            Language::Chinese => ("%Y/%-m", "%Y/%-m"),
+        };
+        format!("{} \u{2013} {}", write(first, from), write(last, to))
+    }
+
     /// The days from one date to another: `Dec 20 – 26`, `Dec 28 – Jan 3`.
     pub fn dates(&self, first: Date, last: Date) -> String {
         let year = self.now().year();

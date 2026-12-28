@@ -116,7 +116,7 @@ impl Form {
         let task = self.kind == Kind::Task;
         let (width, side) = sizes(window);
         let words = |body: Div| body.pl(px(FAR + 4.));
-        let kinds = (!task).then(|| words(self.draw_kinds(cx)));
+        let kinds = (!task && self.project.is_none()).then(|| words(self.draw_kinds(cx)));
         let decline = self.draw_decline(window, cx).map(words);
         let body = column()
             .pt(px(4.))

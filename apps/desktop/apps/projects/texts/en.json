@@ -581,7 +581,7 @@
   "projects.plan.objective": "Project objective",
   "projects.plan.occupied": "Mark the assignee as busy",
   "projects.plan.onlyGantt": "Plan · Gantt only",
-  "projects.plan.openCalendar": "Open Calendar in a new tab",
+  "projects.plan.openCalendar": "Open Calendar",
   "projects.plan.overlap": "Schedule conflict",
   "projects.plan.overview": "Project plan",
   "projects.plan.pickDay": "Click to create on {date} or drag across dates",

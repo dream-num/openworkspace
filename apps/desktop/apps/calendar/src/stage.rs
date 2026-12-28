@@ -6,7 +6,7 @@ use crate::{
     details::{Details, Left},
     dialogs::{CalendarsChanged, Discover, NewCalendar},
     drag::Ghost,
-    form::{Form, Kind, Meet, Plan, Said, Stand, Start, USUAL_MEETING},
+    form::{Form, Kind, Meet, Plan, Project, Said, Stand, Start, USUAL_MEETING},
     hours::{HOUR, noted},
     insights::Insights,
     layout,
@@ -17,9 +17,9 @@ use crate::{
     slot::{Slot, next_start},
 };
 use gpui::{
-    AnyElement, AnyView, App, AppContext, Bounds, Context, Entity, MouseButton, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, SharedString, Subscription, Window, anchored, canvas, deferred,
-    div, point, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Bounds, Context, Entity, Focusable, MouseButton,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Subscription, Window, anchored,
+    canvas, deferred, div, point, prelude::*, px,
 };
 use gpui_component::{WindowExt, dialog::DialogId};
 use jiff::civil::Date;
@@ -27,8 +27,16 @@ use ows_api::calendar::event_get::Event;
 use ows_ui::{
     Paints, When, Words, Workspace,
     parts::{confirm, toast},
+    pick::Someone,
+    surface::{Happened, Surface},
 };
 use std::{cell::Cell, rc::Rc};
+
+/// Whom of a project one press invites.
+fn invited(project: &Surface) -> Vec<Someone> {
+    let people = project.people.iter();
+    people.map(|(id, name)| Someone::person(id, name)).collect()
+}
 
 /// A card over the days, beside what it is about.
 pub(crate) struct Float {
@@ -61,9 +69,10 @@ enum Card {
     Details(Entity<Details>),
 }
 
-/// A form in the middle of the window.
+/// A form in the middle of the window, or an event that has no place among the days.
 pub(crate) struct Middle {
-    form: Entity<Form>,
+    /// None where an event is read there.
+    form: Option<Entity<Form>>,
     id: DialogId,
     _heard: Subscription,
 }
@@ -243,7 +252,7 @@ impl Calendar {
         if let Some(dialog) = dialog {
             window.close_dialog_by_id(dialog.id, cx);
         }
-        if card || self.full.is_some() {
+        if (card || self.full.is_some()) && !self.is_alone(cx) {
             window.focus(&self.focus, cx);
         }
         if !(card && self.full.as_ref().is_some_and(|full| full.stays)) {
@@ -260,7 +269,7 @@ impl Calendar {
         let dialog = self.dialog.as_ref();
         let dialog = dialog.filter(|_| window.has_active_dialog(cx));
         let form = match (dialog, &self.float, &self.full) {
-            (Some(dialog), ..) => Some(&dialog.form),
+            (Some(dialog), ..) => dialog.form.as_ref(),
             (_, Some(float), _) => match &float.body {
                 Card::Form(form) => Some(form),
                 Card::Details(_) => None,
@@ -269,7 +278,8 @@ impl Calendar {
             _ => None,
         };
         if !form.is_some_and(|form| form.read(cx).is_dirty(cx)) {
-            return self.close(window, cx);
+            self.close(window, cx);
+            return self.over(cx);
         }
         let this = cx.entity();
         confirm(
@@ -277,7 +287,12 @@ impl Calendar {
             cx.text("calendar.discardLead"),
             cx.text("calendar.schedule.discard"),
             true,
-            move |window, cx| this.update(cx, |this, cx| this.close(window, cx)),
+            move |window, cx| {
+                this.update(cx, |this, cx| {
+                    this.close(window, cx);
+                    this.over(cx);
+                });
+            },
             window,
             cx,
         );
@@ -298,16 +313,22 @@ impl Calendar {
         true
     }
 
-    fn may_create(&self) -> bool {
-        self.calendars.ready().into_iter().flatten().any(may_write)
+    pub(crate) fn may_create(&self, cx: &App) -> bool {
+        self.destinations(cx).iter().any(may_write)
     }
     fn new_form(
         &mut self,
-        start: Start,
+        mut start: Start,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Entity<Form> {
-        let calendars = self.calendars.ready().cloned().unwrap_or_default();
+        let calendars = self.destinations(cx);
+        if let Some(project) = self.project(cx) {
+            start.members = invited(project);
+            start.project = Some(Project {
+                deadline: project.deadline,
+            });
+        }
         cx.new(|cx| Form::new(start, &calendars, window, cx))
     }
     fn hear_form(
@@ -320,9 +341,8 @@ impl Calendar {
             let slot = form.read(cx).times.read(cx).slot();
             match said {
                 Said::Saved(text) => {
-                    this.close(window, cx);
-                    toast(text.clone(), window, cx);
-                    this.read_days(cx);
+                    let made = form.read(cx).new_event.clone();
+                    this.saved(text, made, window, cx);
                 }
                 Said::Closed => this.leave(window, cx),
                 Said::Held(at) => {
@@ -346,6 +366,21 @@ impl Calendar {
             }
         })
     }
+    /// What was written or removed is so: it closes, and the days are read again.
+    fn saved(
+        &mut self,
+        text: &SharedString,
+        made: Option<(String, Date)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.close(window, cx);
+        toast(text.clone(), window, cx);
+        if !self.is_alone(cx) {
+            self.read_days(cx);
+        }
+        self.changed(made, window, cx);
+    }
     fn show_page(&mut self, form: Entity<Form>, window: &mut Window, cx: &mut Context<Self>) {
         let heard = self.hear_form(&form, window, cx);
         self.float = None;
@@ -356,22 +391,56 @@ impl Calendar {
         });
         cx.notify();
     }
+    /// The dialog is being drawn or answers a key while it asks: what that leads to waits until it is done.
+    fn leaving(cx: &Context<Self>) -> impl Fn(&mut Window, &mut App) + 'static {
+        let this = cx.entity();
+        move |window: &mut Window, cx: &mut App| {
+            let this = this.clone();
+            window.defer(cx, move |window, cx| {
+                this.update(cx, |this, cx| this.leave(window, cx));
+            });
+        }
+    }
+    /// An event as a dialog, where its days are not shown.
+    pub(crate) fn show_details(
+        &mut self,
+        (details, heard): (Entity<Details>, Subscription),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let leave = Rc::new(Self::leaving(cx));
+        let shown = details.clone();
+        let id = window.open_dialog(cx, move |dialog, window, _| {
+            let leave = leave.clone();
+            let room = ows_ui::frame::inner(window).size.width;
+            dialog
+                .centered()
+                .close_button(false)
+                .w(px(DETAILS.min(f32::from(room) - 2. * MARGIN)))
+                .p_0()
+                .on_ok(|_, _, _| false)
+                .on_cancel(move |_, window, cx| {
+                    leave(window, cx);
+                    false
+                })
+                .child(shown.clone())
+        });
+        details.focus_handle(cx).focus(window, cx);
+        self.dialog = Some(Middle {
+            form: None,
+            id,
+            _heard: heard,
+        });
+        cx.notify();
+    }
     /// The form as a dialog, over whatever is shown.
     fn show_dialog(&mut self, form: Entity<Form>, window: &mut Window, cx: &mut Context<Self>) {
         let heard = self.hear_form(&form, window, cx);
         self.float = None;
         self.ghost = None;
-        let this = cx.entity();
-        // The dialog is being drawn or answers a key while it asks: what that leads to waits until it is done.
-        let leave = move |window: &mut Window, cx: &mut App| {
-            let this = this.clone();
-            window.defer(cx, move |window, cx| {
-                this.update(cx, |this, cx| this.leave(window, cx));
-            });
-        };
-        let id = Form::show(&form, leave, window, cx);
+        let id = Form::show(&form, Self::leaving(cx), window, cx);
         self.dialog = Some(Middle {
-            form,
+            form: Some(form),
             id,
             _heard: heard,
         });
@@ -414,7 +483,7 @@ impl Calendar {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.may_create() {
+        if !self.may_create(cx) {
             return;
         }
         let slot = match &ghost {
@@ -450,13 +519,18 @@ impl Calendar {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.may_create() {
+        if !self.may_create(cx) {
             return;
         }
-        // A meeting that was asked for by a link is meant to begin soon.
-        let slot = if plan.meet == Meet::Wanted {
+        // A meeting that was asked for by a link is meant to begin soon, and so is what a project asks for.
+        let slot = if plan.meet == Meet::Wanted || self.is_alone(cx) {
             let (day, start) = next_start(self.date, cx.clock().now().datetime());
-            Slot::of(day, (start, start + USUAL_MEETING))
+            let long = if plan.meet == Meet::Wanted {
+                USUAL_MEETING
+            } else {
+                60
+            };
+            Slot::of(day, (start, start + long))
         } else {
             Slot::of(self.date, (9 * 60, 10 * 60))
         };
@@ -495,22 +569,49 @@ impl Calendar {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let marked = self.marked.as_ref() == Some(&shown.it.id);
         self.float = None;
-        let calendar = self.calendar(&shown.it.calendar).cloned();
         let start = Self::zone(cx).to_datetime(shown.placed.start);
         let timed = shown.placed.dates.is_none();
         let starts = timed.then(|| layout::minutes_from(start.date(), start));
-        let details = cx.new(|cx| Details::new(shown, calendar.as_ref(), marked, window, cx));
+        let (details, heard) = self.details_of(shown, window, cx);
+        let (beside, top) = (self.column_of(position), self.top_of(starts, position));
+        self.float = Some(Float::new(Card::Details(details), beside, top, heard));
+        cx.notify();
+    }
+    /// The event that is open.
+    pub(crate) fn opened(&self) -> Option<Entity<Details>> {
+        match &self.float.as_ref()?.body {
+            Card::Details(details) => Some(details.clone()),
+            Card::Form(_) => None,
+        }
+    }
+    pub(crate) fn details_of(
+        &mut self,
+        mut shown: Shown,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> (Entity<Details>, Subscription) {
+        let marked = self.marked.as_ref() == Some(&shown.it.id);
+        shown.it.can_edit = self.may_change(&shown.it, cx);
+        let featured = self.featured(&shown.it.event, cx);
+        let calendar = self.calendar(&shown.it.calendar).cloned();
+        let details = cx.new(|cx| {
+            let mut details = Details::new(shown, calendar.as_ref(), marked, window, cx);
+            details.featured = featured;
+            details
+        });
         let heard = cx.subscribe_in(
             &details,
             window,
             |this, details, left: &Left, window, cx| match left {
-                Left::Closed => this.close(window, cx),
-                Left::Done(text) => {
-                    this.close(window, cx);
-                    toast(text.clone(), window, cx);
-                    this.read_days(cx);
+                Left::Closed => this.leave(window, cx),
+                Left::Done(text) => this.saved(text, None, window, cx),
+                Left::Featured => {
+                    let event = details.read(cx).shown.it.event.clone();
+                    if this.is_alone(cx) {
+                        this.close(window, cx);
+                    }
+                    this.tell(Happened::Featured(event), cx);
                 }
                 Left::Edit(event, with_meeting) => {
                     let details = details.read(cx);
@@ -520,9 +621,7 @@ impl Calendar {
                 }
             },
         );
-        let (beside, top) = (self.column_of(position), self.top_of(starts, position));
-        self.float = Some(Float::new(Card::Details(details), beside, top, heard));
-        cx.notify();
+        (details, heard)
     }
     fn edit(
         &mut self,
@@ -534,6 +633,11 @@ impl Calendar {
     ) {
         let calendars = self.calendars.ready().cloned().unwrap_or_default();
         let form = cx.new(|cx| Form::of(event, occurrence, &calendars, with_meeting, window, cx));
+        if let Some(members) = self.project(cx).map(invited) {
+            form.update(cx, |form, _| {
+                (form.members, form.project) = (members, Some(Project::default()));
+            });
+        }
         self.show_dialog(form, window, cx);
     }
 

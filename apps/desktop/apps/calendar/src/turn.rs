@@ -50,14 +50,15 @@ impl Calendar {
         if moved {
             self.arrange(cx);
             self.read_days(cx);
+            self.turned(date, cx);
         }
         window.focus(&self.focus, cx);
         cx.notify();
     }
-    fn step(&mut self, by: i32, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn step(&mut self, by: i32, window: &mut Window, cx: &mut Context<Self>) {
         self.turn(self.view, step(self.view, self.date, by), window, cx);
     }
-    fn today(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn today(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.turn(self.view, cx.clock().now().date(), window, cx);
     }
 
@@ -211,10 +212,11 @@ impl Calendar {
         )
     }
 
-    fn draw_view_menu(&self, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn draw_view_menu(&self, cx: &mut Context<Self>) -> Div {
         let this = cx.entity();
         let (view, kept) = (self.view, self.kept.clone());
         let todos = Workspace::of(cx).has("todos");
+        let follows = self.within.is_none();
         let label = cx.text(&format!("calendar.view.{}", view.name()));
         div().relative().named("views").child(
             small_button("views")
@@ -265,19 +267,20 @@ impl Calendar {
                         |this| this.kept.no_weekends = !this.kept.no_weekends,
                     ));
                     if todos {
-                        menu = menu
-                            .item(switch(
-                                "done",
-                                "calendar.tasks.showCompleted",
-                                !kept.no_done,
-                                |this| this.kept.no_done = !this.kept.no_done,
-                            ))
-                            .item(switch(
-                                "followed",
-                                "calendar.tasks.showFollowed",
-                                kept.followed,
-                                |this| this.kept.followed = !this.kept.followed,
-                            ));
+                        menu = menu.item(switch(
+                            "done",
+                            "calendar.tasks.showCompleted",
+                            !kept.no_done,
+                            |this| this.kept.no_done = !this.kept.no_done,
+                        ));
+                    }
+                    if todos && follows {
+                        menu = menu.item(switch(
+                            "followed",
+                            "calendar.tasks.showFollowed",
+                            kept.followed,
+                            |this| this.kept.followed = !this.kept.followed,
+                        ));
                     }
                     menu
                 }),
@@ -302,6 +305,8 @@ impl Calendar {
         if held.control
             || held.alt
             || held.platform
+            // The project has keys of its own.
+            || self.within.is_some()
             || self.float.is_some()
             || self.full.is_some()
             || window.has_focused_input(cx)

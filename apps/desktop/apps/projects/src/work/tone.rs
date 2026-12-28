@@ -134,13 +134,6 @@ pub fn bar(share: f32, color: Hsla, cx: &App) -> Div {
                 .bg(color),
         )
 }
-pub fn sign(name: &str, size: f32, ink: Hsla) -> gpui::Stateful<Div> {
-    div()
-        .id(SharedString::from(format!("sign {name}")))
-        .flex_none()
-        .size(px(size))
-        .child(symbol(name).size(px(size)).text_color(ink))
-}
 /// The arrow of what can be closed.
 pub fn chevron(is_open: bool) -> impl IntoElement {
     let sign = if is_open {

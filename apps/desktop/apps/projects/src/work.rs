@@ -366,6 +366,11 @@ impl Work {
     pub fn list(&self) -> Option<&str> {
         self.current.schedule_id.as_deref()
     }
+    /// Whether only some of it is shown.
+    pub fn is_searched(&self) -> bool {
+        let view = &self.view;
+        !(view.query.is_empty() && view.scope.is_empty() && view.filters.is_empty())
+    }
     pub fn task(&self, id: &str) -> Option<&Item> {
         self.tasks.iter().find(|task| task.id == id)
     }

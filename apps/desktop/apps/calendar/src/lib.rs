@@ -49,6 +49,7 @@ mod times;
 mod tones;
 mod turn;
 mod wide;
+mod within;
 mod words;
 
 use drag::{Drag, Ghost};
@@ -89,6 +90,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/zh-CN.json"),
     );
     desk::widgets();
+    ows_ui::surface::offer(within::draw);
     Entry {
         id: "calendar",
         name: "calendar.name",
@@ -179,6 +181,8 @@ pub struct Calendar {
     only: Option<String>,
     /// What the project of that calendar is linked with.
     linked: project::Linked,
+    /// It stands in that project.
+    within: Option<within::Within>,
     /// The occurrence a link leads to.
     marked: Option<String>,
     drawn: Drawn,
@@ -203,18 +207,25 @@ pub struct Calendar {
     /// The parts of the list that are folded.
     closed: BTreeSet<&'static str>,
     /// Tells of whom an event's description names, and takes it back.
-    _mentions: Entity<Notice>,
+    _mentions: Option<Entity<Notice>>,
     _heard: Vec<Subscription>,
     _minute: Task<()>,
 }
 
 impl Calendar {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let this = Self::with(None, window, cx);
+        // Its keys work from the start.
+        window.focus(&this.focus, cx);
+        this
+    }
+    fn with(within: Option<within::Within>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let is_within = within.is_some();
         let today = cx.clock().now().date();
         let hint = cx.text("calendar.searchPeople");
         let mine = Workspace::of(cx).me.user.id.clone();
         let met = cx.new(|cx| People::new(hint, window, cx).without([mine]));
-        let heard = vec![
+        let mut heard = vec![
             // A guest is not told of a change to an event on another person's calendar, but is notified of it.
             cx.follow(
                 &[
@@ -226,13 +237,20 @@ impl Calendar {
                 Self::read,
             ),
             cx.follow(&["todos."], Self::read_todos),
-            cx.follow(
-                &["projects.project.", "authorization.access."],
-                Self::read_linked,
-            ),
-            cx.subscribe(&met, |this, _, _: &Chosen, cx| this.read_busy(cx)),
-            cx.observe_window_activation(window, |this, window, cx| this.look(None, window, cx)),
         ];
+        // In a project that itself says what it is linked with, and the rest is not there.
+        if !is_within {
+            heard.extend([
+                cx.follow(
+                    &["projects.project.", "authorization.access."],
+                    Self::read_linked,
+                ),
+                cx.subscribe(&met, |this, _, _: &Chosen, cx| this.read_busy(cx)),
+                cx.observe_window_activation(window, |this, window, cx| {
+                    this.look(None, window, cx);
+                }),
+            ]);
+        }
         let kept = Workspace::of(cx)
             .store
             .choice(&Self::choice(cx))
@@ -255,6 +273,7 @@ impl Calendar {
             kept,
             only: None,
             linked: project::Linked::default(),
+            within,
             marked: None,
             drawn: Drawn::default(),
             places: Rc::default(),
@@ -271,14 +290,15 @@ impl Calendar {
             trouble: None,
             mirror: mirror::Mirror::new(window, cx),
             closed: BTreeSet::new(),
-            _mentions: cx.new(|cx| Notice::new("calendar", window, cx)),
+            _mentions: (!is_within).then(|| cx.new(|cx| Notice::new("calendar", window, cx))),
             _heard: heard,
             _minute: Self::every_minute(cx),
         };
+        this.begin_within(window, cx);
         this.arrange(cx);
-        this.read(cx);
-        // Its keys work from the start.
-        window.focus(&this.focus, cx);
+        if !this.is_alone(cx) {
+            this.read(cx);
+        }
         this
     }
 
@@ -334,7 +354,9 @@ impl Calendar {
     fn read(&mut self, cx: &mut Context<Self>) {
         cx.read::<CalendarList>("", CalendarListInput {}, |this, answer, cx| {
             this.calendars.take(answer);
-            this.follow_google(cx);
+            if this.within.is_none() {
+                this.follow_google(cx);
+            }
             this.read_busy(cx);
             this.arrange(cx);
         });
@@ -437,7 +459,10 @@ impl Calendar {
             .filter(|one| one.access == "freeBusy" && !self.kept.hidden.contains(&one.id))
             .map(|one| one.id.clone())
             .collect();
-        if !self.view.has_hours() || (people.is_empty() && calendars.is_empty()) {
+        if self.within.is_some()
+            || !self.view.has_hours()
+            || (people.is_empty() && calendars.is_empty())
+        {
             self.busy.clear();
             self.arrange(cx);
             return;
@@ -483,13 +508,12 @@ impl Calendar {
     fn all(&self) -> &[Shown] {
         self.events.ready().map_or(&[], Vec::as_slice)
     }
-    fn is_shown(&self, one: &Shown) -> bool {
+    fn is_shown(&self, one: &Shown, cx: &App) -> bool {
+        if let Some(project) = self.project(cx) {
+            return self.is_within(&one.it, project);
+        }
         match self.scope() {
-            Some(only) => {
-                one.it.calendar == only.id
-                    || self.linked.events.contains(&one.it.event)
-                    || self.linked.calendars.contains(&one.it.calendar)
-            }
+            Some(_) => self.is_of_project(&one.it),
             None => one.it.invited == Some(true) || !self.kept.hidden.contains(&one.it.calendar),
         }
     }
@@ -497,6 +521,10 @@ impl Calendar {
     fn is_shown_todo(&self, item: &Item, cx: &App) -> bool {
         if self.kept.no_done && item.state == "done" {
             return false;
+        }
+        let matching = self.project(cx).and_then(|one| one.matching.as_ref());
+        if let Some((items, _)) = matching {
+            return items.contains(&item.id);
         }
         if let Some(only) = self.scope() {
             return item.list == only.id || self.linked.tasks.contains(&item.id);
@@ -513,7 +541,7 @@ impl Calendar {
         let days = self.days(cx);
         let (mut things, mut placed, mut due) = (vec![], vec![], vec![]);
         for (at, one) in self.all().iter().enumerate() {
-            if self.is_shown(one) {
+            if self.is_shown(one, cx) {
                 things.push(Thing::Event(at));
                 placed.push(one.placed.clone());
             }
@@ -655,6 +683,19 @@ impl Calendar {
 
 impl Render for Calendar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.within.is_some() {
+            return div()
+                .id("calendar")
+                .key_context("Calendar")
+                .track_focus(&self.focus)
+                .on_key_down(cx.listener(Self::key))
+                .capture_any_mouse_down(cx.listener(|this, _, _, _| this.dragged = false))
+                .relative()
+                .size_full()
+                .child(self.draw_within(window, cx))
+                .named("calendar")
+                .into_any_element();
+        }
         self.go_on(window, cx);
         let paint = cx.paint();
         // Beside the list on the left the head has no room for the project in a small window.
@@ -690,6 +731,7 @@ impl Render for Calendar {
             .children(self.draw_drag(cx))
             .children(self.draw_float(window, cx))
             .named("calendar")
+            .into_any_element()
     }
 }
 
@@ -751,6 +793,7 @@ mod tests {
                 include_str!("times.rs"),
                 include_str!("turn.rs"),
                 include_str!("wide.rs"),
+                include_str!("within.rs"),
                 include_str!("words.rs"),
             ],
             &["calendar."],

@@ -163,7 +163,7 @@ impl Calendar {
         let held = Held::Event(one.it.id.clone());
         let gone = self.is_held(&held);
         // Moving one of a series asks which of them is meant: that is the form's.
-        let may_move = one.it.can_edit && !one.it.recurring;
+        let may_move = self.may_change(&one.it, cx) && !one.it.recurring;
         let answered = Answered::of(&one.it);
         let titled = row()
             .items_start()

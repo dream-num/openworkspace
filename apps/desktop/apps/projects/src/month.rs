@@ -21,10 +21,9 @@ use ows_ui::{
 use crate::{
     around::Around,
     axis::{State, between, day_of, days_of, state},
-    details,
+    days, details,
     gantt::{color_of, show},
     goal::{Goal, Record, zone},
-    rooms,
     sources::{Item, Kind, start_of},
     work::Work,
 };
@@ -265,7 +264,7 @@ impl Month {
                 move |event: &MouseDownEvent, window, cx| {
                     // As in the calendar, one click is not yet an event.
                     if event.click_count == 2 {
-                        rooms::schedule(&goal, None, Some(day), window, cx);
+                        days::plan(&goal, None, Some(day), window, cx);
                     }
                 },
             )
@@ -405,9 +404,8 @@ impl Render for Month {
         self.around.update(cx, |around, cx| around.look(during, cx));
         let items = Rc::new(self.all(cx));
         let record = self.goal.read(cx).ready();
-        let edits = record
-            .as_ref()
-            .is_some_and(|goal| goal.editable() && goal.schedule_id.is_some());
+        let edits = record.as_ref().is_some_and(|goal| goal.editable());
+        let edits = edits && days::there(&self.goal, cx);
         // A month of six weeks has less room for each.
         let tall = f32::from(ows_ui::frame::inner(window).size.height);
         let (lanes, high) = if count == 6 {

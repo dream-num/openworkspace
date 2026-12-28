@@ -10,6 +10,7 @@ mod brief;
 mod checks;
 mod communication;
 mod dashboard;
+mod days;
 mod desk;
 mod details;
 mod discussion;
@@ -492,6 +493,7 @@ mod tests {
                 include_str!("checks.rs"),
                 include_str!("communication.rs"),
                 include_str!("dashboard.rs"),
+                include_str!("days.rs"),
                 include_str!("desk.rs"),
                 include_str!("desk/draw.rs"),
                 include_str!("desk/reckon.rs"),

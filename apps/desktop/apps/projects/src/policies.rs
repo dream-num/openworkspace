@@ -384,12 +384,12 @@ impl Policies {
     fn draw_bar(&self, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let waits = self.asking || matches!(self.policies, Loaded::Waiting);
-        let label = |id: &str| small(cx.text(id), cx);
+        let over = |id: &str| small(cx.text(id), cx);
         let day = column()
             .w(px(180.))
             .flex_none()
             .gap(px(5.))
-            .child(label("projects.policies.checkAsOfLabel"))
+            .child(over("projects.policies.checkAsOfLabel"))
             .child(
                 div()
                     .relative()
@@ -400,7 +400,7 @@ impl Policies {
             .flex_1()
             .min_w(px(240.))
             .gap(px(5.))
-            .child(label("projects.policies.askLabel"))
+            .child(over("projects.policies.askLabel"))
             .child(
                 div()
                     .relative()

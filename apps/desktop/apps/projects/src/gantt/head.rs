@@ -10,7 +10,7 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use jiff::civil::{Date, Weekday};
 use ows_api::projects::project_get::{Milestone, Project};
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words,
+    MEDIUM, Named, Paints, When, Words,
     cut::cut,
     open,
     parts::{Ask, Worded, column, icon_button, quiet, row, signed, small_button, symbol},
@@ -22,7 +22,7 @@ use super::{DAYS, EVENTS, Gantt, Unscheduled, drag::Hold, draw::colors};
 use crate::{
     axis::{Axis, State, WIDTHS, days_of},
     bits::wide_button,
-    details,
+    days, details,
     goal::{Goal, Record},
     plan::milestone,
     prefs::Prefs,
@@ -477,19 +477,20 @@ fn work_of(goal: &Entity<Goal>, cx: &mut App) -> Entity<Work> {
     let prefs = cx.new(|cx| Prefs::new(&id, cx));
     cx.new(|cx| Work::new(goal.clone(), prefs, cx))
 }
-/// Opens what stands in the schedule: a task here, an event where it lives.
+/// Opens what stands in the schedule: a task, an event with what Calendar says of it, or a room to meet in.
 pub fn show(goal: &Entity<Goal>, item: &Item, window: &mut Window, cx: &mut App) {
     if item.kind == Kind::Task {
         let work = work_of(goal, cx);
         details::open(&work, &item.id, window, cx);
-    } else if let Some(to) = &item.route {
+    } else if item.kind == Kind::Event && days::there(goal, cx) {
+        let day = item.start.map(|at| cx.clock().at(at).date());
+        let day = day.unwrap_or_else(|| cx.clock().now().date());
+        let occurrence = item.route.as_ref().and_then(|to| to.get("occurrence"));
+        days::look(goal, &item.id, occurrence, day, window, cx);
+    } else if let Some(to) = item.route.as_ref().filter(|_| item.kind != Kind::Event) {
         open(to.clone(), window, cx);
     } else {
-        open(
-            Route::of(["calendar", "event", item.id.as_str()]),
-            window,
-            cx,
-        );
+        days::say_event(item, window, cx);
     }
 }
 /// Everything of one day, where the day itself has no room for it.

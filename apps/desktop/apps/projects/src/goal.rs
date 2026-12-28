@@ -3,7 +3,7 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use gpui::{Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
+use gpui::{AnyView, Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
 use jiff::tz::TimeZone;
 use ows_api::{
     Capability, Value,
@@ -278,6 +278,8 @@ pub struct Goal {
     pub busy: bool,
     /// The schedule or the graph has the whole window.
     pub wide: bool,
+    /// What Calendar asks for or shows over the project, while that is open.
+    pub over: Option<(AnyView, Subscription)>,
     pub room: Room,
     turn: usize,
     _heard: Subscription,
@@ -305,6 +307,7 @@ impl Goal {
             files: Loaded::Waiting,
             busy: false,
             wide: false,
+            over: None,
             room: Room::Whole,
             turn: 0,
             _heard: heard,

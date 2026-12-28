@@ -6,8 +6,9 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
+use jiff::civil::Date;
 use ows_ui::{
-    Loaded, Named, Paints, Words,
+    Loaded, Named, Paints, When, Words,
     parts::{
         Pressed, Worded, button, column, glyph, menu_item, quiet, row, small_button, symbol,
         waiting_rows,
@@ -16,6 +17,7 @@ use ows_ui::{
 
 use crate::{
     bits::small,
+    days::{self, Days},
     details,
     gantt::{self, Gantt, Unscheduled},
     goal::{Goal, Record},
@@ -49,6 +51,9 @@ pub struct Progressing {
     plan: Entity<Planning>,
     sources: Option<usize>,
     gantt: Entity<Gantt>,
+    /// The days of the project's calendar as Calendar draws them, or a month where there is none.
+    days: Option<Entity<Days>>,
+    day: Option<Date>,
     month: Entity<Month>,
     history: Entity<History>,
     _heard: Vec<Subscription>,
@@ -106,6 +111,8 @@ impl Progressing {
         ];
         let plan = cx.new(|cx| Planning::new(work.clone(), window, cx));
         let mut progress = Self {
+            days: None,
+            day: None,
             month: cx.new(|cx| Month::new(goal.clone(), cx).within(work.clone())),
             history: cx.new(|cx| History::new(goal.clone(), cx)),
             goal,
@@ -122,11 +129,24 @@ impl Progressing {
         progress.arrange(cx);
         progress
     }
-    /// Opens the month of a day, as a link to an event asks for it.
-    pub fn show_day(&mut self, day: jiff::civil::Date, cx: &mut Context<Self>) {
+    /// Opens a day of the calendar, as a link to an event asks for it.
+    pub fn show_day(&mut self, day: Date, cx: &mut Context<Self>) {
         self.work.update(cx, |work, cx| work.begin("calendar", cx));
+        self.day = Some(day);
+        if let Some(days) = &self.days {
+            days.update(cx, |days, cx| days.turn(day, cx));
+        }
         self.month.update(cx, |month, cx| month.turn(day, cx));
         self.arrange(cx);
+    }
+    /// The days of the calendar, once they are looked at.
+    fn prepare_days(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let work = self.work.read(cx);
+        let wanted = work.view.layout == "calendar" && days::there(&work.goal, cx);
+        if wanted && self.days.is_none() {
+            let day = self.day.unwrap_or_else(|| cx.clock().now().date());
+            self.days = Days::new(self.work.clone(), day, window, cx);
+        }
     }
     /// Gives the timeline and the month what they show now.
     fn arrange(&mut self, cx: &mut Context<Self>) {
@@ -211,13 +231,17 @@ impl Progressing {
         parts
     }
     fn draw_create(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let record = self.goal.read(cx).ready().filter(|goal| goal.editable())?;
+        self.goal.read(cx).ready().filter(|goal| goal.editable())?;
+        let work_layout = self.work.read(cx).view.layout.clone();
         let goal = self.goal.clone();
-        let planned = record.schedule_id.is_some();
+        let planned = days::there(&self.goal, cx);
+        // In the calendar an event is made for the day that is looked at.
+        let looked_at = (work_layout == "calendar").then(|| self.days.as_ref());
+        let looked_at = looked_at.flatten().map(|days| days.read(cx).day(cx));
         let meets = rooms::may(cx);
         let work = self.work.clone();
         // What is made while the timeline is open falls on the days that are looked at.
-        let on_timeline = work.read(cx).view.layout == "gantt";
+        let on_timeline = work_layout == "gantt";
         let day = on_timeline.then(|| self.gantt.read(cx).center()).flatten();
         let create = button("create")
             .primary()
@@ -252,9 +276,10 @@ impl Progressing {
                             "projects.plan.createEvent",
                             cx,
                         )
-                        .on_click(act(|goal, window, cx| {
-                            rooms::schedule(goal, None, None, window, cx);
-                        })),
+                        .on_click({
+                            let goal = goal.clone();
+                            move |_, window, cx| days::plan(&goal, None, looked_at, window, cx)
+                        }),
                     )
                 });
                 let menu = menu.item(
@@ -393,7 +418,8 @@ impl Progressing {
     }
 }
 impl Render for Progressing {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.prepare_days(window, cx);
         let Some(goal) = self.goal.read(cx).ready() else {
             return column();
         };
@@ -407,7 +433,10 @@ impl Render for Progressing {
             "board" => self.board.clone().into_any_element(),
             _ if waits => waiting_rows(4).into_any_element(),
             "gantt" => self.gantt.clone().into_any_element(),
-            "calendar" => self.month.clone().into_any_element(),
+            "calendar" => match &self.days {
+                Some(days) => days.clone().into_any_element(),
+                None => self.month.clone().into_any_element(),
+            },
             _ => self.table.clone().into_any_element(),
         };
         let cuts = slices(&self.work, cx).filter(|_| ["list", "board"].contains(&layout.as_str()));
