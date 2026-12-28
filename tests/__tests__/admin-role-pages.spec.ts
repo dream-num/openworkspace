@@ -48,7 +48,8 @@ async function memberWithRole(browser: Browser, admin: Page, role: string) {
 
 const offered = async (page: Page) => {
   await visit(page, "#/admin");
-  await expect(page.locator("nav.ad-nav a[href^='#/admin/']").first()).toBeAttached();
+  // Module links join the menu only once the role's organization settings have loaded.
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome to the Admin console" })).toBeVisible();
   return page
     .locator("nav.ad-nav a[href^='#/admin/']")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
@@ -135,12 +136,19 @@ test("a member given an admin role finds the pages the role reaches, and no othe
       // What nothing has built yet is for the organization's administrators to see.
       expect(links).not.toContain("#/admin/p/devices.endpoints");
 
+      // Keep a direct entry per role, then follow the console's hash routes in the same session.
+      const main = page.locator(".ad-main");
+      // Ignore determinate meters such as storage usage.
+      const loading = main.locator('[role="progressbar"]:not([aria-valuenow]), progress:not([value])');
+      const current = page.locator('nav.ad-nav a[aria-current="page"]');
       for (const href of links)
         await test.step(`${role} opens ${href}`, async () => {
-          await visit(page, href);
-          await expect(page.locator(".ad-main h1").first()).toBeVisible();
-          await page.waitForTimeout(400);
-          await expect(page.locator(".ad-main [role=alert]")).toHaveCount(0);
+          if (href === links[0]) await visit(page, href);
+          else await page.goto(`${PAGE}/${href}`);
+          await expect(current).toHaveAttribute("href", href);
+          await expect(main.locator("h1").first()).toBeVisible();
+          await expect(loading).toHaveCount(0);
+          await expect(main.locator("[role=alert]")).toHaveCount(0);
           if (role === "services" && href === "#/admin/p/copilot.agents") {
             await expect(page.getByRole("heading", { name: "Organization agents" })).toHaveCount(0);
           }
@@ -177,8 +185,7 @@ test("a member given an admin role finds the pages the role reaches, and no othe
             ),
           )
           .toBe(true);
-      }
-      if (role === "user_management") {
+
         // Its holder removes a member without the step that hands over files, which is Drive's to allow.
         const other = await memberWithRole(browser, hedy, "audit_reader");
         await call(hedy, "admin.role.assignment.revoke", { id: other.assignment });
@@ -211,7 +218,7 @@ test("a member given an admin role finds the pages the role reaches, and no othe
       if (role === "audit_reader") {
         await call(hedy, "admin.role.assignment.revoke", { id: holder.assignment });
         await visit(page, "#/admin");
-        await page.reload();
+        await expect(page.getByRole("alert")).toHaveText(NO_ACCESS);
         await expect(page.locator("nav.ad-nav a[href='#/admin/p/console.audit']")).toHaveCount(0);
         await visit(page, "#/admin/p/console.audit");
         await expect(page.getByRole("alert")).toHaveText(NO_ACCESS);
