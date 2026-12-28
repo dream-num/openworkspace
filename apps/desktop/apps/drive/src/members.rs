@@ -119,6 +119,7 @@ impl Managing {
             if this.may_manage() && this.colleagues.is_empty() {
                 this.read_candidates(cx);
             }
+            this.keep_rules(cx);
         });
         self.count(cx);
     }
@@ -264,14 +265,19 @@ impl Managing {
 
     fn turn_to(&mut self, part: Part, cx: &mut Context<Self>) {
         (self.part, self.said, self.problem) = (part, None, None);
-        if part == Part::Settings && self.governance.is_none() && self.may_manage() {
+        self.keep_rules(cx);
+        cx.notify();
+    }
+    /// The rules stand among the settings of whoever manages the drive. Who that is may come after the settings are
+    /// asked for.
+    fn keep_rules(&mut self, cx: &mut Context<Self>) {
+        if self.part == Part::Settings && self.governance.is_none() && self.may_manage() {
             let (id, drive) = (self.id.clone(), self.drive.clone());
             let rules = cx.new(|cx| Governance::new(id, drive, cx));
             cx.subscribe(&rules, |this, _, _: &Saved, cx| this.read(cx))
                 .detach();
             self.governance = Some(rules);
         }
-        cx.notify();
     }
 
     fn draw_member(&self, member: &Member, cx: &mut Context<Self>) -> Div {
@@ -406,7 +412,9 @@ impl Managing {
         );
         let (chosen, given) = (cx.entity(), cx.entity());
         part.child(
+            // The names of the roles are long: what finds no room goes on under the rest.
             row()
+                .flex_wrap()
                 .gap(px(8.))
                 .pt(px(12.))
                 .child(select(
@@ -433,10 +441,10 @@ impl Managing {
                         });
                     },
                 ))
-                .child(div().flex_1())
                 .child(
                     small_button("add-member")
                         .primary()
+                        .ml_auto()
                         .worded(cx.text("drive.teamDrives.addMember"))
                         .waits(self.busy || self.who.is_empty(), cx)
                         .on_click(cx.listener(|this, _, _, cx| this.add(cx)))
