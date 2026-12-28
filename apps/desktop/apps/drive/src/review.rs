@@ -2,11 +2,12 @@
 //! is bound to a version, so whoever decides says which version they saw.
 
 mod approval;
+pub mod place;
 
-use crate::{Drive, file::File};
+use crate::{Drive, content::is_shown_here, file::File};
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString,
-    Subscription, WeakEntity, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render,
+    SharedString, Subscription, WeakEntity, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, input::InputState};
 use ows_api::drive::{
@@ -24,6 +25,7 @@ use ows_ui::{
         Waits, Worded, card, chip, column, confirm, glyph, quiet, row, small_button, small_input,
         symbol, tiny_button,
     },
+    review::{Reading, Submitted},
     who::{self, Card},
 };
 use serde_json::Value;
@@ -31,6 +33,8 @@ use std::collections::HashMap;
 
 pub struct Review {
     file: File,
+    /// The one approval it is about, where it stands beside the files that belong to it.
+    only: Option<String>,
     drive: WeakEntity<Drive>,
     known: Loaded<FileVersionsOutput>,
     policy: Option<PolicyApprovalsGetOutput>,
@@ -42,6 +46,9 @@ pub struct Review {
     said: Option<Result<SharedString, SharedString>>,
     _follow: Subscription,
 }
+/// The person wants to read a file that belongs to the approval.
+pub struct Reads(pub String);
+impl EventEmitter<Reads> for Review {}
 
 impl Review {
     pub fn new(
@@ -53,6 +60,7 @@ impl Review {
         let say_reason = cx.text("drive.approvals.unlockReasonPlaceholder");
         let mut this = Self {
             file,
+            only: None,
             drive,
             known: Loaded::Waiting,
             policy: None,
@@ -74,6 +82,56 @@ impl Review {
     pub fn tell(&mut self, file: File, cx: &mut Context<Self>) {
         self.file = file;
         cx.notify();
+    }
+    /// Shows this approval alone. Its file is not managed from there, and what happened to it before is folded.
+    pub fn about(&mut self, approval: String) {
+        (self.only, self.versions_shown) = (Some(approval), false);
+    }
+    /// The approval it is about, once it is known, or why it is not.
+    fn focused(&self) -> Loaded<Option<&Approval>> {
+        match &self.known {
+            Loaded::Waiting => Loaded::Waiting,
+            Loaded::Failed(error) => Loaded::Failed(error.clone()),
+            Loaded::Ready(known) => {
+                let mut all = known.approvals.iter();
+                Loaded::Ready(all.find(|one| Some(&one.id) == self.only.as_ref()))
+            }
+        }
+    }
+    /// The files of that approval as they were submitted, its own first.
+    pub fn submitted(&self) -> Loaded<Vec<Submitted>> {
+        match (self.focused(), &self.known) {
+            (Loaded::Ready(approval), Loaded::Ready(known)) => Loaded::Ready(
+                approval
+                    .map(|approval| approval::submitted(known, approval))
+                    .unwrap_or_default(),
+            ),
+            (Loaded::Failed(error), _) => Loaded::Failed(error),
+            _ => Loaded::Waiting,
+        }
+    }
+    /// What the person decides, for the foot of the place.
+    pub fn draw_foot(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let approval = match self.focused() {
+            Loaded::Ready(approval) => approval?.clone(),
+            _ => return None,
+        };
+        (approval.can_decide == Some(true)).then(|| {
+            let what = format!(
+                "{} \u{b7} {}",
+                self.file.name,
+                tag(approval.version_number, cx)
+            );
+            column()
+                .gap(px(8.))
+                .child(
+                    div()
+                        .truncate()
+                        .font_weight(ows_ui::MEDIUM)
+                        .child(ows_ui::cut::cut(what)),
+                )
+                .child(self.draw_decision(&approval, cx))
+        })
     }
     fn read(&mut self, cx: &mut Context<Self>) {
         let id = self.file.id.clone();
@@ -200,10 +258,20 @@ impl Review {
     /// Shows a version as it was: an editor's file in its editor, and an upload in its preview.
     fn open_version(&self, version: &Version, window: &mut Window, cx: &mut Context<Self>) {
         let number = version.version_number.to_string();
-        if self.file.kind == "upload" {
+        if is_shown_here(&self.file) {
             let route =
                 Route::of(["drive", "preview", &self.file.id]).with("version", number.as_str());
             return open(route, window, cx);
+        }
+        // Only these keep each version in their editor. The address of any other shows it as it is now.
+        if !place::KEEPS.contains(&self.file.kind.as_str()) {
+            let id = self.file.id.clone();
+            let shown = vec![Submitted::new(&id, Some(version.version_number))];
+            return open(
+                Reading::of(&id, Some(id.clone()), shown).route(),
+                window,
+                cx,
+            );
         }
         let revision = (version.content_revision as i64).to_string();
         let mut route = Route::of(["file", &self.file.id])
@@ -487,7 +555,7 @@ impl Render for Review {
         let locked = self.known.ready().is_some_and(|known| known.lock.locked);
         let body = column()
             .gap(px(12.))
-            .child(self.draw_head(locked, cx))
+            .children(self.only.is_none().then(|| self.draw_head(locked, cx)))
             .children(self.said.as_ref().map(|said| match said {
                 Ok(text) => hint(text.clone(), cx).into_any_element(),
                 Err(text) => problem(text.clone(), cx).into_any_element(),
@@ -500,7 +568,8 @@ impl Render for Review {
             Loaded::Ready(known) => known,
         };
         // Those that wait for the person come first, then those that wait for others.
-        let mut approvals: Vec<&Approval> = known.approvals.iter().collect();
+        let shown = |approval: &&Approval| self.only.as_ref().is_none_or(|id| *id == approval.id);
+        let mut approvals: Vec<&Approval> = known.approvals.iter().filter(shown).collect();
         approvals.sort_by_key(|approval| match approval.status.as_str() {
             _ if approval.can_decide == Some(true) => 0,
             "pending" => 1,

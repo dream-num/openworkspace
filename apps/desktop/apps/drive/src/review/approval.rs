@@ -115,9 +115,11 @@ impl Review {
                     .iter()
                     .map(|step| draw_step(approval, step, cx)),
             )
-            .when(approval.can_decide == Some(true), |card| {
-                card.child(self.draw_decision(approval, cx))
-            })
+            // Where it stands alone, the decision is in the foot of the place.
+            .when(
+                approval.can_decide == Some(true) && self.only.is_none(),
+                |card| card.child(self.draw_decision(approval, cx)),
+            )
             .when(pending && approval.can_cancel == Some(true), |card| {
                 let id = approval.id.clone();
                 card.child(
@@ -135,51 +137,67 @@ impl Review {
             })
     }
 
-    /// The files and requests that were given with an approval. They open where they are.
+    /// The files and requests that were given with an approval. A file opens as it was submitted, beside the decision.
     pub(super) fn draw_materials(
         &self,
         known: &FileVersionsOutput,
         approval: &Approval,
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
-        let Some(detail) = known
-            .history
-            .iter()
-            .find(|event| {
-                event.event_kind == "requested"
-                    && event.approval_id.as_deref() == Some(&approval.id)
-            })
-            .and_then(|event| event.detail.as_ref())
-        else {
-            return vec![];
-        };
-        let files = texts_of(&detail["attachmentIds"]);
-        let requests = texts_of(&detail["relatedRequestIds"]);
         let drive = self.drive.upgrade();
-        let files = files.into_iter().map(|id| {
-            let found = drive
-                .as_ref()
-                .and_then(|drive| drive.read(cx).get(&id).cloned());
-            let name = found.map_or_else(|| cx.text("drive.file"), |file| file.name.into());
-            (Route::of(["file", &id]), "attach_file", name, id)
+        let drive = drive.as_ref().map(|drive| drive.read(cx));
+        // Until the list of files is there, nobody knows whether one of them is hidden from the person.
+        let listed = drive.is_some_and(|drive| drive.files().is_some());
+        let attached = submitted(known, approval).into_iter().skip(1);
+        let attached = attached.map(|one| {
+            let found = drive.and_then(|drive| drive.get(&one.file));
+            let found = found.filter(|file| file.trashed_at.is_none());
+            (found.map(|file| file.name.clone()), one)
         });
+        let attached: Vec<_> = attached.collect();
+        let files = attached.into_iter().map(|(name, one)| {
+            if name.is_none() && listed {
+                let hidden = quiet(cx.text("drive.approvals.hiddenFile"), cx);
+                return row().relative().child(hidden).named("hidden-material");
+            }
+            let mut words = name.unwrap_or_else(|| cx.text("drive.file").to_string());
+            if let Some(version) = one.version {
+                words = format!("{words} \u{b7} {}", tag(version, cx));
+            }
+            let (file, approval) = (self.file.id.clone(), approval.id.clone());
+            let id = SharedString::from(format!("material {}", one.file));
+            let button = small_button(id.clone())
+                .ghost()
+                .icon(glyph("attach_file"))
+                .worded(words)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    if this.only.is_some() {
+                        return cx.emit(Reads(one.file.clone()));
+                    }
+                    let mut reading = Reading::approval(&file, &approval);
+                    reading.at = one.file.clone();
+                    open(reading.route(), window, cx);
+                }));
+            row().child(button.named(id.to_string()))
+        });
+        let files: Vec<_> = files.collect();
         let link = cx.text("drive.approvals.relatedRequest");
-        let requests = requests
-            .into_iter()
-            .map(|id| (Route::of(["requests", &id]), "task_alt", link.clone(), id));
+        let requests = detail(known, approval).map(|detail| texts_of(&detail["relatedRequestIds"]));
+        let requests = requests.unwrap_or_default().into_iter().map(|id| {
+            let route = Route::of(["approvals", &id]);
+            row().child(
+                small_button(SharedString::from(format!("material {id}")))
+                    .ghost()
+                    .icon(glyph("task_alt"))
+                    .worded(link.clone())
+                    .on_click(move |_, window, cx| open(route.clone(), window, cx)),
+            )
+        });
+        let requests: Vec<_> = requests.collect();
         files
+            .into_iter()
             .chain(requests)
-            .map(|(route, icon, name, id)| {
-                row()
-                    .child(
-                        small_button(SharedString::from(format!("material {id}")))
-                            .ghost()
-                            .icon(glyph(icon))
-                            .worded(name)
-                            .on_click(move |_, window, cx| open(route.clone(), window, cx)),
-                    )
-                    .into_any_element()
-            })
+            .map(IntoElement::into_any_element)
             .collect()
     }
 
@@ -216,6 +234,30 @@ impl Review {
                     .child(button(false, cx)),
             )
     }
+}
+
+/// What was written down when an approval was asked for.
+fn detail<'a>(known: &'a FileVersionsOutput, approval: &Approval) -> Option<&'a Value> {
+    let asked = known.history.iter().find(|event| {
+        event.event_kind == "requested" && event.approval_id.as_deref() == Some(&approval.id)
+    });
+    asked.and_then(|event| event.detail.as_ref())
+}
+/// The file of an approval and those attached to it, each in the version that was submitted: `approvalReferences` of
+/// platform/core/src/drive-approvals.ts.
+pub(super) fn submitted(known: &FileVersionsOutput, approval: &Approval) -> Vec<Submitted> {
+    let mut all = vec![Submitted::new(
+        &known.file_id,
+        Some(approval.version_number),
+    )];
+    if let Some(detail) = detail(known, approval) {
+        let attached = texts_of(&detail["attachmentIds"]).into_iter();
+        all.extend(attached.map(|id| {
+            let version = detail["attachmentVersions"][&id].as_i64();
+            Submitted::new(id, version.filter(|version| *version > 0))
+        }));
+    }
+    all
 }
 
 fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
@@ -364,4 +406,39 @@ fn texts_of(value: &Value) -> Vec<String> {
     let all = value.as_array().into_iter().flatten();
     all.filter_map(|id| id.as_str().map(str::to_owned))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn each_file_is_read_in_the_version_that_was_submitted() {
+        let known: FileVersionsOutput = serde_json::from_value(json!({
+            "fileId": "plan", "fileName": "Plan", "fileKind": "doc", "currentVersion": 5,
+            "lock": { "fileId": "plan", "locked": false }, "versions": [],
+            "approvals": [{
+                "id": "a1", "fileId": "plan", "versionId": "v3", "versionNumber": 3,
+                "requestedBy": "ada", "mode": "parallel", "status": "pending", "resetCount": 0,
+                "steps": [], "createdAt": 1, "updatedAt": 1
+            }],
+            "history": [
+                { "id": "h0", "fileId": "plan", "approvalId": "a0", "eventKind": "requested",
+                  "detail": { "attachmentIds": ["old"] }, "createdAt": 1 },
+                { "id": "h1", "fileId": "plan", "approvalId": "a1", "eventKind": "requested",
+                  "detail": { "attachmentIds": ["photo", "sheet"], "attachmentVersions": { "photo": 2 } },
+                  "createdAt": 2 }
+            ]
+        }))
+        .unwrap();
+        let all = submitted(&known, &known.approvals[0]);
+        let expected = [
+            Submitted::new("plan", Some(3)),
+            Submitted::new("photo", Some(2)),
+            // An older request did not write it down, and the place says so.
+            Submitted::new("sheet", None),
+        ];
+        assert_eq!(all, expected);
+    }
 }
