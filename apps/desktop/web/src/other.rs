@@ -11,7 +11,7 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use futures_channel::{mpsc::UnboundedSender, oneshot};
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use gpui::Subscription;
 use gpui::{
     AnyElement, App, AppContext, Entity, FocusHandle, Focusable, Hsla, IntoElement, ParentElement,
@@ -41,6 +41,8 @@ pub(crate) struct Native {
     tell: UnboundedSender<Told>,
     #[cfg(windows)]
     _keys: [Subscription; 2],
+    #[cfg(target_os = "linux")]
+    _keys: Option<[Subscription; 2]>,
 }
 
 /// The view itself, and what holds as long as anybody here has it.
@@ -137,6 +139,8 @@ impl Native {
         let native = Self {
             #[cfg(windows)]
             _keys: crate::windows::keyboard_follows(&view, window, cx),
+            #[cfg(target_os = "linux")]
+            _keys: crate::linux::keyboard_follows(&view, window, cx),
             view,
             handle,
             tell,
@@ -296,6 +300,8 @@ impl Native {
     }
     pub fn take_keyboard(&self, window: &mut Window, cx: &mut App) {
         window.focus(&self.view.focus_handle(cx), cx);
+        #[cfg(target_os = "linux")]
+        crate::linux::hand_over(self.view.read(cx), window);
         let _ = self.view.read(cx).focus();
     }
 

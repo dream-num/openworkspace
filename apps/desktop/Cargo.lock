@@ -7044,6 +7044,7 @@ dependencies = [
  "windows 0.62.2",
  "wry",
  "x11",
+ "x11rb",
 ]
 
 [[package]]

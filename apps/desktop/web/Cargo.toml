@@ -96,12 +96,14 @@ objc2-web-kit = { version = "0.3", default-features = false, features = [
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 gpui-webview = "=1.1.0"
 wry = "0.57"
-# GDK and Xlib as `wry` has them: a view leaves its window in time, and what comes too late ends nothing.
+# GDK and Xlib as `wry` has them: a view leaves its window in time, and what comes too late ends nothing. And GPUI's own
+# connection, over which the keyboard goes to a view.
 [target.'cfg(target_os = "linux")'.dependencies]
 gdkx11 = "0.18"
 gtk = "0.18"
 webkit2gtk = { version = "2.0", features = ["v2_24"] }
 x11 = { version = "2.21", features = ["xlib"] }
+x11rb = { version = "0.13", features = ["allow-unsafe-code"] }
 [target.'cfg(windows)'.dependencies]
 raw-window-handle = "0.6"
 webview2-com = "0.39"
