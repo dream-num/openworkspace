@@ -32,6 +32,8 @@ fn begins_and_ends_a_project() {
         tour.click("found Grace Hopper");
         settle(&mut tour);
         tour.shot("form");
+        // A group would outlive the project, and has a walk of its own.
+        press(&mut tour, "project-form", "make-group");
         tour.click("confirm");
         tour.wait("section progress");
         tour.wait_gone("confirm");
