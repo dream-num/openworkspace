@@ -14,9 +14,7 @@ import type { SourcePassage } from "@open-workspace/core/knowledge";
  */
 
 export interface PdfPassagesReader {
-  read(
-    bytes: Uint8Array,
-  ): Promise<{
+  read(bytes: Uint8Array): Promise<{
     passages: SourcePassage[];
     pageCount: number;
     ocrPages: number[];

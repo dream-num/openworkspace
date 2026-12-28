@@ -6,9 +6,8 @@ import {
   followSecretary,
   secretaryMetrics,
   verifySecretaryOutputs,
-  type SecretaryStep,
-  type SecretaryTransport,
 } from "./support/secretary-harness";
+import type { SecretaryStep, SecretaryTransport } from "./support/secretary-harness";
 
 const file = { call: "write", capability: "office.document.create", outcome: "done", outputFile: "saved" };
 const run = {

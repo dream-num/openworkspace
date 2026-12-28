@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { delivery, type RunStep } from "@open-workspace/copilot-contracts";
+import { delivery } from "@open-workspace/copilot-contracts";
+import type { RunStep } from "@open-workspace/copilot-contracts";
 
 const step = (change: Partial<RunStep> = {}): RunStep => ({
   call: "first",

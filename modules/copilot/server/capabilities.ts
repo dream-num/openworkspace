@@ -18,7 +18,6 @@ import type { ExpectedFile, PromptInput, StartRun } from "@open-workspace/copilo
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import { supportsPersonalAgent } from "@open-workspace/core/call";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
-import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, errorCodes } from "@open-workspace/core/errors";
 import { knowledgePassageSchema } from "@open-workspace/core/knowledge";
 import type { WeekDay } from "@open-workspace/core/localization";

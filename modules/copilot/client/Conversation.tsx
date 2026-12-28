@@ -820,8 +820,8 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
   const { recovery } = delivery(run.state, steps);
   if (!recovery)
     return steps.some((step) => (step.retried || step.corrects) && step.outcome === "done") ? (
-      <p className="cp-note" role="status">
-        {t("copilot.recovery.recovered")}
+      <p className="cp-note">
+        <output>{t("copilot.recovery.recovered")}</output>
       </p>
     ) : null;
   const issue = recovery;
@@ -850,7 +850,7 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
     setStatus("unknown");
   }
   return (
-    <div className="cp-recovery" role="status">
+    <output className="cp-recovery">
       <strong>{t(outputs.length ? "copilot.recovery.partialSave" : "copilot.recovery.stopped")}</strong>
       <span>
         {issue.circularTotal
@@ -865,7 +865,7 @@ function RecoveryNotice({ run, steps, outputs }: { run: RunView; steps: RunStep[
         </Button>
       )}
       {status && <span>{t(`copilot.recovery.${status}`)}</span>}
-    </div>
+    </output>
   );
 }
 

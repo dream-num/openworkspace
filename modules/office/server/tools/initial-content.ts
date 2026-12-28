@@ -1,4 +1,5 @@
-import { BaseError, openBase, populateBase, previewOf as basePreview, reshapeBase, type InitialBase } from "./bases.ts";
+import { BaseError, openBase, populateBase, previewOf as basePreview, reshapeBase } from "./bases.ts";
+import type { InitialBase } from "./bases.ts";
 import { formatBriefDocument, formatBriefSheet, formatBriefSlides } from "./brief.ts";
 import { initializeChecklist } from "./checklist-sheet.ts";
 import { kinds } from "./define.ts";

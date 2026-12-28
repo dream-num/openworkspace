@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pinnedContext, samePinnedContent } from "@open-workspace/copilot-contracts";
+import {
+  pinnedContext,
+  samePinnedContent,
+  copilotRunStarted,
+  copilotSessionRemoved,
+} from "@open-workspace/copilot-contracts";
 import type { ProfileInEffect, RunEvent } from "@open-workspace/copilot-contracts";
-import { copilotRunStarted, copilotSessionRemoved } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -13,8 +17,7 @@ import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT } from "@open-workspace/core/su
 import type { TaskView } from "@open-workspace/core/task";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { defaultAgentPolicy } from "@open-workspace/server-core/agents";
-import { busDown } from "@open-workspace/server-core/bus";
-import { createBusNetwork } from "@open-workspace/server-core/bus";
+import { busDown, createBusNetwork } from "@open-workspace/server-core/bus";
 import { createRegistry } from "@open-workspace/server-core/capabilities";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
