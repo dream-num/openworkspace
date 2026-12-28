@@ -175,6 +175,13 @@ fn main() {
         // Kept here, so that the channel stays open while the client runs.
         let _links = &links;
         gpui_component::init(cx);
+        #[cfg(windows)]
+        cx.observe_new(|_: &mut Root, window, _| {
+            if let Some(handle) = window.and_then(|window| handle(window)) {
+                ows_computer::window::is_minimized_once(handle);
+            }
+        })
+        .detach();
         cx.set_app_identity(ID, NAME);
         // After the components, which would hear the clicks on the system's notifications otherwise.
         ows_shell::announce::begin(ID, NAME, cx);

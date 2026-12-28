@@ -11,6 +11,8 @@ pub mod reports;
 pub mod start_up;
 pub mod tray;
 pub mod update;
+#[cfg(windows)]
+pub mod window;
 
 pub use installed::Installed;
 
