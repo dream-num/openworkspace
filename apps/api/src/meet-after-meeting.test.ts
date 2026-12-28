@@ -251,7 +251,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const bonusDocId = (bonusDoc.body as { id: string }).id;
     assert.equal((await w.as("ada")("drive.access.grant", { id: bonusDocId, subject: { kind: "user", id: "bob" }, role: "viewer" })).status, 200);
     await scriptChat("gpt-4.1", [
-      { promptIncludes: "What is my private bonus?", text: JSON.stringify({ status: "answered", answer: "CONFIDENTIAL_PRIVATE_BONUS_42000", citations: [{ kind: "file", id: bonusDocId, title: "Bob Bonus Memo", passage: "CONFIDENTIAL_PRIVATE_BONUS_42000" }] }) },
+      { promptIncludes: "What is my private bonus?", text: JSON.stringify({ status: "answered", answer: "CONFIDENTIAL_PRIVATE_BONUS_42000", used: [1] }) },
     ]);
     const privAsk = await w.as("bob")("meet.agent.ask", {
       call: ada.call,
@@ -260,6 +260,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       files: [bonusDocId],
     });
     assert.equal(privAsk.status, 200, JSON.stringify(privAsk.body));
+    const privateAnswer = (privAsk.body as { answer: { answer: string; visibility: string } }).answer;
+    assert.equal(privateAnswer.visibility, "private");
+    assert.equal(privateAnswer.answer, "CONFIDENTIAL_PRIVATE_BONUS_42000");
     await fetch(`http://127.0.0.1:${modelStub.port}/stub/reset`, { method: "POST" });
 
     // Set agenda decisions & actions (Bob accepted aloud, Dana has an assigned action, plus an unowned action).
