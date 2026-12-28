@@ -27,7 +27,7 @@ For **prepare** and **decide** (BP55), a requester can search, favorite and reus
 
 A form that lets people choose a currency starts with the template's own if it is not US dollars, else with the organization's, which administrators set or leave to follow the format region in Admin › Account › Language and region. Where approval limits are only in another currency, it starts in that one, so that the route can be compared. If the form does not offer it, the first option is selected. A new template's amounts and a new limit for a personal agent start in it too, for programs as for people. What somebody picked, and every saved draft, template and request, keeps its currency.
 
-File attachments use the Drive port to record a version at submission. Readers need their own file access. File decisions open the shared Drive review surface, scoped to the selected request.
+File attachments use the Drive port to record a version at submission. Readers need their own file access. File decisions open the shared Drive review surface, scoped to the selected request. When the list updates after a file edit, single and batch confirmations keep the version opened in the preview. Reopen the preview to review the new version before deciding.
 
 Choose cover in a leave request, or open **Delegations** in the Approval Center. Leave cover starts only after final approval and within the chosen dates. One active or scheduled rule is supported per person. Choosing specific templates excludes Drive. Including pending work transfers eligible undecided assignments. Clear the rule to reclaim them.
 

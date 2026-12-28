@@ -153,6 +153,19 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }
   const FileReview = appById("drive")?.fileApprovalReview;
   const [fileReview, setFileReview] = useState<ApprovalHubItem>();
+  const reviewedFiles = useRef(new Map<string, ApprovalHubItem>());
+
+  function openFileReview(item: ApprovalHubItem) {
+    if (item.canDecide) reviewedFiles.current.set(item.id, item);
+    setFileReview(item);
+  }
+
+  // A live update can change the list between closing the preview and clicking Approve.
+  // Keep the confirmation and the server's version check bound to the file the reviewer opened.
+  function decisionTarget(item: ApprovalHubItem) {
+    return item.kind === "file" ? (reviewedFiles.current.get(item.id) ?? item) : item;
+  }
+
   const [newModalTemplateId, setNewModalTemplateId] = useState<string | null>(null);
   const [delegationOpen, setDelegationOpen] = useState(false);
 
@@ -351,7 +364,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }, [detailId, items]);
 
   function requestDecision(item: ApprovalHubItem, decision: "approved" | "declined") {
-    if (item.kind === "file" || item.kind === "template") setConfirm({ item, decision });
+    if (item.kind === "file" || item.kind === "template") setConfirm({ item: decisionTarget(item), decision });
     else void quickDecide(item, decision);
   }
 
@@ -913,12 +926,12 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                               type="checkbox"
                               aria-label={item.title}
                               disabled={!!busyId}
-                              checked={selected.includes(item)}
+                              checked={selected.some((entry) => entry.id === item.id)}
                               onChange={(event) =>
                                 select(
                                   event.target.checked
-                                    ? [...selected, item]
-                                    : selected.filter((entry) => entry !== item),
+                                    ? [...selected, decisionTarget(item)]
+                                    : selected.filter((entry) => entry.id !== item.id),
                                 )
                               }
                             />
@@ -945,7 +958,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                                   !event.shiftKey
                                 ) {
                                   event.preventDefault();
-                                  setFileReview(item);
+                                  openFileReview(item);
                                 }
                               }}
                             >
@@ -991,7 +1004,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                                 if (!FileReview || !item.fileId || event.metaKey || event.ctrlKey || event.shiftKey)
                                   return;
                                 event.preventDefault();
-                                setFileReview(item);
+                                openFileReview(item);
                               }}
                             >
                               {t("approvals.action.reviewFile")}
