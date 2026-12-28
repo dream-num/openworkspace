@@ -113,11 +113,12 @@ impl Links {
         } else {
             "projects.links.unlinkProject"
         };
-        confirm(
-            cx.text_with("projects.links.unlink", &[("name", name.into())]),
+        let title = cx.text_with("projects.links.unlink", &[("name", name.into())]);
+        let ask = Ask::new(title, cx.text("projects.links.remove"));
+        let mut ask = ask.width(440.).keeps(cx.text("projects.links.keep"));
+        ask.danger = true;
+        ask.sure(
             cx.text(lead),
-            cx.text("projects.links.remove"),
-            true,
             move |window, cx| goal.update(cx, |goal, cx| goal.unlink(&one.binding, window, cx)),
             window,
             cx,

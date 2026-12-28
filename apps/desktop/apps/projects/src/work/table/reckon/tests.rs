@@ -49,12 +49,12 @@ fn columns(pinned: usize) -> Vec<Column> {
 fn the_title_takes_the_room_that_is_left() {
     let model = model(&[], vec![]);
     let wide = Columns::new(&columns(0), &model, true, 1600.);
-    // 184 + 200 + 128 + 128 + 144, and 40 for the column that adds one.
-    assert_eq!(wide.edges[0], 1600. - 824.);
+    // 184 + 212 + 128 + 128 + 144, and 40 for the column that adds one.
+    assert_eq!(wide.edges[0], 1600. - 836.);
     assert_eq!(wide.total, 1600.);
     assert!(!wide.is_divided);
     let close = Columns::new(&columns(0), &model, true, 900.);
-    assert_eq!((close.edges[0], close.total), (296., 1120.));
+    assert_eq!((close.edges[0], close.total), (296., 1132.));
     assert!(close.is_divided);
 }
 #[test]
@@ -64,7 +64,7 @@ fn a_narrow_window_lets_go_of_columns_that_would_stay() {
     assert_eq!((of(1700.).limit, of(1700.).frozen), (5, 3));
     // Beside what stays, 200 are left to scroll in.
     assert_eq!((of(900.).limit, of(900.).frozen), (2, 2));
-    assert_eq!(of(900.).boundary(), 296. + 184. + 200.);
+    assert_eq!(of(900.).boundary(), 296. + 184. + 212.);
     assert_eq!((of(700.).limit, of(700.).frozen), (0, 0));
     assert_eq!(of(700.).boundary(), 0.);
 }
@@ -87,7 +87,7 @@ fn the_edge_goes_to_the_nearest_column() {
     let columns = Columns::new(&columns(0), &model, true, 1100.);
     assert_eq!(columns.frozen_at(300.), 0);
     assert_eq!(columns.frozen_at(296. + 93.), 1);
-    assert_eq!(columns.frozen_at(296. + 184. + 101.), 2);
+    assert_eq!(columns.frozen_at(296. + 184. + 107.), 2);
 }
 
 /// The lines of one list, with what each is and how high it is.

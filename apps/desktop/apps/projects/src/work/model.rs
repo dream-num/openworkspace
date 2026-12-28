@@ -166,7 +166,8 @@ pub fn width_of(column: &Column, field: Option<&Field>) -> f32 {
         _ => {}
     }
     match column.field.as_str() {
-        "due" => 200.,
+        // The page has 200. The letters of the system are a little wider, and a day with its hours has to fit.
+        "due" => 212.,
         "owner" => 184.,
         "state" | "priority" => 128.,
         "stage" => 144.,

@@ -442,6 +442,7 @@ impl WorkTable {
             && work.group() != "state"
             && (work.view.sorts.is_empty() || !work.group().is_empty());
         let handle = can_move.then(|| {
+            use ows_ui::tip::Tip;
             let moves = Moves {
                 id: item.id.clone(),
                 title: item.title.clone().into(),
@@ -452,6 +453,7 @@ impl WorkTable {
                 .invisible()
                 .group_hover("row", |handle| handle.visible())
                 .cursor_grab()
+                .tip(label("moveRow", cx))
                 .child(symbol("drag_indicator").size(px(16.)))
                 .when(!work.is_busy(cx), |handle| {
                     handle.on_drag(moves, |moves, _, _, cx| {

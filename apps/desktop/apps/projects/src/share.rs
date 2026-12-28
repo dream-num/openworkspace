@@ -253,11 +253,12 @@ impl Share {
         let view = cx.entity();
         let subject = json!(grant.subject);
         let published = grant.progress_only.unwrap_or(false);
-        confirm(
-            cx.text("projects.head.remove"),
+        let remove = cx.text("projects.head.remove");
+        let ask = Ask::new(remove.clone(), remove).width(440.);
+        let mut ask = ask.keeps(cx.text("projects.head.maintain"));
+        ask.danger = true;
+        ask.sure(
             format!("{name}\n{}", cx.text("projects.head.revoke")),
-            cx.text("projects.head.remove"),
-            true,
             move |window, cx| {
                 view.update(cx, |this, cx| {
                     this.change(subject.clone(), None, published, window, cx);

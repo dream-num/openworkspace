@@ -1177,7 +1177,7 @@ pub fn confirm(
 ) {
     let mut ask = Ask::new(title, action).width(440.);
     ask.danger = danger;
-    ask.sure(lead.into(), Rc::new(then), window, cx);
+    ask.sure(lead, then, window, cx);
 }
 
 /// A dialog that asks for something: a title, what is asked, and a button that does it beside Cancel. Enter does it
@@ -1187,6 +1187,8 @@ pub struct Ask {
     pub action: SharedString,
     /// What its button says once more is known, as how many it reaches.
     says: Option<Says>,
+    /// What the button beside its action says instead of "Cancel", as "Keep linked".
+    keeps: Option<SharedString>,
     /// What stands before the word on its button, where the page has something there.
     pub icon: Option<&'static str>,
     pub width: f32,
@@ -1218,6 +1220,7 @@ impl Ask {
             title: title.into(),
             action: action.into(),
             says: None,
+            keeps: None,
             icon: None,
             width: 480.,
             danger: false,
@@ -1240,6 +1243,11 @@ impl Ask {
     /// The button says something else as what is written changes.
     pub fn says(mut self, says: impl Fn(&App) -> SharedString + 'static) -> Self {
         self.says = Some(Box::new(says));
+        self
+    }
+    /// The way back says what stays as it is.
+    pub fn keeps(mut self, words: impl Into<SharedString>) -> Self {
+        self.keeps = Some(words.into());
         self
     }
     /// For what reaches others: Enter does not do it, and Cancel has the focus.
@@ -1309,7 +1317,14 @@ impl Ask {
     }
 
     /// Asks whether something is to be done, and does it.
-    fn sure(self, lead: SharedString, then: Then, window: &mut Window, cx: &mut App) {
+    pub fn sure(
+        self,
+        lead: impl Into<SharedString>,
+        then: impl Fn(&mut Window, &mut App) + 'static,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let (lead, then): (_, Then) = (lead.into(), Rc::new(then));
         self.open(
             move |_, _| div().child(lead.clone()).into_any_element(),
             move |window, cx| {
@@ -1324,7 +1339,7 @@ impl Ask {
     }
 
     fn show(self, body: Body, then: Rc<Agreed>, window: &mut Window, cx: &mut App) {
-        let cancel = cx.text("ui.cancel");
+        let cancel = self.keeps.clone().unwrap_or_else(|| cx.text("ui.cancel"));
         window.open_dialog(cx, move |dialog, window, cx| {
             let (entered, clicked) = (then.clone(), then.clone());
             let (left, escaped) = (self.unsaved.clone(), self.unsaved.clone());

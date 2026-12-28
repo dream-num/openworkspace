@@ -258,9 +258,10 @@ pub fn summary(
     items: &[&crate::sources::Item],
     is_done_only: bool,
     cx: &App,
-) -> Option<gpui::Div> {
+) -> Option<gpui::Stateful<gpui::Div>> {
     use super::{cells::number, model, tone::bar};
     use crate::sources::Kind;
+    use ows_ui::{Words, tip::Tip};
     let paint = cx.paint();
     let tasks = items.iter().filter(|item| item.kind == Kind::Task);
     let tasks = tasks.copied().collect::<Vec<_>>();
@@ -268,6 +269,7 @@ pub fn summary(
         return None;
     }
     let line = row()
+        .id(SharedString::from(format!("summary {}", tasks[0].id)))
         .gap(px(8.))
         .text_size(px(12.))
         .text_color(paint.on_surface_variant);
@@ -292,9 +294,11 @@ pub fn summary(
     }
     let done = tasks.iter().filter(|item| item.status == "done").count();
     let share = done as f32 / tasks.len() as f32;
-    Some(
-        line.child(bar(share, paint.success, cx).w(px(72.)))
-            .child(format!("{done}/{}", tasks.len()))
-            .child(format!("{}%", (share * 100.).round())),
-    )
+    let told = [("done", done.into()), ("total", tasks.len().into())];
+    let line = line
+        .tip(cx.text_with("projects.work.groupCount", &told))
+        .child(bar(share, paint.success, cx).w(px(72.)))
+        .child(format!("{done}/{}", tasks.len()))
+        .child(format!("{}%", (share * 100.).round()));
+    Some(line)
 }
