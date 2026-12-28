@@ -305,11 +305,17 @@ test.describe("CHAT-175: the message style", () => {
     }
   });
 
-  /** Another window of the same person, who is signed in in both. */
-  const another = async (browser: Browser, page: Page) =>
-    (
-      await browser.newContext({ storageState: await page.context().storageState(), viewport: page.viewportSize() })
-    ).newPage();
+  /**
+   * Another window of the same person, who is signed in in both. A message that was not read in time puts a notice over
+   * the page, and is put away as a person would before going on.
+   */
+  const another = async (browser: Browser, page: Page) => {
+    const state = { storageState: await page.context().storageState(), viewport: page.viewportSize() };
+    const opened = await (await browser.newContext(state)).newPage();
+    const close = opened.getByTestId("attention-card").locator(".nt-at-card-close").first();
+    await opened.addLocatorHandler(close, () => close.click());
+    return opened;
+  };
 
   test("a choice holds at once, in Chat's settings, personal settings and every open page", async ({ browser }) => {
     test.setTimeout(60_000);
