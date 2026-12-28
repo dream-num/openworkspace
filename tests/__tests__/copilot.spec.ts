@@ -2,22 +2,22 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { expectReadableHover } from "./support/contrast";
-import { deviceVoices, voiceFixture } from "./support/device-voices";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { fullscreenIcon } from "./support/fullscreen";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { synthesizedMicrophone } from "./support/microphone";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { clickOnceWhilePending } from "./support/pending-action";
+import { expectReadableHover } from "../support/contrast";
+import { deviceVoices, voiceFixture } from "../support/device-voices";
+import { turnOff, turnOnWithDefaults } from "../support/features";
+import { fullscreenIcon } from "../support/fullscreen";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { synthesizedMicrophone } from "../support/microphone";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { clickOnceWhilePending } from "../support/pending-action";
 import {
   checkSecretaryDelivery,
   followSecretary,
   startSecretary,
   verifySecretaryOutputs,
-} from "./support/secretary-harness";
-import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
-import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext } from "./support/workspace";
+} from "../support/secretary-harness";
+import { SPEECH_KEY, startSpeechStub } from "../support/speech-stub.mjs";
+import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext } from "../support/workspace";
 
 /*
  * Copilot in the page (C1): the button in every header opens the panel on the right, as Gemini's side panel does; the

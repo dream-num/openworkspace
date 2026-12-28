@@ -1,12 +1,12 @@
 import { writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { deviceVoices, voiceFixture } from "./support/device-voices";
-import { turnOnWithDefaults } from "./support/features";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run";
-import { CLIENT_ID, CLIENT_SECRET, startMcpService } from "./support/mcp-service.mjs";
-import { synthesizedMicrophone } from "./support/microphone";
-import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
+import { deviceVoices, voiceFixture } from "../support/device-voices";
+import { turnOnWithDefaults } from "../support/features";
+import { CORE, freshServer, makeAdministrator } from "../support/first-run";
+import { CLIENT_ID, CLIENT_SECRET, startMcpService } from "../support/mcp-service.mjs";
+import { synthesizedMicrophone } from "../support/microphone";
+import { startModelStub, STUB_KEY } from "../support/model-stub.mjs";
 
 async function openSources(container: Locator, section = "Connectors") {
   await expect(container.getByRole("button", { name: "Sources", exact: true })).toHaveCount(0);
