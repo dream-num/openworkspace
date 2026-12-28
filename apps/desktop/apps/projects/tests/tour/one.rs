@@ -276,9 +276,14 @@ fn only_looks() {
             ("review", &["write-review"]),
         ] {
             section(&mut tour, section_);
+            if tour.sees("show-rooms") {
+                tour.click("show-rooms");
+                settle(&mut tour);
+            }
             tour.shot(section_);
+            let all = all_of(&mut tour, &format!("project {section_}"));
             for name in withheld {
-                assert!(!tour.sees(name), "{section_} offers {name}");
+                assert!(!all.contains(*name), "{section_} offers {name}");
             }
         }
         tour.click("project-more");
@@ -287,5 +292,68 @@ fn only_looks() {
         tour.shot("menu");
         assert!(!tour.sees("edit-project") && !tour.sees("archive-project"));
         tour.keys("escape");
+    }
+}
+
+/// Whoever works in a project of somebody else adds to all of it, and leaves its head and its people to the owner.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn works_with_the_owner() {
+    for (look, language) in LOOKS {
+        let Some(mut tour) = as_another("projects-helper", look, language) else {
+            return;
+        };
+        let me = tour.update(|_, cx| ows_ui::Workspace::of(cx).me.user.id.clone());
+        let own = Evening::new("Tour helper");
+        let id = own.id.as_str();
+        let people = json!([{ "userId": me, "role": "contributor" }]);
+        let input = json!({ "projectId": id, "participants": people });
+        call("projects.project.participants.set", &input);
+        go(&mut tour, Route::of(["projects"]));
+        opened(&mut tour, id);
+        for (section_, offered, withheld) in [
+            ("overview", &["add-file"][..], &["share-progress"][..]),
+            ("communication", &["link-chat", "link-meeting"], &[]),
+            ("people", &[], &["add-person", "make-group", "link-group"]),
+            ("approvals", &["start-request", "link-request"], &[]),
+            ("related", &["link-more"], &[]),
+            ("review", &["write-review"], &[]),
+        ] {
+            section(&mut tour, section_);
+            if tour.sees("show-rooms") {
+                tour.click("show-rooms");
+                settle(&mut tour);
+            }
+            tour.shot(section_);
+            let all = all_of(&mut tour, &format!("project {section_}"));
+            for name in offered {
+                assert!(all.contains(*name), "{section_} lacks {name}: {all:?}");
+            }
+            for name in withheld {
+                assert!(!all.contains(*name), "{section_} offers {name}");
+            }
+        }
+        tour.click("project-more");
+        tour.wait("make-report");
+        settle(&mut tour);
+        tour.shot("menu");
+        for name in ["edit-project", "archive-project", "copy-project-link"] {
+            assert!(!tour.sees(name), "the menu offers {name}");
+        }
+        tour.keys("escape");
+
+        // A task that is written there is one of the project for everybody.
+        section(&mut tour, "progress");
+        let add = tour.first("add-to ").unwrap_or("add-first".into());
+        tour.click(&add);
+        tour.wait("making");
+        settle(&mut tour);
+        tour.write("Hang the lanterns");
+        tour.keys("enter");
+        tour.wait("open Hang the lanterns");
+        settle(&mut tour);
+        tour.shot("added");
+        let goal = call("projects.project.get", &json!({ "projectId": id }));
+        assert!(goal.to_string().contains("Hang the lanterns"));
     }
 }
