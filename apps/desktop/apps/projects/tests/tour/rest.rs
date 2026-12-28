@@ -24,6 +24,7 @@ fn steers_the_schedule() {
         tour.wait("evidence");
         settle(&mut tour);
         tour.shot("connections");
+        close_evidence(&mut tour);
 
         section(&mut tour, "progress");
         tour.click("view-gantt");
@@ -87,20 +88,17 @@ fn talks_and_meets() {
         section(&mut tour, "communication");
         settle(&mut tour);
         tour.shot("communication");
-        tour.click("meet-now");
-        opens(&mut tour, "room-title");
-        tour.shot("meet");
-        tour.keys("escape");
-        settle(&mut tour);
+        show_rooms(&mut tour);
         tour.click("link-meeting");
         opens(&mut tour, "find-offer");
         settle(&mut tour);
         tour.shot("meetings");
         tour.keys("escape");
         settle(&mut tour);
-        let chat = first(&mut tour, "unlink ");
-        tour.click(&chat);
+        let chat = first(&mut tour, "channel ");
+        tour.click(&chat.replacen("channel", "more", 1));
         settle(&mut tour);
+        tour.click(&chat.replacen("channel", "unlink", 1));
         tour.wait_gone(&chat);
         tour.shot("unlinked");
         act(&mut tour, "archive-project");

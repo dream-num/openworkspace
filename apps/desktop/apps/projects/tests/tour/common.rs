@@ -155,6 +155,35 @@ pub fn section(tour: &mut Tour, name: &str) {
     settle(tour);
 }
 
+/// Shows the chats and meetings of a project, which fold into one line where there is no room beside the talk.
+pub fn show_rooms(tour: &mut Tour) {
+    if tour.sees("show-rooms") && !tour.sees("link-chat") {
+        tour.click("show-rooms");
+        settle(tour);
+    }
+}
+/// Opens the graph as a map, which a narrow one shows as a list first.
+pub fn map(tour: &mut Tour) {
+    section(tour, "graph");
+    tour.wait("graph-map");
+    tour.click("graph-map");
+    settle(tour);
+}
+/// Shows the filters of the graph, which a narrow one keeps behind a button.
+pub fn filters(tour: &mut Tour) {
+    if tour.sees("graph-filters") && !tour.sees("mode-every") && !tour.sees("graph-common") {
+        tour.click("graph-filters");
+        settle(tour);
+    }
+}
+/// Puts away what is known of a thing in the graph, where it lies over the map for want of room beside it.
+pub fn close_evidence(tour: &mut Tour) {
+    if tour.sees("evidence-over") {
+        tour.keys("escape");
+        tour.wait_gone("evidence-over");
+        settle(tour);
+    }
+}
 /// Begins a project and waits until it is open.
 pub fn fresh(tour: &mut Tour, words: &str) -> String {
     let title = of_now(words);

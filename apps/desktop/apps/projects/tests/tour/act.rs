@@ -39,7 +39,7 @@ fn begins_and_ends_a_project() {
         settle(&mut tour);
         tour.shot("begun");
 
-        tour.click("edit-project");
+        act(&mut tour, "edit-project");
         opens(&mut tour, "project-name");
         reach(&mut tour, "project-form", "project-criteria");
         tour.click("project-criteria");
@@ -65,7 +65,6 @@ fn begins_and_ends_a_project() {
             tour.shot("reopen");
             tour.click("confirm");
         }
-        tour.wait("edit-project");
         act_then(&mut tour, "archive-project");
         agree(&mut tour);
         tour.wait_gone("confirm");

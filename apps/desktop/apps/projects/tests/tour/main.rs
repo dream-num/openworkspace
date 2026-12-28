@@ -14,6 +14,7 @@ mod look;
 mod made;
 mod model;
 mod odds;
+mod one;
 mod plan;
 mod rare;
 mod rest;

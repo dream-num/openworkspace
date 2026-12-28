@@ -37,13 +37,14 @@ fn says_that_nothing_answers() {
         tour.keys("escape");
         tour.wait_gone("share-person");
         section(&mut tour, "communication");
+        show_rooms(&mut tour);
         cut(&mut tour, &relay);
         tour.click("link-chat");
-        again(&mut tour, &relay, "to-link", "confirm");
+        again(&mut tour, &relay, "to-link", "find-offer");
         tour.keys("escape");
-        tour.wait_gone("confirm");
+        tour.wait_gone("find-offer");
 
-        section(&mut tour, "graph");
+        map(&mut tour);
         cut(&mut tour, &relay);
         tour.click("compare-projects");
         again(&mut tour, &relay, "to-compare", "compare with Atlas site");
@@ -55,6 +56,7 @@ fn says_that_nothing_answers() {
         relay.mend();
         tour.click("graph-again");
         tour.wait_gone("graph-again");
+        filters(&mut tour);
         tour.wait("graph-common");
         settle(&mut tour);
         tour.shot("compared-after-all");

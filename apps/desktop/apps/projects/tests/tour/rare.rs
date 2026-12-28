@@ -151,7 +151,8 @@ fn turns_pages() {
         tour.wait_gone("task-open");
 
         // A tangle is told in sums first.
-        section(&mut tour, "graph");
+        map(&mut tour);
+        filters(&mut tour);
         let sum = first(&mut tour, "sum ");
         settle(&mut tour);
         tour.shot("sums");
