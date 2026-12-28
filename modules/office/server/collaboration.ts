@@ -254,7 +254,6 @@ export interface CollaborationOptions {
   baseRecordLocks?: () => BaseRecordLocks | undefined;
   /** Authoritative locked Base record IDs from Approvals reporting sync (BP55 B.6). */
   approvalRecordLocks?: () => BaseRecordLocks | undefined;
-  snapshotSaved?: PassageSources["snapshotSaved"];
   /** Optional organization-branded initial snapshot builder for newly opened blank documents (BP30, DOCM-003). */
   brandedBlank?: (workspace: string, kind: string, id: string, name: string) => Promise<unknown | undefined>;
   /** BP65 (W.1/W.2): clears inline AI text marks on human edits and logs AI-authored document comments. */
@@ -1396,9 +1395,6 @@ export function setUpCollaboration(options: CollaborationOptions) {
           // A mirror already announces files.file.saved. A read-only open has no Drive event.
           await options.nativeOpened?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         }
-        // Even an unchanged first open switches the search source from Drive
-        // content to a native revision. No edit event follows a read-only open.
-        await options.snapshotSaved?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         return { type: made.type, revision: result.headRevision };
       })().finally(() => opening.delete(key));
       opening.set(key, pending);

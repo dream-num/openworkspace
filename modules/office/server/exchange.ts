@@ -565,7 +565,6 @@ export const exchange: ServerModule = {
       toolChanges: events && tasks ? toolChanges(storage.database, events, tasks) : undefined,
       runtime,
       log: (error) => app.log.error(error),
-      snapshotSaved: snapshots,
       reviewHolds: holds,
       ...(pipeline ? { pipeline } : {}),
       presentations: () => services.find(CALL_PRESENTATIONS),

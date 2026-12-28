@@ -256,6 +256,14 @@ for (const engine of ["sqlite", "postgres"] as const)
     const opened = await site.call("POST", routes.fileUnit(id), { initial }, ada);
     assert.equal(opened.status, 200);
     const first = await find(id, "Revenue", "chart");
+    // Opening the native revision must not leave a full rebuild racing the first edit.
+    const jobs = await site.database.work.tasks.list({ workspace: "default", queue: "knowledge.index", limit: 100 });
+    assert.ok(
+      !jobs.some((job) => {
+        const input = job.input as { id?: string; rebuild?: boolean };
+        return input?.id === id && input.rebuild;
+      }),
+    );
     const reader = sources.canonical!("sheet")! as Required<CanonicalPassages>;
     const headsBefore = await reader.revisions("default", [id, "missing", id]);
     assert.deepEqual(headsBefore, await reader.revisions("default", [id]));
