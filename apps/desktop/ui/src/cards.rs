@@ -94,9 +94,12 @@ pub fn lines(lines: Parts, cx: &App) -> Div {
         .child(column().id(here).w_full().children(lines))
 }
 
-/// The same as a card of their own, for a page whose ground they would lie on otherwise.
+/// The same as a card of their own, for a page whose ground they would lie on otherwise. Without any there is no card.
 #[track_caller]
 pub fn listed(rows: Parts, cx: &App) -> Div {
+    if rows.is_empty() {
+        return div();
+    }
     card(cx)
         .w_full()
         .px(px(16.))
