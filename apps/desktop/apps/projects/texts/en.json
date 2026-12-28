@@ -343,6 +343,7 @@
   "projects.head.slideHint": "Present at a meeting",
   "projects.head.template": "AI is not configured. The report will use a template and the records you can access.",
   "projects.head.templateResult": "Created from project records using a template.",
+  "projects.history.empty": "No changes yet",
   "projects.latest": "View latest",
   "projects.latestSide": "Latest version",
   "projects.link": "Add to project",

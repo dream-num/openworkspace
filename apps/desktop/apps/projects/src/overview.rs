@@ -22,7 +22,7 @@ use crate::{
     brief::Brief,
     checks::Checks,
     dashboard::change,
-    facts::{open_tasks, requests},
+    facts::{Seen, facts, open_tasks, requests},
     goal::{Goal, Record, Request, follow, name_of, role_text},
     materials::Materials,
     plan,
@@ -30,6 +30,7 @@ use crate::{
     report,
     sources::{Item, Kind, dated, ms},
     talk::Talk,
+    updates::Updates,
 };
 
 const DAY: i64 = 86_400_000;
@@ -67,6 +68,7 @@ pub struct Overview {
     materials: Entity<Materials>,
     reminders: Entity<Reminders>,
     talk: Entity<Talk>,
+    updates: Entity<Updates>,
     reports: Loaded<Vec<Report>>,
     /// Which tasks are listed under the counts.
     state: Option<State>,
@@ -79,7 +81,10 @@ impl Overview {
     pub fn new(goal: Entity<Goal>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let reminders = cx.new(|cx| Reminders::new(goal.clone(), cx));
         let heard = [
-            cx.observe(&goal, |_, _, cx| cx.notify()),
+            cx.observe(&goal, |this: &mut Self, _, cx| {
+                this.warn(cx);
+                cx.notify();
+            }),
             cx.observe(&reminders, |_, _, cx| cx.notify()),
             follow(&goal, cx, Self::read),
         ];
@@ -88,6 +93,7 @@ impl Overview {
             checks: cx.new(|cx| Checks::new(goal.clone(), cx)),
             materials: cx.new(|cx| Materials::new(goal.clone(), cx)),
             talk: cx.new(|cx| Talk::new(goal.clone(), window, cx)),
+            updates: cx.new(|cx| Updates::new(goal.clone(), window, cx)),
             reminders,
             goal,
             reports: Loaded::Waiting,
@@ -97,7 +103,35 @@ impl Overview {
             _heard: heard,
         };
         overview.read(cx);
+        overview.warn(cx);
         overview
+    }
+    /// Tells the progress what stands out as a risk, which a manager sees before they share an update.
+    fn warn(&mut self, cx: &mut Context<Self>) {
+        let goal = self.goal.read(cx);
+        let Some(record) = goal.ready() else { return };
+        let (now, asked) = (cx.clock().now(), goal.asked.ready().cloned());
+        let ready = asked.is_some() && matches!(goal.rows, Loaded::Ready(_));
+        let seen = Seen {
+            goal: &record,
+            tasks: &goal.tasks(cx),
+            asked: &asked.unwrap_or_default(),
+            files: &[],
+            now: now.timestamp().as_millisecond(),
+            today: now.date(),
+            zone: &cx.clock().zone,
+            looked: 0,
+        };
+        let risk = facts(&seen).into_iter().find(|fact| fact.kind == "risk");
+        let risk = risk.map(|fact| {
+            let said = [
+                ("title", fact.title.as_str().into()),
+                ("after", fact.after.as_str().into()),
+            ];
+            cx.text_with(fact.text, &said)
+        });
+        self.updates
+            .update(cx, |updates, cx| updates.warn(risk, ready, cx));
     }
     fn read(&mut self, cx: &mut Context<Self>) {
         let input = api::ProjectReportListInput {
@@ -778,6 +812,7 @@ impl Render for Overview {
             .children(hidden)
             .children(plan::summary(&goal, &tasks, edit, cx))
             .child(first)
+            .child(self.updates.clone())
             .child(line().child(left).child(right))
     }
 }

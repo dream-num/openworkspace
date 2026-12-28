@@ -11,17 +11,22 @@ mod communication;
 mod dashboard;
 mod desk;
 mod details;
+mod discussion;
 mod excerpt;
 mod extras;
 mod facts;
 mod files;
 mod focus;
+mod fold;
+mod follow;
 mod form;
 mod gantt;
 mod goal;
 mod graph;
 mod groups;
+mod handoff;
 mod history;
+mod intake;
 mod link;
 mod links;
 mod list;
@@ -30,7 +35,6 @@ mod materials;
 mod month;
 mod one;
 mod overview;
-mod pick_task;
 mod plan;
 mod policies;
 mod portfolio;
@@ -42,13 +46,16 @@ mod reminders;
 mod report;
 mod review;
 mod rooms;
+mod rules;
 mod share;
 mod sources;
 mod span;
+mod suggestions;
 mod talk;
 mod task;
 mod team;
 mod template;
+mod updates;
 mod work;
 
 use focus::Focus;
@@ -475,25 +482,35 @@ mod tests {
                 include_str!("checks.rs"),
                 include_str!("communication.rs"),
                 include_str!("dashboard.rs"),
-                include_str!("details.rs"),
                 include_str!("desk.rs"),
                 include_str!("desk/draw.rs"),
                 include_str!("desk/reckon.rs"),
                 include_str!("desk/time.rs"),
+                include_str!("details.rs"),
+                include_str!("details/history.rs"),
+                include_str!("details/properties.rs"),
+                include_str!("details/related.rs"),
+                include_str!("details/timing.rs"),
+                include_str!("discussion.rs"),
                 include_str!("extras.rs"),
                 include_str!("facts.rs"),
                 include_str!("files.rs"),
                 include_str!("focus.rs"),
+                include_str!("fold.rs"),
+                include_str!("follow.rs"),
                 include_str!("form.rs"),
                 include_str!("gantt.rs"),
                 include_str!("gantt/draw.rs"),
                 include_str!("gantt/head.rs"),
                 include_str!("goal.rs"),
                 include_str!("graph.rs"),
-                include_str!("graph/tools.rs"),
                 include_str!("graph/side.rs"),
+                include_str!("graph/tools.rs"),
                 include_str!("groups.rs"),
+                include_str!("handoff.rs"),
                 include_str!("history.rs"),
+                include_str!("intake.rs"),
+                include_str!("intake/proposal.rs"),
                 include_str!("link.rs"),
                 include_str!("links.rs"),
                 include_str!("list.rs"),
@@ -502,8 +519,9 @@ mod tests {
                 include_str!("month.rs"),
                 include_str!("one.rs"),
                 include_str!("overview.rs"),
-                include_str!("pick_task.rs"),
                 include_str!("plan.rs"),
+                include_str!("plan/links.rs"),
+                include_str!("plan/milestone.rs"),
                 include_str!("policies.rs"),
                 include_str!("portfolio.rs"),
                 include_str!("prefs.rs"),
@@ -514,16 +532,20 @@ mod tests {
                 include_str!("report.rs"),
                 include_str!("review.rs"),
                 include_str!("rooms.rs"),
+                include_str!("rules.rs"),
                 include_str!("share.rs"),
                 include_str!("sources.rs"),
                 include_str!("sources/offered.rs"),
                 include_str!("span.rs"),
+                include_str!("suggestions.rs"),
+                include_str!("suggestions/weekly.rs"),
                 include_str!("talk.rs"),
                 include_str!("task.rs"),
-                include_str!("task/timing.rs"),
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
                 include_str!("template.rs"),
+                include_str!("updates.rs"),
+                include_str!("updates/facts.rs"),
                 include_str!("work.rs"),
                 include_str!("work/board.rs"),
                 include_str!("work/board/card.rs"),

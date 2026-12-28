@@ -1,20 +1,23 @@
 //! From when until when: two days and two times. Moving the beginning keeps how long it takes.
 
 use gpui::{
-    Context, Entity, EventEmitter, IntoElement, Render, Subscription, Window, div, prelude::*, px,
+    App, Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window,
+    div, prelude::*, px, relative,
 };
 use gpui_component::{
+    Disableable,
     calendar::Date as Chosen,
     date_picker::{DatePickerEvent, DatePickerState},
+    menu::DropdownMenu,
 };
 use jiff::{
     SignedDuration,
     civil::{Date, DateTime, Time},
 };
 use ows_ui::{
-    Named, Words,
-    parts::{column, quiet, row},
-    pick::{Day, date_field, time_button},
+    Named, Paints, When, Words,
+    parts::{button, column, holds, menu_choice, quiet, row},
+    pick::{Day, date_field},
 };
 
 /// Another time is chosen.
@@ -31,6 +34,8 @@ pub struct Span {
     hours: i64,
     /// What stood here before the last choice: a field that says it changed holds the new day already.
     before: Option<(DateTime, DateTime)>,
+    /// Nothing can be chosen at this moment.
+    pub closed: bool,
     _heard: [Subscription; 2],
 }
 impl EventEmitter<Moved> for Span {}
@@ -80,30 +85,31 @@ impl Span {
             end: None,
             hours,
             before: None,
+            closed: false,
             _heard: heard,
         };
         span.set(value, window, cx);
         span
     }
-    fn day(state: &Entity<DatePickerState>, cx: &gpui::App) -> Option<Date> {
+    fn day(state: &Entity<DatePickerState>, cx: &App) -> Option<Date> {
         state.read(cx).date().start()
     }
-    fn begins(&self, cx: &gpui::App) -> Option<DateTime> {
+    fn begins(&self, cx: &App) -> Option<DateTime> {
         Some(Self::day(&self.first, cx)?.to_datetime(self.start?))
     }
-    fn ends(&self, cx: &gpui::App) -> Option<DateTime> {
+    fn ends(&self, cx: &App) -> Option<DateTime> {
         Some(Self::day(&self.last, cx)?.to_datetime(self.end?))
     }
-    pub fn value(&self, cx: &gpui::App) -> Option<(DateTime, DateTime)> {
+    pub fn value(&self, cx: &App) -> Option<(DateTime, DateTime)> {
         self.begins(cx)
             .zip(self.ends(cx))
             .filter(|(start, end)| end > start)
     }
     /// Nothing is chosen at all, which is an answer as well.
-    pub fn is_empty(&self, cx: &gpui::App) -> bool {
+    pub fn is_empty(&self, cx: &App) -> bool {
         Self::day(&self.first, cx).is_none() && Self::day(&self.last, cx).is_none()
     }
-    pub fn is_wrong(&self, cx: &gpui::App) -> bool {
+    pub fn is_wrong(&self, cx: &App) -> bool {
         !self.is_empty(cx) && self.value(cx).is_none()
     }
     pub fn set(
@@ -126,6 +132,16 @@ impl Span {
         cx.emit(Moved);
         cx.notify();
     }
+    fn choose(&mut self, last: bool, time: Time, window: &mut Window, cx: &mut Context<Self>) {
+        if last {
+            self.end = Some(time);
+            self.before = self.value(cx);
+            cx.emit(Moved);
+            cx.notify();
+        } else if let Some(day) = Self::day(&self.first, cx) {
+            self.begin(Some(day.to_datetime(time)), window, cx);
+        }
+    }
     pub fn begin(&mut self, start: Option<DateTime>, window: &mut Window, cx: &mut Context<Self>) {
         let value = start.map(|start| (start, moved(self.before, start, self.hours)));
         self.set(value, window, cx);
@@ -140,36 +156,39 @@ impl Render for Span {
                 (&self.first, self.start, "projects.plan.from")
             };
             let this = cx.entity().downgrade();
-            let choose = move |time: Option<Time>, window: &mut Window, cx: &mut gpui::App| {
-                let _ = this.update(cx, |this, cx| {
-                    if last {
-                        this.end = time;
-                        this.before = this.value(cx);
-                        cx.emit(Moved);
-                        cx.notify();
-                    } else if let (Some(day), Some(time)) = (Self::day(&this.first, cx), time) {
-                        this.begin(Some(day.to_datetime(time)), window, cx);
-                    }
-                });
+            let choose = move |time: Time, window: &mut Window, cx: &mut App| {
+                let _ = this.update(cx, |this, cx| this.choose(last, time, window, cx));
             };
-            let end = if last { "end" } else { "start" };
-            let id: &'static str = if last { "span-end" } else { "span-start" };
-            let none = Some(gpui::SharedString::from("--:--"));
+            let (end, spoken) = if last {
+                ("end", ["projects.plan.endDate", "projects.plan.end"])
+            } else {
+                ("start", ["projects.plan.startDate", "projects.plan.start"])
+            };
+            // A time belongs to a day, and is chosen after it.
+            let is_off = self.closed || Self::day(day, cx).is_none();
+            let field = Day::new(day)
+                .cleanable(!self.closed)
+                .disabled(self.closed)
+                .accessibility_label(cx.text(spoken[0]));
+            let id = format!("{} {end} time", self.name);
             row()
-                .gap(px(6.))
-                .child(quiet(cx.text(label), cx).w(px(38.)))
+                .gap(px(8.))
+                .child(quiet(cx.text(label), cx).flex_none().w(px(36.)))
                 .child(
                     div()
                         .relative()
-                        .w(px(180.))
-                        .child(Day::new(day).cleanable(true))
+                        .flex_1()
+                        .min_w_0()
+                        .child(field)
                         .named(format!("{} {end} day", self.name)),
                 )
                 .child(
                     div()
                         .relative()
-                        .child(time_button(id, time, none, choose))
-                        .named(format!("{} {end} time", self.name)),
+                        .w(relative(0.36))
+                        .flex_none()
+                        .child(times(&id, time, is_off, cx.text(spoken[1]), choose, cx))
+                        .named(id),
                 )
         };
         column()
@@ -177,6 +196,34 @@ impl Render for Span {
             .child(edge(false, cx))
             .child(edge(true, cx))
     }
+}
+/// A field that holds a time of the day and offers the half hours.
+fn times(
+    id: &str,
+    value: Option<Time>,
+    is_off: bool,
+    spoken: SharedString,
+    chosen: impl Fn(Time, &mut Window, &mut App) + Clone + 'static,
+    cx: &App,
+) -> impl IntoElement {
+    let shown = value.map_or_else(|| "--:--".into(), |time| cx.clock().time_as(time));
+    holds(button(SharedString::from(format!("choose {id}"))), shown)
+        .w_full()
+        .justify_between()
+        .bg(cx.paint().surface)
+        .accessibility_label(spoken)
+        .disabled(is_off)
+        .dropdown_menu(move |menu, _, cx| {
+            let half_hours = (0..48).map(|half| Time::constant(half / 2, half % 2 * 30, 0, 0));
+            half_hours.fold(menu.scrollable(true).max_h(px(280.)), |menu, time| {
+                let (chosen, words) = (chosen.clone(), cx.clock().time_as(time));
+                let name = format!("time {}", time.strftime("%H:%M"));
+                menu.item(
+                    menu_choice(name, words, Some(time) == value)
+                        .on_click(move |_, window, cx| chosen(time, window, cx)),
+                )
+            })
+        })
 }
 
 #[cfg(test)]

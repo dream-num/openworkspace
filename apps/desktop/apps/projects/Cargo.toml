@@ -10,6 +10,7 @@ publish.workspace = true
 base64.workspace = true
 getrandom.workspace = true
 gpui.workspace = true
+gpui-base.workspace = true
 gpui-component.workspace = true
 jiff.workspace = true
 ows-api.workspace = true

@@ -22,7 +22,7 @@ use crate::{
     history::History,
     link,
     month::Month,
-    plan::milestone,
+    plan::{Planning, milestone},
     rooms,
     sources::{Item, Kind},
     task,
@@ -46,6 +46,7 @@ pub struct Progressing {
     table: Entity<WorkTable>,
     board: Entity<Board>,
     planning: bool,
+    plan: Entity<Planning>,
     sources: Option<usize>,
     gantt: Entity<Gantt>,
     month: Entity<Month>,
@@ -81,7 +82,11 @@ impl Progressing {
             };
             WorkTable::new(work.clone(), opens.clone(), links, cx)
         });
-        let board = cx.new(|cx| Board::new(work.clone(), opens, |_, _, _| {}, cx));
+        let gates = goal.clone();
+        let rules = move |stage: Option<String>, window: &mut Window, cx: &mut App| {
+            crate::rules::open(&gates, stage, window, cx);
+        };
+        let board = cx.new(|cx| Board::new(work.clone(), opens, rules, cx));
         let heard = vec![
             cx.observe(&goal, |_, _, cx| cx.notify()),
             cx.observe(&work, |this, _, cx| this.arrange(cx)),
@@ -99,6 +104,7 @@ impl Progressing {
                 });
             }),
         ];
+        let plan = cx.new(|cx| Planning::new(work.clone(), window, cx));
         let mut progress = Self {
             month: cx.new(|cx| Month::new(goal.clone(), cx)),
             history: cx.new(|cx| History::new(goal.clone(), cx)),
@@ -108,6 +114,7 @@ impl Progressing {
             table,
             board,
             planning: false,
+            plan,
             sources: None,
             gantt,
             _heard: heard,
@@ -400,6 +407,7 @@ impl Render for Progressing {
             .child(self.tools.clone())
             .children(cuts)
             .children(sum.map(|sum| sum.px(px(8.))))
+            .children(self.planning.then(|| self.plan.clone()))
             .child(body)
             .child(
                 column()

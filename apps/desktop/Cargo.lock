@@ -6875,6 +6875,7 @@ dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.4",
  "gpui",
+ "gpui-base",
  "gpui-component",
  "jiff 1.1.1",
  "ows-api",
