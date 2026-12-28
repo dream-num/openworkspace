@@ -19,3 +19,7 @@ export function programIn<Program extends Named>(prompt: string, programs: reado
   const those = by(program => called[program.agent]);
   return those.find(program => there.includes(program)) ?? those[0] ?? there[0] ?? (ownComputer.test(prompt) ? programs[0] : undefined);
 }
+
+/** The program an assistant means: by its id, or by what it calls it instead, which models often do. The first one where it says nothing. */
+export const programMeant = <Program extends Named & { id: string }>(said: string | undefined, programs: readonly Program[]): Program | undefined =>
+  said === undefined ? programs[0] : programs.find(({ id }) => id === said) ?? programIn(said, programs);

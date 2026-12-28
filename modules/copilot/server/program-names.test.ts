@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { programIn } from "./program-names.ts";
+import { programIn, programMeant } from "./program-names.ts";
 
 const studio = { agent: "codex", deviceName: "Studio Mac" } as const;
 const laptop = { agent: "codex", deviceName: "Laptop" } as const;
@@ -17,4 +17,13 @@ test("a program is found by the name people give it, in Chinese and English, and
   ] as const) assert.equal(programIn(words, all), found, words);
   assert.equal(programIn("ask Codex", [anti]), undefined);
   assert.equal(programIn("ask Codex", []), undefined);
+});
+
+test("an assistant means a program by its id or by its name, and none where it says something else", () => {
+  const ready = [{ id: "d-1", ...studio }, { id: "d-2", ...laptop }, { id: "d-3", ...anti }];
+  for (const [said, id] of [
+    ["d-3", "d-3"], ["Codex", "d-1"], ["codex", "d-1"], ["Codex on Laptop", "d-2"], ["Antigravity on Studio Mac (device d-3)", "d-3"], [undefined, "d-1"],
+    ["Claude Code", undefined], ["d-9", undefined], ["", undefined],
+  ] as const) assert.equal(programMeant(said, ready)?.id, id, said);
+  assert.equal(programMeant(undefined, []), undefined);
 });

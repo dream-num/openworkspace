@@ -314,6 +314,50 @@ test("the person's assistant hands work to a program that takes it, and nobody e
   assert.ok((await tools()).includes("copilot_device_answer") && (await tools()).includes("copilot_device_stop"));
   assert.equal((await app.database.copilot.deviceTask("default", turn.task))?.answer, "Three notes are tidy.");
   await refused("copilot.device.ask", { prompt: "Work" }, /./);
+
+  // Models often give the program's name for its id.
+  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { device: "Codex", prompt: "Count the notes." } }] }, { text: "There are three." });
+  const named = await ok<RunView>("copilot.run.start", { prompt: "Let Codex count my notes" });
+  await ok("workspace.request.decide", { id: (await until(named.id, "waiting")).ask!.id, decision: "approve" });
+  const counting = await mac.claim();
+  assert.equal(counting.work.prompt, "Count the notes.");
+  await counting.say({ type: "done", state: "done", answer: "Three." });
+  assert.equal((await until(named.id, "done")).answer, "There are three.");
+  // Nobody is asked about work that no program there could take: the model hears which ones could.
+  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { device: "Claude Code", prompt: "Count the notes." } }] }, { text: "Only Codex is ready." });
+  const other = await until((await ok<RunView>("copilot.run.start", { prompt: "Let Claude Code count my notes" })).id, "done");
+  assert.deepEqual([other.answer, other.ask], ["Only Codex is ready.", undefined]);
+  assert.match(other.steps[0].reason ?? "", /Codex on Grace's Mac/);
+});
+
+test("a shared agent of the organization gives no work to a person's computer (decision 0149)", async (t) => {
+  const { app, owner, grace, ok, rule, computer } = await workspace(t, true, ",chat,knowledge");
+  await turnOnWithDefaults((cap, input) => app.capability(cap, input, owner), ["knowledge.answers"]);
+  await rule(everything);
+  const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, outside: true, handover: true, main: true }));
+  const { id: room } = await ok<{ id: string }>("chat.conversation.create", { kind: "space", name: "Support", people: ["grace"] }, owner);
+  const { account: agent } = await ok<{ account: { id: string } }>("identity.serviceaccount.create", { name: "Team agent", purpose: "Answers questions", responsible: "ada" }, owner);
+  await ok("chat.announcement.publisher", { conversation: room, account: agent.id, enabled: true }, owner);
+  await ok("chat.agent.appoint", { conversation: room, agent: agent.id, duties: ["answering"] }, owner);
+  const ask = async () => (await ok<{ id: string }>("chat.message.send", {
+    conversation: room, text: "@Team agent let Codex on my computer list its files",
+    mentions: [{ start: 0, length: 11, ref: { kind: "agent", id: agent.id, resource: { workspace: "default", type: "chat.conversation", id: room } } }],
+  })).id;
+  const message = await ask();
+  await t.waitFor(async () => {
+    const { messages } = await ok<{ messages: { sender: { id: string } }[] }>("chat.message.list", { conversation: room, thread: message });
+    assert.ok(messages.some(({ sender }) => sender.id === agent.id), "the agent answers in the thread");
+  }, { timeout: 15_000, interval: 50 });
+  // Even a model that tries it finds no way there.
+  const asked = async () => await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { tools?: string[] }[];
+  const before = (await asked()).length;
+  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { device: mac.id, prompt: "List the files." } }] });
+  await ask();
+  await t.waitFor(async () => assert.ok((await asked()).length > before), { timeout: 15_000, interval: 50 });
+  assert.ok((await asked()).slice(before).every(({ tools }) => !tools?.includes("copilot_device_ask")));
+  assert.deepEqual((await mac.seen()).tasks, []);
+  assert.deepEqual(await ok("copilot.device.work.list", { app: "chat", place: room }), { work: [] });
+  assert.deepEqual(await ok("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, grace), []);
 });
 
 test("a program answers where the organization has no model of its own", async (t) => {

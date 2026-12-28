@@ -60,7 +60,7 @@ import type { Contexts } from "./context.ts";
 import { flowProposal, savedFlow } from "./flow-proposal.ts";
 import { chatConversation } from "./chat-conversation.ts";
 import type { DevicePlace, DeviceTurn } from "./devices.ts";
-import { programIn } from "./program-names.ts";
+import { programIn, programMeant } from "./program-names.ts";
 import { asksForText, besidesMemory, claimsMemory, correctedMemory, MEMORY_SAVE, memoryGuide, memoryRequest, ownWords, type MemoryRequest } from "./memory-request.ts";
 import { selectedSlide } from "./slide-selection.ts";
 import { claimsSheetSave, selectedSheet, selectedSheetResult, sheetEditRequest, sheetLookup, sheetReadback } from "./sheet-selection.ts";
@@ -649,9 +649,10 @@ export async function askWords(context: ExecutionContext, { name, deviceName, ki
 }
 /** The question before work is handed over names the program and shows the work. */
 function handedTo({ handsOver }: Pick<Live, "handsOver">, { device, prompt }: DeviceAsk): DeviceActInput | undefined {
-  const to = device ? handsOver?.find(({ id }) => id === device) : handsOver?.[0];
+  const to = programMeant(device, handsOver ?? []);
   return to && { device: to.id, name: to.name, deviceName: to.deviceName, kind: DEVICE_HAND, title: prompt };
 }
+const readyPrograms = ({ handsOver }: Pick<Live, "handsOver">) => (handsOver ?? []).map(device => `${device.name} on ${device.deviceName} (device ${device.id})`).join(", ");
 /** A turn that a program on the person's computer answered, by the provider its run names. */
 export const DEVICE_PROVIDER = "device:";
 
@@ -1268,7 +1269,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       }, required: types.length === 1 ? ["query"] : ["query", "type"], additionalProperties: false } }),
       ...(as ? { request: as.request, title: as.title, ...(webSearch(as) && { searchProvider: as.connectorName?.trim().toLowerCase(), searchOperation: as.operation, searchCoolingDown: as.searchCoolingDown }) } : {}),
       ...(live.flowProposal && entry.id === live.flowProposal.save ? live.flowProposal.saveTool : {}),
-      ...(entry.id === DEVICE_ASK && live.handsOver && { description: `${entry.description} Ready now: ${live.handsOver.map(device => `${device.name} on ${device.deviceName} (device ${device.id})`).join(", ")}.` }),
+      ...(entry.id === DEVICE_ASK && live.handsOver && { description: `${entry.description} Ready now: ${readyPrograms(live)}.` }),
       // The model reads its notes without their ids. Correcting one stays with its person.
       ...(entry.id === MEMORY_SAVE && {
         description: "Keeps one note in the agent's memory: something its person asks it to remember, or a rule they give for later. Copy the words of their own message exactly.",
@@ -1411,6 +1412,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (entry.id === "mail.external.set" && live.mailReview) input = live.mailReview.check(input);
           if (created && entry.id === "office.document.create") finishCreation = reserveOfficeOutput(created, input, await copilotMessages(live.base));
           const hands = entry.id === DEVICE_ASK ? handedTo(live, input as DeviceAsk) : undefined;
+          if (hands) input = { ...input as DeviceAsk, device: hands.device };
+          // Nobody is asked about work that no program could take.
+          else if (entry.id === DEVICE_ASK) throw new WorkspaceError("invalid_input", `Choose one of the programs that are ready: ${readyPrograms(live)}.`);
           const response = await confirmed(live, call, { capability: entry.id, effect: entry.effect, description: cited ? entry.id : as?.description ?? entry.description, ...(!cited && as?.title ? { title: as.title } : {}), ...(cited ? {} : { shown: hands ?? input }),
             ...(hands && { question: await askWords(live.base, hands) }) }, input, context, signal, async () => {
             const refusal = await checkAction(live, { capability: entry.id, effect: entry.effect } as AgentTool, given);
