@@ -55,7 +55,7 @@ struct Held {
     #[cfg(windows)]
     room: Rc<crate::windows::Room>,
     #[cfg(target_os = "linux")]
-    _leaves_in_time: Rc<[gpui::Subscription; 2]>,
+    _leaves_in_time: Rc<crate::linux::LeavesInTime>,
 }
 impl Held {
     fn raw(&self) -> &wry::WebView {
@@ -141,7 +141,7 @@ impl Native {
             #[cfg(windows)]
             room: crate::windows::Room::new(view.handle()),
             #[cfg(target_os = "linux")]
-            _leaves_in_time: Rc::new(crate::linux::leaves_in_time(&view, window, cx)),
+            _leaves_in_time: Rc::new(crate::linux::LeavesInTime::new(&view, window, cx)),
         };
         #[cfg(windows)]
         let _ = handle.raw().set_visible(false);

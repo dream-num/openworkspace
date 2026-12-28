@@ -51,24 +51,38 @@ fn on_x11(mut found: GraphicalEnvironment, has_x11: impl FnOnce() -> bool) -> Gr
     found
 }
 
-/// Takes a view out of its window right before that is closed, or the client quits.
+/// Takes a view out of its window right before that is closed, the client quits, or whoever had the view gives it up.
 ///
 /// GPUI destroys the window first, with every window in it, and gives up what it showed afterwards. `wry` hides its own
 /// window then, and destroys it: that has to be there still.
-pub(crate) fn leaves_in_time(view: &wry::WebView, window: &Window, cx: &App) -> [Subscription; 2] {
-    let view = view.webview().downgrade();
-    let (quits, shown_in) = (view.clone(), window.window_handle().window_id());
-    [
-        cx.on_window_closed(move |_, closed| {
-            if closed == shown_in {
-                take_out(&view);
-            }
-        }),
-        cx.on_app_quit(move |_| {
-            take_out(&quits);
-            async {}
-        }),
-    ]
+pub(crate) struct LeavesInTime {
+    view: WeakRef<webkit2gtk::WebView>,
+    _hears: [Subscription; 2],
+}
+impl LeavesInTime {
+    pub(crate) fn new(view: &wry::WebView, window: &Window, cx: &App) -> Self {
+        let view = view.webview().downgrade();
+        let (closes, quits) = (view.clone(), view.clone());
+        let shown_in = window.window_handle().window_id();
+        let _hears = [
+            cx.on_window_closed(move |_, closed| {
+                if closed == shown_in {
+                    take_out(&closes);
+                }
+            }),
+            cx.on_app_quit(move |_| {
+                take_out(&quits);
+                async {}
+            }),
+        ];
+        Self { view, _hears }
+    }
+}
+impl Drop for LeavesInTime {
+    /// A page hears of the closed window as well. Where it is first, it gives the view up before the above hears of it.
+    fn drop(&mut self) {
+        take_out(&self.view);
+    }
 }
 
 /// Puts the window that `wry` made for a view beneath the screen itself, unseen. It keeps what is in it.
