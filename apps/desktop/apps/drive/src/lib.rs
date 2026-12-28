@@ -35,6 +35,7 @@ mod members;
 mod menus;
 mod moving;
 mod naming;
+mod new_drive;
 mod notify;
 mod overview;
 mod pages;
@@ -604,9 +605,9 @@ impl Page for Drive {
         }
         self.show(place, window, cx);
         match also {
-            Also::NewDrive => self.new_drive(window, cx),
+            Also::NewDrive if Self::makes_drives(cx) => self.new_drive(window, cx),
             Also::Members => self.managed = true,
-            Also::Share(_) | Also::Nothing => {}
+            Also::NewDrive | Also::Share(_) | Also::Nothing => {}
         }
     }
     fn beside(
@@ -725,6 +726,7 @@ mod tests {
                 include_str!("menus.rs"),
                 include_str!("moving.rs"),
                 include_str!("naming.rs"),
+                include_str!("new_drive.rs"),
                 include_str!("notify.rs"),
                 include_str!("overview.rs"),
                 include_str!("pages.rs"),

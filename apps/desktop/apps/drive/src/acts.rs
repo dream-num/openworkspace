@@ -5,7 +5,6 @@ use crate::{
     Drive,
     disk::{downloads, fetch, free_path, name_on_disk},
     file::File,
-    go,
     place::{Place, Seen},
     refused,
     transfers::{Job, Way},
@@ -15,7 +14,7 @@ use gpui_component::input::{InputState, SelectAll};
 use ows_api::forms::{FormCreate, FormCreateInput};
 use ows_api::{
     Capability,
-    drive::{AccessExplain, DriveCreate, DriveCreateInput, FolderCreate, FolderCreateInput},
+    drive::{AccessExplain, FolderCreate, FolderCreateInput},
 };
 use ows_ui::{
     Answer, Calls, Named, Route, When, Words, Workspace, open,
@@ -326,30 +325,6 @@ impl Drive {
                         Ok(folder) => {
                             this.wanted = Some(folder.id);
                             this.say("drive.folderCreated", window, cx);
-                        }
-                        Err(error) => toast_problem(&error, window, cx),
-                    }
-                    this.read(cx);
-                });
-            },
-            window,
-            cx,
-        );
-    }
-
-    pub fn new_drive(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let ask = Ask::new(cx.text("drive.newProject"), cx.text("drive.create"));
-        ask_name(
-            ask,
-            cx.text("drive.name.label"),
-            String::new(),
-            |_, name, window, cx| {
-                let input = DriveCreateInput { name };
-                cx.call_in::<DriveCreate>(window, input, |this, answer, window, cx| {
-                    match answer {
-                        Ok(drive) => {
-                            this.say("drive.projectCreated", window, cx);
-                            go(&Place::Folder(drive.id), window, cx);
                         }
                         Err(error) => toast_problem(&error, window, cx),
                     }
