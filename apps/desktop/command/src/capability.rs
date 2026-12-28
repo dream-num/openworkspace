@@ -516,6 +516,17 @@ fn describe(terminal: &Terminal, entry: &Value) {
     ));
     terminal.out("");
     terminal.out(text(&entry["description"]));
+    let listed = |all: &Value| {
+        let all = all.as_array()?;
+        Some(all.iter().map(shown).collect::<Vec<_>>().join(", "))
+    };
+    // What it takes for each kind of file, and the kinds it works on.
+    for (kind, fields) in entry["inputByKind"].as_object().into_iter().flatten() {
+        terminal.out(&format!("  {kind}: {}", listed(fields).unwrap_or_default()));
+    }
+    if let Some(kinds) = listed(&entry["targetKinds"]) {
+        terminal.out(&format!("Target kinds: {kinds}"));
+    }
     let ready = &entry["availability"];
     if ready["state"] != "ready" {
         terminal.out(&format!(
