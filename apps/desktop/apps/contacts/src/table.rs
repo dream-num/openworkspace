@@ -29,7 +29,7 @@ use ows_ui::{
     who::{Card, Knows},
 };
 use serde::{Deserialize, Serialize};
-use std::{ops::Range, rc::Rc};
+use std::{collections::BTreeSet, ops::Range, rc::Rc};
 
 /// What a column of the table shows.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -292,25 +292,9 @@ impl Contacts {
             .shown
             .as_ref()
             .is_some_and(|shown| shown.id() == contact.id);
-        let work = [contact.title.clone(), contact.company.clone()];
-        let work: Vec<_> = work
-            .into_iter()
-            .flatten()
-            .filter(|part| !part.is_empty())
-            .collect();
         let starred = contact.starred == Some(true);
         let cells = self.looks.columns[..columns].iter().map(|column| {
-            let text = match column {
-                Column::Email => contact.emails.first().cloned().unwrap_or_default(),
-                Column::Phone => contact
-                    .phones
-                    .first()
-                    .map(|phone| phone.value.clone())
-                    .unwrap_or_default(),
-                Column::Work => work.join(", "),
-                Column::Labels => self.label_names(contact.label_ids.as_ref()),
-            };
-            cell(column.share(), text).text_color(paint.on_surface_variant)
+            cell(column.share(), self.told(*column, contact)).text_color(paint.on_surface_variant)
         });
         let id = contact.id.clone();
         let tick = {
@@ -436,14 +420,28 @@ impl Contacts {
     }
 
     pub(crate) fn choose_all(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.chosen = self.people().iter().map(|one| one.id.clone()).collect();
+        let everybody = |this: &mut Self| {
+            this.chosen = this.people().iter().map(|one| one.id.clone()).collect();
+        };
+        everybody(self);
         cx.notify();
+        self.read_all(window, cx, move |this, _, _| everybody(this));
+    }
+
+    /// Reads what is not there yet of the list, and goes on: everybody means them too.
+    pub(crate) fn read_all(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
         let (turn, next) = (self.turn, self.next.clone());
-        let Some(next) = next else { return };
-        // The rest is not read yet: everybody means them too.
+        let Some(next) = next else {
+            return then(self, window, cx);
+        };
         let input = self.book_input(Some(next));
-        let window = window.window_handle();
-        cx.work(
+        cx.work_in(
+            window,
             move |api| {
                 let mut people = vec![];
                 let mut input = ContactListInput { ..input };
@@ -456,18 +454,18 @@ impl Contacts {
                     }
                 }
             },
-            move |this, answer, cx| match answer {
+            move |this, answer, window, cx| match answer {
                 Ok(people) if this.turn == turn => {
-                    this.chosen.extend(people.iter().map(|one| one.id.clone()));
                     if let Some(book) = this.book.ready_mut() {
-                        book.extend(people);
+                        // Scrolling may have read some of them meanwhile.
+                        let there: BTreeSet<_> = book.iter().map(|one| one.id.clone()).collect();
+                        book.extend(people.into_iter().filter(|one| !there.contains(&one.id)));
                     }
                     this.next = None;
+                    then(this, window, cx);
                 }
                 Ok(_) => {}
-                Err(error) => {
-                    let _ = window.update(cx, |_, window, cx| toast_problem(&error, window, cx));
-                }
+                Err(error) => toast_problem(&error, window, cx),
             },
         );
     }
@@ -547,10 +545,7 @@ pub fn contact_menu(
     )
     .item(
         menu_item("print", "print", cx.text("contacts.print")).on_click(act(
-            |_, contact, _, cx| {
-                // The browser prints: its page has the same contact.
-                ows_ui::workspace::open_in_browser(&Route::of(["contacts", &contact.id]), cx);
-            },
+            |this, contact, window, cx| this.print(vec![contact.clone()], window, cx),
         )),
     )
     .item(

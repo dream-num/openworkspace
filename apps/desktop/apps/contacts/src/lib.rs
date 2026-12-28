@@ -9,6 +9,7 @@ mod facts;
 mod known;
 mod lines;
 mod others;
+mod paper;
 mod side;
 mod table;
 
@@ -609,6 +610,7 @@ mod tests {
                 include_str!("facts.rs"),
                 include_str!("lines.rs"),
                 include_str!("others.rs"),
+                include_str!("paper.rs"),
                 include_str!("side.rs"),
                 include_str!("table.rs"),
             ],

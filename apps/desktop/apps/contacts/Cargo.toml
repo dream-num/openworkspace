@@ -13,8 +13,15 @@ gpui-component.workspace = true
 image = { workspace = true, features = ["gif", "jpeg", "webp"] }
 ows-api.workspace = true
 ows-ui.workspace = true
+ows-web.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 ows-shell = { workspace = true, features = ["testing"] }
+ows-web = { workspace = true, features = ["testing"] }
+
+# A real window on the main thread, for what is printed.
+[[test]]
+name = "pages"
+harness = false

@@ -298,6 +298,7 @@ impl Contacts {
                     .named("search")
                     .child(finder(&self.search, cx).cleanable(true))
             }))
+            .children(self.draw_print(cx))
             .children(settings)
     }
 }

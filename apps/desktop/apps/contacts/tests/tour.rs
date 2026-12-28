@@ -173,7 +173,11 @@ impl Walk {
         tour.wait("print");
         tour.shot("detail-menu");
         tour.click("print");
-        assert!(tour.opened()[0].contains("/#/contacts/"));
+        // What is printed is a page of the system's, which only a real window shows: `pages.rs`.
+        tour.wait("paper");
+        tour.shot("print");
+        tour.click("cancel");
+        tour.wait_gone("paper");
         tour.click("mail");
         assert!(tour.opened()[0].contains("composeTo="));
         tour.click("schedule");

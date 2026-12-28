@@ -10,7 +10,7 @@ use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
     App, Context, FocusHandle, Focusable, IntoElement, ParentElement, Pixels, Render, Styled, Task,
-    Window, div, px, white,
+    Window, div, prelude::*, px, white,
 };
 use ows_ui::{Named, Words, parts::empty};
 use std::{rc::Rc, time::Duration};
@@ -78,6 +78,18 @@ impl WebText {
     /// How high the text is at the width it has, once it is known: for a view that is as high as its text.
     pub fn height(&self) -> Option<Pixels> {
         self.height
+    }
+
+    /// Whether the text stands there. It does not where the system cannot show it, and it comes a moment later.
+    pub fn is_shown(&self) -> bool {
+        self.shown && !self.broken
+    }
+
+    /// Gives the text to the system's print dialog. It has to be shown, and to stay until the printing is over.
+    pub fn print(&self, window: &mut Window) {
+        if let Some(native) = &self.native {
+            native.print(window);
+        }
     }
 
     #[cfg(feature = "testing")]
@@ -218,7 +230,8 @@ impl Render for WebText {
         div()
             .relative()
             .size_full()
-            .bg(white())
+            // What the text brings is made for white. That it cannot be shown is said in the workspace's own colors.
+            .when(!self.broken, |ground| ground.bg(white()))
             .children(
                 view.map(|native| div().size_full().child(native.element()).named("web-text")),
             )
