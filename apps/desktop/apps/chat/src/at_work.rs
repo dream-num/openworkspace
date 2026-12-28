@@ -153,10 +153,18 @@ impl Windows {
 }
 
 impl Timeline {
-    /// Follows what is done for the person here, where their secretary may be asked at all.
+    /// Follows what is done for the person here, as long as their secretary may be asked at all. That is settled in the
+    /// conversation's settings, so it changes while the conversation is open.
     pub fn follow_work(&mut self, cx: &mut Context<Self>) {
         let may = self.room.secretary.is_some() && Workspace::of(cx).has("copilot");
         if !may || program::drawn().is_none() {
+            self.windows.works = None;
+            for item in std::mem::take(&mut self.windows.shown).into_keys() {
+                self.measure(&item, cx);
+            }
+            return;
+        }
+        if self.windows.works.is_some() {
             return;
         }
         let room = self.room.id.clone();

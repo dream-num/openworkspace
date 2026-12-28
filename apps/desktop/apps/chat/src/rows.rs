@@ -2,8 +2,8 @@
 //! can be done with it stands over its end while the mouse is there.
 
 use gpui::{
-    AnyElement, App, Div, ElementId, IntoElement, ParentElement, SharedString, Stateful, Styled,
-    div, prelude::*, px,
+    AnyElement, App, Div, ElementId, IntoElement, ParentElement, Role, SharedString, Stateful,
+    Styled, div, prelude::*, px,
 };
 use ows_ui::{
     Paints,
@@ -15,6 +15,8 @@ pub const FACE: f32 = 40.;
 
 pub struct Row {
     pub id: ElementId,
+    /// What it is called to a screen reader, beside the words in it.
+    pub name: SharedString,
     pub open: bool,
     pub face: AnyElement,
     /// The name, with the marks that belong to it.
@@ -54,6 +56,8 @@ impl Row {
         });
         row()
             .id(self.id)
+            .role(Role::Button)
+            .aria_label(self.name)
             .group("line")
             .relative()
             .w_full()

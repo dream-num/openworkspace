@@ -364,6 +364,7 @@ impl Home {
         let about = cx.text_with("chat.spaceAgent.of", &[("person", person.into())]);
         let line = Row {
             id: "own-agent".into(),
+            name: own.name.clone().into(),
             open: self.with_agent,
             face: agent(&own.id, own.name.clone(), Some(face), "idle", FACE).into_any_element(),
             head: named_line(own.name.clone(), false),
@@ -513,6 +514,7 @@ impl Home {
         });
         let line = Row {
             id: id.into(),
+            name: name.clone(),
             open: is_open,
             face: face.into_any_element(),
             head,

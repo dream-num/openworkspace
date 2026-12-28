@@ -247,6 +247,7 @@ impl Chat {
         };
         side_row(SharedString::from(format!("group {id}")), here, cx)
             .min_h(px(LINE))
+            .aria_label(name.clone())
             .child(symbol(sign).size(px(20.)).flex_none())
             .child(self.words(name))
             .children(new)

@@ -341,13 +341,18 @@ impl Form {
         let label = piece.label.clone();
         match &piece.kind {
             Kind::Line(state) => {
-                let line = div().relative().child(input(state, cx)).named(name);
+                let line = div()
+                    .relative()
+                    .child(input(state, cx).aria_label(label.clone()))
+                    .named(name);
                 field(label, line, cx).into_any_element()
             }
             Kind::Lines(state) => {
                 // Three lines in a wide form, and two in the others.
                 let high = px(if self.width.is_some() { 84. } else { 56. });
-                let lines = ows_ui::parts::area(state, cx).min_h(high);
+                let lines = ows_ui::parts::area(state, cx)
+                    .aria_label(label.clone())
+                    .min_h(high);
                 let lines = div().relative().child(lines).named(name);
                 field(label, lines, cx).into_any_element()
             }

@@ -523,12 +523,19 @@ mod tests {
     }
 
     #[test]
-    fn keys_are_written_as_the_mac_writes_them() {
-        assert_eq!(super::super::keys("⌘+Shift+X"), "⇧⌘X");
-        assert_eq!(super::super::keys("⌘+Option+M"), "⌥⌘M");
-        assert_eq!(super::super::keys("Ctrl+M"), "⌃M");
+    fn keys_are_written_as_the_computer_writes_them() {
+        use super::super::keys_of;
+        assert_eq!(keys_of("⌘+Shift+X", true), "⇧⌘X");
+        assert_eq!(keys_of("⌘+Option+M", true), "⌥⌘M");
+        assert_eq!(keys_of("Ctrl+M", true), "⌃M");
         for kept in ["⌘B", "⌘\\", "F11", "⌘++", "Fn+F"] {
-            assert_eq!(super::super::keys(kept), kept);
+            assert_eq!(keys_of(kept, true), kept);
+        }
+        assert_eq!(keys_of("Ctrl+Shift+X", false), "Ctrl+Shift+X");
+        assert_eq!(keys_of("Shift+Alt+5", false), "Alt+Shift+5");
+        assert_eq!(keys_of("Option+/", false), "Alt+/");
+        for kept in ["Ctrl+B", "Ctrl+/", "F11", "Ctrl++"] {
+            assert_eq!(keys_of(kept, false), kept);
         }
     }
 }

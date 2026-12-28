@@ -142,6 +142,7 @@ impl Timeline {
                 composer.room = room;
                 cx.notify();
             });
+            this.follow_work(cx);
         });
     }
 

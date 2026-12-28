@@ -217,6 +217,7 @@ impl Chat {
             let route = place.route();
             let line = Row {
                 id: SharedString::from(format!("{} {}", one.address, one.conversation)).into(),
+                name: one.name.clone().into(),
                 open: here,
                 face: face.into_any_element(),
                 head: row().child(div().truncate().child(ows_ui::cut::cut(one.name.clone()))),
@@ -252,6 +253,7 @@ impl Chat {
             });
             let line = Row {
                 id: teller.name.into(),
+                name: cx.text(teller.name),
                 open: here,
                 face: app_tile(teller.id, FACE, cx).into_any_element(),
                 head: row().child(name),

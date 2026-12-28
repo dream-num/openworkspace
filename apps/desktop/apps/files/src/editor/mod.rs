@@ -865,10 +865,20 @@ fn written(value: &Value) -> SharedString {
     }
 }
 
-/// The keys that are held, as the page names them, in the order in which the Mac writes them.
-const HELD: [(&str, &str); 4] = [("Ctrl", "⌃"), ("Option", "⌥"), ("Shift", "⇧"), ("⌘", "⌘")];
-/// Keys as the Mac writes them. The page has a sign for one of them and names the others: `⌘+Shift+X`.
+/// The keys that are held, as the page names them, in the order in which they are written: on the Mac by their signs, and
+/// elsewhere by their names.
+const HELD: [(&str, &str, &str); 5] = [
+    ("Ctrl", "⌃", "Ctrl"),
+    ("Option", "⌥", "Alt"),
+    ("Alt", "⌥", "Alt"),
+    ("Shift", "⇧", "Shift"),
+    ("⌘", "⌘", "Ctrl"),
+];
+/// Keys as the computer writes them. The page has a sign for one of them and names the others: `⌘+Shift+X`.
 fn keys(written: &str) -> String {
+    keys_of(written, cfg!(target_os = "macos"))
+}
+fn keys_of(written: &str, is_mac: bool) -> String {
     let mut held: Vec<_> = written.split('+').collect();
     let key = held.pop().unwrap_or_default();
     if key.is_empty()
@@ -878,8 +888,10 @@ fn keys(written: &str) -> String {
     {
         return written.into();
     }
-    let signs = HELD.iter().filter(|(name, _)| held.contains(name));
-    signs.map(|(_, sign)| *sign).chain([key]).collect()
+    let keys = HELD.iter().filter(|(name, ..)| held.contains(name));
+    let keys = keys.map(|(_, sign, name)| if is_mac { *sign } else { *name });
+    let keys: Vec<_> = keys.chain([key]).collect();
+    keys.join(if is_mac { "" } else { "+" })
 }
 
 /// What does nothing yet, since the document is not there.
