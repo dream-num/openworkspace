@@ -4,15 +4,19 @@
 
 use gpui::{App, SharedString};
 use ows_api::{Capability, Value, approvals as api};
-use ows_ui::Words;
+use ows_ui::{Words, review::Reading};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Map;
 
 impl HubItem {
-    /// The request behind the approval of a file, where the person can decide it there.
-    pub fn review(&self) -> Option<&String> {
-        let theirs = self.kind == "file" && self.can_decide && self.actionable_step_id.is_some();
-        self.ap3_request_id.as_ref().filter(|_| theirs)
+    /// Whether the person reviews a file: it is read in the version that was submitted, and decided there.
+    pub fn is_reviewed(&self) -> bool {
+        self.kind == "file" && self.can_decide && self.actionable_step_id.is_some()
+    }
+    /// Where the file of an approval is read as it was submitted, with the decision beside it.
+    pub fn reading(&self) -> Option<Reading> {
+        let file = self.file_id.as_ref().filter(|_| self.kind == "file")?;
+        Some(Reading::approval(file, &self.subject_ref_id))
     }
     pub fn title_in(&self, cx: &App) -> SharedString {
         self.say(&self.title, cx)

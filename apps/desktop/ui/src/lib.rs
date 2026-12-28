@@ -51,6 +51,7 @@ pub mod quiet;
 pub mod radio;
 pub mod records;
 pub mod report;
+pub mod review;
 pub mod route;
 pub mod said;
 pub mod setup;

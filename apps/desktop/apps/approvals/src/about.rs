@@ -108,10 +108,10 @@ impl About {
         let waits = |item: &HubItem| {
             let file = item.ap3_request_id.as_deref();
             let other = item.id != id && item.subject_ref_id != id && file != Some(id);
-            let route = match (item.kind.as_str(), file) {
-                ("template", _) => Route::of(["approvals", &item.id]),
-                ("file", Some(file)) => Route::of(["requests", file]),
-                _ => return None,
+            let route = match item.reading() {
+                Some(reading) => reading.route(),
+                None if item.kind == "template" => Route::of(["approvals", &item.id]),
+                None => return None,
             };
             (other && item.can_decide).then(|| (item.title.clone(), route))
         };

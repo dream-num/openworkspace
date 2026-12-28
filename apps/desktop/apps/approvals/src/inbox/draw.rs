@@ -18,7 +18,7 @@ use ows_ui::{
     formatted::formatted,
     lists,
     money::money,
-    open, open_link,
+    open,
     parts::{
         Pressed, Waits, Worded, bare, card, chip, column, failed, glyph, heading, icon_button,
         main_head, quiet, row, sized, small_button, symbol, waiting,
@@ -245,7 +245,7 @@ impl Inbox {
             Some(opens("approvals.action.open", cx))
         } else if item.kind == "definition" && item.status == "pending" {
             Some(opens("approvals.definition.review", cx))
-        } else if item.review().is_some() {
+        } else if item.is_reviewed() {
             Some(opens("approvals.action.reviewFile", cx))
         } else {
             None
@@ -485,11 +485,7 @@ impl Inbox {
     /// Opens what is asked for where it can be decided: a request of a template, the review of a file, the change of a
     /// definition.
     fn look_closer(&mut self, item: &HubItem, window: &mut gpui::Window, cx: &mut Context<Self>) {
-        match item.review() {
-            Some(id) => open(Route::of(["requests", id]), window, cx),
-            None if item.kind == "template" => self.open_item(item, window, cx),
-            None => open_link(&item.link, window, cx),
-        }
+        self.open_item(item, window, cx);
     }
 
     /// What stands in the place of the requests while there are none.

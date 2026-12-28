@@ -19,6 +19,7 @@ use ows_ui::{
     parts::{column, quiet, row, wide},
     people::person,
     pieces::app_mark,
+    review::{Reading, Submitted},
 };
 
 const NOTHING: &str = "\u{2014}";
@@ -344,16 +345,17 @@ impl Reader<'_> {
             Value::Array(all) => all.iter().filter_map(file).collect(),
             one => file(one).into_iter().collect(),
         };
+        // The files of an answer are read as they were submitted, one after the other.
+        let version = |id: &String| self.request.field_file_versions.get(id).copied();
+        let submitted = files.iter().map(|(id, _)| Submitted::new(id, version(id)));
+        let submitted: Vec<_> = submitted.collect();
         let lines = files.into_iter().enumerate().map(|(at, (id, name))| {
-            let mut route = Route::of(["file", &id]);
+            let version = self.request.field_file_versions.get(&id).copied();
+            let route = Reading::of(&id, None, submitted.clone()).route();
             let sign = mark(of("", name.as_deref().unwrap_or_default()), 16., cx);
             let mut label = name.unwrap_or_else(|| cx.text("approvals.detail.file").to_string());
-            if let Some(version) = self.request.field_file_versions.get(&id) {
-                route = route
-                    .with("viewSnapshot", "1")
-                    .with("docVersion", version.to_string());
-                let badge =
-                    cx.text_with("approvals.versionBadge", &[("version", (*version).into())]);
+            if let Some(version) = version {
+                let badge = cx.text_with("approvals.versionBadge", &[("version", version.into())]);
                 label = format!("{label} \u{b7} {badge}");
             }
             row().child(

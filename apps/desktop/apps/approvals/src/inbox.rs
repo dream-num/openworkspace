@@ -17,7 +17,7 @@ use ows_api::approvals as api;
 use ows_ui::{
     Calls, Loaded, Paints, Route, Words,
     money::money,
-    open_link,
+    open, open_link,
     palette::Paint,
     parts::{Ask, chip, column, measured, quiet, row, toast, toast_note, toast_problem},
 };
@@ -49,6 +49,8 @@ pub struct Inbox {
     /// The lines that are chosen to be decided together, while the person chooses.
     chosen: Option<BTreeSet<String>>,
     open: Option<String>,
+    /// The approval of a file that was opened last: a file may have several, at one place.
+    read: Option<String>,
     busy: bool,
     /// Whether there is room for the filters.
     roomy: bool,
@@ -166,6 +168,7 @@ impl Inbox {
             page: 0,
             chosen: None,
             open: None,
+            read: None,
             busy: false,
             roomy: true,
             turn: 0,
@@ -226,17 +229,21 @@ impl Inbox {
             return place.part(1).map(str::to_owned);
         }
         let here = |item: &&HubItem| {
+            if let Some(reading) = item.reading() {
+                return reading.route().path == place.path;
+            }
             item.link
                 .trim_start_matches(['/', '#'])
                 .split(['?', '/'])
                 .take(2)
                 .eq([place.part(0), place.part(1)].into_iter().flatten())
         };
-        let item = self
-            .items()
-            .iter()
-            .find(|item| item.kind != "template" && here(item))?;
-        Some(item.id.clone())
+        let those = self.items().iter();
+        let mut those = those.filter(|item| item.kind != "template").filter(here);
+        let first = those.next()?;
+        let last = those.find(|item| Some(&item.id) == self.read.as_ref());
+        let last = last.filter(|_| Some(&first.id) != self.read.as_ref());
+        Some(last.unwrap_or(first).id.clone())
     }
     pub fn set_open(&mut self, open: Option<String>, cx: &mut Context<Self>) {
         // Beside a request nothing is chosen: what is decided there is that one.
@@ -301,6 +308,9 @@ impl Inbox {
         }
         if item.kind == "template" {
             cx.emit(Opened(item.id.clone()));
+        } else if let Some(reading) = item.reading() {
+            self.read = Some(item.id.clone());
+            open(reading.route(), window, cx);
         } else {
             open_link(&item.link, window, cx);
         }

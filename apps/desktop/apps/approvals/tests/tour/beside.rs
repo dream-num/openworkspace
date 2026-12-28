@@ -139,16 +139,16 @@ fn beside(tour: &mut Tour) {
     // A file that waits for a decision, or has got it, is a line as well, which stays lit beside the file.
     if let Some((file, _)) = listed(tour, "all", "file").first() {
         apart::alone(Alone {
-            under: &["file"],
+            under: &ows_ui::review::UNDER,
             module: "drive",
             kind: Kind::FILE,
             page: page!(Paper),
         });
         press(tour, "requests", &format!("request {file}"));
         tour.wait("a file");
-        assert!(tour.sees("alone-grip") && tour.sees(&format!("request {file}")));
         settle(tour);
         tour.shot("file");
+        assert!(tour.sees("alone-grip") && tour.sees(&format!("request {file}")));
     }
     tour.click("awaiting_me");
     show(tour, two);

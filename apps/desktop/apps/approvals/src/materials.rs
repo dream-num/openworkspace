@@ -24,6 +24,7 @@ use ows_ui::{
         Pressed, Worded, button, column, glyph, measured, quiet, row, small_button, symbol,
         tiny_icon_button, toast, toast_problem,
     },
+    review::{Reading, Submitted},
     when::size,
 };
 use serde::Deserialize;
@@ -189,6 +190,21 @@ impl Materials {
         });
     }
 
+    /// Where a file is read. In a request that was sent it is what was submitted, among the other files of it; while
+    /// one is written there is nothing but the file as it is.
+    fn route_of(&self, file: &Attachment) -> Route {
+        if self.choosing && file.version_number.is_none() {
+            return Route::of(["file", &file.file_id]);
+        }
+        let seen = |one: &&Attachment| {
+            let known = matches!(self.seen.get(&one.file_id), Some(Some(_)));
+            known || one.file_id == file.file_id
+        };
+        let all = self.files.iter().filter(seen);
+        let all = all.map(|one| Submitted::new(&one.file_id, one.version_number));
+        Reading::of(&file.file_id, None, all.collect()).route()
+    }
+
     fn draw_file(&self, at: usize, file: &Attachment, cx: &mut Context<Self>) -> AnyElement {
         let seen = self.seen.get(&file.file_id);
         let shown = seen.and_then(Option::as_ref);
@@ -211,12 +227,7 @@ impl Materials {
             }
             None => name.clone(),
         };
-        let mut route = Route::of(["file", &file.file_id]);
-        if let Some(version) = file.version_number {
-            route = route
-                .with("viewSnapshot", "1")
-                .with("docVersion", version.to_string());
-        }
+        let route = self.route_of(file);
         let mark = shown.map(|seen| {
             let sign = kind::mark(kind::of(&seen.kind, &name), 20., cx);
             div().flex_none().child(sign).into_any_element()
