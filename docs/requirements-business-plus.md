@@ -266,7 +266,7 @@ Organization-wide governance, history, automatic expiry through the platform ret
 
 ### Acceptance
 
-Each scenario passes on SQLite and PostgreSQL over HTTP and MCP, and visible behaviors pass in Chromium (`tests/chat-policies.spec.ts` and `tests/chat.spec.ts`).
+Each scenario passes on SQLite and PostgreSQL over HTTP and MCP, and visible behaviors pass in Chromium (`tests/chat-policies.spec.ts` and `tests/__tests__/chat.spec.ts`).
 
 | Scenario | Acceptance |
 | --- | --- |

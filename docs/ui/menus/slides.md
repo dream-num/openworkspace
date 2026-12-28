@@ -37,7 +37,7 @@ Compared with Google Slides, whose menu structure was read from the live product
 | Insert | Link | Available | `shape-text.operation.show-hyper-link-edit-popup`; activates when a text range is selected while editing inside a shape | Verified |
 | Insert | Comment | Available | `slide.operation.start-comment-placement`; the place is then picked on the canvas | The command succeeds |
 | Insert | New slide | Available | `appendSlide` | End-to-end test |
-| Insert | SmartArt | Adapted | The SDK layout gallery replaces Diagram. `slide.operation.insert.smart-art` inserts an editable shape on the active slide and retains the chosen category. | [Editor test](../../../tests/editors.spec.ts) |
+| Insert | SmartArt | Adapted | The SDK layout gallery replaces Diagram. `slide.operation.insert.smart-art` inserts an editable shape on the active slide and retains the chosen category. | [Editor test](../../../tests/__tests__/editors.spec.ts) |
 | Insert | Symbol, Emoji | Available | Choose a character in the SDK picker, then click the slide to place the text. | Both text boxes survive a reload |
 | Insert | Word art, Video, Audio, Slide numbers | Disabled | Not in the SDK | |
 | Format | Text › bold, italic, underline, strikethrough, font size | Available | `setBold` and the like on selected text shapes, or `SetInlineFormat*` while editing text; activates when text is selected or edited | Verified |

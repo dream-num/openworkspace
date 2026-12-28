@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
 
 /*
  * BP0 Business Plus parity qualification: searchable/discoverable Chat spaces in real Chrome
@@ -41,8 +41,8 @@ test("members browse and join discoverable spaces, request access to approval-ga
   await ada.getByRole("button", { name: "New chat" }).click();
   await ada.getByRole("button", { name: "Create a space" }).click();
   const dialog = ada.getByRole("dialog", { name: "Create a space" });
-  const discoverableBox = dialog.getByLabel(/Anyone in your organization can find and join/);
-  const guestsBox = dialog.getByLabel(/Allow people outside your organization/);
+  const discoverableBox = dialog.getByRole("checkbox", { name: /Anyone in your organization can find and join/ });
+  const guestsBox = dialog.getByRole("checkbox", { name: /Allow people outside your organization/ });
   await guestsBox.check();
   await expect(discoverableBox).toBeDisabled();
   await guestsBox.uncheck();

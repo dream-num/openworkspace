@@ -3,9 +3,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
-import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
-import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
-import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
+import { configureMinutes } from "../../apps/api/src/minutes.testing.ts";
+import { finishedRecording } from "../../apps/api/src/transcription.testing.ts";
+import { openWorkspaceDatabase } from "../../platform/database/src/open.ts";
 import {
   api as accountsApi,
   call as accountsCall,
@@ -14,10 +14,10 @@ import {
   prepareAccounts,
   visit,
   workIn,
-} from "./support/accounts";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+} from "../support/accounts";
+import { turnOff, turnOnWithDefaults } from "../support/features";
+import { CORE, freshServer, makeAdministrator } from "../support/first-run.ts";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
 
 /*
  * Supplementary Requirement X (BP69; decision 0082) — End-to-End Chrome verification:
@@ -414,10 +414,8 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     const adaTurn = adaSide2.locator(".cp-turn").first();
     await expect(adaTurn).toContainText("Engineering sprint roadmap is on track.");
 
-    const reqBar = adaTurn.getByTestId("ai-feedback-request-bar");
+    const reqBar = adaTurn.getByRole("region", { name: "Feedback request" });
     await expect(reqBar).toBeVisible();
-    // Strictly inline non-modal region (never a dialog/modal!) naming IT!
-    await expect(reqBar).toHaveAttribute("role", "region");
     await expect(ada.getByRole("dialog")).toHaveCount(0);
     await expect(reqBar).toContainText("IT is collecting feedback on Copilot assistant");
     await expect(reqBar).toContainText("Was this assistant response useful?");

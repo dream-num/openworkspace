@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { byName, nameFilter } from "./names.ts";
 
 /*
- * The order and the search of names in the page (G5; GLB-047, GLB-048). The same in a browser is tests/text.spec.ts.
+ * The order and the search of names in the page (G5; GLB-047, GLB-048). The same in a browser is tests/__tests__/text.spec.ts.
  */
 
 test("GAT-25: names are ordered by the interface language's collation, digits by their value", () => {

@@ -16,7 +16,7 @@ Workbench and the full assistant offer help across the workspace. Projects offer
 
 Teaching suggestions only explain the task. Tasks, Calendar and Approvals can also list open tasks, today's events and requests awaiting the reader. The recent files list uses modification time, newest first, and excludes folders. Workbench links each result to its source. A source that could not be read is shown separately from a successful empty result. A file summary covers the whole file even when the separate active-slide action is also visible.
 
-The [browser scenarios](../../tests/copilot.spec.ts) switch pages with the panel open and a question still in the composer. Changing the suggestions leaves that text alone. A pinned conversation or an explicit source selection takes precedence over the page. The app name alone never grants access to what is on screen.
+The [browser scenarios](../../tests/__tests__/copilot.spec.ts) switch pages with the panel open and a question still in the composer. Changing the suggestions leaves that text alone. A pinned conversation or an explicit source selection takes precedence over the page. The app name alone never grants access to what is on screen.
 
 ## Private meeting previews
 
@@ -48,7 +48,7 @@ The private review shows the first risk for each project and folds additional ri
 
 The preview follows [Chat's Drive cards](chat.md#a-space-and-its-threads-measured-on-2026-11-23). The private answer places the name and file type above the preview, with a separate row for downloading the file or starting a Mail or Chat draft. The title and cover share one link. The preview uses the width of the card and crops long pages at the bottom. Whiteboards, slides and PowerPoint exports fit in full. While a cover is unavailable, the editor draws a miniature from the saved preview if the reader can see it.
 
-Chrome with the Google pack measured a 424px card in the 1440px conversation and a 350px card at 390px. Both have 16px corners and a 12px inset around the preview. A second line of title adds 20px. The three icon buttons fit on one line with a 4px gap. They measure 40px on desktop and 44px on narrow or touch screens. Each 20px symbol has a localized tooltip on hover and keyboard focus. The forward arrow matches Chat. The [private conversation scenario](../../tests/agent-secretary.spec.ts) checks a portable snapshot and follows the file into both composers without sending it. The [panel scenario](../../tests/copilot.spec.ts) compares the downloaded Excel copy with the bytes in Drive.
+Chrome with the Google pack measured a 424px card in the 1440px conversation and a 350px card at 390px. Both have 16px corners and a 12px inset around the preview. A second line of title adds 20px. The three icon buttons fit on one line with a 4px gap. They measure 40px on desktop and 44px on narrow or touch screens. Each 20px symbol has a localized tooltip on hover and keyboard focus. The forward arrow matches Chat. The [private conversation scenario](../../tests/agent-secretary.spec.ts) checks a portable snapshot and follows the file into both composers without sending it. The [panel scenario](../../tests/__tests__/copilot.spec.ts) compares the downloaded Excel copy with the bytes in Drive.
 
 ### Private mail follow-up
 
@@ -199,7 +199,7 @@ At 1440×900, light theme. Where a value is Gemini's, it is the measure above; w
 
 ### Current and pinned sources (COP-03, COP-12)
 
-The [panel scenarios](../../tests/copilot.spec.ts) follow a project across navigation and through conversation history. The title comes from the user's active projects, matched by the checked resource ID. When a name is unavailable, the label identifies the kind of source. Pinning keeps the resource for later questions. A transient text selection or cell range belongs to the open page.
+The [panel scenarios](../../tests/__tests__/copilot.spec.ts) follow a project across navigation and through conversation history. The title comes from the user's active projects, matched by the checked resource ID. When a name is unavailable, the label identifies the kind of source. Pinning keeps the resource for later questions. A transient text selection or cell range belongs to the open page.
 
 In the 360px panel, the current page takes no space in the composer. The Tools menu uses 12px/16px text for the source. After pinning or opening a saved summary, a 32px chip appears above the prompt inside the composer. Long titles stay on one line and show in full on hover. The chip offers **Unpin** or **Summarize again**. Drive selections, a chosen site element and a targeted Admin setting, incident or alert are visible inside the composer so the person can check the target. The Google comparison above covers the surrounding panel.
 
@@ -222,7 +222,7 @@ Voice input in Copilot's composer (V2). There is no screen of Google's to measur
 | An answer read aloud (V5) | Under the answer, where Gemini has the answer's actions (thumbs and ⋮, 24px, `#444746`, measured above): Material Symbols' `volume_up`, 20px in the variant color, in a round 32×32 button named "Read aloud". While it reads: `stop`, the primary color on the primary container, named "Stop reading" and pressed, and beside it in 12px/16px what reads: "Reading aloud", or "Reading aloud with this device's voice". Where nothing may read: the disabled color, with the reason as its tooltip | VOI-022. The size and color of Gemini's answer actions; the pressed state is the microphone's ([voice-input.md](voice-input.md)) |
 | Reading every answer (V5) | A checkbox "Read answers aloud" at the end of the voice input's menu, under its language and endings; locked by the organization, it is disabled with "Set by your organization" | The person's voice choices are in that menu already |
 
-Held by `tests/copilot.spec.ts`, "voice input in the composer" and "tidied transcripts and answers read aloud (V5)"; the second was written and not run in the batch that built it. Not compared on a screen with any Google product: Gemini's own "Listen" on an answer, in the Gemini web app, was not read.
+Held by `tests/__tests__/copilot.spec.ts`, "voice input in the composer" and "tidied transcripts and answers read aloud (V5)"; the second was written and not run in the batch that built it. Not compared on a screen with any Google product: Gemini's own "Listen" on an answer, in the Gemini web app, was not read.
 
 What differs on purpose: Copilot shows every call it makes with how it ended, and asks before one that leaves the workspace or cannot be undone, where Gemini shows less; the person's agent.md is in the panel, where Gemini has Gems elsewhere.
 
@@ -313,7 +313,7 @@ In Chrome at 1440 × 900 px on 2026-12-20, the Tasks row in a new full-page conv
 
 The project list asks for 20 results on entry and another page near the bottom. It sends up to six recently chosen ids stored for this person and workspace in the tab. The server verifies them before returning any names. Editing the query cancels the old request and restarts pagination. Search checks the full accessible set. Same-name results show the owner or archive state. The browser scenario opens 130 projects in seven requests.
 
-Confirmed app and account choices appear at the top of the composer as removable search sources for the current question. For a source-only search with a skill in the draft, the context strip explains that it will only run after the sources are removed. Covered by `tests/skills.spec.ts` and `tests/private-secretary-sources.spec.ts`.
+Confirmed app and account choices appear at the top of the composer as removable search sources for the current question. For a source-only search with a skill in the draft, the context strip explains that it will only run after the sources are removed. Covered by `tests/skills.spec.ts` and `tests/__tests__/private-secretary-sources.spec.ts`.
 
 With flows (WA4, 2026-11-25), on the same page and with the same tokens, **not measured** either:
 
@@ -367,7 +367,7 @@ difference remains an estimate.
 For a decision, the reply can give the outstanding step below the conclusion. A task or approval
 is named when its recorded status blocks progress. When a cited passage contains a watch state,
 the message identifies the matching organization term and the state to check. These checks run
-without an extra confirmation dialog or any change to the underlying records. [Project answer scenario](../../tests/copilot.spec.ts)
+without an extra confirmation dialog or any change to the underlying records. [Project answer scenario](../../tests/__tests__/copilot.spec.ts)
 
 ## Sources in Docs
 
@@ -392,9 +392,9 @@ Task progress shows failures, running work and recent results. Needs approval ho
 
 The panel and full page share regular conversations. **Open full page** in the panel header opens `#/copilot` in the same tab. Use **Return to side panel** to reopen the conversation alongside the original app after switching tools. A direct visit without a host page returns to the workspace home. The app launcher and navigation rail omit this page. Existing links still work. Opening the full page carries over a draft and its source choices when there are no files attached or selected. Signing in to an account from the panel returns to the full page. Private Chat retains its own conversation and returns there after sign-in.
 
-The private composer uses the same 32 px **+** button as Chat. On 2026-12-15, Chrome at the 1440 × 747 px viewport used for the [Google Drive comparison](#ask-gemini-in-drive) showed a 680 × 88 px private composer. The private composer shares the **Add to prompt** menu described above. At 800 × 480 px the choices scroll while the search and action buttons stay in place.
+The private composer uses the same 32 px **+** button as Chat. On 2026-12-15, Chrome at the 1440 × 747 px viewport used for the [Google Drive comparison](#ask-gemini-in-drive) showed a 680 × 88 px private composer. The private composer shares the **Add to prompt** menu described above. At 800 × 480 px the choices scroll while the search and action buttons stay in place. In the [connector regression](../../tests/__tests__/private-secretary-sources.spec.ts), Chrome previously scrolled the entire menu by 120 px and clipped **Manage connections**. The list now scrolls independently and the action stays visible.
 
-The cited answer identifies the connection and record. For a connection that returns a record URL, the employee can open it from **Sources used**. The Chromium scenario attaches the connector menu, restored chips, and both forms of citation for SQLite and PostgreSQL. [Private secretary browser scenario](../../tests/private-secretary-sources.spec.ts)
+The cited answer identifies the connection and record. For a connection that returns a record URL, the employee can open it from **Sources used**. The Chromium scenario attaches the connector menu, restored chips, and both forms of citation for SQLite and PostgreSQL. [Private secretary browser scenario](../../tests/__tests__/private-secretary-sources.spec.ts)
 
 ## Chat and its attached documents
 
@@ -465,7 +465,7 @@ Attachment previews follow Google Workspace's compact thumbnail and file-card pa
 | `.cp-turn-attachments` & `.cp-turn-att-image` | Right-aligned tray (`max-width: 85%`, `8px` gap); clickable image link capped at `max-width: 220px`, `max-height: 156px`, `12px` radius, `1px` border | Rendered above `.cp-prompt`; links to `#/file/<id>` and falls back to `.cp-turn-att-card` (`max-width: 260px`, `8px` block / `10px 14px` inline padding, `10px` gap, dashed border when trashed/deleted/restricted) |
 | `.cp-drop-overlay` | Full-conversation overlay with `8px` inset, `2px` dashed primary border, `16px` radius, `blur(2px)` translucent surface | Centers `.cp-drop-card` (`16px 24px` padding, `28px` upload icon, `15px/22px` title, `12px/16px` hint that the files are saved to Copilot in the person's Drive) during file drag |
 
-Covered by [copilot.spec.ts](../../tests/copilot.spec.ts), [workspace-agent.spec.ts](../../tests/workspace-agent.spec.ts), and [place-memory.spec.ts](../../tests/place-memory.spec.ts).
+Covered by [copilot.spec.ts](../../tests/__tests__/copilot.spec.ts), [workspace-agent.spec.ts](../../tests/workspace-agent.spec.ts), and [place-memory.spec.ts](../../tests/place-memory.spec.ts).
 
 ### Saving a proposed flow
 
@@ -477,7 +477,7 @@ Keep every saved file card in the turn. When another operation fails, show the a
 
 A smart table with a permitted tab-separated record excerpt shows up to four records with five values apiece. Each record keeps its original identifier, including leading zeroes. The card uses the ordinary file thumbnail for earlier previews that contain only table names. It never fetches extra records. Same-name files have independent links and product labels.
 
-The [browser test](../../tests/copilot.spec.ts) checks an English desktop turn and a Chinese turn at 390 × 844. It verifies that the remaining smart table card opens the saved file, that the failed sheet has no card and that the repair guidance is visible without expanding the tool trace.
+The [browser test](../../tests/__tests__/copilot.spec.ts) checks an English desktop turn and a Chinese turn at 390 × 844. It verifies that the remaining smart table card opens the saved file, that the failed sheet has no card and that the repair guidance is visible without expanding the tool trace.
 
 ## Agent action buttons
 
