@@ -4,7 +4,9 @@ import { setTimeout } from "node:timers/promises";
 import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import type { AttentionItemView } from "@open-workspace/core/attention";
 import type { Desk } from "@open-workspace/core/desk";
+import type { GroupPost, GroupTopic } from "@open-workspace/core/groups";
 import type { ProjectRecord } from "@open-workspace/core/projects";
+import type { ChatPollView } from "@open-workspace/core/space-async";
 import type { AppliedStarterPack } from "@open-workspace/core/starter-packs";
 import { accountsServer } from "./testing.ts";
 
@@ -48,19 +50,39 @@ test("a sample workspace opens with work to do today, in the hours of the person
   assert.deepEqual(
     (await requests()).map(({ title, status, requesterId }) => [title, status, team.memberIds.includes(requesterId)]),
     [
-      "Translation of the new website",
+      "Translate the Globex renewal slides",
       "Lunch for the workshop",
       "Train tickets for the customer visit",
-      "Two screens for the meeting room",
+      "Globex · Reserve capacity for 50 seats",
     ].map((title) => [title, "pending", true]),
-    "the largest arrives last and is read first",
+    "the follow-up arrives last and is read first",
   );
+  const quote = (await requests()).at(-1)!;
+  assert.equal(quote.formValues.counterparty, "Pine Compute");
+  assert.equal(quote.formValues.contractValue, 550);
+
+  const conversation = team.spaceId;
+  const { polls } = await ok<{ polls: ChatPollView[] }>("chat.poll.list", { conversation });
+  assert.equal(polls.length, 1);
+  const poll = polls[0];
+  assert.equal(poll.createdBy, team.memberIds[2]);
+  assert.equal(poll.state, "open");
+  assert.deepEqual(poll.myVotes, []);
+  assert.deepEqual(
+    poll.options.map(({ count }) => count),
+    [2, 2],
+  );
+  assert.ok(poll.options.every(({ voters }) => voters?.every((voter) => team.memberIds.includes(voter))));
+  const vote = await ok<{ poll: ChatPollView }>("chat.poll.vote", { conversation, poll: poll.id, options: [1] });
+  assert.equal(vote.poll.options[1].count, 3);
+  assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id: quote.id })).status, "pending");
 
   assert.equal(team.eventIds.length, 18);
   const meetings = await Promise.all(
     team.eventIds.map((event) =>
       ok<{
         title: string;
+        description?: string;
         time: { start: string; end: string; timeZone?: string };
         recurrence?: string;
         color?: string;
@@ -74,7 +96,7 @@ test("a sample workspace opens with work to do today, in the hours of the person
     assert.equal(time.timeZone, zone);
     const at = Number(time.start.slice(11, 13));
     assert.ok(at >= 9 && at < 19, time.start);
-    assert.doesNotMatch(title, / · Demo|Globex/, "the title says what the meeting is about and nothing else");
+    assert.doesNotMatch(title, / · Demo|Globex renewal/, "the main case name is not added to unrelated meetings");
   }
   const once = timed.filter(({ recurrence }) => !recurrence).sort((a, b) => a.time.start.localeCompare(b.time.start));
   for (const [i, { title, time }] of once.entries())
@@ -85,14 +107,60 @@ test("a sample workspace opens with work to do today, in the hours of the person
   );
   assert.deepEqual(
     projects.map(({ plan }) => `${plan!.milestones.filter(({ done }) => done).length} of ${plan!.milestones.length}`),
-    ["1 of 3", "3 of 4", "1 of 4", "2 of 4"],
+    ["1 of 3", "2 of 3", "1 of 3", "2 of 3", "1 of 4", "2 of 4"],
     "the projects stand at different points",
   );
-  assert.equal(new Set(projects.map(({ ownerId }) => ownerId)).size, 4, "each has somebody else leading it");
+  assert.equal(new Set(projects.map(({ ownerId }) => ownerId)).size, 6, "each has somebody else leading it");
   const rooms = await ok<{ id: string; name: string; unread?: number }[]>("chat.conversation.list", {});
   const room = rooms.find(({ id }) => id === team.roomId)!;
-  assert.equal(room.name, "New website");
+  assert.equal(room.name, "Globex · Seat reservation");
+  const followUp = projects[1];
+  assert.equal(followUp.title, room.name);
+  assert.ok(
+    followUp.bindings.some(({ resource }) => resource.type === "approvals.request" && resource.id === quote.id),
+  );
+  assert.ok(followUp.summary?.includes(poll.question));
+  assert.ok(followUp.bindings.some(({ resource }) => resource.type === "chat.conversation" && resource.id === room.id));
+  const meeting = meetings.find(({ title }) => title === room.name);
+  assert.match(meeting?.description ?? "", /50 optional seats/);
+  const schedule = await ok<{ items: { notes?: string }[] }>("todos.item.list", { list: followUp.scheduleId });
+  assert.ok(schedule.items.some(({ notes }) => notes?.includes(poll.question)));
   assert.ok(room.unread, "it has something new to read");
+
+  const groupId = team.inbox!.id;
+  const topics = await ok<GroupTopic[]>("organization.group.topic.list", { groupId });
+  assert.deepEqual(topics.map((item) => item.status).toSorted(), ["in_progress", "in_progress", "open", "resolved"]);
+  assert.ok(
+    topics.every((item) => item.postCount === 2 && (!item.assigneeId || team.memberIds.includes(item.assigneeId))),
+  );
+  const { posts } = await ok<{ posts: GroupPost[] }>("organization.group.topic.get", {
+    groupId,
+    topicId: topics.find(({ subject }) => subject === room.name)!.id,
+  });
+  assert.equal(posts[0].body, poll.question);
+  assert.equal(posts[1].body, quote.formValues.summary);
+  assert.ok(posts.every((post) => !post.distribute && team.memberIds.includes(post.authorId)));
+  assert.equal(projects[0].progress?.pending[0].author, team.memberIds[3]);
+  for (const [index, project] of projects.slice(0, 4).entries()) {
+    const [thread] = project.threads!;
+    assert.equal(thread.conversation, [team.spaceId, team.roomId, ...team.caseSpaceIds!][index]);
+    const message = await ok<{ text: string }>("chat.message.get", {
+      conversation: thread.conversation,
+      message: thread.root,
+    });
+    assert.ok(project.summary?.includes(message.text));
+    assert.ok(
+      project.bindings.some(({ resource }) => resource.type === "organization.group" && resource.id === groupId),
+    );
+    if (index === 0) continue;
+    const update = project.progress!.updates[0];
+    assert.equal(update.author, project.ownerId);
+    assert.equal(update.health, index === 3 ? "onTrack" : "atRisk");
+    assert.equal(update.text, message.text);
+    const tasks = await ok<{ items: { id: string; title: string }[] }>("todos.item.list", { list: project.scheduleId });
+    assert.equal(tasks.items.find(({ id }) => id === thread.taskId)?.title, update.next);
+    assert.ok(meetings.some(({ title }) => title === project.title));
+  }
 
   const desk = () => ok<Desk>("workbench.desk.get", {});
   assert.deepEqual(
@@ -111,6 +179,7 @@ test("a sample workspace opens with work to do today, in the hours of the person
   );
 
   await ok("organization.starterpack.remove", { packId: "simulated-company" });
+  assert.equal((await server.capability("organization.group.topic.list", { groupId }, ada)).body.code, "not_found");
   assert.deepEqual(
     (await requests()).map(({ status }) => status),
     Array(4).fill("withdrawn"),
@@ -144,11 +213,22 @@ test("a desk arranged after the sample was installed stays when the sample goes"
     assert.equal(answer.status, 200, `${id}: ${JSON.stringify(answer.body)}`);
     return answer.body as T;
   };
-  await ok("organization.starterpack.apply", { packId: "simulated-company", withTeam: true, locale: "en-US" });
+  const first = await ok<AppliedStarterPack>("organization.starterpack.apply", {
+    packId: "simulated-company",
+    withTeam: true,
+    locale: "en-US",
+  });
+  const inbox = first.resources.team!.inbox!;
+  const ref = { groupId: inbox.id, topicId: inbox.topics[0].id };
+  const body = "Keep this reply when removing the sample.";
+  await ok("organization.group.post.create", { ...ref, body, distribute: false });
   const { version, widgets } = await ok<Desk>("workbench.desk.get", {});
   const mine = await ok<Desk>("workbench.desk.update", { widgets: widgets.slice(1), expectedVersion: version });
   await ok("organization.starterpack.remove", { packId: "simulated-company" });
   assert.deepEqual(await ok<Desk>("workbench.desk.get", {}), mine);
+
+  const { posts } = await ok<{ posts: GroupPost[] }>("organization.group.topic.get", ref);
+  assert.equal(posts.at(-1)?.body, body);
 
   // Whoever has a desk of their own already keeps it through all of it.
   const { resources } = await ok<AppliedStarterPack>("organization.starterpack.apply", {
