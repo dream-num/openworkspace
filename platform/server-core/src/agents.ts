@@ -291,6 +291,8 @@ export interface FlowJudgment {
 }
 
 export interface FlowAgents {
+  /** Check existing dependencies independently of the assistant's interactive capabilities. */
+  dependencyBlocked?(context: ExecutionContext, flow: string): Promise<boolean>;
   /**
    * Asks the agent of the person in `context` whether the flow's condition holds now. Refused with the reason when
    * the person has no agent, its proactive mode is off, it is stopped, no model serves it or its budget is spent.
