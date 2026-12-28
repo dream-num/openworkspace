@@ -61,8 +61,8 @@ impl Look {
                 .py(px(16.))
                 .gap(px(10.))
                 .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(title)))
-                // As many in a row for both, so that every window has one size.
-                .child(samples.grid().grid_cols(6).mx(px(-5.)).gap(px(8.)))
+                // Six in a row, and fewer where a panel stands beside: each has room for its name and the check.
+                .child(samples.flex().flex_wrap().mx(px(-5.)).gap_y(px(8.)))
                 .into_any_element()
         };
         let parts = vec![
@@ -89,7 +89,8 @@ fn sample(
         .aria_label(name.clone())
         .aria_selected(chosen)
         .relative()
-        .min_w_0()
+        .w(gpui::relative(1. / 6.))
+        .min_w(px(96.))
         .gap(px(4.))
         .rounded(px(12.))
         .pressed(paint.focus_ring)
