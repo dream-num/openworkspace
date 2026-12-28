@@ -355,6 +355,12 @@ fn the_next_start_remembers_the_person(cx: &mut TestAppContext) {
     let (view, second) = open(cx, vault.clone(), Language::English);
     until(&view, second, |view| matches!(view.step, Step::Address));
     assert_eq!(problem(&view, second), Some("error.expired"));
+    let filled = view.read_with(second, |view, cx| view.input.read(cx).value());
+    assert_eq!(
+        filled,
+        address.name(),
+        "the address need not be typed again"
+    );
     assert!(
         vault.kept.lock().unwrap().is_none(),
         "a session that has ended is not kept"

@@ -3,8 +3,8 @@
 
 use futures_channel::oneshot;
 use gpui::{
-    AnyElement, App, Context, Div, Entity, EventEmitter, FontWeight, Hsla, Render, Role,
-    SharedString, Stateful, Styled, Subscription, Window, div, prelude::*, px,
+    AnyElement, AnyWindowHandle, App, Context, Div, Entity, EventEmitter, FontWeight, Hsla, Render,
+    Role, SharedString, Stateful, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     button::{Button, ButtonVariants},
@@ -89,6 +89,7 @@ const ASKS: Duration = Duration::from_secs(2);
 pub struct FirstRun {
     services: Services,
     input: Entity<InputState>,
+    window: AnyWindowHandle,
     step: Step,
     /// The workspace that stays open while a link asks to connect to another.
     before: Option<Box<Connected>>,
@@ -156,6 +157,7 @@ impl FirstRun {
         let mut this = Self {
             services,
             input,
+            window: window.window_handle(),
             step: Step::Address,
             before: None,
             problem: None,
@@ -235,6 +237,7 @@ impl FirstRun {
                     return;
                 };
                 this.go(Step::waiting("working"), cx);
+                this.fill_in(session.address(), cx);
                 this.aside(
                     |services| {
                         let stands = services.client.stands(&session);
@@ -416,6 +419,16 @@ impl FirstRun {
         );
     }
 
+    /// Whoever comes back to the address finds the last one there, also where it was typed in an earlier start.
+    fn fill_in(&self, address: &Address, cx: &mut Context<Self>) {
+        let (window, input, name) = (self.window, self.input.clone(), address.name());
+        cx.defer(move |cx| {
+            let _ = window.update(cx, |_, window, cx| {
+                input.update(cx, |input, cx| input.set_value(name, window, cx));
+            });
+        });
+    }
+
     fn connected(
         &mut self,
         address: Address,
@@ -436,6 +449,7 @@ impl FirstRun {
             cx.background_spawn(async move { client.sign_out(&left) })
                 .detach();
         }
+        self.fill_in(&connected.address, cx);
         cx.emit(connected.clone());
         connected.lost = false;
         self.go(Step::Connected(Box::new(connected)), cx);
