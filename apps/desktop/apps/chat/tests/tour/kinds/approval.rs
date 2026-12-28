@@ -13,14 +13,15 @@ fn approval(look: &str, language: Language, mark: &str) {
     };
     let templates = ask(&sample.other, "approvals.template.list", json!({}));
     let mut templates = templates["templates"].as_array().into_iter().flatten();
-    let Some(template) = templates.find(|one| one["slug"] == "contract-review") else {
-        eprintln!("this workspace has no template for contracts");
-        return;
+    let template = templates.find(|one| one["slug"] == "expense-claim");
+    let template = template.expect("the template every workspace begins with");
+    let lunch = json!({ "description": "Lunch", "category": "Meals", "amount": 48 });
+    let values = json!({ "title": sample.name, "currency": "USD", "items": [lunch] });
+    let send = |title: &str| {
+        let form = json!({ "templateId": template["id"], "title": title, "formValues": values });
+        ask(&sample.other, "approvals.request.create", form)["id"].clone()
     };
-    let values = json!({ "counterparty": "The hall", "contractType": "NDA", "currency": "USD", "contractValue": 100,
-        "effectiveDate": "2027-01-04", "summary": "For the tour of the chat" });
-    let form = json!({ "templateId": template["id"], "title": sample.name, "formValues": values });
-    let request = ask(&sample.other, "approvals.request.create", form)["id"].clone();
+    let request = send(&sample.name);
 
     let mut tour = enter(&sample, "chat-kind", look, language);
     tour.click("room Grace Hopper");
@@ -44,4 +45,14 @@ fn approval(look: &str, language: Language, mark: &str) {
         json!({ "id": request }),
     );
     assert_eq!(now["status"], decision, "the server has the decision");
+
+    // One that is decided where requests are is a message nobody edited: its card follows all the same.
+    let title = format!("{} elsewhere", sample.name);
+    let request = send(&title);
+    let way = format!("approved {title}");
+    tour.wait(&way);
+    let decide = json!({ "id": request, "decision": "approved" });
+    ask(&sample.me, "approvals.request.decide", decide);
+    tour.wait_gone(&way);
+    still(&mut tour, "approval-elsewhere");
 }

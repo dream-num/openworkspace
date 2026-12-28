@@ -1117,6 +1117,7 @@
   "chat.task.yourAnswer": "你的回答",
   "chat.tasks.acceptHint": "添加后，你将成为这项任务的负责人。",
   "chat.tasks.add": "添加",
+  "chat.tasks.addProject": "添加到项目",
   "chat.tasks.addToMine": "添加到我的任务",
   "chat.tasks.assignee": "负责人",
   "chat.tasks.awaiting": "待接收",
