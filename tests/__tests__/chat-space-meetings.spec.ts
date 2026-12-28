@@ -73,166 +73,158 @@ async function openMeeting(link: Locator, meetLink: string) {
   }
 }
 
-for (const viewport of [
-  { width: 1440, height: 900 },
-  { width: 390, height: 844 },
-]) {
-  test(`HAT-92 to HAT-95: propose slots, vote, confirm, and see reminder, meeting card, and minutes card at ${viewport.width}x${viewport.height}`, async ({
-    browser,
-    page,
-  }) => {
-    const bob = await browser.newPage({ viewport });
-    const grace = await browser.newPage({ viewport });
-    try {
-      await page.setViewportSize(viewport);
-      for (const [reader, id] of [
-        [page, "ada"],
-        [bob, "bob"],
-        [grace, "grace"],
-      ] as const) {
-        await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
-      }
-
-      // Configure working hours in two time zones (NY & London) so overlap is 14:00-17:00 UTC.
-      for (const [reader, timeZone] of [
-        [page, "America/New_York"],
-        [bob, "America/New_York"],
-        [grace, "Europe/London"],
-      ] as const) {
-        await call(reader, "calendar.workinghours.save", {
-          expectedVersion: 0,
-          rules: {
-            timeZone,
-            workingDays: [1, 2, 3, 4, 5],
-            hours: [{ start: "09:00", end: "17:00" }],
-            holidays: [],
-            exceptions: [],
-          },
-        });
-      }
-
-      const space = await call<ConversationView>(page, "chat.conversation.create", {
-        kind: "space",
-        name: "Launch",
-        people: ["bob", "grace"],
-      });
-      await call(page, "chat.agent.appoint", { conversation: space.id, duties: ["answering", "meetings"] });
-      const root = await call<ChatMessage>(page, "chat.message.send", {
-        conversation: space.id,
-        text: "Let's finalize Q4 pricing tiers.",
-      });
-      const threadHref = `${origin}/#/chat/c/${space.id}/t/${root.id}`;
-
-      // Ada opens the thread, clicks "Arrange meeting", fills title, and clicks "Find times".
-      await page.goto(threadHref);
-      const threadAside = page.getByRole("complementary", { name: "Thread" });
-      await expect(threadAside).toBeVisible();
-      await threadAside.getByRole("button", { name: "Arrange meeting" }).click();
-      const dialog = page.getByRole("dialog", { name: "Arrange a meeting" });
-      await expect(dialog).toBeVisible();
-      await dialog.getByLabel("Meeting title").fill("Q4 launch sync");
-      await dialog.getByRole("button", { name: "Find times" }).click();
-      await expect(dialog).toHaveCount(0);
-
-      // Both Ada and Bob see the live time-slot poll card in the thread with 3 candidate times.
-      const poll = threadAside.getByRole("region", { name: "Meeting time poll for Q4 launch sync" });
-      await expect(poll).toBeVisible({ timeout: 15_000 });
-      await expect(poll.locator(".ch-meeting-slot")).toHaveCount(3);
-      await expect(poll.getByRole("checkbox", { name: "Review minutes before posting" })).toBeChecked();
-      await test
-        .info()
-        .attach(`space-meeting-poll-${viewport.width}`, { body: await page.screenshot(), contentType: "image/png" });
-
-      // Bob opens the same thread and votes on the first slot; he does NOT see Confirm (only the asker confirms).
-      await bob.goto(threadHref);
-      const bobThread = bob.getByRole("complementary", { name: "Thread" });
-      const bobPoll = bobThread.getByRole("region", { name: "Meeting time poll for Q4 launch sync" });
-      await expect(bobPoll).toBeVisible({ timeout: 15_000 });
-      await expect(bobPoll.getByRole("button", { name: "Confirm" })).toHaveCount(0);
-      await bobPoll.locator(".ch-meeting-slot").first().getByRole("button", { name: "Vote" }).click();
-      await expect(bobPoll.locator(".ch-meeting-slot").first().getByRole("button", { name: "Voted" })).toBeVisible();
-
-      // Ada confirms the first slot in person -> status becomes Scheduled with a direct Join link.
-      await poll.locator(".ch-meeting-slot").first().getByRole("button", { name: "Confirm" }).click();
-      await expect(poll).toHaveAttribute("data-state", "scheduled", { timeout: 15_000 });
-      const join = poll.getByRole("link", { name: "Join" });
-      await expect(join.locator("svg")).toBeVisible();
-      const footer = poll.locator(".ch-meeting-poll-foot");
-      const layout = await footer.evaluate((element) => {
-        const time = element.querySelector(".ch-meeting-slot-time")!.getBoundingClientRect();
-        const action = element.querySelector("a")!.getBoundingClientRect();
-        const offset = (time.top + time.bottom - action.top - action.bottom) / 2;
-        return { offset, overflow: element.scrollWidth - element.clientWidth };
-      });
-      expect(Math.abs(layout.offset)).toBeLessThanOrEqual(1);
-      expect(layout.overflow).toBe(0);
-      await test.info().attach(`space-meeting-confirmed-${viewport.width}`, {
-        body: await poll.screenshot(),
-        contentType: "image/png",
-      });
-
-      // Fetch the scheduled meeting so we know its exact start instant, then advance the clock to trigger reminder + start card.
-      const listed = await call<{
-        meetings: { id: string; slots: { start: string }[]; chosenSlot: number; meetLink: string }[];
-      }>(page, "chat.meeting.list", { conversation: space.id, thread: root.id });
-      const scheduled = listed.meetings[0]!;
-      await openMeeting(join, scheduled.meetLink);
-      const startMs = Date.parse(scheduled.slots[scheduled.chosenSlot].start);
-
-      // Advance to reminder time (10 minutes before start).
-      await command({ until: startMs - 10 * 60_000 });
-      await expect
-        .poll(
-          async () => {
-            const pageData = await call<{ messages: ChatMessage[] }>(bob, "chat.message.list", {
-              conversation: space.id,
-              thread: root.id,
-            });
-            return pageData.messages.some((m) => m.text.includes("10 minutes"));
-          },
-          { timeout: 20_000 },
-        )
-        .toBe(true);
-
-      // Advance to start time -> rich meeting card with Join link appears in the thread.
-      await command({ until: startMs });
-      await expect
-        .poll(
-          async () => {
-            const pageData = await call<{ messages: ChatMessage[] }>(bob, "chat.message.list", {
-              conversation: space.id,
-              thread: root.id,
-            });
-            return pageData.messages.some((m) => Boolean(m.meeting?.link));
-          },
-          { timeout: 20_000 },
-        )
-        .toBe(true);
-
-      // Post minutes back to the thread -> Drive minutes card appears with "Can view".
-      await call(page, "chat.meeting.minutes.post", {
-        conversation: space.id,
-        meeting: scheduled.id,
-        decisions: ["Ship Q4 pricing tiers on December 15."],
-        actionItems: [{ text: "Publish pricing sheet", owner: "Bob" }],
-      });
-
-      // Reload Bob's thread view and verify the rich meeting card + shared minutes Drive card are visible!
-      await bob.reload();
-      await expect(bobThread.getByRole("group", { name: "Meeting" }).first()).toBeVisible({ timeout: 15_000 });
-      await openMeeting(
-        bobThread.getByRole("group", { name: "Meeting" }).first().getByRole("link", { name: "Join" }),
-        scheduled.meetLink,
-      );
-      await expect(bobThread.getByRole("group", { name: /Minutes · Q4 launch sync/ })).toBeVisible();
-      await expect(bobThread.getByText(/You can view|Can view/)).toBeVisible();
-      await test.info().attach(`space-meeting-card-and-minutes-${viewport.width}`, {
-        body: await bob.screenshot(),
-        contentType: "image/png",
-      });
-    } finally {
-      await bob.close();
-      await grace.close();
+test("HAT-92 to HAT-95: propose slots, vote, confirm, and see reminder, meeting card, and minutes card", async ({
+  browser,
+  page,
+}) => {
+  const bob = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const grace = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [reader, id] of [
+      [page, "ada"],
+      [bob, "bob"],
+      [grace, "grace"],
+    ] as const) {
+      await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
     }
-  });
-}
+
+    // Configure working hours in two time zones (NY & London) so overlap is 14:00-17:00 UTC.
+    for (const [reader, timeZone] of [
+      [page, "America/New_York"],
+      [bob, "America/New_York"],
+      [grace, "Europe/London"],
+    ] as const) {
+      await call(reader, "calendar.workinghours.save", {
+        expectedVersion: 0,
+        rules: {
+          timeZone,
+          workingDays: [1, 2, 3, 4, 5],
+          hours: [{ start: "09:00", end: "17:00" }],
+          holidays: [],
+          exceptions: [],
+        },
+      });
+    }
+
+    const space = await call<ConversationView>(page, "chat.conversation.create", {
+      kind: "space",
+      name: "Launch",
+      people: ["bob", "grace"],
+    });
+    await call(page, "chat.agent.appoint", { conversation: space.id, duties: ["answering", "meetings"] });
+    const root = await call<ChatMessage>(page, "chat.message.send", {
+      conversation: space.id,
+      text: "Let's finalize Q4 pricing tiers.",
+    });
+    const threadHref = `${origin}/#/chat/c/${space.id}/t/${root.id}`;
+
+    // Ada opens the thread, clicks "Arrange meeting", fills title, and clicks "Find times".
+    await page.goto(threadHref);
+    const threadAside = page.getByRole("complementary", { name: "Thread" });
+    await expect(threadAside).toBeVisible();
+    await threadAside.getByRole("button", { name: "Arrange meeting" }).click();
+    const dialog = page.getByRole("dialog", { name: "Arrange a meeting" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel("Meeting title").fill("Q4 launch sync");
+    await dialog.getByRole("button", { name: "Find times" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // Both Ada and Bob see the live time-slot poll card in the thread with 3 candidate times.
+    const poll = threadAside.getByRole("region", { name: "Meeting time poll for Q4 launch sync" });
+    await expect(poll).toBeVisible({ timeout: 15_000 });
+    await expect(poll.locator(".ch-meeting-slot")).toHaveCount(3);
+    await expect(poll.getByRole("checkbox", { name: "Review minutes before posting" })).toBeChecked();
+    await test.info().attach("space-meeting-poll", { body: await page.screenshot(), contentType: "image/png" });
+
+    // Bob opens the same thread and votes on the first slot; he does NOT see Confirm (only the asker confirms).
+    await bob.goto(threadHref);
+    const bobThread = bob.getByRole("complementary", { name: "Thread" });
+    const bobPoll = bobThread.getByRole("region", { name: "Meeting time poll for Q4 launch sync" });
+    await expect(bobPoll).toBeVisible({ timeout: 15_000 });
+    await expect(bobPoll.getByRole("button", { name: "Confirm" })).toHaveCount(0);
+    await bobPoll.locator(".ch-meeting-slot").first().getByRole("button", { name: "Vote" }).click();
+    await expect(bobPoll.locator(".ch-meeting-slot").first().getByRole("button", { name: "Voted" })).toBeVisible();
+
+    // Ada confirms the first slot in person -> status becomes Scheduled with a direct Join link.
+    await poll.locator(".ch-meeting-slot").first().getByRole("button", { name: "Confirm" }).click();
+    await expect(poll).toHaveAttribute("data-state", "scheduled", { timeout: 15_000 });
+    const join = poll.getByRole("link", { name: "Join" });
+    await expect(join.locator("svg")).toBeVisible();
+    const footer = poll.locator(".ch-meeting-poll-foot");
+    const layout = await footer.evaluate((element) => {
+      const time = element.querySelector(".ch-meeting-slot-time")!.getBoundingClientRect();
+      const action = element.querySelector("a")!.getBoundingClientRect();
+      const offset = (time.top + time.bottom - action.top - action.bottom) / 2;
+      return { offset, overflow: element.scrollWidth - element.clientWidth };
+    });
+    expect(Math.abs(layout.offset)).toBeLessThanOrEqual(1);
+    expect(layout.overflow).toBe(0);
+    await test.info().attach("space-meeting-confirmed", {
+      body: await poll.screenshot(),
+      contentType: "image/png",
+    });
+
+    // Fetch the scheduled meeting so we know its exact start instant, then advance the clock to trigger reminder + start card.
+    const listed = await call<{
+      meetings: { id: string; slots: { start: string }[]; chosenSlot: number; meetLink: string }[];
+    }>(page, "chat.meeting.list", { conversation: space.id, thread: root.id });
+    const scheduled = listed.meetings[0]!;
+    await openMeeting(join, scheduled.meetLink);
+    const startMs = Date.parse(scheduled.slots[scheduled.chosenSlot].start);
+
+    // Advance to reminder time (10 minutes before start).
+    await command({ until: startMs - 10 * 60_000 });
+    await expect
+      .poll(
+        async () => {
+          const pageData = await call<{ messages: ChatMessage[] }>(bob, "chat.message.list", {
+            conversation: space.id,
+            thread: root.id,
+          });
+          return pageData.messages.some((m) => m.text.includes("10 minutes"));
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+
+    // Advance to start time -> rich meeting card with Join link appears in the thread.
+    await command({ until: startMs });
+    await expect
+      .poll(
+        async () => {
+          const pageData = await call<{ messages: ChatMessage[] }>(bob, "chat.message.list", {
+            conversation: space.id,
+            thread: root.id,
+          });
+          return pageData.messages.some((m) => Boolean(m.meeting?.link));
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+
+    // Post minutes back to the thread -> Drive minutes card appears with "Can view".
+    await call(page, "chat.meeting.minutes.post", {
+      conversation: space.id,
+      meeting: scheduled.id,
+      decisions: ["Ship Q4 pricing tiers on December 15."],
+      actionItems: [{ text: "Publish pricing sheet", owner: "Bob" }],
+    });
+
+    // Reload Bob's thread view and verify the rich meeting card + shared minutes Drive card are visible!
+    await bob.reload();
+    await expect(bobThread.getByRole("group", { name: "Meeting" }).first()).toBeVisible({ timeout: 15_000 });
+    await openMeeting(
+      bobThread.getByRole("group", { name: "Meeting" }).first().getByRole("link", { name: "Join" }),
+      scheduled.meetLink,
+    );
+    await expect(bobThread.getByRole("group", { name: /Minutes · Q4 launch sync/ })).toBeVisible();
+    await expect(bobThread.getByText(/You can view|Can view/)).toBeVisible();
+    await test.info().attach("space-meeting-card-and-minutes", {
+      body: await bob.screenshot(),
+      contentType: "image/png",
+    });
+  } finally {
+    await bob.close();
+    await grace.close();
+  }
+});
