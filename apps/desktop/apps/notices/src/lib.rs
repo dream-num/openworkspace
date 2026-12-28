@@ -46,6 +46,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/zh-CN.json"),
     );
     ows_ui::workspace::over(card::view);
+    ows_ui::workspace::details_with(card::open_by_id);
     desk::offer();
     inside::add(Inside {
         app: "shell",

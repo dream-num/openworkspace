@@ -570,6 +570,23 @@ pub fn overs() -> Vec<Over> {
     OVER.lock().unwrap().clone()
 }
 
+/// Shows everything about a notice over whatever is open, by the notice's id.
+pub type Details = fn(String, &mut Window, &mut App);
+static DETAILS: Mutex<Option<Details>> = Mutex::new(None);
+
+/// The app of the notifications says how it shows one, for the others that list what was told.
+pub fn details_with(show: Details) {
+    *DETAILS.lock().unwrap() = Some(show);
+}
+/// Shows a notice as the bell does. False where no app does.
+pub fn show_details(id: &str, window: &mut Window, cx: &mut App) -> bool {
+    let show = *DETAILS.lock().unwrap();
+    if let Some(show) = show {
+        show(id.to_owned(), window, cx);
+    }
+    show.is_some()
+}
+
 /// `Entry::page` for a page that is made with `new(window, cx)`.
 #[macro_export]
 macro_rules! page {
