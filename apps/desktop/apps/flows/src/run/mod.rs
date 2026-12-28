@@ -2,6 +2,7 @@
 //! and what the person can do about it. What went in and out is shown only to the one the run ran as.
 
 pub mod page;
+mod seen;
 
 use crate::{
     chart::{Face, State},
@@ -364,7 +365,12 @@ impl Watched {
         );
         column()
             .gap(px(8.))
-            .children(steps.iter().map(|step| self.step(run, step, node, cx)))
+            .children(
+                steps
+                    .iter()
+                    .enumerate()
+                    .map(|(at, step)| self.step(run, (at, step), node, cx)),
+            )
             .when(more > 0, |list| {
                 list.child(quiet(
                     cx.text_with("flows.chart.moreSteps", &[("count", more.into())]),
@@ -374,7 +380,13 @@ impl Watched {
             .into_any_element()
     }
 
-    fn step(&self, run: &Run, step: &Step, node: Option<&Node>, cx: &Context<Self>) -> Div {
+    fn step(
+        &self,
+        run: &Run,
+        (at, step): (usize, &Step),
+        node: Option<&Node>,
+        cx: &Context<Self>,
+    ) -> Div {
         let paint = cx.paint();
         let mine = self.is_mine(cx);
         let actor = run
@@ -511,7 +523,7 @@ impl Watched {
                         .child(reason.to_owned()),
                 )
             });
-        let value = |label: &str, name: &str, value: &Option<Value>| {
+        let value = |label: &str, name: &str, value: &Option<Value>, eye: Option<seen::Eye>| {
             let value = value.as_ref().filter(|_| mine)?;
             let text = serde_json::to_string_pretty(value).unwrap_or_default();
             Some(
@@ -521,12 +533,18 @@ impl Watched {
                     .child(name_of(cx.text(label)))
                     .child(
                         div()
-                            .id(SharedString::from(format!("{name} {pass}")))
+                            .relative()
                             .w_full()
-                            .max_h(px(240.))
-                            .rounded(px(8.))
-                            .overflow_y_scroll()
-                            .child(code(text, cx)),
+                            .child(
+                                div()
+                                    .id(SharedString::from(format!("{name} {pass}")))
+                                    .w_full()
+                                    .max_h(px(240.))
+                                    .rounded(px(8.))
+                                    .overflow_y_scroll()
+                                    .child(code(text, cx)),
+                            )
+                            .children(eye),
                     )
                     .named(name.to_owned()),
             )
@@ -560,8 +578,18 @@ impl Watched {
             .children(awaiting)
             .children(decided)
             .children(table)
-            .children(value("flows.run.input", "step-input", &step.input_value))
-            .children(value("flows.run.output", "step-output", &step.output_value))
+            .children(value(
+                "flows.run.input",
+                "step-input",
+                &step.input_value,
+                None,
+            ))
+            .children(value(
+                "flows.run.output",
+                "step-output",
+                &step.output_value,
+                seen::eye(run, at),
+            ))
             .when(
                 !mine && (step.input.is_some() || step.output.is_some()),
                 |step| {
