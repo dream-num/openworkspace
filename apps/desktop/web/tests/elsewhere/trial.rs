@@ -13,6 +13,8 @@ use ows_ui::{
     Language, Look, Named, Paints, Route, Workspace, assets::Assets, parts, speak, tour::Stands,
     when::Clock, workspace::Here,
 };
+#[cfg(windows)]
+use ows_web::testing::makes_way;
 #[cfg(target_os = "linux")]
 use ows_web::testing::{ask_a_gone_window, end_for_gone_windows};
 use ows_web::{
@@ -208,15 +210,22 @@ async fn everything(server: &Server, cx: &mut AsyncApp) -> bool {
         );
     });
     trial
-        .until("the page is hidden for a dialog", async || {
-            !trial.stands("web-view").await
-                && trial.ask(&page, "document.visibilityState").await == "hidden"
+        .until("the page makes way for a dialog", async || {
+            let stands = trial.stands("web-view").await;
+            #[cfg(windows)]
+            return stands && trial.update(|_, cx| makes_way(page.read(cx)));
+            #[cfg(not(windows))]
+            return !stands && trial.ask(&page, "document.visibilityState").await == "hidden";
         })
         .await;
     trial.picture("dialog").await;
     trial.update(|window, cx| window.close_dialog(cx));
     trial
         .until("the page is back after the dialog", async || {
+            #[cfg(windows)]
+            if trial.update(|_, cx| makes_way(page.read(cx))) {
+                return false;
+            }
             trial.stands("web-view").await
                 && trial.ask(&page, "document.visibilityState").await == "visible"
         })
@@ -431,18 +440,52 @@ impl Trial {
 
     /// Given text: its script does not run, it is as high as the client is told, and its link goes to the app.
     async fn letter(&self) {
+        // A press or a frame makes the letter, as a person has it, and not a task: only then does Windows give out the
+        // client's tasks while the view is made. The caret that blinks was such a task.
+        let ticks = self.update(|_, cx| cx.new(|_| 0));
+        let ticking = self.update(|_, cx| {
+            let ticks = ticks.clone();
+            cx.spawn(async move |cx| {
+                loop {
+                    cx.background_executor()
+                        .timer(Duration::from_millis(1))
+                        .await;
+                    ticks.update(cx, |ticks, _| *ticks += 1);
+                }
+            })
+        });
         let followed = Rc::new(RefCell::new(vec![]));
-        let letter = self.update(|window, cx| {
-            let followed = followed.clone();
+        let made = Rc::new(RefCell::new(None));
+        self.update(|window, _| {
+            let (followed, made) = (followed.clone(), made.clone());
             let follow = move |address: &str, _: &mut Window, _: &mut App| {
                 followed.borrow_mut().push(address.to_owned());
             };
-            let letter = cx.new(|cx| WebText::new(LETTER, Pictures::Blocked, follow, window, cx));
-            self.put(None, Some(letter.clone()), cx);
-            letter
+            window.on_next_frame(move |window, cx| {
+                // Long enough that one of them waits.
+                std::thread::sleep(Duration::from_millis(20));
+                let letter = |cx: &mut Context<_>| {
+                    WebText::new(LETTER, Pictures::Blocked, follow, window, cx)
+                };
+                made.replace(Some(cx.new(letter)));
+            });
+            window.refresh();
         });
+        self.until("a letter is made", async || made.borrow().is_some())
+            .await;
+        let letter = made.take().expect("the letter");
+        self.update(|_, cx| self.put(None, Some(letter.clone()), cx));
         self.until("a letter is shown", async || self.stands("web-text").await)
             .await;
+        let before = self.update(|_, cx| *ticks.read(cx));
+        self.pass(200).await;
+        let after = self.update(|_, cx| *ticks.read(cx));
+        self.say(
+            "the client's tasks went on",
+            after > before,
+            &(before, after),
+        );
+        drop(ticking);
         self.until("it is as high as its text", async || {
             let high = self.update(|_, cx| letter.read(cx).height());
             high.is_some_and(|high| high > px(80.) && high < px(500.))

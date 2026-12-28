@@ -382,6 +382,10 @@ impl WebPage {
             native.press(x, y);
         }
     }
+    #[cfg(all(feature = "testing", windows))]
+    pub(crate) fn makes_way(&self) -> bool {
+        self.native.as_ref().is_some_and(Native::makes_way)
+    }
     pub(crate) fn set_leaving(&mut self, leaving: bool, cx: &mut Context<Self>) {
         self.leaving = leaving;
         cx.notify();

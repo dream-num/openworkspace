@@ -64,6 +64,12 @@ pub fn ask_text(text: &WebText, script: &str) -> Option<oneshot::Receiver<Option
 pub fn press_page(page: &WebPage, x: f64, y: f64) {
     page.press(x, y);
 }
+/// Whether the client's own things, such as a dialog, have all of a page's place, while the page goes on behind them.
+/// Elsewhere than on Windows the page is not there then.
+#[cfg(windows)]
+pub fn makes_way(page: &WebPage) -> bool {
+    page.makes_way()
+}
 /// The same in given text.
 #[cfg(not(target_os = "macos"))]
 pub fn press_text(text: &WebText, x: f64, y: f64) {

@@ -131,6 +131,11 @@ impl Room {
         }
     }
 
+    /// Whether the client's own things stand over all of the page.
+    #[cfg(feature = "testing")]
+    pub fn is_over_all(&self) -> bool {
+        self.left.borrow().contains(&ALL)
+    }
     /// Whether the page is what a person sees at this place of the window.
     fn is_free(&self, at: Point<Pixels>, window: &Window) -> bool {
         let place = self.place.borrow();

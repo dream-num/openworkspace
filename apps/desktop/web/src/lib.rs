@@ -10,6 +10,8 @@ mod bar;
 pub mod frame;
 mod frames;
 mod gate;
+#[cfg(windows)]
+mod hold;
 mod leave;
 #[cfg(target_os = "linux")]
 mod linux;

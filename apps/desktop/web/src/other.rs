@@ -120,7 +120,11 @@ impl Native {
             None if cfg!(target_os = "linux") => builder,
             None => builder.with_javascript_disabled(),
         };
+        #[cfg(windows)]
+        let holds = crate::hold::Hold::new();
         let view = WebView::build(builder, window, cx)?;
+        #[cfg(windows)]
+        drop(holds);
         follow(&view, &tell)?;
         guard(&view, plan.lock, &tell, given_text)?;
         #[cfg(target_os = "linux")]
@@ -195,6 +199,11 @@ impl Native {
                 }
             });
         answer
+    }
+
+    #[cfg(all(feature = "testing", windows))]
+    pub fn makes_way(&self) -> bool {
+        self.handle.room.is_over_all()
     }
 
     /// Presses a place of the page as a person does. WebKitGTK takes a click of the client's script for one. WebView2
