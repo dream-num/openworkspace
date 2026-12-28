@@ -250,7 +250,8 @@ fn main() {
             window
                 .spawn(cx, async move |cx| {
                     while asks.next().await.is_some() {
-                        if cx.update(|_, cx| show(cx)).is_err() {
+                        // Once this update of the window is over: `show` needs the window as well.
+                        if cx.update(|_, cx| cx.defer(show)).is_err() {
                             break;
                         }
                     }
