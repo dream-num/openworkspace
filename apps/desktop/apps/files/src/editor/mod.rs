@@ -50,9 +50,10 @@ fn lies_here(lies: &Lies) -> impl IntoElement + use<> {
     canvas(keep, |_, _, _, _| {}).absolute().inset_0()
 }
 
-/// How long a page that has drawn may take to say what its frame holds. One that says nothing until then shows something
-/// else than the file.
-const PATIENCE: Duration = Duration::from_millis(1500);
+/// How long a page that has drawn may take to say what its frame holds, on a slow or a busy computer. One that says
+/// nothing until then shows something else than the file. The row keeps its place that long: a document that lost it and
+/// got it back would jump twice.
+const PATIENCE: Duration = Duration::from_secs(5);
 /// How long a page that has its document may take to say all of its frame.
 const SAYS: Duration = Duration::from_millis(400);
 /// How long after that the frame is kept, with everything that came later.
