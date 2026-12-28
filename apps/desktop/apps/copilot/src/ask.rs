@@ -8,7 +8,7 @@ use crate::{
     drawn::capability_title,
     notices::head,
     panel::{self, fold},
-    talk::Talk,
+    talk::{Says, Talk},
     turn,
 };
 use gpui::{
@@ -141,8 +141,16 @@ fn folder(ask: &Ask) -> Option<&str> {
     input.get("name").filter(|_| named)?.as_str()
 }
 
+/// What an answer is called.
+pub fn answer(name: &str) -> String {
+    match name {
+        "hold" => "copilot.device.act.hold".into(),
+        _ => format!("copilot.ask.{name}"),
+    }
+}
+
 impl Talk {
-    pub fn ask(&self, ask: &Ask, title: &str, cx: &mut Context<Self>) -> AnyElement {
+    pub fn ask(&self, run: &str, ask: &Ask, title: &str, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let input = ask.input.clone().unwrap_or_default();
         let what = capability_title(
@@ -158,16 +166,19 @@ impl Talk {
             Some(name) => format!("{what} \u{b7} {name}").into(),
             None => what,
         };
+        let holds = act.as_ref().is_some_and(|act| act.holds);
+        let holds = holds.then(|| Says::Holds(run.to_owned()));
         let going = self.deciding.contains(&ask.id);
-        let choice = |id: &'static str, allow: bool, cx: &mut Context<Self>| {
+        let choice = |id: &'static str, says: Says, cx: &mut Context<Self>| {
             let ask = ask.id.clone();
+            let is_yes = says == Says::Yes;
             let press = cx.listener(move |this, _, window, cx| {
-                this.decide(ask.clone(), allow, window, cx);
+                this.decide(ask.clone(), says.clone(), window, cx);
             });
             button(id)
-                .label(cx.text(&format!("copilot.ask.{id}")))
+                .label(cx.text(&answer(id)))
                 .disabled(going)
-                .when(allow, |button| button.primary())
+                .when(is_yes, |button| button.primary())
                 .on_click(press)
                 .named(id)
         };
@@ -232,8 +243,9 @@ impl Talk {
                     .flex_wrap()
                     .justify_end()
                     .gap(px(8.))
-                    .child(choice("deny", false, cx))
-                    .child(choice("allow", true, cx)),
+                    .child(choice("deny", Says::No, cx))
+                    .children(holds.map(|says| choice("hold", says, cx)))
+                    .child(choice("allow", Says::Yes, cx)),
             )
             .child(elsewhere)
             .named("ask")

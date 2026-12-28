@@ -8,8 +8,8 @@ use ows_harness::{
     runner::{Around, Bound, Kept, News, Pace, Runner, Why},
     testing::program,
     work::{
-        Desk, Key, Numbered, Said, Seen, SeenAnswer, Told, Trouble, Unheard, Work, WorkAnswer,
-        WorkAsk,
+        Desk, Key, Numbered, Ruling, Said, Seen, SeenAnswer, Told, Trouble, Unheard, Work,
+        WorkAnswer, WorkAsk,
     },
 };
 use serde_json::{Value, json};
@@ -39,6 +39,7 @@ struct State {
     /// Calls that do not arrive, and the answer to every other.
     lost: usize,
     refused: Option<Unheard>,
+    versions: Vec<Ruling>,
 }
 #[derive(Default, Clone)]
 struct Turn {
@@ -119,7 +120,10 @@ impl Desk for Way {
         self.0.changed.notify_all();
         let tasks = state.waiting.iter().filter(|(id, ..)| *id == seen.id);
         let tasks = tasks.map(|(_, task, _)| task.clone()).collect();
-        Ok(SeenAnswer { tasks })
+        Ok(SeenAnswer {
+            tasks,
+            versions: state.versions.clone(),
+        })
     }
     fn work(&self, ask: &WorkAsk) -> Result<WorkAnswer, Unheard> {
         assert_eq!(ask.key.say(), "quince");
@@ -696,6 +700,54 @@ fn a_program_that_cannot_answer_says_why_and_is_looked_at_again() {
         assert!(Instant::now() < until);
         std::thread::sleep(Duration::from_millis(20));
     }
+}
+
+#[test]
+fn an_administrators_word_on_a_version_is_heard_without_a_new_client() {
+    let path = Path::new(env!("CARGO_BIN_EXE_ows-pretended-agent"));
+    let new = program(Kind::Claude, path, "2.2.5", &["claude", "well"]);
+    let pace = Pace {
+        seen: Duration::from_millis(50),
+        ..Pace::default()
+    };
+    let computer = Computer::at(pace, vec![new]);
+    computer.binds(&[Kind::Claude]);
+    computer.is_known(Kind::Claude);
+    // The workspace is told that nobody tried this version here, once and with the version.
+    let told = computer.workspace.until(|state| {
+        let with = |seen: &&Value| seen.get("version").is_some();
+        state.seen.iter().find(with).cloned()
+    });
+    assert_eq!(
+        (&told["version"], &told["untested"]),
+        (&json!("2.2.5"), &json!(true))
+    );
+    assert!(!computer.kept(Kind::Claude).checked.unwrap().change);
+
+    let says = |allow| {
+        let word = Ruling {
+            agent: "claude".into(),
+            version: "2.2".into(),
+            allow,
+        };
+        computer.workspace.state.lock().unwrap().versions = vec![word];
+        computer.workspace.until(|_| {
+            let now = computer.kept(Kind::Claude).checked.unwrap().change;
+            (now == allow).then_some(())
+        });
+    };
+    says(true);
+    let looks = computer.looks.load(Ordering::SeqCst);
+    // The same word again is nothing new.
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(computer.looks.load(Ordering::SeqCst), looks);
+    says(false);
+    let state = computer.workspace.state.lock().unwrap();
+    let versions = state
+        .seen
+        .iter()
+        .filter(|seen| seen.get("version").is_some());
+    assert_eq!(versions.count(), 1);
 }
 
 #[test]

@@ -11,7 +11,7 @@ use crate::{
     Can, End, Event, Kind, Limits, Problem, Program, Reason, Task,
     find::folder_fits,
     probe, start,
-    work::{Desk, Key, LOST, SEEN, Seen, Trouble, Unheard, cut, told},
+    work::{Desk, Key, LOST, Ruling, SEEN, Seen, Trouble, Unheard, cut, told},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -139,6 +139,8 @@ pub struct Runner(Arc<Shared>);
 struct Shared {
     around: Around,
     lines: Mutex<Vec<Arc<Line>>>,
+    /// What an administrator says of versions, once it was heard. It holds for every program of this computer.
+    rulings: Mutex<Option<Vec<Ruling>>>,
     leaves: AtomicBool,
     /// Wakes who says that the computer is there, and who looks at the programs.
     beat: Bell,
@@ -172,11 +174,16 @@ struct Queue {
 /// What the workspace was told of a program, and what it is to be told.
 #[derive(Default)]
 struct Reported {
+    now: Told,
+    /// Whether anything was told since this client began: what it told before it closed may be old.
+    told: Option<Told>,
+}
+#[derive(Clone, Default)]
+struct Told {
     version: Option<String>,
+    untested: bool,
     models: Option<Value>,
     trouble: Option<Trouble>,
-    /// Whether anything was told since this client began: what it told before it closed may be old.
-    told: Option<(Option<String>, Option<Value>, Option<Trouble>)>,
 }
 
 #[derive(Default)]
@@ -222,6 +229,7 @@ impl Runner {
         let shared = Arc::new(Shared {
             around,
             lines: Mutex::default(),
+            rulings: Mutex::default(),
             leaves: AtomicBool::new(false),
             beat: Bell::default(),
             watch: Bell::default(),
@@ -392,15 +400,19 @@ impl Shared {
         };
         let now = {
             let said = line.said.lock().unwrap();
-            let now = (said.version.clone(), said.models.clone(), said.trouble);
-            let before = said.told.clone();
+            let now = said.now.clone();
             // Nothing is said of a program before it was looked at.
-            let known = now.0.is_some() || now.2.is_some();
+            let known = now.version.is_some() || now.trouble.is_some();
             if known {
-                let (version, models, trouble) = before.clone().unwrap_or_default();
-                seen.version = now.0.clone().filter(|_| now.0 != version);
-                seen.models = now.1.clone().filter(|_| now.1 != models);
-                seen.problem = (before.is_none() || now.2 != trouble).then_some(now.2);
+                let before = said.told.clone().unwrap_or_default();
+                seen.version = now
+                    .version
+                    .clone()
+                    .filter(|_| now.version != before.version);
+                seen.untested = seen.version.is_some().then_some(now.untested);
+                seen.models = now.models.clone().filter(|_| now.models != before.models);
+                let changed = said.told.is_none() || now.trouble != before.trouble;
+                seen.problem = changed.then_some(now.trouble);
             }
             known.then_some(now)
         };
@@ -409,6 +421,7 @@ impl Shared {
                 if let Some(now) = now {
                     line.said.lock().unwrap().told = Some(now);
                 }
+                self.rule(answer.versions);
                 for task in answer.tasks {
                     self.queue(line, &task);
                 }
@@ -427,6 +440,30 @@ impl Shared {
         }
     }
 
+    /// Takes what an administrator says of versions now. A program of whom something else is said is looked at again.
+    fn rule(&self, next: Vec<Ruling>) {
+        let mut rulings = self.rulings.lock().unwrap();
+        if rulings.as_ref() == Some(&next) {
+            return;
+        }
+        *rulings = Some(next);
+        let rulings = rulings.clone().unwrap_or_default();
+        let mut changed = false;
+        for line in self.lines() {
+            let program = line.program.lock().unwrap();
+            let Some(program) = program.as_ref() else {
+                continue;
+            };
+            if program.ruled != Ruling::on(&rulings, line.kind, &program.version) {
+                line.anew.store(true, Ordering::Release);
+                changed = true;
+            }
+        }
+        if changed {
+            self.watch.ring();
+        }
+    }
+
     /// The connection is gone, and what it does is over.
     fn forget(&self, line: &Arc<Line>) {
         let mut lines = self.lines.lock().unwrap();
@@ -441,7 +478,7 @@ impl Shared {
     }
 
     /// Looks at the programs: at the beginning, when somebody asks, and from time to time.
-    fn watches(&self) {
+    fn watches(self: &Arc<Self>) {
         while !self.leaves() {
             let heard = self.watch.count();
             let wanted: Vec<_> = self
@@ -473,11 +510,18 @@ impl Shared {
     }
 
     /// Finds the programs of these connections, and asks each what it offers. No model is asked.
-    fn look(&self, lines: &[Arc<Line>]) {
+    fn look(self: &Arc<Self>, lines: &[Arc<Line>]) {
+        // What a version may do is heard first, or a program would be shown as held to reading for a moment.
+        let unheard = self.rulings.lock().unwrap().is_none();
+        if let (true, Some(line)) = (unheard, lines.first()) {
+            self.seen(line);
+        }
+        let rulings = self.rulings.lock().unwrap().clone().unwrap_or_default();
         let mut kinds: Vec<Kind> = lines.iter().map(|line| line.kind).collect();
         kinds.sort_by_key(|kind| kind.id());
         kinds.dedup();
-        let found = (self.around.look)(&kinds);
+        let found = (self.around.look)(&kinds).into_iter();
+        let found: Vec<_> = found.map(|program| program.under(&rulings)).collect();
         let mut asked: HashMap<Kind, Result<crate::Probe, Problem>> = HashMap::new();
         for line in lines {
             line.anew.store(false, Ordering::Release);
@@ -538,16 +582,17 @@ impl Shared {
         *line.program.lock().unwrap() = program.cloned();
         {
             let mut said = line.said.lock().unwrap();
-            said.trouble = trouble;
+            said.now.trouble = trouble;
             if let Some(program) = program {
-                said.version = Some(cut(&program.version, 40));
+                said.now.version = Some(cut(&program.version, 40));
+                said.now.untested = !program.tried();
             }
             // Which models there are is known to a person who is signed in.
             if let Ok(probe) = probed
                 && probe.signed_in
                 && !probe.models.is_empty()
             {
-                said.models = Some(told(&probe.models));
+                said.now.models = Some(told(&probe.models));
             }
         }
         line.looked.ring();
@@ -568,7 +613,7 @@ impl Shared {
         checked.at = now();
         let news = kept.clone();
         drop(kept);
-        line.said.lock().unwrap().trouble = trouble;
+        line.said.lock().unwrap().now.trouble = trouble;
         self.tell(News::Kept(news));
         self.beat.ring();
         self.watch.ring();

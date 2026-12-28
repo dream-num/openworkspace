@@ -1,7 +1,7 @@
 //! Where the programs are. A client that the system started does not have the folders of the person's terminal, so
 //! their shell is asked, and the places where the installers of these programs put them are looked at as well.
 
-use crate::{Kind, process};
+use crate::{Kind, process, work::Ruling};
 use std::{
     collections::HashSet,
     ffi::OsString,
@@ -23,6 +23,8 @@ pub struct Program {
     pub(crate) before: Vec<OsString>,
     /// What the file was when its version was asked for.
     pub(crate) stamp: Stamp,
+    /// What an administrator said of this version.
+    pub(crate) ruled: Option<bool>,
 }
 
 type Stamp = Option<(PathBuf, u64, Option<std::time::SystemTime>, i64)>;
@@ -47,9 +49,21 @@ impl std::fmt::Debug for Program {
 }
 
 impl Program {
+    /// Whether this client was tried with its version.
     pub fn tried(&self) -> bool {
-        let tried = self.kind.tried();
-        tried.iter().any(|begins| self.version.starts_with(begins))
+        self.kind.knows(&self.version)
+    }
+    /// Under what an administrator says of versions now.
+    pub fn under(mut self, rulings: &[Ruling]) -> Self {
+        self.ruled = Ruling::on(rulings, self.kind, &self.version);
+        self
+    }
+    /// Whether its version may do more than read. An administrator's word stands above what this client was tried with.
+    pub fn trusted(&self) -> bool {
+        self.ruled.unwrap_or_else(|| self.tried())
+    }
+    pub fn stopped(&self) -> bool {
+        self.ruled == Some(false)
     }
 
     /// Whether it is still the file whose version is known. These programs update themselves.
@@ -121,6 +135,7 @@ pub(crate) fn newest(kind: Kind, places: &[PathBuf], around: &Arc<Around>) -> Op
                 path,
                 around: around.clone(),
                 before: vec![],
+                ruled: None,
             });
         }
     }
@@ -150,7 +165,7 @@ fn version(path: &Path, around: &Around) -> Option<String> {
         .map(|word| word.chars().take(40).collect())
 }
 
-fn order(version: &str) -> Vec<u64> {
+pub(crate) fn order(version: &str) -> Vec<u64> {
     let numbers = version.split(['.', '-', '+']);
     numbers.map_while(|part| part.parse().ok()).collect()
 }

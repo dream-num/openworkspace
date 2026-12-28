@@ -1,7 +1,7 @@
 //! What this computer and the workspace tell each other over a turn: `modules/copilot/contracts/devices.ts`, whose
 //! comments are the rules. Only what the client uses is read.
 
-use crate::{Act, Model, Tool};
+use crate::{Act, Kind, Model, Tool};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -83,6 +83,9 @@ pub struct Seen {
     pub key: Key,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
+    /// Whether this client was not tried with that version.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub untested: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub models: Option<Value>,
     /// Nothing inside says that all is well again.
@@ -95,6 +98,31 @@ pub struct Seen {
 pub struct SeenAnswer {
     #[serde(default)]
     pub tasks: Vec<String>,
+    /// What an administrator says of versions now, or nothing at all.
+    #[serde(default)]
+    pub versions: Vec<Ruling>,
+}
+
+/// An administrator's word on versions of a program: `DeviceVersionRule`. It names one version, or the beginning of
+/// several.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct Ruling {
+    pub agent: String,
+    pub version: String,
+    /// It may do what a tried version may, or it is not used at all.
+    pub allow: bool,
+}
+impl Ruling {
+    /// What was said of a version, if anything: the longest that fits decides, and a stop where two are as long.
+    pub fn on(rulings: &[Self], kind: Kind, version: &str) -> Option<bool> {
+        let fits = rulings.iter().filter(|ruling| {
+            let rest = version.strip_prefix(ruling.version.as_str());
+            let whole = |rest: &str| rest.is_empty() || rest.starts_with(['.', '+', '-']);
+            ruling.agent == kind.id() && rest.is_some_and(whole)
+        });
+        let longest = fits.max_by_key(|ruling| (ruling.version.len(), !ruling.allow));
+        longest.map(|ruling| ruling.allow)
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize)]

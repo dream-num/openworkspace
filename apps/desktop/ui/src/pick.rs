@@ -150,11 +150,8 @@ pub fn choice_button<T: Clone + PartialEq + 'static>(
     chosen: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
 ) -> Div {
     let (choices, names): (Vec<T>, Vec<_>) = choices.into_iter().unzip();
-    let names = choices
-        .iter()
-        .map(|choice| choice == value)
-        .zip(names)
-        .collect();
+    let names = choices.iter().map(|choice| choice == value).zip(names);
+    let names = names.map(Name::of).collect();
     let chosen =
         move |at: usize, window: &mut Window, cx: &mut App| chosen(choices[at].clone(), window, cx);
     choice_of(id.into(), Shape::Button, names, Rc::new(chosen))
@@ -168,12 +165,33 @@ pub fn choice_field<T: Clone + PartialEq + 'static>(
 ) -> Div {
     let names = choices
         .iter()
-        .map(|(one, name)| (one == value, name.clone()));
+        .map(|(one, name)| Name::of((one == value, name.clone())));
     let names = names.collect();
     let chosen = move |at: usize, window: &mut Window, cx: &mut App| {
         chosen(choices[at].0.clone(), window, cx)
     };
     choice_of(id.into(), Shape::Field, names, Rc::new(chosen)).w_full()
+}
+/// The same in a line that has its name beside it: `label` is read aloud with what is chosen. A choice that is `off` is
+/// in the menu and cannot be taken, and `closed` is a field that only shows.
+pub fn choice_line<T: Clone + PartialEq + 'static>(
+    id: impl Into<SharedString>,
+    label: SharedString,
+    value: &T,
+    choices: Vec<(T, SharedString, bool)>,
+    closed: bool,
+    chosen: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
+) -> Div {
+    let names = choices.iter().map(|(one, name, off)| Name {
+        off: *off,
+        ..Name::of((one == value, name.clone()))
+    });
+    let names = names.collect();
+    let chosen = move |at: usize, window: &mut Window, cx: &mut App| {
+        chosen(choices[at].0.clone(), window, cx)
+    };
+    let shape = Shape::Line { label, closed };
+    choice_of(id.into(), shape, names, Rc::new(chosen)).w_full()
 }
 /// The same for a head, a card or a line.
 pub fn small_choice_button<T: Clone + PartialEq + 'static>(
@@ -184,7 +202,7 @@ pub fn small_choice_button<T: Clone + PartialEq + 'static>(
 ) -> Div {
     let names = choices
         .iter()
-        .map(|(one, name)| (one == value, name.clone()));
+        .map(|(one, name)| Name::of((one == value, name.clone())));
     let names = names.collect();
     let chosen = move |at: usize, window: &mut Window, cx: &mut App| {
         chosen(choices[at].0.clone(), window, cx)
@@ -192,36 +210,52 @@ pub fn small_choice_button<T: Clone + PartialEq + 'static>(
     choice_of(id.into(), Shape::Small, names, Rc::new(chosen))
 }
 type Chooses = Rc<dyn Fn(usize, &mut Window, &mut App)>;
-#[derive(Clone, Copy, PartialEq)]
+#[derive(PartialEq)]
 enum Shape {
     Button,
     Small,
     Field,
+    Line { label: SharedString, closed: bool },
+}
+
+struct Name {
+    is_chosen: bool,
+    label: SharedString,
+    off: bool,
+}
+impl Name {
+    fn of((is_chosen, label): (bool, SharedString)) -> Self {
+        Self {
+            is_chosen,
+            label,
+            off: false,
+        }
+    }
 }
 
 /// The same for the names alone: it is there once, and not for every kind of choice.
-fn choice_of(
-    id: SharedString,
-    shape: Shape,
-    names: Vec<(bool, SharedString)>,
-    chosen: Chooses,
-) -> Div {
+fn choice_of(id: SharedString, shape: Shape, names: Vec<Name>, chosen: Chooses) -> Div {
     let button = if shape == Shape::Small {
         small_button
     } else {
         button
     };
-    let label = names.iter().find(|(is_chosen, _)| *is_chosen);
-    let label = label.map(|(_, name)| name.clone()).unwrap_or_default();
+    let label = names.iter().find(|name| name.is_chosen);
+    let label = label.map(|name| name.label.clone()).unwrap_or_default();
+    let (said, closed) = match &shape {
+        Shape::Line { label: of, closed } => (format!("{of}: {label}").into(), *closed),
+        _ => (label.clone(), false),
+    };
     div().relative().named(id.clone()).child(
         button(id)
+            .disabled(closed)
             .map(|button| match shape {
-                Shape::Field => button
+                Shape::Field | Shape::Line { .. } => button
                     .w_full()
                     .font_weight(FontWeight::NORMAL)
                     .pl(px(12.))
                     .pr(px(10.))
-                    .accessibility_label(label.clone())
+                    .accessibility_label(said)
                     .child(
                         row()
                             .w_full()
@@ -234,10 +268,11 @@ fn choice_of(
             .dropdown_menu(move |menu, _, _| {
                 let menu = menu.scrollable(true).max_h(px(320.));
                 let choices = names.iter().enumerate();
-                choices.fold(menu, |menu, (at, (is_chosen, label))| {
-                    let chosen = chosen.clone();
+                choices.fold(menu, |menu, (at, name)| {
+                    let (chosen, label) = (chosen.clone(), name.label.clone());
                     menu.item(
-                        menu_choice(format!("choose {label}"), label.clone(), *is_chosen)
+                        menu_choice(format!("choose {label}"), label, name.is_chosen)
+                            .disabled(name.off)
                             .on_click(move |_, window, cx| chosen(at, window, cx)),
                     )
                 })

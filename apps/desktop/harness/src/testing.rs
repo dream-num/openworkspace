@@ -17,5 +17,6 @@ pub fn program(kind: Kind, path: &Path, version: &str, before: &[&str]) -> Progr
             said: vec![],
         }),
         before: before.iter().map(Into::into).collect(),
+        ruled: None,
     }
 }

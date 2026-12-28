@@ -10,6 +10,8 @@
 //!   hold it to that, whatever the person allows it elsewhere. What it cannot be held to is not offered: [`Can`].
 //! - Only where the person allowed that as well may it ask for a command outside of that sandbox, as `git push`. Each
 //!   one is asked for, says that of itself, and is allowed for one time alone.
+//! - Whether the person is troubled with a question is the workspace's to say, which knows what they and their
+//!   administrator chose. This crate asks each one, and does nothing without the answer.
 //! - No absolute path and nothing of its sign-in is in what comes out: `tidy`.
 
 mod acp;
@@ -76,12 +78,15 @@ impl Kind {
             Self::Antigravity => "agy",
         }
     }
-    /// The versions it was tried with, as beginnings. Another one only reads.
-    fn tried(self) -> &'static [&'static str] {
+    /// Whether this client was tried with that version. Another one only reads, until an administrator allows it.
+    ///
+    /// Every newer Codex counts as tried: whether its sandbox holds is tried on this very computer each time it is
+    /// looked at. The rules of the other two are only known from the versions somebody looked at.
+    fn knows(self, version: &str) -> bool {
         match self {
-            Self::Codex => &["0.172."],
-            Self::Claude => &["2.1."],
-            Self::Antigravity => &["1.6."],
+            Self::Codex => find::order(version).as_slice() >= [0, 172].as_slice(),
+            Self::Claude => version.starts_with("2.1."),
+            Self::Antigravity => version.starts_with("1.6."),
         }
     }
 }
@@ -107,8 +112,8 @@ pub enum Problem {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Probe {
     pub version: String,
-    /// Whether this client was tried with this version.
-    pub tried: bool,
+    /// Whether it may do more than read, as far as its version goes: [`Program::trusted`].
+    pub trusted: bool,
     pub signed_in: bool,
     pub models: Vec<Model>,
     pub can: Can,
@@ -278,10 +283,10 @@ pub fn probe(program: &Program, own: &std::path::Path) -> Result<Probe, Problem>
         Kind::Antigravity => acp::probe(program, own),
     }?;
     probe.version = program.version.clone();
-    probe.tried = program.tried();
-    probe.can.change &= probe.can.read && probe.tried;
+    probe.trusted = program.trusted();
+    probe.can.change &= probe.can.read && probe.trusted;
     probe.can.command &= probe.can.change;
-    probe.can.outside &= probe.can.read && probe.tried;
+    probe.can.outside &= probe.can.read && probe.trusted;
     Ok(probe)
 }
 

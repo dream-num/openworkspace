@@ -12,6 +12,10 @@ use ows_ui::Words;
 pub enum Obstacle {
     /// The organization does not allow it.
     Refused,
+    /// An administrator stopped this version of it.
+    Stopped,
+    /// Nobody tried this version, and it does not start as the ones that were tried.
+    Untested,
     SignedOut,
     Missing,
     Failed,
@@ -27,6 +31,8 @@ impl Obstacle {
     pub fn text(self) -> &'static str {
         match self {
             Self::Refused => "copilot.device.blocked.refused",
+            Self::Stopped => "copilot.device.blocked.stopped",
+            Self::Untested => "copilot.device.blocked.untested",
             Self::SignedOut => "copilot.device.blocked.signed_out",
             Self::Missing => "copilot.device.blocked.missing",
             Self::Failed => "copilot.device.blocked.failed",
@@ -41,11 +47,46 @@ pub fn trouble(device: &Device, allowed: Option<&Allowed>) -> Option<Obstacle> {
     if allowed.is_none() || device.refused == Some(true) {
         return Some(Obstacle::Refused);
     }
+    if device.stopped == Some(true) {
+        return Some(Obstacle::Stopped);
+    }
     Some(match device.problem.as_deref()? {
         "signed_out" => Obstacle::SignedOut,
         "missing" => Obstacle::Missing,
+        _ if device.untested == Some(true) => Obstacle::Untested,
         _ => Obstacle::Failed,
     })
+}
+
+/// What a program may do on its computer, as one choice. Each includes the one before it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Level {
+    Read,
+    Changes,
+    Outside,
+}
+impl Level {
+    pub const ALL: [Self; 3] = [Self::Read, Self::Changes, Self::Outside];
+
+    pub fn of(changes: bool, outside: bool) -> Self {
+        match (changes, outside) {
+            (_, true) => Self::Outside,
+            (true, _) => Self::Changes,
+            _ => Self::Read,
+        }
+    }
+    /// Whether it may change files, and whether it may leave its sandbox.
+    pub fn rights(self) -> (bool, bool) {
+        (self >= Self::Changes, self == Self::Outside)
+    }
+    /// What it is called.
+    pub fn text(self) -> &'static str {
+        match self {
+            Self::Read => "copilot.device.level.read",
+            Self::Changes => "copilot.device.level.changes",
+            Self::Outside => "copilot.device.level.outside",
+        }
+    }
 }
 
 /// Why it cannot answer a question that is asked on this computer. One that is connected `here` is on this computer, and
@@ -109,6 +150,7 @@ fn chosen_of<'a>(
 
 /// One part of what it answers with.
 pub enum Change<'a> {
+    /// One it does not offer is its own default.
     Model(&'a str),
     Effort(&'a str),
     /// Nothing is the ordinary speed.
@@ -261,6 +303,35 @@ mod tests {
     }
 
     #[test]
+    fn a_version_can_be_stopped_or_be_new() {
+        let mut device = device();
+        let open = allowed(true);
+        device.problem = Some("failed".into());
+        assert_eq!(trouble(&device, Some(&open)), Some(Obstacle::Failed));
+        device.untested = Some(true);
+        assert_eq!(trouble(&device, Some(&open)), Some(Obstacle::Untested));
+        // To be signed out is said before that it is new.
+        device.problem = Some("signed_out".into());
+        assert_eq!(trouble(&device, Some(&open)), Some(Obstacle::SignedOut));
+        device.stopped = Some(true);
+        assert_eq!(trouble(&device, Some(&open)), Some(Obstacle::Stopped));
+        // One that starts is no trouble for being new.
+        device = self::device();
+        device.untested = Some(true);
+        assert_eq!(trouble(&device, Some(&open)), None);
+    }
+
+    #[test]
+    fn each_level_includes_the_one_before_it() {
+        for level in Level::ALL {
+            let (changes, outside) = level.rights();
+            assert_eq!(Level::of(changes, outside), level);
+            assert!(changes || !outside);
+        }
+        assert!(Level::Read < Level::Changes && Level::Changes < Level::Outside);
+    }
+
+    #[test]
     fn what_the_program_does_not_offer_any_more_is_not_chosen() {
         let mut device = device();
         device.choice = Choice2 {
@@ -295,6 +366,9 @@ mod tests {
             speed: Some("fast".into()),
             ..Default::default()
         };
+        // Its own default, whatever that is now.
+        let own = choice(None, Some("high"), Some("fast"));
+        assert_eq!(choose(&device, Change::Model("")), own);
         // The small one thinks neither high nor fast.
         assert_eq!(
             choose(&device, Change::Model("small")),

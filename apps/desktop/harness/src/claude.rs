@@ -119,7 +119,7 @@ pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
     }
     Ok(Probe {
         version: String::new(),
-        tried: false,
+        trusted: false,
         signed_in,
         models: read_models(&answer["response"]["models"]),
         can: Can {
@@ -205,11 +205,11 @@ pub fn start(program: &Program, prepared: Prepared, limits: Limits) -> Result<Ru
 
 fn instructions_for(task: &crate::Task) -> String {
     let files = if task.commands {
-        "You can read the current folder, change its files and run commands there. The person is asked for each change \
-         and each command. Commands run in a sandbox that writes in this folder alone and has no network."
+        "You can read the current folder, change its files and run commands there. The person may be asked before \
+         each change and each command. Commands run in a sandbox that writes in this folder alone and has no network."
     } else if task.changes {
-        "You can read the current folder and change its files. The person is asked for each change. You have no shell \
-         for that."
+        "You can read the current folder and change its files. The person may be asked before each change. You have \
+         no shell for that."
     } else if task.outside {
         "You can read the current folder with your tools for that, and change nothing."
     } else {

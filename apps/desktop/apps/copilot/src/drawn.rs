@@ -127,7 +127,7 @@ impl Talk {
         if let Some(ask) = &turn.ask {
             let step = run.steps.iter().find(|step| step.call == ask.call);
             let title = step.map_or("", |step| &step.title);
-            body = body.child(self.ask(ask, title, cx));
+            body = body.child(self.ask(&run.id, ask, title, cx));
         }
         let failed = run.state == "failed" && turn.outputs().is_empty();
         let failed = failed.then(|| {

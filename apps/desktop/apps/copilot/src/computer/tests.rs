@@ -110,6 +110,14 @@ fn what_gives_a_program_more_takes_the_key_and_the_leave_of_the_organization() {
         ..Default::default()
     };
     assert!(!gives_more(&main));
+    // To be asked less often is more for the program.
+    for (asks, more) in [(OUTSIDE, true), (ALWAYS, false)] {
+        let update = DeviceUpdateInput {
+            asks: Some(asks.into()),
+            ..Default::default()
+        };
+        assert_eq!(gives_more(&update), more);
+    }
 
     let wanted = |allowed: Option<serde_json::Value>| {
         let allowed: Option<Allowed> =
@@ -117,12 +125,15 @@ fn what_gives_a_program_more_takes_the_key_and_the_leave_of_the_organization() {
         let all = Wanted {
             kind: Kind::Codex,
             version: "1".into(),
+            untested: false,
             models: vec![],
+            choice: Choice::default(),
             can: ows_harness::Can::default(),
             name: "Study".into(),
             folder: None,
             changes: true,
             outside: true,
+            always: false,
             remote: true,
             handover: true,
             main: true,
@@ -141,6 +152,8 @@ fn what_gives_a_program_more_takes_the_key_and_the_leave_of_the_organization() {
         wanted(Some(allowed(false, false, true))),
         [false, false, true, true]
     );
+    // What leaves the sandbox may change files too.
+    assert_eq!(wanted(Some(allowed(false, true, false))), [false; 4]);
     assert_eq!(wanted(None), [false; 4]);
 }
 
@@ -211,6 +224,7 @@ fn a_change_shows_before_it_is_answered() {
         main: Some(true),
         folder: Some(None),
         device_name: Some("Study".into()),
+        asks: Some(OUTSIDE.into()),
         ..Default::default()
     };
     shows(&mut devices, &update);
@@ -221,6 +235,7 @@ fn a_change_shows_before_it_is_answered() {
         (devices[1].device_name.as_str(), devices[1].folder.as_ref()),
         ("Study", None)
     );
+    assert_eq!(devices[1].asks, OUTSIDE);
 }
 
 #[test]

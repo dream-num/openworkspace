@@ -238,7 +238,7 @@ pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
     let (read, command) = holds(program, &own);
     Ok(Probe {
         version: String::new(),
-        tried: false,
+        trusted: false,
         signed_in,
         models: models
             .map(|answer| read_models(&answer))
@@ -516,14 +516,14 @@ impl Codex {
     fn instructions(&self) -> String {
         let files = if self.task.changes {
             "Commands run in a sandbox that only reads, and stay in it: your shell never asks for more. Change a file in the \
-             current folder with apply_patch. The person is asked for each change."
+             current folder with apply_patch. The person may be asked before each change."
         } else {
             "Commands run in a sandbox that only reads the current folder. Change nothing and do not try to."
         };
         let commands = if self.task.commands {
             format!(
                 " For a command that writes, as the tests or the build of a project, use the tool {TOOL}: the person \
-                 is asked for each one."
+                 may be asked before each one."
             )
         } else {
             String::new()

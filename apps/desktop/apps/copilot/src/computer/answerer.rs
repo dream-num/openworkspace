@@ -6,6 +6,7 @@ use super::{
     Computer,
     choice::{Change, choose, chosen, effort_name, speed_name, trouble, wordings},
     obstacle,
+    programs::named,
 };
 use crate::{composer::Composer, panel::link};
 use gpui::{
@@ -97,10 +98,7 @@ impl Composer {
         if !scoped && !once && why.is_none() {
             return None;
         }
-        let given = [
-            ("name", (&device.name).into()),
-            ("computer", (&device.device_name).into()),
-        ];
+        let given = named(device);
         let words = match why {
             Some(why) => cx.text_with(why.text(), &given),
             None if scoped => cx.text("copilot.device.scoped"),

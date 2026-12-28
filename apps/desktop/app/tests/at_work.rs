@@ -32,12 +32,14 @@ struct Computer {
     key: Value,
 }
 impl Computer {
-    fn connect(api: &Api) -> Self {
+    /// `asks` is when it asks the person.
+    fn connect(api: &Api, asks: &str) -> Self {
         let model =
             json!({ "id": "stub", "name": "Stub", "efforts": ["low", "high"], "effort": "low" });
         let made = json!({
             "device": "computer-of-the-walk", "deviceName": "Studio Mac", "agent": "codex", "version": "1.2.3",
             "folder": "website", "models": [model], "changes": true, "outside": true, "handover": true,
+            "asks": asks,
         });
         let made = ask(api, "copilot.device.bind", made);
         let this = Self {
@@ -237,7 +239,7 @@ fn hands_over(look: &str, language: Language) {
     let Some(mut walk) = Walk::begin("at-work", look, language) else {
         return;
     };
-    let computer = Computer::connect(&walk.me);
+    let computer = Computer::connect(&walk.me, "outside");
     let said = match walk.english {
         true => "The export button does nothing in Safari.",
         false => {
@@ -278,14 +280,24 @@ fn hands_over(look: &str, language: Language) {
     let place = json!({ "app": "chat", "place": room });
     let seen = ask(&walk.other, "copilot.device.work.list", place);
     assert_eq!(seen["work"], json!([]));
-    walk.tour.click("allow");
+    walk.tour.click("hold");
     walk.tour.wait_gone("work-ask");
     assert!(turn.answered("a1"));
+    // The same command is not asked a second time, and another one is.
+    let label = "gh issue edit 128 --add-label safari";
+    let once_more = |id: &str, title: &str| json!({ "type": "ask", "id": id, "kind": "command", "title": title, "outside": true });
+    turn.says([ended(command("a1", create)), once_more("a2", create)]);
+    assert!(turn.answered("a2"));
+    turn.says([ended(command("a2", create)), once_more("a3", label)]);
+    walk.tour.wait("work-ask");
+    walk.tour.click("allow");
+    walk.tour.wait_gone("work-ask");
+    assert!(turn.answered("a3"));
 
     // It answers in Markdown, and what is sent has Chat's own marks.
     let answer = "Filed as **issue 128** with the label `bug`.\n\n- Safari 26 only\n- The steps are in `issue.md`";
     turn.says([
-        ended(command("a1", create)),
+        ended(command("a3", label)),
         json!({ "type": "said", "message": "m", "text": answer }),
         json!({ "type": "done", "state": "done" }),
     ]);
@@ -295,7 +307,7 @@ fn hands_over(look: &str, language: Language) {
     assert_eq!(walk.steps(), Vec::<String>::new());
     assert!(!walk.tour.sees("work-stop"));
     walk.tour.click("work-steps");
-    walk.tour.wait(&format!("work-step {create}"));
+    walk.tour.wait(&format!("work-step {label}"));
     walk.stands("done", "done-open");
     walk.tour.click("draft-send");
     let sent = |tour: &mut Tour| tour.first("message Filed as issue 128 with the label bug.");
@@ -318,7 +330,7 @@ fn goes_wrong(look: &str, language: Language) {
     let Some(mut walk) = Walk::begin("at-work", look, language) else {
         return;
     };
-    let computer = Computer::connect(&walk.me);
+    let computer = Computer::connect(&walk.me, "always");
     let room = walk.room(
         "Fix with Codex",
         "The download is blocked by the cross-origin rule.",
@@ -370,7 +382,7 @@ fn writes_there(look: &str, language: Language) {
     let Some(mut walk) = Walk::begin("at-work", look, language) else {
         return;
     };
-    let computer = Computer::connect(&walk.me);
+    let computer = Computer::connect(&walk.me, "outside");
     let room = walk.room("Report with Codex", "Which reports are open?");
     walk.mentions("let Codex post the list here");
     let mut turn = computer.takes();

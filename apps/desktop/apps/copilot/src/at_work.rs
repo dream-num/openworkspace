@@ -4,10 +4,10 @@
 
 use crate::{
     acted::{sign, step_words},
-    ask::{and_request, meaning},
+    ask::{and_request, answer, meaning},
     computer::{ACTS, Act, Whole},
     drawn::capability_title,
-    talk::decide,
+    talk::{Says, decide},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, FocusHandle, IntoElement, ParentElement, Render,
@@ -260,20 +260,22 @@ impl AtWork {
     /// What the program asks to be allowed, where it is asked.
     fn question(&self, ask: &Ask, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let choice = |name: &'static str, allow: bool, cx: &mut Context<Self>| {
+        let choice = |name: &'static str, says: Says, cx: &mut Context<Self>| {
             let id = ask.id.clone();
             button(name)
-                .label(cx.text(&format!("copilot.ask.{name}")))
+                .label(cx.text(&answer(name)))
                 .loading(self.busy == Some(name))
                 .disabled(self.busy.is_some())
-                .when(allow, |button| button.primary())
+                .when(says == Says::Yes, |button| button.primary())
                 .on_click(cx.listener(move |this, _, window, cx| {
-                    let id = id.clone();
-                    this.does(name, move |api| decide(&api, id, allow), window, cx);
+                    let (id, says) = (id.clone(), says.clone());
+                    this.does(name, move |api| decide(&api, id, says), window, cx);
                 }))
                 .named(name)
         };
         let act = Act::of_work(ask, &self.work);
+        let run = self.work.run.clone().filter(|_| act.holds);
+        let holds = run.map(Says::Holds);
         // It also asks before it changes something in the workspace, as a message it would send.
         let asked = match &ask.capability {
             Some(capability) => in_workspace(ask, capability, cx),
@@ -296,8 +298,9 @@ impl AtWork {
                     .flex_wrap()
                     .justify_end()
                     .gap(px(8.))
-                    .child(choice("deny", false, cx))
-                    .child(choice("allow", true, cx)),
+                    .child(choice("deny", Says::No, cx))
+                    .children(holds.map(|says| choice("hold", says, cx)))
+                    .child(choice("allow", Says::Yes, cx)),
             )
             .named("work-ask")
             .into_any_element()

@@ -62,7 +62,7 @@ fn they_say_what_they_are() {
                     "{} {}: tried {}, signed in {}, {:?}, {}",
                     program.kind.name(),
                     about.version,
-                    about.tried,
+                    about.trusted,
                     about.signed_in,
                     about.can,
                     models.join(", ")

@@ -27,9 +27,10 @@ use gpui::{
 use gpui_component::{input::InputEvent, scroll::ScrollableElement};
 use ows_api::{
     copilot::{
-        DeviceList, DeviceListInput, DeviceStartInput, PersonalStart, PersonalStartInput,
-        RunCancel, RunCancelInput, RunRead, RunReadInput, RunStart, RunStartInput, RunSteer,
-        RunSteerInput, SessionRead, SessionReadInput, run_read::AdminReview, session_read,
+        DeviceHold, DeviceHoldInput, DeviceList, DeviceListInput, DeviceStartInput, PersonalStart,
+        PersonalStartInput, RunCancel, RunCancelInput, RunRead, RunReadInput, RunStart,
+        RunStartInput, RunSteer, RunSteerInput, SessionRead, SessionReadInput,
+        run_read::AdminReview, session_read,
     },
     workspace::{RequestDecide, RequestDecideInput},
 };
@@ -573,20 +574,14 @@ impl Talk {
     }
 
     /// Answers what the run asks to be allowed.
-    pub fn decide(
-        &mut self,
-        ask: String,
-        allow: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn decide(&mut self, ask: String, says: Says, window: &mut Window, cx: &mut Context<Self>) {
         if !self.deciding.insert(ask.clone()) {
             return;
         }
         let id = ask.clone();
         cx.work_in(
             window,
-            move |api| decide(&api, id, allow),
+            move |api| decide(&api, id, says),
             move |this, answer, window, cx| {
                 if let Err(error) = answer {
                     this.deciding.remove(&ask);
@@ -833,14 +828,34 @@ pub fn told_by(run: &str, after: i64, cx: &App) -> mpsc::UnboundedReceiver<Told>
     told
 }
 
+/// What the person answers to a question for their agreement.
+#[derive(Clone, PartialEq)]
+pub enum Says {
+    No,
+    Yes,
+    /// Yes, and to the very same command again in the conversation of this run.
+    Holds(String),
+}
+
 /// Answers a request for the person's agreement. One that was answered elsewhere meanwhile is answered.
-pub fn decide(api: &ows_client::Api, id: String, allow: bool) -> Answer<()> {
+pub fn decide(api: &ows_client::Api, id: String, says: Says) -> Answer<()> {
+    let decision = match says {
+        Says::Holds(run) => {
+            let input = DeviceHoldInput { run, ask: id };
+            return answered(api.call::<DeviceHold>(&input));
+        }
+        Says::Yes => "approve",
+        Says::No => "decline",
+    };
     let input = RequestDecideInput {
         id,
-        decision: if allow { "approve" } else { "decline" }.into(),
+        decision: decision.into(),
         ..Default::default()
     };
-    match api.call::<RequestDecide>(&input) {
+    answered(api.call::<RequestDecide>(&input))
+}
+fn answered<T>(answer: Answer<T>) -> Answer<()> {
+    match answer {
         Ok(_) => Ok(()),
         Err(CallError::Refused(refused)) if refused.code == "conflict" => Ok(()),
         Err(error) => Err(error),

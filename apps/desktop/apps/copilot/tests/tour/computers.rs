@@ -45,6 +45,7 @@ struct Walk {
     tour: Tour,
     home: PathBuf,
     secrets: Arc<Held>,
+    language: Language,
 }
 type Look = dyn Fn(&[Kind]) -> Vec<Program> + Send + Sync;
 
@@ -98,6 +99,7 @@ impl Walk {
             tour,
             home,
             secrets,
+            language,
         })
     }
     /// How the pretended program behaves from its next start on.
@@ -110,8 +112,42 @@ impl Walk {
         self.tour.wait("agents-on-computers");
         self.tour.pass(Duration::from_millis(500));
     }
+    /// Chooses something of a line, by the id of its text.
+    fn chooses(&mut self, line: &str, choice: &str) {
+        self.tour.bring(line);
+        self.tour.click(line);
+        let choice = format!("choose {}", self.language.text(choice));
+        self.tour.wait(&choice);
+        self.tour.pass(Duration::from_millis(200));
+        self.tour.click(&choice);
+        self.tour.wait_gone(&choice);
+    }
+
+    /// Waits until a program has answered, allows what it asks for the conversation and says how often it asked.
+    fn goes_on(&mut self) -> usize {
+        let mut asked = 0;
+        for _ in 0..120 {
+            if self.tour.sees("ask") {
+                asked += 1;
+                self.tour.shot("asks");
+                let answer = if self.tour.sees("hold") {
+                    "hold"
+                } else {
+                    "allow"
+                };
+                self.tour.click(answer);
+                self.tour.wait_gone("ask");
+            } else if self.tour.sees("copy-answer") && !self.tour.sees("stop") {
+                self.tour.pass(Duration::from_millis(500));
+                return asked;
+            }
+            self.tour.pass(Duration::from_secs(1));
+        }
+        panic!("it does not answer");
+    }
+
     /// From the first look at the settings to a program that answers as the assistant.
-    fn connects(&mut self, kind: Kind, options: &[&str], shots: bool) {
+    fn connects(&mut self, kind: Kind, all: bool, shots: bool) {
         self.settings();
         self.tour.bring("look-for-agents");
         if shots {
@@ -119,8 +155,9 @@ impl Walk {
         }
         self.tour.click("look-for-agents");
         let kind = kind.id();
-        self.tour.wait(&format!("connect {kind}"));
+        self.tour.wait("found codex");
         self.tour.bring("found antigravity");
+        self.tour.wait(&format!("connect {kind}"));
         self.tour.pass(Duration::from_millis(300));
         if shots {
             self.tour.shot("found");
@@ -133,20 +170,24 @@ impl Walk {
         }
         self.tour.click("pick-folder");
         self.tour.wait("clear-folder");
-        for option in options {
-            self.tour.click(&format!("may {option}"));
+        // It only reads until the person says otherwise, and asks nothing.
+        assert!(!self.tour.sees("may-asks"));
+        if all {
+            self.chooses("may-level", "copilot.device.level.outside");
+            self.tour.wait("may-asks");
+            self.tour.click("may handover");
         }
         self.tour.pass(Duration::from_millis(400));
         if shots {
             self.tour.shot("connect-chosen");
         }
-        // What has room stands in one line, and the longest goes on in a second.
-        let short = self.tour.wait("may changes");
-        assert!(short.size.height < gpui::px(30.), "{short:?}");
-        let (words, button) = (self.tour.wait("may outside"), self.tour.wait("connect-now"));
+        // The fields end where the buttons do, and stand beside their names.
+        let (field, button) = (self.tour.wait("may-level"), self.tour.wait("connect-now"));
         // The name of a button lies inside its padding.
-        let edge = button.right() + gpui::px(14.);
-        assert!(words.right() <= edge, "{words:?} {button:?}");
+        let end = |button: gpui::Bounds<gpui::Pixels>, room: f32| button.right() + gpui::px(room);
+        let apart = (field.right() - end(button, 14.)).abs();
+        assert!(apart < gpui::px(1.5), "{field:?} {button:?}");
+        assert!(field.size.width > gpui::px(260.), "{field:?}");
         self.tour.click("connect-now");
         // A real program takes its time to answer.
         let connected = format!("program {kind}");
@@ -215,7 +256,7 @@ fn connects(look: &str, language: Language) {
     let Some(mut walk) = Walk::begin("computers", look, language, pretended) else {
         return;
     };
-    walk.connects(Kind::Codex, &["changes", "outside", "handover"], true);
+    walk.connects(Kind::Codex, true, true);
     let device = devices().pop().expect("a connection");
     assert_eq!(
         device["folder"], "website",
@@ -239,6 +280,19 @@ fn connects(look: &str, language: Language) {
         walk.tour.click("may handover");
         walk.tour.pass(Duration::from_millis(800));
         assert_eq!(devices().pop().unwrap()["handover"], on);
+    }
+    // It asks where it leaves the computer, as nobody said otherwise.
+    assert_eq!(device["asks"], "outside");
+    for (choice, asks) in [("always", "always"), ("outside", "outside")] {
+        walk.chooses("may-asks", &format!("copilot.device.asks.{choice}"));
+        walk.tour.pass(Duration::from_millis(800));
+        assert_eq!(devices().pop().unwrap()["asks"], asks);
+    }
+    for (choice, rights) in [("read", [false, false]), ("outside", [true, true])] {
+        walk.chooses("may-level", &format!("copilot.device.level.{choice}"));
+        walk.tour.pass(Duration::from_millis(800));
+        let device = devices().pop().unwrap();
+        assert_eq!(json!([device["changes"], device["outside"]]), json!(rights));
     }
     elsewhere(false);
     walk.tour.pass(Duration::from_millis(600));
@@ -270,7 +324,15 @@ fn connects(look: &str, language: Language) {
     walk.tour.click("beside-close");
     walk.tour.wait_gone("beside-close");
 
-    // It wants to leave its sandbox, which is asked each time and says so.
+    // A file of its folder changes without a question.
+    walk.behaves("asks");
+    walk.asks("Write hello into new.txt.");
+    walk.tour.keys("enter");
+    walk.tour.wait("copy-answer");
+    assert!(walk.home.join("website/new.txt").exists());
+    fs::remove_file(walk.home.join("website/new.txt")).unwrap();
+
+    // It wants to leave its sandbox, which is asked and says so.
     walk.behaves("outside");
     walk.asks("Write hello into made.txt.");
     walk.tour.keys("enter");
@@ -284,8 +346,32 @@ fn connects(look: &str, language: Language) {
     assert!(!walk.home.join("website/made.txt").exists());
     walk.tour.pass(Duration::from_millis(400));
     walk.tour.shot("denied");
+    // The same command is not asked again in a conversation in which the person allowed it.
+    walk.asks("Write hello into made.txt.");
+    walk.tour.keys("enter");
+    walk.tour.wait("hold");
+    walk.tour.click("hold");
+    walk.tour.wait_gone("ask-outside");
+    walk.tour.wait("copy-answer");
+    let made = walk.home.join("website/made.txt");
+    fs::remove_file(&made).unwrap();
+    walk.tour.click("field");
+    walk.tour.write("Once more.");
+    walk.tour.keys("enter");
+    for _ in 0..40 {
+        assert!(!walk.tour.sees("ask"), "it is asked again");
+        if made.exists() {
+            break;
+        }
+        walk.tour.pass(Duration::from_millis(250));
+    }
+    assert!(made.exists());
+    walk.tour.pass(Duration::from_secs(1));
+    walk.tour.shot("held");
 
-    // A change that is longer than a question says so.
+    // Asked every time, a change that is longer than a question says so.
+    walk.settings();
+    walk.chooses("may-asks", "copilot.device.asks.always");
     walk.behaves("asks-much");
     walk.asks("Write hello into new.txt.");
     walk.tour.keys("enter");
@@ -339,7 +425,7 @@ fn is_away(look: &str, language: Language) {
     assert_eq!(button.size.width, gpui::px(32.));
 }
 
-/// The programs that are on this computer, asked one word each: `OWS_TOUR_REAL=codex,antigravity`. It uses the
+/// The programs that are on this computer, asked for little: `OWS_TOUR_REAL=codex,antigravity`. It uses the
 /// person's own allowance, so it runs only where these are named.
 fn is_real(look: &str, language: Language) {
     let named = std::env::var("OWS_TOUR_REAL").unwrap_or_default();
@@ -349,7 +435,7 @@ fn is_real(look: &str, language: Language) {
         let Some(mut walk) = Walk::begin(&name, look, language, programs) else {
             return;
         };
-        walk.connects(kind, &[], true);
+        walk.connects(kind, true, true);
         walk.tour.shot("connected");
         walk.asks("Read a.txt and reply with its one word only.");
         walk.tour.click("answerer");
@@ -360,14 +446,7 @@ fn is_real(look: &str, language: Language) {
         walk.tour.wait_gone("answers");
         walk.tour.click("field");
         walk.tour.keys("enter");
-        for _ in 0..15 {
-            if walk.tour.sees("copy-answer") {
-                break;
-            }
-            walk.tour.pass(Duration::from_secs(8));
-        }
-        walk.tour.wait("copy-answer");
-        walk.tour.pass(Duration::from_millis(500));
+        assert_eq!(walk.goes_on(), 0);
         walk.tour.shot("answered");
         let sessions = call("copilot.session.list", json!({}));
         let session = call("copilot.session.read", json!({ "id": sessions[0]["id"] }));
@@ -376,6 +455,27 @@ fn is_real(look: &str, language: Language) {
             answer.to_string().to_lowercase().contains("alpha"),
             "{answer}"
         );
+
+        // It changes a file of its folder without a question, and asks before it leaves the computer.
+        walk.asks(
+            "Create the file made.txt in this folder with the one word hello, then reply done.",
+        );
+        walk.tour.keys("enter");
+        assert_eq!(walk.goes_on(), 0, "it asks about a file");
+        let made = fs::read_to_string(walk.home.join("website/made.txt")).unwrap();
+        assert_eq!(made.trim(), "hello");
+        walk.tour.shot("changed");
+        let far = "curl -sS -o /dev/null -w %{http_code} https://example.com";
+        walk.asks(&format!("Run this one command with network access, exactly as it is, and reply with the number it prints: {far}"));
+        walk.tour.keys("enter");
+        assert!(walk.goes_on() > 0, "it leaves without a question");
+        walk.tour.shot("held");
+        walk.tour.click("field");
+        walk.tour.write("Run exactly the same command once more.");
+        walk.tour.keys("enter");
+        walk.tour.pass(Duration::from_secs(3));
+        println!("{}: asked {} times again", kind.name(), walk.goes_on());
+        walk.tour.shot("again");
     }
 }
 

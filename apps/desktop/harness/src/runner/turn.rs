@@ -25,7 +25,7 @@ const INPUT: usize = 1_000_000;
 
 impl Shared {
     /// The program of a line, once it was looked at, and as the file it is now.
-    fn program(&self, line: &Arc<Line>) -> Option<Program> {
+    fn program(self: &Arc<Self>, line: &Arc<Line>) -> Option<Program> {
         if line.looked.count() == 0 {
             line.looked.wait(0, Duration::from_secs(60));
         }
@@ -81,7 +81,7 @@ impl Shared {
     }
 
     /// Has the program do it, and tells how it ended.
-    fn answer(&self, line: &Arc<Line>, work: &Work, talk: &mut Conversation) {
+    fn answer(self: &Arc<Self>, line: &Arc<Line>, work: &Work, talk: &mut Conversation) {
         let program = self.program(line);
         let kept = line.kept().clone();
         let checked = kept.checked.clone().unwrap_or_default();

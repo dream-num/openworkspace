@@ -8,6 +8,7 @@ mod act;
 mod answerer;
 mod choice;
 mod connect;
+mod lines;
 mod programs;
 
 pub use act::{ACTS, Act, Whole};
@@ -24,7 +25,8 @@ use ows_api::{
     copilot::{
         DeviceBind, DeviceBindInput, DeviceList, DeviceListInput, DeviceListOutput, DeviceRemove,
         DeviceRemoveInput, DeviceStartInput, DeviceUpdate, DeviceUpdateInput,
-        device_list::{Allowed, Device},
+        device_list::{Allowed, Device, Version},
+        device_update::Choice,
         session_read,
     },
 };
@@ -32,7 +34,9 @@ use ows_client::{Api, CallError, Keychain, Secrets, Store, live::Event};
 use ows_harness::{
     Kind, Limits, Problem, Program, Reason, folder_fits,
     runner::{self, Around, Bound, Checked, Kept, News, Pace, Runner, Why},
-    work::{Desk, Key, SEEN_ROUTE, Seen, SeenAnswer, Unheard, WORK_ROUTE, WorkAnswer, WorkAsk},
+    work::{
+        Desk, Key, Ruling, SEEN_ROUTE, Seen, SeenAnswer, Unheard, WORK_ROUTE, WorkAnswer, WorkAsk,
+    },
 };
 use ows_ui::{Answer, Calls, Language, Loaded, Words, Workspace, work};
 use serde_json::Value;
@@ -52,6 +56,10 @@ const INSTALLATION: &str = "agents.installation";
 const AGAIN: Duration = Duration::from_secs(60);
 /// How long the client waits for a program to end when it closes.
 const LEAVES: Duration = Duration::from_millis(700);
+
+/// When the person is asked: where a program uses the network or a sign-in, or each time.
+const OUTSIDE: &str = "outside";
+const ALWAYS: &str = "always";
 
 type Look = dyn Fn(&[Kind]) -> Vec<Program> + Send + Sync;
 
@@ -151,13 +159,19 @@ pub enum Answers {
 pub struct Wanted {
     pub kind: Kind,
     pub version: String,
+    /// Nobody tried this client with that version.
+    pub untested: bool,
     pub models: Vec<ows_harness::Model>,
+    /// What it answers with, where that is not the program's own.
+    pub choice: Choice,
     pub can: ows_harness::Can,
     /// What the computer is called.
     pub name: String,
     pub folder: Option<PathBuf>,
     pub changes: bool,
     pub outside: bool,
+    /// Whether the person is asked every time, and not only where it leaves their computer.
+    pub always: bool,
     pub remote: bool,
     pub handover: bool,
     pub main: bool,
@@ -169,7 +183,7 @@ impl Wanted {
     fn within(mut self, allowed: Option<&Allowed>) -> Self {
         let may = |of: fn(&Allowed) -> bool| allowed.is_some_and(of);
         self.changes &= may(|allowed| allowed.changes);
-        self.outside &= may(|allowed| allowed.outside);
+        self.outside &= self.changes && may(|allowed| allowed.outside);
         self.remote &= may(|allowed| allowed.remote);
         self.handover &= may(|allowed| allowed.remote);
         self
@@ -178,13 +192,13 @@ impl Wanted {
 
 /// Whether the workspace asks for the key of the connection: what gives a program more is turned on at its computer.
 fn gives_more(update: &DeviceUpdateInput) -> bool {
-    [
+    let turned_on = [
         update.changes,
         update.outside,
         update.remote,
         update.handover,
-    ]
-    .contains(&Some(true))
+    ];
+    turned_on.contains(&Some(true)) || update.asks.as_deref() == Some(OUTSIDE)
 }
 
 pub struct Computer {
@@ -529,6 +543,16 @@ impl Computer {
     pub fn allowed(&self) -> Option<&Allowed> {
         self.list.ready()?.allowed.as_ref()
     }
+    /// What an administrator says of versions, as the programs are looked at with it.
+    fn rulings(&self) -> Vec<Ruling> {
+        let versions = self.allowed().into_iter().flat_map(|one| &one.versions);
+        let ruling = |one: &Version| Ruling {
+            agent: one.agent.clone(),
+            version: one.version.clone(),
+            allow: one.allow,
+        };
+        versions.map(ruling).collect()
+    }
 
     /// The connection that answers the person's assistant.
     pub fn main(&self) -> Option<&Device> {
@@ -575,14 +599,17 @@ impl Computer {
             device_name: wanted.name.clone(),
             agent: wanted.kind.id().into(),
             version: Some(wanted.version.chars().take(40).collect()),
+            // Only said where it is so.
+            untested: wanted.untested.then_some(true),
             folder: folder.and_then(|folder| folder_name(folder)),
             changes: Some(wanted.changes),
             outside: Some(wanted.outside),
             remote: Some(wanted.remote),
             handover: Some(wanted.handover),
             main: Some(wanted.main),
+            asks: Some(if wanted.always { ALWAYS } else { OUTSIDE }.into()),
             models: serde_json::from_value(models).ok(),
-            choice: None,
+            choice: Some(wanted.choice.clone()),
         };
         let secrets = self.means.secrets.clone();
         let bind = move |api: Api| -> Answer<_> {
@@ -684,6 +711,7 @@ impl Computer {
             folder: Some(name),
             // Without a folder there is nothing it may change.
             changes: none.then_some(false),
+            outside: none.then_some(false),
             ..Default::default()
         };
         self.change(update, cx);
@@ -770,6 +798,9 @@ fn shows(devices: &mut [Device], update: &DeviceUpdateInput) {
         set(&mut device.remote, update.remote);
         set(&mut device.handover, update.handover);
         set(&mut device.main, update.main);
+        if let Some(asks) = &update.asks {
+            device.asks.clone_from(asks);
+        }
         if let Some(name) = &update.device_name {
             device.device_name.clone_from(name);
         }

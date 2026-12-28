@@ -2,8 +2,10 @@
 //! a harmless question, and only then does the workspace hear of it.
 
 use super::{
-    Computer, Wanted,
-    programs::{QUESTION, option, outside_hint, sign_in, wrong_line},
+    ALWAYS, Computer, OUTSIDE, Wanted,
+    choice::Level,
+    lines::{self, Given, Room, Set, line},
+    programs::{QUESTION, quiet_line, sign_in, within, wrong_line},
     says,
 };
 use crate::setting::says as explains;
@@ -12,23 +14,20 @@ use gpui::{
     PathPromptOptions, Render, SharedString, Styled, Window, div, px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
+    WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
 };
+use ows_api::copilot::{device_list::Device, device_update::Choice};
 use ows_harness::{
     Kind, Probe, Problem, Program, Reason, folder_fits, probe,
     runner::{Why, try_out},
 };
 use ows_ui::{
-    MEDIUM, Named, Off, Paints, Words,
-    cards::{Tone, note},
+    Named, Off, Paints, Words,
     fields::{panel, problem},
     loading::Bar,
-    parts::{
-        Waits, Worded, bare, button, column, field, icon_button, input, quiet_cut, row,
-        small_button, symbol, toast,
-    },
+    parts::{Waits, bare, button, column, input, row, symbol, toast},
     work,
 };
 use std::{
@@ -74,6 +73,8 @@ enum Found {
     Looking,
     SignedOut,
     Wrong(Problem),
+    /// Its version is stopped by an administrator, or is new and does not start as the ones that were tried.
+    Barred(&'static str, String),
     Ready(Box<(Program, Probe)>),
 }
 
@@ -92,11 +93,8 @@ pub struct Connect {
     /// What the computer is called at the workspace.
     name: Entity<InputState>,
     folder: Option<PathBuf>,
-    main: bool,
-    handover: bool,
-    remote: bool,
-    changes: bool,
-    outside: bool,
+    /// The connection as it will be, as far as the person chooses it here.
+    draft: Device,
     doing: Doing,
     wrong: Option<SharedString>,
     /// Ends the program when the dialog goes.
@@ -138,11 +136,12 @@ impl Connect {
                 found: Found::Looking,
                 name,
                 folder: None,
-                main: true,
-                handover: false,
-                remote: false,
-                changes: false,
-                outside: false,
+                draft: Device {
+                    name: kind.name().into(),
+                    main: true,
+                    asks: OUTSIDE.into(),
+                    ..Default::default()
+                },
                 doing: Doing::Nothing,
                 wrong: None,
                 stop: Arc::default(),
@@ -156,29 +155,45 @@ impl Connect {
                 &[("name", kind.name().into())],
             )
         };
-        panel(title, 520., connect, window, cx);
+        panel(title, 600., connect, window, cx);
     }
 
     /// Looks at the program: whether it is there and signed in, and what it can be held to. No model is asked.
     fn look(&mut self, cx: &mut Context<Self>) {
         self.found = Found::Looking;
         self.wrong = None;
-        let (kind, means) = (self.kind, self.computer.read(cx).means.clone());
+        let computer = self.computer.read(cx);
+        let (kind, means, rulings) = (self.kind, computer.means.clone(), computer.rulings());
         let found = work::apart(move || {
             let Some(program) = (means.look)(&[kind]).into_iter().next() else {
                 return Found::Wrong(Problem::Missing);
             };
+            let program = program.under(&rulings);
+            if program.stopped() {
+                return Found::Barred("copilot.device.blocked.stopped", program.version);
+            }
+            let is_new = !program.trusted();
             match probe(&program, &means.place.join("probe").join(kind.id())) {
                 Ok(found) if !found.signed_in => Found::SignedOut,
+                Ok(found) if !found.can.read && is_new => {
+                    Found::Barred("copilot.device.blocked.untested", program.version)
+                }
                 Ok(found) if !found.can.read => Found::Wrong(Problem::Loose),
                 Ok(found) => Found::Ready(Box::new((program, found))),
                 Err(Problem::SignedOut) => Found::SignedOut,
+                Err(Problem::Unfit) if is_new => {
+                    Found::Barred("copilot.device.blocked.untested", program.version)
+                }
                 Err(problem) => Found::Wrong(problem),
             }
         });
         cx.spawn(async move |this, cx| {
             let found = found.await.unwrap_or(Found::Wrong(Problem::Unfit));
             let _ = this.update(cx, |this, cx| {
+                if let Found::Ready(ready) = &found {
+                    let models = ows_harness::work::told(&ready.1.models);
+                    this.draft.models = serde_json::from_value(models).unwrap_or_default();
+                }
                 this.found = found;
                 cx.notify();
             });
@@ -237,19 +252,28 @@ impl Connect {
         };
         let (program, found) = &**ready;
         self.doing = Doing::Binds;
+        let (draft, has_folder) = (&self.draft, self.folder.is_some());
+        let choice = Choice {
+            model: draft.choice.model.clone(),
+            effort: draft.choice.effort.clone(),
+            speed: draft.choice.speed.clone(),
+        };
         let wanted = Wanted {
             kind: self.kind,
             version: program.version.clone(),
+            untested: !program.tried(),
             models: found.models.clone(),
+            choice,
             can: found.can,
             name: self.called(cx),
             folder: self.folder.clone(),
             // Without a folder there is nothing it may change.
-            changes: self.changes && self.folder.is_some() && found.can.change,
-            outside: self.outside && found.can.outside,
-            remote: self.remote,
-            handover: self.handover,
-            main: self.main,
+            changes: draft.changes && has_folder && found.can.change,
+            outside: draft.outside && has_folder && found.can.outside,
+            always: draft.asks == ALWAYS,
+            remote: draft.remote,
+            handover: draft.handover,
+            main: draft.main,
         };
         let given = [("name", self.kind.name().into())];
         let said = cx.text_with("copilot.computer.connected", &given);
@@ -288,122 +312,92 @@ impl Connect {
         });
     }
 
-    /// The folder it works in: a project of the person's, or an empty one of its own.
-    fn place(&self, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
+    /// Its folder, what it answers with and what it may be used for. Everything that gives it more is off until the
+    /// person turns it on.
+    fn options(&self, program: &Program, found: &Probe, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let busy = self.doing != Doing::Nothing;
-        let choose = small_button("pick-folder")
-            .worded(cx.text(match self.folder {
-                Some(_) => "copilot.computer.folder.change",
-                None => "copilot.computer.folder.choose",
-            }))
-            .disabled(busy)
-            .on_click(cx.listener(|this, _, window, cx| this.pick(window, cx)))
-            .named("pick-folder");
-        let words = match &self.folder {
-            Some(folder) => {
-                let name = folder
-                    .file_name()
-                    .map_or_else(|| folder.to_string_lossy(), |name| name.to_string_lossy());
-                // The path is for the person's eyes: the workspace hears the name.
-                column()
-                    .child(div().font_weight(MEDIUM).child(name.into_owned()))
-                    .child(quiet_cut(folder.to_string_lossy().into_owned(), cx).text_size(px(12.)))
-            }
-            None => column()
-                .child(explains(cx.text("copilot.computer.folder.none"), cx).text_size(px(13.))),
-        };
-        let clear = self.folder.is_some().then(|| {
-            icon_button(
-                "clear-folder",
-                "close",
-                cx.text("copilot.computer.folder.clear"),
-            )
-            .disabled(busy)
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.folder = None;
-                this.changes = false;
-                cx.notify();
-            }))
-            .named("clear-folder")
-        });
-        let line = row()
-            .gap(px(8.))
-            .px(px(12.))
-            .py(px(8.))
-            .min_h(px(52.))
-            .rounded(px(8.))
-            .border_1()
-            .border_color(paint.outline_variant)
-            .child(
-                symbol("folder")
-                    .size(px(20.))
-                    .flex_none()
-                    .text_color(paint.on_surface_variant),
-            )
-            .child(words.flex_1().min_w_0())
-            .children(clear)
-            .child(choose);
-        let hint = self
-            .folder
-            .is_some()
-            .then(|| ows_ui::fields::hint(cx.text("copilot.computer.folder.reads"), cx));
-        field(cx.text("copilot.computer.folder"), line, cx)
-            .children(hint)
-            .into_any_element()
-    }
-
-    /// What it may be used for. Everything that gives it more is off until the person turns it on.
-    fn options(&self, found: &Probe, cx: &mut Context<Self>) -> AnyElement {
-        let busy = self.doing != Doing::Nothing;
-        let given = [("name", self.kind.name().into())];
-        let allowed = self.computer.read(cx).allowed();
-        let (may_change, may_leave, may_remote) = allowed
-            .map_or((false, false, false), |allowed| {
-                (allowed.changes, allowed.outside, allowed.remote)
-            });
-        let mut options = vec![("main", self.main, None, busy)];
-        if may_remote {
-            // What is handed over begins elsewhere too.
-            options.push(("handover", self.handover, None, busy));
-            options.push(("remote", self.remote, None, busy));
-        }
-        if may_change {
-            let hint = if self.folder.is_none() {
-                Some(cx.text("copilot.computer.changes.folder"))
-            } else if !found.can.change {
-                Some(cx.text_with("copilot.computer.changes.cannot", &given))
-            } else if !found.can.command {
-                Some(cx.text_with("copilot.computer.changes.files", &given))
-            } else {
-                None
+        let view = cx.entity();
+        let main = {
+            let view = view.clone();
+            let set = move |on: bool, _: &mut Window, cx: &mut App| {
+                view.update(cx, |this, cx| {
+                    this.draft.main = on;
+                    cx.notify();
+                });
             };
-            let off = busy || self.folder.is_none() || !found.can.change;
-            options.push(("changes", self.changes, hint, off));
-        }
-        if may_leave {
-            let can = found.can.outside;
-            let hint = outside_hint(can, &given, cx);
-            options.push(("outside", self.outside, Some(hint), busy || !can));
-        }
-        let options = options.into_iter().map(|(name, on, hint, off)| {
-            let set = cx.listener(move |this, on: &bool, _, cx| {
-                let what = match name {
-                    "main" => &mut this.main,
-                    "handover" => &mut this.handover,
-                    "remote" => &mut this.remote,
-                    "outside" => &mut this.outside,
-                    _ => &mut this.changes,
-                };
-                *what = *on;
+            lines::main(self.draft.main, busy, None, set, cx)
+        };
+        let folder = {
+            let (pick, clear) = (view.clone(), view.clone());
+            lines::folder(
+                self.folder.as_deref(),
+                busy,
+                move |window, cx| pick.update(cx, |this, cx| this.pick(window, cx)),
+                move |_, cx| {
+                    clear.update(cx, |this, cx| {
+                        this.folder = None;
+                        (this.draft.changes, this.draft.outside) = (false, false);
+                        cx.notify();
+                    });
+                },
+                cx,
+            )
+        };
+        let answers = {
+            let view = view.clone();
+            let set = move |choice: Choice, _: &mut Window, cx: &mut App| {
+                view.update(cx, |this, cx| {
+                    let now = &mut this.draft.choice;
+                    (now.model, now.effort, now.speed) =
+                        (choice.model, choice.effort, choice.speed);
+                    cx.notify();
+                });
+            };
+            lines::answers(&self.draft, busy, set, cx)
+        };
+        let allowed = self.computer.read(cx).allowed();
+        let most = allowed.map_or(Level::Read, |allowed| {
+            Level::of(allowed.changes, allowed.outside)
+        });
+        let (remote, always) = allowed.map_or((false, false), |allowed| {
+            (allowed.remote, allowed.asks == ALWAYS)
+        });
+        let now = Given::of(&self.draft);
+        let (has_folder, new) = (self.folder.is_some(), !program.trusted());
+        let (open, why) = within(
+            found.can,
+            has_folder,
+            new,
+            most,
+            now.level,
+            self.kind.name(),
+            cx,
+        );
+        let room = Room {
+            most,
+            open,
+            remote,
+            always,
+            here: true,
+            busy,
+        };
+        let set = move |to: Set, _: &mut Window, cx: &mut App| {
+            view.update(cx, |this, cx| {
+                let draft = &mut this.draft;
+                match to {
+                    Set::Level(level) => (draft.changes, draft.outside) = level.rights(),
+                    Set::Always(always) => {
+                        draft.asks = if always { ALWAYS } else { OUTSIDE }.into();
+                    }
+                    Set::Handover(on) => draft.handover = on,
+                    Set::Remote(on) => draft.remote = on,
+                }
                 cx.notify();
             });
-            option(name, on, hint, off, set, cx)
-        });
-        column()
-            .gap(px(10.))
-            .children(options.collect::<Vec<_>>())
-            .into_any_element()
+        };
+        let mut parts = vec![main, folder.into_any_element(), answers.into_any_element()];
+        parts.extend(lines::rights(now, room, why, set, cx));
+        parts
     }
 
     fn form(&self, program: &Program, found: &Probe, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -426,8 +420,12 @@ impl Connect {
                     .text_color(paint.success),
             )
             .child(cx.text_with("copilot.computer.signedIn", &version));
-        let untried = (!found.tried).then(|| {
-            note("info", cx.text("copilot.computer.untried"), Tone::Plain, cx).into_any_element()
+        let new = (!found.trusted).then(|| {
+            let given = [
+                ("name", self.kind.name().into()),
+                ("version", (&program.version).into()),
+            ];
+            quiet_line("info", cx.text_with("copilot.device.untested", &given), cx)
         });
         let pays = explains(cx.text_with("copilot.computer.pays", &given), cx).text_size(px(13.));
         let mut parts = vec![
@@ -437,10 +435,10 @@ impl Connect {
                 .child(pays)
                 .into_any_element(),
         ];
-        parts.extend(untried);
-        parts.push(field(label, name, cx).into_any_element());
-        parts.push(self.place(cx));
-        parts.push(self.options(found, cx));
+        parts.extend(new);
+        let mut lines = vec![line(label, name, None, cx).into_any_element()];
+        lines.extend(self.options(program, found, cx));
+        parts.push(column().gap(px(12.)).children(lines).into_any_element());
         parts
     }
 }
@@ -466,6 +464,15 @@ impl Render for Connect {
             Found::Wrong(problem) => {
                 let why = says(self.kind, &Why::Problem(problem.clone()), cx.language());
                 vec![wrong_line(why, cx).into_any_element()]
+            }
+            Found::Barred(why, version) => {
+                let computer = self.name.read(cx).value();
+                let given = [
+                    ("name", self.kind.name().into()),
+                    ("computer", computer.into()),
+                    ("version", version.into()),
+                ];
+                vec![wrong_line(cx.text_with(why, &given), cx)]
             }
             Found::Ready(ready) => self.form(&ready.0, &ready.1, cx),
         };

@@ -5,7 +5,7 @@
 
 use ows_harness::{
     Act, Choice, End, Event, Kind, Limits, Problem, Program, Reason, Run, Task, Tool, probe, start,
-    testing::program,
+    testing::program, work::Ruling,
 };
 use serde_json::{Value, json};
 use std::{
@@ -878,7 +878,7 @@ fn a_program_says_what_it_offers() {
         let place = Place::new();
         let own = place.at("own");
         let about = probe(&pretended(kind, "well"), &own).unwrap();
-        assert!(about.signed_in && about.tried && about.can.read && about.can.change);
+        assert!(about.signed_in && about.trusted && about.can.read && about.can.change);
         let first = &about.models[0];
         assert!(first.preset);
         match kind {
@@ -904,10 +904,59 @@ fn a_program_says_what_it_offers() {
         assert!(probe(&pretended(kind, "garbage"), &own).is_err());
 
         // Another version than those that were tried changes nothing, and Antigravity's rules are trusted in none.
-        let about = probe(&of_version(kind, "well", "99.0.0"), &own).unwrap();
-        assert!(!about.tried && !about.can.change && !about.can.command && !about.can.outside);
-        assert_eq!(about.can.read, kind != Kind::Antigravity);
+        let new = of_version(
+            kind,
+            "well",
+            if kind == Kind::Codex {
+                "0.171.9"
+            } else {
+                "99.0.0"
+            },
+        );
+        let held = probe(&new, &own).unwrap();
+        let can = held.can;
+        assert!(!new.tried() && !held.trusted && !can.change && !can.command && !can.outside);
+        assert_eq!(can.read, kind != Kind::Antigravity);
+        // Until an administrator allows it. Then it may do what a tried one may here.
+        let says = |allow| Ruling {
+            agent: kind.id().into(),
+            version: new.version.clone(),
+            allow,
+        };
+        let allowed = probe(&new.clone().under(&[says(true)]), &own).unwrap();
+        assert!(allowed.trusted);
+        assert_eq!(allowed.can, about.can);
+        // One that an administrator stopped is held to reading, though it was tried.
+        let stopped = pretended(kind, "well").under(&[Ruling {
+            version: pretended(kind, "well").version,
+            ..says(false)
+        }]);
+        assert!(stopped.stopped() && !probe(&stopped, &own).unwrap().can.change);
     });
+    // The sandbox of a newer Codex is tried by itself, so nobody has to allow it.
+    let place = Place::new();
+    let newer = of_version(Kind::Codex, "well", "0.190.0-alpha.2");
+    assert!(newer.tried() && probe(&newer, &place.at("own")).unwrap().can.change);
+}
+
+#[test]
+fn the_longest_word_on_a_version_decides() {
+    let says = |version: &str, allow| Ruling {
+        agent: "claude".into(),
+        version: version.into(),
+        allow,
+    };
+    let rulings = [
+        says("2.2", true),
+        says("2.2.5", false),
+        says("2.3", true),
+        says("2.3", false),
+    ];
+    let on = |version| Ruling::on(&rulings, Kind::Claude, version);
+    assert_eq!(["2.2", "2.2.4", "2.2.51"].map(on), [Some(true); 3]);
+    assert_eq!(["2.2.5", "2.2.5-beta", "2.3.0"].map(on), [Some(false); 3]);
+    assert_eq!(["2.20.0", "2.1.9", ""].map(on), [None; 3]);
+    assert_eq!(Ruling::on(&rulings, Kind::Codex, "2.2.4"), None);
 }
 
 #[test]

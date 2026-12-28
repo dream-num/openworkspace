@@ -129,11 +129,11 @@ pub fn probe(program: &Program, own: &Path) -> Result<Probe, Problem> {
         Err(error) if error["code"] == json!(SIGNED_OUT) => (false, vec![]),
         Err(_) => return Err(Problem::Unfit),
     };
-    // Its rules are its own, and an older or newer one may read them otherwise: only versions that were tried.
-    let read = program.tried();
+    // Its rules are its own, and an older or newer one may read them otherwise: only versions that somebody looked at.
+    let read = program.trusted();
     Ok(Probe {
         version: String::new(),
-        tried: false,
+        trusted: false,
         signed_in,
         models,
         can: Can {
@@ -402,12 +402,12 @@ impl Acp {
         let known = self.task.thread.is_some();
         let history: &[_] = if known { &[] } else { &self.task.history };
         let files = if self.task.commands {
-            "You can read the current folder, change its files and run commands there. The person is asked for each \
-             change and each command. Commands run in a sandbox that writes in this folder alone and has no network. \
+            "You can read the current folder, change its files and run commands there. The person may be asked \
+             before each change and each command. Commands run in a sandbox that writes in this folder alone and has no network. \
              The tools for the web are not available."
         } else if self.task.changes {
-            "You can read the current folder and change its files. The person is asked for each change. Commands in \
-             the sandbox and the tools for the web are not available."
+            "You can read the current folder and change its files. The person may be asked before each change. \
+             Commands in the sandbox and the tools for the web are not available."
         } else if self.task.outside {
             "You can read the current folder and change nothing. Commands in the sandbox and the tools for the web are \
              not available."

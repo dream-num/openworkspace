@@ -28,6 +28,8 @@ pub struct Act {
     detail: Option<String>,
     /// A command that leaves the program's sandbox: with the network and the person's sign-ins on that computer.
     outside: bool,
+    /// A yes may count for the very same command again, as long as the conversation goes on.
+    pub holds: bool,
     /// The program, and the computer it runs on: the person may be looking at another one.
     name: String,
     computer: String,
@@ -45,6 +47,7 @@ impl Act {
             title: said("title")?,
             detail: said("detail").filter(|detail| !detail.is_empty()),
             outside: input.get("outside") == Some(&Value::Bool(true)),
+            holds: input.get("holds") == Some(&Value::Bool(true)),
             name: said("name")?,
             computer: said("deviceName")?,
         })
@@ -58,6 +61,7 @@ impl Act {
             title: ask.title.clone(),
             detail: ask.detail.clone().filter(|detail| !detail.is_empty()),
             outside: ask.outside == Some(true),
+            holds: ask.holds == Some(true),
             name: work.name.clone(),
             computer: work.device_name.clone(),
         }
@@ -101,6 +105,11 @@ impl Act {
             .children(about)
             .child(itself)
             .child(place)
+            .children(self.holds.then(|| {
+                div()
+                    .text_color(paint.on_surface_variant)
+                    .child(cx.text("copilot.device.act.holds"))
+            }))
     }
 }
 

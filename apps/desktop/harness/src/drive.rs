@@ -108,8 +108,8 @@ pub fn outside(how: &str, keeps_git: bool) -> String {
     };
     format!(
         " What needs the network or a sign-in of this computer, as git push, git fetch or gh, runs outside the \
-         sandbox{git}: ask for it {how} at the first try, never inside first. The person reads each of these \
-         commands and says yes or no to it alone. After a no do not try it in another way. Whatever needs neither, as \
+         sandbox{git}: ask for it {how} at the first try, never inside first. The person reads these commands \
+         and may say no. After a no do not try it in another way. Whatever needs neither, as \
          git status, git diff or the tests, never asks to leave the sandbox."
     )
 }

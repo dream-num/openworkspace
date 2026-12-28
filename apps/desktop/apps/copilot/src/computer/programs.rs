@@ -3,41 +3,42 @@
 //! the computer can do: to connect one, and to give it more.
 
 use super::{
-    Computer, Obstacle,
-    choice::trouble,
+    ALWAYS, Computer, OUTSIDE, Obstacle,
+    choice::{Level, obstacle, trouble},
     connect::{Connect, pick_folder},
-    folder_stands, says,
+    folder_stands,
+    lines::{self, Given, Room, Set, line},
+    says,
 };
 use crate::setting::{card, says as explains};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, ParentElement, Render,
-    Role, SharedString, Styled, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Role,
+    SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    ActiveTheme, Disableable, Sizable, button::ButtonVariants, input::InputState,
-    menu::DropdownMenu, spinner::Spinner,
+    Sizable, button::ButtonVariants, input::InputState, menu::DropdownMenu, spinner::Spinner,
 };
 use ows_api::copilot::{
     DeviceUpdateInput,
     device_list::{Allowed, Device},
 };
 use ows_harness::{
-    Kind, Problem, Program,
+    Can, Kind, Problem, Program,
     runner::{Kept, Why, try_out},
     work::Trouble,
 };
 use ows_ui::{
     Language, Loaded, MEDIUM, Named, Paints, When, Words,
     cards::copied,
+    cut::cut,
     parts::{
         Ask, Worded, button, column, failed, field, heading, icon_button, input, menu_danger,
-        menu_item, row, small_button, switch, symbol, toast, toast_problem, tonal, wide,
+        menu_item, row, small_button, symbol, toast, toast_problem, tonal,
     },
     work,
 };
 use std::{
     collections::HashSet,
-    rc::Rc,
     sync::{Arc, atomic::AtomicBool},
 };
 
@@ -263,17 +264,12 @@ impl Programs {
             .bg(paint.surface_container_highest)
             .text_color(paint.on_surface_variant)
             .child(symbol("computer").size(px(20.)));
-        let folder = device.folder.as_ref().map(|folder| {
-            let folder = [("folder", folder.into())];
-            cx.text_with("copilot.device.folder", &folder)
-        });
         let version = matches!(place, Place::Here(_)).then(|| {
             let version = device.version.as_ref()?;
             let version = [("version", version.into())];
             Some(cx.text_with("copilot.computer.version", &version))
         });
         let mut about = vec![SharedString::from(&device.device_name)];
-        about.extend(folder);
         about.extend(version.flatten());
         let dot = |color| div().flex_none().size(px(8.)).rounded_full().bg(color);
         let line = |mark: Option<AnyElement>, words: SharedString| {
@@ -324,6 +320,11 @@ impl Programs {
             .child(words)
             .child(self.menu(device, place, refused, cx));
         let trouble = self.ails(device, place, allowed, cx);
+        let is_new = trouble.is_none() && device.untested == Some(true);
+        let new = is_new.then(|| {
+            let words = cx.text_with("copilot.device.untested", &given);
+            quiet_line("info", words, cx)
+        });
         let is_lost = matches!(place, Place::Lost);
         let options = (!refused && !is_lost).then(|| self.options(device, place, allowed, cx));
         let named_as = cx.text_with("copilot.device.on", &given);
@@ -337,6 +338,7 @@ impl Programs {
             .gap(px(12.))
             .child(head)
             .children(trouble)
+            .children(new)
             .children(options)
             .children(wrong.map(|(_, words)| wrong_line(words, cx)))
             .named(format!("program {}", device.agent))
@@ -373,14 +375,9 @@ impl Programs {
             let said = said?;
             return Some(wrong_line(cx.text_with(said.text(), &given), cx).into_any_element());
         };
-        if said == Some(Obstacle::Refused) {
-            return Some(
-                wrong_line(cx.text_with("copilot.device.blocked.refused", &given), cx)
-                    .into_any_element(),
-            );
+        if let Some(said @ Obstacle::Refused) = said {
+            return Some(wrong_line(cx.text_with(said.text(), &given), cx).into_any_element());
         }
-        // This computer knows it before the workspace does.
-        let found = kept.checked.as_ref().and_then(|checked| checked.trouble)?;
         let id = device.id.clone();
         let again = small_button("check-again")
             .worded(cx.text("copilot.computer.checkAgain"))
@@ -390,6 +387,13 @@ impl Programs {
             }))
             .named("check-again");
         let part = column().w_full().items_start().gap(px(8.));
+        if let Some(said @ (Obstacle::Stopped | Obstacle::Untested)) = said {
+            // The person may have another version of it by now.
+            let words = wrong_line(cx.text_with(said.text(), &given), cx);
+            return Some(part.child(words).child(again).into_any_element());
+        }
+        // This computer knows it before the workspace does.
+        let found = kept.checked.as_ref().and_then(|checked| checked.trouble)?;
         let part = match (found, kind) {
             (Trouble::SignedOut, Some(kind)) => part.child(sign_in(kind, cx)).child(again),
             (Trouble::Missing, _) => part
@@ -398,16 +402,9 @@ impl Programs {
                     cx,
                 ))
                 .child(again),
+            // The button for another one is in its line.
             _ if !folder_stands(kept) => {
-                let id = device.id.clone();
-                let choose = small_button("choose-folder")
-                    .worded(cx.text("copilot.computer.folder.change"))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.pick(id.clone(), window, cx);
-                    }))
-                    .named("choose-folder");
-                let words = cx.text("copilot.computer.folder.gone");
-                part.child(wrong_line(words, cx)).child(choose)
+                part.child(wrong_line(cx.text("copilot.computer.folder.gone"), cx))
             }
             _ => part
                 .child(wrong_line(
@@ -447,10 +444,7 @@ impl Programs {
     ) -> impl IntoElement + use<> {
         let label = cx.text_with("copilot.device.more", &named(device));
         let view = cx.entity();
-        let (here, has_folder) = match place {
-            Place::Here(kept) => (true, kept.folder.is_some()),
-            _ => (false, false),
-        };
+        let here = matches!(place, Place::Here(_));
         let busy = self.asking.contains(&device.id);
         let (device, name) = (device.clone(), format!("program-more {}", device.agent));
         let more =
@@ -485,41 +479,7 @@ impl Programs {
                                         .update(cx, |computer, cx| computer.check(&device.id, cx));
                                 },
                             )),
-                        )
-                        .separator()
-                        .item(
-                            menu_item(
-                                "program-folder",
-                                "folder_open",
-                                cx.text(match has_folder {
-                                    true => "copilot.computer.folder.change",
-                                    false => "copilot.computer.folder.choose",
-                                }),
-                            )
-                            .on_click(on(
-                                &view,
-                                |this, device, window, cx| {
-                                    this.pick(device.id.clone(), window, cx);
-                                },
-                            )),
                         );
-                    if has_folder {
-                        menu = menu.item(
-                            menu_item(
-                                "program-no-folder",
-                                "",
-                                cx.text("copilot.computer.folder.clear"),
-                            )
-                            .on_click(on(
-                                &view,
-                                |this, device, _, cx| {
-                                    this.computer.update(cx, |computer, cx| {
-                                        computer.takes_folder(&device.id, None, cx);
-                                    });
-                                },
-                            )),
-                        );
-                    }
                 }
                 if !refused {
                     menu = menu.item(
@@ -549,88 +509,144 @@ impl Programs {
         allowed: Option<&Allowed>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let given = named(device);
-        let there = || cx.text_with("copilot.device.turnOnThere", &given[1..]);
+        let id = device.id.clone();
+        let view = cx.entity();
         let kept = match place {
             Place::Here(kept) => Some(kept),
             _ => None,
         };
-        let checked = kept.and_then(|kept| kept.checked.as_ref());
-        let here = kept.is_some();
-        let mut options = vec![];
-        let is_barred = !here && device.main && !allowed.is_some_and(|allowed| allowed.remote);
-        let hint = is_barred.then(|| cx.text_with("copilot.device.blocked.organization", &given));
-        options.push(("main", device.main, hint, false));
-        // What is handed over begins elsewhere, so that has to be allowed.
-        if device.handover || allowed.is_some_and(|allowed| allowed.remote) {
-            let off = !here && !device.handover;
-            options.push(("handover", device.handover, off.then(there), off));
-        }
-        if device.remote || allowed.is_some_and(|allowed| allowed.remote) {
-            let off = !here && !device.remote;
-            let hint = off.then(|| match device.main {
-                true => cx.text_with("copilot.device.blocked.person", &given),
-                false => there(),
-            });
-            options.push(("remote", device.remote, hint, off));
-        }
-        if device.changes || allowed.is_some_and(|allowed| allowed.changes) {
-            let (hint, off) = match kept {
-                None => ((!device.changes).then(there), !device.changes),
-                Some(kept) => {
-                    let can = checked.is_some_and(|checked| checked.change);
-                    let commands = checked.is_some_and(|checked| checked.command);
-                    let hint = if kept.folder.is_none() {
-                        Some(cx.text("copilot.computer.changes.folder"))
-                    } else if !can {
-                        Some(cx.text_with("copilot.computer.changes.cannot", &given[..1]))
-                    } else if !commands {
-                        Some(cx.text_with("copilot.computer.changes.files", &given[..1]))
-                    } else {
-                        None
-                    };
-                    let off = !device.changes && (kept.folder.is_none() || !can);
-                    (hint, off)
-                }
-            };
-            options.push(("changes", device.changes, hint, off));
-        }
-        if device.outside || allowed.is_some_and(|allowed| allowed.outside) {
-            let can = checked.is_some_and(|checked| checked.outside);
-            let (hint, off) = match (here, can) {
-                (false, _) => ((!device.outside).then(there), !device.outside),
-                (true, can) => (
-                    Some(outside_hint(can, &given[..1], cx)),
-                    !device.outside && !can,
-                ),
-            };
-            options.push(("outside", device.outside, hint, off));
-        }
-        let options = options.into_iter().map(|(name, on, hint, off)| {
-            let id = device.id.clone();
-            let set = cx.listener(move |this, on: &bool, _, cx| {
-                let mut update = DeviceUpdateInput {
+        // The program can answer on its own computer, and the person would find out here only when they ask.
+        let barred = (device.main && kept.is_none() && trouble(device, allowed).is_none())
+            .then(|| {
+                let there = Device {
+                    online: true,
+                    ..device.clone()
+                };
+                obstacle(&there, allowed, false)
+            })
+            .flatten();
+        let barred = barred.map(|why| cx.text_with(why.text(), &named(device)));
+        let main = {
+            let (view, id) = (view.clone(), id.clone());
+            let set = move |on: bool, _: &mut Window, cx: &mut App| {
+                let update = DeviceUpdateInput {
                     id: id.clone(),
+                    main: Some(on),
                     ..Default::default()
                 };
-                let what = match name {
-                    "main" => &mut update.main,
-                    "handover" => &mut update.handover,
-                    "remote" => &mut update.remote,
-                    "outside" => &mut update.outside,
-                    _ => &mut update.changes,
+                view.update(cx, |this, cx| this.change(update, cx));
+            };
+            lines::main(device.main, false, barred, set, cx)
+        };
+        let folder = match kept {
+            Some(kept) => {
+                let (pick, clear) = ((view.clone(), id.clone()), (view.clone(), id.clone()));
+                lines::folder(
+                    kept.folder.as_deref(),
+                    false,
+                    move |window, cx| {
+                        let (view, id) = pick.clone();
+                        view.update(cx, |this, cx| this.pick(id, window, cx));
+                    },
+                    move |_, cx| {
+                        let computer = clear.0.read(cx).computer.clone();
+                        computer.update(cx, |computer, cx| {
+                            computer.takes_folder(&clear.1, None, cx);
+                        });
+                    },
+                    cx,
+                )
+            }
+            None => {
+                let words = match &device.folder {
+                    Some(folder) => {
+                        let folder = div().font_weight(MEDIUM).child(cut(folder.clone()));
+                        folder.into_any_element()
+                    }
+                    None => cx.text("copilot.device.folder.none").into_any_element(),
                 };
-                *what = Some(*on);
-                this.change(update, cx);
-            });
-            option(name, on, hint, off, set, cx)
+                line(cx.text("copilot.device.folder"), words, None, cx)
+            }
+        };
+        let answers = {
+            let (view, id) = (view.clone(), id.clone());
+            let set = move |choice, _: &mut Window, cx: &mut App| {
+                let update = DeviceUpdateInput {
+                    id: id.clone(),
+                    choice: Some(choice),
+                    ..Default::default()
+                };
+                view.update(cx, |this, cx| this.change(update, cx));
+            };
+            lines::answers(device, false, set, cx)
+        };
+        let now = Given::of(device);
+        let most = allowed.map_or(Level::Read, |allowed| {
+            Level::of(allowed.changes, allowed.outside)
+        });
+        let checked = kept.and_then(|kept| kept.checked.as_ref());
+        let can = checked.map(|checked| Can {
+            read: true,
+            change: checked.change,
+            command: checked.command,
+            outside: checked.outside,
+        });
+        let (open, why) = match kept {
+            Some(kept) => {
+                let can = can.unwrap_or_default();
+                let untested = device.untested == Some(true);
+                within(
+                    can,
+                    kept.folder.is_some(),
+                    untested,
+                    most,
+                    now.level,
+                    &device.name,
+                    cx,
+                )
+            }
+            None => (now.level, None),
+        };
+        let room = Room {
+            most,
+            open,
+            remote: allowed.is_some_and(|allowed| allowed.remote),
+            always: allowed.is_some_and(|allowed| allowed.asks == ALWAYS),
+            here: kept.is_some(),
+            busy: false,
+        };
+        let set = move |to: Set, _: &mut Window, cx: &mut App| {
+            let mut update = DeviceUpdateInput {
+                id: id.clone(),
+                ..Default::default()
+            };
+            match to {
+                Set::Level(level) => {
+                    let (changes, outside) = level.rights();
+                    (update.changes, update.outside) = (Some(changes), Some(outside));
+                }
+                Set::Always(always) => {
+                    update.asks = Some(if always { ALWAYS } else { OUTSIDE }.into());
+                }
+                Set::Handover(on) => update.handover = Some(on),
+                Set::Remote(on) => update.remote = Some(on),
+            }
+            view.update(cx, |this, cx| this.change(update, cx));
+        };
+        let closed = room.is_closed(now).then(|| {
+            let words = cx.text_with("copilot.device.turnOnThere", &named(device)[1..2]);
+            explains(words, cx).text_size(px(12.)).line_height(px(16.))
         });
         column()
-            .gap(px(10.))
+            .gap(px(12.))
             .pt(px(12.))
             .border_t_1()
             .border_color(cx.paint().divider_soft)
-            .children(options.collect::<Vec<_>>())
+            .child(main)
+            .child(folder)
+            .child(answers)
+            .children(lines::rights(now, room, why, set, cx))
+            .children(closed)
             .into_any_element()
     }
 
@@ -733,82 +749,52 @@ impl Programs {
     }
 }
 
-/// The program and its computer, for a sentence.
-fn named(device: &Device) -> [(&'static str, ows_ui::texts::Given); 2] {
+/// The program, its computer and its version, for a sentence.
+pub fn named(device: &Device) -> [(&'static str, ows_ui::texts::Given); 3] {
+    let version = device.version.as_deref().unwrap_or_default();
     [
         ("name", (&device.name).into()),
         ("computer", (&device.device_name).into()),
+        ("version", version.into()),
     ]
 }
 
-/// What it means that commands may leave the sandbox, or that this program cannot be held to asking first there.
-pub fn outside_hint(
-    can: bool,
-    name: &[(&'static str, ows_ui::texts::Given)],
+/// The most that a program may be given on this computer, and why that is not more or what it means.
+pub fn within(
+    can: Can,
+    has_folder: bool,
+    untested: bool,
+    most: Level,
+    now: Level,
+    name: &str,
     cx: &App,
-) -> SharedString {
-    let text = if can { "hint" } else { "cannot" };
-    cx.text_with(&format!("copilot.computer.outside.{text}"), name)
-}
-
-/// One of the things a program may do. Its words lie at `copilot.device.<name>`.
-pub fn option(
-    name: &'static str,
-    on: bool,
-    hint: Option<SharedString>,
-    off: bool,
-    set: impl Fn(&bool, &mut Window, &mut App) + 'static,
-    cx: &App,
-) -> AnyElement {
-    let label = cx.text(&format!("copilot.device.{name}"));
-    let hint = hint.map(|hint| {
-        div()
-            .pl(px(50.))
-            .text_size(px(12.))
-            .line_height(px(16.))
-            .text_color(cx.paint().on_surface_variant)
-            .child(hint)
-    });
-    let set = Rc::new(set);
-    let by_words = (!off).then(|| set.clone());
-    // As wide as they are, since what stands beside them is no part of it. The switch's own label does not go on in a
-    // second line: GPUI keeps the last of a text's measures, which in a box that fits its words is the one without a
-    // width.
-    // The letters are measured one by one, which is a little less than what a line of Chinese takes.
-    let room = wide(&label, 14., FontWeight::NORMAL, cx) * 1.08 + 8.;
-    let words = div()
-        .id(SharedString::from(format!("{name}-words")))
-        .relative()
-        .flex_1()
-        .min_w_0()
-        .max_w(px(room))
-        .text_size(px(14.))
-        .line_height(px(20.))
-        .child(label.clone())
-        .when(off, |words| {
-            words
-                .text_color(cx.theme().muted_foreground)
-                .cursor_not_allowed()
-        })
-        .when_some(by_words, |words, set| {
-            words.on_click(move |_, window, cx| set(&!on, window, cx))
-        })
-        .named(format!("may {name}"));
-    let set = switch(name, cx)
-        .accessibility_label(label)
-        .checked(on)
-        .disabled(off)
-        .on_click(move |on, window, cx| set(on, window, cx));
-    let line = row()
-        .items_start()
-        .gap(px(8.))
-        .child(div().flex_none().child(set))
-        .child(words);
-    column()
-        .gap(px(2.))
-        .child(line)
-        .children(hint)
-        .into_any_element()
+) -> (Level, Option<SharedString>) {
+    let open = match (has_folder && can.change, can.outside) {
+        (false, _) => Level::Read,
+        (true, false) => Level::Changes,
+        (true, true) => Level::Outside,
+    };
+    let says = |id: &str| {
+        let given = [("name", name.to_owned().into())];
+        Some(cx.text_with(&format!("copilot.computer.{id}"), &given))
+    };
+    let why = if most == Level::Read {
+        None
+    } else if !has_folder {
+        says("changes.folder")
+    } else if !can.change {
+        // That nobody tried this version is said over the lines.
+        (!untested).then(|| says("changes.cannot")).flatten()
+    } else if !can.command {
+        says("changes.files")
+    } else if most == Level::Outside && !can.outside {
+        says("outside.cannot")
+    } else if now == Level::Outside {
+        says("outside.hint")
+    } else {
+        None
+    };
+    (open.min(most), why)
 }
 
 /// Something that is wrong, in a line of its own.
@@ -825,6 +811,23 @@ pub fn wrong_line(words: SharedString, cx: &App) -> AnyElement {
         .child(symbol("error").size(px(18.)).flex_none().mt(px(1.)))
         .child(div().min_w_0().child(words))
         .named("program-problem")
+        .into_any_element()
+}
+
+/// The same for what the person should know and need not mend.
+pub fn quiet_line(icon: &str, words: SharedString, cx: &App) -> AnyElement {
+    row()
+        .id("program-note")
+        .relative()
+        .role(Role::Note)
+        .items_start()
+        .gap(px(8.))
+        .text_size(px(13.))
+        .line_height(px(20.))
+        .text_color(cx.paint().on_surface_variant)
+        .child(symbol(icon).size(px(18.)).flex_none().mt(px(1.)))
+        .child(div().min_w_0().child(words))
+        .named("program-note")
         .into_any_element()
 }
 
@@ -884,7 +887,8 @@ impl Render for Programs {
                     .font_weight(MEDIUM)
                     .text_color(cx.paint().on_surface_variant)
                     .child(cx.text(title));
-                column().gap(px(8.)).child(title).children(cards)
+                let cards = column().gap(px(12.)).children(cards);
+                column().gap(px(8.)).child(title).child(cards)
             })
         };
         let intro = match allowed {

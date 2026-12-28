@@ -26,6 +26,7 @@ copilot.dailyreport.get
 copilot.dailyreport.revoke
 copilot.deck.create
 copilot.device.bind
+copilot.device.hold
 copilot.device.list
 copilot.device.remove
 copilot.device.start
