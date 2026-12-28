@@ -25,6 +25,41 @@ function named(text: string) {
   };
 }
 
+const personalLimit = 12;
+const taskLimit = 8;
+
+interface TaskStatus {
+  id: string;
+  state: string;
+  overdue: boolean;
+  updatedAt: string;
+}
+
+/** Relation IDs provide a stable cursor, but have no bearing on which work needs attention. */
+async function personalWork(page: EntityNeighbourhood, read: <T>(id: string, args: object) => Promise<T>) {
+  const tasks = new Map<string, KnowledgeEntity>();
+  for (const entity of page.entities) {
+    if (entity.resource?.type === "todos.item") tasks.set(entity.resource.id, entity);
+  }
+  const ordered = new Map<string, KnowledgeEntity>();
+  if (tasks.size > 1) {
+    // Only rank visible neighbours. A caller with individual reads but no list permission keeps the graph order.
+    const batch = await read<{ items: TaskStatus[] }>("todos.item.list", { ids: [...tasks.keys()] }).catch(
+      () => undefined,
+    );
+    const urgent = batch?.items.filter((item) => item.state === "open" && item.overdue) ?? [];
+    for (const item of urgent.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))) {
+      const entity = tasks.get(item.id);
+      if (entity) ordered.set(entity.id, entity);
+    }
+  }
+  for (const entity of page.entities) ordered.set(entity.id, entity);
+  const entities = [...ordered.values()].slice(0, personalLimit);
+  const kept = new Set([page.entity.id, ...entities.map((entity) => entity.id)]);
+  const relations = page.relations.filter((edge) => kept.has(edge.from) && kept.has(edge.to));
+  return { ...page, entities, relations };
+}
+
 /** A short, query-local view. Each nested operation keeps the caller, channel, and live product checks.
  * The empty request is the caller's own work plus explicitly watched organization states. */
 export async function businessContext(
@@ -90,11 +125,14 @@ export async function businessContext(
       type: "Person",
       principal: caller.actor.id,
       relations: ["owns", "assignedTo"],
-      limit: 12,
+      limit: 48,
     }).catch((error) => {
       if (error?.code !== "not_found") throw error;
     });
-    if (page) add(page);
+    if (page) {
+      if (page.entities.length > personalLimit) truncated = true;
+      add(await personalWork(page, read));
+    }
   }
   const decisions = [...entities.values()].filter((entity) => entity.resource?.type === "projects.decision");
   const personal = !input.entity && !query && !input.starter && !input.type;
@@ -111,7 +149,7 @@ export async function businessContext(
     types.add(entity.type);
     const resource = entity.resource;
     if (resource?.type === "todos.item") {
-      if (++tasks > 8) {
+      if (++tasks > taskLimit) {
         truncated = true;
         continue;
       }
