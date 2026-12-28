@@ -484,8 +484,14 @@ test.describe("release font recovery", () => {
           selector: `tr.dr-row[aria-label="${value}"] bdi`,
         });
         const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+        // `@fontsource-variable/google-sans` bundles an Arabic subset locally; CJK scripts must still fall back to OS fonts.
         expect(
-          fonts.some((face) => face.glyphCount > 0 && !face.isCustomFont && !/last.?resort/i.test(face.familyName)),
+          fonts.some(
+            (face) =>
+              face.glyphCount > 0 &&
+              !/last.?resort/i.test(face.familyName) &&
+              (!face.isCustomFont || (script === "Arab" && /google sans/i.test(face.familyName))),
+          ),
           script,
         ).toBe(true);
         // An installed family can still render missing glyphs. Compare distinct characters in this row's actual font stack.

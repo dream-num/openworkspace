@@ -407,11 +407,8 @@ export function ChatPolicyPanel() {
         <fieldset className="ch-takeback-group">
           <legend>{t("chat.policy.takeBack.title")}</legend>
           <div className="ch-takeback-options">
-            <label
-              aria-labelledby={`${controlId}-remove-label`}
-              htmlFor={`${controlId}-remove`}
-              className="ch-takeback-option"
-            >
+            {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements. */}
+            <label htmlFor={`${controlId}-remove`} className="ch-takeback-option">
               <input
                 id={`${controlId}-remove`}
                 type="radio"
@@ -425,11 +422,8 @@ export function ChatPolicyPanel() {
                 <small>{t("chat.policy.takeBack.removeMeans")}</small>
               </span>
             </label>
-            <label
-              aria-labelledby={`${controlId}-recall-label`}
-              htmlFor={`${controlId}-recall`}
-              className="ch-takeback-option"
-            >
+            {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements. */}
+            <label htmlFor={`${controlId}-recall`} className="ch-takeback-option">
               <input
                 id={`${controlId}-recall`}
                 type="radio"

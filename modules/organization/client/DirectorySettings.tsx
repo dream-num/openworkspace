@@ -265,7 +265,8 @@ export default function DirectorySettings() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || saving}>
                 <legend className="og-hidden">{t("organization.dirAdmin.sharing")}</legend>
                 {directorySharingModes.map((mode) => (
-                  <label aria-labelledby={controlId + "-dir-sharing-" + mode} key={mode} className="og-choice">
+                  // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+                  <label key={mode} className="og-choice">
                     <input
                       aria-labelledby={controlId + "-dir-sharing-" + mode}
                       type="radio"
@@ -291,7 +292,8 @@ export default function DirectorySettings() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || saving}>
                 <legend className="og-hidden">{t("organization.dirAdmin.departmentScope")}</legend>
                 {directoryVisibilities.map((mode) => (
-                  <label aria-labelledby={controlId + "-dir-dept-scope-" + mode} key={mode} className="og-choice">
+                  // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+                  <label key={mode} className="og-choice">
                     <input
                       aria-labelledby={controlId + "-dir-dept-scope-" + mode}
                       type="radio"
@@ -330,7 +332,8 @@ export default function DirectorySettings() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || saving}>
                 <legend className="og-hidden">{t("organization.dirAdmin.external")}</legend>
                 {externalDirectorySharingModes.map((mode) => (
-                  <label aria-labelledby={controlId + "-dir-external-" + mode} key={mode} className="og-choice">
+                  // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+                  <label key={mode} className="og-choice">
                     <input
                       aria-labelledby={controlId + "-dir-external-" + mode}
                       type="radio"

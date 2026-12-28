@@ -165,17 +165,22 @@ export function ShareDialog(props: {
 }
 
 /**
- * A dialog over a dimmed page. It is drawn where it is used, so the page's own colors and type apply to it,
- * and shows as soon as the code for the layers has arrived, which is normally before anyone can ask for one.
+ * A dialog over a dimmed page. It shows as soon as the code for the layers has arrived, which is normally before
+ * anyone can ask for one.
  */
-export function Modal(props: Omit<ModalProps, "place">) {
-  const place = useRef<HTMLSpanElement>(null);
+export function Modal(props: Omit<ModalProps, "returnFocus">) {
+  // Capture the triggering control synchronously before lazy Suspense or a concurrent editor layout can move focus.
+  const [returnFocus] = useState<HTMLElement | null>(() =>
+    typeof document !== "undefined" &&
+    document.activeElement instanceof HTMLElement &&
+    document.activeElement !== document.body
+      ? document.activeElement
+      : null,
+  );
   return (
-    <span ref={place} className="dialog-place">
-      <Suspense fallback={<LoadingBar placement="dialog" />}>
-        <ModalDialog {...props} place={place} />
-      </Suspense>
-    </span>
+    <Suspense fallback={<LoadingBar placement="dialog" />}>
+      <ModalDialog {...props} returnFocus={returnFocus} />
+    </Suspense>
   );
 }
 

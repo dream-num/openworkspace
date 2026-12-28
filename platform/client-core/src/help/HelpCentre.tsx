@@ -315,11 +315,8 @@ export default function HelpCentre({ route }: { route?: string }) {
                     const done = Boolean(checked[key]);
                     return (
                       <li key={step.id} className={`ow-help-step ${done ? "done" : ""}`}>
-                        <label
-                          aria-labelledby={`${controlId}-member-${step.id}-label`}
-                          htmlFor={`${controlId}-member-${step.id}`}
-                          className="ow-help-step-check"
-                        >
+                        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+                        <label htmlFor={`${controlId}-member-${step.id}`} className="ow-help-step-check">
                           <input
                             id={`${controlId}-member-${step.id}`}
                             type="checkbox"
@@ -371,11 +368,8 @@ export default function HelpCentre({ route }: { route?: string }) {
                     const done = Boolean(checked[key]);
                     return (
                       <li key={step.id} className={`ow-help-step ${done ? "done" : ""}`}>
-                        <label
-                          aria-labelledby={`${controlId}-admin-${step.id}-label`}
-                          htmlFor={`${controlId}-admin-${step.id}`}
-                          className="ow-help-step-check"
-                        >
+                        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+                        <label htmlFor={`${controlId}-admin-${step.id}`} className="ow-help-step-check">
                           <input
                             id={`${controlId}-admin-${step.id}`}
                             type="checkbox"

@@ -153,8 +153,10 @@ export function FaceControls({
   }
 
   return (
-    <fieldset
-      className="ow-group cp-face-controls"
+    <div
+      className="cp-face-controls"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Compact identity card intentionally renders flat groups without nested <fieldset> elements.
+      role="group"
       aria-label={t("copilot.agent.face")}
       aria-disabled={disabled || undefined}
     >
@@ -207,7 +209,8 @@ export function FaceControls({
 
           <div className="cp-face-subrow">
             <span className="cp-face-sublabel">{t("copilot.agent.moreColors")}</span>
-            <fieldset className="ow-group cp-swatches" aria-label={t("copilot.agent.moreColors")}>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Compact identity card intentionally avoids nested <fieldset> elements. */}
+            <div className="cp-swatches" role="group" aria-label={t("copilot.agent.moreColors")}>
               {extraColors.map(({ value: color, name }) => (
                 <input
                   type="radio"
@@ -230,7 +233,7 @@ export function FaceControls({
                 disabled={disabled}
                 onChange={(color) => onChange({ ...face, color })}
               />
-            </fieldset>
+            </div>
           </div>
 
           <div className="cp-face-subrow">
@@ -270,6 +273,6 @@ export function FaceControls({
           </div>
         </div>
       </details>
-    </fieldset>
+    </div>
   );
 }

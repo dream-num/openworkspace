@@ -93,12 +93,8 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
         <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-comments-label-${fileId}`}>
           <h3 id={`file-notif-comments-label-${fileId}`}>{t("workspace.fileNotifications.comments")}</h3>
           {(["all", "yours", "none"] as const).map((level) => (
-            <label
-              aria-labelledby={`${controlId}-comments-${level}-label`}
-              htmlFor={`${controlId}-comments-${level}`}
-              key={level}
-              className="ow-file-notif-option"
-            >
+            // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+            <label htmlFor={`${controlId}-comments-${level}`} key={level} className="ow-file-notif-option">
               <input
                 id={`${controlId}-comments-${level}`}
                 type="radio"
@@ -119,12 +115,8 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
         <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-edits-label-${fileId}`}>
           <h3 id={`file-notif-edits-label-${fileId}`}>{t("workspace.fileNotifications.edits")}</h3>
           {(["all", "none"] as const).map((level) => (
-            <label
-              aria-labelledby={`${controlId}-edits-${level}-label`}
-              htmlFor={`${controlId}-edits-${level}`}
-              key={level}
-              className="ow-file-notif-option"
-            >
+            // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+            <label htmlFor={`${controlId}-edits-${level}`} key={level} className="ow-file-notif-option">
               <input
                 id={`${controlId}-edits-${level}`}
                 type="radio"

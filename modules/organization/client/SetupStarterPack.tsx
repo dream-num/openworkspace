@@ -1045,7 +1045,8 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
                     {options.map(({ component, checked, count, items }) => {
                       return (
                         <li key={component} className={`og-sp-component${checked ? " checked" : ""}`}>
-                          <label aria-labelledby={controlId + "-" + component} className="og-sp-component-toggle">
+                          {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+                          <label className="og-sp-component-toggle">
                             <input
                               aria-labelledby={controlId + "-" + component}
                               type="checkbox"

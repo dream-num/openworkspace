@@ -899,7 +899,8 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                     ) : (
                       <div className="td-gov-dept-list">
                         {departments.map((dept) => (
-                          <label aria-labelledby={controlId + "-" + dept.id} key={dept.id} className="td-gov-check">
+                          // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements.
+                          <label key={dept.id} className="td-gov-check">
                             <input
                               aria-labelledby={controlId + "-" + dept.id}
                               type="checkbox"

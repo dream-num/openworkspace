@@ -358,7 +358,8 @@ function SettingsView() {
       )}
       <section className="nt-card" aria-labelledby="nt-desktop">
         <h2 id="nt-desktop">{t("notifications.desktop.title")}</h2>
-        <label aria-labelledby={controlId + "-desktop"} className="nt-row">
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label className="nt-row">
           <span id={controlId + "-desktop"}>
             <strong>{t("notifications.desktop.label")}</strong>
             <small>{desktopNote}</small>
@@ -379,7 +380,8 @@ function SettingsView() {
       {attentionPrefs && (
         <section className="nt-card" aria-labelledby="nt-attention-prefs">
           <h2 id="nt-attention-prefs">{t("notifications.attention.prefsTitle")}</h2>
-          <label aria-labelledby={controlId + "-allowP0OutsideHours"} className="nt-row">
+          {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+          <label className="nt-row">
             <span id={controlId + "-allowP0OutsideHours"}>
               <strong>{t("notifications.attention.allowP0OutsideHours")}</strong>
               <small>{t("notifications.attention.allowP0OutsideHoursHint")}</small>
@@ -420,7 +422,8 @@ function SettingsView() {
               }}
             />
           </label>
-          <label aria-labelledby={controlId + "-digestMail"} className="nt-row">
+          {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+          <label className="nt-row">
             <span id={controlId + "-digestMail"}>
               <strong>{t("notifications.attention.digestMail")}</strong>
               <small>{t("notifications.attention.digestMailHint")}</small>

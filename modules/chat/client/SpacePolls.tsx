@@ -118,7 +118,8 @@ export function CreatePollDialog({
           />
           <span>{t("chat.poll.multiple")}</span>
         </label>
-        <label aria-labelledby={`${controlId}-anonymous-label`} htmlFor={`${controlId}-anonymous`} className="ch-check">
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label htmlFor={`${controlId}-anonymous`} className="ch-check">
           <input
             id={`${controlId}-anonymous`}
             type="checkbox"

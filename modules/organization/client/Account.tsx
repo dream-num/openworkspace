@@ -125,7 +125,8 @@ export default function Account() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers}>
                 <legend className="og-hidden">{t("organization.account.joining")}</legend>
                 {joinPolicies.map((each) => (
-                  <label aria-labelledby={controlId + "-join-" + each} key={each} className="og-choice">
+                  // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+                  <label key={each} className="og-choice">
                     <input
                       aria-labelledby={controlId + "-join-" + each}
                       type="radio"
@@ -151,7 +152,8 @@ export default function Account() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers}>
                 <legend className="og-hidden">{t("organization.account.groupMembers")}</legend>
                 {groupMembersVisibilities.map((each) => (
-                  <label aria-labelledby={controlId + "-groupMembers-" + each} key={each} className="og-choice">
+                  // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+                  <label key={each} className="og-choice">
                     <input
                       aria-labelledby={controlId + "-groupMembers-" + each}
                       type="radio"
@@ -289,11 +291,8 @@ export default function Account() {
                     <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || seatBusy}>
                       <legend className="og-hidden">{t("organization.seats.enforcementLabel")}</legend>
                       {seatEnforcements.map((mode) => (
-                        <label
-                          aria-labelledby={controlId + "-seat-enforcement-" + mode}
-                          key={mode}
-                          className="og-choice"
-                        >
+                        // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its radio input and nested text elements.
+                        <label key={mode} className="og-choice">
                           <input
                             aria-labelledby={controlId + "-seat-enforcement-" + mode}
                             type="radio"

@@ -16,243 +16,249 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
     expect(response.ok(), id + " " + (response.ok() ? "" : await response.text())).toBe(true);
     return response.json();
   };
-  const shot = async (name: string) => {
-    await page.mouse.move(2, 2);
-    await page.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
-  };
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  const today = calendarDays("UTC").today;
-  const first = today.slice(0, 8) + "01";
-  const date = (day: number) => addDays(first, day - 1);
-  const bindings = [];
-  const ids: string[] = [];
-  const bind = (type: string, id: string, bindingRole = "supporting") => ({
-    resource: { type, id, workspace: "default" },
-    bindingRole,
-  });
-  const titles = [
-    "Release scope",
-    "Access review",
-    "Migration guide",
-    "Pilot testing",
-    "Security review",
-    "Rollback rehearsal",
-    "Production deployment",
-    "Customer acceptance",
-    "Data verification",
-    "Release announcement",
-  ];
-  for (const [i, title] of titles.entries()) {
-    const day = 4 + 2 * i;
-    const task = await call("todos.item.create", {
-      title,
-      ...(i === 9
-        ? { due: date(26) }
-        : {
-            planned: { start: date(day) + "T09:00", end: date(day + 2) + "T16:00", timeZone: "Asia/Shanghai" },
-          }),
+  // Late in the month `date(26)` is already overdue; pause attention cards so they do not cover the Gantt drag target.
+  await call("notifications.attention.preferences.update", { pausedUntil: Date.now() + info.timeout });
+  try {
+    const shot = async (name: string) => {
+      await page.mouse.move(2, 2);
+      await page.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
+    };
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const today = calendarDays("UTC").today;
+    const first = today.slice(0, 8) + "01";
+    const date = (day: number) => addDays(first, day - 1);
+    const bindings = [];
+    const ids: string[] = [];
+    const bind = (type: string, id: string, bindingRole = "supporting") => ({
+      resource: { type, id, workspace: "default" },
+      bindingRole,
     });
-    if (i < 4) await call("todos.item.complete", { item: task.id });
-    ids.push(task.id);
-    bindings.push(bind("todos.item", task.id));
-  }
-  const sheet = await call("office.document.create", {
-    kind: "sheet",
-    name: "Migration checklist",
-    rows: [["Phase", "Owner"]],
-  });
-  bindings.push(bind("drive.file", sheet.id, "primary_artifact"));
-  const room = await call("calendar.resource.create", { kind: "room", name: "Summit room", capacity: 12 });
-  const event = await call("calendar.event.create", {
-    title: "Launch review",
-    time: { kind: "instant", start: date(21) + "T04:00:00.000Z", end: date(21) + "T05:00:00.000Z" },
-    resources: [room.id],
-    attachments: [{ type: "drive.file", id: sheet.id }],
-  });
-  expect(event.resources[0].status).toBe("accepted");
-  bindings.push(bind("calendar.event", event.id));
-  const space = await call("chat.conversation.create", { kind: "space", name: "Launch team", people: [] });
-  bindings.push(bind("chat.conversation", space.id, "chat_space"));
-  const project = await call("projects.project.create", {
-    title: "Enterprise rollout",
-    deadlineAt: date(27) + "T10:00:00Z",
-    bindings,
-    plan: {
-      objective: "Launch the enterprise edition",
-      criteria: "All pilot accounts migrated and the rollback drill passed",
-      milestones: [
-        { id: "freeze", title: "Feature freeze", date: date(11), done: true, taskIds: ids.slice(0, 3) },
-        { id: "review", title: "Release review", date: date(21), done: false, taskIds: ids.slice(3, 7) },
-      ],
-      dependencies: [
-        { before: ids[0], after: ids[2] },
-        { before: ids[2], after: ids[4] },
-        { before: ids[5], after: ids[7] },
-      ],
-    },
-  });
-  const text = "Migration checklist is ready for review";
-  const message = await call("chat.message.send", { conversation: space.id, text });
-  await call("projects.project.bind", {
-    ...bind("chat.message", message.id),
-    projectId: project.id,
-    pinnedRevision: String(message.edited ?? message.sentAt),
-    communication: { kind: "message", conversation: space.id, quote: { exact: text } },
-  });
-  const read = () => call("projects.project.get", { projectId: project.id });
-  const dialog = page.locator(".prj-dialog");
-  const button = (name: string) => page.getByRole("button", { name, exact: true });
-  const sourceRequests: string[] = [];
-  const scopes: unknown[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith("/projects.identity.me")) scopes.push(request.postDataJSON().bindingTargets);
-    if (/\/(calendar\.event|chat\.conversation|todos\.item)\.get$/.test(request.url()))
-      sourceRequests.push(request.url());
-  });
-  await page.goto("/#/projects/p/" + project.id + "?section=progress");
-  await expect(page.locator(".pt-entry").first()).toBeVisible();
-  await expect(page.locator(".pp-next")).toHaveCount(0);
-  const planButton = page.getByRole("button", { name: /Project plan/ });
-  await planButton.click();
-  await expect(planButton).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".pp-next")).toContainText("Release review");
-  await page.locator(".pp-copy button").click();
-  await dialog.getByLabel("Project objective").fill("Release the enterprise edition to all pilot customers");
-  await shot("01-objective");
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator(".pp-copy")).toContainText("Release the enterprise edition to all pilot customers");
-  await button("Add milestone").click();
-  await dialog.getByLabel("Milestone name").fill("General availability");
-  await dialog.getByLabel("Target date").fill(date(27));
-  await dialog.getByText("Customer acceptance", { exact: true }).click();
-  await shot("02-milestone");
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator(".pp-track")).toContainText("General availability");
-  await page.locator(".pp-track button").last().click();
-  await dialog.locator("select").first().selectOption(ids[7]);
-  await dialog.locator("select").last().selectOption(ids[9]);
-  await shot("03-dependencies");
-  await button("Add dependency").click();
-  await expect(page.locator(".pp-track button").last()).toContainText("4");
-  expect((await read()).plan.dependencies).toHaveLength(4);
-  await planButton.click();
-  await expect(planButton).toHaveAttribute("aria-expanded", "false");
-  await button("Gantt").click();
-  const table = page.locator(".pt-table");
-  await expect(table.locator(".pt-links path")).toHaveCount(4);
-  await expect(table.locator(".pt-marker")).toHaveCount(3);
-  await page.locator(".pt-schedule").evaluate((el) => {
-    el.scrollIntoView({ block: "start" });
-    el.closest(".psect")?.scrollIntoView({ block: "start" });
-  });
-  await shot("04-gantt");
-  const bar = table
-    .locator(".pt-row")
-    .filter({ has: page.locator("bdi").filter({ hasText: "Rollback rehearsal" }) })
-    .locator(".pt-bar");
-  const dayWidth = await table
-    .locator(".pt-header .pt-track > div")
-    .first()
-    .evaluate((el) => el.getBoundingClientRect().width);
-  const drag = async (resize: boolean, delta: number) => {
-    await expect(bar).toHaveAttribute("data-edit", "true");
-    await bar.scrollIntoViewIfNeeded();
-    const box = (await bar.boundingBox())!;
-    const x = box.x + (resize ? box.width - 3 : box.width / 2),
-      y = box.y + box.height / 2;
-    await page.mouse.move(x, y);
+    const titles = [
+      "Release scope",
+      "Access review",
+      "Migration guide",
+      "Pilot testing",
+      "Security review",
+      "Rollback rehearsal",
+      "Production deployment",
+      "Customer acceptance",
+      "Data verification",
+      "Release announcement",
+    ];
+    for (const [i, title] of titles.entries()) {
+      const day = 4 + 2 * i;
+      const task = await call("todos.item.create", {
+        title,
+        ...(i === 9
+          ? { due: date(26) }
+          : {
+              planned: { start: date(day) + "T09:00", end: date(day + 2) + "T16:00", timeZone: "Asia/Shanghai" },
+            }),
+      });
+      if (i < 4) await call("todos.item.complete", { item: task.id });
+      ids.push(task.id);
+      bindings.push(bind("todos.item", task.id));
+    }
+    const sheet = await call("office.document.create", {
+      kind: "sheet",
+      name: "Migration checklist",
+      rows: [["Phase", "Owner"]],
+    });
+    bindings.push(bind("drive.file", sheet.id, "primary_artifact"));
+    const room = await call("calendar.resource.create", { kind: "room", name: "Summit room", capacity: 12 });
+    const event = await call("calendar.event.create", {
+      title: "Launch review",
+      time: { kind: "instant", start: date(21) + "T04:00:00.000Z", end: date(21) + "T05:00:00.000Z" },
+      resources: [room.id],
+      attachments: [{ type: "drive.file", id: sheet.id }],
+    });
+    expect(event.resources[0].status).toBe("accepted");
+    bindings.push(bind("calendar.event", event.id));
+    const space = await call("chat.conversation.create", { kind: "space", name: "Launch team", people: [] });
+    bindings.push(bind("chat.conversation", space.id, "chat_space"));
+    const project = await call("projects.project.create", {
+      title: "Enterprise rollout",
+      deadlineAt: date(27) + "T10:00:00Z",
+      bindings,
+      plan: {
+        objective: "Launch the enterprise edition",
+        criteria: "All pilot accounts migrated and the rollback drill passed",
+        milestones: [
+          { id: "freeze", title: "Feature freeze", date: date(11), done: true, taskIds: ids.slice(0, 3) },
+          { id: "review", title: "Release review", date: date(21), done: false, taskIds: ids.slice(3, 7) },
+        ],
+        dependencies: [
+          { before: ids[0], after: ids[2] },
+          { before: ids[2], after: ids[4] },
+          { before: ids[5], after: ids[7] },
+        ],
+      },
+    });
+    const text = "Migration checklist is ready for review";
+    const message = await call("chat.message.send", { conversation: space.id, text });
+    await call("projects.project.bind", {
+      ...bind("chat.message", message.id),
+      projectId: project.id,
+      pinnedRevision: String(message.edited ?? message.sentAt),
+      communication: { kind: "message", conversation: space.id, quote: { exact: text } },
+    });
+    const read = () => call("projects.project.get", { projectId: project.id });
+    const dialog = page.locator(".prj-dialog");
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const sourceRequests: string[] = [];
+    const scopes: unknown[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/projects.identity.me")) scopes.push(request.postDataJSON().bindingTargets);
+      if (/\/(calendar\.event|chat\.conversation|todos\.item)\.get$/.test(request.url()))
+        sourceRequests.push(request.url());
+    });
+    await page.goto("/#/projects/p/" + project.id + "?section=progress");
+    await expect(page.locator(".pt-entry").first()).toBeVisible();
+    await expect(page.locator(".pp-next")).toHaveCount(0);
+    const planButton = page.getByRole("button", { name: /Project plan/ });
+    await planButton.click();
+    await expect(planButton).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".pp-next")).toContainText("Release review");
+    await page.locator(".pp-copy button").click();
+    await dialog.getByLabel("Project objective").fill("Release the enterprise edition to all pilot customers");
+    await shot("01-objective");
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator(".pp-copy")).toContainText("Release the enterprise edition to all pilot customers");
+    await button("Add milestone").click();
+    await dialog.getByLabel("Milestone name").fill("General availability");
+    await dialog.getByLabel("Target date").fill(date(27));
+    await dialog.getByText("Customer acceptance", { exact: true }).click();
+    await shot("02-milestone");
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator(".pp-track")).toContainText("General availability");
+    await page.locator(".pp-track button").last().click();
+    await dialog.locator("select").first().selectOption(ids[7]);
+    await dialog.locator("select").last().selectOption(ids[9]);
+    await shot("03-dependencies");
+    await button("Add dependency").click();
+    await expect(page.locator(".pp-track button").last()).toContainText("4");
+    expect((await read()).plan.dependencies).toHaveLength(4);
+    await planButton.click();
+    await expect(planButton).toHaveAttribute("aria-expanded", "false");
+    await button("Gantt").click();
+    const table = page.locator(".pt-table");
+    await expect(table.locator(".pt-links path")).toHaveCount(4);
+    await expect(table.locator(".pt-marker")).toHaveCount(3);
+    await page.locator(".pt-schedule").evaluate((el) => {
+      el.scrollIntoView({ block: "start" });
+      el.closest(".psect")?.scrollIntoView({ block: "start" });
+    });
+    await shot("04-gantt");
+    const bar = table
+      .locator(".pt-row")
+      .filter({ has: page.locator("bdi").filter({ hasText: "Rollback rehearsal" }) })
+      .locator(".pt-bar");
+    const dayWidth = await table
+      .locator(".pt-header .pt-track > div")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().width);
+    const drag = async (resize: boolean, delta: number) => {
+      await expect(bar).toHaveAttribute("data-edit", "true");
+      await bar.scrollIntoViewIfNeeded();
+      const box = (await bar.boundingBox())!;
+      const x = box.x + (resize ? box.width - 3 : box.width / 2),
+        y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dayWidth * delta, y, { steps: 8 });
+      await expect(page.locator(".pt-bubble")).toBeVisible();
+      if (!resize) await page.screenshot({ path: info.outputPath("05-drag.png") });
+      const result = page.waitForResponse((r) => r.url().endsWith("/todos.item.schedule"));
+      await page.mouse.up();
+      expect((await result).ok()).toBe(true);
+      await expect(page.locator(".pt-saved")).toContainText("Schedule updated");
+      await expect(page.locator(".pt-task-name")).toHaveCount(0);
+      await expect(bar).toBeVisible();
+    };
+    await drag(false, 1);
+    const task = () => call("todos.item.get", { item: ids[5] });
+    expect((await task()).planned.start.slice(0, 10)).toBe(date(15));
+    await drag(true, 2);
+    expect((await task()).planned.end.slice(0, 10)).toBe(date(19));
+    await expect(table.locator("[data-conflict=true]")).toHaveCount(1);
+    await expect(table.locator(".pt-row")).toHaveCount(10);
+    await expect(table.locator(".pt-agenda button")).toHaveAccessibleName("Launch review");
+    await shot("06-conflict");
+    const due = table.locator(".pt-point");
+    await due.scrollIntoViewIfNeeded();
+    const point = (await due.boundingBox())!;
+    const changeDue = page.waitForResponse((r) => r.url().endsWith("/todos.item.update"));
+    await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
     await page.mouse.down();
-    await page.mouse.move(x + dayWidth * delta, y, { steps: 8 });
-    await expect(page.locator(".pt-bubble")).toBeVisible();
-    if (!resize) await page.screenshot({ path: info.outputPath("05-drag.png") });
-    const result = page.waitForResponse((r) => r.url().endsWith("/todos.item.schedule"));
+    await page.mouse.move(point.x + point.width / 2 - dayWidth, point.y + point.height / 2, { steps: 6 });
     await page.mouse.up();
-    expect((await result).ok()).toBe(true);
-    await expect(page.locator(".pt-saved")).toContainText("Schedule updated");
-    await expect(page.locator(".pt-task-name")).toHaveCount(0);
-    await expect(bar).toBeVisible();
-  };
-  await drag(false, 1);
-  const task = () => call("todos.item.get", { item: ids[5] });
-  expect((await task()).planned.start.slice(0, 10)).toBe(date(15));
-  await drag(true, 2);
-  expect((await task()).planned.end.slice(0, 10)).toBe(date(19));
-  await expect(table.locator("[data-conflict=true]")).toHaveCount(1);
-  await expect(table.locator(".pt-row")).toHaveCount(10);
-  await expect(table.locator(".pt-agenda button")).toHaveAccessibleName("Launch review");
-  await shot("06-conflict");
-  const due = table.locator(".pt-point");
-  await due.scrollIntoViewIfNeeded();
-  const point = (await due.boundingBox())!;
-  const changeDue = page.waitForResponse((r) => r.url().endsWith("/todos.item.update"));
-  await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(point.x + point.width / 2 - dayWidth, point.y + point.height / 2, { steps: 6 });
-  await page.mouse.up();
-  expect((await changeDue).ok()).toBe(true);
-  const dated = await call("todos.item.get", { item: ids[9] });
-  expect(dated.due.date).toBe(date(25));
-  expect(dated.planned).toBeUndefined();
-  await page.reload();
-  await button("Gantt").click();
-  await expect(table.locator("[data-conflict=true]")).toHaveCount(1);
-  await page.locator(".prj-overflow").click();
-  await button("Relationship graph").click();
-  const graph = page.locator(".pg");
-  await expect(graph.locator(".pg-camera")).toBeVisible({ timeout: 20000 });
-  await button("All connections").click();
-  await graph.locator(".pg-layout").evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await shot("07-connections");
-  await graph
-    .locator(".pg-toggle button")
-    .filter({ hasText: /^List$/ })
-    .click();
-  await graph.locator(".pg-node").filter({ hasText: "Launch review" }).click();
-  await expect(graph.locator(".pg-connections")).toContainText("Summit room");
-  await expect(graph.locator(".pg-connections")).toContainText("Migration checklist");
-  await expect(graph.getByRole("button", { name: "All connections" })).toHaveCount(0);
-  const search = graph.locator(".pg-search input");
-  await search.fill("Launch review");
-  await graph.locator(".pg-connections button").filter({ hasText: "Summit room" }).click();
-  await expect(graph.locator(".pg-evidence h3")).toHaveText("Summit room");
-  await expect(search).toHaveValue("Launch review");
-  await graph.getByRole("button", { name: "Back to results" }).click();
-  await expect(graph.locator(".pg-evidence h3")).toHaveText("Launch review");
-  await search.fill("");
-  await graph
-    .locator(".pg-toggle button")
-    .filter({ hasText: /^Graph$/ })
-    .click();
-  await expect(graph.locator(".pg-camera")).toBeVisible();
-  await graph.locator(".pg-layout").evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await shot("08-focus");
-  await graph.locator(".pg-connections button").filter({ hasText: "Summit room" }).click();
-  await expect(graph.locator(".pg-evidence h3")).toHaveText("Summit room");
-  await expect(graph.locator(".pg-connections")).toContainText("Launch review");
-  await graph
-    .locator(".pg-toggle button")
-    .filter({ hasText: /^List$/ })
-    .click();
-  await graph.locator(".pg-node").filter({ hasText: "Migration checklist is ready for review" }).click();
-  await expect(graph.locator(".pg-connections [data-kind=mentions] q")).toHaveText(text);
-  await expect(graph.locator(".pg-connections [data-kind=mentions] a").first()).toHaveAttribute("target", "_blank");
-  await graph
-    .locator(".pg-toggle button")
-    .filter({ hasText: /^Graph$/ })
-    .click();
-  await expect(graph.locator(".pg-camera")).toBeVisible();
-  await shot("10-quote");
-  expect(scopes).toContainEqual([]);
-  expect(sourceRequests).toEqual([]);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await button("Progress").click();
-  await button("Gantt").click();
-  await expect(table.locator(".pt-marker")).toHaveCount(3);
-  await page.locator(".pt-schedule").evaluate((el) => el.scrollIntoView({ block: "start" }));
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await shot("09-mobile");
-  expect(errors).toEqual([]);
+    expect((await changeDue).ok()).toBe(true);
+    const dated = await call("todos.item.get", { item: ids[9] });
+    expect(dated.due.date).toBe(date(25));
+    expect(dated.planned).toBeUndefined();
+    await page.reload();
+    await button("Gantt").click();
+    await expect(table.locator("[data-conflict=true]")).toHaveCount(1);
+    await page.locator(".prj-overflow").click();
+    await button("Relationship graph").click();
+    const graph = page.locator(".pg");
+    await expect(graph.locator(".pg-camera")).toBeVisible({ timeout: 20000 });
+    await button("All connections").click();
+    await graph.locator(".pg-layout").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await shot("07-connections");
+    await graph
+      .locator(".pg-toggle button")
+      .filter({ hasText: /^List$/ })
+      .click();
+    await graph.locator(".pg-node").filter({ hasText: "Launch review" }).click();
+    await expect(graph.locator(".pg-connections")).toContainText("Summit room");
+    await expect(graph.locator(".pg-connections")).toContainText("Migration checklist");
+    await expect(graph.getByRole("button", { name: "All connections" })).toHaveCount(0);
+    const search = graph.locator(".pg-search input");
+    await search.fill("Launch review");
+    await graph.locator(".pg-connections button").filter({ hasText: "Summit room" }).click();
+    await expect(graph.locator(".pg-evidence h3")).toHaveText("Summit room");
+    await expect(search).toHaveValue("Launch review");
+    await graph.getByRole("button", { name: "Back to results" }).click();
+    await expect(graph.locator(".pg-evidence h3")).toHaveText("Launch review");
+    await search.fill("");
+    await graph
+      .locator(".pg-toggle button")
+      .filter({ hasText: /^Graph$/ })
+      .click();
+    await expect(graph.locator(".pg-camera")).toBeVisible();
+    await graph.locator(".pg-layout").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await shot("08-focus");
+    await graph.locator(".pg-connections button").filter({ hasText: "Summit room" }).click();
+    await expect(graph.locator(".pg-evidence h3")).toHaveText("Summit room");
+    await expect(graph.locator(".pg-connections")).toContainText("Launch review");
+    await graph
+      .locator(".pg-toggle button")
+      .filter({ hasText: /^List$/ })
+      .click();
+    await graph.locator(".pg-node").filter({ hasText: "Migration checklist is ready for review" }).click();
+    await expect(graph.locator(".pg-connections [data-kind=mentions] q")).toHaveText(text);
+    await expect(graph.locator(".pg-connections [data-kind=mentions] a").first()).toHaveAttribute("target", "_blank");
+    await graph
+      .locator(".pg-toggle button")
+      .filter({ hasText: /^Graph$/ })
+      .click();
+    await expect(graph.locator(".pg-camera")).toBeVisible();
+    await shot("10-quote");
+    expect(scopes).toContainEqual([]);
+    expect(sourceRequests).toEqual([]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await button("Progress").click();
+    await button("Gantt").click();
+    await expect(table.locator(".pt-marker")).toHaveCount(3);
+    await page.locator(".pt-schedule").evaluate((el) => el.scrollIntoView({ block: "start" }));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot("09-mobile");
+    expect(errors).toEqual([]);
+  } finally {
+    await call("notifications.attention.preferences.update", { pausedUntil: null });
+  }
 });
 
 test("select dates on the timeline, create a planned task and schedule one Calendar meeting", async ({

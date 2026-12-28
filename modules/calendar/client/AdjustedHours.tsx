@@ -78,7 +78,7 @@ function DatePicker({
   const [cursor, setCursor] = useState(date);
   const start = weekStart(cursor.slice(0, 8) + "01", firstDay);
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
-  const grid = useRef<HTMLFieldSetElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const outside = (e: PointerEvent) => {
       if (!grid.current?.contains(e.target as Node)) close();
@@ -92,10 +92,12 @@ function DatePicker({
     grid.current?.scrollIntoView({ block: "nearest" });
   }, [cursor]);
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Arrow navigation is delegated to the day buttons with a roving tab stop.
-    <fieldset
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Arrow navigation delegates to focusable day buttons inside the picker.
+    <div
       ref={grid}
-      className="cs-picker ow-group"
+      className="cs-picker"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Grid padding on <fieldset> alters the measured 250px picker geometry.
+      role="group"
       aria-label={t("calendar.schedule.adjusted")}
       onKeyDown={(event) => {
         const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 7, ArrowUp: -7 };
@@ -142,7 +144,7 @@ function DatePicker({
           {dateText(day, locale, { day: "numeric" })}
         </Button>
       ))}
-    </fieldset>
+    </div>
   );
 }
 

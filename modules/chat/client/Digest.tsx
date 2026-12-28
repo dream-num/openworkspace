@@ -155,7 +155,8 @@ export function DigestSection({
         </p>
       )}
       {view?.frequency && (
-        <label aria-labelledby={`${controlId}-subscribe-label`} htmlFor={`${controlId}-subscribe`} className="ch-check">
+        // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements.
+        <label htmlFor={`${controlId}-subscribe`} className="ch-check">
           <input
             id={`${controlId}-subscribe`}
             type="checkbox"

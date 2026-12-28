@@ -241,8 +241,8 @@ export function MessageReceipt({ message, direct }: { message: ChatMessage; dire
     >
       {!disabled &&
         (direct ? (
-          <span className="ch-receipt-ring" title={label}>
-            <span className="sr-only">{label}</span>
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The receipt indicator is a CSS ring wrapping an inline SVG check, not an external image.
+          <span className="ch-receipt-ring" role="img" aria-label={label} title={label}>
             {!!count && <Check size={14} />}
           </span>
         ) : (

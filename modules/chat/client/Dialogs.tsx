@@ -454,7 +454,8 @@ export function NewSpaceDialog({
           allowExternal={externalSpacesAllowed && allowsGuests}
           label={t("chat.addPeopleField")}
         />
-        <label aria-labelledby={`${controlId}-guests-label`} htmlFor={`${controlId}-guests`} className="ch-check">
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label htmlFor={`${controlId}-guests`} className="ch-check">
           <input
             id={`${controlId}-guests`}
             type="checkbox"
@@ -471,11 +472,8 @@ export function NewSpaceDialog({
             <small>{externalSpacesAllowed ? t("chat.allowGuestsMeans") : t("chat.why.externalSpacesOff")}</small>
           </span>
         </label>
-        <label
-          aria-labelledby={`${controlId}-discoverable-label`}
-          htmlFor={`${controlId}-discoverable`}
-          className="ch-check"
-        >
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label htmlFor={`${controlId}-discoverable`} className="ch-check">
           <input
             id={`${controlId}-discoverable`}
             type="checkbox"
@@ -924,11 +922,8 @@ export function SpaceSettingsDialog({
             <span>{t("chat.spaceQuestion.extractTopics")}</span>
           </label>
         )}
-        <label
-          aria-labelledby={`${controlId}-discoverable-label`}
-          htmlFor={`${controlId}-discoverable`}
-          className="ch-check"
-        >
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label htmlFor={`${controlId}-discoverable`} className="ch-check">
           <input
             id={`${controlId}-discoverable`}
             type="checkbox"
@@ -942,7 +937,8 @@ export function SpaceSettingsDialog({
           </span>
         </label>
         {discoverable && !conversation.allowsGuests && (
-          <label aria-labelledby={`${controlId}-approval-label`} htmlFor={`${controlId}-approval`} className="ch-check">
+          // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements.
+          <label htmlFor={`${controlId}-approval`} className="ch-check">
             <input
               id={`${controlId}-approval`}
               type="checkbox"
@@ -956,7 +952,8 @@ export function SpaceSettingsDialog({
             </span>
           </label>
         )}
-        <label aria-labelledby={`${controlId}-history-label`} htmlFor={`${controlId}-history`} className="ch-check">
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label htmlFor={`${controlId}-history`} className="ch-check">
           <input
             id={`${controlId}-history`}
             type="checkbox"

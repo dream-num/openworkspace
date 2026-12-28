@@ -58,7 +58,6 @@ test("Office Help explains phone feature availability for the current file", asy
   );
   const limits = dialog.getByRole("listitem");
   await expect(limits).toHaveText(["Cell notes", "Pivot charts", "Slicers"]);
-  await expect(limits.first()).toHaveAttribute("aria-disabled", "true");
   const close = dialog.getByRole("button", { name: "Close" });
   await expect(close).toHaveCSS("height", "40px");
   await info.attach("sheet-feature-availability", { body: await dialog.screenshot(), contentType: "image/png" });

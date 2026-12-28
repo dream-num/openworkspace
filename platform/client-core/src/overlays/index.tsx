@@ -161,13 +161,21 @@ export interface ModalProps {
   onClose: () => void;
   /** What has the focus when the dialog opens. Without it the first field or button does. */
   focus?: RefObject<HTMLElement | null>;
-  /** Where the dialog is drawn: an element of the page that opened it, so that page's colors and type apply. */
-  place: RefObject<HTMLElement | null>;
+  /** Element focused when the dialog opened, captured before Suspense or an active editor can move focus. */
+  returnFocus?: HTMLElement | null;
   children: ReactNode;
 }
 
-/** A dialog over a dimmed page. Escape and a click on the dimmed part close it. */
-export function ModalDialog({ className = "", labelledBy, onClose, focus, place, children }: ModalProps) {
+/**
+ * A dialog over a dimmed page. Escape and a click on the dimmed part close it.
+ *
+ * Leave `Dialog.Portal` without a ref `container`: Base UI 1.10 defers mounting when `container` is an unattached ref
+ * (delaying initial focus capture past key handlers such as Univer's Enter listener), and portaling nested modals into
+ * an outer `.app-dialog` traps them inside its `translate` fixed-position containing block and backdrop stacking.
+ * Omitting `container` mounts synchronously into `parentPortalNode ?? document.body`.
+ */
+export function ModalDialog({ className = "", labelledBy, onClose, focus, returnFocus, children }: ModalProps) {
+  const popup = useRef<HTMLDivElement>(null);
   return (
     <Dialog.Root
       open
@@ -175,9 +183,30 @@ export function ModalDialog({ className = "", labelledBy, onClose, focus, place,
         if (!open) onClose();
       }}
     >
-      <Dialog.Portal container={place}>
+      <Dialog.Portal>
         <Dialog.Backdrop className="app-dialog-backdrop" />
-        <Dialog.Popup className={`app-dialog ${className}`} aria-labelledby={labelledBy} initialFocus={focus}>
+        <Dialog.Popup
+          ref={popup}
+          className={`app-dialog ${className}`}
+          aria-labelledby={labelledBy}
+          initialFocus={focus}
+          finalFocus={
+            returnFocus
+              ? () => {
+                  const active = document.activeElement;
+                  if (
+                    active &&
+                    active !== document.body &&
+                    !popup.current?.contains(active) &&
+                    active !== returnFocus
+                  ) {
+                    return false;
+                  }
+                  return returnFocus.isConnected && !returnFocus.closest("[hidden],[inert]") ? returnFocus : true;
+                }
+              : undefined
+          }
+        >
           {children}
         </Dialog.Popup>
       </Dialog.Portal>

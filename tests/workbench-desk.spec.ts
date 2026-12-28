@@ -458,7 +458,7 @@ test("the desk is arranged from the keyboard, with each step announced", async (
   await expect(agenda).toHaveAccessibleDescription(/Arrow keys move/);
   await agenda.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText(
+  await expect(page.getByRole("status").locator(".ow-ui-snackbar-text")).toHaveText(
     "Calendar moved to position 2 of 2",
   );
   await expect(agenda).toBeFocused();
@@ -477,7 +477,7 @@ test("the desk is arranged from the keyboard, with each step announced", async (
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menuitemcheckbox", { name: "Medium" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText("Calendar: Medium");
+  await expect(page.getByRole("status").locator(".ow-ui-snackbar-text")).toHaveText("Calendar: Medium");
   await expect(options).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("ArrowUp");

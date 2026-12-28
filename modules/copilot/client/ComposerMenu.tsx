@@ -64,7 +64,7 @@ export function ComposerMenu(props: Props) {
   const { prompt, sources, selectedProjects, projectScope, close } = props;
   const t = useT();
   const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLFieldSetElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<Kind | undefined>(props.showConnections ? "connection" : undefined);
   const [search, setSearch] = useState<string>();
   const filter = search?.trim().toLocaleLowerCase() ?? "";
@@ -413,8 +413,10 @@ export function ComposerMenu(props: Props) {
             </button>
           </div>
           <hr className="cp-menu-divider" />
-          <fieldset
-            className="ow-group cp-menu-choices"
+          <div
+            className="cp-menu-choices"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Fieldset breaks flex scroll containment inside the composer menu.
+            role="group"
             data-kind={kind}
             ref={list}
             aria-label={heading}
@@ -489,7 +491,7 @@ export function ComposerMenu(props: Props) {
                 <output>{emptyLabel()}</output>
               </div>
             )}
-          </fieldset>
+          </div>
           {kind === "connection" && sources.catalog?.manage && (
             <div className="cp-menu-actions">
               <button

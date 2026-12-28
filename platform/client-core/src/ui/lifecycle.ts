@@ -1,8 +1,13 @@
 import { useState } from "react";
 
+const focusedOnce = new WeakSet<HTMLElement>();
+
 // For a newly opened editor or dialog whose initiating control handed focus to it.
+// Track mounted nodes so React <Activity> hidden->visible transitions never re-steal focus.
 export function focusOnMount(element: HTMLElement | null) {
-  element?.focus();
+  if (!element || focusedOnce.has(element)) return;
+  focusedOnce.add(element);
+  element.focus();
 }
 
 // Start a request only if the effect is still mounted after the current commit.

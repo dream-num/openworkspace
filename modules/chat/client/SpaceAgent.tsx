@@ -974,11 +974,8 @@ export function SpaceAgentDialog({
               </div>
             )}
             {manages ? (
-              <label
-                aria-labelledby={`${controlId}-mode-label`}
-                htmlFor={`${controlId}-mode`}
-                className="ch-check ch-agent-mode"
-              >
+              // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its switch input and nested text elements.
+              <label htmlFor={`${controlId}-mode`} className="ch-check ch-agent-mode">
                 <input
                   id={`${controlId}-mode`}
                   type="checkbox"

@@ -529,11 +529,9 @@ export function VoiceInput({
           )}
         </>
       )}
-      <span className="ow-voice-status">
-        <output aria-live="polite" aria-atomic="true">
-          {status || (settings && blocked ? reason : "")}
-        </output>
-      </span>
+      <output className="ow-voice-status" aria-live="polite" aria-atomic="true">
+        {status || (settings && blocked ? reason : "")}
+      </output>
     </div>
   );
 }

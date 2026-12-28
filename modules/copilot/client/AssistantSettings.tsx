@@ -298,11 +298,8 @@ function VoiceSpeechSettings() {
               )}
             </div>
 
-            <label
-              aria-labelledby={`${controlId}-sound-label`}
-              htmlFor={`${controlId}-sound`}
-              className="cp-settings-toggle-row"
-            >
+            {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+            <label htmlFor={`${controlId}-sound`} className="cp-settings-toggle-row">
               <input
                 id={`${controlId}-sound`}
                 type="checkbox"

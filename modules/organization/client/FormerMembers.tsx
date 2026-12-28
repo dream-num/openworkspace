@@ -339,7 +339,8 @@ export function FormerMembersPanel({
     <section className="og-former-section" aria-label={t("organization.former.title")}>
       <Failure text={failure} />
       <div className="og-former-policy">
-        <label aria-labelledby={controlId} className="og-check og-former-toggle">
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements. */}
+        <label className="og-check og-former-toggle">
           <input
             aria-labelledby={controlId}
             type="checkbox"

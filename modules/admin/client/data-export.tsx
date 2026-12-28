@@ -396,7 +396,8 @@ function StartExportDialog({
       <fieldset className="de-apps">
         <legend>{t("admin.dataExport.selectApps")}</legend>
         {sources.map((source) => (
-          <label aria-labelledby={controlId + "-" + source.id} key={source.id} className="de-app">
+          // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label wraps its checkbox and nested text elements.
+          <label key={source.id} className="de-app">
             <input
               aria-labelledby={controlId + "-" + source.id}
               type="checkbox"
