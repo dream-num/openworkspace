@@ -136,6 +136,16 @@ impl Services {
     }
 }
 
+/// What a link says about the event it opens a form for.
+#[derive(Default)]
+pub struct Plan {
+    pub title: String,
+    pub guests: Vec<Someone>,
+    pub members: Vec<Someone>,
+    pub meet: Meet,
+    pub finding: bool,
+}
+
 /// What a form begins with.
 pub struct Start {
     pub kind: Kind,
@@ -147,7 +157,11 @@ pub struct Start {
     pub description: (Vec<Line>, String),
     pub rule: Option<String>,
     pub guests: Vec<Someone>,
+    /// The members of the conversation it was asked for in, whom one press invites.
+    pub members: Vec<Someone>,
     pub meet: Meet,
+    /// It begins with a time that suits everybody.
+    pub finding: bool,
     pub stand: Stand,
     /// The event that is changed: it does not stand in its own way.
     pub event: Option<String>,
@@ -164,7 +178,9 @@ impl Start {
             description: Default::default(),
             rule: None,
             guests: vec![],
+            members: vec![],
             meet: Meet::Unsaid,
+            finding: false,
             stand: Stand::Beside,
             event: None,
         }
@@ -210,12 +226,15 @@ pub struct Form {
     /// What is changed, and which of its occurrences was opened.
     pub(crate) event: Option<(Event, Option<Occurrence>)>,
     pub(crate) before: Option<Content>,
+    /// The title and the guests a new one began with: closing loses nothing then.
+    given: (String, Vec<String>),
     pub(crate) title: Entity<InputState>,
     pub(crate) times: Entity<Times>,
     pub(crate) times_open: bool,
     /// The time that was offered, until another is chosen.
     offered: Option<Slot>,
     pub(crate) guests: Vec<Someone>,
+    pub(crate) members: Vec<Someone>,
     /// Finds the next guest, and is empty again once one is taken.
     pub(crate) finder: Entity<People>,
     pub(crate) location: Entity<InputState>,
@@ -417,11 +436,16 @@ impl Form {
             stand: start.stand,
             event: None,
             before: None,
+            given: (
+                start.title.trim().to_owned(),
+                start.guests.iter().map(|one| one.id.clone()).collect(),
+            ),
             title,
             times,
             times_open: false,
             offered,
             guests: start.guests,
+            members: start.members,
             finder,
             location,
             words,
@@ -443,7 +467,10 @@ impl Form {
                 invite: start.stand == Stand::Page,
                 see_list: true,
             },
-            meet: start.meet,
+            meet: match start.meet {
+                Meet::Wanted if !services.meet => Meet::None,
+                meet => meet,
+            },
             code: None,
             made: None,
             longest: LONGEST_MEETING,
@@ -452,7 +479,7 @@ impl Form {
             booked: vec![],
             lanes,
             free,
-            finding: false,
+            finding: start.finding,
             telling: false,
             lists: vec![],
             list: String::new(),
@@ -639,9 +666,10 @@ impl Form {
         match &self.before {
             Some(before) => *before != self.content(cx),
             None => {
-                !self.title.read(cx).value().trim().is_empty()
+                let (title, guests) = &self.given;
+                self.title.read(cx).value().trim() != title
                     || self.words.read(cx).changed(cx)
-                    || !self.guests.is_empty()
+                    || !self.guests.iter().map(|one| &one.id).eq(guests)
             }
         }
     }

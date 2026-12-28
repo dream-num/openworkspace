@@ -2,7 +2,7 @@
 
 use crate::{
     Calendar,
-    form::{Kind, Meet, someone},
+    form::{Kind, Meet, Plan, someone},
     layout::View,
     model::{Shown, may_manage},
     search::Asked,
@@ -11,10 +11,16 @@ use gpui::{Context, Window};
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::{
     calendar::{EventGet, EventGetInput, EventList, EventListInput, event_get::Event},
+    chat::{MemberList, MemberListInput, member_list::Member},
     contacts::{AddressbookSearch, AddressbookSearchInput},
 };
-use ows_client::CallError;
-use ows_ui::{Calls, Loaded, Page, Route, When, Words, open, pick::Someone};
+use ows_client::{Api, CallError};
+use ows_ui::{
+    Calls, Loaded, Page, Route, When, Words, Workspace, open, parts::toast_problem, pick::Someone,
+};
+
+/// How long a title a link gives can be.
+const TITLE: usize = 200;
 
 /// The day an event is on: that of the occurrence a link names, or its first.
 fn day_of(event: &Event, occurrence: Option<&str>, zone: &TimeZone) -> Option<Date> {
@@ -25,6 +31,38 @@ fn day_of(event: &Event, occurrence: Option<&str>, zone: &TimeZone) -> Option<Da
         text.get(..10)?.parse().ok()
     };
     occurrence.and_then(day).or_else(|| day(&event.time.start))
+}
+
+/// The person or group a link names by its id or its address.
+fn find(api: &Api, who: &str) -> Someone {
+    let input = AddressbookSearchInput {
+        query: Some(who.into()),
+        sources: Some(vec!["directory".into()]),
+        kinds: Some(vec!["person".into(), "group".into()]),
+        limit: Some(8),
+        ..Default::default()
+    };
+    let found = api.call::<AddressbookSearch>(&input);
+    let mut found = found
+        .map(|found| found.results)
+        .unwrap_or_default()
+        .into_iter();
+    let found = found.find(|one| {
+        let email = one.email.as_ref();
+        one.id == who || email.is_some_and(|it| it.eq_ignore_ascii_case(who))
+    });
+    found.map_or_else(|| someone(who, None, None), Someone::from)
+}
+/// The members of a conversation that can be guests: others who work here.
+fn invitable(members: Vec<Member>, me: &str) -> Vec<Someone> {
+    let can = |one: &Member| {
+        let active = one.state.as_ref().is_none_or(|state| state == "active");
+        one.id != me && one.external != Some(true) && active
+    };
+    let members = members.into_iter().filter(can);
+    members
+        .map(|one| someone(&one.id, Some(&one.name), one.picture))
+        .collect()
 }
 
 impl Calendar {
@@ -42,15 +80,8 @@ impl Calendar {
             } else {
                 self.trouble = Some(cx.text("calendar.anchor.unavailable"));
             }
-        } else if let Some(who) = route.get("invite") {
-            self.invite(who.trim().to_owned(), window, cx);
-        } else if let Some(kind) = route.get("create") {
-            let meet = if kind == "meeting" {
-                Meet::Wanted
-            } else {
-                Meet::Unsaid
-            };
-            self.create_with(Kind::Event, vec![], meet, window, cx);
+        } else if route.get("create").is_some() || route.get("invite").is_some() {
+            self.begin_as(route, window, cx);
         } else if route.get("reconnect").is_some() || route.get("googleAuth").is_some() {
             let again = route.get("reconnect").or(route.get("account"));
             self.ask_outside(again.map(str::to_owned), window, cx);
@@ -58,28 +89,43 @@ impl Calendar {
         cx.notify();
     }
 
-    /// Opens an event with someone already invited.
-    fn invite(&mut self, who: String, window: &mut Window, cx: &mut Context<Self>) {
-        let asked = who.clone();
+    /// Opens an event as a link describes it: with a title, a meeting, someone already invited, or the members of a
+    /// conversation at hand.
+    fn begin_as(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
+        let text = |name: &str| {
+            let text = route.get(name).map(|text| text.trim().to_owned());
+            text.filter(|text| !text.is_empty())
+        };
+        let (who, conversation) = (text("invite"), text("conversation"));
+        let title: String = text("title").unwrap_or_default();
+        let meets = route.get("create") == Some("meeting");
+        let mut plan = Plan {
+            title: title.chars().take(TITLE).collect(),
+            meet: if meets { Meet::Wanted } else { Meet::Unsaid },
+            // With whom it is to be is known: a time for them is what is left to find.
+            finding: meets && (who.is_some() || conversation.is_some()),
+            ..Default::default()
+        };
+        if who.is_none() && conversation.is_none() {
+            return self.create_with(Kind::Event, plan, window, cx);
+        }
+        let me = Workspace::of(cx).me.user.id.clone();
         cx.work_in(
             window,
             move |api| {
-                let input = AddressbookSearchInput {
-                    query: Some(asked.clone()),
-                    sources: Some(vec!["directory".into()]),
-                    kinds: Some(vec!["person".into(), "group".into()]),
-                    limit: Some(8),
-                    ..Default::default()
-                };
-                let found = api.call::<AddressbookSearch>(&input).ok()?.results;
-                found.into_iter().find(|one| {
-                    let email = one.email.as_ref();
-                    one.id == asked || email.is_some_and(|it| it.eq_ignore_ascii_case(&asked))
-                })
+                let guest = who.map(|who| find(&api, &who));
+                let members = conversation.map_or(Ok(vec![]), |conversation| {
+                    api.call::<MemberList>(&MemberListInput { conversation })
+                });
+                (guest, members.map(|all| invitable(all, &me)))
             },
-            move |this, found, window, cx| {
-                let guest = found.map_or_else(|| someone(&who, None, None), Someone::from);
-                this.create_with(Kind::Event, vec![guest], Meet::Unsaid, window, cx);
+            move |this, (guest, members), window, cx| {
+                match members {
+                    Ok(members) => plan.members = members,
+                    Err(error) => toast_problem(&error, window, cx),
+                }
+                plan.guests.extend(guest);
+                this.create_with(Kind::Event, plan, window, cx);
             },
         );
     }
@@ -152,6 +198,9 @@ impl Calendar {
 }
 
 impl Page for Calendar {
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.look(Some(shown), window, cx);
+    }
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         match (route.part(1), route.part(2)) {
             // To-dos are an app of their own here.
@@ -204,6 +253,7 @@ mod tests {
     use super::*;
     use jiff::{civil::date, tz::Offset};
     use ows_api::calendar::event_list::Time;
+    use serde_json::json;
 
     fn event(start: &str) -> Event {
         Event {
@@ -213,6 +263,21 @@ mod tests {
             },
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_others_who_work_here_can_be_guests() {
+        let members: Vec<Member> = serde_json::from_value(json!([
+            {"id": "ada", "name": "Ada", "role": "owner"},
+            {"id": "grace", "name": "Grace", "role": "member", "state": "active"},
+            {"id": "alan", "name": "Alan", "role": "member"},
+            {"id": "guest", "name": "Guest", "role": "member", "external": true},
+            {"id": "gone", "name": "Gone", "role": "member", "state": "suspended"},
+        ]))
+        .unwrap();
+        let can = invitable(members, "ada");
+        let can: Vec<_> = can.iter().map(|one| (&*one.id, &*one.name)).collect();
+        assert_eq!(can, [("grace", "Grace"), ("alan", "Alan")]);
     }
 
     #[test]

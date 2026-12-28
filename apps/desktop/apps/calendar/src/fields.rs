@@ -330,6 +330,7 @@ impl Form {
         let body = column()
             .gap(px(6.))
             .child(self.draw_finder(window, cx))
+            .children(self.draw_members(cx))
             .child(
                 row()
                     .flex_wrap()

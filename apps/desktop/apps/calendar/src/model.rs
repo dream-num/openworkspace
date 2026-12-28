@@ -251,6 +251,20 @@ pub fn place_text(at: &WorkingLocation, cx: &App) -> SharedString {
     )
 }
 
+/// Whether a to-do is on the person's calendar by itself: their own is, one they follow where they asked for it, and
+/// what others do in a space or a project is not.
+pub fn is_mine(item: &Item, me: &str, followed: bool) -> bool {
+    if item.owner.id == me {
+        true
+    } else if item.following == Some(true) {
+        followed
+    } else if item.list.starts_with("space:") || item.list.starts_with("project:") {
+        false
+    } else {
+        followed || !item.related.iter().any(|one| one.id == me)
+    }
+}
+
 pub fn may_manage(calendar: &Calendar) -> bool {
     calendar.access == "manage"
 }
@@ -512,9 +526,50 @@ pub fn next_dates(rule: &Rule, first: Date, most: usize) -> Vec<Date> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     fn day(text: &str) -> Date {
         text.parse().unwrap()
+    }
+
+    #[test]
+    fn what_others_do_in_a_project_is_not_on_the_calendar() {
+        let item = |list: &str, owner: &str, following: bool, related: &[&str]| -> Item {
+            let related: Vec<_> = related.iter().map(|id| json!({"id": id})).collect();
+            let one = json!({"list": list, "owner": {"id": owner}, "following": following, "related": related});
+            serde_json::from_value(one).unwrap()
+        };
+        for list in ["primary:ada", "project:atlas", "space:launch", "shared"] {
+            assert!(
+                is_mine(&item(list, "ada", false, &[]), "ada", false),
+                "{list}"
+            );
+            let followed = item(list, "grace", true, &["ada"]);
+            assert!(!is_mine(&followed, "ada", false), "{list}");
+            assert!(is_mine(&followed, "ada", true), "{list}");
+        }
+        for list in ["project:atlas", "space:launch"] {
+            for followed in [false, true] {
+                assert!(!is_mine(&item(list, "grace", false, &[]), "ada", followed));
+                assert!(!is_mine(
+                    &item(list, "grace", false, &["ada"]),
+                    "ada",
+                    followed
+                ));
+            }
+        }
+        // On a list that is shared with them, it is there unless it only names them.
+        assert!(is_mine(&item("shared", "grace", false, &[]), "ada", false));
+        assert!(!is_mine(
+            &item("shared", "grace", false, &["ada"]),
+            "ada",
+            false
+        ));
+        assert!(is_mine(
+            &item("shared", "grace", false, &["ada"]),
+            "ada",
+            true
+        ));
     }
 
     #[test]

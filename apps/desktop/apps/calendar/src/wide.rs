@@ -407,6 +407,7 @@ impl Form {
         let guests = column()
             .gap(px(6.))
             .child(self.draw_finder(window, cx))
+            .children(self.draw_members(cx))
             .children(self.draw_invited(cx))
             .children(whole.map(|text| div().py(px(8.)).child(text)))
             .children(simple)

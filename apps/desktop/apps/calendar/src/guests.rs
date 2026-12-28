@@ -1,6 +1,7 @@
 //! The guests of an event: who they are to the server when it is written, and who comes when it is read.
 
 use crate::{
+    calm,
     details::Details,
     facts::fact,
     form::{Form, GOOGLE_GUEST},
@@ -149,6 +150,30 @@ impl Form {
         let mut there = vec![Workspace::of(cx).me.user.id.clone()];
         there.extend(self.guests.iter().map(|one| one.id.clone()));
         self.finder.update(cx, |finder, _| finder.leave_out(there));
+    }
+
+    /// One press invites the members of the conversation the event was asked for in, all who are not yet guests.
+    pub(crate) fn draw_members(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if self.members.is_empty() {
+            return None;
+        }
+        let left = self.members.iter();
+        let left = left.filter(|one| !self.guests.iter().any(|guest| guest.id == one.id));
+        let left: Vec<_> = left.cloned().collect();
+        if left.is_empty() {
+            let text = quiet(cx.text("calendar.booking.membersIncluded"), cx);
+            return Some(text.px(px(calm::IN)).py(px(4.)));
+        }
+        let count = left.len() as i64;
+        let label = cx.text_with("calendar.booking.addMembers", &[("count", count.into())]);
+        let add = calm::act("add-members", label, cx)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.guests.extend(left.iter().cloned());
+                this.settle_guests(window, cx);
+                this.follow_times(window, cx);
+            }))
+            .named("add-members");
+        Some(row().child(add))
     }
 
     /// Who is invited so far.

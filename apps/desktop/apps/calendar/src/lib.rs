@@ -25,6 +25,7 @@ mod layout;
 mod links;
 mod mail;
 mod marks;
+mod mirror;
 mod model;
 mod month;
 mod outside;
@@ -67,7 +68,9 @@ use ows_api::{
     todos::{ItemList, ItemListInput, item_list::Item},
 };
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Paints, Route, When, Words, Workspace, page,
+    Calls, Entry, Loaded, Named, Paints, Route, When, Words, Workspace,
+    mention::Notice,
+    page,
     parts::{column, failed, row, waiting},
     pick::{Chosen, People},
 };
@@ -193,8 +196,11 @@ pub struct Calendar {
     link: Option<Route>,
     /// Something a link asked for that is not there.
     trouble: Option<SharedString>,
+    mirror: mirror::Mirror,
     /// The parts of the list that are folded.
     closed: BTreeSet<&'static str>,
+    /// Tells of whom an event's description names, and takes it back.
+    _mentions: Entity<Notice>,
     _heard: Vec<Subscription>,
     _minute: Task<()>,
 }
@@ -218,6 +224,7 @@ impl Calendar {
             ),
             cx.follow(&["todos."], Self::read_todos),
             cx.subscribe(&met, |this, _, _: &Chosen, cx| this.read_busy(cx)),
+            cx.observe_window_activation(window, |this, window, cx| this.look(None, window, cx)),
         ];
         let kept = Workspace::of(cx)
             .store
@@ -254,7 +261,9 @@ impl Calendar {
             full: None,
             link: None,
             trouble: None,
+            mirror: mirror::Mirror::new(window, cx),
             closed: BTreeSet::new(),
+            _mentions: cx.new(|cx| Notice::new("calendar", window, cx)),
             _heard: heard,
             _minute: Self::every_minute(cx),
         };
@@ -317,6 +326,7 @@ impl Calendar {
     fn read(&mut self, cx: &mut Context<Self>) {
         cx.read::<CalendarList>("", CalendarListInput {}, |this, answer, cx| {
             this.calendars.take(answer);
+            this.follow_google(cx);
             this.read_busy(cx);
             this.arrange(cx);
         });
@@ -471,8 +481,7 @@ impl Calendar {
             None => one.it.invited == Some(true) || !self.kept.hidden.contains(&one.it.calendar),
         }
     }
-    /// The person's own to-dos are on their calendar, what they follow where they asked for it, and a space's board
-    /// is not.
+    /// The to-dos of the calendars that are shown, and of those the person's own.
     fn is_shown_todo(&self, item: &Item, cx: &App) -> bool {
         if (self.kept.no_done && item.state == "done") || self.kept.hidden.contains(&item.list) {
             return false;
@@ -480,16 +489,7 @@ impl Calendar {
         if let Some(only) = &self.only {
             return item.list == *only;
         }
-        let me = &Workspace::of(cx).me.user.id;
-        if item.owner.id == *me {
-            true
-        } else if item.following == Some(true) {
-            self.kept.followed
-        } else if item.list.starts_with("space:") {
-            false
-        } else {
-            self.kept.followed || !item.related.iter().any(|one| one.id == *me)
-        }
+        model::is_mine(item, &Workspace::of(cx).me.user.id, self.kept.followed)
     }
 
     /// Works out where everything stands.
@@ -712,6 +712,7 @@ mod tests {
                 include_str!("lib.rs"),
                 include_str!("links.rs"),
                 include_str!("mail.rs"),
+                include_str!("mirror.rs"),
                 include_str!("model.rs"),
                 include_str!("month.rs"),
                 include_str!("outside.rs"),

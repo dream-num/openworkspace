@@ -6,7 +6,7 @@ use crate::{
     details::{Details, Left},
     dialogs::{CalendarsChanged, Discover, NewCalendar},
     drag::Ghost,
-    form::{Form, Kind, Meet, Said, Stand, Start, USUAL_MEETING},
+    form::{Form, Kind, Meet, Plan, Said, Stand, Start, USUAL_MEETING},
     hours::{HOUR, noted},
     insights::Insights,
     layout,
@@ -27,7 +27,6 @@ use ows_api::calendar::event_get::Event;
 use ows_ui::{
     Paints, When, Words, Workspace,
     parts::{confirm, toast},
-    pick::Someone,
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -442,13 +441,12 @@ impl Calendar {
 
     /// Something new out of the menu: the dialog opens, for the morning of the shown day.
     pub(crate) fn create(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
-        self.create_with(kind, vec![], Meet::Unsaid, window, cx);
+        self.create_with(kind, Plan::default(), window, cx);
     }
     pub(crate) fn create_with(
         &mut self,
         kind: Kind,
-        guests: Vec<Someone>,
-        meet: Meet,
+        plan: Plan,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -456,7 +454,7 @@ impl Calendar {
             return;
         }
         // A meeting that was asked for by a link is meant to begin soon.
-        let slot = if meet == Meet::Wanted {
+        let slot = if plan.meet == Meet::Wanted {
             let (day, start) = next_start(self.date, cx.clock().now().datetime());
             Slot::of(day, (start, start + USUAL_MEETING))
         } else {
@@ -465,9 +463,12 @@ impl Calendar {
         self.close(window, cx);
         let start = Start {
             kind,
-            guests,
+            title: plan.title,
+            guests: plan.guests,
+            members: plan.members,
+            finding: plan.finding,
             calendar: self.only.clone(),
-            meet,
+            meet: plan.meet,
             stand: Stand::Middle,
             ..Start::at(slot, Self::zone_name(cx))
         };
