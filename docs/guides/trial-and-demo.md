@@ -127,7 +127,7 @@ Under **Admin › Account › Feature suites**, check which features are availab
 - `automation.flows` enables Approvals, Forms and Flows by default.
 - `projects.core` enables Projects by default. Administrators can restrict project creation in **Admin › Apps › Projects**.
 - `ai.assistant` is enabled by default when a model is available.
-- `policies` is optional. Enable it to try dated policies under **My policies**.
+- `policies` is optional. Enable it for date-aware queries against existing records. Create and edit ordinary shared documents in Drive.
 - `ai.operations` is optional and requires a model.
 
 ## 3. Run the trial
