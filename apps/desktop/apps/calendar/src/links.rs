@@ -213,12 +213,7 @@ impl Page for Calendar {
             (Some("event" | "events"), Some(_)) => return self.seek(route, window, cx),
             _ => {}
         }
-        let only = route.get("projectCalendar").map(str::to_owned);
-        if self.only != only {
-            self.only = only;
-            self.arrange(cx);
-            cx.notify();
-        }
+        self.show_only(route.get("projectCalendar").map(str::to_owned), cx);
         if let Some(view) = route.part(1).and_then(View::of) {
             let date = route.part(2).and_then(|date| date.parse().ok());
             let date = date.unwrap_or_else(|| cx.clock().now().date());

@@ -1,6 +1,6 @@
 //! What a link leads to, and what is found by looking for it.
 
-use crate::{DARK, LIGHT, ask, drop_event, found, go, open, own};
+use crate::{DARK, LIGHT, ask, beside, drop_event, found, go, hours, make, open, own};
 use ows_api::{
     calendar::{
         EventCreate, EventCreateInput, EventDelete, EventDeleteInput, EventGet, EventGetInput,
@@ -9,6 +9,7 @@ use ows_api::{
     chat::{ConversationList, ConversationListInput, MemberList, MemberListInput},
 };
 use ows_ui::{Language, Route, When, Workspace, open as follow, tour::Tour};
+use serde_json::{Value, json};
 
 fn links(how: (&str, Language), days: i32) {
     let Some(mut tour) = open("calendar-links", how) else {
@@ -184,4 +185,107 @@ fn conversation_light_in_chinese() {
 #[ignore = "needs a workspace that runs"]
 fn conversation_dark_in_english() {
     conversation(DARK);
+}
+
+/// The calendar of a project: its own events and tasks, those from elsewhere that it links to, and the way back.
+fn project(how: (&str, Language)) {
+    let Some(mut tour) = open("calendar-project", how) else {
+        return;
+    };
+    let call = |tour: &mut Tour, capability: &str, input: Value| {
+        let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
+        api.call_value(capability, &input)
+            .unwrap_or_else(|error| panic!("{capability}: {error:?}"))
+    };
+    let title = own("project");
+    let made = call(
+        &mut tour,
+        "projects.project.create",
+        json!({ "title": title }),
+    );
+    let project = made["id"].as_str().expect("an id").to_owned();
+    let calendar = format!("project:{project}");
+    let day = crate::within(&mut tour, 1);
+    let mut event = |title: &str, calendar: &str, from: i8| {
+        let time = hours(&mut tour, day, from, from + 1);
+        let input = EventCreateInput {
+            calendar: Some(calendar.to_owned()),
+            title: Some(title.to_owned()),
+            time,
+            ..Default::default()
+        };
+        make(&mut tour, input).id
+    };
+    let me = "primary:local-user";
+    let (kickoff, review, lunch) = (own("kickoff"), own("review"), own("lunch"));
+    let theirs = event(&kickoff, &calendar, 8);
+    let linked = event(&review, me, 9);
+    let apart = event(&lunch, me, 11);
+    let due = tour.update(|_, cx| cx.clock().now().date());
+    let due = due.saturating_add(jiff::Span::new().days(day)).to_string();
+    let offer = own("offer");
+    let task = json!({ "title": offer, "due": due });
+    let task = call(&mut tour, "todos.item.create", task)["id"].clone();
+    for (kind, id) in [
+        ("calendar.event", json!(linked)),
+        ("todos.item", task.clone()),
+    ] {
+        let bind = json!({
+            "projectId": project, "bindingRole": "supporting",
+            "resource": { "workspace": made["workspaceId"], "type": kind, "id": id },
+        });
+        call(&mut tour, "projects.project.bind", bind);
+    }
+
+    go(
+        &mut tour,
+        &format!("#/calendar/week?projectCalendar={calendar}"),
+    );
+    tour.wait("open-project");
+    tour.wait(&format!("event {kickoff}"));
+    tour.wait(&format!("event {review}"));
+    assert!(!tour.sees(&format!("event {lunch}")), "it is not linked");
+    tour.pass(std::time::Duration::from_millis(600));
+    tour.shot("week");
+    tour.resize(720., 820.);
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.shot("narrow");
+    tour.resize(1280., 820.);
+    tour.opened();
+    tour.click("open-project");
+    let opened = tour.opened();
+    let there = format!("#/projects/p/{project}?section=progress");
+    assert!(
+        opened.iter().any(|link| link.contains(&there)),
+        "{opened:?}"
+    );
+    // Choosing calendars again shows them all.
+    let name = tour.update(|_, cx| Workspace::of(cx).me.user.name.clone());
+    beside(&mut tour, &format!("calendar {name}"));
+    tour.click("all");
+    tour.wait_gone("open-project");
+    tour.wait(&format!("event {lunch}"));
+    tour.shot("all");
+
+    for one in [&theirs, &linked, &apart] {
+        drop_event(&mut tour, one);
+    }
+    call(&mut tour, "todos.item.delete", json!({ "item": task }));
+    let archive = json!({ "projectId": project, "note": "The walk is over" });
+    call(&mut tour, "projects.project.archive", archive);
+    let read = json!({ "projectId": project });
+    let version = call(&mut tour, "projects.project.get", read)["version"].clone();
+    let remove = json!({ "projectId": project, "expectedVersion": version });
+    call(&mut tour, "projects.project.remove", remove);
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn project_light_in_chinese() {
+    project(LIGHT);
+}
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn project_dark_in_english() {
+    project(DARK);
 }
