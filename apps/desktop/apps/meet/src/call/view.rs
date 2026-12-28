@@ -18,6 +18,7 @@ use gpui_component::{Sizable, WindowExt, button::ButtonVariants, spinner::Spinne
 use ows_calls::local::{Choice, Control};
 use ows_ui::{
     Named, Paints, Route, Words, open,
+    palette::Paint,
     parts::{button, column, measured, row},
     pieces::{app_color, soft_tile},
 };
@@ -290,6 +291,11 @@ impl CallView {
             )
     }
 
+    /// The call's own window is dark in every palette.
+    fn paint(&self, cx: &App) -> Paint {
+        if self.apart { dark(cx) } else { cx.paint() }
+    }
+
     fn quiet_middle(&self, cx: &App) -> Div {
         column()
             .size_full()
@@ -298,11 +304,11 @@ impl CallView {
             .gap(px(16.))
             .p(px(24.))
             .text_center()
-            .text_color(cx.paint().on_surface)
+            .text_color(self.paint(cx).on_surface)
     }
 
     fn waits(&self, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
+        let paint = self.paint(cx);
         self.quiet_middle(cx)
             .child(Spinner::new().large().color(paint.primary))
             .child(
@@ -395,7 +401,7 @@ fn large(text: SharedString) -> Div {
 impl Render for CallView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let stand = self.room.read(cx).stand;
-        let paint = if self.apart { dark(cx) } else { cx.paint() };
+        let paint = self.paint(cx);
         if let Some(lobby) = &self.lobby {
             let width = self.width;
             lobby.update(cx, |lobby, _| lobby.width = width);
