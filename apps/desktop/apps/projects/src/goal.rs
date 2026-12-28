@@ -34,8 +34,10 @@ macro_rules! plain {
     )*};
 }
 plain! {
+    Get of ProjectGet => Project,
     Update of ProjectUpdate => Project,
     Create of ProjectCreate => Project,
+    WorkChange of WorkChange => Value,
     Bind of ProjectBind => Binding,
     Unbind of ProjectUnbind => Value,
     People of ProjectParticipantsSet => Project,
@@ -365,6 +367,42 @@ impl Goal {
                 }
             },
         );
+    }
+
+    /// Shows a task as Tasks has just answered it. What the project says of it besides stays.
+    pub fn heard_task(&mut self, task: &Value, cx: &mut Context<Self>) {
+        let (Loaded::Ready(goal), Some(id)) = (&mut self.record, task["id"].as_str()) else {
+            return;
+        };
+        let known = goal
+            .bindings
+            .iter()
+            .position(|binding| Kind::of(binding) == Some(Kind::Task) && binding.resource.id == id);
+        let Some(at) = known else { return };
+        let binding = &mut Arc::make_mut(goal).bindings[at];
+        if let Some(title) = task["title"].as_str() {
+            binding.title = Some(title.into());
+        }
+        let mut now = serde_json::to_value(&binding.task_schedule).unwrap_or_default();
+        for part in [
+            "state",
+            "due",
+            "planned",
+            "assignee",
+            "version",
+            "overdue",
+            "completedAt",
+            "updatedAt",
+        ] {
+            now[part] = task[part].clone();
+        }
+        if let Value::Object(now) = &mut now {
+            now.retain(|_, value| !value.is_null());
+        }
+        if let Ok(now) = serde_json::from_value(now) {
+            binding.task_schedule = Some(now);
+        }
+        cx.notify();
     }
 
     pub fn ready(&self) -> Option<Arc<Project>> {

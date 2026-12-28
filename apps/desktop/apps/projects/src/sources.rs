@@ -138,6 +138,13 @@ pub struct Item {
     pub creator: Option<Who>,
     pub editable: bool,
     pub version: i64,
+    /// When a task was made and last changed.
+    pub created: Option<String>,
+    pub updated: Option<String>,
+    /// The list of Tasks it is in, which is the project's own for one made here.
+    pub list: Option<String>,
+    /// Where the time it is due holds.
+    pub due_zone: Option<String>,
     /// An event with a room to meet in.
     pub meets: bool,
     /// Who takes part in a chat or an event.
@@ -175,6 +182,11 @@ pub struct Row {
 
 pub fn ms(text: &str) -> Option<i64> {
     text.parse::<Timestamp>().ok().map(|at| at.as_millisecond())
+}
+/// What the clocks of a zone show at a moment.
+pub fn local(at: i64, zone: &str) -> Option<DateTime> {
+    let at = Timestamp::from_millisecond(at).ok()?;
+    Some(TimeZone::get(zone).ok()?.to_datetime(at))
 }
 pub fn start_of(date: Date, zone: &TimeZone) -> i64 {
     date.at(0, 0, 0, 0)
@@ -269,6 +281,10 @@ pub fn task(id: &str, title: &str, task: &Value, zone: &TimeZone) -> Item {
             .get("version")
             .and_then(Value::as_i64)
             .unwrap_or_default(),
+        created: maybe(task, "/createdAt"),
+        updated: maybe(task, "/updatedAt"),
+        list: maybe(task, "/projectList").or(maybe(task, "/list")),
+        due_zone: maybe(task, "/due/timeZone"),
         ..Item::default()
     }
 }

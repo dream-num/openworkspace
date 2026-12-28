@@ -31,6 +31,7 @@ mod overview;
 mod pick_task;
 mod plan;
 mod policies;
+mod prefs;
 mod progress;
 mod reference;
 mod relations;
@@ -44,6 +45,7 @@ mod span;
 mod talk;
 mod task;
 mod team;
+mod work;
 
 use gpui::{
     AnyElement, AppContext, Context, Div, Entity, IntoElement, Pixels, Render, SharedString,
@@ -409,6 +411,7 @@ mod tests {
                 include_str!("pick_task.rs"),
                 include_str!("plan.rs"),
                 include_str!("policies.rs"),
+                include_str!("prefs.rs"),
                 include_str!("progress.rs"),
                 include_str!("reference.rs"),
                 include_str!("relations.rs"),
@@ -425,6 +428,10 @@ mod tests {
                 include_str!("task/timing.rs"),
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
+                include_str!("work.rs"),
+                include_str!("work/changes.rs"),
+                include_str!("work/grid.rs"),
+                include_str!("work/model.rs"),
                 &lib,
             ],
             &["projects."],
