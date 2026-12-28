@@ -3,6 +3,7 @@ import type { ProjectPlan, TaskDiscussion } from "@open-workspace/core/projects"
 import { isPlainDate } from "@open-workspace/intl/time";
 import type { StoredGoalBinding } from "./project-repository.ts";
 import { prepareWork, resolveWorkFields, visibleWork } from "./project-work.ts";
+import type { StoredWork } from "./project-work.ts";
 
 function fileIds(rows: StoredGoalBinding[]) {
   return new Set(rows.filter((row) => row.resourceType === "drive.file").map((row) => row.resourceId));
@@ -27,6 +28,8 @@ export function projectPlanFor(plan: ProjectPlan, rows: StoredGoalBinding[]) {
     references(rows),
     (id) => files.has(id),
   );
+  // Only the persisted plan needs the mapping for older personal preferences.
+  if (result.work) delete (result.work as StoredWork).fieldAliases;
   if (result.work?.gates) {
     const approvals = new Set(
       rows.filter((row) => row.resourceType === "approvals.request").map((row) => row.resourceId),

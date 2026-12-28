@@ -1282,7 +1282,10 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const files =
       selection &&
       selection !== "tasks" &&
-      goal.plan?.work?.fields.some((field) => field.kind === "file" && selection.workFields.has(field.id));
+      goal.plan?.work &&
+      resolveWorkFields(goal.plan.work).fields.some(
+        (field) => field.kind === "file" && selection.workFields.has(field.id),
+      );
     return hydrateGoal(context, goal, participants, scheduleZone, selection && (files ? "tasksAndFiles" : "tasks"));
   }
 
@@ -1733,16 +1736,18 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const project = scope === "home" ? undefined : await requireGoalAccess(context, scope, "read");
     if (!update) {
       const saved = await goalsRepository.personal(context.workspace, user, scope);
-      const value: ProjectPreferences = saved ? JSON.parse(saved.payload) : {};
-      const fields = project?.goal.plan?.work?.fields;
-      if (fields && value.views) value.views = resolveViewFields(value.views, fields);
+      const { viewFormat, ...value }: ProjectPreferences & { viewFormat?: number } = saved
+        ? JSON.parse(saved.payload)
+        : {};
+      const work = project?.goal.plan?.work;
+      if (!viewFormat && work && value.views) value.views = resolveViewFields(value.views, work);
       return { version: saved?.version ?? 0, value };
     }
     const { version, value } = update;
     if (value.pinnedTabs && (scope === "home" || new Set(value.pinnedTabs).size !== value.pinnedTabs.length)) {
       throw new WorkspaceError("invalid_input", "Pin each tab once within a project.");
     }
-    const payload = JSON.stringify(value);
+    const payload = JSON.stringify(value.views?.length ? { ...value, viewFormat: 2 } : value);
     if (payload.length > 500000 || (value.defaultView && !value.views?.some((v) => v.id === value.defaultView))) {
       throw new WorkspaceError("invalid_input", "Check the size and default of the saved views.");
     }

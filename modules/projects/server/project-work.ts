@@ -47,6 +47,8 @@ function validate(field: WorkField, values: string[]) {
 
 // Before the hierarchy columns existed, callers could use these IDs for custom fields.
 // Derive aliases from the full field list so every reader sees the same IDs.
+export type StoredWork = ProjectWork & { fieldAliases?: [string, string][] };
+
 function fieldAliases(fields: WorkField[]) {
   const used = new Set(fields.map((f) => f.id));
   const aliases = new Map<string, string>();
@@ -59,8 +61,8 @@ function fieldAliases(fields: WorkField[]) {
   return aliases;
 }
 
-export function resolveViewFields(views: WorkView[], fields: WorkField[]) {
-  const aliases = fieldAliases(fields);
+export function resolveViewFields(views: WorkView[], work: StoredWork) {
+  const aliases = work.fieldAliases ? new Map(work.fieldAliases) : fieldAliases(work.fields);
   if (!aliases.size) return views;
   const key = (id: string) => aliases.get(id) ?? id;
   const rename = <T extends { field: string }>(item: T) => ({ ...item, field: key(item.field) });
@@ -73,18 +75,19 @@ export function resolveViewFields(views: WorkView[], fields: WorkField[]) {
   }));
 }
 
-export function resolveWorkFields(work: ProjectWork) {
+export function resolveWorkFields(work: StoredWork): StoredWork {
   const aliases = fieldAliases(work.fields);
   if (!aliases.size) return work;
   const key = (id: string) => aliases.get(id) ?? id;
   return {
     ...work,
+    fieldAliases: [...aliases],
     fields: work.fields.map((field) => ({ ...field, id: key(field.id) })),
     rows: work.rows.map((row) => ({
       ...row,
       values: row.values.map((cell) => ({ ...cell, fieldId: key(cell.fieldId) })),
     })),
-    views: resolveViewFields(work.views, work.fields),
+    views: resolveViewFields(work.views, work),
     ...(work.gates && {
       gates: work.gates.map((gate) => ({
         ...gate,
@@ -141,7 +144,7 @@ export function prepareWork(
   work: ProjectWork,
   tasks: Set<string>,
   files: Set<string>,
-  previous?: ProjectWork,
+  previous?: StoredWork,
   members?: Set<string>,
 ) {
   if (previous) {
@@ -291,5 +294,7 @@ export function prepareWork(
     check(hidden.length <= 100);
     return { ...view, hidden };
   });
-  return { ...work, views, rows };
+  // Some personal views may not be opened until after another editor saves the plan.
+  const aliases = previous?.fieldAliases?.filter(([, id]) => fields.has(id));
+  return { ...work, views, rows, ...(aliases?.length && { fieldAliases: aliases }) };
 }
