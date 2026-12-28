@@ -9,6 +9,7 @@
 use other::{Other, meeting};
 use ows_calls::{contract::Source, local::Control, session::Phase};
 use ows_client::{Address, Api, Client, testing::Relay};
+use ows_meet::call::Floats;
 use ows_shell::testing::tour;
 use ows_ui::{
     Language, Route,
@@ -78,6 +79,8 @@ impl Workspace {
         let mut tour = tour(name, look, language, size, entries).unwrap();
         let ada = ows_engine::pretended([138, 180, 248], 440.);
         tour.update(|_, cx| ows_meet::call::use_engine(ada, cx));
+        // It stays in the app until the person takes it out. `floats` walks through what it does by itself.
+        tour.update(|_, cx| Floats::Never.keep(cx));
         tour.wait("new-meeting");
         tour
     }
@@ -377,6 +380,160 @@ fn a_waiting_room() {
     tour.wait("over meet.ended.accessChanged");
     tour.shot("removed");
     grace.asks("rtc.call.end", json!({ "call": grace.id }));
+}
+
+/// The call stays in sight by itself while the person works elsewhere or shares their screen, unless they do not want that.
+fn floats(look: &str, language: Language) {
+    let Some(place) = Workspace::known() else {
+        return;
+    };
+    let ada = place.api("ada");
+    let (code, link) = meeting(&ada, "Weekly review", "open");
+    let grace = Other::joins(place.api("grace"), &code, &[Control::Camera], false);
+    let seen = format!("seen {}", grace.participant);
+    let mut tour = place.tour("floats", look, language, SIZE);
+    tour.update(|_, cx| Floats::default().keep(cx));
+    enter(&mut tour, &link);
+    tour.click("join");
+    tour.wait(&seen);
+
+    tour.click("app all");
+    tour.click("card tasks");
+    tour.wait("view all");
+    tour.turn_to(1);
+    tour.wait(&seen);
+    tour.pass(Duration::from_millis(900));
+    tour.shot("by-itself");
+    tour.turn_to(0);
+    assert!(!tour.sees("strip"));
+    tour.shot("meanwhile");
+    // It goes back by itself too.
+    tour.click("app meet");
+    tour.wait(&seen);
+
+    tour.click("share");
+    tour.click("share screen");
+    tour.wait("confirm");
+    tour.pass(Duration::from_millis(400));
+    tour.click("confirm");
+    tour.wait("show-window");
+    tour.turn_to(1);
+    tour.wait("presenting");
+    tour.pass(Duration::from_millis(900));
+    tour.shot("shares");
+    tour.click("stop-sharing");
+    tour.wait_gone("presenting");
+    tour.turn_to(0);
+
+    tour.click("place settings");
+    tour.wait("check-network");
+    tour.pass(Duration::from_millis(400));
+    tour.shot("settings");
+    tour.click("floats");
+    tour.pass(Duration::from_millis(300));
+    tour.shot("choices");
+    let never = tour.update(|_, cx| ows_ui::Words::text(cx, "meet.float.choice.never"));
+    tour.click(&format!("choose {never}"));
+    tour.pass(Duration::from_millis(300));
+    let kept = tour.update(|_, cx| Floats::of(cx));
+    assert_eq!(kept, Floats::Never);
+    tour.click("bring-back-here");
+    tour.wait(&seen);
+    tour.click("app all");
+    tour.click("card tasks");
+    tour.wait("strip");
+    ada.call_value("rtc.call.end", &json!({ "call": grace.id }))
+        .unwrap();
+    tour.wait_gone("strip");
+}
+#[test]
+#[ignore = "needs a workspace with a media service"]
+fn floats_dark_in_english() {
+    floats("slack.emerald:dark", Language::English);
+}
+#[test]
+#[ignore = "needs a workspace with a media service"]
+fn floats_light_in_chinese() {
+    floats("google:light", Language::Chinese);
+}
+
+/// Whoever watches a slideshow gives it the whole screen, and gets everything back with it. The page of the file is not
+/// there: it needs a real window, and one on the whole screen would be in the way of whoever works at this computer.
+fn watches(look: &str, language: Language) {
+    let Some(place) = Workspace::known() else {
+        return;
+    };
+    let host = place.api("grace");
+    let (code, link) = meeting(&host, "Weekly review", "open");
+    let grace = Other::joins(host.clone(), &code, &[Control::Camera], false);
+    let made = json!({ "kind": "slide", "name": "Lake offers" });
+    let made = host.call_value("office.document.create", &made).unwrap();
+    let file = made["id"].as_str().unwrap();
+    let slides = json!([{ "title": "The quarter" }, { "title": "The budget" }]);
+    let slides = json!({ "id": file, "slides": slides });
+    host.call_value("office.slide.add", &slides).unwrap();
+    let slides = host.call_value("office.slide.read", &json!({ "id": file }));
+    let first = slides.unwrap()["slides"][0]["id"].clone();
+    let mut tour = place.tour("watches", look, language, SIZE);
+    enter(&mut tour, &link);
+    tour.click("join");
+    tour.wait(&format!("seen {}", grace.participant));
+    grace.asks(
+        "meet.present.start",
+        json!({ "call": grace.id, "file": file }),
+    );
+    tour.wait("presented");
+    assert!(!tour.sees("whole"));
+    let shows = |plays: bool| {
+        let id = if plays {
+            "slide.operation.presentation.go-to-slide"
+        } else {
+            "slide.operation.set-active-slide"
+        };
+        let params = if plays {
+            json!({ "slideId": first })
+        } else {
+            json!({ "unitId": file, "subUnitId": first })
+        };
+        let operation = json!({ "id": id, "params": params });
+        let view = json!({ "call": grace.id, "file": file, "operation": operation });
+        grace.asks("meet.present.view", view);
+    };
+    shows(true);
+    tour.wait("whole");
+    tour.pass(Duration::from_millis(400));
+    tour.shot("slideshow");
+    let whole = |tour: &mut Tour| tour.update(|window, _| window.is_fullscreen());
+    for way in ["leave-whole", "escape", "the end"] {
+        tour.click("whole");
+        tour.wait("leave-whole");
+        assert!(whole(&mut tour) && !tour.sees("app all"));
+        tour.wait("leave");
+        tour.pass(Duration::from_millis(400));
+        tour.shot("whole");
+        match way {
+            "escape" => tour.keys("escape"),
+            "the end" => shows(false),
+            button => tour.click(button),
+        }
+        tour.wait("app all");
+        assert!(!whole(&mut tour), "{way}");
+    }
+    tour.wait_gone("whole");
+    grace.asks("rtc.call.end", json!({ "call": grace.id }));
+    tour.wait("over meet.ended.ended");
+    host.call_value("drive.file.trash", &json!({ "id": file }))
+        .unwrap();
+}
+#[test]
+#[ignore = "needs a workspace with a media service"]
+fn watches_dark_in_english() {
+    watches("slack.emerald:dark", Language::English);
+}
+#[test]
+#[ignore = "needs a workspace with a media service"]
+fn watches_light_in_chinese() {
+    watches("google:light", Language::Chinese);
 }
 
 /// The person is in the call on another device already.

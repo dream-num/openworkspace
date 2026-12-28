@@ -397,6 +397,10 @@ impl Stage {
         let person = |id: &String| Tile::Person(id.clone());
 
         let (main, strip) = match (screens.is_empty(), large) {
+            // A slideshow has the stage for itself.
+            _ if self.file.as_ref().is_some_and(|it| it.read(cx).plays()) => {
+                (Some(Tile::File), vec![])
+            }
             _ if self.file.is_some() => {
                 let rest = screens.into_iter().chain(everyone.iter().map(person));
                 (Some(Tile::File), rest.collect())

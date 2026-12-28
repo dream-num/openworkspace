@@ -34,12 +34,15 @@ pub use joining::At;
 pub use over::ringing;
 pub use room::{Ending, Room, Stand, Wish};
 pub use view::CallView;
-pub use window::{bring_back, open_apart};
+pub use window::{Floats, bring_back, open_apart, returns};
 
 use self::effects::Backgrounds;
 use crate::phone::Phone;
 use gpui::{AnyWindowHandle, App, AppContext, Context, Entity, Global, Subscription, Task, Window};
-use ows_calls::engine::{Device, DeviceKind, Engine, Watch};
+use ows_calls::{
+    engine::{Device, DeviceKind, Engine, Watch},
+    local::Held,
+};
 use ows_ui::{Words, enter::Pressed, parts::confirm, work};
 use std::{cell::OnceCell, sync::Arc};
 
@@ -59,8 +62,14 @@ pub struct Desk {
     relay_only: bool,
     /// Where the call has a window of its own.
     pub window: Option<AnyWindowHandle>,
+    /// That window is about to open.
+    opens: bool,
+    /// It opened by itself (`Floats`).
+    floats: bool,
     /// Whether the app shows the call now.
     pub shown: bool,
+    /// Whether the person shares their screen.
+    shares: bool,
     _observed: Option<Subscription>,
 }
 
@@ -87,8 +96,21 @@ impl Desk {
     pub fn show(&mut self, shown: bool, cx: &mut Context<Self>) {
         if self.shown != shown {
             self.shown = shown;
+            if !shown && Floats::of(cx).on_leaving() {
+                cx.defer(window::float);
+            }
             cx.notify();
         }
+    }
+
+    /// The call is another than it was.
+    fn heed(&mut self, room: &Entity<Room>, cx: &mut Context<Self>) {
+        let shares = room.read(cx).own.screen == Held::On;
+        if shares && !self.shares && Floats::of(cx).on_sharing() {
+            cx.defer(window::float);
+        }
+        self.shares = shares;
+        cx.notify();
     }
 
     /// The client ends: the call is left as by hand, so that the others see it at once. There is a moment for it, and
@@ -106,7 +128,8 @@ impl Desk {
     fn take(&mut self, room: Option<Entity<Room>>, cx: &mut Context<Self>) {
         self._observed = room
             .as_ref()
-            .map(|room| cx.observe(room, |_, _, cx| cx.notify()));
+            .map(|room| cx.observe(room, |desk, room, cx| desk.heed(&room, cx)));
+        self.shares = false;
         self.room = room;
         cx.notify();
     }

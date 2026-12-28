@@ -1,5 +1,5 @@
-//! A deck that Ada presents and is led through, one that Grace presents and Ada looks at, and a file Ada may see only as
-//! long as it is presented.
+//! A deck that Ada presents and is led through, one that Grace presents and Ada looks at, a file Ada may see only as long
+//! as it is presented, and a spreadsheet and a document that are gone through together.
 
 #[path = "../call/other.rs"]
 #[allow(dead_code, reason = "the walks of a call use the rest of it")]
@@ -11,7 +11,7 @@ use other::{Other, meeting};
 use ows_calls::local::Control;
 use ows_client::{Address, Api, Client};
 use ows_ui::{Language, Route};
-use ows_web::testing::{Stage, Stages, browsed, play};
+use ows_web::testing::{Stage, Stages, play};
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -165,6 +165,9 @@ async fn leads(walk: &Walk, stages: &Stages) {
     stage.close();
 }
 
+/// The page's stage, with what it says of itself.
+const SHOWN: &str = "document.querySelector('[data-testid=presentation-stage]')";
+
 /// Ada looks at what Grace presents: led, by herself, and led again. Then she presents instead.
 async fn follows(walk: &Walk, stages: &Stages) {
     let ada = ada();
@@ -200,10 +203,13 @@ async fn follows(walk: &Walk, stages: &Stages) {
     page.wait("document.querySelector('canvas')").await;
     stage.pass(Duration::from_secs(3)).await;
     stage.shot("follows").await;
-    // The notes are for the presenter alone.
-    let notes = "document.querySelector('[data-u-comp=slide-speaker-notes-display]')";
-    let drawn = format!("const it = {notes}; return it ? getComputedStyle(it).display : 'none'");
-    assert_eq!(page.run(&drawn).await, "none");
+    // The notes are for the presenter alone, and what stands around the file is the client's.
+    for hidden in ["[data-u-comp=slide-speaker-notes-display]", ".mc-file-bar"] {
+        let drawn = format!(
+            "const it = document.querySelector('{hidden}'); return it ? getComputedStyle(it).display : 'none'"
+        );
+        assert_eq!(page.run(&drawn).await, "none", "{hidden}");
+    }
     // The presenter turns a slide, and the others see it turned.
     let slides = call(&host, "office.slide.read", json!({ "id": file }));
     let third = slides["slides"][2]["id"].as_str().unwrap();
@@ -213,16 +219,36 @@ async fn follows(walk: &Walk, stages: &Stages) {
     });
     let view = json!({ "file": file, "operation": turned });
     call(&host, "meet.present.view", of(view));
-    page.wait(&format!("location.hash.includes('{third}')"))
-        .await;
-    stage.pass(Duration::from_secs(2)).await;
+    let at = |slide: &str| format!("{SHOWN}.dataset.activeSlide === '{slide}'");
+    page.wait(&at(third)).await;
+    stage.pass(Duration::from_secs(1)).await;
     stage.shot("follows-turned").await;
-    stage.click("look-around").await;
+    // Whoever goes elsewhere in the file goes by themselves, until they press the button.
+    page.click("document.querySelector('[data-u-comp=slide-thumbnail-item]')")
+        .await;
     stage.wait("follow-presenter").await;
+    stage.wait("presenter-elsewhere").await;
     stage.pass(Duration::from_millis(500)).await;
     stage.shot("looks-around").await;
     stage.click("follow-presenter").await;
-    stage.wait("look-around").await;
+    stage.wait("presenter").await;
+    page.wait(&at(third)).await;
+    // Light or dark for Ada alone.
+    let dark = "document.documentElement.classList.contains('univer-dark')";
+    let (was, becomes) = if walk.look.ends_with("dark") {
+        ("file is dark", "file is light")
+    } else {
+        ("file is light", "file is dark")
+    };
+    page.wait(&format!("{dark} === {}", was == "file is dark"))
+        .await;
+    stage.click(was).await;
+    stage.wait(becomes).await;
+    page.wait(&format!("{dark} === {}", becomes == "file is dark"))
+        .await;
+    stage.pass(Duration::from_millis(600)).await;
+    stage.shot("own-look").await;
+    stage.click(becomes).await;
     // Ada goes on with the same file, from where Grace was, and Grace takes it back.
     stage.click("take-over").await;
     stage.wait("at-slide 3").await;
@@ -230,7 +256,7 @@ async fn follows(walk: &Walk, stages: &Stages) {
     stage.shot("took-over").await;
     let back = json!({ "file": file, "takeover": true });
     call(&host, "meet.present.start", of(back));
-    stage.wait("look-around").await;
+    stage.wait_gone("at-slide 3").await;
     // One presents something else instead, and is told before whose place that takes.
     picks(&stage).await;
     stage.wait("takes-over").await;
@@ -248,19 +274,134 @@ async fn follows(walk: &Walk, stages: &Stages) {
     let shut = deck(&host, &format!("Lake offers {now}"));
     let start = json!({ "file": shut, "viewOnly": true, "takeover": true });
     call(&host, "meet.present.start", of(start));
-    stage.wait("only-in-browser").await;
-    stage.pass(Duration::from_millis(600)).await;
-    stage.shot("elsewhere").await;
-    browsed();
-    stage.click("present-in-browser").await;
-    stage.pass(Duration::from_millis(300)).await;
-    let opened = browsed();
-    assert!(opened.iter().any(|it| it.contains(&code)), "{opened:?}");
+    stage.wait("view-only").await;
+    page.wait(&format!("{SHOWN}.dataset.fileId === '{shut}'"))
+        .await;
+    page.wait(&format!("{SHOWN}.dataset.activeSlideIndex === '0'"))
+        .await;
+    let access = format!("return {SHOWN}.dataset.access");
+    assert_eq!(page.run(&access).await, "temporary");
+    let slides = call(&host, "office.slide.read", json!({ "id": shut }));
+    let second = slides["slides"][1]["id"].as_str().unwrap();
+    let to = |operation: Value| {
+        call(
+            &host,
+            "meet.present.view",
+            of(json!({ "file": shut, "operation": operation })),
+        );
+    };
+    to(json!({
+        "id": "slide.operation.set-active-slide",
+        "params": { "unitId": shut, "subUnitId": second },
+    }));
+    page.wait(&at(second)).await;
+    stage.pass(Duration::from_secs(1)).await;
+    stage.shot("only-here").await;
+    // The slideshow has the stage for itself.
+    to(json!({
+        "id": "slide.operation.presentation.go-to-slide",
+        "params": { "slideId": second },
+    }));
+    stage.wait("whole").await;
+    page.wait(&format!("{SHOWN}.dataset.playback === 'true'"))
+        .await;
+    stage.pass(Duration::from_secs(1)).await;
+    stage.shot("watches").await;
     call(&host, "rtc.call.end", json!({ "call": other.id }));
     stage.wait("over meet.ended.ended").await;
     for (whose, file) in [(&host, &file), (&host, &shut), (&ada, &mine)] {
         call(whose, "drive.file.trash", json!({ "id": file }));
     }
+    stage.close();
+}
+
+/// In a spreadsheet and in a document the others are where the presenter is: first Ada presents, and then Grace.
+async fn moves(walk: &Walk, stages: &Stages) {
+    let (ada, host) = (ada(), grace());
+    let (code, link) = meeting(&host, "Lake figures", "open");
+    let other = Other::joins(host.clone(), &code, &[Control::Camera], false);
+    let stage = walk.begins(stages, &link).await;
+    stage.wait(&format!("seen {}", other.participant)).await;
+    let lines: Vec<_> = (1..=100).map(|at| format!("Point {at}")).collect();
+    // The largest canvas is the file, and the others are the bars around it.
+    let wheel = "const all = [...document.querySelectorAll('[data-testid=presentation-editor] canvas')]; \
+        const size = (it) => it.clientWidth * it.clientHeight; \
+        const it = all.sort((one, other) => size(other) - size(one))[0]; \
+        const at = it.getBoundingClientRect(); \
+        it.dispatchEvent(new WheelEvent('wheel', { deltaY: 900, bubbles: true, cancelable: true, \
+        clientX: at.x + at.width / 2, clientY: at.y + at.height / 2 }))";
+    let begins = |whose: &Api, file: &str| {
+        let start = json!({ "call": other.id, "file": file, "takeover": true });
+        call(whose, "meet.present.start", start);
+    };
+    for (kind, scroll) in [
+        ("sheet", "sheet.operation.set-scroll"),
+        ("doc", "doc.operation.set-scroll"),
+    ] {
+        let made = |api: &Api, name: &str| {
+            let mut input = json!({ "kind": kind, "name": format!("{name} {}", unused()) });
+            if kind == "sheet" {
+                input["rows"] = lines.iter().map(|line| json!([line])).collect();
+            } else {
+                input["text"] = lines.join("\n\n").into();
+            }
+            let made = call(api, "office.document.create", input);
+            made["id"].as_str().unwrap().to_owned()
+        };
+        let mine = made(&ada, "Lake visitors");
+        begins(&ada, &mine);
+        stage.wait("presented").await;
+        let page = stage.page().await;
+        page.wait(&format!("{SHOWN}?.dataset.fileId === '{mine}'"))
+            .await;
+        page.wait("document.querySelector('[data-testid=presentation-editor] canvas')")
+            .await;
+        stage.pass(Duration::from_secs(3)).await;
+        page.run(wheel).await;
+        let told = async || {
+            let read = call(&host, "meet.present.get", json!({ "call": other.id }));
+            let to = &read["presentation"]["view"]["operations"][scroll];
+            to.is_object().then_some(())
+        };
+        stage.until("the others are where Ada went", told).await;
+        stage.shot(&format!("{kind}-presents")).await;
+
+        let theirs = made(&host, "Lake levels");
+        begins(&host, &theirs);
+        page.wait(&format!("{SHOWN}?.dataset.fileId === '{theirs}'"))
+            .await;
+        page.wait("document.querySelector('[data-testid=presentation-editor] canvas')")
+            .await;
+        stage.pass(Duration::from_secs(3)).await;
+        let operation = if kind == "sheet" {
+            let range = json!({ "startRow": 60, "startColumn": 0, "endRow": 60, "endColumn": 0 });
+            let params = json!({ "unitId": theirs, "range": range, "forceTop": true });
+            json!({ "id": "sheet.operation.scroll-to-range", "params": params })
+        } else {
+            let params = json!({ "unitId": theirs, "scrollX": 0, "scrollY": 900 });
+            json!({ "id": scroll, "params": params })
+        };
+        let view = json!({ "call": other.id, "file": theirs, "operation": operation });
+        call(&host, "meet.present.view", view);
+        stage.pass(Duration::from_secs(2)).await;
+        stage.shot(&format!("{kind}-follows")).await;
+        assert_eq!(
+            page.run(&format!("return {SHOWN}.dataset.following")).await,
+            "true"
+        );
+        page.run(wheel).await;
+        stage.wait("follow-presenter").await;
+        stage.shot(&format!("{kind}-by-herself")).await;
+        stage.click("follow-presenter").await;
+        stage.wait_gone("follow-presenter").await;
+        call(&host, "meet.present.stop", json!({ "call": other.id }));
+        stage.wait_gone("presented").await;
+        for (whose, file) in [(&ada, &mine), (&host, &theirs)] {
+            call(whose, "drive.file.trash", json!({ "id": file }));
+        }
+    }
+    call(&host, "rtc.call.end", json!({ "call": other.id }));
+    stage.wait("over meet.ended.ended").await;
     stage.close();
 }
 
@@ -342,6 +483,10 @@ pub fn main() {
             if runs("follows") {
                 follows(&walk, stages).await;
                 println!("follows ... ok");
+            }
+            if runs("moves") {
+                moves(&walk, stages).await;
+                println!("moves ... ok");
             }
         }
     });

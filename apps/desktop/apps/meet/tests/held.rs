@@ -33,6 +33,8 @@ fn begin((look, language): Style) -> Option<Tour> {
     let mut tour = tour("meet", look, language, (1280., 800.), entries)?;
     let devices = ows_engine::pretended([138, 180, 248], 440.);
     tour.update(|_, cx| ows_meet::call::use_engine(devices, cx));
+    // The strip under the other apps is walked through here, and the window that opens instead of it in `call.rs`.
+    tour.update(|_, cx| ows_meet::call::Floats::Never.keep(cx));
     tour.wait("new-meeting");
     Some(tour)
 }

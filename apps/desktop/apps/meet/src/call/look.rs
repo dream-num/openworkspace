@@ -1,9 +1,9 @@
 //! How a call looks. Its stage is dark in every palette, so that pictures stand out: it takes the dark side of the
 //! person's own palette (docs/ui/meet.md, "The stage and the bar").
 
-use gpui::{App, Hsla, SharedString, Styled, px};
+use gpui::{App, Hsla, SharedString, Styled, prelude::FluentBuilder, px};
 use gpui_component::{
-    Sizable, Size,
+    Disableable, Sizable, Size,
     button::{Button, ButtonCustomVariant, ButtonVariants},
 };
 use ows_calls::{
@@ -52,6 +52,16 @@ pub fn filled(button: Button, ground: Hsla, ink: Hsla, cx: &App) -> Button {
         .hover(ground.blend(ink.opacity(0.12)))
         .active(ground.blend(ink.opacity(0.2)));
     button.custom(variant).bg(ground)
+}
+/// One that cannot be pressed while `off`, as pale as on the page. The components would write on it in the app's own
+/// colors, which cannot be read on the ground of a call.
+pub fn pale(button: Button, off: bool, cx: &App) -> Button {
+    let paint = dark(cx);
+    button.disabled(off).when(off, |button| {
+        button
+            .bg(paint.surface_container_high)
+            .text_color(paint.on_surface.opacity(0.38))
+    })
 }
 /// The size of a button whose icon is this large.
 pub fn icon_of(points: f32) -> Size {

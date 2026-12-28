@@ -1,7 +1,7 @@
 //! The person's own settings for their calls: what the workspace does with their microphone and camera, and how fine
 //! a recording they start is. The page keeps the same ones, and the call reads them.
 
-use crate::call::network::check;
+use crate::call::{Floats, network::check};
 use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement, Render, Styled, Subscription, Window,
     div, px,
@@ -138,10 +138,35 @@ impl Settings {
         ];
         page(640.)
             .gap(px(24.))
+            .child(Self::draw_floats(cx))
             .child(quiet(cx.text("meet.settings.lead"), cx))
             .child(group(Some(cx.text("meet.settings.audio")), audio, cx))
             .child(group(Some(cx.text("meet.settings.video")), video, cx))
             .child(Self::draw_network(cx))
+    }
+
+    /// When the call goes into a window of its own by itself. This is of the computer, and not of the person.
+    fn draw_floats(cx: &mut Context<Self>) -> Div {
+        let choices = Floats::ALL.map(|floats| {
+            let label = cx.text(&format!("meet.float.choice.{}", floats.word()));
+            (floats, label)
+        });
+        let this = cx.entity();
+        let control = small_choice_button(
+            "floats",
+            &Floats::of(cx),
+            choices.into(),
+            move |chosen, _, cx| {
+                chosen.keep(cx);
+                this.update(cx, |_, cx| cx.notify());
+            },
+        );
+        let (label, lead) = (
+            cx.text("meet.float.automatic"),
+            cx.text("meet.settings.floatingHint"),
+        );
+        let line = choice(label, Some(lead), control, cx).into_any_element();
+        group(Some(cx.text("meet.settings.general")), vec![line], cx)
     }
 
     /// Whether calls work from here.

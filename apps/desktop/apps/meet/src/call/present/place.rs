@@ -1,7 +1,7 @@
 //! Where whoever presents a file is in it. The page's editors say it as their own operations
-//! (`platform/core/src/call-presentation.ts`), and an editor is led there by its address.
+//! (`platform/core/src/call-presentation.ts`), and an editor and the page's stage are led by their addresses.
 
-use ows_api::meet::present_get::{Operation, View};
+use ows_api::meet::present_get::{Operation, Presentation, View};
 use ows_ui::Route;
 use serde_json::{Value, json};
 
@@ -87,6 +87,49 @@ pub fn cells(view: Option<&View>) -> Option<Cells> {
     })
 }
 
+/// Where the presenter sent a deck, and the how manieth time that was.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Turned {
+    pub count: usize,
+    pub slide: String,
+    pub plays: bool,
+}
+/// What the client has the page's stage do.
+#[derive(Clone, Copy, Debug)]
+pub struct Led<'a> {
+    pub presents: bool,
+    pub follows: bool,
+    pub dark: bool,
+    pub turned: Option<&'a Turned>,
+}
+
+/// The page's stage, led as `modules/meet/client/PresentedFile.tsx` says.
+pub fn stage(call: &str, now: &Presentation, led: &Led) -> Route {
+    let revision = now.view.as_ref().map_or(0, |view| view.revision);
+    let lecture = now.narration.as_ref().and_then(|it| it.lecture.as_deref());
+    let at = format!("{}.{revision}.{}", now.since, lecture.unwrap_or_default());
+    let mut route = Route::of(["meet", "present", call]).with("at", at);
+    route = route.with("dark", if led.dark { "1" } else { "0" });
+    if led.presents {
+        route = route.with("presenter", "1");
+        if let Some(turned) = led.turned {
+            route = route.with("turn", turned.count.to_string());
+            route = route.with("slide", turned.slide.clone());
+            if turned.plays {
+                route = route.with("play", "1");
+            }
+        }
+    } else if !led.follows {
+        route = route.with(OWN, "1");
+    }
+    route
+}
+const OWN: &str = "own";
+/// Whether the page goes where the presenter goes.
+pub fn follows(stage: &Route) -> bool {
+    stage.get(OWN).is_none()
+}
+
 /// The place in the workspace where the file stands as the presenter shows it.
 pub fn address(file: &str, kind: &str, view: Option<&View>) -> Route {
     let route = Route::of(["file", file]);
@@ -168,6 +211,37 @@ mod tests {
         assert_eq!(slide(Some(&shown)).as_deref(), Some("s3"));
         assert_eq!(best(Some(&shown)).unwrap().id, PLAYED);
         assert!(best(None).is_none());
+    }
+
+    #[test]
+    fn the_stage_is_led_by_its_address() {
+        let now = Presentation {
+            since: 7,
+            view: Some(view(&[(SLIDE, json!({ "subUnitId": "s2" }))])),
+            ..Default::default()
+        };
+        let mut led = Led {
+            presents: false,
+            follows: true,
+            dark: false,
+            turned: None,
+        };
+        let to = stage("c", &now, &led);
+        assert_eq!(to.to_string(), "#/meet/present/c?at=7.1.&dark=0");
+        assert!(follows(&to));
+        (led.follows, led.dark) = (false, true);
+        let to = stage("c", &now, &led);
+        assert_eq!(to.to_string(), "#/meet/present/c?at=7.1.&dark=1&own=1");
+        assert!(!follows(&to));
+        // Whoever presents is led by nobody, and sends the deck where they want it.
+        let turned = Turned {
+            count: 2,
+            slide: "s3".into(),
+            plays: true,
+        };
+        (led.presents, led.turned) = (true, Some(&turned));
+        let to = stage("c", &now, &led).to_string();
+        assert!(to.ends_with("&presenter=1&turn=2&slide=s3&play=1"), "{to}");
     }
 
     #[test]

@@ -100,6 +100,8 @@ pub struct Meet {
     at_call: bool,
     /// Whether the person is in this app.
     here: bool,
+    /// An address just led to a place of the app that is not the call.
+    led: bool,
     /// Whether the end of the call was told.
     told: bool,
     _subscriptions: Vec<Subscription>,
@@ -133,6 +135,7 @@ impl Meet {
             call: None,
             at_call: false,
             here: false,
+            led: false,
             told: false,
             _subscriptions: subscriptions,
         };
@@ -257,6 +260,7 @@ impl Page for Meet {
             return call::put_away(cx);
         }
         self.look_at_call(false, cx);
+        self.led = true;
         match (first, route.part(2)) {
             ("calls", _) => {
                 self.turn(Place::Calls, window, cx);
@@ -280,12 +284,25 @@ impl Page for Meet {
         cx.notify();
     }
 
-    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        // Whoever asked for something else in the app is not to find the call over it.
+        let led = std::mem::take(&mut self.led);
+        if shown && !self.here && !led {
+            call::returns(cx);
+        }
         self.here = shown;
+        if let Some((_, view)) = self.call.as_ref().filter(|_| !shown) {
+            view.update(cx, |view, cx| view.shrink(window, cx));
+        }
         self.tell_desk(cx);
         if !shown {
             Phone::of(cx).update(cx, |phone, cx| phone.show(false, cx));
         }
+    }
+
+    fn fills(&self, window: &Window, cx: &App) -> bool {
+        let call = self.call.as_ref().filter(|_| self.at_call);
+        call.is_some_and(|(_, view)| view.read(cx).fills(window, cx))
     }
 
     /// The meetings that run now and that the person is asked to.

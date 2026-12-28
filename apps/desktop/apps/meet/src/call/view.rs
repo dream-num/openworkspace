@@ -11,8 +11,8 @@ use super::{
     stage::Stage,
 };
 use gpui::{
-    App, Context, Div, Entity, FocusHandle, FontWeight, Render, SharedString, Window, actions, div,
-    prelude::*, px,
+    App, Context, Div, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, SharedString, Window,
+    actions, div, prelude::*, px,
 };
 use gpui_component::{Sizable, WindowExt, button::ButtonVariants, spinner::Spinner};
 use ows_calls::local::{Choice, Control};
@@ -131,6 +131,7 @@ impl CallView {
             window.focus(&self.focus, cx);
         }
         if matches!(stand, Stand::Over(_)) {
+            self.shrink(window, cx);
             self.panels = None;
             (self.private, self.card, self.presented) = (None, None, None);
             self.stage.update(cx, |stage, cx| stage.set_file(None, cx));
@@ -159,6 +160,18 @@ impl CallView {
         });
         if theirs && self.room.read(cx).hosts() && !window.has_active_dialog(cx) {
             present::ask(presented, Some(wish.title), window, cx);
+        }
+    }
+
+    /// Whether a slideshow has the whole screen, and nothing of the client is to stand around the call.
+    pub fn fills(&self, window: &Window, cx: &App) -> bool {
+        let presented = self.presented.as_ref();
+        presented.is_some_and(|it| it.read(cx).is_whole(window))
+    }
+    /// The window is as it was before that.
+    pub fn shrink(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(presented) = self.presented.as_ref().filter(|_| self.fills(window, cx)) {
+            presented.update(cx, |it, cx| it.fill(false, window, cx));
         }
     }
 
@@ -406,6 +419,12 @@ impl Render for CallView {
             }))
             .on_action(cx.listener(|view, _: &Camera, _, cx| {
                 view.press(Control::Camera, cx);
+            }))
+            .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
+                if event.keystroke.key == "escape" && view.fills(window, cx) {
+                    cx.stop_propagation();
+                    view.shrink(window, cx);
+                }
             }))
             .on_action(cx.listener(|view, _: &Hand, _, cx| {
                 if view.room.read(cx).stand == Stand::In {

@@ -400,7 +400,7 @@ impl Over {
 impl Render for Over {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let desk = self.desk.read(cx);
-        let away = !desk.shown && desk.window.is_none();
+        let away = !desk.shown && desk.window.is_none() && !desk.opens;
         let room = desk
             .room
             .clone()

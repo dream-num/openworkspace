@@ -2,20 +2,19 @@
 //! the presenter of a deck the way through its slides.
 
 use super::{Aside, Presented, Slide, place};
-use crate::call::look::{dark, filled};
+use crate::call::look::{dark, filled, pale};
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::Button, scroll::ScrollableElement};
+use gpui_component::{button::Button, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Route, Words, kind,
-    look::over,
-    parts::{button, column, glyph, large, row, symbol},
+    Named, Words, kind,
+    look::{Paints, over},
+    parts::{button, column, glyph, row, symbol},
     pieces::mark,
     tip::Tip,
     when::length,
-    workspace::open_in_browser,
 };
 
 /// Under this width what the presenter alone sees stands under the file.
@@ -150,7 +149,7 @@ impl Presented {
                 this.narrate(Some(action), cx);
             });
             let stops = lecture == Some("playing");
-            let button = button.disabled(if stops { self.busy } else { off });
+            let button = pale(button, if stops { self.busy } else { off }, cx);
             let button = button.when_some(why.clone(), Button::tip).named(id);
             parts.push(button.into_any_element());
         }
@@ -170,15 +169,69 @@ impl Presented {
             this.narrate(action, cx);
         });
         let off = if action.is_some() { self.busy } else { off };
-        let button = button.disabled(off).when_some(why, Button::tip);
+        let button = pale(button, off, cx).when_some(why, Button::tip);
         parts.push(button.named(id).into_any_element());
         parts
+    }
+
+    /// Light or dark, for this person alone.
+    fn lighting(&self, cx: &mut Context<Self>) -> Div {
+        let (paint, on) = (dark(cx), self.is_dark(cx));
+        let (icon, text) = if on {
+            ("bedtime-fill", "meet.present.lightMode")
+        } else {
+            ("bedtime", "meet.present.darkMode")
+        };
+        let (ground, ink) = if on {
+            (paint.primary_container, paint.on_primary_container)
+        } else {
+            (paint.surface_container_high, paint.on_surface)
+        };
+        let button = filled(button("file-dark"), ground, ink, cx)
+            .size(px(28.))
+            .p_0()
+            .rounded(px(8.))
+            .icon(glyph(icon))
+            .toggled(on)
+            .tip(cx.text(text))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.dark = Some(!on);
+                cx.notify();
+            }));
+        div().relative().flex_none().child(button).named(if on {
+            "file is dark"
+        } else {
+            "file is light"
+        })
+    }
+
+    /// Gives the slideshow the whole screen, which only the client's window can.
+    fn filling(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let whole = self.is_whole(window);
+        let (icon, text) = if whole {
+            ("fullscreen_exit", "meet.present.exitFullscreen")
+        } else {
+            ("fullscreen", "meet.present.fullscreen")
+        };
+        let text = cx.text(text);
+        let button = self.button("fill", icon, text, false, cx, move |this, window, cx| {
+            this.fill(!whole, window, cx);
+        });
+        div().relative().flex_none().child(button).named(if whole {
+            "leave-whole"
+        } else {
+            "whole"
+        })
     }
 
     fn head(&self, cx: &mut Context<Self>) -> Option<Div> {
         let now = self.now()?.clone();
         let (mine, hosts) = (self.is_mine(cx), self.room.read(cx).hosts());
-        let opens = self.may_open(cx);
+        let (opens, plays) = (self.may_open(cx), self.plays());
+        // The audience sees nothing but the slides.
+        if plays && !mine && !hosts {
+            return None;
+        }
         let paint = dark(cx);
         let (icon, color) = kind::look(kind::of(&now.file.kind, &now.file.name), cx);
         // Where a name would keep no room beside all that can be done, that goes below it.
@@ -194,7 +247,7 @@ impl Presented {
                     .font_weight(ows_ui::MEDIUM)
                     .child(ows_ui::cut::cut(now.file.name.clone())),
             )
-            .children(self.who(cx).map(|who| {
+            .children(self.who(cx).filter(|_| !plays).map(|who| {
                 div()
                     .relative()
                     .flex_none()
@@ -208,33 +261,21 @@ impl Presented {
                         "presenter-elsewhere"
                     })
             }));
-        let mut acts = self.speaking(cx);
-        if !mine && opens {
-            // The client is not told when the person turns a page in the editor themselves, so they say it.
-            let button = if self.follows {
-                self.button(
-                    "look-around",
-                    "visibility",
-                    cx.text("meet.present.browse"),
-                    false,
-                    cx,
-                    |this, _, cx| this.follow(false, cx),
-                )
-                .named("look-around")
-            } else {
-                self.button(
-                    "follow-presenter",
-                    "visibility",
-                    cx.text("meet.present.followPresenter"),
-                    true,
-                    cx,
-                    |this, _, cx| this.follow(true, cx),
-                )
-                .named("follow-presenter")
-            };
-            acts.push(button.into_any_element());
+        let mut acts = vec![self.lighting(cx).into_any_element()];
+        acts.extend(self.speaking(cx));
+        if !mine && !self.follows {
+            let text = cx.text("meet.present.followPresenter");
+            let button = self.button(
+                "follow-presenter",
+                "visibility",
+                text,
+                true,
+                cx,
+                |this, _, cx| this.follow(cx),
+            );
+            acts.push(button.named("follow-presenter").into_any_element());
         }
-        if opens {
+        if !plays {
             let text = match now.file.kind.as_str() {
                 "sheet" => "meet.present.openInSheets",
                 "slide" => "meet.present.openInSlides",
@@ -250,6 +291,9 @@ impl Presented {
                 cx,
                 move |_, window, cx| ows_ui::open(to.clone(), window, cx),
             );
+            let button = pale(button, !opens, cx);
+            let why = (!opens).then(|| cx.text("meet.present.temporaryAccessOnly"));
+            let button = button.when_some(why, Button::tip);
             acts.push(button.named("open-presented").into_any_element());
         }
         if !mine && hosts {
@@ -258,7 +302,7 @@ impl Presented {
                 |this, _, cx| this.take_over(cx)
             });
             // It would be theirs to present what they cannot open.
-            let button = button.disabled(self.busy || !opens);
+            let button = pale(button, self.busy || !opens, cx);
             acts.push(button.named("take-over").into_any_element());
         }
         if mine || hosts {
@@ -273,7 +317,7 @@ impl Presented {
                     this.stop(cx);
                 },
             );
-            let button = button.disabled(self.busy).named("stop-file");
+            let button = pale(button, self.busy, cx).named("stop-file");
             acts.push(button.into_any_element());
         }
         Some(
@@ -288,10 +332,23 @@ impl Presented {
         )
     }
 
-    /// What the person may not do with the file, and what the others do not see of theirs.
-    fn notes(&self, cx: &App) -> Vec<Div> {
+    /// What the person may not do with the file.
+    fn limits(&self, cx: &App) -> Option<Div> {
         let paint = dark(cx);
-        let line = |icon: &str, text: SharedString| {
+        let now = self.now()?;
+        if self.plays() || self.is_mine(cx) {
+            return None;
+        }
+        let text = match self.only_looks()? {
+            "temporary" => cx.text("meet.present.temporaryAccessOnly"),
+            "organization" => cx.text("meet.present.viewOnlyOrgBanner"),
+            "presenter" => cx.text_with(
+                "meet.present.viewOnlyPresenterBanner",
+                &[("name", (&now.presenter.name).into())],
+            ),
+            _ => return None,
+        };
+        Some(
             row()
                 .relative()
                 .flex_none()
@@ -302,76 +359,10 @@ impl Presented {
                 .text_size(px(12.))
                 .line_height(px(18.))
                 .text_color(paint.on_surface_variant)
-                .child(symbol(icon).size(px(16.)).flex_none())
+                .child(symbol("lock").size(px(16.)).flex_none())
                 .child(div().min_w_0().child(text))
-        };
-        let Some(now) = self.now() else {
-            return vec![];
-        };
-        if self.is_mine(cx) {
-            let text = if now.file.kind == "slide" {
-                "meet.present.sharedSlide"
-            } else {
-                "meet.present.sharedFile"
-            };
-            return vec![line("info", cx.text(text)).named("what-is-shared")];
-        }
-        let looks = match self.only_looks() {
-            Some("organization") => Some(cx.text("meet.present.viewOnlyOrgBanner")),
-            Some("presenter") => Some(cx.text_with(
-                "meet.present.viewOnlyPresenterBanner",
-                &[("name", (&now.presenter.name).into())],
-            )),
-            _ => None,
-        };
-        let looks = looks.map(|text| line("lock", text).named("view-only"));
-        looks.into_iter().collect()
-    }
-
-    /// In place of the editor, for whoever may see the file only here and now.
-    fn elsewhere(&self, cx: &mut Context<Self>) -> Div {
-        let code = self.room.read(cx).code();
-        let paint = dark(cx);
-        column()
-            .relative()
-            .size_full()
-            .items_center()
-            .justify_center()
-            .gap(px(12.))
-            .p(px(24.))
-            .text_center()
-            .child(
-                large("lock")
-                    .size(px(32.))
-                    .text_color(paint.on_surface_variant),
-            )
-            .child(
-                div()
-                    .text_size(px(16.))
-                    .font_weight(ows_ui::MEDIUM)
-                    .child(cx.text("meet.present.temporaryAccessOnly")),
-            )
-            .child(
-                div()
-                    .max_w(px(420.))
-                    .text_color(paint.on_surface_variant)
-                    .child(cx.text("meet.present.temporaryHere")),
-            )
-            .children(code.map(|code| {
-                let text = cx.text("meet.present.inBrowser");
-                let button = self.button(
-                    "present-in-browser",
-                    "open_in_new",
-                    text,
-                    true,
-                    cx,
-                    move |_, _, cx| {
-                        open_in_browser(&Route::of(["meet", &code]), cx);
-                    },
-                );
-                div().relative().child(button.named("present-in-browser"))
-            }))
-            .named("only-in-browser")
+                .named("view-only"),
+        )
     }
 
     fn title_of(&self, at: usize, cx: &App) -> SharedString {
@@ -515,10 +506,21 @@ impl Presented {
         Some(frame.child(body).into_any_element())
     }
 
-    /// The way through the slides.
-    fn deck_bar(&self, cx: &mut Context<Self>) -> Option<Div> {
+    /// The way through the slides, for whoever presents them. The audience of a slideshow has less to do.
+    fn foot(&self, window: &Window, cx: &mut Context<Self>) -> Option<Div> {
+        let line = || {
+            row()
+                .flex_none()
+                .flex_wrap()
+                .justify_center()
+                .gap(px(8.))
+                .p(px(8.))
+        };
         if !self.is_mine(cx) || self.deck.is_empty() {
-            return None;
+            let alone = !self.is_mine(cx) && !self.room.read(cx).hosts();
+            let lighting = alone.then(|| self.lighting(cx));
+            let line = line().justify_end().children(lighting);
+            return self.plays().then(|| line.child(self.filling(window, cx)));
         }
         let (at, of) = (self.at().unwrap_or(0), self.deck.len());
         let plays = self.played.is_some();
@@ -531,16 +533,15 @@ impl Presented {
         let step = |id: &'static str, icon: &str, text: &str, on: bool, cx: &mut Context<Self>| {
             let button = button(id);
             let button = filled(button, paint.surface_container_high, paint.on_surface, cx);
-            div().relative().child(
-                button
-                    .size(px(32.))
-                    .rounded_full()
-                    .icon(glyph(icon).size(px(20.)))
-                    .tip(cx.text(text))
-                    .disabled(if on { at + 1 >= of } else { at == 0 })
-                    .on_click(cx.listener(move |this, _, _, cx| this.step(on, cx)))
-                    .named(id),
-            )
+            let button = button
+                .size(px(32.))
+                .p_0()
+                .rounded_full()
+                .icon(glyph(icon).size(px(20.)))
+                .tip(cx.text(text))
+                .on_click(cx.listener(move |this, _, _, cx| this.step(on, cx)));
+            let last = if on { at + 1 >= of } else { at == 0 };
+            div().relative().child(pale(button, last, cx).named(id))
         };
         let back = step(
             "previous-slide",
@@ -618,12 +619,7 @@ impl Presented {
             Self::pill("schedule", text.into(), cx).named("show-time")
         });
         Some(
-            row()
-                .flex_none()
-                .flex_wrap()
-                .justify_center()
-                .gap(px(8.))
-                .p(px(8.))
+            line()
                 .child(back)
                 .child(
                     div()
@@ -636,6 +632,7 @@ impl Presented {
                 .child(on)
                 .child(div().relative().child(play.named(id)))
                 .children(toggles.into_iter().map(|it| div().relative().child(it)))
+                .children(plays.then(|| self.filling(window, cx)))
                 .children(since),
         )
     }
@@ -645,19 +642,16 @@ impl Render for Presented {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = dark(cx);
         let beside = f32::from(ows_ui::frame::inner(window).size.width) >= BESIDE;
-        let page = match &self.page {
-            Some((_, page)) => div().size_full().child(page.clone()).into_any_element(),
-            None if self.now().is_some() && !self.may_open(cx) => {
-                self.elsewhere(cx).into_any_element()
-            }
-            None => div().into_any_element(),
-        };
+        let page = self.page.as_ref().map(|(page, _)| page.clone());
+        let page = page.map(|page| div().size_full().child(page));
         let page = div()
             .flex_1()
             .min_w_0()
             .min_h_0()
             .overflow_hidden()
-            .child(page);
+            // Until the page draws, and where it cannot, this looks as the client does.
+            .text_color(cx.paint().on_surface)
+            .children(page);
         let side = self.side(beside, cx);
         let middle = if beside {
             row().items_start().child(page.h_full()).children(side)
@@ -671,9 +665,9 @@ impl Render for Presented {
             .bg(paint.surface_container)
             .text_color(paint.on_surface)
             .children(self.head(cx))
-            .children(self.notes(cx))
+            .children(self.limits(cx))
             .child(middle.flex_1().min_h_0().w_full())
-            .children(self.deck_bar(cx))
+            .children(self.foot(window, cx))
             .named("presented")
     }
 }

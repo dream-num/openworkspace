@@ -372,7 +372,7 @@ impl Reader {
         let plays = (!objects.is_empty()).then(|| {
             button("play")
                 .primary()
-                .icon(glyph("open_in_new").size(px(18.)))
+                .icon(glyph("play_arrow").size(px(18.)))
                 .label(cx.text("meet.detail.play"))
                 .on_click(move |_, window, cx| play(&id, None, window, cx))
                 .named("play")

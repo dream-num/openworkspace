@@ -433,6 +433,9 @@ fn the_page_sees_what_stands_behind_the_person() {
     enter(&mut tour, &link);
     tour.wait("join");
     tour.click("effects");
+    // It stands further down in the panel than the window is high.
+    tour.wait("effect books");
+    tour.scroll("effects panel", 400.);
     tour.bring("effect lake");
     tour.click("effect lake");
     tour.click("camera");

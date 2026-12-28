@@ -1,7 +1,7 @@
 //! A file of the workspace that somebody presents in the call: everyone opens it on their own screen, and whoever
-//! follows goes where the presenter goes (docs/ui/meet.md, "Presenting"). The editor is the page's own, led by its
-//! address. So the client tells the others which slide it is at, and not where in a document it scrolled to, which the
-//! screen says.
+//! follows goes where the presenter goes (docs/ui/meet.md, "Presenting"). The stage is the page's own, which is in the
+//! file's room: it shows the others where the presenter is, and tells them where this person goes. The client draws what
+//! stands around it, and leads it by its address (`modules/meet/client/PresentedFile.tsx`).
 
 mod draw;
 mod pick;
@@ -24,23 +24,15 @@ use ows_api::{
     },
     office::{SlideRead, SlideReadInput},
 };
-use ows_ui::{Calls, Route, Words};
-use ows_web::{Part, WebPage};
+use ows_ui::{Calls, Look, Words};
+use ows_web::{Happened, Part, WebPage};
 use serde::Deserialize;
 use std::time::{Duration, Instant};
 
-/// How often the presenter's place is asked for. The page hears of it from the file's own room, which this client is not
-/// in.
+/// How often the presenter's place is asked for, for the client's own bars. The page hears of it from the file's room.
 const BEAT: Duration = Duration::from_secs(1);
 /// And how often whether anything is presented, for when the workspace's word of it was missed.
 const SELDOM: Duration = Duration::from_secs(15);
-
-/// What the page leaves out of an editor in a call (`modules/meet/client/meet.css`): the notes, which are for the
-/// presenter alone and stand beside the deck there, and for whoever only looks, what adds slides.
-const HIDDEN: &[&str] = &[
-    "[data-u-comp=slide-speaker-notes-display]",
-    "aside:has([data-u-comp=slide-thumbnail-item]) > header",
-];
 
 /// A slide, as its presenter needs it.
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -84,15 +76,19 @@ pub struct Presented {
     known: PresentGetOutput,
     /// The person goes where the presenter goes.
     follows: bool,
-    /// The editor is to go to the presenter's place even if it was sent there last.
-    again: bool,
+    /// How the file looks for this person alone, if they chose it.
+    dark: Option<bool>,
+    /// Where they sent the deck last from the client's controls.
+    turned: Option<place::Turned>,
+    /// The slideshow has the whole screen, and whether the window had it before.
+    whole: Option<bool>,
     deck: Vec<Slide>,
     aside: Aside,
     /// Since when the slideshow runs that the person presents, and whether they see their notes beside it.
     played: Option<Instant>,
     console: bool,
-    /// The file and whether it is only to be looked at, with its editor.
-    page: Option<((String, bool), Entity<WebPage>)>,
+    /// The stage of the page, with what is heard from it.
+    page: Option<(Entity<WebPage>, Subscription)>,
     /// Whether an agent can speak about a page at this moment. Asked once somebody could have it do so.
     narrates: Option<bool>,
     busy: bool,
@@ -120,7 +116,9 @@ impl Presented {
             hosting,
             known: PresentGetOutput::default(),
             follows: true,
-            again: false,
+            dark: None,
+            turned: None,
+            whole: None,
             deck: vec![],
             aside: Aside::Nothing,
             played: None,
@@ -148,8 +146,7 @@ impl Presented {
         self.now().is_some_and(|it| it.presenter.participant == you)
     }
 
-    /// Whether the person may open the file themselves. Who may see it only while it is presented has no editor of
-    /// their own to see it in.
+    /// Whether the person may open the file themselves, and not only see it while it is presented.
     fn may_open(&self, cx: &gpui::App) -> bool {
         let rights = self.known.effective_rights.as_ref();
         self.is_mine(cx) || rights.is_some_and(|rights| rights.access == "own")
@@ -197,7 +194,7 @@ impl Presented {
         }
         self.known = new;
         if !same {
-            (self.follows, self.again) = (true, false);
+            (self.follows, self.turned) = (true, None);
             (self.aside, self.console, self.played) = (Aside::Nothing, false, None);
             self.deck.clear();
             self.read_deck(cx);
@@ -239,54 +236,77 @@ impl Presented {
         });
     }
 
+    /// Whether a slideshow runs, which has the stage for itself.
+    pub fn plays(&self) -> bool {
+        place::plays(self.view())
+    }
     fn time_show(&mut self, cx: &mut Context<Self>) {
-        let shows = place::plays(self.view()) && self.is_mine(cx);
+        let shows = self.plays() && self.is_mine(cx);
         if shows != self.played.is_some() {
             self.played = shows.then(Instant::now);
             self.console = shows;
         }
     }
 
-    // The editor.
+    // The page's stage.
 
-    /// Has the editor show what the person is to see now.
+    fn is_dark(&self, cx: &gpui::App) -> bool {
+        self.dark.unwrap_or(cx.global::<Look>().dark)
+    }
+
+    /// Has the page show what the person is to see now.
     pub fn show(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(now) = self.now().filter(|_| self.may_open(cx)) else {
+        if self.whole.is_some() && !self.plays() {
+            self.fill(false, window, cx);
+        }
+        let Some(now) = self.now() else {
             self.page = None;
             return;
         };
-        let file = now.file.id.clone();
-        let to = place::address(&file, &now.file.kind, self.view());
-        let looks = self.only_looks().is_some() && !self.is_mine(cx);
-        let key = (file.clone(), looks);
-        if let Some((known, page)) = &self.page
-            && *known == key
-        {
-            if !self.follows {
-                return;
-            }
-            let mut to = to;
-            if std::mem::take(&mut self.again) && *page.read(cx).route() == to {
-                // An address that is there already leads nowhere: the editor goes by the file's own and back.
-                to = Route::of(["file", &file]);
-                cx.spawn(async move |this, cx| {
-                    let timer = cx.background_executor().timer(Duration::from_millis(150));
-                    timer.await;
-                    let _ = this.update(cx, |_, cx| cx.notify());
-                })
-                .detach();
-            }
+        let call = self.call(cx);
+        let to = place::stage(
+            &call,
+            now,
+            &place::Led {
+                presents: self.is_mine(cx),
+                follows: self.follows,
+                dark: self.is_dark(cx),
+                turned: self.turned.as_ref(),
+            },
+        );
+        if let Some((page, _)) = &self.page {
             return page.clone().update(cx, |page, cx| page.go(to, window, cx));
         }
-        let place = format!("file/{file}");
-        let part = Part {
-            still: looks,
-            hides: if looks { HIDDEN } else { &HIDDEN[..1] },
-            ..Part::default()
-        };
-        let page = cx.new(|cx| WebPage::within(&[&place], to, part, window, cx));
+        let place = format!("meet/present/{call}");
+        let page = cx.new(|cx| WebPage::within(&[&place], to, Part::default(), window, cx));
         cx.observe(&page, |_, _, cx| cx.notify()).detach();
-        self.page = Some((key, page));
+        let heard = cx.subscribe(&page, |this, _, happened: &Happened, cx| {
+            // Whoever goes elsewhere in the file follows no longer, and the page says so.
+            if let Happened::Moved(to) = happened
+                && this.follows != place::follows(to)
+            {
+                this.follows = !this.follows;
+                cx.notify();
+            }
+        });
+        self.page = Some((page, heard));
+        cx.notify();
+    }
+
+    /// Whether the slideshow has the whole screen now. The person can leave it by the system's own ways too.
+    pub fn is_whole(&self, window: &Window) -> bool {
+        self.whole.is_some() && window.is_fullscreen()
+    }
+    /// Gives the slideshow the whole screen, or takes it back.
+    pub fn fill(&mut self, whole: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let had = self.whole.take().unwrap_or_default();
+        let full = window.is_fullscreen();
+        if whole {
+            self.whole = Some(full);
+        }
+        if whole && !full || !whole && full && !had {
+            window.toggle_fullscreen();
+        }
         cx.notify();
     }
 
@@ -323,6 +343,12 @@ impl Presented {
             return;
         };
         let operation = place::turn(&file, &slide, plays);
+        // The page goes there at once, and the workspace tells the others.
+        self.turned = Some(place::Turned {
+            count: self.turned.take().map_or(1, |last| last.count + 1),
+            slide,
+            plays,
+        });
         let input = PresentViewInput {
             call: self.call(cx),
             file,
@@ -362,9 +388,8 @@ impl Presented {
         }
     }
 
-    fn follow(&mut self, follows: bool, cx: &mut Context<Self>) {
-        (self.follows, self.again) = (follows, follows);
-        self.read(cx);
+    fn follow(&mut self, cx: &mut Context<Self>) {
+        self.follows = true;
         cx.notify();
     }
 
