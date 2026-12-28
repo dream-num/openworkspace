@@ -222,7 +222,9 @@ pub(crate) fn chosen_language(seen: &PreferencesGetOutput) -> Option<Language> {
 pub(crate) fn clock(chosen: &PreferencesGetOutput, language: Language) -> Clock {
     let mut clock = Clock::new(language);
     let context = &chosen.context;
-    if !chosen.preferences.follow_device.value {
+    // This computer's zone holds as on the page: not where the organization settled one for everybody.
+    let settled = chosen.preferences.time_zone.locked.is_some();
+    if settled || !chosen.preferences.follow_device.value {
         clock.place(&context.time_zone);
     }
     // A region that somebody chose, for this person or for everyone, comes before the way of their language.
@@ -1367,6 +1369,23 @@ mod tests {
             atomic::{AtomicUsize, Ordering},
         },
     };
+
+    #[test]
+    fn a_zone_the_organization_settled_comes_before_this_computers() {
+        let mut chosen = PreferencesGetOutput::default();
+        chosen.context.time_zone = "Pacific/Chatham".into();
+        chosen.preferences.follow_device.value = true;
+        let zone = |chosen: &PreferencesGetOutput| {
+            let clock = clock(chosen, Language::English);
+            clock.zone.iana_name().map(str::to_owned)
+        };
+        assert_ne!(zone(&chosen).as_deref(), Some("Pacific/Chatham"));
+        chosen.preferences.time_zone.locked = Some(Default::default());
+        assert_eq!(zone(&chosen).as_deref(), Some("Pacific/Chatham"));
+        chosen.preferences.time_zone.locked = None;
+        chosen.preferences.follow_device.value = false;
+        assert_eq!(zone(&chosen).as_deref(), Some("Pacific/Chatham"));
+    }
 
     #[test]
     fn a_start_without_an_answer_asks_once_and_shows_what_was_kept() {
