@@ -18,8 +18,14 @@ fn details(look: &str, language: Language) {
     tour.pass(Duration::from_millis(800));
     tour.shot("facts");
     tour.right_click(&format!("file {file}"));
-    tour.wait("notify");
+    tour.wait("rename");
+    assert!(!tour.sees("browser") && !tour.sees("approval"));
     tour.shot("menu");
+    tour.open_level("move");
+    tour.shot("menu-organize");
+    tour.open_level("notify");
+    assert!(tour.sees("approval") && tour.sees("versions"));
+    tour.shot("menu-about");
     tour.click("notify");
     tour.wait("save");
     tour.pass(Duration::from_millis(500));

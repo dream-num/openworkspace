@@ -15,11 +15,13 @@ fn on_the_server(tour: &mut Tour, name: &str, is: impl Fn(&Value) -> bool) {
 }
 fn menu(tour: &mut Tour, file: &str, act: &str) {
     tour.right_click(&format!("file {file}"));
-    tour.wait(act);
+    tour.wait("rename");
+    tour.open_level(act);
     tour.click(act);
 }
 fn enter(tour: &mut Tour, mark: &str) {
     tour.click("place files");
+    tour.bring(&format!("file {mark}"));
     tour.click(&format!("file {mark}"));
     tour.wait("step files");
     tour.pass(SETTLE);
@@ -207,14 +209,17 @@ fn transfers(look: &str, language: Language) {
     tour.click(&format!("pause {name}"));
     tour.pass(Duration::from_millis(1500));
     tour.shot("paused");
-    // It goes on, is held once more, and is given up. To a workspace on the same machine it would be there too soon.
-    tour.click(&format!("pause {name}"));
-    tour.click(&format!("pause {name}"));
+    // It is given up where it was held, begins again, is held once more and goes on. A workspace on the same machine has
+    // it within a second, so each time it is held at once.
     tour.click(&format!("stop {name}"));
     tour.wait(&format!("again {name}"));
     tour.shot("stopped");
     assert_eq!(Person::me().file(&name), None);
     tour.click(&format!("again {name}"));
+    tour.click(&format!("pause {name}"));
+    tour.pass(Duration::from_millis(500));
+    assert!(!tour.sees(&format!("file {name}")));
+    tour.click(&format!("pause {name}"));
     for _ in 0..600 {
         if tour.sees(&format!("file {name}")) {
             break;

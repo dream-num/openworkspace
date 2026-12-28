@@ -7,12 +7,16 @@ use crate::{
     file::File,
     go,
     place::{Place, Seen},
+    refused,
     transfers::{Job, Way},
 };
 use gpui::{App, Context, SharedString, Window, div, prelude::*};
 use gpui_component::input::{InputState, SelectAll};
-use ows_api::drive::{DriveCreate, DriveCreateInput, FolderCreate, FolderCreateInput};
 use ows_api::forms::{FormCreate, FormCreateInput};
+use ows_api::{
+    Capability,
+    drive::{AccessExplain, DriveCreate, DriveCreateInput, FolderCreate, FolderCreateInput},
+};
 use ows_ui::{
     Answer, Calls, Named, Route, When, Words, Workspace, open,
     parts::{Ask, confirm, field, toast, toast_problem, toast_with},
@@ -82,7 +86,7 @@ impl Drive {
                     (Ok(()), Some(undo)) => this.say_with_undo(said, undo, window, cx),
                     (Ok(()), None) if !said.is_empty() => toast(said, window, cx),
                     (Ok(()), None) => {}
-                    (Err(error), _) => toast_problem(&error, window, cx),
+                    (Err(error), _) => refused::say(&error, window, cx),
                 }
                 this.read(cx);
             },
@@ -297,7 +301,7 @@ impl Drive {
             |this, answer, window, cx| {
                 match answer {
                     Ok(_) => this.say("drive.fileCopied", window, cx),
-                    Err(error) => toast_problem(&error, window, cx),
+                    Err(error) => refused::say(&error, window, cx),
                 }
                 this.read(cx);
             },
@@ -382,6 +386,24 @@ impl Drive {
                     Err(error) => toast_problem(&error, window, cx),
                 }
                 this.read(cx);
+            },
+        );
+    }
+
+    /// A protected file opens only in a browser that was approved for it. The page of the person's security asks for
+    /// that, and stands in the browser it is asked for.
+    pub fn ask_for_browser(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
+        let input = json!({ "id": file.id });
+        cx.work_in(
+            window,
+            move |api| api.call_value(AccessExplain::ID, &input),
+            |_, answer: Answer<Value>, window, cx| match answer {
+                Ok(explained) => {
+                    let places = protect(&explained["protection"]["places"]);
+                    let route = Route::of(["security"]).with("protect", &places);
+                    open_in_browser(&route, cx);
+                }
+                Err(error) => toast_problem(&error, window, cx),
             },
         );
     }
@@ -507,9 +529,35 @@ pub fn ask_name(
     window.on_next_frame(|window, cx| window.dispatch_action(Box::new(SelectAll), cx));
 }
 
+/// The protected places a file is in, as the page of security takes them: `drive.file:a,organization.workspace:b`.
+fn protect(places: &Value) -> String {
+    let places = places.as_array().into_iter().flatten();
+    let name = |place: &Value| {
+        Some(format!(
+            "{}:{}",
+            place["type"].as_str()?,
+            place["id"].as_str()?
+        ))
+    };
+    places.filter_map(name).collect::<Vec<_>>().join(",")
+}
+
 fn ids(files: &[File]) -> Vec<String> {
     files.iter().map(|file| file.id.clone()).collect()
 }
 fn each(ids: &[String], change: impl Fn(&str) -> Value) -> Vec<(String, Value)> {
     ids.iter().map(|id| (id.clone(), change(id))).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_page_of_security_is_told_which_places_are_protected() {
+        let places =
+            json!([{ "type": "drive.file", "id": "a" }, { "type": "drive.file", "id": "b" }]);
+        assert_eq!(protect(&places), "drive.file:a,drive.file:b");
+        assert_eq!(protect(&Value::Null), "");
+    }
 }
