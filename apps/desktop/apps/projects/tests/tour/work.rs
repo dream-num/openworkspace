@@ -132,6 +132,32 @@ fn draws_the_board() {
         }
     }
 }
+/// The views the team keeps: groups with their sums, and a board with a lane for everybody.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn draws_the_views() {
+    for (look, language) in LOOKS {
+        let name = format!("views-{}", language.tag());
+        let Some(mut tour) = at(&name, (look, language), (1880., 1000.)) else {
+            return;
+        };
+        let views = tour.names().into_iter();
+        let views = views.filter(|name| name.starts_with("view "));
+        for (at, view) in views.collect::<Vec<_>>().iter().enumerate() {
+            tour.click(view);
+            settle(&mut tour);
+            settle(&mut tour);
+            tour.shot(&format!("view-{at}"));
+            let fold = tour.names().into_iter().find(|name| {
+                name.starts_with("group ") || name.starts_with("fold ") && name.len() > 5
+            });
+            tour.click(&fold.expect("a group or a column"));
+            settle(&mut tour);
+            tour.shot(&format!("view-{at}-folded"));
+        }
+    }
+}
+
 /// The dialog of the fields, a field that is there, a new one with its kinds, and what each kind asks for.
 #[test]
 #[ignore = "needs a workspace that runs"]

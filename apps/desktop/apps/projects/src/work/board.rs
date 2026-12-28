@@ -726,7 +726,7 @@ impl Render for Board {
             div().flex().flex_col().children(head).children(columns)
         });
         let rows = rows.collect::<Vec<_>>();
-        let has_focus = self.focus.is_focused(window);
+        let has_focus = self.focus.is_focused(window) && window.last_input_was_keyboard();
         div()
             .relative()
             .w_full()
@@ -757,14 +757,10 @@ impl Render for Board {
                     .children(rows)
                     .children(empty),
             )
+            // A shadow here would fill what the columns leave free, so the ring is a line around it.
             .when(has_focus && self.at.is_none(), |board| {
-                board.rounded(px(8.)).shadow(vec![gpui::BoxShadow {
-                    color: paint.focus_ring,
-                    offset: gpui::Point::default(),
-                    blur_radius: px(0.),
-                    spread_radius: px(2.),
-                    inset: false,
-                }])
+                let ring = div().absolute().inset(px(-2.)).rounded(px(10.));
+                board.child(ring.border_2().border_color(paint.focus_ring))
             })
             .named("board")
     }
