@@ -382,6 +382,8 @@ pub fn draw_report(report: &Report, cx: &App) -> AnyElement {
     let format = badge(format, paint.primary_container, paint.on_primary_container);
     item(cx)
         .id(SharedString::from(format!("open report {}", report.id)))
+        .role(gpui::Role::Link)
+        .aria_label(report.title.clone())
         .hover(|item| item.bg(paint.surface_tonal))
         .pressed(paint.focus_ring)
         .on_click(move |_, window, cx| open_link(&link, window, cx))

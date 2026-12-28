@@ -614,8 +614,10 @@ impl Map {
         let is_one = kinds.len() == 1;
         let kinds = kinds.into_iter().map(|(kind, count)| {
             let wanted = if is_one { "" } else { kind };
+            let words = cx.text(&format!("projects.graph.{kind}"));
             row()
                 .id(kind)
+                .aria_label(format!("{words} {count}"))
                 .relative()
                 .gap(px(5.))
                 .px(px(9.))
@@ -634,7 +636,7 @@ impl Map {
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(cx.listener(move |_, _, _, cx| cx.emit(Said::Only(wanted))))
                 .child(div().size(px(9.)).rounded_full().bg(color(kind)))
-                .child(cx.text(&format!("projects.graph.{kind}")))
+                .child(words)
                 .child(div().text_color(paint.on_surface).child(count.to_string()))
                 .named(format!("only {kind}"))
         });
@@ -978,6 +980,7 @@ pub fn draw_card(group: &Group, is_on: bool, is_two: bool, cx: &App) -> gpui::St
     };
     row()
         .id(SharedString::from(item.key.clone()))
+        .aria_label(format!("{kind} {}", item.title))
         .relative()
         .w_full()
         .min_w_0()

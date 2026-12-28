@@ -288,6 +288,8 @@ impl Links {
         let shown = one.clone();
         let name = row()
             .id(SharedString::from(format!("linked {}", one.binding.id)))
+            .aria_label(item.title.clone())
+            .aria_expanded(is_open)
             .relative()
             .max_w_full()
             .min_h(px(36.))

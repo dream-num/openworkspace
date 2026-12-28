@@ -213,6 +213,8 @@ impl Render for Talk {
         });
         let name = row()
             .id("open-chat")
+            .role(gpui::Role::Link)
+            .aria_label(room.title.clone())
             .relative()
             .min_w_0()
             .gap(px(4.))
@@ -301,7 +303,7 @@ fn draw_message(room: &str, at: usize, message: &Message, me: &str, cx: &App) ->
     let is_person = sender.kind == "person";
     let is_own = is_person && sender.id == me;
     let to = Route::of(["chat", "c", room, "m", message.id.as_str()]);
-    let text = if message.text.is_empty() {
+    let text: SharedString = if message.text.is_empty() {
         cx.text("projects.summary.inChat")
     } else {
         message.text.clone().into()
@@ -315,6 +317,8 @@ fn draw_message(room: &str, at: usize, message: &Message, me: &str, cx: &App) ->
         .child(small(format!("\u{b7} {}", when(message.sent_at, cx)), false, cx).flex_none());
     let words = div()
         .id(("message", at))
+        .role(gpui::Role::Link)
+        .aria_label(text.clone())
         .pressed(paint.focus_ring)
         .px(px(12.))
         .py(px(10.))

@@ -177,11 +177,13 @@ impl Line {
             "keyboard_arrow_down"
         };
         let sign = symbol(sign).flex_none().size(px(20.));
+        let called = self.title.clone();
         let head = self
             .head(narrow, cx)
             .child(sign.text_color(paint.on_surface_variant))
             .id(name.clone())
             .role(Role::Button)
+            .aria_label(called)
             .aria_expanded(is_open)
             .relative()
             .rounded(px(8.))
@@ -226,9 +228,10 @@ pub fn lines(name: &'static str, lines: Parts, cx: &App) -> Option<Stateful<Div>
     })
 }
 
-/// A word that unfolds more of what stands around it, and what it unfolds.
+/// A word that unfolds more of what stands around it, and what it unfolds. `called` is what a screen reader says.
 pub fn more(
     name: impl Into<SharedString>,
+    called: impl Into<SharedString>,
     words: impl IntoElement,
     held: Option<Div>,
     turn: impl Fn(&mut Window, &mut App) + 'static,
@@ -246,6 +249,7 @@ pub fn more(
     let head = row()
         .id(name.clone())
         .role(Role::Button)
+        .aria_label(called)
         .aria_expanded(is_open)
         .relative()
         .max_w_full()
@@ -273,10 +277,11 @@ pub fn way(
     to: String,
     cx: &App,
 ) -> AnyElement {
-    let name = name.into();
+    let (name, words) = (name.into(), words.into());
     let link = div()
         .id(name.clone())
         .role(Role::Link)
+        .aria_label(words.clone())
         .relative()
         .min_w_0()
         .max_w_full()

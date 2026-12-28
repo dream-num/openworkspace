@@ -403,6 +403,7 @@ impl FieldForm {
             .when(!self.is_known, |shown| {
                 shown
                     .cursor_pointer()
+                    // Its name: stands with its role above.
                     .pressed(paint.focus_ring)
                     .hover(|shown| shown.bg(paint.state_hover))
                     .child(symbol("keyboard_arrow_down").size(px(18.)))

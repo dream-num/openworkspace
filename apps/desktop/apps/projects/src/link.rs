@@ -223,6 +223,8 @@ impl Offers {
             .children(under.map(|under| div().truncate().text_size(px(12.)).child(cut(under))));
         let choice = row()
             .id(SharedString::from(format!("offer {id}")))
+            .aria_label(title.clone())
+            .when(asks, |line| line.aria_toggled(on.into()))
             .relative()
             .flex_1()
             .min_w_0()

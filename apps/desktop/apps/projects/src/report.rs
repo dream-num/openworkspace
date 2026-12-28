@@ -256,6 +256,8 @@ impl Render for Draft {
             let on = self.format == format;
             column()
                 .id(format)
+                .aria_label(cx.text(label))
+                .aria_toggled(on.into())
                 .relative()
                 .flex_1()
                 .gap(px(4.))

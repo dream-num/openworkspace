@@ -536,7 +536,15 @@ impl Suggestion {
             .is_open(&name)
             .then(|| column().children(details.into_iter().map(|line| div().child(line))));
         let words = cx.text("agents.assets.details");
-        said.child(more(name.clone(), words, held, folds.turn(name), cx).relative())
+        let more = more(
+            name.clone(),
+            words.clone(),
+            words,
+            held,
+            folds.turn(name),
+            cx,
+        );
+        said.child(more.relative())
     }
 
     fn choices(&self, id: &str, ready: bool, cx: &mut Context<Self>) -> Div {

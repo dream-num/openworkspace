@@ -560,7 +560,7 @@ mod tests {
                 "traces",
             ],
         ),
-        ("projects", &["p", "policies"]),
+        ("projects", &["focus", "p", "policies", "portfolio", "team"]),
         ("tasks", &["item", "list"]),
     ];
 
@@ -582,9 +582,15 @@ mod tests {
                     place.is_empty() || places.contains(&place.trim_matches('"'))
                 });
                 // Studio's own ways, one of them by a name of its own, the page's address of a decision, which has no
-                // place of its own there either, and what an agent was asked in a conversation, which stands after the
-                // conversation's id.
-                let excepted = ["place", "SKILLS", "self.say(\"decisionId\")?", "&self.room"];
+                // place of its own there either, what an agent was asked in a conversation, which stands after the
+                // conversation's id, and the view a calendar is seen in, which it reads by the same names.
+                let excepted = [
+                    "place",
+                    "SKILLS",
+                    "self.say(\"decisionId\")?",
+                    "&self.room",
+                    "self.view.name()",
+                ];
                 if !is_known && !excepted.contains(&place) {
                     lost.insert(format!("{app}, {place} in {}", path.display()));
                 }

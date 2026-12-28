@@ -284,6 +284,8 @@ impl Communication {
             };
             row()
                 .id("show-rooms")
+                .aria_label(title.clone())
+                .aria_expanded(self.shows_rooms)
                 .relative()
                 .min_h(px(36.))
                 .justify_between()

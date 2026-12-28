@@ -250,7 +250,8 @@ pub fn track(goal: &Entity<Goal>, record: &Project, tasks: &[Item], cx: &mut App
             .rounded(px(12.))
             .text_size(px(13.))
             .when(edits, |line| {
-                line.pressed(paint.focus_ring)
+                line.aria_label(mark.title.clone())
+                    .pressed(paint.focus_ring)
                     .hover(|line| line.bg(paint.surface_hover))
                     .on_click(move |_, window, cx| milestone(&goal, Some(mark.clone()), window, cx))
             })

@@ -263,7 +263,8 @@ impl Materials {
         let face = match view {
             Some((_, view)) => {
                 let of = binding.clone();
-                face.hover(|face| face.border_color(paint.primary))
+                face.aria_label(name.clone())
+                    .hover(|face| face.border_color(paint.primary))
                     .pressed(paint.focus_ring)
                     .on_click(move |_, window, cx| view.open(&of, window, cx))
             }

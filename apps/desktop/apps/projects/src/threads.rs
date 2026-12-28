@@ -443,6 +443,8 @@ impl Render for Threads {
             let of = thread.clone();
             let line = row()
                 .id(("thread", at))
+                .aria_label(name.clone())
+                .aria_expanded(shown.is_some())
                 .relative()
                 .min_h(px(28.))
                 .gap(px(8.))

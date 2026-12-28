@@ -285,7 +285,7 @@ impl Calendar {
             .flex_none()
             .tip(cx.text("calendar.project.personalHint"))
             .child(pointed(own, "own-calendar"));
-        let there = Route::of(["calendar", view, &self.date.to_string()]);
+        let there = Route::of(["calendar", self.view.name(), &self.date.to_string()]);
         let there = there.with("projectCalendar", self.only.as_deref().unwrap_or_default());
         let whole = small_button("whole-calendar")
             .ghost()

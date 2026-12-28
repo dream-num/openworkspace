@@ -367,6 +367,7 @@ fn list(day: Date, all: Vec<Item>, opens: Opens, window: &mut Window, cx: &mut A
             let (opens, shown) = (opens.clone(), item.clone());
             entry(item, day, cx)
                 .id(SharedString::from(item.key()))
+                .aria_label(item.title.clone())
                 .relative()
                 .flex_none()
                 .px(px(14.))

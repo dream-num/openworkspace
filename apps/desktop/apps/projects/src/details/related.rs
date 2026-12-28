@@ -299,6 +299,7 @@ impl Related {
             };
             row()
                 .id(SharedString::from(format!("about {}", item.key())))
+                .aria_label(item.title.clone())
                 .relative()
                 .min_h(px(40.))
                 .gap(px(8.))

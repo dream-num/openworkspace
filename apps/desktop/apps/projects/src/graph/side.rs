@@ -126,6 +126,7 @@ impl Graph {
                     "tie {} {} {}",
                     tie.from, tie.to, tie.kind
                 )))
+                .aria_label(format!("{kind} {}", path.title))
                 .relative()
                 .flex_1()
                 .min_w_0()

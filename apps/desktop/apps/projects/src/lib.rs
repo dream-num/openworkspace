@@ -394,18 +394,22 @@ impl Projects {
         let own = matches!(shown, Some(Shown::Focus(None, _)));
         let several = matches!(shown, Some(Shown::Portfolio(_)));
         let more = [
-            ("focus", "checklist", "projects.pulse.focus", own),
             (
-                "portfolio",
-                "folder_copy",
+                ("focus", "checklist"),
+                "projects.pulse.focus",
+                own,
+                Route::of(["projects", "focus"]),
+            ),
+            (
+                ("portfolio", "folder_copy"),
                 "projects.updates.portfolio",
                 several,
+                Route::of(["projects", "portfolio"]),
             ),
         ];
-        let more = more.map(|(id, icon, label, here)| {
-            let to = Route::of(["projects", id]);
-            self.draw_entry((id, icon), cx.text(label), here, to, cx)
-                .named(format!("my-{id}"))
+        let more = more.map(|(entry, label, here, to)| {
+            self.draw_entry(entry, cx.text(label), here, to, cx)
+                .named(format!("my-{}", entry.0))
         });
         side(cx)
             .child(side_head(

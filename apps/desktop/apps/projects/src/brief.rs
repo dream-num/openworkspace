@@ -255,6 +255,8 @@ impl Brief {
         let body = |at: usize, words: SharedString| {
             div()
                 .id(("brief", at))
+                .role(gpui::Role::Link)
+                .aria_label(words.clone())
                 .pressed(paint.focus_ring)
                 .rounded(px(6.))
                 .hover(|line| line.text_color(paint.primary).underline())
@@ -316,6 +318,8 @@ impl Brief {
                             .child(
                                 div()
                                     .id(("earlier", at))
+                                    .role(gpui::Role::Link)
+                                    .aria_label(plain(&evidence.text))
                                     .pressed(paint.focus_ring)
                                     .child(plain(&evidence.text))
                                     .on_click(move |_, window, cx| open_link(&link, window, cx)),

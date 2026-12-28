@@ -490,8 +490,11 @@ impl Discussion {
         let paint = cx.paint();
         let to = conversation(&place.room, place.root.as_deref(), None);
         let words = cx.text("projects.communication.openChat");
+        let words = format!("{} \u{b7} {words}", room.name);
         let door = row()
             .id("task-room")
+            .role(gpui::Role::Link)
+            .aria_label(words.clone())
             .relative()
             .gap(px(6.))
             .min_w_0()
@@ -501,12 +504,7 @@ impl Discussion {
             .pressed(paint.focus_ring)
             .on_click(move |_, window, cx| leave(&to, window, cx))
             .child(symbol("forum").size(px(16.)).flex_none())
-            .child(
-                div()
-                    .min_w_0()
-                    .truncate()
-                    .child(cut(format!("{} \u{b7} {words}", room.name))),
-            )
+            .child(div().min_w_0().truncate().child(cut(words)))
             .named("task-room");
         let (may_edit, sent) = (goal.editable(), self.is_submitted(goal, cx));
         let thread = place.root.as_ref().map(|root| match &self.thread {

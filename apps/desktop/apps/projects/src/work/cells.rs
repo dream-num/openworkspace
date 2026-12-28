@@ -357,11 +357,13 @@ pub fn pressable(
         // A table is one stop of the keyboard, which moves in it with the arrows.
         Look::Table => press.w_full().h(px(30.)).px(px(5.)).text_size(px(13.)),
         Look::Card => press
+            // Its name: stands with its role above.
             .pressed(paint.focus_ring)
             .gap(px(6.))
             .text_size(px(12.))
             .rounded(px(6.)),
         Look::Detail => press
+            // Its name: stands with its role above.
             .pressed(paint.focus_ring)
             .w_full()
             .min_h(px(30.))

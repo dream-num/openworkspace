@@ -24,6 +24,7 @@ impl Graph {
         ];
         let views = views.map(|(list, id, label)| {
             pill(id, self.list == list, cx)
+                .aria_label(cx.text(label))
                 .h(px(32.))
                 .px(px(14.))
                 .text_size(px(13.))
@@ -174,6 +175,7 @@ impl Graph {
         ];
         let modes = modes.map(|(mode, id, label)| {
             pill(id, self.mode == mode, cx)
+                .aria_label(cx.text(label))
                 .h(px(32.))
                 .px(px(14.))
                 .text_size(px(13.))
@@ -267,8 +269,15 @@ impl Graph {
             let count = cx.text_with("projects.graph.edgeCount", &[("count", one.count.into())]);
             let id = SharedString::from(format!("{} {} {}", one.from, one.kind, one.to));
             let kind = one.kind;
+            let called = format!(
+                "{} {} {} {count}",
+                words(one.from),
+                words(kind),
+                words(one.to)
+            );
             row()
                 .id(id.clone())
+                .aria_label(called)
                 .relative()
                 .flex_none()
                 .gap(px(6.))

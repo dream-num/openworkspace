@@ -83,6 +83,7 @@ impl Requests {
         let (goal, shown) = (self.goal.clone(), one.clone());
         let name = div()
             .id(SharedString::from(one.binding.id.clone()))
+            .aria_label(request.title.clone())
             .relative()
             .max_w_full()
             .ml(px(-8.))
@@ -175,6 +176,7 @@ impl Render for Requests {
             let count = asked.ready().map(|_| count.to_string());
             let words = cx.text(&format!("projects.approval.filter.{which}"));
             pill(which, self.filter == which, cx)
+                .aria_label(words.clone())
                 .when(is_narrow, |pill| {
                     pill.flex_1().px(px(6.)).text_size(px(13.)).gap(px(4.))
                 })

@@ -131,6 +131,7 @@ pub fn pill(id: impl Into<ElementId>, on: bool, cx: &App) -> Stateful<Div> {
         .font_weight(MEDIUM)
         .whitespace_nowrap()
         .aria_selected(on)
+        // Its name: who calls this gives it.
         .pressed(paint.focus_ring)
         .text_color(if on {
             paint.primary
@@ -252,7 +253,7 @@ pub fn line(
     to: Option<Route>,
     cx: &App,
 ) -> AnyElement {
-    let paint = cx.paint();
+    let (paint, title) = (cx.paint(), title.into());
     let line = row()
         .id(SharedString::from(name.clone()))
         .relative()
@@ -275,12 +276,14 @@ pub fn line(
             column()
                 .flex_1()
                 .min_w_0()
-                .child(div().truncate().child(ows_ui::cut::cut(title.into())))
+                .child(div().truncate().child(ows_ui::cut::cut(title.clone())))
                 .children(under),
         )
         .children(end.map(|end| row().flex_none().gap(px(6.)).child(end)));
     let line = match to {
         Some(to) => line
+            .role(gpui::Role::Link)
+            .aria_label(title)
             .pressed(paint.focus_ring)
             .hover(|line| line.bg(paint.state_hover))
             .on_click(move |_, window: &mut Window, cx: &mut App| open(to.clone(), window, cx)),
@@ -324,9 +327,11 @@ pub fn way(
     to: Route,
     cx: &App,
 ) -> Stateful<Div> {
-    let paint = cx.paint();
+    let (paint, words) = (cx.paint(), words.into());
     div()
         .id(id)
+        .role(gpui::Role::Link)
+        .aria_label(words.clone())
         .relative()
         .min_w_0()
         .rounded(px(4.))
@@ -334,7 +339,7 @@ pub fn way(
         .hover(|way| way.underline())
         .pressed(paint.focus_ring)
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
-        .child(words.into())
+        .child(words)
 }
 /// A day with its year and the time, as the page writes when something is due.
 pub fn on_day(at: i64, cx: &App) -> SharedString {

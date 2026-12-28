@@ -110,6 +110,7 @@ pub fn draw(draft: &Value, names: &Names, folds: &impl Folds, cx: &App) -> Div {
         );
     let routes = cases.iter().enumerate().map(|(at, case)| {
         let words = conditions(&draft["approvalRoute"], at, names);
+        let called = words.join(", ");
         let words = row()
             .flex_1()
             .min_w_0()
@@ -133,7 +134,14 @@ pub fn draw(draft: &Value, names: &Names, folds: &impl Folds, cx: &App) -> Div {
             .when(at > 0, |route| {
                 route.border_t_1().border_color(paint.outline_variant)
             })
-            .child(more(fold.clone(), words, example, folds.turn(fold), cx))
+            .child(more(
+                fold.clone(),
+                called,
+                words,
+                example,
+                folds.turn(fold),
+                cx,
+            ))
             .child(path(case, at, cx))
     });
     let checked = preview["policyCheck"]["beforeEverySubmission"] == true;
@@ -260,7 +268,15 @@ fn evidence(draft: &Value, folds: &impl Folds, cx: &App) -> Option<Div> {
         });
         row().flex_wrap().gap(px(8.)).children(links)
     });
-    Some(more(fold.clone(), words, held, folds.turn(fold), cx).relative())
+    let more = more(
+        fold.clone(),
+        words.clone(),
+        words,
+        held,
+        folds.turn(fold),
+        cx,
+    );
+    Some(more.relative())
 }
 
 #[cfg(test)]

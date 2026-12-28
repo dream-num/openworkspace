@@ -481,6 +481,7 @@ impl Gantt {
         let hint = self.hint(line, warned.as_ref(), cx);
         let title = div()
             .id(SharedString::from(format!("named {key}")))
+            .aria_label(item.title.clone())
             .relative()
             .max_w_full()
             .rounded(px(3.))

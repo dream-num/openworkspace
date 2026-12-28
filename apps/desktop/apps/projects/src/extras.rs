@@ -268,6 +268,7 @@ impl Extras {
         let find = find.clone();
         row()
             .id(SharedString::from(name.clone()))
+            .aria_label(title.clone())
             .relative()
             .gap(px(8.))
             .flex_none()

@@ -190,6 +190,8 @@ impl Overview {
                 let to = next.to;
                 let link = column()
                     .id("next-up")
+                    .role(gpui::Role::Link)
+                    .aria_label(next.title.clone())
                     .relative()
                     .rounded(px(8.))
                     .hover(|link| link.text_color(paint.primary))

@@ -166,6 +166,7 @@ impl Overview {
             .when(count == 0, |none| none.text_color(paint.on_surface_variant))
             .when(count > 0 || is_on, |one| {
                 one.hover(|one| one.bg(ground))
+                    // Its name: stands with its role above.
                     .pressed(paint.focus_ring)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.state = Some(state).filter(|state| this.state != Some(*state));
