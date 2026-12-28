@@ -1,7 +1,7 @@
 //! The buttons that lead to another app: the assistant, Mail, Flows, Approvals, Calendar, Tasks, Chat and Drive. Each is
 //! seen where it stands, and the place it leads to is read from what the browser was handed.
 
-use crate::common::*;
+use crate::{common::*, seed::policies};
 use gpui::{App, ClipboardItem};
 
 fn copied(cx: &mut App) -> Option<String> {
@@ -51,6 +51,12 @@ fn leads_to_other_apps() {
         };
         quay(&mut tour);
         press(&mut tour, "project overview", "ties Permits, first round");
+        tour.wait("project graph");
+        settle(&mut tour);
+        // Without room beside the list, what is known of it opens on a press.
+        if !tour.sees("evidence") {
+            tour.click("connection Permits, first round");
+        }
         tour.wait("evidence");
         settle(&mut tour);
         tour.shot("event");
@@ -79,10 +85,12 @@ fn leads_to_other_apps() {
         led(&mut tour, "#/approvals");
         section(&mut tour, "progress");
         tour.click("open Ask for the permits");
-        opens(&mut tour, "task-open");
-        tour.click("task-open");
+        actions(&mut tour);
+        press(&mut tour, "details", "task-open");
         led(&mut tour, "#/tasks/item/");
-        tour.click("view-month");
+        tour.keys("escape");
+        settle(&mut tour);
+        layout(&mut tour, "calendar");
         tour.wait("month");
         tour.click("in-calendar");
         led(&mut tour, "#/calendar?projectCalendar=");
@@ -111,6 +119,7 @@ fn copies_the_link() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn opens_the_file_of_a_policy() {
+    policies();
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("projects-policy-file", look, language) else {
             return;

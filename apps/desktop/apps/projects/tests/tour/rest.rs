@@ -11,23 +11,23 @@ fn steers_the_schedule() {
         };
         atlas(&mut tour);
         section(&mut tour, "progress");
-        tour.click("find-item");
+        tour.click("search-work");
         tour.write("launch");
         settle(&mut tour);
         tour.shot("found");
         tour.keys("cmd-a backspace");
         settle(&mut tour);
         tour.click("open Write the launch page");
-        opens(&mut tour, "task-connections");
+        actions(&mut tour);
         tour.shot("task");
-        tour.click("task-connections");
+        press(&mut tour, "details", "task-connections");
         tour.wait("evidence");
         settle(&mut tour);
         tour.shot("connections");
         close_evidence(&mut tour);
 
         section(&mut tour, "progress");
-        tour.click("view-gantt");
+        layout(&mut tour, "gantt");
         tour.wait("timeline");
         settle(&mut tour);
         tour.click("zoom-out");

@@ -16,10 +16,19 @@ pub struct Own {
     space: String,
     room: Option<String>,
     events: RefCell<Vec<String>>,
+    /// It is there for the next walk too.
+    stays: bool,
 }
 impl Own {
     pub fn new(words: &str) -> Self {
-        let (api, title) = (workspace(), of_now(words));
+        Self::called(of_now(words), false)
+    }
+    /// One that stays, by the name it is looked for with.
+    pub fn kept(title: &str) -> Self {
+        Self::called(title.to_owned(), true)
+    }
+    fn called(title: String, stays: bool) -> Self {
+        let api = workspace();
         let made = api.call_value("projects.project.create", &json!({ "title": title }));
         let made = made.expect("a project");
         let text = |name: &str| made[name].as_str().unwrap_or_default().to_owned();
@@ -30,6 +39,7 @@ impl Own {
             title,
             room: None,
             events: RefCell::default(),
+            stays,
             api,
         }
     }
@@ -45,11 +55,7 @@ impl Own {
         let input = json!({ "kind": "space", "people": [], "name": name });
         let room = self.call("chat.conversation.create", &input);
         let id = room["id"].as_str().expect("a room").to_owned();
-        let resource = json!({ "workspace": self.space, "type": "chat.conversation", "id": id });
-        let input = json!({
-            "projectId": self.id, "resource": resource, "bindingRole": "chat_space",
-        });
-        self.call("projects.project.bind", &input);
+        self.link("chat.conversation", &json!(id), "chat_space", json!({}));
         self.room = Some(id.clone());
         id
     }
@@ -73,12 +79,17 @@ impl Own {
         let made = self.call("calendar.event.create", &input);
         let id = made["id"].as_str().expect("an event").to_owned();
         self.events.borrow_mut().push(id.clone());
-        let resource = json!({ "workspace": self.space, "type": "calendar.event", "id": id });
-        let input = json!({
-            "projectId": self.id, "resource": resource, "bindingRole": "supporting",
-        });
-        self.call("projects.project.bind", &input);
+        self.link("calendar.event", &json!(id), "supporting", json!({}));
         id
+    }
+    /// Links it to something, with what else is known of the link.
+    pub fn link(&self, kind: &str, id: &Value, role: &str, more: Value) {
+        let resource = json!({ "workspace": self.space, "type": kind, "id": id });
+        let mut input = json!({ "projectId": self.id, "resource": resource, "bindingRole": role });
+        for (name, value) in more.as_object().into_iter().flatten() {
+            input[name] = value.clone();
+        }
+        self.call("projects.project.bind", &input);
     }
     /// Changes the plan as it is now.
     pub fn plan(&self, change: impl FnOnce(&mut Value)) {
@@ -97,6 +108,10 @@ impl Own {
 /// It goes when the walk ends, also when that fails on the way.
 impl Drop for Own {
     fn drop(&mut self) {
+        // What was not made to its end is made again by the next walk.
+        if self.stays && !std::thread::panicking() {
+            return;
+        }
         for event in self.events.borrow().iter() {
             let input = json!({ "event": event });
             if let Err(error) = self.api.call_value("calendar.event.delete", &input) {

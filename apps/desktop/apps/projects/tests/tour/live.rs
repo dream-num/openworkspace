@@ -11,7 +11,7 @@ fn follows_what_happens_meanwhile() {
         let Some(mut tour) = begin("projects-live", look, language) else {
             return;
         };
-        tour.wait("project Atlas launch");
+        tour.wait("begin-project");
         tour.click("find-project");
         let title = of_now("Tour from afar");
         tour.write("tour from afar");

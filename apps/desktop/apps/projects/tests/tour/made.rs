@@ -147,6 +147,7 @@ fn writes_a_report_and_a_review() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn reads_the_policies() {
+    crate::seed::policies();
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("projects-policies", look, language) else {
             return;

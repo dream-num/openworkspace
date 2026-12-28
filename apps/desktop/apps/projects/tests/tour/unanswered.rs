@@ -14,13 +14,13 @@ fn says_that_nothing_answers() {
         };
         cut(&mut tour, &relay);
         tour.click("card projects");
-        again(&mut tour, &relay, "list", "project Atlas launch");
+        again(&mut tour, &relay, "list", "project Atlas opening");
         // What the app asks for as it opens comes by itself.
         tour.wait("new-project");
         tour.wait("my-policies");
 
         cut(&mut tour, &relay);
-        tour.click("project Atlas launch");
+        tour.click("project Atlas opening");
         tour.wait("retry");
         settle(&mut tour);
         tour.shot("project");

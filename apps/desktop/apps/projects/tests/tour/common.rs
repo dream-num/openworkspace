@@ -6,6 +6,8 @@ use ows_ui::{Language, Route, tour::Tour};
 use serde_json::{Value, json};
 use std::time::Duration;
 
+use crate::seed;
+
 pub const LOOKS: [(&str, Language); 2] = [
     ("clear:light", Language::Chinese),
     ("slack.emerald:dark", Language::English),
@@ -23,6 +25,16 @@ pub fn begin(name: &str, look: &str, language: Language) -> Option<Tour> {
     tour.wait("card projects");
     tour.click("card projects");
     tour.wait("scope all");
+    Some(tour)
+}
+/// The same with Calendar, whose days and form a project has then instead of a month of its own.
+pub fn begin_with_days(name: &str, look: &str, language: Language) -> Option<Tour> {
+    let entries = vec![ows_projects::entry(), ows_calendar::entry()];
+    let mut tour = tour(name, look, language, (1360., 900.), entries)?;
+    tour.wait("app all");
+    go(&mut tour, Route::of(["projects"]));
+    tour.wait("scope all");
+    settle(&mut tour);
     Some(tour)
 }
 /// Opens the client on a way to the workspace that the walk cuts and mends, at the card of the app.
@@ -123,7 +135,8 @@ pub fn project(tour: &mut Tour, title: &str) {
 }
 /// Opens the project the walks are made in.
 pub fn atlas(tour: &mut Tour) {
-    project(tour, "Atlas launch");
+    seed::atlas();
+    project(tour, "Atlas opening");
 }
 /// Opens the project that has what few projects have: an earlier one with a flow, a task that is talked about in three
 /// meetings, a day with more than a month shows, and a chat with news a model may sum up.
@@ -133,6 +146,7 @@ pub fn quay(tour: &mut Tour) {
         { "index": 0, "kind": "progress", "text": "The signs are ready a day early." },
     ] });
     answers("harbor office", [json!({ "text": news.to_string() })]);
+    seed::quay();
     project(tour, "Quay opening");
     // What the overview asks for comes piece by piece, and each piece moves what stands below it.
     for _ in 0..10 {
@@ -155,6 +169,19 @@ pub fn section(tour: &mut Tour, name: &str) {
     settle(tour);
 }
 
+/// Shows what else can be done with the task that is open: its page, its connections and its meetings.
+pub fn actions(tour: &mut Tour) {
+    opens(tour, "task-actions");
+    press(tour, "details", "task-actions");
+    settle(tour);
+}
+/// Lays the open project's work out in another way.
+pub fn layout(tour: &mut Tour, name: &str) {
+    tour.click("open-view");
+    settle(tour);
+    tour.click(&format!("layout {name}"));
+    settle(tour);
+}
 /// Shows the chats and meetings of a project, which fold into one line where there is no room beside the talk.
 pub fn show_rooms(tour: &mut Tour) {
     if tour.sees("show-rooms") && !tour.sees("link-chat") {

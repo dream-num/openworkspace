@@ -1,5 +1,4 @@
-//! What a plan holds besides its tasks: milestones made on the way, connections drawn on the timeline, events made on
-//! a day of the month, and the people who take part.
+//! What a plan holds besides its tasks: milestones made on the way, connections drawn on the timeline, and the people who take part.
 
 use ows_ui::Language;
 
@@ -51,7 +50,7 @@ fn draws_a_plan() {
         tour.wait("open Thank everyone");
         settle(&mut tour);
 
-        tour.click("view-gantt");
+        layout(&mut tour, "gantt");
         tour.wait("bar Sign the contract");
         settle(&mut tour);
         let from = tour.wait("line from Agree on the price").center();
@@ -63,10 +62,7 @@ fn draws_a_plan() {
         tour.click("unscheduled");
         settle(&mut tour);
         tour.shot("unscheduled");
-        if tour.sees("view-list") {
-            tour.click("view-list");
-            settle(&mut tour);
-        }
+        layout(&mut tour, "list");
         if !tour.sees("milestone Signed") {
             tour.click("plan-overview");
             settle(&mut tour);
@@ -113,17 +109,6 @@ fn draws_a_plan() {
         settle(&mut tour);
         tour.shot("removed");
 
-        // A double click on a day of the month begins an event there.
-        tour.click("view-month");
-        settle(&mut tour);
-        let shown = tour.names();
-        let day = shown.iter().filter(|name| name.starts_with("month day "));
-        let day = day.clone().nth(17).expect("a day of the month").clone();
-        tour.double_click(&day);
-        opens(&mut tour, "event-title");
-        tour.shot("day");
-        tour.keys("escape");
-        tour.wait_gone("event-title");
         act(&mut tour, "archive-project");
         agree(&mut tour);
         tour.wait_gone("confirm");
@@ -138,6 +123,7 @@ fn searches_a_long_plan() {
         let Some(mut tour) = begin("projects-waits", look, language) else {
             return;
         };
+        crate::seed::road();
         project(&mut tour, "Long road");
         section(&mut tour, "progress");
         tour.wait("open Mile 01");
@@ -159,12 +145,17 @@ fn searches_a_long_plan() {
         tour.click("open Mile 01");
         opens(&mut tour, "extra-marks");
         tour.click("extra-marks");
-        opens(&mut tour, "find-mark");
+        settle(&mut tour);
+        press(&mut tour, "details", "find-mark");
+        tour.write("inn 03");
+        settle(&mut tour);
         tour.click("mark Inn 03");
-        tour.click("find-mark");
+        settle(&mut tour);
+        press(&mut tour, "details", "find-mark");
+        tour.keys("cmd-a");
         tour.write("inn 11");
         tour.wait_gone("mark Inn 04");
-        assert!(tour.sees("mark Inn 03") && tour.sees("mark Inn 11"));
+        reach(&mut tour, "details", "mark Inn 11");
         settle(&mut tour);
         tour.shot("milestones");
         tour.keys("escape");
@@ -199,8 +190,10 @@ fn changes_who_takes_part() {
         tour.shot("groups");
         tour.keys("escape");
         settle(&mut tour);
-        section(&mut tour, "communication");
-        tour.click("meet-now");
+        section(&mut tour, "progress");
+        tour.click("create");
+        settle(&mut tour);
+        tour.click("create-meeting");
         opens(&mut tour, "room-title");
         tour.click("invite-all");
         settle(&mut tour);

@@ -85,7 +85,7 @@ fn beside(tour: &mut Tour) {
 
     // A schedule may have the whole window, and gives the projects their room back.
     section(tour, "progress");
-    press(tour, "project progress", "view-gantt");
+    layout(tour, "gantt");
     tour.wait("timeline");
     press(tour, "project progress", "wide");
     tour.wait_gone(&two);
@@ -162,14 +162,12 @@ fn stands_beside_the_projects() {
 
 /// A schedule as a chart and as a calendar, and then as a list again.
 fn each_view(tour: &mut Tour, size: &str) {
-    for view in ["view-gantt", "view-month"] {
-        tour.click(view);
-        settle(tour);
+    for view in ["gantt", "calendar"] {
+        layout(tour, view);
         settle(tour);
         tour.shot(&format!("{size}-{view}"));
     }
-    tour.click("view-list");
-    settle(tour);
+    layout(tour, "list");
 }
 
 /// The parts of a project that hold tables, plans and a map, in the least room they get and in the most. It opens the

@@ -52,6 +52,7 @@ fn takes_a_request_out_again() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn asks_a_policy_of_a_day() {
+    crate::seed::policies();
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("projects-day", look, language) else {
             return;
@@ -81,9 +82,9 @@ fn meets_about_a_task() {
         for (button, shot) in [("task-schedule-meeting", "later"), ("task-meet", "now")] {
             section(&mut tour, "progress");
             press(&mut tour, "project progress", "open Write the launch page");
-            opens(&mut tour, "task-connections");
+            actions(&mut tour);
             tour.click(button);
-            tour.wait_gone("task-connections");
+            tour.wait_gone("details");
             opens(&mut tour, "confirm");
             tour.shot(shot);
             tour.keys("escape");

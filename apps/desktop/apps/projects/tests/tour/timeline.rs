@@ -6,13 +6,6 @@ use serde_json::{Value, json};
 
 use crate::{common::*, own::Own};
 
-/// Lays the open project's work out in another way.
-fn layout(tour: &mut Tour, name: &str) {
-    tour.click("open-view");
-    settle(tour);
-    tour.click(&format!("layout {name}"));
-    settle(tour);
-}
 fn today() -> Date {
     let zone = jiff::tz::TimeZone::get("Asia/Shanghai").expect("a zone");
     jiff::Timestamp::now().to_zoned_datetime(zone).date()

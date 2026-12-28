@@ -85,7 +85,7 @@ fn begins_and_ends_a_project() {
 #[ignore = "needs a workspace that runs"]
 fn plans_the_work() {
     for (look, language) in LOOKS {
-        let Some(mut tour) = begin("projects-work", look, language) else {
+        let Some(mut tour) = begin_with_days("projects-work", look, language) else {
             return;
         };
         tour.wait("begin-project");
@@ -124,12 +124,10 @@ fn plans_the_work() {
         settle(&mut tour);
         tour.click("create-event");
         opens(&mut tour, "event-title");
-        tour.click("event-title");
         tour.write("Look at the proof");
         tour.shot("event");
-        tour.click("confirm");
-        tour.wait_gone("confirm");
-        tour.wait("open Look at the proof");
+        tour.click("save");
+        tour.wait_gone("event-title");
         settle(&mut tour);
 
         tour.click("plan-overview");
@@ -169,19 +167,20 @@ fn plans_the_work() {
         tour.keys("escape");
         settle(&mut tour);
 
-        tour.click("view-gantt");
+        layout(&mut tour, "gantt");
         tour.wait("bar Print the text");
         settle(&mut tour);
         let bar = tour.wait("bar Print the text");
-        let onto = gpui::point(bar.center().x + gpui::px(130.), bar.center().y);
+        let onto = gpui::point(bar.center().x + gpui::px(52.), bar.center().y);
         tour.drag_between(bar.center(), onto, |tour| tour.shot("drag"));
         settle(&mut tour);
         settle(&mut tour);
         tour.shot("moved");
-        tour.click("view-month");
-        tour.wait("in the month Look at the proof");
+        layout(&mut tour, "calendar");
+        // The event may lie at an hour that is not in sight: `calendar.rs` walks through the days.
+        tour.wait("whole-calendar");
         settle(&mut tour);
-        tour.shot("month");
+        tour.shot("days");
         act(&mut tour, "archive-project");
         agree(&mut tour);
         tour.wait_gone("confirm");

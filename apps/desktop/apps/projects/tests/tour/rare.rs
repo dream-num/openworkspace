@@ -58,7 +58,7 @@ fn looks_through_a_month() {
         };
         quay(&mut tour);
         section(&mut tour, "progress");
-        tour.click("view-month");
+        layout(&mut tour, "calendar");
         tour.wait("month");
         settle(&mut tour);
         // The day may stand in the next month, for it was some days ahead when it was made.
@@ -72,10 +72,10 @@ fn looks_through_a_month() {
         opens(&mut tour, "that day Order the ribbon");
         tour.shot("day");
         tour.click("that day Test the lights");
-        opens(&mut tour, "task-open");
+        actions(&mut tour);
         tour.shot("task");
         tour.keys("escape");
-        tour.wait_gone("task-open");
+        tour.wait_gone("details");
         for _ in 0..2 {
             tour.click("month-after");
             settle(&mut tour);
@@ -97,15 +97,15 @@ fn meets_often_about_a_task() {
         quay(&mut tour);
         section(&mut tour, "progress");
         tour.click("open Ask for the permits");
-        opens(&mut tour, "more-meetings");
+        actions(&mut tour);
         tour.shot("next");
-        tour.click("more-meetings");
+        press(&mut tour, "details", "more-meetings");
         tour.wait("about Permits, second round");
         settle(&mut tour);
         tour.shot("all");
         tour.click("about Permits, second round");
         led(&mut tour, "&event=");
-        tour.wait_gone("more-meetings");
+        tour.wait_gone("details");
     }
 }
 
@@ -116,22 +116,19 @@ fn turns_pages() {
         let Some(mut tour) = begin("projects-pages", look, language) else {
             return;
         };
+        crate::seed::spring();
         project(&mut tour, "Spring fair");
         section(&mut tour, "progress");
         tour.wait("open Stand 01");
-        press(&mut tour, "project progress", "page-after");
-        settle(&mut tour);
         reach(&mut tour, "project progress", "open Stand 56");
         tour.shot("second");
-        press(&mut tour, "project progress", "page-before");
-        settle(&mut tour);
         press(&mut tour, "project progress", "sources");
         settle(&mut tour);
         press(&mut tour, "project progress", "sources-next");
         settle(&mut tour);
         tour.shot("sources");
 
-        tour.click("view-gantt");
+        layout(&mut tour, "gantt");
         tour.wait("timeline");
         settle(&mut tour);
         for _ in 0..3 {
@@ -146,9 +143,9 @@ fn turns_pages() {
         settle(&mut tour);
         tour.shot("found");
         tour.click(&far.replacen("seek", "timed", 1));
-        opens(&mut tour, "task-open");
+        actions(&mut tour);
         tour.keys("escape");
-        tour.wait_gone("task-open");
+        tour.wait_gone("details");
 
         // A tangle is told in sums first.
         map(&mut tour);
@@ -193,6 +190,7 @@ fn begins_from_an_earlier_project() {
         let Some(mut tour) = begin("projects-learn", look, language) else {
             return;
         };
+        crate::seed::quay();
         let title = of_now("Tour learn");
         tour.wait("begin-project");
         tour.click("begin-project");
@@ -301,30 +299,12 @@ fn reads_what_was_known_on_a_day() {
 
 #[test]
 #[ignore = "needs a workspace that runs"]
-fn invites_some() {
+fn asks_a_group() {
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("projects-invite", look, language) else {
             return;
         };
         atlas(&mut tour);
-        section(&mut tour, "progress");
-        tour.click("create");
-        settle(&mut tour);
-        tour.click("create-event");
-        opens(&mut tour, "event-title");
-        tour.click("event-title");
-        tour.write("Nothing is made of this");
-        let person = first(&mut tour, "invite Grace");
-        tour.click(&person);
-        tour.click("event-meets");
-        settle(&mut tour);
-        tour.shot("event");
-        tour.keys("escape");
-        settle(&mut tour);
-        if tour.sees("confirm") {
-            tour.click("confirm");
-            settle(&mut tour);
-        }
         section(&mut tour, "people");
         tour.click("make-group");
         opens(&mut tour, "group-name");
