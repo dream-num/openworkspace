@@ -47,12 +47,14 @@ import {
   MicOff,
   Minus,
   Monitor,
+  Paperclip,
   Pencil,
   PhoneOff,
   PictureInPicture,
   ScreenRecord,
   ScreenShare,
   Search,
+  Send,
   Settings,
   ShieldCheck,
   SwitchCamera,
@@ -3094,8 +3096,14 @@ function Chat({ call, workspaceChat }: { call: string; workspaceChat: boolean })
         />
       )}
       <form className="mm-send" onSubmit={send}>
-        <button type="button" disabled={sending || files.length >= 20} onClick={() => setPicking(true)}>
-          {t("meet.attach")}
+        <button
+          type="button"
+          disabled={sending || files.length >= 20}
+          onClick={() => setPicking(true)}
+          aria-label={t("meet.attach")}
+          title={t("meet.attach")}
+        >
+          <Paperclip size={20} />
         </button>
         <input
           disabled={sending}
@@ -3111,7 +3119,7 @@ function Chat({ call, workspaceChat }: { call: string; workspaceChat: boolean })
           aria-label={t("meet.chat.send")}
           title={t("meet.chat.send")}
         >
-          {t("meet.chat.send")}
+          <Send size={20} />
         </button>
       </form>
     </div>

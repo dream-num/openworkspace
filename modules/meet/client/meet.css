@@ -2696,12 +2696,14 @@
   position: sticky;
   bottom: 0;
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  align-items: center;
   padding-top: 8px;
   background: var(--ow-color-surface);
 }
 .mm-send input {
   flex: 1;
+  min-width: 0;
   height: var(--ow-control-height-48);
   padding: 0 16px;
   border: 0;
@@ -2711,10 +2713,18 @@
   outline: 0;
 }
 .mm-send button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ow-control-height-40);
+  height: var(--ow-control-height-40);
   border: 0;
+  border-radius: var(--ow-radius-full);
   background: transparent;
   color: var(--ow-color-primary);
-  font-weight: var(--ow-font-weight-medium) !important;
+}
+.mm-send button:hover:not(:disabled) {
+  background: var(--ow-color-state-hover-variant);
 }
 .mi-link {
   overflow-wrap: anywhere;
