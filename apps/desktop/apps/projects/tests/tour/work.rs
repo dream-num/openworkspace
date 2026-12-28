@@ -3,6 +3,7 @@
 use crate::common::*;
 use ows_shell::testing::tour;
 use ows_ui::{Language, Route, tour::Tour};
+use serde_json::{Value, json};
 
 /// Opens a project of the workspace at its tasks, in a window of some size.
 fn at(name: &str, (look, language): (&str, Language), size: (f32, f32)) -> Option<Tour> {
@@ -172,5 +173,198 @@ fn draws_the_fields() {
             settle(&mut tour);
             tour.shot(kind);
         }
+    }
+}
+
+/// What the workspace keeps of a task in a project's plan.
+fn kept(project: &str, title: &str) -> Value {
+    let id = task_of(project, title);
+    let goal = call("projects.project.get", &json!({ "projectId": project }));
+    let rows = goal["plan"]["work"]["rows"].as_array().cloned();
+    let row = rows.unwrap_or_default().into_iter();
+    let mut row = row.filter(|row| row["taskId"] == id.as_str());
+    row.next().unwrap_or(Value::Null)
+}
+fn task_of(project: &str, title: &str) -> String {
+    let input = json!({ "projectIds": [project], "limit": 50, "offset": 0, "filter": "open" });
+    let all = call("projects.work.query", &input);
+    let all = all["items"].as_array().cloned().unwrap_or_default();
+    let one = all.iter().find(|one| one["title"] == title);
+    let one = one.unwrap_or_else(|| panic!("{title} is not in the project: {all:?}"));
+    one["taskId"].as_str().expect("its id").to_owned()
+}
+/// Waits until the workspace has something, which the client saves behind what it shows.
+fn until(tour: &mut Tour, what: &str, done: impl Fn() -> bool) {
+    for _ in 0..40 {
+        if done() {
+            return settle(tour);
+        }
+        tour.pass(std::time::Duration::from_millis(150));
+    }
+    panic!("{what} was not saved: {:?}", tour.names());
+}
+
+/// Tasks are written one after another, get their values in cells, by the keyboard and several at once, and what was
+/// done is taken back. On the board they are carried to another column.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn works_with_tasks() {
+    for (look, language) in LOOKS {
+        let name = format!("works-{}", language.tag());
+        let Some(mut tour) = begin(&name, look, language) else {
+            return;
+        };
+        tour.resize(1880., 900.);
+        let own = Own::new("Quay work");
+        let route = Route::of(["projects", "p", &own.id]).with("section", "progress");
+        go(&mut tour, route);
+        tour.click("add-first");
+        for title in ["Book the hall", "Print the signs", "Send the letters"] {
+            tour.wait("making");
+            settle(&mut tour);
+            tour.write(title);
+            tour.keys("enter");
+            tour.wait(&format!("open {title}"));
+        }
+        tour.shot("made");
+        tour.keys("escape");
+        tour.wait_gone("making");
+
+        // One value, out of the list a cell opens.
+        tour.click("cell stage Book the hall");
+        tour.wait("choose Made");
+        settle(&mut tour);
+        tour.click("choose Made");
+        let is_made = |title: &str| kept(&own.id, title)["stage"] == "made";
+        until(&mut tour, "the stage", || is_made("Book the hall"));
+        // It is copied into the cell below, and taken back.
+        let at = tour.wait("cell stage Book the hall");
+        tour.click_at(gpui::point(at.right() - gpui::px(4.), at.center().y));
+        tour.keys("escape");
+        settle(&mut tour);
+        tour.keys("secondary-c down secondary-v");
+        until(&mut tour, "what was pasted", || is_made("Print the signs"));
+        tour.shot("pasted");
+        tour.click("undo");
+        until(&mut tour, "the way back", || !is_made("Print the signs"));
+        tour.click("redo");
+        until(&mut tour, "the way there again", || {
+            is_made("Print the signs")
+        });
+
+        // Another name, written in its line.
+        tour.hover("row Send the letters");
+        tour.click("rename Send the letters");
+        tour.wait("naming");
+        settle(&mut tour);
+        tour.keys("secondary-a");
+        tour.write("Send the invitations");
+        tour.keys("enter");
+        tour.wait("open Send the invitations");
+
+        // A task under another.
+        tour.right_click("open Book the hall");
+        settle(&mut tour);
+        tour.click("add-child");
+        tour.wait("making");
+        settle(&mut tour);
+        tour.write("Pay the deposit");
+        tour.keys("enter escape");
+        tour.wait("open Pay the deposit");
+        settle(&mut tour);
+        let parent = json!(task_of(&own.id, "Book the hall"));
+        assert_eq!(kept(&own.id, "Pay the deposit")["parentTask"], parent);
+        tour.shot("under");
+
+        // Several at once.
+        for title in ["Send the invitations", "Pay the deposit"] {
+            tour.hover(&format!("row {title}"));
+            tour.click(&format!("select {title}"));
+        }
+        tour.click("batch-button");
+        opens(&mut tour, "batch");
+        tour.click("batch-field");
+        settle(&mut tour);
+        tour.shot("batch-fields");
+        let priority = match language {
+            Language::Chinese => "choose \u{4f18}\u{5148}\u{7ea7}",
+            Language::English => "choose Priority",
+        };
+        tour.click(priority);
+        settle(&mut tour);
+        tour.click("batch choice");
+        settle(&mut tour);
+        let high = match language {
+            Language::Chinese => "choose \u{9ad8}",
+            Language::English => "choose High",
+        };
+        tour.click(high);
+        settle(&mut tour);
+        tour.shot("batch");
+        tour.click("confirm");
+        tour.wait_gone("confirm");
+        until(&mut tour, "the priorities", || {
+            let titles = ["Send the invitations", "Pay the deposit"];
+            titles
+                .iter()
+                .all(|one| kept(&own.id, one)["priority"] == "high")
+        });
+        tour.shot("changed");
+
+        // The same tasks in columns: one is carried to another, and one is moved by its menu.
+        tour.click("open-view");
+        tour.click("layout board");
+        tour.wait("board");
+        settle(&mut tour);
+        tour.click("group-work");
+        settle(&mut tour);
+        tour.click("group stage");
+        tour.wait("column Made");
+        settle(&mut tour);
+        assert!(!is_made("Send the invitations"));
+        tour.take_up("card Send the invitations");
+        tour.carry_to("card Print the signs");
+        tour.shot("carried");
+        tour.let_go();
+        until(&mut tour, "the new column", || {
+            is_made("Send the invitations")
+        });
+        tour.shot("dropped");
+        tour.click("card-menu Send the invitations");
+        settle(&mut tour);
+        tour.click("move-to To do");
+        until(&mut tour, "the first column", || {
+            !is_made("Send the invitations")
+        });
+        // One more, straight into a column.
+        tour.click("quick Made");
+        tour.wait("making");
+        settle(&mut tour);
+        tour.write("Thank everyone");
+        tour.keys("enter escape");
+        tour.wait("card Thank everyone");
+        until(&mut tour, "the column of a new task", || {
+            is_made("Thank everyone")
+        });
+        tour.shot("quick");
+
+        // What is open is kept as a view of the team, opens again by its name, and is deleted.
+        tour.click("save-view");
+        opens(&mut tour, "view-name");
+        tour.keys("secondary-a");
+        tour.write("Board of the walk");
+        tour.click("confirm");
+        tour.wait_gone("confirm");
+        settle(&mut tour);
+        tour.shot("saved");
+        tour.click("open-view");
+        settle(&mut tour);
+        tour.click("keep-view");
+        opens(&mut tour, "remove-view");
+        tour.click("remove-view");
+        agree(&mut tour);
+        tour.wait_gone("confirm");
+        settle(&mut tour);
+        tour.shot("removed");
     }
 }

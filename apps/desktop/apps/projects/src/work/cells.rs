@@ -925,7 +925,11 @@ pub fn tick(work: &Entity<Work>, item: &Item, cx: &App) -> Option<AnyElement> {
                 work.select(ids, cx);
             });
         });
-    Some(tick.into_any_element())
+    let tick = div().relative().child(tick);
+    Some(
+        tick.named(format!("select {}", item.title))
+            .into_any_element(),
+    )
 }
 
 /// The ring before a task: full once it is done, and drawn round as far as the tasks under it are.

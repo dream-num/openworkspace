@@ -20,61 +20,6 @@ const FILTERS: [&str; 7] = [
     "workload",
 ];
 
-fn call(id: &str, input: &Value) -> Value {
-    let answer = workspace().call_value(id, input);
-    answer.unwrap_or_else(|error| panic!("{id}: {error:?}"))
-}
-
-/// A project of the walk alone, with a layout, milestones and two tasks that hang together. It is put away when the
-/// walk is over, however that ends.
-struct Own {
-    id: String,
-    title: String,
-}
-impl Own {
-    fn new(words: &str) -> Self {
-        let title = of_now(words);
-        let made = call("projects.project.create", &json!({ "title": title }));
-        let id = made["id"].as_str().expect("a project").to_owned();
-        let own = Self { id, title };
-        let mark = |id: &str, title: &str, date: &str| json!({ "id": id, "title": title, "date": date, "done": true, "taskIds": [] });
-        let stage =
-            |id: &str, name: &str, color: &str| json!({ "id": id, "name": name, "color": color });
-        let plan = json!({
-            "dependencies": [],
-            "milestones": [
-                mark("trial", "Trial run", "2026-02-27"),
-                mark("live", "Go live", "2026-03-31"),
-            ],
-            "work": {
-                "stages": [stage("todo", "To do", "slate"), stage("made", "Made", "green")],
-                "fields": [{ "id": "size", "name": "Size", "kind": "number", "options": [], "required": true, "defaults": ["3"] }],
-                "rows": [], "views": [],
-            },
-        });
-        let input =
-            json!({ "projectId": own.id, "plan": plan, "expectedVersion": made["version"] });
-        call("projects.project.update", &input);
-        own
-    }
-}
-impl Drop for Own {
-    fn drop(&mut self) {
-        away(&self.id);
-    }
-}
-/// Puts a project away and deletes it. The walk may be ending with a failure already, so this one only tells of its own.
-fn away(id: &str) {
-    let gone = workspace()
-        .call_value("projects.project.archive", &json!({ "projectId": id }))
-        .and_then(|goal| {
-            let input = json!({ "projectId": id, "expectedVersion": goal["version"] });
-            workspace().call_value("projects.project.remove", &input)
-        });
-    if let Err(error) = gone {
-        eprintln!("the project {id} is still there: {error:?}");
-    }
-}
 fn named(title: &str) -> Option<String> {
     let input = json!({ "query": title, "cards": true });
     let all = call("projects.project.list", &input);
