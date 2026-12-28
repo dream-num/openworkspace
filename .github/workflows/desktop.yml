@@ -53,7 +53,8 @@ jobs:
           - { system: macOS, os: macos-15 }
           - { system: Windows, os: windows-2025 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # Windows builds and links half as fast as the others and needs up to an hour.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Install what GPUI links to, a software renderer and a screen
