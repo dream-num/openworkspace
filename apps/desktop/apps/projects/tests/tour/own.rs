@@ -4,7 +4,7 @@
 use ows_client::Api;
 use serde_json::{Value, json};
 
-use crate::common::{of_now, workspace};
+use crate::common::{away, of_now, workspace};
 
 pub struct Own {
     api: Api,
@@ -75,16 +75,14 @@ impl Own {
 /// It goes when the walk ends, also when that fails on the way.
 impl Drop for Own {
     fn drop(&mut self) {
-        let call = |id: &str, input: Value| self.api.call_value(id, &input).ok();
-        let note = json!({ "projectId": self.id, "note": "The walk is over" });
-        call("projects.project.archive", note);
+        away(&self.id);
         if let Some(room) = &self.room {
-            call("chat.conversation.delete", json!({ "conversation": room }));
-        }
-        let now = call("projects.project.get", json!({ "projectId": self.id }));
-        if let Some(now) = now {
-            let input = json!({ "projectId": self.id, "expectedVersion": now["version"] });
-            call("projects.project.remove", input);
+            let gone = self
+                .api
+                .call_value("chat.conversation.delete", &json!({ "conversation": room }));
+            if let Err(error) = gone {
+                eprintln!("the room is still there: {error:?}");
+            }
         }
     }
 }

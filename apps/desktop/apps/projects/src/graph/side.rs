@@ -2,24 +2,26 @@
 
 use super::{Graph, SOME, Shown};
 use crate::{
-    bits::{assistant, plain_chip, request_chip, small, whose},
-    goal::{Room, role_text},
-    map::{color, icon},
+    bits::{assistant, small, tool, way, whose},
+    goal::role_text,
+    map::icon,
     relations::{Group, Path, overlap},
 };
-use gpui::{AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px};
-use gpui_component::button::ButtonVariants;
+use gpui::{
+    AnyElement, App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
+};
+use gpui_component::WindowExt;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
+    cut::cut,
     open,
     parts::{
-        Pressed, Worded, card, column, glyph, icon_button, quiet, row, sized, small_button, symbol,
+        Pressed, Worded, bare, column, glyph, icon_button, quiet, row, sized, small_button, symbol,
     },
-    people::person,
     pick::choice_button,
     pieces::star,
-    who::{Card, Knows},
 };
 use std::collections::HashMap;
 
@@ -60,15 +62,15 @@ impl Graph {
             None => cx.text("projects.graph.separate"),
         };
         Some(
-            card(cx)
-                .p(px(10.))
+            column()
                 .gap(px(6.))
+                .text_size(px(13.))
                 .child(quiet(
                     cx.text_with("projects.graph.simulate", &[("name", name.into())]),
                     cx,
                 ))
                 .child(row().child(choose))
-                .child(div().text_size(px(13.)).child(said)),
+                .child(said),
         )
     }
     fn draw_ties(&self, group: &Group, shown: &Shown, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -94,7 +96,7 @@ impl Graph {
         }
         let paint = cx.paint();
         let head = cx.text_with("projects.graph.cross", &[("count", related.len().into())]);
-        let mut parts = vec![title(head).into_any_element()];
+        let mut parts = vec![];
         for (tie, path, arrow) in related.iter().take(self.limit) {
             let key = path.key.clone();
             let kind = cx.text(&format!("projects.graph.{}", tie.kind));
@@ -105,55 +107,56 @@ impl Graph {
                 );
                 let id =
                     SharedString::from(format!("evidence {} {} {}", tie.from, tie.to, tie.kind));
-                icon_button(id, "open_in_new", words).on_click(move |_, window, cx| {
-                    cx.stop_propagation();
-                    open(to.clone(), window, cx);
-                })
+                icon_button(id, "open_in_new", words)
+                    .text_color(paint.primary)
+                    .on_click(move |_, window, cx| open(to.clone(), window, cx))
             });
             let quote = tie.quote.clone().filter(|quote| *quote != path.title);
+            let title = match &path.person {
+                Some(id) => whose("tied", (id, &path.title), None, 20., cx),
+                None => div()
+                    .truncate()
+                    .text_color(paint.primary)
+                    .font_weight(MEDIUM)
+                    .child(cut(path.title.clone()))
+                    .into_any_element(),
+            };
+            let line = column()
+                .id(SharedString::from(format!(
+                    "tie {} {} {}",
+                    tie.from, tie.to, tie.kind
+                )))
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .gap(px(3.))
+                .px(px(10.))
+                .py(px(6.))
+                .rounded(px(10.))
+                .pressed(paint.focus_ring)
+                .hover(|line| line.bg(paint.primary_container))
+                .on_click(cx.listener(move |this, _, _, cx| this.choose(key.clone(), cx)))
+                .child(small(format!("{arrow} {kind}"), false, cx))
+                .child(title)
+                .named(format!("tie {}", path.title));
+            let quote = quote.map(|quote| {
+                div()
+                    .p(px(6.))
+                    .text_size(px(12.))
+                    .child(format!("\u{201c}{quote}\u{201d}"))
+            });
             parts.push(
-                row()
-                    .id(SharedString::from(format!(
-                        "tie {} {} {}",
-                        tie.from, tie.to, tie.kind
-                    )))
-                    .relative()
-                    .gap(px(8.))
-                    .mx(px(-8.))
-                    .px(px(8.))
-                    .py(px(4.))
-                    .rounded(px(6.))
-                    .pressed(paint.focus_ring)
-                    .hover(|line| line.bg(paint.state_hover))
-                    .on_click(cx.listener(move |this, _, _, cx| this.choose(key.clone(), cx)))
-                    .child(draw_face(path, 24., cx))
-                    .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .child(small(format!("{arrow} {kind}"), false, cx))
-                            .child(div().truncate().child(ows_ui::cut::cut(path.title.clone())))
-                            .children(quote.map(|quote| {
-                                div()
-                                    .text_size(px(12.))
-                                    .line_clamp(3)
-                                    .text_ellipsis()
-                                    .child(format!("\u{201c}{quote}\u{201d}"))
-                            })),
-                    )
-                    .when_some(path.person.clone(), |line, id| {
-                        line.knows(Card::person(id, &path.title))
-                    })
-                    .children(evidence)
-                    .named(format!("tie {}", path.title))
+                column()
+                    .border_b_1()
+                    .border_color(paint.outline_variant)
+                    .child(row().child(line).children(evidence))
+                    .children(quote)
                     .into_any_element(),
             );
         }
         if related.len() > self.limit {
             parts.push(
-                small_button("more-ties")
-                    .ghost()
-                    .worded(cx.text("projects.graph.next"))
+                tool("more-ties", "", cx.text("projects.graph.next"), cx)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.limit += SOME;
                         cx.notify();
@@ -162,7 +165,12 @@ impl Graph {
                     .into_any_element(),
             );
         }
-        parts
+        let list = column()
+            .id("ties")
+            .max_h(px(220.))
+            .overflow_y_scroll()
+            .children(parts);
+        vec![title(head).into_any_element(), list.into_any_element()]
     }
     pub(super) fn draw_evidence(
         &self,
@@ -189,7 +197,11 @@ impl Graph {
                 let since = cx.text_with("projects.graph.since", &[("when", since.into())]);
                 words = format!("{words} {since}");
             }
-            small_button("ask-connection")
+            bare(small_button("ask-connection"), cx)
+                .h(px(34.))
+                .px(px(14.))
+                .rounded_full()
+                .bg(paint.primary_container)
                 .child(star(16.))
                 .worded(cx.text("projects.graph.ask"))
                 .on_click(move |_, window, cx| {
@@ -203,82 +215,64 @@ impl Graph {
             .enumerate()
             .map(|(at, row)| draw_proof(at, row, cx));
         let proofs = proofs.collect::<Vec<_>>();
-        let wide: gpui::Length = match self.goal.read(cx).room {
-            Room::Whole => px(330.).into(),
-            Room::Tight => px(280.).into(),
-            Room::Least => gpui::relative(1.).into(),
+        // Looked at from a tie, and not among what is shown: the way back is above it.
+        let back = self.aside.is_some().then(|| {
+            tool("graph-back", "", cx.text("projects.graph.back"), cx)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.aside = None;
+                    cx.notify();
+                }))
+                .named("graph-back")
+        });
+        let name = match &item.person {
+            Some(id) => whose("person", (id, &item.title), None, 32., cx),
+            None => div()
+                .text_size(px(19.))
+                .line_height(px(28.))
+                .font_weight(FontWeight::BOLD)
+                .child(item.title.clone())
+                .into_any_element(),
         };
         column()
             .relative()
-            .w(wide)
-            .flex_none()
+            .w_full()
             .gap(px(8.))
-            .p(px(16.))
-            .rounded(px(8.))
-            .border_1()
-            .border_color(paint.card_outline)
-            .bg(paint.card)
             .child(
                 row()
-                    .gap(px(8.))
-                    .child(
-                        symbol(icon(item.category))
-                            .size(px(16.))
-                            .text_color(paint.on_surface_variant),
-                    )
-                    .child(quiet(
-                        cx.text(&format!("projects.graph.{}", item.category)),
-                        cx,
-                    )),
+                    .gap(px(10.))
+                    .text_size(px(13.))
+                    .text_color(paint.primary)
+                    .child(sized(icon(item.category), 18.))
+                    .child(cx.text(&format!("projects.graph.{}", item.category))),
             )
-            .child(match &item.person {
-                Some(id) => {
-                    row()
-                        .ml(px(-2.))
-                        .child(whose("person", (id, &item.title), None, 32., cx))
-                }
-                None => row().child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .text_size(px(16.))
-                        .font_weight(FontWeight::BOLD)
-                        .child(item.title.clone()),
-                ),
-            })
-            .children(words.map(|words| row().child(plain_chip(cx.text(words), cx))))
+            .children(back.map(|back| row().child(back)))
+            .child(name)
+            .children(words.map(|words| {
+                div()
+                    .text_size(px(13.))
+                    .text_color(paint.primary)
+                    .child(cx.text(words))
+            }))
             .children(self.draw_booking(group, cx))
             .children(self.draw_ties(group, shown, cx))
             .child(title(cx.text("projects.graph.record")))
             .children(proofs)
-            .children(asks.map(|asks| row().child(asks)))
+            .children(asks.map(|asks| row().mt(px(8.)).child(asks)))
             .named("evidence")
             .into_any_element()
     }
 }
 
-pub(super) fn title(words: SharedString) -> Div {
-    div().font_weight(MEDIUM).child(words)
-}
-/// What it is, as a sign. The line it stands in opens the card of a person, over all of it.
-pub(super) fn draw_face(item: &Path, size: f32, cx: &App) -> AnyElement {
-    match &item.person {
-        Some(id) => person(id, item.title.clone(), None, size, cx)
-            .plain()
-            .into_any_element(),
-        None => row()
-            .flex_none()
-            .size(px(size))
-            .justify_center()
-            .rounded_full()
-            .bg(color(item.category))
-            .text_color(gpui::white())
-            .child(sized(icon(item.category), size * 0.6))
-            .into_any_element(),
-    }
+fn title(words: SharedString) -> Div {
+    div()
+        .mt(px(12.))
+        .text_size(px(13.))
+        .font_weight(MEDIUM)
+        .child(words)
 }
 /// What one project's record says of the thing.
 fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
+    let paint = cx.paint();
     let version = (row_of.category == "file").then(|| match &row_of.version {
         Some(version) => cx.text_with(
             "projects.graph.pin",
@@ -291,52 +285,96 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
         None => cx.long(start).to_string(),
     });
     let source = row_of.to.clone().map(|to| {
-        small_button(("open-source", at))
-            .ghost()
-            .icon(glyph("open_in_new").size(px(14.)))
-            .worded(cx.text("projects.graph.open"))
-            .on_click(move |_, window, cx| open(to.clone(), window, cx))
+        let id = SharedString::from(format!("open-source {at}"));
+        way(id, cx.text("projects.graph.open"), to, cx)
+            .flex()
+            .items_center()
+            .gap(px(7.))
+            .py(px(7.))
+            .font_weight(MEDIUM)
+            .child(glyph("open_in_new").size(px(16.)))
             .named(format!("open source {at}"))
     });
-    let added = cx.text_with(
-        "projects.graph.date",
-        &[("when", cx.long(row_of.added).into())],
-    );
+    let added = cx.long(row_of.added);
+    let added = cx.text_with("projects.graph.date", &[("when", added.into())]);
+    let role = row_of.role.as_ref().map(|role| role_text(role, cx));
+    let state = row_of.status.as_ref();
+    let state = state.map(|state| cx.text(&format!("projects.approval.state.{state}")));
+    let note = row_of.note.clone();
+    let note = note.map(|note| div().line_clamp(6).text_ellipsis().child(note));
+    let project = div()
+        .min_w_0()
+        .truncate()
+        .font_weight(FontWeight::BOLD)
+        .child(cut(row_of.project.title.clone()));
     column()
-        .gap(px(4.))
+        .items_start()
+        .gap(px(5.))
+        .py(px(12.))
+        .border_t_1()
+        .border_color(paint.outline_variant)
+        .text_size(px(13.))
         .child(
             row()
-                .gap(px(6.))
-                .child(symbol("folder_special").size(px(14.)))
+                .max_w_full()
+                .gap(px(10.))
+                .child(symbol("folder_special").size(px(16.)))
+                .child(project),
+        )
+        .children(role)
+        .children(state)
+        .children(version)
+        .children(note)
+        .children(time)
+        .child(small(added, false, cx))
+        .children(source)
+        .into_any_element()
+}
+
+/// What is known of the chosen one, in a dialog.
+struct Known {
+    graph: Entity<Graph>,
+    _heard: Subscription,
+}
+impl Render for Known {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.graph.update(cx, |graph, cx| {
+            let shown = graph.shown(cx);
+            let chosen = graph.chosen(&shown).cloned();
+            column().children(chosen.map(|group| graph.draw_evidence(&group, &shown, cx)))
+        })
+    }
+}
+pub(super) fn show(graph: Entity<Graph>, window: &mut Window, cx: &mut App) {
+    let known = cx.new(|cx| Known {
+        _heard: cx.observe(&graph, |_, _, cx| cx.notify()),
+        graph: graph.clone(),
+    });
+    // The dialog is drawn after this, as what opens it is being changed now.
+    window.defer(cx, move |window, cx| {
+        window.open_dialog(cx, move |dialog, window, _| {
+            let graph = graph.clone();
+            let room = f32::from(ows_ui::frame::inner(window).size.height);
+            dialog
+                .w(px(440.))
                 .child(
                     div()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(row_of.project.title.clone())),
-                ),
-        )
-        .children(
-            row_of
-                .role
-                .as_ref()
-                .map(|role| small(role_text(role, cx), false, cx)),
-        )
-        .children(
-            row_of
-                .status
-                .as_ref()
-                .map(|status| row().child(request_chip(status, cx))),
-        )
-        .children(version.map(|version| small(version, false, cx)))
-        .children(row_of.note.clone().map(|note| {
-            div()
-                .text_size(px(13.))
-                .line_clamp(6)
-                .text_ellipsis()
-                .child(note)
-        }))
-        .children(time.map(|time| small(time, false, cx)))
-        .child(small(added, false, cx))
-        .children(source.map(|source| row().child(source)))
-        .into_any_element()
+                        .relative()
+                        .child(
+                            div()
+                                .id("known")
+                                .max_h(px(room * 0.8))
+                                .overflow_y_scroll()
+                                .child(known.clone()),
+                        )
+                        .named("evidence-over"),
+                )
+                .on_close(move |_, _, cx| {
+                    graph.update(cx, |graph, cx| {
+                        graph.aside = None;
+                        cx.notify();
+                    });
+                })
+        });
+    });
 }

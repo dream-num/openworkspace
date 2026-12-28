@@ -12,7 +12,7 @@ use crate::{
 fn overview(tour: &mut Tour, own: &Own) {
     project(tour, &own.title);
     section(tour, "overview");
-    reach(tour, "project overview", "write-update");
+    reach(tour, "project overview", "share-progress");
     settle(tour);
 }
 
@@ -39,34 +39,34 @@ fn shares_how_it_goes() {
         );
         overview(&mut tour, &own);
         tour.shot("before");
-        tour.click("write-update");
-        tour.wait("update-form");
+        tour.click("share-progress");
         settle(&mut tour);
-        reach(&mut tour, "project overview", "update-publish");
+        reach(&mut tour, "project overview", "publish-progress");
         tour.shot("form");
-        tour.click("update-more");
+        press(&mut tour, "project overview", "progress-more");
         settle(&mut tour);
-        tour.click("update-help");
+        press(&mut tour, "project overview", "progress-help");
         tour.write("Somebody who knows a second printer");
-        reach(&mut tour, "project overview", "update-health");
-        tour.click("update-health");
+        reach(&mut tour, "project overview", "progress-health");
+        tour.click("progress-health");
         settle(&mut tour);
         let risk = text(language, "projects.updates.atRisk");
         tour.click(&format!("choose {risk}"));
         settle(&mut tour);
         tour.shot("written");
-        tour.click("update-publish");
-        tour.wait_gone("update-form");
+        tour.click("publish-progress");
+        tour.wait_gone("publish-progress");
         settle(&mut tour);
         let progress = own.read()["progress"].clone();
         assert_eq!(progress["updates"][0]["health"], "atRisk");
         assert_eq!(progress["pending"].as_array().map(Vec::len), Some(0));
-        reach(&mut tour, "project overview", "updates");
+        let shared = first(&mut tour, "shared ");
+        reach(&mut tour, "project overview", &shared);
         tour.shot("shared");
 
         // It asked for help, which calls for a task.
-        reach(&mut tour, "project overview", "suggest-task");
-        tour.click("suggest-task");
+        reach(&mut tour, "project overview", "next-step");
+        tour.click("next-step");
         tour.wait("idea-title");
         settle(&mut tour);
         reach(&mut tour, "project overview", "idea-add");
@@ -77,27 +77,27 @@ fn shares_how_it_goes() {
         reach(&mut tour, "project overview", "weekly");
         tour.click("weekly");
         settle(&mut tour);
-        tour.wait("weekly-dates");
-        reach(&mut tour, "project overview", "weekly-dates");
-        tour.click("weekly-dates");
+        tour.wait("plan-week");
+        reach(&mut tour, "project overview", "plan-week");
+        tour.click("plan-week");
         settle(&mut tour);
-        reach(&mut tour, "project overview", "weekly-flow");
+        reach(&mut tour, "project overview", "make-week");
         tour.shot("weekly");
 
         // A task that is done meanwhile changes the numbers an update was begun with.
-        reach(&mut tour, "project overview", "write-update");
-        tour.click("write-update");
-        tour.wait("update-form");
+        reach(&mut tour, "project overview", "share-progress");
+        tour.click("share-progress");
         settle(&mut tour);
+        reach(&mut tour, "project overview", "progress-text");
         own.call("todos.item.complete", &json!({ "item": late }));
-        tour.wait("update-stale");
+        tour.wait("take-in");
         settle(&mut tour);
-        reach(&mut tour, "project overview", "update-stale");
+        reach(&mut tour, "project overview", "take-in");
         tour.shot("stale");
-        tour.click("update-refresh");
-        tour.wait_gone("update-stale");
-        tour.click("update-cancel");
-        tour.wait_gone("update-form");
+        tour.click("take-in");
+        tour.wait_gone("take-in");
+        press(&mut tour, "project overview", "leave-progress");
+        tour.wait_gone("leave-progress");
         drop(own);
     }
 }

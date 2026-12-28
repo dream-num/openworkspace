@@ -13,15 +13,12 @@ use gpui_component::{
 use ows_api::projects::project_get::Project;
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, When, Words,
-    parts::{
-        Ask, Pressed, Worded, column, empty, failed, input, quiet, row, small_button, symbol,
-        waiting_rows,
-    },
-    people::person,
+    cut::cut,
+    parts::{Ask, Pressed, column, failed, framed, input, quiet, row, symbol, waiting_rows},
 };
 
 use crate::{
-    bits::whose,
+    bits::{state_badge, tool, whose},
     goal::{Goal, zone},
     sources::{self, Item, Kind},
 };
@@ -44,12 +41,23 @@ pub fn open(goal: &Entity<Goal>, kind: Kind, window: &mut Window, cx: &mut App) 
         return;
     };
     let offers = cx.new(|cx| Offers::new(goal.clone(), of, kind, window, cx));
-    let (shown, asked) = (offers.clone(), offers.clone());
+    let shown = offers.clone();
     let title = match kind {
         Kind::Request => cx.text("projects.approval.link"),
         _ => cx.text(&format!("projects.panel.add.{}", kind.id())),
     };
-    Ask::new(title, cx.text("projects.links.confirm"))
+    if !asks_first(kind) {
+        window.open_dialog(cx, move |dialog, _, _| {
+            framed(dialog, title.clone(), 520.).child(shown.clone())
+        });
+        return;
+    }
+    let asked = offers.clone();
+    let agree = match kind {
+        Kind::Request => cx.text("projects.approval.linkConfirm"),
+        _ => cx.text("projects.links.confirm"),
+    };
+    Ask::new(title, agree)
         .width(620.)
         .ready(move |cx| asked.read(cx).chosen.is_some())
         .open(
@@ -58,6 +66,15 @@ pub fn open(goal: &Entity<Goal>, kind: Kind, window: &mut Window, cx: &mut App) 
             window,
             cx,
         );
+}
+
+/// Whether one is chosen first and linked with a button, as others see it then. Anything else is linked as it is
+/// chosen.
+fn asks_first(kind: Kind) -> bool {
+    matches!(
+        kind,
+        Kind::Dependency | Kind::Reference | Kind::Flow | Kind::Request
+    )
 }
 
 /// What kind of thing it is, how it stands and when it is, in one line.
@@ -97,8 +114,9 @@ impl Offers {
         let hint = cx.text("projects.panel.search");
         let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         find.update(cx, |find, cx| find.focus(window, cx));
-        let heard = cx.subscribe(&find, |_, _, event: &InputEvent, cx| {
+        let heard = cx.subscribe(&find, |this, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
+                this.chosen = None;
                 cx.notify();
             }
         });
@@ -152,6 +170,7 @@ impl Offers {
     }
     fn draw_item(&self, item: &Item, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
+        let asks = asks_first(self.kind);
         let on = self.chosen.as_ref() == Some(&item.id);
         let id = item.id.clone();
         let title = if item.title.is_empty() && item.kind != Kind::Request {
@@ -159,61 +178,84 @@ impl Offers {
         } else {
             item.title.clone().into()
         };
-        let summary = item
-            .project
-            .as_ref()
-            .and_then(|project| project.summary.clone());
-        let summary = summary.map(|summary| summary.replace('\n', " "));
-        row()
+        let is_project = matches!(self.kind, Kind::Dependency | Kind::Reference);
+        let under = match self.kind {
+            Kind::Flow => None,
+            _ if is_project => {
+                let project = item.project.as_ref();
+                let summary = project.and_then(|project| project.summary.clone());
+                summary.map(|summary| summary.replace('\n', " "))
+            }
+            _ => Some(details(item, cx)),
+        };
+        let status = (asks && self.kind != Kind::Request && !item.status.is_empty())
+            .then(|| state_badge(&item.status, cx).flex_none());
+        // Several requests have the same title: whose it is says which one is meant.
+        let owner = item.owner.as_ref().filter(|_| asks).map(|owner| {
+            let who = (owner.id.as_str(), owner.name.as_str());
+            let who = whose("owner", who, owner.picture.clone(), 24., cx);
+            row().flex_none().max_w(px(180.)).child(who)
+        });
+        let mark = asks.then(|| {
+            row()
+                .flex_none()
+                .size(px(18.))
+                .justify_center()
+                .rounded_full()
+                .border_1()
+                .border_color(if on { paint.primary } else { paint.outline })
+                .when(on, |mark| {
+                    mark.bg(paint.primary).text_color(paint.on_primary)
+                })
+                .children(on.then(|| symbol("check").size(px(14.))))
+        });
+        let words = column()
+            .flex_1()
+            .min_w_0()
+            .gap(px(2.))
+            .child(
+                div()
+                    .truncate()
+                    .font_weight(MEDIUM)
+                    .child(cut(title.clone())),
+            )
+            .children(under.map(|under| div().truncate().text_size(px(12.)).child(cut(under))));
+        let choice = row()
             .id(SharedString::from(format!("offer {id}")))
             .relative()
-            .flex_none()
-            .min_h(px(46.))
-            .gap(px(12.))
-            .px(px(10.))
-            .py(px(6.))
-            .rounded(px(6.))
+            .flex_1()
+            .min_w_0()
+            .gap(px(10.))
+            .px(px(12.))
+            .py(px(if asks { 10. } else { 8. }))
+            .rounded(px(if asks { 10. } else { 8. }))
             .pressed(paint.focus_ring)
             .when(on, |line| {
                 line.bg(paint.primary_container)
                     .text_color(paint.on_primary_container)
             })
             .when(!on, |line| line.hover(|line| line.bg(paint.state_hover)))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.chosen = Some(id.clone());
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.chosen = (this.chosen.as_ref() != Some(&id)).then(|| id.clone());
+                if !asks {
+                    this.link(window, cx);
+                }
                 cx.notify();
             }))
-            .child(symbol(item.kind.icon()).size(px(18.)))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .font_weight(MEDIUM)
-                            .child(ows_ui::cut::cut(title.clone())),
-                    )
-                    .child(div().truncate().text_size(px(12.)).child(ows_ui::cut::cut(
-                        summary.unwrap_or_else(|| details(item, cx)),
-                    ))),
-            )
-            .children(item.owner.as_ref().map(|owner| {
-                let picture = owner.picture.clone();
-                // The name of who asks says which of several requests it is.
-                if item.kind == Kind::Request {
-                    let who = (owner.id.as_str(), owner.name.as_str());
-                    let who = whose("requester", who, picture, 20., cx);
-                    return row()
-                        .flex_none()
-                        .max_w(px(160.))
-                        .child(who)
-                        .into_any_element();
-                }
-                person(&owner.id, owner.name.clone(), picture, 22., cx).into_any_element()
-            }))
-            .children(on.then(|| symbol("check").size(px(18.))))
-            .named(format!("offer {title}"))
+            .children(mark)
+            .child(words)
+            .children(status)
+            .named(format!("offer {title}"));
+        row()
+            .flex_none()
+            .gap(px(8.))
+            .when(asks, |line| {
+                line.py(px(6.))
+                    .border_b_1()
+                    .border_color(paint.outline_variant)
+            })
+            .child(choice)
+            .children(owner)
             .into_any_element()
     }
 }
@@ -233,14 +275,12 @@ impl Render for Offers {
                     .cloned()
                     .collect::<Vec<_>>();
                 if found.is_empty() {
-                    let words = cx.text("projects.panel.noResults");
-                    empty(self.kind.icon(), words, None, cx).into_any_element()
+                    quiet(cx.text("projects.panel.noResults"), cx).into_any_element()
                 } else {
                     column()
                         .id("offers")
                         .max_h(px(360.))
                         .overflow_y_scroll()
-                        .gap(px(2.))
                         .children(
                             found
                                 .iter()
@@ -261,13 +301,13 @@ impl Render for Offers {
                 ],
             );
             let turn = |id: &'static str, label: &str, by: i64, cx: &mut Context<Self>| {
-                small_button(id)
-                    .worded(cx.text(label))
+                tool(id, "", cx.text(label), cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.turn_to(by, cx)))
                     .named(id)
             };
             row()
-                .justify_between()
+                .flex_wrap()
+                .gap(px(6.))
                 .child(turn("months-before", "projects.panel.previous", -1, cx))
                 .child(quiet(words, cx))
                 .child(turn("months-after", "projects.panel.next", 1, cx))

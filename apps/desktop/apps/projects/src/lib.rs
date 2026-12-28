@@ -40,6 +40,7 @@ mod policies;
 mod portfolio;
 mod prefs;
 mod progress;
+mod pulse;
 mod reference;
 mod relations;
 mod reminders;
@@ -50,12 +51,12 @@ mod rules;
 mod share;
 mod sources;
 mod span;
-mod suggestions;
+mod suggest;
 mod talk;
 mod task;
 mod team;
 mod template;
-mod updates;
+mod threads;
 mod work;
 
 use focus::Focus;
@@ -515,10 +516,14 @@ mod tests {
                 include_str!("links.rs"),
                 include_str!("list.rs"),
                 include_str!("map.rs"),
+                include_str!("map/radial.rs"),
                 include_str!("materials.rs"),
                 include_str!("month.rs"),
                 include_str!("one.rs"),
                 include_str!("overview.rs"),
+                include_str!("overview/focus.rs"),
+                include_str!("overview/metrics.rs"),
+                include_str!("overview/records.rs"),
                 include_str!("plan.rs"),
                 include_str!("plan/links.rs"),
                 include_str!("plan/milestone.rs"),
@@ -526,6 +531,7 @@ mod tests {
                 include_str!("portfolio.rs"),
                 include_str!("prefs.rs"),
                 include_str!("progress.rs"),
+                include_str!("pulse.rs"),
                 include_str!("reference.rs"),
                 include_str!("relations.rs"),
                 include_str!("reminders.rs"),
@@ -537,15 +543,13 @@ mod tests {
                 include_str!("sources.rs"),
                 include_str!("sources/offered.rs"),
                 include_str!("span.rs"),
-                include_str!("suggestions.rs"),
-                include_str!("suggestions/weekly.rs"),
+                include_str!("suggest.rs"),
                 include_str!("talk.rs"),
+                include_str!("threads.rs"),
                 include_str!("task.rs"),
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
                 include_str!("template.rs"),
-                include_str!("updates.rs"),
-                include_str!("updates/facts.rs"),
                 include_str!("work.rs"),
                 include_str!("work/board.rs"),
                 include_str!("work/board/card.rs"),
@@ -615,7 +619,8 @@ mod tests {
         let sections = dashboard::SECTIONS.iter().chain(&dashboard::MORE);
         let sections = sections.map(|id| format!("projects.nav.{id}"));
         let kinds = Kind::ALL.map(|kind| format!("projects.panel.kind.{}", kind.id()));
-        for id in sections.chain(kinds) {
+        let health = ["onTrack", "atRisk", "offTrack"].map(|one| format!("projects.updates.{one}"));
+        for id in sections.chain(kinds).chain(health) {
             assert!(texts[&id].is_string(), "{id}");
         }
     }

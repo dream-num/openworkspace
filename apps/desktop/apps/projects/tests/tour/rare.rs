@@ -96,7 +96,7 @@ fn meets_often_about_a_task() {
         };
         quay(&mut tour);
         section(&mut tour, "progress");
-        tour.click("item Ask for the permits");
+        tour.click("open Ask for the permits");
         opens(&mut tour, "more-meetings");
         tour.shot("next");
         tour.click("more-meetings");
@@ -118,10 +118,10 @@ fn turns_pages() {
         };
         project(&mut tour, "Spring fair");
         section(&mut tour, "progress");
-        tour.wait("item Stand 01");
+        tour.wait("open Stand 01");
         press(&mut tour, "project progress", "page-after");
         settle(&mut tour);
-        reach(&mut tour, "project progress", "item Stand 56");
+        reach(&mut tour, "project progress", "open Stand 56");
         tour.shot("second");
         press(&mut tour, "project progress", "page-before");
         settle(&mut tour);
@@ -151,7 +151,8 @@ fn turns_pages() {
         tour.wait_gone("task-open");
 
         // A tangle is told in sums first.
-        section(&mut tour, "graph");
+        map(&mut tour);
+        filters(&mut tour);
         let sum = first(&mut tour, "sum ");
         settle(&mut tour);
         tour.shot("sums");

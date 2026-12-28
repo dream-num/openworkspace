@@ -11,7 +11,7 @@ use crate::{
 
 /// Opens a task out of the list of its project.
 pub fn task(tour: &mut Tour, title: &str) {
-    press(tour, "project progress", &format!("item {title}"));
+    press(tour, "project progress", &format!("open {title}"));
     opens(tour, "details");
 }
 fn down(tour: &mut Tour, name: &str) {

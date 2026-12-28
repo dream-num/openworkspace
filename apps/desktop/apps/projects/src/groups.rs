@@ -1,12 +1,15 @@
 //! A group for the people of a project, with a chat and an address of its own if they are wanted. What was made is
 //! kept when a later step fails, for it is there and can be mended. The page's side is `project-groups.ts`.
 
-use ows_api::{Value, projects::project_get::Project};
+use ows_api::{
+    Value,
+    projects::{ProgressChange, ProgressChangeInput, project_get::Project},
+};
 use ows_client::{Api, CallError};
 use serde_json::json;
 
 use crate::{
-    goal::bound,
+    goal::{ShareGrant, bound},
     sources::{GROUP, Kind, PROJECT},
 };
 
@@ -67,6 +70,18 @@ pub fn fresh() -> String {
     format!("{:x}", now.as_nanos())
 }
 
+/// Whether a group has this name or this address already, among those the person sees.
+pub fn is_taken<'a>(
+    mut all: impl Iterator<Item = (&'a str, Option<&'a str>)>,
+    name: &str,
+    address: &str,
+) -> bool {
+    let (name, address) = (even(name), even(address));
+    all.any(|(one, email)| {
+        let is_same = !address.is_empty() && email.is_some_and(|email| even(email) == address);
+        is_same || (!name.is_empty() && even(one) == name)
+    })
+}
 /// Makes the group out of those who take part in the project.
 pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failure> {
     let members = goal.participants.iter();
@@ -82,16 +97,12 @@ pub fn create_of(
 ) -> Result<(), Failure> {
     let name = options.name.trim();
     let address = options.address.trim();
-    let taken = browse(api).map_err(Failure::Refused)?.iter().any(|group| {
-        let has = |key: &str, wanted: &str| {
-            !wanted.is_empty()
-                && group[key]
-                    .as_str()
-                    .is_some_and(|one| even(one) == even(wanted))
-        };
-        has("name", name) || (options.mail && has("email", address))
+    let all = browse(api).map_err(Failure::Refused)?;
+    let all = all.iter().map(|group| {
+        let name = group["name"].as_str().unwrap_or_default();
+        (name, group["email"].as_str())
     });
-    if taken {
+    if is_taken(all, name, if options.mail { address } else { "" }) {
         return Err(Failure::Taken);
     }
     let members = members
@@ -121,14 +132,18 @@ pub fn create_of(
         let input = bound(&goal.id, &goal.workspace_id, resource, id);
         api.call_value(&format!("{PROJECT}.bind"), &input)
     };
-    let subject = json!({ "kind": "group", "id": id });
-    let share = json!({ "projectId": goal.id, "subject": subject, "role": "editor" });
-    link((GROUP, "chat_space"), &id)
-        .and_then(|_| api.call_value(&format!("{PROJECT}.share.grant"), &share))
-        .map_err(|_| Failure::After("projects.team.linkFailed"))?;
-    let mut room = Value::Null;
+    // Those of the group may work on what is planned, and be given tasks.
+    let let_in = || {
+        link((GROUP, "chat_space"), &id)?;
+        let input = json!({
+            "projectId": goal.id, "subject": { "kind": "group", "id": id }, "role": "editor",
+        });
+        api.call::<ShareGrant>(&input)
+    };
+    let_in().map_err(|_| Failure::After("projects.team.linkFailed"))?;
+    let mut chat = None;
     if options.chat {
-        let space = || -> Option<Value> {
+        let space = || -> Option<String> {
             let short = name.chars().take(128).collect::<String>();
             let mut plan = json!({
                 "groupId": id, "name": short, "mode": "incremental", "add": true, "remove": true,
@@ -143,21 +158,22 @@ pub fn create_of(
             }
             plan["token"] = preview["token"].clone();
             let room = api.call_value("chat.spacegroup.apply", &plan).ok()?;
-            let id = room["conversation"].as_str()?;
-            link(Kind::Conversation.resource(), id).ok()?;
-            Some(id.into())
+            let room = room["conversation"].as_str()?;
+            link(Kind::Conversation.resource(), room).ok()?;
+            Some(room.to_owned())
         };
-        room = space().ok_or(Failure::After("projects.team.chatFailed"))?;
+        chat = Some(space().ok_or(Failure::After("projects.team.chatFailed"))?);
     }
-    // From now on this is the group, and the chat, that the project works in.
-    let version = goal.progress.as_ref().map_or(0, |now| now.version);
-    let mut team = json!({
-        "projectId": goal.id, "version": version, "action": "team", "teamId": id,
-    });
-    if !room.is_null() {
-        team["roomId"] = room;
-    }
-    api.call_value(concat!("projects", ".progress.change"), &team)
+    // The project's progress is worked on by this group and talked about in its chat.
+    let input = ProgressChangeInput {
+        project_id: goal.id.clone(),
+        version: goal.progress.as_ref().map_or(0, |one| one.version),
+        action: "team".into(),
+        team_id: Some(id.clone()),
+        room_id: chat,
+        ..Default::default()
+    };
+    api.call::<ProgressChange>(&input)
         .map_err(Failure::Refused)?;
     if options.mail && options.notify {
         let input = json!({
@@ -178,5 +194,14 @@ mod tests {
         assert_eq!(slug("Globex renewal \u{b7} Demo"), "globex-renewal-demo");
         assert_eq!(slug("\u{7eed}\u{7ea6}"), "project");
         assert_eq!(even("  Globex   Team "), "globex team");
+    }
+
+    #[test]
+    fn a_name_or_an_address_is_there_once() {
+        let all = || [("Globex team", Some("globex@example.com")), ("Other", None)].into_iter();
+        assert!(is_taken(all(), "globex  TEAM", ""));
+        assert!(is_taken(all(), "New", " Globex@example.com"));
+        assert!(!is_taken(all(), "New", "new@example.com"));
+        assert!(!is_taken(all(), "", ""));
     }
 }

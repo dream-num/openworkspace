@@ -12,10 +12,12 @@ fn follows_connections() {
             return;
         };
         atlas(&mut tour);
-        section(&mut tour, "graph");
+        map(&mut tour);
         tour.wait("node Write the launch page");
         tour.click("node Write the launch page");
         settle(&mut tour);
+        close_evidence(&mut tour);
+        filters(&mut tour);
         tour.click("mode-focus");
         settle(&mut tour);
         tour.shot("focus");
@@ -38,6 +40,10 @@ fn follows_connections() {
         tour.write("grace");
         settle(&mut tour);
         tour.shot("found");
+        tour.click("find-connection");
+        tour.write(" of nowhere");
+        settle(&mut tour);
+        tour.shot("nothing");
         tour.click("graph-clear");
         settle(&mut tour);
         tour.click("compare-projects");
@@ -50,6 +56,7 @@ fn follows_connections() {
         settle(&mut tour);
         settle(&mut tour);
         tour.shot("compared");
+        filters(&mut tour);
         tour.click("graph-common");
         settle(&mut tour);
         tour.shot("common");
@@ -100,7 +107,7 @@ fn writes_a_report_and_a_review() {
         };
         tour.wait("begin-project");
         fresh(&mut tour, "Tour report");
-        tour.click("make-report");
+        act(&mut tour, "make-report");
         opens(&mut tour, "report-audience");
         tour.click("report-audience");
         tour.write("The board");
