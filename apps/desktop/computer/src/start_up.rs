@@ -98,9 +98,8 @@ pub fn register(installed: &Installed) -> io::Result<()> {
         share.join("applications/open-workspace.desktop"),
         share.join("icons/hicolor/256x256/apps"),
     );
-    let program = quoted(&installed.program);
     let text = std::fs::read_to_string(installed.part("open-workspace.desktop"))?;
-    let text = text.replace("PROGRAM", &format!("\"{program}\""));
+    let text = placed(&text, &installed.program);
     // The kinds of files of the sync folder. An archive of an earlier version has no such file.
     let kinds = share.join("mime");
     let known = kinds.join("packages/open-workspace.xml");
@@ -187,6 +186,14 @@ fn entry(program: &Path) -> String {
     )
 }
 
+/// The entry of an archive in the menu of the desktop, which leaves it out once the folder of the client is gone.
+fn placed(entry: &str, program: &Path) -> String {
+    let whole = program.to_string_lossy().replace('\\', r"\\");
+    let program = quoted(program);
+    let lines = format!("TryExec={whole}\nExec=\"{program}\"");
+    entry.replace("Exec=PROGRAM", &lines)
+}
+
 /// A path within the quotes of a desktop entry, which reads some letters as its own.
 fn quoted(program: &Path) -> String {
     program
@@ -217,5 +224,17 @@ mod tests {
             entry.contains("Exec=\"/opt/50%% \\\\$off/ows-desktop\" --background"),
             "{entry}"
         );
+    }
+
+    #[test]
+    fn an_archives_entry_names_the_program_that_must_be_there() {
+        let entry = include_str!("../../package/open-workspace.desktop");
+        let entry = placed(entry, Path::new("/home/ada/my apps/50%/open-workspace"));
+        for line in [
+            "TryExec=/home/ada/my apps/50%/open-workspace",
+            "Exec=\"/home/ada/my apps/50%%/open-workspace\" %u",
+        ] {
+            assert!(entry.lines().any(|there| there == line), "{entry}");
+        }
     }
 }
