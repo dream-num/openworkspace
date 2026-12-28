@@ -1908,6 +1908,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Feedback risolti",
   "workspace.attention.kindName.copilot.feedback.spike": "Picchi di feedback",
   "workspace.attention.kindName.copilot.pending_change": "Modifiche in attesa di conferma",
+  "workspace.attention.kindName.copilot.learning": "Suggerimenti di apprendimento",
   "workspace.attention.kindName.copilot.proposal": "Proposte dell’agente",
   "workspace.attention.kindName.copilot.worktree.stale": "Aree di lavoro degli agenti obsolete",
   "workspace.attention.kindName.projects.policy.updated": "Criteri aggiornati",

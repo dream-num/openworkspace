@@ -1886,6 +1886,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "対応済みのフィードバック",
   "workspace.attention.kindName.copilot.feedback.spike": "フィードバックの急増",
   "workspace.attention.kindName.copilot.pending_change": "確認待ちの変更",
+  "workspace.attention.kindName.copilot.learning": "学習の提案",
   "workspace.attention.kindName.copilot.proposal": "エージェントの提案",
   "workspace.attention.kindName.copilot.worktree.stale": "古いエージェントのワークスペース",
   "workspace.attention.kindName.projects.policy.updated": "更新されたポリシー",

@@ -1886,6 +1886,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Vyriešené pripomienky",
   "workspace.attention.kindName.copilot.feedback.spike": "Prudký nárast pripomienok",
   "workspace.attention.kindName.copilot.pending_change": "Zmeny čakajúce na potvrdenie",
+  "workspace.attention.kindName.copilot.learning": "Návrhy učenia",
   "workspace.attention.kindName.copilot.proposal": "Návrhy agenta",
   "workspace.attention.kindName.copilot.worktree.stale": "Zastarané pracovné priestory agentov",
   "workspace.attention.kindName.projects.policy.updated": "Aktualizované pravidlá",

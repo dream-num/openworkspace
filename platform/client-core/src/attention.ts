@@ -26,7 +26,9 @@ export interface AttentionSnackbarNotice {
   onUndo?: () => Promise<void> | void;
 }
 
-export type AttentionDetailRenderer = (item: AttentionItemView) => ReactNode;
+export type AttentionDetailRenderer = ((item: AttentionItemView, actions?: ReactNode) => ReactNode) & {
+  suggestionSource?: string;
+};
 
 // Only the workspace owns the card's destination. Changing pages must preserve the same portal.
 const hostListeners = new Set<() => void>();
@@ -208,7 +210,8 @@ export function registerAttentionDetailRenderer(kindOrPrefix: string, renderer: 
 }
 
 /** Finds the most specific registered renderer for an attention item, if any. */
-export function findAttentionDetailRenderer(item: AttentionItemView): AttentionDetailRenderer | undefined {
+export function findAttentionDetailRenderer(item: { kind?: string }): AttentionDetailRenderer | undefined {
+  if (!item.kind) return undefined;
   const exact = detailRenderers.get(item.kind);
   if (exact) return exact;
   for (const [prefix, renderer] of detailRenderers) {

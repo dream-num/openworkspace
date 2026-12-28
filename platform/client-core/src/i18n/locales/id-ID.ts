@@ -1886,6 +1886,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Masukan terselesaikan",
   "workspace.attention.kindName.copilot.feedback.spike": "Lonjakan masukan",
   "workspace.attention.kindName.copilot.pending_change": "Perubahan menunggu konfirmasi",
+  "workspace.attention.kindName.copilot.learning": "Saran pembelajaran",
   "workspace.attention.kindName.copilot.proposal": "Usulan agen",
   "workspace.attention.kindName.copilot.worktree.stale": "Ruang kerja agen usang",
   "workspace.attention.kindName.projects.policy.updated": "Kebijakan diperbarui",

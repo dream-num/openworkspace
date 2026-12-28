@@ -1887,6 +1887,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "الملاحظات التي تمت معالجتها",
   "workspace.attention.kindName.copilot.feedback.spike": "ارتفاع مفاجئ في الملاحظات",
   "workspace.attention.kindName.copilot.pending_change": "تغييرات بانتظار التأكيد",
+  "workspace.attention.kindName.copilot.learning": "اقتراحات التعلّم",
   "workspace.attention.kindName.copilot.proposal": "مقترحات الوكيل",
   "workspace.attention.kindName.copilot.worktree.stale": "مساحات عمل الوكلاء القديمة",
   "workspace.attention.kindName.projects.policy.updated": "السياسات المحدّثة",

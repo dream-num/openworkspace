@@ -1886,6 +1886,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "해결된 의견",
   "workspace.attention.kindName.copilot.feedback.spike": "의견 급증",
   "workspace.attention.kindName.copilot.pending_change": "확인 대기 중인 변경사항",
+  "workspace.attention.kindName.copilot.learning": "학습 제안",
   "workspace.attention.kindName.copilot.proposal": "에이전트 제안",
   "workspace.attention.kindName.copilot.worktree.stale": "오래된 에이전트 워크스페이스",
   "workspace.attention.kindName.projects.policy.updated": "업데이트된 정책",

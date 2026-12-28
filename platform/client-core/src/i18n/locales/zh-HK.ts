@@ -1885,6 +1885,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "已處理的意見",
   "workspace.attention.kindName.copilot.feedback.spike": "意見激增",
   "workspace.attention.kindName.copilot.pending_change": "待確認的更改",
+  "workspace.attention.kindName.copilot.learning": "學習建議",
   "workspace.attention.kindName.copilot.proposal": "代理程式建議",
   "workspace.attention.kindName.copilot.worktree.stale": "過時的代理程式工作區",
   "workspace.attention.kindName.projects.policy.updated": "已更新的政策",

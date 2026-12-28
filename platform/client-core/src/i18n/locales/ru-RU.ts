@@ -1891,6 +1891,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Обработанные отзывы",
   "workspace.attention.kindName.copilot.feedback.spike": "Всплески отзывов",
   "workspace.attention.kindName.copilot.pending_change": "Изменения на подтверждение",
+  "workspace.attention.kindName.copilot.learning": "Предложения по обучению",
   "workspace.attention.kindName.copilot.proposal": "Предложения агента",
   "workspace.attention.kindName.copilot.worktree.stale": "Устаревшие рабочие области агентов",
   "workspace.attention.kindName.projects.policy.updated": "Обновлённые правила",

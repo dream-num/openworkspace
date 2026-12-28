@@ -163,6 +163,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "反馈已处理",
   "workspace.attention.kindName.copilot.feedback.spike": "反馈量异常",
   "workspace.attention.kindName.copilot.pending_change": "秘书待确认更改",
+  "workspace.attention.kindName.copilot.learning": "学习建议",
   "workspace.attention.kindName.copilot.proposal": "秘书建议",
   "workspace.attention.kindName.copilot.worktree.stale": "智能体工作区过期",
   "workspace.attention.kindName.projects.policy.updated": "制度已更新",

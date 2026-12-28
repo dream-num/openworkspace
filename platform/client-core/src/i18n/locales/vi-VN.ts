@@ -1889,6 +1889,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Phản hồi đã giải quyết",
   "workspace.attention.kindName.copilot.feedback.spike": "Phản hồi tăng đột biến",
   "workspace.attention.kindName.copilot.pending_change": "Thay đổi chờ xác nhận",
+  "workspace.attention.kindName.copilot.learning": "Đề xuất học tập",
   "workspace.attention.kindName.copilot.proposal": "Đề xuất của tác nhân",
   "workspace.attention.kindName.copilot.worktree.stale": "Không gian làm việc của tác nhân đã lỗi thời",
   "workspace.attention.kindName.projects.policy.updated": "Chính sách đã cập nhật",

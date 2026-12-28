@@ -1890,6 +1890,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Rozpatrzone opinie",
   "workspace.attention.kindName.copilot.feedback.spike": "Nagłe wzrosty liczby opinii",
   "workspace.attention.kindName.copilot.pending_change": "Zmiany oczekujące na potwierdzenie",
+  "workspace.attention.kindName.copilot.learning": "Sugestie dotyczące nauki",
   "workspace.attention.kindName.copilot.proposal": "Propozycje agenta",
   "workspace.attention.kindName.copilot.worktree.stale": "Nieaktualne obszary robocze agentów",
   "workspace.attention.kindName.projects.policy.updated": "Zaktualizowane zasady",

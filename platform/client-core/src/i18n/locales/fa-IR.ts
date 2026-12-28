@@ -1886,6 +1886,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "بازخوردهای رسیدگی‌شده",
   "workspace.attention.kindName.copilot.feedback.spike": "افزایش ناگهانی بازخوردها",
   "workspace.attention.kindName.copilot.pending_change": "تغییرات در انتظار تأیید",
+  "workspace.attention.kindName.copilot.learning": "پیشنهادهای یادگیری",
   "workspace.attention.kindName.copilot.proposal": "پیشنهادهای عامل",
   "workspace.attention.kindName.copilot.worktree.stale": "فضاهای کاری قدیمی عامل‌ها",
   "workspace.attention.kindName.projects.policy.updated": "خط‌مشی‌های به‌روزشده",
