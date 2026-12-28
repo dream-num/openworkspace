@@ -1,9 +1,9 @@
 //! Draws a body. Its colors are the sender's as long as they can be read on the client's own ground.
 
-use super::{Align, Block, Body, Cell, Picture, Source, Style, Text};
+use super::{Align, Block, Body, Cell, Picture, Source, Style, Text, find::Mark};
 use gpui::{
-    App, Div, FontStyle, FontWeight, HighlightStyle, Hsla, Rgba, SharedString, StrikethroughStyle,
-    UnderlineStyle, Window, div, prelude::*, px, relative,
+    App, Bounds, Div, FontStyle, FontWeight, HighlightStyle, Hsla, Pixels, Rgba, SharedString,
+    StrikethroughStyle, UnderlineStyle, Window, div, prelude::*, px, relative,
 };
 use gpui_component::ActiveTheme;
 use ows_ui::{
@@ -15,7 +15,7 @@ use ows_ui::{
 use std::{collections::HashMap, ops::Range, rc::Rc};
 
 /// How many blocks are drawn before the reader asks for the whole.
-const FIRST: usize = 400;
+pub const FIRST: usize = 400;
 
 /// The pictures that are here, as `data:` addresses. What is asked for and not here yet is not in the maps.
 #[derive(Clone, Default)]
@@ -26,6 +26,7 @@ pub struct Pictures {
 
 pub type Over = Rc<dyn Fn(Option<&SharedString>, &mut Window, &mut App)>;
 pub type Turn = Rc<dyn Fn(&mut Window, &mut App)>;
+pub type Stands = Rc<dyn Fn(Bounds<Pixels>, &mut App)>;
 
 /// What is drawn of a body, and what is told to who shows it.
 pub struct Shown<'a> {
@@ -40,6 +41,9 @@ pub struct Shown<'a> {
     pub show_whole: Turn,
     /// Told of the link the mouse is over.
     pub over: Over,
+    /// The paragraph an address led to, and who hears where its beginning was drawn.
+    pub marks: &'a [Mark],
+    pub stands: Stands,
 }
 
 /// The address a picture is drawn from: the kinds browsers show in a mail, and never drawings that can hold scripts.
@@ -198,8 +202,10 @@ fn blocks(all: &[Block], shown: &Shown, path: &str, window: &mut Window, cx: &mu
             Block::Code(code) => {
                 let mono = cx.theme().mono_font_family.clone();
                 let all = 0..code.len();
-                let prose = Prose::new(name(shown, &id), code.clone()).fonts(vec![(all, mono)]);
-                let code = div()
+                let prose = Prose::new(name(shown, &id), code.clone())
+                    .styles(lit(vec![], shown, &id, cx))
+                    .fonts(vec![(all, mono)]);
+                let code = marked(div(), shown, &id, cx)
                     .min_w_0()
                     .px(px(12.))
                     .py(px(8.))
@@ -247,7 +253,7 @@ fn line(text: &Text, shown: &Shown, id: &str, cx: &App) -> Div {
         Some(_) => 15.,
         None => 14. * scale(text),
     };
-    let line = div()
+    let line = marked(div(), shown, id, cx)
         .min_w_0()
         .min_h(px(21.))
         .text_size(px(size))
@@ -279,12 +285,53 @@ fn line(text: &Text, shown: &Shown, id: &str, cx: &App) -> Div {
     let over = shown.over.clone();
     line.child(
         Prose::new(name(shown, id), whole)
-            .styles(styles)
+            .styles(lit(styles, shown, id, cx))
             .fonts(fonts)
             .links(links)
             .on_open(|link, window, cx| follow(link, window, cx))
             .on_over(move |link, window, cx| over(link, window, cx)),
     )
+}
+/// The looks of a text, with the part of it that is marked.
+fn lit(
+    styles: Vec<(Range<usize>, HighlightStyle)>,
+    shown: &Shown,
+    id: &str,
+    cx: &App,
+) -> Vec<(Range<usize>, HighlightStyle)> {
+    let Some(mark) = shown.marks.iter().find(|mark| mark.text == id) else {
+        return styles;
+    };
+    let look = HighlightStyle {
+        color: Some(cx.paint().on_warning_container),
+        background_color: Some(cx.paint().warning_container),
+        ..Default::default()
+    };
+    gpui::combine_highlights(styles, [(mark.range.clone(), look)]).collect()
+}
+/// The bar beside a text that is marked. The first of them tells where it stands.
+fn marked(line: Div, shown: &Shown, id: &str, cx: &App) -> Div {
+    let Some(at) = shown.marks.iter().position(|mark| mark.text == id) else {
+        return line;
+    };
+    let bar = div()
+        .absolute()
+        .left(px(-8.))
+        .top_0()
+        .h_full()
+        .w(px(3.))
+        .rounded(px(2.))
+        .bg(cx.paint().primary);
+    let stands = shown.stands.clone();
+    let told = gpui::canvas(
+        move |bounds, _, cx| cx.defer(move |cx| stands(bounds, cx)),
+        |_, (), _, _| {},
+    );
+    line.relative()
+        .child(bar.named(format!("cited {at}")))
+        .when(at == 0, |line| {
+            line.child(told.absolute().top_0().left_0().size_full())
+        })
 }
 /// A link whose words look different is still one link.
 fn join(links: &mut Vec<(Range<usize>, SharedString)>, place: Range<usize>, link: &str) {

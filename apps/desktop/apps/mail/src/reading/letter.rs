@@ -4,20 +4,23 @@
 use crate::body::{
     self, Body, TooComplex,
     draw::{self, Pictures, Shown},
+    find::{self, Mark},
 };
 use crate::known::{Attachment, Message};
 use crate::reading::paragraphs::{Paragraph, paragraphs};
 use gpui::{
-    App, Context, Div, EventEmitter, IntoElement, Render, SharedString, Window, div, prelude::*, px,
+    App, Bounds, Context, Div, EventEmitter, IntoElement, Pixels, Render, SharedString, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt};
 use ows_api::mail::{AttachmentGet, AttachmentGetInput, RemoteGet, RemoteGetInput};
+use ows_client::Api;
 use ows_ui::{
     Calls, Named, Paints, Words,
     parts::{Worded, banner, column, quiet, small_button, toast_problem},
 };
 use ows_web::WebText;
-use std::rc::Rc;
+use std::{collections::HashMap, rc::Rc};
 
 /// Which message a letter is of, or which one attached to it.
 #[derive(Clone, Default, PartialEq)]
@@ -29,6 +32,9 @@ pub struct Source {
 
 /// The link under the mouse, for whoever shows the letter to say where it leads.
 pub struct Over(pub Option<SharedString>);
+
+/// Where the paragraph that is marked was just drawn.
+pub struct Stands(pub Bounds<Pixels>);
 
 #[derive(Clone, Copy, PartialEq)]
 enum Remote {
@@ -54,8 +60,11 @@ pub struct Letter {
     remote: Remote,
     quoted: bool,
     whole: bool,
+    /// The paragraph an address led to.
+    marks: Vec<Mark>,
 }
 impl EventEmitter<Over> for Letter {}
+impl EventEmitter<Stands> for Letter {}
 
 impl Letter {
     pub fn of(mailbox: &str, message: &Message, cx: &mut Context<Self>) -> Self {
@@ -106,12 +115,29 @@ impl Letter {
             },
             quoted: false,
             whole: false,
+            marks: vec![],
         }
     }
 
     /// Whether it shows what a message says that was read again.
     pub fn is_of(&self, message: &Message) -> bool {
         self.html == message.html && self.text == message.text
+    }
+    /// Marks words that have the same ones `before` times ahead of them, and opens what they are folded under. False
+    /// where the letter does not show them.
+    pub fn mark(&mut self, words: &str, before: usize) -> bool {
+        let marks = find::find(self.body(), words, before);
+        let Some(first) = marks.first().map(|mark| mark.block) else {
+            return false;
+        };
+        // Read again, the letter stays as folded as the reader left it.
+        if marks != self.marks {
+            let quoted = self.body().quoted_from();
+            self.quoted |= quoted.is_some_and(|from| first >= from);
+            self.whole |= first >= draw::FIRST;
+            self.marks = marks;
+        }
+        true
     }
     fn body(&self) -> &Rc<Body> {
         match &self.laid {
@@ -260,6 +286,29 @@ impl Letter {
     }
 }
 
+/// The pictures that came with a message, by their Content-ID, as far as they can be had.
+pub fn carried(
+    api: &Api,
+    mailbox: &str,
+    message: &str,
+    files: &[Attachment],
+) -> HashMap<String, SharedString> {
+    let read = files.iter().filter_map(|file| {
+        let input = AttachmentGetInput {
+            mailbox: mailbox.into(),
+            message: message.into(),
+            attachment: file.blob_id.clone(),
+            part: None,
+        };
+        let read = api.call::<AttachmentGet>(&input).ok()?;
+        Some((
+            file.cid.clone()?,
+            draw::address(&read.r#type, &read.content)?,
+        ))
+    });
+    read.collect()
+}
+
 /// What a link in a letter's layout does. A place of the client lies under the dialog that shows it, which goes.
 fn follow(link: &str, window: &mut Window, cx: &mut App) {
     if draw::leads_here(link, cx) {
@@ -280,7 +329,7 @@ impl Render for Letter {
                 });
             })
         };
-        let over = this.downgrade();
+        let (over, stands) = (this.downgrade(), this.downgrade());
         let shown = Shown {
             id: &self.source.message,
             pictures: &self.pictures,
@@ -291,6 +340,10 @@ impl Render for Letter {
             over: Rc::new(move |link, _, cx| {
                 let link = link.cloned();
                 let _ = over.update(cx, |_, cx| cx.emit(Over(link)));
+            }),
+            marks: &self.marks,
+            stands: Rc::new(move |bounds, cx| {
+                let _ = stands.update(cx, |_, cx| cx.emit(Stands(bounds)));
             }),
         };
         let body = match &self.laid {

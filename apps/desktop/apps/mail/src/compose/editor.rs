@@ -6,9 +6,11 @@ pub use bar::tool;
 
 use super::rich::{Kind, Look, Rich};
 use crate::body::{Align, Style, draw};
+use crate::reading::letter::{Letter, Source};
 use gpui::{
     App, AppContext, ClipboardEntry, Context, Div, Entity, EventEmitter, ExternalPaths, Image,
-    IntoElement, KeyBinding, Render, Subscription, Window, actions, div, prelude::*, px,
+    IntoElement, KeyBinding, Render, SharedString, Subscription, Window, actions, div, prelude::*,
+    px,
 };
 use gpui_component::input::{
     InlineToken, InputContent, InputEvent, InputState, InputToken, Redo, TextDecoration, Textarea,
@@ -16,7 +18,7 @@ use gpui_component::input::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace, main_key,
-    parts::{column, glyph, row},
+    parts::{column, glyph, icon_button, quiet_cut, row, symbol},
 };
 use std::{
     ops::Range,
@@ -35,6 +37,8 @@ const CONTEXT: &str = "MailText";
 const BAR: &str = "mail/format-bar";
 /// Typing that goes on without a pause is taken back in one step.
 const PAUSE: Duration = Duration::from_millis(700);
+/// What the ids of the pieces begin with that stand for a layout.
+const LAYOUT: &str = "layout ";
 const STEPS: usize = 200;
 
 pub fn keys(cx: &mut App) {
@@ -88,6 +92,8 @@ struct Linking {
 pub struct Editor {
     field: Entity<TextareaState>,
     rich: Rich,
+    /// What the field cannot edit, as it is read.
+    layouts: Vec<Entity<Letter>>,
     /// How the next letter looks where it is not as the one before: chosen in the bar with nothing selected.
     next: Option<(usize, Look)>,
     past: Vec<Step>,
@@ -115,6 +121,7 @@ impl Editor {
         let mut this = Self {
             field,
             rich: Rich::plain(""),
+            layouts: vec![],
             next: None,
             past: vec![],
             future: vec![],
@@ -128,11 +135,16 @@ impl Editor {
         this
     }
 
-    /// Whether it holds what the field cannot show: words of another size, lines that stand elsewhere, a picture.
+    /// Whether it holds what the field cannot show: words of another size, lines that stand elsewhere, a picture, a
+    /// table.
     pub fn hides(&self) -> bool {
         let mut marks = self.rich.marks();
         marks.any(|(_, look)| {
-            look.scale.is_some() || look.align != Align::Start || look.picture.is_some()
+            look.scale.is_some()
+                || look.align != Align::Start
+                || look.heading.is_some()
+                || look.picture.is_some()
+                || look.kept.is_some()
         })
     }
     pub fn rich(&self) -> &Rich {
@@ -141,6 +153,12 @@ impl Editor {
     /// Shows another text, as when a draft was read. The cursor stands at its beginning.
     pub fn set(&mut self, rich: Rich, window: &mut Window, cx: &mut Context<Self>) {
         self.rich = rich;
+        self.layouts = (0..self.rich.layouts())
+            .map(|at| {
+                let (html, words) = self.rich.layout(at);
+                cx.new(|_| Letter::new(Source::default(), Some(html), words, 0))
+            })
+            .collect();
         self.past.clear();
         self.future.clear();
         self.show(0..0, window, cx);
@@ -256,12 +274,14 @@ impl Editor {
     fn show(&mut self, chosen: Range<usize>, window: &mut Window, cx: &mut Context<Self>) {
         let mut content = InputContent::new(self.rich.text.clone());
         for (place, look) in self.rich.marks() {
-            if let Some(at) = look.picture {
-                let token =
-                    InlineToken::new(at.to_string(), self.rich.text[place.clone()].to_owned());
-                if let Ok(with) = content.clone().with_token(place, token) {
-                    content = with;
-                }
+            let id = match (look.picture, look.kept) {
+                (Some(at), _) => at.to_string(),
+                (_, Some(at)) => format!("{LAYOUT}{at}"),
+                _ => continue,
+            };
+            let token = InlineToken::new(id, self.rich.text[place.clone()].to_owned());
+            if let Ok(with) = content.clone().with_token(place, token) {
+                content = with;
             }
         }
         self.field.update(cx, |field, cx| {
@@ -271,11 +291,14 @@ impl Editor {
         self.show_looks(cx);
     }
     fn show_looks(&self, cx: &mut Context<Self>) {
-        let looks = self.rich.marks().filter(|(_, look)| look.picture.is_none());
+        let looks = self
+            .rich
+            .marks()
+            .filter(|(_, look)| look.picture.is_none() && look.kept.is_none());
         let looks: Vec<_> = looks
             .map(|(range, look)| {
                 let style = Style {
-                    bold: look.bold,
+                    bold: look.bold || look.heading.is_some(),
                     italic: look.italic,
                     underline: look.underline,
                     strike: look.strike,
@@ -367,7 +390,7 @@ impl Editor {
     /// Puts a text in the place of all that is written, as an assistant's draft is taken.
     pub fn write_anew(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.change(window, cx, |rich, _| {
-            *rich = Rich::plain(text);
+            rich.write_anew(text);
             rich.text.len()..rich.text.len()
         });
     }
@@ -398,6 +421,46 @@ impl Editor {
             .collect();
         (!pictures.is_empty()).then(|| row().flex_wrap().gap(px(8.)).children(pictures))
     }
+
+    /// What the field cannot edit, as those who get the mail see it, each with the way to leave it out.
+    fn draw_layouts(&self, cx: &mut Context<Self>) -> Vec<Div> {
+        let paint = cx.paint();
+        let kept: Vec<_> = self
+            .rich
+            .kept()
+            .map(|(_, at, kept)| (at, SharedString::from(kept.name.clone())))
+            .collect();
+        let boxes = kept.into_iter().filter_map(|(at, name)| {
+            let letter = self.layouts.get(at)?.clone();
+            let label = cx.text_with("mail.compose.removeFile", &[("name", (&*name).into())]);
+            let away = icon_button(("take-layout", at), "close", label)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.change(window, cx, |rich, chosen| {
+                        rich.take_out(at).map_or(chosen, |at| at..at)
+                    });
+                }))
+                .named(format!("take-out {name}"));
+            let head = row()
+                .gap(px(8.))
+                .pl(px(12.))
+                .pr(px(4.))
+                .child(symbol("table").size(px(16.)))
+                .child(quiet_cut(name.clone(), cx).flex_1())
+                .child(away);
+            Some(
+                column()
+                    .relative()
+                    .flex_none()
+                    .rounded(px(6.))
+                    .border_1()
+                    .border_color(paint.outline_variant)
+                    .child(head)
+                    .child(div().min_w_0().px(px(12.)).pb(px(12.)).child(letter))
+                    .named(format!("layout {name}")),
+            )
+        });
+        boxes.collect()
+    }
 }
 
 impl Render for Editor {
@@ -408,7 +471,10 @@ impl Render for Editor {
             .bordered(false)
             .h(gpui::relative(1.))
             .aria_label(cx.text("mail.compose.body"))
-            .token(|token, _, _| InputToken::new(token).icon(glyph("image")))
+            .token(|token, _, _| {
+                let is_layout = token.token().id().starts_with(LAYOUT);
+                InputToken::new(token).icon(glyph(if is_layout { "table" } else { "image" }))
+            })
             .on_paste(move |item, _, cx| {
                 let pictures = item.entries().iter().filter_map(|entry| match entry {
                     ClipboardEntry::Image(image) => Some(image.clone()),
@@ -430,6 +496,8 @@ impl Render for Editor {
                 pasted.update(cx, |_, cx| cx.emit(happened)).is_ok()
             });
         let pictures = self.draw_pictures(window, cx);
+        let layouts = self.draw_layouts(cx);
+        let shown = pictures.is_some() || !layouts.is_empty();
         column()
             .size_full()
             .key_context(CONTEXT)
@@ -474,7 +542,20 @@ impl Render for Editor {
                     .child(area)
                     .named("body"),
             )
-            .children(pictures.map(|pictures| div().px(px(12.)).pb(px(8.)).child(pictures)))
+            .children(shown.then(|| {
+                // The words keep most of the room.
+                column()
+                    .id("among-words")
+                    .flex_none()
+                    .mt(px(8.))
+                    .max_h(gpui::relative(0.45))
+                    .overflow_y_scroll()
+                    .gap(px(8.))
+                    .px(px(12.))
+                    .pb(px(8.))
+                    .children(pictures)
+                    .children(layouts)
+            }))
     }
 }
 

@@ -575,6 +575,7 @@ impl Editor {
             this.dress(window, cx, |look| {
                 *look = Look {
                     picture: look.picture,
+                    kept: look.kept,
                     ..Look::default()
                 };
             });

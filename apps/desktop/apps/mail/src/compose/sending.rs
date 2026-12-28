@@ -236,7 +236,7 @@ impl Composer {
             mailbox: self.mailbox.clone(),
             send: Some(self.send.clone()),
             subject: self.subject.read(cx).value().to_string(),
-            text: self.editor.read(cx).rich().text.clone(),
+            text: self.editor.read(cx).rich().words(),
             text_suffix: (!self.cards.is_empty()).then_some(suffix),
             recipients: merge.recipients(cx),
             attachments: Some(self.attachments()),

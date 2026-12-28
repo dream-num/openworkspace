@@ -2,6 +2,8 @@
 //! The workspace looks at the exact place in its own reading of the body, which is that of
 //! modules/mail/contracts/anchors.ts: this follows it step by step.
 
+use super::cited::Place;
+use crate::body::find::squeezed;
 use ows_ui::passage::{Passage, Resource};
 use serde_json::{Value, json};
 
@@ -50,13 +52,42 @@ pub fn paragraphs(text: &str, html: Option<&str>) -> Vec<Paragraph> {
     all
 }
 
-fn bounded(text: &str) -> &str {
+/// The words a cited place stands for, and how often the same ones stand before it: what is quoted, or the paragraph
+/// around the place.
+pub fn cited(text: &str, html: Option<&str>, place: &Place) -> Option<(String, usize)> {
+    let laid = place.part.eq_ignore_ascii_case("text/html");
+    let all = if laid {
+        even(&words_of(html.unwrap_or_default()))
+    } else {
+        even(text)
+    };
+    let (words, from) = match &place.quote {
+        Some(quote) => (quote.exact.clone(), place.start),
+        None => {
+            let blank = !laid && has_blank_line(&all);
+            let mut found = split(&all, "", blank).into_iter();
+            // Between two paragraphs, the next one is meant.
+            let one =
+                found.find(|one| one.start + one.text.encode_utf16().count() > place.start)?;
+            (one.text, one.start)
+        }
+    };
+    let ahead = squeezed(first(&all, from));
+    let before = ahead.matches(&squeezed(&words)).count();
+    Some((words, before))
+}
+
+/// The beginning of a text, so many units long.
+fn first(text: &str, length: usize) -> &str {
     let mut units = 0;
     let end = text.char_indices().find(|(_, letter)| {
         units += letter.len_utf16();
-        units > LONGEST
+        units > length
     });
     end.map_or(text, |(end, _)| &text[..end])
+}
+fn bounded(text: &str) -> &str {
+    first(text, LONGEST)
 }
 /// With one kind of line end.
 fn even(text: &str) -> String {
@@ -299,6 +330,47 @@ mod tests {
         assert_eq!(found.len(), 1);
         // The tag before it is read as well, and no sign is cut in two.
         assert_eq!(found[0].text.encode_utf16().count(), LONGEST - 4);
+    }
+
+    #[test]
+    fn a_cited_place_stands_for_words() {
+        let at = |part: &str, start| Place {
+            part: part.into(),
+            start,
+            quote: None,
+        };
+        let html = "<p>Thanks \u{1f3d7}</p><p>The plan  is done.</p><p>Thanks \u{1f3d7}</p>";
+        let text = "Hello\n\nThe plan\nis done.\n";
+        let found = |place: Place| cited(text, Some(html), &place);
+        assert_eq!(
+            found(at("text/html", 0)),
+            Some(("Thanks \u{1f3d7}".into(), 0))
+        );
+        assert_eq!(
+            found(at("text/html", 12)),
+            Some(("The plan  is done.".into(), 0))
+        );
+        // The second time the same is said.
+        assert_eq!(
+            found(at("text/html", 30)),
+            Some(("Thanks \u{1f3d7}".into(), 1))
+        );
+        // From the empty line between two paragraphs, the next one.
+        assert_eq!(
+            found(at("text/plain", 6)),
+            Some(("The plan\nis done.".into(), 0))
+        );
+        assert_eq!(found(at("text/plain", 900)), None);
+        let quote = ows_api::mail::anchor_resolve::Quote {
+            exact: "done".into(),
+            prefix: None,
+            suffix: None,
+        };
+        let place = Place {
+            quote: Some(quote),
+            ..at("text/plain", 19)
+        };
+        assert_eq!(found(place), Some(("done".into(), 0)));
     }
 
     /// What the page makes of the same mails.

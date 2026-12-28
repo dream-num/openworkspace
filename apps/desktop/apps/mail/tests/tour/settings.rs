@@ -5,13 +5,13 @@ use serde_json::json;
 use std::time::Duration;
 
 impl Walk {
-    fn setting(&mut self, name: &str) {
+    pub fn setting(&mut self, name: &str) {
         self.tour.click("mail-settings");
         self.tour.pass(Duration::from_millis(250));
         self.tour.click(name);
         self.tour.pass(Duration::from_millis(900));
     }
-    fn close_setting(&mut self) {
+    pub fn close_setting(&mut self) {
         self.tour.click("close-settings");
         self.tour.wait_gone("close-settings");
     }

@@ -2,12 +2,20 @@
 //! itself: `OWS_TOUR=… OWS_TOUR_COOKIE=… OWS_TOUR_ALONE=1 cargo test -p ows-mail --test tour -- --ignored`. It sends to
 //! the workspace's own people only. `OWS_TOUR_PARTS=read,write` walks some parts alone.
 
+#[path = "tour/adding.rs"]
+mod adding;
 #[path = "tour/around.rs"]
 mod around;
 #[path = "tour/assistant.rs"]
 mod assistant;
+#[path = "tour/cited.rs"]
+mod cited;
+#[path = "tour/copies.rs"]
+mod copies;
 #[path = "tour/evidence.rs"]
 mod evidence;
+#[path = "tour/layouts.rs"]
+mod layouts;
 #[path = "tour/reading.rs"]
 mod reading;
 #[path = "tour/settings.rs"]
@@ -151,15 +159,18 @@ fn walk(look: &str, language: Language, mark: &str) {
     };
     walk.tour.wait("message Budget, draft 3");
     type Part = fn(&mut Walk);
-    let parts: [(&str, Part); 16] = [
+    let parts: [(&str, Part); 20] = [
         ("around", Walk::around),
         ("outside", Walk::outside),
+        ("adding", Walk::adding),
         ("several", Walk::several),
         ("labels", Walk::labels),
         ("read", Walk::read),
         ("evidence", Walk::evidence),
+        ("cited", Walk::cited),
         ("search", Walk::search),
         ("write", Walk::write),
+        ("layouts", Walk::layouts),
         ("answers", Walk::answers),
         ("warnings", Walk::warnings),
         ("cards", Walk::cards),
@@ -167,6 +178,7 @@ fn walk(look: &str, language: Language, mark: &str) {
         ("merge", Walk::merge),
         ("helped", Walk::helped),
         ("settings", Walk::settings),
+        ("copies", Walk::copies),
         ("assistant", Walk::assistant),
     ];
     let chosen = std::env::var("OWS_TOUR_PARTS").ok();
@@ -217,4 +229,36 @@ fn in_the_narrowest_pane() {
 #[ignore = "needs a workspace that runs"]
 fn dark_in_english() {
     walk("slack.emerald:dark", Language::English, "B");
+}
+
+/// Where the organization has no mail at all, the app says so, and the dialog what is missing for each way in.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn where_nothing_is_set_up() {
+    let _alone = ALONE.lock();
+    for (look, language) in [
+        ("clear:light", Language::Chinese),
+        ("slack.emerald:dark", Language::English),
+    ] {
+        let entries = vec![ows_mail::entry()];
+        let Some(mut tour) = tour("mail-none", look, language, (1360., 860.), entries) else {
+            return;
+        };
+        let mailboxes = tour.update(|_, cx| {
+            let api = &Workspace::of(cx).api;
+            api.call_value("mail.mailbox.list", &json!({})).unwrap()
+        });
+        if mailboxes["mailboxes"] != json!([]) {
+            return;
+        }
+        tour.wait("app mail");
+        tour.click("app mail");
+        tour.wait("no-mailbox");
+        tour.shot("nothing");
+        tour.click("add-first");
+        tour.wait("way gmail");
+        tour.shot("requirements");
+        tour.keys("escape");
+        tour.wait_gone("way gmail");
+    }
 }

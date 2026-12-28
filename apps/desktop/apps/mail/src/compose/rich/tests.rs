@@ -1,5 +1,9 @@
 use super::*;
 
+fn of_draft(text: &str, html: &str) -> (Rich, bool) {
+    Rich::of_draft(text, Some(html), ["Table", "Layout"])
+}
+
 fn bold(look: &mut Look) {
     look.bold = true;
 }
@@ -84,7 +88,7 @@ fn a_draft_comes_back_as_it_was() {
     let end = rich.text.len();
     rich.put_picture(end..end, "logo.png", "image/png;base64,AAAA");
     let html = rich.html().unwrap();
-    let (back, lost) = Rich::of_draft(&rich.text, Some(&html));
+    let (back, lost) = of_draft(&rich.text, &html);
     assert!(!lost, "{html}");
     assert_eq!(back.text, rich.text);
     assert_eq!(back.html().unwrap(), html);
@@ -94,14 +98,71 @@ fn a_draft_comes_back_as_it_was() {
 #[test]
 fn a_draft_from_elsewhere_keeps_what_it_can() {
     let html = "<p>Dear <b>all</b>,</p><ul><li>one</li><li>two</li></ul><p style=\"text-align:center\">Bye</p>";
-    let (rich, lost) = Rich::of_draft("Dear all,\n\none\ntwo\n\nBye", Some(html));
+    let (rich, lost) = of_draft("Dear all,\n\none\ntwo\n\nBye", html);
     assert!(!lost, "{:?}", rich.html());
     assert!(rich.text.contains("\u{2022} two"), "{}", rich.text);
     assert!(rich.html().unwrap().contains("text-align:center"));
-    let table = "<table><tr><td>a</td><td>b</td></tr></table>";
-    let (rich, lost) = Rich::of_draft("a b", Some(table));
+    let html = "<h2>Plan</h2><p>Run <code>make</code></p><hr><p>Bye</p>";
+    let (mut rich, _) = of_draft("", html);
+    assert_eq!(rich.layouts(), 0);
+    // The line after a heading is an ordinary one.
+    rich.follow(&rich.text.replacen("Plan", "Plan\n", 1), 5, None);
+    rich.follow(&rich.text.replacen("Plan\n", "Plan\nSoon", 1), 9, None);
+    let html = rich.html().unwrap();
+    assert!(html.starts_with("<h2>Plan</h2><div>Soon</div>"), "{html}");
+    assert!(html.contains("<code>make</code>") && html.contains("<hr>"));
+}
+
+#[test]
+fn what_cannot_be_edited_stays_as_it_is() {
+    let table = "<table border=\"1\"><tbody><tr><td>a</td><td>b</td></tr></tbody></table>";
+    let html = format!("<style>td{{color:red}}</style><p>Look:</p>{table}<p>Bye</p>");
+    let (mut rich, lost) = of_draft("Look:\n\na b\n\nBye", &html);
+    assert!(!lost);
+    assert_eq!(rich.text, "Look:\n[Table]\n\nBye");
+    assert_eq!(rich.words(), "Look:\na\tb\n\nBye");
+    // The text around it is written on, and nothing of it changes.
+    rich.follow("Look here:\n[Table]\n\nBye", 9, None);
+    let html = rich.html().unwrap();
+    assert_eq!(
+        html,
+        format!(
+            "<style>td{{color:red}}</style><div>Look here:</div>{table}<div><br></div><div>Bye</div>"
+        )
+    );
+    let (again, _) = of_draft(&rich.words(), &html);
+    assert_eq!(again.text, rich.text);
+    assert_eq!(again.html().unwrap(), html);
+    // Words beside it stay in its line.
+    let at = rich.text.find("[Table]").unwrap();
+    rich.replace(at..at, "see ", Look::default());
+    assert!(
+        rich.html()
+            .unwrap()
+            .contains(&format!("<div>see {table}</div>"))
+    );
+    rich.write_anew("New");
+    assert_eq!(rich.text, "New\n[Table]");
+    assert_eq!(rich.take_out(0), Some(4));
+    assert_eq!((rich.text.as_str(), rich.html()), ("New\n", None));
+    assert_eq!(rich.take_out(0), None);
+}
+
+#[test]
+fn layouts_are_told_from_tables() {
+    let boxed = "<div style=\"background:url(x);display:flex\"><p>a</p></div>";
+    let html = format!("{boxed}<table><tr><td>1</td><td>2</td></tr></table>{boxed}");
+    let (rich, _) = of_draft("", &html);
+    assert_eq!(rich.text, "[Layout]\n[Table]\n[Layout 2]");
+    let names: Vec<_> = rich.kept().map(|(_, _, kept)| kept.name.as_str()).collect();
+    assert_eq!(names, ["Layout", "Table", "Layout 2"]);
+}
+
+#[test]
+fn a_picture_that_is_held_back_is_lost() {
+    let (rich, lost) = of_draft("a", "<p>a <img data-remote=\"0\"></p>");
     assert!(lost);
-    assert_eq!(rich.text, "a\tb");
+    assert_eq!((rich.text.as_str(), rich.layouts()), ("a", 0));
 }
 
 #[test]

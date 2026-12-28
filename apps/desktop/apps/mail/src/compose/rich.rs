@@ -1,15 +1,19 @@
 //! What is being written, as text and how each piece of it looks, and the way from there to HTML and back. A list, a
 //! quote and an indent are the beginnings of their lines, as plain mail writes them.
 
+mod kept;
 mod written;
 
 use crate::body::{Align, Block, Body, Picture, Run, Source, Style, Text, readable, simple};
-use std::ops::Range;
+use kept::Layouts;
+use std::{ops::Range, rc::Rc};
 
 pub const BULLET: &str = "\u{2022} ";
 const QUOTE: &str = "> ";
 const INDENT: &str = "    ";
 const DEEPEST: usize = 8;
+/// A line of its own that parts what stands above it from what stands below.
+const RULE: &str = "\u{2014}\u{2014}\u{2014}";
 
 /// How a piece of text looks. Colors are `0xRRGGBB`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -18,6 +22,7 @@ pub struct Look {
     pub italic: bool,
     pub underline: bool,
     pub strike: bool,
+    pub code: bool,
     pub color: Option<u32>,
     pub ground: Option<u32>,
     pub link: Option<String>,
@@ -25,8 +30,12 @@ pub struct Look {
     pub scale: Option<f32>,
     /// Where its line stands. The field shows that to the left as well.
     pub align: Align,
+    /// Which heading its line is, from 1 to 6. The field shows that as bold.
+    pub heading: Option<u8>,
     /// The piece stands for a picture: its place among the pictures.
     pub picture: Option<usize>,
+    /// The piece stands for what the field cannot edit: its place among the layouts.
+    pub kept: Option<usize>,
 }
 impl Look {
     fn of(style: &Style) -> Self {
@@ -35,6 +44,7 @@ impl Look {
             italic: style.italic,
             underline: style.underline,
             strike: style.strike,
+            code: style.code,
             color: style.color,
             ground: style.ground,
             link: style.link.as_ref().map(ToString::to_string),
@@ -47,6 +57,7 @@ impl Look {
         Self {
             link: None,
             picture: None,
+            kept: None,
             ..self.clone()
         }
     }
@@ -106,6 +117,7 @@ pub struct Rich {
     /// How the text looks from its beginning to its end: so many bytes, and their look.
     runs: Vec<(usize, Look)>,
     pub pictures: Vec<Inline>,
+    kept: Rc<Layouts>,
 }
 
 impl Rich {
@@ -115,6 +127,7 @@ impl Rich {
             runs: vec![(text.len(), Look::default())],
             text,
             pictures: vec![],
+            kept: Rc::default(),
         }
     }
 
@@ -150,7 +163,7 @@ impl Rich {
         self.runs.retain(|(length, _)| *length > 0);
         self.runs.dedup_by(|next, before| {
             // Two pictures side by side stay two.
-            let same = next.1 == before.1 && next.1.picture.is_none();
+            let same = next.1 == before.1 && next.1.picture.is_none() && next.1.kept.is_none();
             if same {
                 before.0 += next.0;
             }
@@ -234,7 +247,11 @@ impl Rich {
                 && self.text.get(*start..) == now.get(cursor..)
         });
         if let Some(start) = typed {
-            let look = look.unwrap_or_else(|| self.look_at(start));
+            let mut look = look.unwrap_or_else(|| self.look_at(start));
+            // The line after a heading is an ordinary one.
+            if &now[start..cursor] == "\n" {
+                look.heading = None;
+            }
             self.replace(start..start, &now[start..cursor], look);
             return Some(start..cursor);
         }
@@ -375,36 +392,36 @@ impl Rich {
         }
     }
 
-    /// A draft as it was kept, with whether its layout holds something that is lost once it is written on here.
-    pub fn of_draft(text: &str, html: Option<&str>) -> (Self, bool) {
+    /// A draft as it was kept, with whether something of it is lost once it is kept again: pictures that the mailbox
+    /// holds back. `names` are those of what the field cannot edit, a table and any other layout.
+    pub fn of_draft(text: &str, html: Option<&str>, names: [&str; 2]) -> (Self, bool) {
         let Some(html) = html.filter(|html| !html.trim().is_empty()) else {
             return (Self::plain(text), false);
         };
-        let laid = simple(html);
-        let body = laid.clone().unwrap_or_else(|_| readable(html));
-        let says = |rich: &Self| {
-            let html = rich.html().unwrap_or_else(|| {
-                let lines = rich
-                    .text
-                    .split('\n')
-                    .map(|line| format!("<div>{}</div>", written::escaped(line)));
-                lines.collect()
-            });
-            simple(&html).is_ok_and(|now| essence(now) == essence(body.clone()))
-        };
+        let held = ["data-cid=\"", "data-remote=\""];
+        let lost = held.iter().any(|held| html.contains(held));
         // The text beside the layout has every line where it was: the looks are found in it.
-        if let Some(rich) = laid
-            .is_ok()
-            .then(|| Self::plain(text).dressed(&body))
-            .flatten()
-            && says(&rich)
+        if let Ok(body) = simple(html)
+            && let Some(rich) = Self::plain(text).dressed(&body)
+            && rich.says(&body)
         {
-            return (rich, false);
+            return (rich, lost);
         }
+        (Self::of_layout(html, names), lost)
+    }
+    fn of_body(body: &Body) -> Self {
         let mut rich = Self::plain("");
         rich.add_blocks(&body.blocks, "");
-        let lost = laid.is_err() || !says(&rich);
-        (rich, lost)
+        rich
+    }
+    /// Whether it goes out as a mail that says the same as a body.
+    fn says(&self, body: &Body) -> bool {
+        let html = self.html().unwrap_or_else(|| {
+            let lines = self.text.split('\n');
+            let lines = lines.map(|line| format!("<div>{}</div>", written::escaped(line)));
+            lines.collect()
+        });
+        simple(&html).is_ok_and(|now| essence(now) == essence(body.clone()))
     }
 
     /// Gives a plain text the looks of a body that says the same.
@@ -412,9 +429,10 @@ impl Rich {
         let mut at = 0;
         for piece in pieces_of(&body.blocks) {
             match piece {
-                Piece::Run(run, align) => {
+                Piece::Run(run, text) => {
                     let look = Look {
-                        align,
+                        align: text.align,
+                        heading: text.heading,
                         ..Look::of(&run.style)
                     };
                     at = self.dress(at, &run.text, &look)?;
@@ -491,7 +509,11 @@ impl Rich {
         self.replace(end..end, words, look);
     }
     fn add_blocks(&mut self, blocks: &[Block], before: &str) {
-        for (at, block) in blocks.iter().enumerate() {
+        let held = |picture: &Picture| !matches!(picture.source, Source::Data(_));
+        let here = blocks
+            .iter()
+            .filter(|block| !matches!(block, Block::Pictures(all) if all.iter().all(held)));
+        for (at, block) in here.enumerate() {
             // The first goes on in the line that its list or quote began.
             if at > 0 {
                 self.add(&format!("\n{before}"), Look::default());
@@ -537,7 +559,7 @@ impl Rich {
                         }
                     }
                 }
-                Block::Rule => self.add("\u{2014}\u{2014}\u{2014}", Look::default()),
+                Block::Rule => self.add(RULE, Look::default()),
             }
         }
     }
@@ -546,13 +568,11 @@ impl Rich {
             self.add(&format!("\n{before}"), Look::default());
         }
         for run in &text.runs {
-            let mut look = Look {
+            let look = Look {
                 align: text.align,
+                heading: text.heading,
                 ..Look::of(&run.style)
             };
-            if text.heading.is_some() {
-                look.bold = true;
-            }
             self.add(&run.text, look);
         }
     }
@@ -579,7 +599,7 @@ impl Rich {
 }
 
 enum Piece<'a> {
-    Run(&'a Run, Align),
+    Run(&'a Run, &'a Text),
     Picture(&'a Picture),
 }
 fn pieces_of(blocks: &[Block]) -> Vec<Piece<'_>> {
@@ -587,7 +607,7 @@ fn pieces_of(blocks: &[Block]) -> Vec<Piece<'_>> {
     for block in blocks {
         match block {
             Block::Text(text) => {
-                out.extend(text.runs.iter().map(|run| Piece::Run(run, text.align)));
+                out.extend(text.runs.iter().map(|run| Piece::Run(run, text)));
             }
             Block::List { items, .. } => {
                 out.extend(items.iter().flat_map(|item| pieces_of(item)));
@@ -597,7 +617,7 @@ fn pieces_of(blocks: &[Block]) -> Vec<Piece<'_>> {
             Block::Table(rows) => {
                 let cells = rows.iter().flatten().flat_map(|cell| &cell.lines);
                 out.extend(
-                    cells.flat_map(|text| text.runs.iter().map(|run| Piece::Run(run, text.align))),
+                    cells.flat_map(|text| text.runs.iter().map(move |run| Piece::Run(run, text))),
                 );
             }
             Block::Code(_) | Block::Rule => {}
@@ -622,15 +642,20 @@ fn essence(body: Body) -> Vec<Block> {
                 blocks: plain(blocks),
                 cited: false,
             }),
-            Block::Pictures(all) => Some(Block::Pictures(
-                all.into_iter()
+            Block::Pictures(all) => {
+                // Those the mailbox holds back are lost in any case.
+                let here = all
+                    .into_iter()
+                    .filter(|picture| matches!(picture.source, Source::Data(_)));
+                let all: Vec<_> = here
                     .map(|picture| Picture {
                         width: None,
                         height: None,
                         ..picture
                     })
-                    .collect(),
-            )),
+                    .collect();
+                (!all.is_empty()).then_some(Block::Pictures(all))
+            }
             other => Some(other),
         });
         kept.collect()

@@ -1,8 +1,8 @@
 // Copies the icons the desktop client draws from Google Material Symbols into apps/desktop/ui/icons, by the names in
 // names.txt there and in each app's apps/desktop/apps/<name>/icons.txt. The page's icons are scripts/icons.mjs. Run
 // `node scripts/desktop-icons.mjs` after changing a list, or after the page's own artwork changed: the marks of the apps
-// (`app-…`), of uploaded files (`file-…`) and of other chats (`chat-…`) are cut out of the page's sprites, so that both
-// clients show the same.
+// (`app-…`), of uploaded files (`file-…`), of other chats (`chat-…`) and of mail services (`mail-…`) are cut out of the
+// page's sprites, so that both clients show the same.
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
@@ -38,11 +38,12 @@ if (missing.length) { console.error(`Material Symbols has no ${missing.join(", "
 const root = fileURLToPath(new URL("..", import.meta.url));
 const text = (path) => readFileSync(join(root, path), "utf8");
 const sprites = ["interfaces/google/product-marks.svg", "platform/client-core/src/attachment-marks.svg", "modules/identity/client/chat-platform-marks.svg",
+  "modules/mail/client/provider-marks.svg",
   ...["forms", "office", "projects", "sites"].map((module) => `modules/${module}/client/product-mark${module === "office" ? "s" : ""}.svg`)];
 // The client draws an app's mark in one color of its choice. What is white in it is therefore cut out.
 const inked = (drawing) => drawing.replace(/<g fill="currentColor">(.*?)<\/g>\s*<g fill="white">(.*?)<\/g>/s, (_, ink, white) =>
   `<mask id="cut"><path fill="white" d="M0 0h24v24H0z"/><g fill="black">${white.replaceAll('stroke="white"', 'stroke="black"')}</g></mask><g mask="url(#cut)">${ink}</g>`);
-const marks = new Map(sprites.flatMap((sprite) => [...text(sprite).matchAll(/<symbol id="((?:app|chat|file)-[^"]+)" viewBox="([^"]+)"(?: fill="[^"]+")?>(.*?)<\/symbol>/gs)]
+const marks = new Map(sprites.flatMap((sprite) => [...text(sprite).matchAll(/<symbol id="((?:app|chat|file|mail)-[^"]+)" viewBox="([^"]+)"(?: fill="[^"]+")?>(.*?)<\/symbol>/gs)]
   .map(([, name, box, drawing]) => [name, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${name.startsWith("app-") ? inked(drawing) : drawing}</svg>\n`])));
 // The star of the agents, in its own colors and as a shape alone.
 const star = text("platform/client-core/src/agent-entry.svg");

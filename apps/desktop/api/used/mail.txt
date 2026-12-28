@@ -1,5 +1,10 @@
 mail.access.policy.get
+mail.account.connect
+mail.account.imap.add
+mail.account.imap.connect
 mail.account.remove
+mail.account.shared.add
+mail.account.shared.find
 mail.ai.ask
 mail.ai.crm.context
 mail.ai.draft
@@ -7,6 +12,7 @@ mail.ai.reply
 mail.ai.summarize
 mail.ai.times.suggest
 mail.alias.list
+mail.anchor.resolve
 mail.app.password.create
 mail.app.password.list
 mail.app.password.revoke
@@ -24,9 +30,15 @@ mail.draft.suggest
 mail.external.sync
 mail.folder.list
 mail.group.identities
+mail.import.personal.create
+mail.import.personal.end
 mail.import.personal.job.cancel
 mail.import.personal.job.list
 mail.import.personal.job.start
+mail.import.personal.list
+mail.import.personal.retry
+mail.import.personal.run
+mail.import.personal.stop
 mail.label.create
 mail.label.delete
 mail.label.rename

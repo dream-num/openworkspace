@@ -42,6 +42,9 @@ pub struct Resource {
 /// The kind of resource a file of Drive is.
 pub const FILE: &str = "drive.file";
 
+/// How much of a quote an address carries, as `MAX_URL_QUOTE_EXACT_CHARS` of modules/mail/contracts/anchors.ts.
+const LONGEST_QUOTE: usize = 240;
+
 /// The modules whose apps search looks in, each with a name in the texts.
 const SOURCES: [&str; 11] = [
     "automation",
@@ -89,13 +92,25 @@ impl Passage {
                     .extend(["m".to_owned(), self.resource.id.clone()]);
                 return Some(route);
             }
-            "mailPart" => Route::of(["mail", "message", self.say("messageId")?])
-                .with("mailbox", self.say("mailboxId").unwrap_or_default())
-                .with("part", self.say("mimePart").unwrap_or_default())
-                .with(
-                    "offset",
-                    self.number("startOffset").unwrap_or(0).to_string(),
-                ),
+            "mailPart" => {
+                let route = Route::of(["mail", "message", self.say("messageId")?])
+                    .with("mailbox", self.say("mailboxId").unwrap_or_default())
+                    .with("part", self.say("mimePart").unwrap_or_default())
+                    .with(
+                        "offset",
+                        self.number("startOffset").unwrap_or(0).to_string(),
+                    );
+                // The words find the paragraph again where the mail counts differently today.
+                let quote = self.anchor.get("quote");
+                let exact = quote.and_then(|quote| quote.get("exact")?.as_str());
+                match exact.filter(|exact| !exact.is_empty()) {
+                    Some(exact) => {
+                        let exact: String = exact.chars().take(LONGEST_QUOTE).collect();
+                        route.with("quote", &*exact)
+                    }
+                    None => route,
+                }
+            }
             "transcriptSegment" => {
                 let revision = self.say("transcriptRevision")?;
                 Route::of(["meet", "transcript", &self.resource.id, revision])
@@ -376,6 +391,12 @@ mod tests {
                 json!({ "kind": "task", "taskId": "x", "listId": "l" })
             ),
             Some("#/calendar/tasks/item/x?list=l".into())
+        );
+        let mail = json!({ "kind": "mailPart", "messageId": "m", "mailboxId": "a@example.com",
+            "mimePart": "text/html", "startOffset": 12, "quote": { "exact": "a b" } });
+        assert_eq!(
+            route("mail.message", "m", mail),
+            Some("#/mail/message/m?mailbox=a%40example.com&part=text%2Fhtml&offset=12&quote=a%20b&revision=3".into())
         );
         let record = json!({ "kind": "outsideRecord", "connectionId": "c", "recordId": "r", "field": "total" });
         assert_eq!(

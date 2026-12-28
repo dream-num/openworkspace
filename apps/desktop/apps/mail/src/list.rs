@@ -16,15 +16,14 @@ use gpui::{
 };
 use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_ui::{
-    Loaded, Named, Paints, Route, Words,
+    Loaded, Named, Paints, Words,
     checkbox::Checkbox,
     pane::Room,
     parts::{
-        Worded, banner, button, column, empty, failed, glyph, heading, icon_button, icon_mark,
-        main_head, row, small_button, waiting_rows,
+        Worded, banner, bare, button, column, empty, failed, glyph, heading, icon_button,
+        icon_mark, main_head, row, small_button, waiting_rows,
     },
     pieces,
-    workspace::open_in_browser,
 };
 use rows::Rows;
 
@@ -99,27 +98,32 @@ impl Mail {
             _ => {}
         }
         let status = self.status.ready()?;
-        let ways = status.connect.as_deref().unwrap_or_default();
-        let connects = ways.iter().any(|way| way.available);
+        let connects = crate::add::offered(status);
+        // Where nothing is set up yet, the dialog says what is missing for each way.
+        let ways = status.connect.as_ref().is_some_and(|ways| !ways.is_empty());
         let (title, lead) = if connects {
             ("mail.web.noMailbox", cx.text("mail.web.noMailboxConnect"))
         } else if status.ready {
             ("mail.web.noMailbox", cx.text("mail.web.noMailboxHint"))
-        } else if let Some(reason) = &status.reason {
+        } else if status.mode != "off"
+            && let Some(reason) = &status.reason
+        {
             ("mail.web.notReady", reason.clone().into())
         } else if status.self_hosted {
             ("mail.web.notSetUp", cx.text("mail.web.serverMissing"))
         } else {
             ("mail.web.notSetUp", cx.text("mail.web.hostingUnavailable"))
         };
-        let add = connects.then(|| {
-            button("add-first")
-                .primary()
-                .icon(glyph("open_in_new").size(px(18.)))
-                .label(cx.text("mail.add.add"))
-                .on_click(|_, _, cx| {
-                    open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
-                })
+        let add = (connects || ways).then(|| {
+            let (button, words) = if connects {
+                (button("add-first").primary(), "mail.web.addMailbox")
+            } else {
+                let button = bare(button("add-first"), cx);
+                (button, "mail.web.setupRequirements")
+            };
+            button
+                .label(cx.text(words))
+                .on_click(cx.listener(|this, _, window, cx| this.add_mailbox(None, window, cx)))
                 .named("add-first")
         });
         Some(
@@ -314,15 +318,15 @@ impl Mail {
         let mailbox = waiting.find(is_open)?;
         let given = [("address", (&mailbox.address).into())];
         let strip = banner("error", cx.text_with("mail.web.reconnectSays", &given), cx);
+        let waiting = mailbox.clone();
         Some(
             strip.relative().child(
                 small_button("reconnect")
                     .primary()
-                    .icon(glyph("open_in_new").size(px(16.)))
                     .worded(cx.text("mail.web.reconnect"))
-                    .on_click(|_, _, cx| {
-                        open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
-                    })
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.add_mailbox(Some(&waiting), window, cx);
+                    }))
                     .named("reconnect"),
             ),
         )

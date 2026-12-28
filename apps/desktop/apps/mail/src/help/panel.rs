@@ -22,7 +22,7 @@ use ows_ui::{
         small_input, symbol, waiting,
     },
     pieces::star,
-    workspace::{open, open_in_browser},
+    workspace::open,
 };
 use serde_json::Value;
 
@@ -245,7 +245,7 @@ impl Panel {
                 small_button("crm-connect")
                     .ghost()
                     .worded(cx.text("mail.ai.crm.openConnectors"))
-                    .on_click(|_, _, cx| open_in_browser(&Route::of(["connections"]), cx))
+                    .on_click(|_, window, cx| open(Route::of(["connections"]), window, cx))
                     .named("crm-connect")
             });
             return part

@@ -2,6 +2,7 @@
 //! what is being written. The page's app is `modules/mail/client/WebMail.tsx`.
 
 mod act;
+mod add;
 mod assist;
 mod body;
 mod compose;
@@ -24,9 +25,9 @@ use crate::known::{Folder, Label, Mailbox};
 use assist::Offered;
 use compose::{Composer, Start};
 use gpui::{
-    AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, FocusHandle, IntoElement,
-    MouseDownEvent, Pixels, Render, SharedString, Size, Subscription, Task, WeakEntity, Window,
-    div, prelude::*, px,
+    AnyElement, AnyWindowHandle, App, AppContext, Context, Div, Entity, FocusHandle, IntoElement,
+    MouseDownEvent, Pixels, Render, SharedString, Size, Stateful, Subscription, Task, WeakEntity,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     VirtualListScrollHandle,
@@ -40,17 +41,17 @@ use ows_api::mail::{
     MessageSearch, MessageSearchInput, StatusGet, StatusGetInput, StatusGetOutput,
 };
 use ows_ui::{
-    CallError, Calls, Entry, Loaded, News, Page, Route, When, Words, Workspace,
+    CallError, Calls, Entry, Loaded, News, Page, Paints, Route, When, Words, Workspace,
     apart::{Kind, Pressed, open_apart},
     collect::ask_collects,
     lists::Lists,
     page,
     pane::{Pane, Room},
-    parts::{column, row, toast},
+    parts::{column, row, symbol, toast},
     workspace::Opened,
 };
 use pages::{Key, Pages};
-use reading::Reading;
+use reading::{Reading, cited::Cited};
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
     ops::Range,
@@ -199,7 +200,7 @@ impl Mail {
                 }
             }),
             cx.follow(&["mail."], |this, cx| this.refresh(cx)),
-            // A mailbox is added and connected again in the browser.
+            // A mailbox can be added and connected again on the page as well.
             cx.follow(
                 &["mail.account.", "mail.binding.", "mail.external."],
                 Self::read_mailboxes,
@@ -292,21 +293,25 @@ impl Mail {
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        cx.read::<StatusGet>("", StatusGetInput {}, |this, answer, _| {
+        cx.read::<StatusGet>("", StatusGetInput {}, |this, answer, cx| {
             this.status.take(answer);
+            this.soon(Self::add_asked, cx);
         });
         self.read_mailboxes(cx);
     }
     fn read_mailboxes(&mut self, cx: &mut Context<Self>) {
-        let window = self.window;
-        cx.read::<MailboxList>("", MailboxListInput {}, move |this, answer, cx| {
+        cx.read::<MailboxList>("", MailboxListInput {}, |this, answer, cx| {
             this.mailboxes.take(answer.map(|answer| answer.mailboxes));
             // The mailbox to open is chosen with the window, for what the link that waits may open in it.
-            let this = cx.entity();
-            cx.defer(move |cx| {
-                let _ = window.update(cx, |_, window, cx| {
-                    this.update(cx, |this, cx| this.begin(window, cx));
-                });
+            this.soon(Self::begin, cx);
+        });
+    }
+    /// Does with the window what an answer allows, which comes without one.
+    fn soon(&self, then: fn(&mut Self, &mut Window, &mut Context<Self>), cx: &mut Context<Self>) {
+        let (window, this) = (self.window, cx.entity());
+        cx.defer(move |cx| {
+            let _ = window.update(cx, |_, window, cx| {
+                this.update(cx, |this, cx| then(this, window, cx));
             });
         });
     }
@@ -322,6 +327,7 @@ impl Mail {
 
     /// Opens a mailbox once they are known, or where the link leads that waited.
     fn begin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.add_asked(window, cx);
         let last = Workspace::of(cx).store.choice::<String>(LAST);
         let Some(mailbox) = mailboxes::to_open(self.known(), &self.mailbox, last.as_deref()) else {
             return;
@@ -338,6 +344,32 @@ impl Mail {
         if let Some(route) = self.asked.take() {
             self.go(&route, window, cx);
         }
+    }
+
+    /// Shows how a mailbox is added where a link asked for it, once it is known what the organization offers.
+    fn add_asked(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let asks = |route: &mut Route| route.get("setup").is_some();
+        let (Some(status), Some(_)) = (self.status.ready(), self.mailboxes.ready()) else {
+            return;
+        };
+        let offered = add::offered(status);
+        if self.asked.take_if(asks).is_some() && offered {
+            self.add_mailbox(None, window, cx);
+        }
+    }
+    /// Asks which mailbox to add, or connects one again.
+    pub(crate) fn add_mailbox(
+        &self,
+        again: Option<&Mailbox>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        add::open(self, again, cx.weak_entity(), window, cx);
+    }
+    /// Opens a mailbox that has just been added, once it is among those that are there.
+    pub(crate) fn arrived(&mut self, address: &str, cx: &mut Context<Self>) {
+        self.asked = Some(Route::of(["mail", address, "inbox"]));
+        self.read_mailboxes(cx);
     }
 
     /// Every mailbox the person has, also what they cannot read at the moment.
@@ -566,13 +598,23 @@ impl Mail {
         }
     }
     pub(crate) fn open_message(&mut self, key: Key, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_cited(key, None, window, cx);
+    }
+    /// Opens a message, at one of its paragraphs where a link named it.
+    fn open_cited(
+        &mut self,
+        key: Key,
+        cited: Option<Cited>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.uncover();
         self.cursor = self.pages.place(&key).or(self.cursor);
         if self.view == View::Drafts {
             return self.compose(Start::Draft(key.1), Some(key.0), window, cx);
         }
         let (this, status) = (cx.entity().downgrade(), self.status.ready().cloned());
-        let reading = cx.new(|cx| Reading::new(this, key.0, key.1, status, window, cx));
+        let reading = cx.new(|cx| Reading::new(this, key.0, key.1, cited, status, window, cx));
         cx.observe(&reading, |this, _, cx| this.heed(cx)).detach();
         self.reading = Some(reading);
         cx.notify();
@@ -616,6 +658,10 @@ impl Mail {
 
 impl Page for Mail {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
+        if route.get("setup").is_some() {
+            self.asked = Some(route.clone());
+            return self.add_asked(window, cx);
+        }
         if self.mailbox.is_empty() {
             self.asked = Some(route.clone());
             return;
@@ -665,7 +711,12 @@ impl Page for Mail {
             });
             if let Some(mailbox) = mailbox {
                 self.show(mailbox.clone(), View::Inbox, window, cx);
-                self.open_message((mailbox, id.to_owned()), window, cx);
+                let cited = Cited::of(route);
+                // A paragraph of a mailbox that is not the reader's is not looked for in another: the workspace says
+                // that it cannot be read.
+                let foreign = route.get("mailbox").filter(|_| cited.is_some());
+                let mailbox = foreign.map_or(mailbox, str::to_owned);
+                self.open_cited((mailbox, id.to_owned()), cited, window, cx);
                 if let Some(reading) = &self.reading {
                     reading.update(cx, |reading, _| reading.seek());
                 }
@@ -697,7 +748,8 @@ impl Page for Mail {
         };
         self.show(mailbox.clone(), view, window, cx);
         if let Some(message) = message.filter(|_| mailbox != ALL) {
-            self.open_message((mailbox, message.to_owned()), window, cx);
+            let cited = Cited::of(route);
+            self.open_cited((mailbox, message.to_owned()), cited, window, cx);
         }
     }
 
@@ -781,4 +833,33 @@ pub(crate) fn framed(dialog: Dialog, title: impl Into<SharedString>, width: f32)
         .truncate()
         .child(ows_ui::cut::cut(title.into()));
     ows_ui::parts::framed(dialog, title, width)
+}
+
+/// What opens more of a form under it, the page's `details`: a triangle that turns, and its words.
+pub(crate) fn fold(
+    id: &'static str,
+    words: impl Into<SharedString>,
+    open: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    let turned = if open { 0.25 } else { 0. };
+    let triangle = symbol("play_arrow-fill")
+        .size(px(12.))
+        .flex_none()
+        .transform(gpui::Transformation::rotate(gpui::percentage(turned)));
+    let words = words.into();
+    row()
+        .id(id)
+        .relative()
+        .role(gpui::Role::Button)
+        .aria_label(words.clone())
+        .aria_expanded(open)
+        .tab_index(0)
+        .gap(px(4.))
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .text_color(cx.paint().on_surface_variant)
+        .cursor_pointer()
+        .child(triangle)
+        .child(div().min_w_0().child(words))
 }

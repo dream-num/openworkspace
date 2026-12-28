@@ -1,6 +1,6 @@
 //! Old mail that is brought in, from another mail server or from a file.
 
-use super::{room, wrong};
+use super::{copy::Copies, room, server::Server, wrong};
 use crate::known::Job;
 use gpui::{
     App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window, div,
@@ -8,7 +8,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
-    button::ButtonVariants,
     input::{InputState, TextareaState},
     scroll::ScrollableElement,
 };
@@ -18,23 +17,11 @@ use ows_api::mail::{
     ImportPersonalJobStartInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Route, Words, files,
+    Calls, Loaded, Named, Off, Paints, Words, files,
     parts::{banner, button, chip, column, failed, field, glyph, input, quiet, row, waiting},
     pick::choice_field,
-    workspace::open_in_browser,
 };
 use std::path::PathBuf;
-
-/// The mail services whose server is known, with it. Every one of them is reached at 993 over TLS.
-const SERVICES: [(&str, &str, &str); 3] = [
-    ("imap", "mail.import.customImap", ""),
-    ("gmail", "mail.add.gmail", "imap.gmail.com"),
-    ("microsoft", "mail.add.microsoft", "outlook.office365.com"),
-];
-/// The usual port of each kind of connection.
-fn usual_port(security: &str) -> &'static str {
-    if security == "tls" { "993" } else { "143" }
-}
 
 /// As much of a file as one request carries.
 const MOST: u64 = 20 * 1024 * 1024;
@@ -44,11 +31,7 @@ pub struct Imports {
     known: Loaded<ImportPersonalJobListOutput>,
     /// `imap`, `mbox` or `eml`.
     kind: &'static str,
-    service: &'static str,
-    security: &'static str,
-    address: Entity<InputState>,
-    host: Entity<InputState>,
-    port: Entity<InputState>,
+    server: Server,
     password: Entity<InputState>,
     folder: Entity<InputState>,
     pasted: Entity<TextareaState>,
@@ -57,36 +40,25 @@ pub struct Imports {
     busy: bool,
     said: Option<SharedString>,
     problem: Option<SharedString>,
+    /// The guided copy of a whole mailbox, once it is unfolded.
+    copies: Option<Entity<Copies>>,
     _follows: gpui::Subscription,
     _typed: Vec<gpui::Subscription>,
 }
 impl Imports {
     pub fn new(mailbox: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let mut line = |value: &str, secret: bool| {
-            let value = value.to_owned();
-            cx.new(|cx| {
-                InputState::new(window, cx)
-                    .masked(secret)
-                    .default_value(value)
-            })
-        };
-        let (address, host) = (line("", false), line("", false));
-        let (port, password) = (line("993", false), line("", true));
+        let server = Server::new("import", window, cx);
+        let password = cx.new(|cx| InputState::new(window, cx).masked(true));
         let pasted = cx.new(|cx| TextareaState::new(window, cx));
         // The button waits until the fields say enough.
-        let typed = [&address, &host, &port, &password]
-            .map(|field| cx.observe(field, |_, _, cx| cx.notify()));
-        let mut typed = Vec::from(typed);
+        let mut typed = Vec::from(server.follow(cx));
+        typed.push(cx.observe(&password, |_, _, cx| cx.notify()));
         typed.push(cx.observe(&pasted, |_, _, cx| cx.notify()));
         let this = Self {
             mailbox,
             known: Loaded::Waiting,
             kind: "imap",
-            service: "imap",
-            security: "tls",
-            address,
-            host,
-            port,
+            server,
             password,
             folder: cx.new(|cx| InputState::new(window, cx).default_value("INBOX")),
             pasted,
@@ -94,6 +66,7 @@ impl Imports {
             busy: false,
             said: None,
             problem: None,
+            copies: None,
             _follows: cx.follow(&["mail.import."], |this, cx| this.read(cx)),
             _typed: typed,
         };
@@ -135,9 +108,6 @@ impl Imports {
         }
         cx.notify();
     }
-    fn written(field: &Entity<InputState>, cx: &App) -> String {
-        field.read(cx).value().trim().to_owned()
-    }
     /// What the fields ask for, once they say enough.
     fn asked(&self, cx: &App) -> Option<ImportPersonalJobStartInput> {
         let input = ImportPersonalJobStartInput {
@@ -146,19 +116,14 @@ impl Imports {
             ..Default::default()
         };
         if self.kind == "imap" {
-            let (address, host) = (
-                Self::written(&self.address, cx),
-                Self::written(&self.host, cx),
-            );
             let password = self.password.read(cx).value().to_string();
-            let port: i64 = Self::written(&self.port, cx).parse().ok()?;
-            let enough = !address.is_empty() && !host.is_empty() && !password.is_empty();
-            return (enough && (1..=65535).contains(&port)).then(|| ImportPersonalJobStartInput {
-                provider: Some(self.service.to_owned()),
-                host: Some(host),
-                port: Some(port),
-                security: Some(self.security.to_owned()),
-                source_address: Some(address),
+            let written = self.server.written(cx).filter(|_| !password.is_empty())?;
+            return Some(ImportPersonalJobStartInput {
+                provider: Some(self.server.service.to_owned()),
+                host: Some(written.host),
+                port: Some(written.port),
+                security: Some(self.server.security.to_owned()),
+                source_address: Some(written.address),
                 password: Some(password),
                 ..input
             });
@@ -167,7 +132,7 @@ impl Imports {
             Some((_, content)) => content.clone(),
             None => self.pasted.read(cx).value().to_string(),
         };
-        let folder = Self::written(&self.folder, cx);
+        let folder = self.folder.read(cx).value().trim().to_owned();
         (!content.trim().is_empty()).then(|| ImportPersonalJobStartInput {
             content: Some(content),
             target_folder: Some(if folder.is_empty() {
@@ -219,82 +184,16 @@ impl Imports {
 
     /// The fields of a mailbox at another server.
     fn draw_server(&self, cx: &mut Context<Self>) -> Vec<Div> {
-        let (busy, given) = (self.busy, self.service != "imap");
-        let view = cx.entity();
-        let services = SERVICES.map(|(id, name, _)| (id, cx.text(name)));
-        let service = choice_field(
-            "import-service",
-            &self.service,
-            services.into(),
-            move |service, window, cx| {
-                view.update(cx, |this, cx| {
-                    this.service = service;
-                    let known = SERVICES.iter().find(|one| one.0 == service);
-                    if let Some((_, _, host)) = known.filter(|one| !one.2.is_empty()) {
-                        this.security = "tls";
-                        this.host
-                            .update(cx, |field, cx| field.set_value(*host, window, cx));
-                        this.port
-                            .update(cx, |field, cx| field.set_value("993", window, cx));
-                    }
-                    cx.notify();
-                });
-            },
-        );
-        let view = cx.entity();
-        let kinds = vec![
-            ("tls", "TLS".into()),
-            ("starttls", "STARTTLS".into()),
-            ("none", cx.text("mail.import.loopback")),
-        ];
-        let security = choice_field(
-            "import-security",
-            &self.security,
-            kinds,
-            move |security, window, cx| {
-                view.update(cx, |this, cx| {
-                    // A service that is known has one way in.
-                    if this.service == "imap" {
-                        this.security = security;
-                        this.port.update(cx, |field, cx| {
-                            field.set_value(usual_port(security), window, cx)
-                        });
-                    }
-                    cx.notify();
-                });
-            },
-        );
-        let line = |name: &'static str, words: &str, state: &Entity<InputState>, off: bool| {
-            let input = input(state, cx).off(off, cx);
-            let input = if name == "import-password" {
-                input.mask_toggle()
-            } else {
-                input
-            };
-            field(
-                cx.text(words),
-                div().relative().child(input).named(name),
-                cx,
-            )
-        };
-        vec![
-            field(cx.text("mail.import.imapProvider"), service, cx),
-            line(
-                "import-address",
-                "mail.import.oldAddress",
-                &self.address,
-                busy,
-            ),
-            line("import-host", "mail.import.host", &self.host, busy || given),
-            field(cx.text("mail.import.transport"), security, cx),
-            line("import-port", "mail.import.port", &self.port, busy || given),
-            line(
-                "import-password",
-                "mail.import.credential",
-                &self.password,
-                busy,
-            ),
-        ]
+        let mut fields = self
+            .server
+            .draw(self.busy, |this: &mut Self| &mut this.server, cx);
+        let password = input(&self.password, cx).off(self.busy, cx).mask_toggle();
+        fields.push(field(
+            cx.text("mail.import.credential"),
+            div().relative().child(password).named("import-password"),
+            cx,
+        ));
+        fields
     }
 
     fn draw_job(&self, job: &Job, cx: &mut Context<Self>) -> Div {
@@ -399,13 +298,19 @@ impl Render for Imports {
             .label(cx.text("mail.import.start"))
             .on_click(cx.listener(|this, _, window, cx| this.start(window, cx)))
             .named("import-start");
-        // Preparing a program that copies the mail is done once, by who knows how: that is the page's.
-        let worker = button("import-worker")
-            .ghost()
-            .icon(glyph("open_in_new").size(px(18.)))
-            .label(cx.text("mail.import.personal.workerToggle"))
-            .on_click(|_, _, cx| open_in_browser(&Route::of(["mail"]), cx))
-            .named("import-worker");
+        let words = cx.text("mail.import.personal.workerToggle");
+        let copy = crate::fold("import-copy", words, self.copies.is_some(), cx)
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.copies = match this.copies.take() {
+                    Some(_) => None,
+                    None => {
+                        let mailbox = this.mailbox.clone();
+                        Some(cx.new(|cx| Copies::new(mailbox, window, cx)))
+                    }
+                };
+                cx.notify();
+            }))
+            .named("import-copy");
         let folder = div()
             .relative()
             .child(input(&self.folder, cx).off(off, cx))
@@ -455,7 +360,8 @@ impl Render for Imports {
             .children(said)
             .children(wrong(self.problem.clone(), cx))
             .children(jobs)
-            .child(row().child(worker));
+            .child(row().child(copy))
+            .children(self.copies.clone());
         column().child(
             div()
                 .max_h(room(window))

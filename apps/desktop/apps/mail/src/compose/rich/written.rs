@@ -58,7 +58,7 @@ impl Writer {
             self.open.push("blockquote");
         }
     }
-    fn line(&mut self, words: &str, depth: usize, align: Align) {
+    fn line(&mut self, words: &str, depth: usize, align: Align, heading: Option<u8>) {
         let mut style = String::new();
         if depth > 0 {
             style.push_str(&format!("margin-left:{}px;", depth * 40));
@@ -74,7 +74,9 @@ impl Writer {
             format!(" style=\"{style}\"")
         };
         let words = if words.is_empty() { "<br>" } else { words };
-        self.html.push_str(&format!("<div{style}>{words}</div>"));
+        let tag = heading.map_or("div".to_owned(), |heading| format!("h{heading}"));
+        self.html
+            .push_str(&format!("<{tag}{style}>{words}</{tag}>"));
     }
 }
 
@@ -84,7 +86,9 @@ impl Rich {
         self.marks().next().is_some()
             || self.text.lines().any(|line| {
                 let begin = begin(line);
-                begin.kind == Kind::Bullet || begin.depth > 0 && begin.length < line.len()
+                begin.kind == Kind::Bullet
+                    || line == RULE
+                    || begin.depth > 0 && begin.length < line.len()
             })
     }
 
@@ -98,14 +102,28 @@ impl Rich {
                 start += line.len() + 1;
             }
             out.close_to(0);
+            if self.kept().next().is_some() {
+                out.html.insert_str(0, &self.kept.styles);
+            }
             out.html
         })
     }
 
     fn write_line(&self, start: usize, line: &str, out: &mut Writer) {
         let begin = begin(line);
-        let words = self.pieces(start + begin.length..start + line.len());
-        let align = self.look_at(start + line.len()).align;
+        let whole = start..start + line.len();
+        // Another element around what stays as it is would be one more each time the mail is kept.
+        let alone = self.kept().find(|(place, ..)| *place == whole);
+        if let Some(html) = alone.map(|(_, _, kept)| kept.html.as_str()) {
+            out.close_to(0);
+            return out.html.push_str(html);
+        }
+        if line == RULE {
+            out.close_to(0);
+            return out.html.push_str("<hr>");
+        }
+        let words = self.pieces(start + begin.length..whole.end);
+        let Look { align, heading, .. } = self.look_at(whole.end);
         match begin.kind {
             Kind::Bullet => out.item("ul", begin.depth, None, &words),
             Kind::Number => {
@@ -114,11 +132,11 @@ impl Rich {
             }
             Kind::Quote => {
                 out.quote();
-                out.line(&words, 0, align);
+                out.line(&words, 0, align, heading);
             }
             Kind::Plain => {
                 out.close_to(0);
-                out.line(&words, begin.depth, align);
+                out.line(&words, begin.depth, align, heading);
             }
         }
     }
@@ -144,6 +162,9 @@ impl Rich {
                 escaped(&picture.name)
             );
         }
+        if let Some((.., kept)) = self.kept().find(|(_, at, _)| look.kept == Some(*at)) {
+            return kept.html.clone();
+        }
         // Several spaces in a row, and the first of a line, would fall together.
         let mut html = escaped(words)
             .replace("  ", "&nbsp; ")
@@ -162,6 +183,7 @@ impl Rich {
             html = format!("<span style=\"{style}\">{html}</span>");
         }
         for (is, tag) in [
+            (look.code, "code"),
             (look.strike, "s"),
             (look.underline, "u"),
             (look.italic, "i"),

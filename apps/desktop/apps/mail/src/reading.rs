@@ -1,5 +1,6 @@
 //! The conversation that is open: its messages one under the other, and what can be done with all of it.
 
+pub mod cited;
 pub mod delivery;
 mod evidence;
 pub mod files;
@@ -10,12 +11,13 @@ mod paragraphs;
 
 use crate::known::{Mailbox, Message, Thread};
 use crate::{ALL, Mail, View, act::Act, compose::Start, help::Help, list, pages::Key, side::able};
+use cited::Cited;
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, ScrollHandle,
     SharedString, Subscription, WeakEntity, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, menu::DropdownMenu, scroll::ScrollableElement};
-use letter::{Letter, Over};
+use letter::{Letter, Over, Stands};
 use ows_api::mail::{
     DeliveryGet, DeliveryGetInput, DeliveryGetOutput, MessageMark, MessageMarkInput,
     StatusGetOutput, ThreadGet, ThreadGetInput,
@@ -53,7 +55,7 @@ pub struct Reading {
     /// The message that was opened: the conversation is the one it is in.
     message: String,
     thread: Loaded<Thread>,
-    letters: HashMap<String, (Entity<Letter>, Subscription)>,
+    letters: HashMap<String, (Entity<Letter>, [Subscription; 2])>,
     delivery: HashMap<String, DeliveryGetOutput>,
     invites: HashMap<String, invite::Answered>,
     /// Marked as read already, or left unread by the reader.
@@ -62,6 +64,8 @@ pub struct Reading {
     over: Option<SharedString>,
     help: Option<Entity<Help>>,
     scroll: ScrollHandle,
+    /// The paragraph of that message that the link named.
+    cited: Option<Cited>,
     /// Whether a link led to one of the messages, which then comes into view. Out of the list it opens at its top.
     seeks: bool,
     slim: bool,
@@ -72,6 +76,7 @@ impl Reading {
         mail: WeakEntity<Mail>,
         mailbox: String,
         message: String,
+        cited: Option<Cited>,
         status: Option<StatusGetOutput>,
         _: &mut Window,
         cx: &mut Context<Self>,
@@ -95,9 +100,11 @@ impl Reading {
             over: None,
             help,
             scroll: ScrollHandle::new(),
+            cited,
             seeks: false,
             slim: false,
         };
+        this.resolve(cx);
         this.read(cx);
         this
     }
@@ -134,6 +141,9 @@ impl Reading {
     }
 
     pub(crate) fn read(&mut self, cx: &mut Context<Self>) {
+        if self.cited.as_ref().is_some_and(Cited::covers) {
+            return;
+        }
         let input = ThreadGetInput {
             mailbox: self.mailbox.clone(),
             message: self.message.clone(),
@@ -156,13 +166,18 @@ impl Reading {
                     this.over = over.0.clone();
                     cx.notify();
                 });
-                self.letters.insert(message.id.clone(), (letter, over));
+                let stands = cx.subscribe(&letter, |this: &mut Self, _, stands: &Stands, cx| {
+                    this.center(stands.0, cx);
+                });
+                self.letters
+                    .insert(message.id.clone(), (letter, [over, stands]));
             }
             let sent = message.folders.iter().any(|folder| folder == "sent");
             if sent && message.draft != Some(true) {
                 self.read_delivery(message.id.clone(), cx);
             }
         }
+        self.mark_cited(cx);
         self.mark_read(&messages, cx);
         cx.notify();
     }
@@ -314,6 +329,8 @@ impl Reading {
         let mail = self.mail.upgrade();
         let allowed = mail.map(|mail| self.allowed(mail.read(cx)));
         let (acts, unread) = self.tools(allowed.unwrap_or_default(), cx);
+        // Nothing is done with a mail that is not shown.
+        let covered = self.cited.as_ref().is_some_and(Cited::covers);
         row()
             .flex_none()
             .h(px(BAR))
@@ -329,9 +346,9 @@ impl Reading {
                     }))
                     .named("to-list"),
             )
-            .children(acts)
+            .children((!covered).then_some(acts).into_iter().flatten())
             .child(div().flex_1())
-            .child(unread)
+            .children((!covered).then_some(unread))
     }
     /// The same in the bar of a window of its own.
     pub fn window_head(&self, mail: &Mail, cx: &mut Context<Self>) -> AnyElement {
@@ -407,7 +424,11 @@ fn begin_with(scroll: &ScrollHandle, first: usize) {
 impl Render for Reading {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
+        let covered = self.cited.as_ref().is_some_and(Cited::covers);
+        let cited = self.draw_cited(cx);
         let inside: AnyElement = match &self.thread {
+            // What is said over it is all there is.
+            _ if covered && cited.is_some() => div().into_any_element(),
             Loaded::Waiting => waiting_rows(6).into_any_element(),
             Loaded::Failed(error) => {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
@@ -430,7 +451,8 @@ impl Render for Reading {
                     && let Some(at) = at.filter(|at| *at > 0)
                 {
                     let scroll = self.scroll.clone();
-                    window.on_next_frame(move |window, _| {
+                    // Where each message stands is known as soon as this was drawn.
+                    window.defer(cx, move |window, _| {
                         begin_with(&scroll, before + at);
                         window.refresh();
                     });
@@ -464,6 +486,8 @@ impl Render for Reading {
                 cx,
             ))
             .children((!self.is_apart(cx)).then(|| self.draw_tools(cx)))
+            // Not over the subject, which is out of sight where the paragraph is in view.
+            .children(cited)
             .child(
                 div()
                     .relative()

@@ -4,6 +4,8 @@
 
 mod css;
 pub mod draw;
+pub mod find;
+pub mod parts;
 mod plain;
 mod read;
 
@@ -134,6 +136,12 @@ pub enum TooComplex {
 
 /// Reads cleaned HTML as text that can be drawn, or says why it cannot.
 pub fn simple(html: &str) -> Result<Body, TooComplex> {
+    let mut body = whole(html)?;
+    trim(&mut body.blocks);
+    Ok(body)
+}
+/// The same with the blank lines at its ends.
+fn whole(html: &str) -> Result<Body, TooComplex> {
     if html.len() > LONGEST * 4 {
         return Err(TooComplex::Long);
     }
@@ -141,9 +149,8 @@ pub fn simple(html: &str) -> Result<Body, TooComplex> {
     let mut sheet = Sheet::default();
     collect(&page.document, &mut sheet, 0)?;
     sheet.check(&used(&page.document))?;
-    let (mut blocks, read) = read::read(&page.document, sheet, false);
+    let (blocks, read) = read::read(&page.document, sheet, false);
     read?;
-    trim(&mut blocks);
     Ok(Body { blocks })
 }
 

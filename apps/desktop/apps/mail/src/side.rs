@@ -23,7 +23,7 @@ use ows_api::mail::{
     LabelCreateInput, LabelDelete, LabelDeleteInput, LabelRename, LabelRenameInput,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
     cut::{self, Said},
     parts::{
         Ask, Worded, avatar, button, column, confirm, glyph, input, on_row, quiet, row, side,
@@ -31,7 +31,6 @@ use ows_ui::{
         symbol, toast, toast_problem,
     },
     tip::Tip,
-    workspace::open_in_browser,
 };
 
 /// Whether a mailbox can do something, or why not.
@@ -276,10 +275,7 @@ impl Mail {
         let (name, address) = open
             .map(|open| (open.name.clone(), open.about.clone()))
             .unwrap_or_default();
-        let connects = self.status.ready().is_some_and(|status| {
-            let ways = status.connect.as_deref().unwrap_or_default();
-            ways.iter().any(|way| way.available)
-        });
+        let connects = self.status.ready().is_some_and(crate::add::offered);
         let (this, now) = (cx.entity(), self.mailbox.clone());
         let button = button("mailboxes")
             .custom(self.on_side(cx))
@@ -341,7 +337,7 @@ impl Mail {
                 if !connects {
                     return menu;
                 }
-                let add = cx.text("mail.web.addMailbox");
+                let (add, this) = (cx.text("mail.web.addMailbox"), this.clone());
                 menu.item(
                     PopupMenuItem::element(move |_, cx| {
                         let paint = cx.paint();
@@ -364,8 +360,8 @@ impl Mail {
                             .child(div().font_weight(FontWeight::BOLD).child(add.clone()))
                             .named("add-mailbox")
                     })
-                    .on_click(|_, _, cx| {
-                        open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
+                    .on_click(move |_, window, cx| {
+                        this.update(cx, |this, cx| this.add_mailbox(None, window, cx));
                     }),
                 )
             });

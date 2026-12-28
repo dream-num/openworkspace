@@ -384,7 +384,7 @@ impl Composer {
     fn body(&self, cx: &gpui::App) -> (String, Option<String>) {
         let origin = Workspace::of(cx).api.address().to_string();
         let rich = self.editor.read(cx).rich();
-        cards::added(&rich.text, rich.html(), &self.cards, &origin)
+        cards::added(&rich.words(), rich.html(), &self.cards, &origin)
     }
     fn attachments(&self) -> Vec<NewFile> {
         self.files

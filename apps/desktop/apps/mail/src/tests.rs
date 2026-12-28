@@ -10,6 +10,8 @@ fn every_text_is_there_and_used() {
         &[
             &lib,
             include_str!("act.rs"),
+            include_str!("add.rs"),
+            include_str!("add/brands.rs"),
             include_str!("assist.rs"),
             include_str!("body/draw.rs"),
             include_str!("compose.rs"),
@@ -35,6 +37,7 @@ fn every_text_is_there_and_used() {
             include_str!("list/rows.rs"),
             include_str!("outbox.rs"),
             include_str!("reading.rs"),
+            include_str!("reading/cited.rs"),
             include_str!("reading/delivery.rs"),
             include_str!("reading/evidence.rs"),
             include_str!("reading/files.rs"),
@@ -46,7 +49,9 @@ fn every_text_is_there_and_used() {
             include_str!("settings.rs"),
             include_str!("settings/access.rs"),
             include_str!("settings/blocked.rs"),
+            include_str!("settings/copy.rs"),
             include_str!("settings/imports.rs"),
+            include_str!("settings/server.rs"),
             include_str!("settings/vacation.rs"),
             include_str!("side.rs"),
         ],
@@ -60,7 +65,7 @@ fn every_made_up_name_has_its_text() {
     let folders = ["inbox", "sent", "drafts", "all", "spam", "trash"];
     let answers = ["accepted", "tentative", "declined"];
     let moves = ["inbox", "archive", "spam", "trash"];
-    let families: [(&str, &[&str]); 18] = [
+    let families: [(&str, &[&str]); 22] = [
         ("mail.folder", &folders),
         ("mail.web.empty", &folders),
         ("mail.web.moved", &moves),
@@ -81,6 +86,7 @@ fn every_made_up_name_has_its_text() {
             "mail.delivery",
             &["queued", "retrying", "delivered", "accepted", "bounced"],
         ),
+        ("mail.compose.kept", &["table", "layout"]),
         ("mail.files.role", &["viewer", "commenter", "editor"]),
         (
             "mail.import.jobState",
@@ -95,6 +101,32 @@ fn every_made_up_name_has_its_text() {
             ],
         ),
         ("mail.import.personal.kind", &["mbox", "eml"]),
+        (
+            "mail.import.state",
+            &[
+                "awaiting_source",
+                "ready",
+                "running",
+                "stopped",
+                "complete",
+                "failed",
+                "ended",
+            ],
+        ),
+        ("mail.import.pending", &["run", "retry", "stop", "end"]),
+        (
+            "mail.import.reason",
+            &[
+                "source_unavailable",
+                "target_unavailable",
+                "reconnect",
+                "disk_full",
+                "ambiguous",
+                "interrupted",
+                "worker_unavailable",
+                "copy_failed",
+            ],
+        ),
         ("mail.provider", &["native", "gmail", "microsoft", "imap"]),
         (
             "mail.web.connect",

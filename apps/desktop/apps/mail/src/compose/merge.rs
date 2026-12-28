@@ -10,7 +10,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    parts::{Worded, column, icon_button, quiet, row, small_button, small_input, symbol},
+    parts::{Worded, column, icon_button, quiet, row, small_button, small_input},
     pick::small_choice_button,
 };
 use std::collections::BTreeMap;
@@ -223,25 +223,8 @@ impl Composer {
                 cx.notify();
             }))
             .named("add-row");
-        // The page's `details`: a triangle that turns as it opens.
-        let turned = if merge.pastes { 0.25 } else { 0. };
-        let triangle = symbol("play_arrow-fill")
-            .size(px(12.))
-            .transform(gpui::Transformation::rotate(gpui::percentage(turned)));
-        let paste = row()
-            .id("paste-rows")
-            .relative()
-            .role(gpui::Role::Button)
-            .aria_label(cx.text("mail.merge.importCsv"))
-            .aria_expanded(merge.pastes)
-            .tab_index(0)
-            .gap(px(4.))
-            .text_size(px(12.))
-            .line_height(px(16.))
-            .text_color(cx.paint().on_surface_variant)
-            .cursor_pointer()
-            .child(triangle)
-            .child(cx.text("mail.merge.importCsv"))
+        let words = cx.text("mail.merge.importCsv");
+        let paste = crate::fold("paste-rows", words, merge.pastes, cx)
             .on_click(cx.listener(|this, _, _, cx| {
                 if let Some(merge) = &mut this.merge {
                     merge.pastes = !merge.pastes;
@@ -293,7 +276,7 @@ impl Composer {
         let fields = fields(name, company);
         let subject = filled(&self.subject.read(cx).value(), &fields);
         let origin = Workspace::of(cx).api.address().to_string();
-        let text = filled(&self.editor.read(cx).rich().text, &fields);
+        let text = filled(&self.editor.read(cx).rich().words(), &fields);
         let (text, _) = cards::added(&text, None, &self.cards, &origin);
         let choices = all.iter().enumerate().map(|(at, [address, ..])| {
             let label = if address.is_empty() {

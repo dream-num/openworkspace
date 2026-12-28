@@ -614,7 +614,7 @@ mod tests {
         rich.set(0..5, |look| look.bold = true);
         let cards = [Card::named("f_1".into(), "A & B.pdf".into())];
         let (text, html) = added(&rich.text, rich.html(), &cards, ORIGIN);
-        let (mut again, lost) = Rich::of_draft(&text, html.as_deref());
+        let (mut again, lost) = Rich::of_draft(&text, html.as_deref(), ["Table", "Layout"]);
         assert!(!lost);
         let found = taken_off(&mut again, ORIGIN);
         assert_eq!(

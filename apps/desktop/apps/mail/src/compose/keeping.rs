@@ -1,9 +1,15 @@
 //! The draft: kept a moment after each change and before the composer closes, and thrown away when it is not wanted.
 
 use super::*;
+use crate::{
+    body::{draw::Pictures, with_pictures},
+    reading::letter,
+};
 
 /// How long after the last change the draft is kept.
 const PAUSE: Duration = Duration::from_millis(1500);
+/// How much the pictures in a draft may weigh to become part of its text. The server takes two million letters of it.
+const PICTURED: i64 = 1_200_000;
 
 impl Composer {
     /// Whether the mailbox keeps drafts.
@@ -20,20 +26,54 @@ impl Composer {
             mailbox: self.mailbox.clone(),
             draft: id,
         };
-        cx.call_in::<DraftGet>(window, input, |this, answer, window, cx| {
-            this.opening = false;
-            match answer {
-                Ok(answer) => this.take_draft(answer.draft, window, cx),
-                Err(error) => {
-                    this.done = true;
-                    this.close(cx);
-                    toast_problem(&error, window, cx);
-                }
+        cx.call_in::<DraftGet>(window, input, |this, answer, window, cx| match answer {
+            Ok(answer) => this.take_pictures(answer.draft, window, cx),
+            Err(error) => {
+                this.opening = false;
+                this.done = true;
+                this.close(cx);
+                toast_problem(&error, window, cx);
             }
         });
     }
 
+    /// Another program keeps the pictures of a text beside it, and the text only names them. A mailbox does not take such
+    /// a name back: the pictures become part of the text, as those that are put in here.
+    fn take_pictures(&mut self, mut draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
+        let html = draft.html.as_deref().unwrap_or_default();
+        let names = |file: &crate::known::Attachment| {
+            let cid = file
+                .cid
+                .as_deref()
+                .unwrap_or_default()
+                .replace('&', "&amp;");
+            !cid.is_empty() && html.contains(&format!("data-cid=\"{cid}\""))
+        };
+        let named = draft.attachments.iter().filter(|file| names(file));
+        let named: Vec<_> = named.cloned().collect();
+        if named.is_empty() || named.iter().map(|file| file.size).sum::<i64>() > PICTURED {
+            return self.take_draft(draft, window, cx);
+        }
+        let (mailbox, message) = (self.mailbox.clone(), draft.id.clone());
+        cx.work_in(
+            window,
+            move |api| letter::carried(&api, &mailbox, &message, &named),
+            move |this, carried, window, cx| {
+                draft
+                    .attachments
+                    .retain(|file| !carried.contains_key(file.cid.as_deref().unwrap_or_default()));
+                let pictures = Pictures {
+                    carried,
+                    ..Default::default()
+                };
+                draft.html = draft.html.map(|html| with_pictures(&html, &pictures));
+                this.take_draft(draft, window, cx);
+            },
+        );
+    }
+
     fn take_draft(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
+        self.opening = false;
         self.mode = Mode::Draft {
             answers: draft.in_reply_to.is_some(),
         };
@@ -50,7 +90,9 @@ impl Composer {
         self.shows_bcc = !draft.bcc.is_empty();
         self.set_subject(draft.subject, window, cx);
         let origin = Workspace::of(cx).api.address().to_string();
-        let (mut rich, lost) = Rich::of_draft(&draft.text, draft.html.as_deref());
+        let names = ["table", "layout"].map(|kind| cx.text(&format!("mail.compose.kept.{kind}")));
+        let names = names.each_ref().map(|name| name.as_ref());
+        let (mut rich, lost) = Rich::of_draft(&draft.text, draft.html.as_deref(), names);
         self.cards = cards::taken_off(&mut rich, &origin);
         self.lost = lost;
         self.files = draft
