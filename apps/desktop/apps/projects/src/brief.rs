@@ -12,7 +12,7 @@ use gpui_component::button::ButtonVariants;
 use ows_api::projects::{self as api, ProjectDigestOutput, project_digest::Signal};
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
     look::over,
     open, open_link,
@@ -365,6 +365,7 @@ fn asks(id: &str, cx: &App) -> Option<impl IntoElement + use<>> {
             .h(px(32.))
             .px(px(16.))
             .bg(cx.paint().primary_container)
+            .font_weight(MEDIUM)
             .rounded_full()
             .child(
                 row()
