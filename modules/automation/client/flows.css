@@ -3934,7 +3934,7 @@ label.fl-field,
   color: var(--ow-color-on-primary-container);
   background: var(--ow-color-primary-container);
 }
-.fl-editor .app-dialog.fl-add-sheet {
+.app-dialog.fl-add-sheet {
   top: auto;
   bottom: 0;
   translate: -50% 0;
@@ -3981,7 +3981,7 @@ label.fl-field,
   margin-block: 4px;
 }
 @media (max-height: 540px) {
-  .fl-editor .app-dialog.fl-add-sheet {
+  .app-dialog.fl-add-sheet {
     height: 100dvh;
     padding-block: 8px;
   }

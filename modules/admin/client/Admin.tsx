@@ -1886,7 +1886,7 @@ function ConsoleShell({
       overlays={
         phone && nav ? (
           <div className="ad-drawer">
-            <PhoneDrawer open={open} onClose={close}>
+            <PhoneDrawer className="ad-drawer" open={open} onClose={close}>
               {nav}
             </PhoneDrawer>
           </div>

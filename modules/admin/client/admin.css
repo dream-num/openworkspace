@@ -1472,10 +1472,12 @@ select.ad-input {
   height: var(--ow-control-height-40);
   color: var(--ow-color-on-surface-variant);
 }
-.ad-drawer .app-dialog-backdrop {
+.ad-drawer .app-dialog-backdrop,
+.app-dialog-backdrop:has(+ .phone-drawer.ad-drawer) {
   background: var(--ow-color-scrim);
 }
-.ad-drawer .phone-drawer {
+.ad-drawer .phone-drawer,
+.app-dialog.phone-drawer.ad-drawer {
   width: min(256px, calc(100vw - 48px));
   height: 100dvh;
   border-radius: 0;

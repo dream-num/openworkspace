@@ -48,12 +48,22 @@ export function HelpDialog(props: { onClose: () => void }) {
 }
 
 /** On a phone the navigation is a modal surface, with the same focus and dismissal rules as other dialogs. */
-export function PhoneDrawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+export function PhoneDrawer({
+  open,
+  onClose,
+  className = "",
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  className?: string;
+  children: ReactNode;
+}) {
   const t = useT();
   const title = useId();
   if (!open) return null;
   return (
-    <Modal className="phone-drawer" labelledBy={title} onClose={onClose}>
+    <Modal className={className ? `phone-drawer ${className}` : "phone-drawer"} labelledBy={title} onClose={onClose}>
       <div className="phone-drawer-head">
         <strong id={title}>{t("workspace.mainMenu")}</strong>
         <button type="button" aria-label={t("workspace.close")} onClick={onClose}>
