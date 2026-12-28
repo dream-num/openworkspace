@@ -32,10 +32,15 @@
 
 ## Project updates and coordination checks
 
+- [Overview and coordination](../../tests/project-coordination.spec.ts) checks the risk review, keyboard focus, action size and hover contrast with both interface packs. [Daily work](../../tests/project-work.spec.ts) checks inline editing, board navigation and working with Projects disabled. These cover MOD-01, GLB-021 and A11Y-001.
+- [Execution group](../../tests/project-creation.spec.ts) checks a group member as the stage contact and the default person field, personal next steps, removal and restored access. [Digest](server/project-digest.test.ts) checks explicit resolutions and ambiguous reports.
+
 [Personal navigation](../../tests/project-pins.spec.ts) checks the three permanent entries, pin order, keyboard access, persistence, independent projects and unpinning the current page on a phone. [Project API tests](../../apps/api/src/projects.test.ts) cover private tabs and reject duplicate, unknown and permanent entries.
 
-- Exercise member-only preference versions, restricted approvals and signed-in task comments through [HTTP and MCP](../../apps/api/src/projects.test.ts).
-- Exercise cross-device layouts, handoffs, personal portfolios, confirmed tasks, intake workflows and weekly drafts through [project work](../../tests/project-work.spec.ts) and [project updates](../../tests/project-delivery.spec.ts).
+- Verify [one discussion across applications](../../tests/project-collaboration.spec.ts), including withdrawal and selective publication.
+- Check [team creation and publication access](../../tests/project-creation.spec.ts), including removal and rejoining.
+- Exercise member-only preference versions, restricted approvals and signed-in submissions through [HTTP and MCP](../../apps/api/src/projects.test.ts).
+- Exercise cross-device layouts, handoffs, personal portfolios, confirmed tasks, intake workflows and weekly drafts through [project work](../../tests/project-work.spec.ts) and [project updates](../../tests/project-progress.spec.ts).
 - Verify model citations against [known excerpts](server/project-actions.test.ts).
 - Verify portfolio load, stage checks, guarded paste, source deduplication, layout reuse, schedule previews and disabled weekly drafts in [coordination](../../tests/project-coordination.spec.ts).
 - Verify the [program channels](../../apps/api/src/project-channels.test.ts) and both database engines. Cover stale values, private rules and previous approval versions.

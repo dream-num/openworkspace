@@ -434,7 +434,7 @@ For embedding (MOD-02), a portal opens the picker or an individual editor withou
 
 ## 19. Coverage
 
-**Today.** Projects uses the same approval request across the page, HTTP, MCP, CLI and automation. Historical register data remains protected on both databases. See [0128](decisions/0128-project-approvals.md).
+**Today.** Projects uses the same approval request across the page, HTTP, MCP, CLI and automation. A task discussion opens its Chat thread from Tasks and Projects. Managers can publish a reviewed summary to a separate audience. See [0149](decisions/0149-project-work.md). Historical register data remains protected on both databases. See [0128](decisions/0128-project-approvals.md).
 
 Where each group of requirements stands. "Partly" means some of its P0 items hold in the running code.
 
@@ -484,7 +484,7 @@ Where each group of requirements stands. "Partly" means some of its P0 items hol
 | GEN generated content (BP19) | Yes | Presentations from instructions with outlines, single slides & rewording, documents from instructions & sample styles, spoken documents & slide narration, illustrations and per-person AI allowances (`models.allowance.*`, BP19) | Real-world provider cost benchmarking |
 | GLB globalization | Yes | Intl runtime, layered language/format/time-zone resolution, 19 selectable languages with bundled catalogs verified by `tests/release-languages.spec.ts`, five temporal types, graphemes/collation/RTL, document locales, at-rest data regions with department overrides (G1–G9, BP38) | Human review of the 17 additional languages (G3.2) and Univer native calculation time zone / RTL rendering |
 | [Workbench](../modules/workbench/README.md) | Implemented | An optional organization, group or personal start page. The viewer’s current work and dated activity use existing capabilities, events and audit records. |
-| [Projects](../modules/projects/README.md) | Implemented | Shared project dashboards, participants and grants, retained source revisions, linked communication and approvals, reader-specific automatic briefs, inline project references, relationship graphs, project fields, saved list and board views, calendar and Gantt views, private portfolios, status updates, stage conditions, form intake, cited task suggestions, weekly reports, schedule history and review. Calendar and Knowledge own the fact timeline. |
+| [Projects](../modules/projects/README.md) | Implemented | Shared project dashboards, participants and grants, retained source revisions, linked communication and approvals, reader-specific automatic briefs, inline project references, relationship graphs, project fields, saved list and board views, calendar and Gantt views, private portfolios, group-based assignment, task submissions, reviewed progress updates, stage conditions, form intake, cited task suggestions, weekly reports, schedule history and review. Calendar and Knowledge own the fact timeline. |
 | Project sign-off (`BP73`–`BP93`) | Implemented | [Approvals owns the request](decisions/0128-project-approvals.md). Projects binds the request and shows its status. Process traces, standards exports and dated policies remain independent. | Legacy records remain in storage under their retention rules. The standalone register and associated tools are retired. |
 
 ## 20. Migration
