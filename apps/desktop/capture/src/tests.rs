@@ -186,23 +186,18 @@ fn a_recording_has_a_picture_near_its_beginning() {
     assert_eq!(capture.poster(std::path::Path::new("/nowhere.mp4")), None);
 }
 
-/// A Mac makes them with a program of its own, so none has to be kept here.
+/// The two were made on a Mac from one blue picture. Not every Mac can write them.
 #[cfg(target_os = "macos")]
 #[test]
 fn a_mac_reads_the_pictures_this_client_does_not() {
     let (capture, _) = pretended();
-    let folder = ows_ui::capture::Scrap::new("png").unwrap();
-    let blue = Picture::new(96, 48, [200, 60, 20, 255].repeat(96 * 48));
-    std::fs::write(folder.path(), blue.png().unwrap()).unwrap();
-    for format in ["avif", "heic"] {
-        let made = folder.path().with_extension(format);
-        let mut sips = std::process::Command::new("/usr/bin/sips");
-        sips.args(["-s", "format", format]).arg(folder.path());
-        let done = sips.arg("--out").arg(&made).output().unwrap();
-        assert!(done.status.success(), "{done:?}");
-        let bytes = std::fs::read(&made).unwrap();
-        assert_eq!(ows_ui::picture::format("", &bytes), None);
-        let read = capture.decode(&bytes).expect(format);
+    let kept: [(&str, &[u8]); 2] = [
+        ("avif", include_bytes!("kept/blue.avif")),
+        ("heic", include_bytes!("kept/blue.heic")),
+    ];
+    for (format, bytes) in kept {
+        assert_eq!(ows_ui::picture::format("", bytes), None);
+        let read = capture.decode(bytes).expect(format);
         assert_eq!((read.width, read.height), (96, 48));
         let point = &read.points[(24 * 96 + 48) * 4..][..4];
         let near = point.iter().zip([200, 60, 20, 255]);
@@ -212,7 +207,7 @@ fn a_mac_reads_the_pictures_this_client_does_not() {
         );
         // It is drawn as one this client reads.
         let system = Some(capture.as_ref());
-        assert!(ows_ui::picture::drawn("image/heic", bytes, system).is_some());
+        assert!(ows_ui::picture::drawn("image/heic", bytes.to_vec(), system).is_some());
     }
     assert_eq!(capture.decode(b"no picture"), None);
 }

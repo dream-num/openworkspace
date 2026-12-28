@@ -184,7 +184,13 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("ows-import-{}", std::process::id()));
         fs::create_dir_all(folder.join("Trip")).unwrap();
         let odd: Vec<u8> = (0..=255).cycle().take(100_001).collect();
-        fs::write(folder.join("Trip/a \"b\".txt"), "words").unwrap();
+        // Windows has no such name.
+        let quoted = if cfg!(windows) {
+            "a 'b'.txt"
+        } else {
+            "a \"b\".txt"
+        };
+        fs::write(folder.join("Trip").join(quoted), "words").unwrap();
         fs::write(folder.join("odd.bin"), &odd).unwrap();
         fs::write(folder.join("all.zip"), "PK").unwrap();
         let ask = |names: &[&str]| {
@@ -204,7 +210,7 @@ mod tests {
         assert_eq!(
             several["files"][0],
             json!({
-                "path": "Trip/a \"b\".txt", "mediaType": "text/plain", "contentBase64": "d29yZHM="
+                "path": format!("Trip/{quoted}"), "mediaType": "text/plain", "contentBase64": "d29yZHM="
             })
         );
         use base64::Engine;
