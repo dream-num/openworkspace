@@ -1,91 +1,138 @@
-use super::{DENSE, Graph, Mode, Shown};
+use super::{FOLDED, Graph, Shown};
 use crate::{
-    bits::{plain_chip, small, whose, wide_button},
-    goal::Room,
+    bits::{pill, pills, plain_chip, tool, whose},
+    map::{self, FEW, Mode},
     relations::CATEGORIES,
 };
-use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px};
-use gpui_component::{Selectable, button::ButtonVariants};
+use gpui::{AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui_component::Selectable;
 use ows_ui::{
-    Loaded, Named, Words,
-    parts::{
-        Worded, card, column, failed, glyph, quiet, row, small_button, symbol, tiny_button,
-        waiting_rows,
-    },
-    pick::small_choice_button,
-    pieces::{filter, finder, segment, segments},
+    Loaded, MEDIUM, Named, Paints, Words,
+    cut::cut,
+    parts::{Pressed, column, failed, quiet, row, symbol, waiting_rows},
+    pick::choice_button,
+    pieces::finder,
 };
-use std::collections::HashMap;
 
 impl Graph {
+    /// How it is seen, what one looks for in it, and another project beside it.
     pub(super) fn draw_tools(&self, shown: &Shown, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
         let views = [
             (false, "graph-map", "projects.graph.map"),
             (true, "graph-list", "projects.graph.list"),
         ];
         let views = views.map(|(list, id, label)| {
-            segment(id, cx.text(label), self.list == list, cx)
+            pill(id, self.list == list, cx)
+                .h(px(32.))
+                .px(px(14.))
+                .text_size(px(13.))
+                .child(cx.text(label))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.list = list;
                     cx.notify();
                 }))
                 .named(id)
         });
-        let whole = self.goal.read(cx).room == Room::Whole;
-        let find = finder(&self.find, cx).cleanable(true);
-        let field = div().relative();
-        let find = if whole {
-            field.child(find.w(px(220.)))
-        } else {
-            field.flex_1().min_w_0().child(find.w_full())
-        };
-        let find = find.named("find-connection");
-        let modes = [
-            (Mode::Overview, "mode-overview", "projects.graph.overview"),
-            (Mode::Focus, "mode-focus", "projects.graph.focus"),
-            (Mode::Every, "mode-every", "projects.graph.every"),
-        ];
-        let modes = modes.map(|(mode, id, label)| {
-            segment(id, cx.text(label), self.mode == mode, cx)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.mode = mode;
-                    this.arrange(cx);
-                }))
-                .named(id)
+        let is_wanted = !self.find.read(cx).value().is_empty();
+        let has_many = self.own.paths.len() > FEW || is_wanted || shown.groups.len() > FEW;
+        let is_small = self.room > 0. && self.room <= map::COLUMN;
+        let find = has_many.then(|| {
+            let find = finder(&self.find, cx).cleanable(true).rounded_full();
+            let find = if is_small {
+                find.w_full()
+            } else {
+                find.w(px(210.))
+            };
+            let field = div().relative().child(find);
+            field
+                .when(is_small, |field| field.w_full())
+                .named("find-connection")
         });
-        let modes = (!self.list && !shown.kinds.is_empty()).then(|| segments(cx).children(modes));
         let compare = match &self.other {
-            None => small_button("compare-projects")
-                .selected(self.offers.is_some())
-                .icon(glyph("folder_special").size(px(18.)))
-                .worded(cx.text("projects.graph.discover"))
+            None => row().child(
+                tool(
+                    "compare-projects",
+                    "folder_special",
+                    cx.text("projects.graph.discover"),
+                    cx,
+                )
+                .h(px(36.))
+                .px(px(14.))
+                .rounded_full()
+                .border_1()
+                .border_color(paint.outline_variant)
                 .on_click(cx.listener(|this, _, _, cx| this.offer(cx)))
                 .named("compare-projects"),
-            Some(_) => small_button("stop-comparing")
-                .icon(glyph("close").size(px(16.)))
-                .worded(cx.text("projects.graph.remove"))
-                .on_click(cx.listener(|this, _, _, cx| this.compare(None, cx)))
-                .named("stop-comparing"),
+            ),
+            Some(other) => {
+                let own = self.goal.read(cx).ready();
+                let other = other.project.ready().map(|other| other.0.clone());
+                let names = own.into_iter().chain(other).map(|project| {
+                    let is_archived = project.state == "archived";
+                    row()
+                        .min_w_0()
+                        .gap(px(6.))
+                        .px(px(10.))
+                        .py(px(4.))
+                        .rounded(px(9.))
+                        .bg(paint.primary_container)
+                        .text_color(paint.primary)
+                        .child(div().min_w_0().truncate().child(cut(project.title.clone())))
+                        .children(is_archived.then(|| plain_chip(cx.text("projects.archived"), cx)))
+                });
+                let stop = tool(
+                    "stop-comparing",
+                    "close",
+                    cx.text("projects.graph.remove"),
+                    cx,
+                );
+                let stop = stop.on_click(cx.listener(|this, _, _, cx| this.compare(None, cx)));
+                row()
+                    .min_w_0()
+                    .flex_wrap()
+                    .gap(px(10.))
+                    .children(names)
+                    .child(stop.named("stop-comparing"))
+            }
         };
-        let expand = wide_button(
-            &self.goal,
-            "projects.graph.expand",
-            "projects.graph.collapse",
-            cx,
-        );
         let line = row()
-            .gap(px(8.))
-            .child(segments(cx).children(views))
-            .children(modes.map(|modes| modes.ml(px(8.))))
-            .child(div().flex_1());
-        if whole {
-            return line.child(find).child(compare).child(expand);
+            .flex_wrap()
+            .gap(px(if is_small { 8. } else { 10. }))
+            .child(pills(cx).children(views));
+        if is_small {
+            // What one looks for has a line of its own, below how it is seen and what is beside it.
+            let is_two = self.other.is_some();
+            let line = line.when(!is_two, |line| line.child(div().flex_1()));
+            return line.child(compare).children(find);
         }
-        // Where the line is short, what one looks for stands below how it is drawn.
-        column()
-            .gap(px(8.))
-            .child(line.child(expand))
-            .child(row().gap(px(8.)).child(find).child(compare))
+        let is_two = self.other.is_some();
+        line.children(find)
+            .when(!is_two, |line| line.child(div().flex_1()))
+            .child(compare)
+    }
+    /// Shows everything again, where the search and the filters leave nothing.
+    pub(super) fn draw_clear(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let is_narrowed = self.count(cx) > 0 || self.common;
+        let is_narrowed = is_narrowed || !self.find.read(cx).value().is_empty();
+        is_narrowed.then(|| {
+            tool("graph-clear", "", cx.text("projects.graph.clear"), cx)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    (this.category, this.kind, this.days) = ("", "", 0);
+                    (this.common, this.page) = (false, 0);
+                    this.find
+                        .update(cx, |find, cx| find.set_value("", window, cx));
+                    this.arrange(cx);
+                }))
+                .named("graph-clear")
+                .into_any_element()
+        })
+    }
+    /// How many of the filters are set.
+    fn count(&self, cx: &App) -> usize {
+        let kind = self.shown(cx).kinds.contains(&self.kind);
+        let set = [!self.category.is_empty(), self.days > 0, kind];
+        set.into_iter().filter(|one| *one).count()
     }
     pub(super) fn draw_filters(&self, shown: &Shown, cx: &mut Context<Self>) -> Div {
         let choose = |id: &'static str,
@@ -94,7 +141,7 @@ impl Graph {
                       put: fn(&mut Self, &'static str),
                       cx: &mut Context<Self>| {
             let this = cx.entity().downgrade();
-            small_choice_button(id, &value, all, move |value: &'static str, _, cx| {
+            choice_button(id, &value, all, move |value: &'static str, _, cx| {
                 let _ = this.update(cx, |this, cx| {
                     put(this, value);
                     this.page = 0;
@@ -114,12 +161,30 @@ impl Graph {
         ];
         let times = times.map(|(days, label)| (days, cx.text(label))).to_vec();
         let this = cx.entity().downgrade();
-        let time = small_choice_button("graph-time", &self.days, times, move |days: i64, _, cx| {
+        let time = choice_button("graph-time", &self.days, times, move |days: i64, _, cx| {
             let _ = this.update(cx, |this, cx| {
                 (this.days, this.page) = (days, 0);
                 this.arrange(cx);
             });
         });
+        let modes = [
+            (Mode::Overview, "mode-overview", "projects.graph.overview"),
+            (Mode::Focus, "mode-focus", "projects.graph.focus"),
+            (Mode::Every, "mode-every", "projects.graph.every"),
+        ];
+        let modes = modes.map(|(mode, id, label)| {
+            pill(id, self.mode == mode, cx)
+                .h(px(32.))
+                .px(px(14.))
+                .text_size(px(13.))
+                .child(cx.text(label))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.mode = mode;
+                    this.arrange(cx);
+                }))
+                .named(id)
+        });
+        let modes = (!self.list && !shown.kinds.is_empty()).then(|| pills(cx).children(modes));
         let kind = if shown.kinds.contains(&self.kind) {
             self.kind
         } else {
@@ -130,106 +195,114 @@ impl Graph {
             choose("graph-kind", kind, kinds, put, cx)
         });
         let common = self.other.is_some().then(|| {
-            filter(
-                "graph-common",
-                cx.text("projects.graph.common"),
-                self.common,
-                cx,
-            )
-            .on_click(cx.listener(|this, _, _, cx| {
-                (this.common, this.page) = (!this.common, 0);
-                this.arrange(cx);
-            }))
-            .named("graph-common")
-        });
-        let narrowed = !self.category.is_empty()
-            || !kind.is_empty()
-            || self.days > 0
-            || self.common
-            || !self.find.read(cx).value().is_empty();
-        let clear = narrowed.then(|| {
-            small_button("graph-clear")
-                .ghost()
-                .worded(cx.text("projects.graph.clear"))
-                .on_click(cx.listener(|this, _, window, cx| {
-                    (this.category, this.kind, this.days) = ("", "", 0);
-                    (this.common, this.page) = (false, 0);
-                    this.find
-                        .update(cx, |find, cx| find.set_value("", window, cx));
+            let sign = if self.common { "check" } else { "" };
+            let on = self.common;
+            tool("graph-common", sign, cx.text("projects.graph.common"), cx)
+                .rounded_full()
+                .border_1()
+                .border_color(cx.paint().outline_variant)
+                .selected(on)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    (this.common, this.page) = (!this.common, 0);
                     this.arrange(cx);
                 }))
-                .named("graph-clear")
+                .named("graph-common")
         });
-        let mut said = cx
-            .text_with(
-                "projects.graph.count",
-                &[("count", shown.groups.len().into())],
+        let is_folded = self.room > 0. && self.room <= FOLDED;
+        let fold = is_folded.then(|| {
+            let count = Some(self.count(cx)).filter(|count| *count > 0);
+            tool(
+                "graph-filters",
+                "tune",
+                cx.text("projects.graph.filters"),
+                cx,
             )
-            .to_string();
-        if !shown.ties.is_empty() {
-            let ties = cx.text_with(
-                "projects.graph.edgeCount",
-                &[("count", shown.ties.len().into())],
-            );
+            .rounded_full()
+            .border_1()
+            .border_color(cx.paint().outline_variant)
+            .children(count.map(|count| count.to_string()))
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.filters = !this.filters;
+                cx.notify();
+            }))
+            .named("graph-filters")
+        });
+        let count = [("count", shown.groups.len().into())];
+        let mut said = cx.text_with("projects.graph.count", &count).to_string();
+        if self.lines > 0 {
+            let count = [("count", self.lines.into())];
+            let ties = cx.text_with("projects.graph.edgeCount", &count);
             said = format!("{said} \u{b7} {ties}");
         }
         let put = |this: &mut Self, category| this.category = category;
-        row()
+        let all = (!is_folded || self.filters).then(|| {
+            row()
+                .flex_wrap()
+                .gap(px(8.))
+                .when(is_folded, |all| all.w_full())
+                .child(choose("graph-category", self.category, categories, put, cx))
+                .child(time)
+                .children(modes)
+                .children(kinds)
+        });
+        let said = quiet(said, cx).text_size(px(if is_folded { 12. } else { 13. }));
+        let line = row()
             .flex_wrap()
-            .gap(px(8.))
-            .child(choose("graph-category", self.category, categories, put, cx))
-            .child(time)
-            .children(kinds)
-            .children(common)
-            .children(clear)
-            .child(div().flex_1())
-            .child(quiet(said, cx))
+            .gap(px(if is_folded { 6. } else { 10. }))
+            .children(fold)
+            .children(common);
+        if is_folded {
+            return line.child(div().flex_1()).child(said).children(all);
+        }
+        line.children(all).child(div().flex_1()).child(said)
     }
     /// How many connections of each sort there are, where the map would only show a tangle.
-    pub(super) fn draw_sums(&self, shown: &Shown, cx: &mut Context<Self>) -> Option<Div> {
-        if self.list || self.mode != Mode::Overview || shown.ties.len() <= DENSE {
+    pub(super) fn draw_bundles(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if self.list || self.bundles.is_empty() {
             return None;
         }
-        let kinds = shown
-            .groups
-            .iter()
-            .map(|group| (group.item().key.as_str(), group.item().category));
-        let kinds = kinds.collect::<HashMap<_, _>>();
-        let mut sums: Vec<((&str, &'static str, &str), usize)> = vec![];
-        for tie in shown.ties.iter().filter(|tie| tie.kind != "mentions") {
-            let (Some(from), Some(to)) = (kinds.get(tie.from.as_str()), kinds.get(tie.to.as_str()))
-            else {
-                continue;
-            };
-            let sum = (*from, tie.kind, *to);
-            match sums.iter_mut().find(|(known, _)| *known == sum) {
-                Some((_, count)) => *count += 1,
-                None => sums.push((sum, 1)),
-            }
-        }
-        sums.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
-        let sums = sums.into_iter().map(|((from, kind, to), count)| {
+        let paint = cx.paint();
+        let all = self.bundles.iter().map(|one| {
             let words = |id: &str| cx.text(&format!("projects.graph.{id}"));
-            let label = format!(
-                "{} {} {} \u{b7} {count}",
-                words(from),
-                words(kind),
-                words(to)
-            );
-            let id = SharedString::from(format!("{from} {kind} {to}"));
-            tiny_button(id.clone())
-                .label(label)
+            let count = cx.text_with("projects.graph.edgeCount", &[("count", one.count.into())]);
+            let id = SharedString::from(format!("{} {} {}", one.from, one.kind, one.to));
+            let kind = one.kind;
+            row()
+                .id(id.clone())
+                .relative()
+                .flex_none()
+                .gap(px(6.))
+                .px(px(12.))
+                .py(px(6.))
+                .rounded(px(18.))
+                .bg(paint.surface_tonal)
+                .text_color(paint.primary)
+                .text_size(px(13.))
+                .font_weight(MEDIUM)
+                .pressed(paint.focus_ring)
+                .hover(|one| one.bg(paint.primary_container))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     (this.kind, this.mode) = (kind, Mode::Every);
                     this.arrange(cx);
                 }))
+                .child(words(one.from))
+                .child(
+                    div()
+                        .text_color(paint.on_surface_variant)
+                        .child(words(kind)),
+                )
+                .child(words(one.to))
+                .child(div().ml(px(6.)).child(count))
                 .named(format!("sum {id}"))
         });
+        let all = all.collect::<Vec<_>>();
         Some(
             row()
-                .flex_wrap()
-                .gap(px(6.))
-                .children(sums.collect::<Vec<_>>()),
+                .id("bundles")
+                .gap(px(8.))
+                .overflow_x_scroll()
+                .children(all)
+                .into_any_element(),
         )
     }
     pub(super) fn draw_offers(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -243,7 +316,8 @@ impl Graph {
                 return Some(failed(error, again, cx).into_any_element());
             }
             Loaded::Ready(offers) if offers.is_empty() => {
-                return Some(quiet(cx.text("projects.graph.none"), cx).into_any_element());
+                let words = quiet(cx.text("projects.graph.none"), cx);
+                return Some(tonal(cx).child(words).into_any_element());
             }
             Loaded::Ready(offers) => offers.clone(),
         };
@@ -260,42 +334,47 @@ impl Graph {
                 whose(at, (id, &name), None, 20., cx)
             });
             row()
-                .min_h(px(44.))
-                .gap(px(12.))
+                .flex_wrap()
+                .min_h(px(40.))
+                .gap(px(10.))
                 .child(symbol("folder_special").size(px(18.)))
                 .child(
                     div()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(offer.title.clone())),
+                        .max_w_full()
+                        .font_weight(FontWeight::BOLD)
+                        .child(offer.title.clone()),
                 )
                 .children(
                     (offer.state == "archived")
                         .then(|| plain_chip(cx.text("projects.archived"), cx)),
                 )
                 .children(owner)
-                .child(small(reasons, false, cx).flex_1())
-                .child(
-                    small_button(SharedString::from(format!("compare {id}")))
-                        .worded(cx.text("projects.graph.add"))
+                .child(quiet(reasons, cx).text_size(px(13.)).flex_1())
+                .child({
+                    let button = SharedString::from(format!("compare {id}"));
+                    tool(button, "", cx.text("projects.graph.add"), cx)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.compare(Some(id.clone()), cx);
                         }))
-                        .named(format!("compare with {}", offer.title)),
-                )
+                        .named(format!("compare with {}", offer.title))
+                })
         });
         Some(
-            card(cx)
-                .p(px(12.))
+            tonal(cx)
+                .id("compared")
+                .max_h(px(200.))
+                .overflow_y_scroll()
                 .children(full)
-                .child(
-                    column()
-                        .id("compared")
-                        .max_h(px(260.))
-                        .overflow_y_scroll()
-                        .children(lines.collect::<Vec<_>>()),
-                )
+                .children(lines.collect::<Vec<_>>())
                 .into_any_element(),
         )
     }
+}
+
+fn tonal(cx: &App) -> Div {
+    column()
+        .px(px(16.))
+        .py(px(8.))
+        .rounded(px(16.))
+        .bg(cx.paint().surface_tonal)
 }
