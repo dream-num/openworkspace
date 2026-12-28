@@ -8,6 +8,7 @@ use crate::{
 };
 use ows_api::chat;
 use ows_client::transfer::Staged;
+use ows_ui::origin::Origin;
 use serde::{Deserialize, Serialize};
 
 /// The kind of thing a message names that stands for everyone in the conversation.
@@ -30,6 +31,9 @@ pub struct Draft {
     /// It is no message that was written: its files go by themselves, and what is being written stays.
     #[serde(skip)]
     pub alone: bool,
+    /// The answer of the assistant it began as, while nothing else was put beside that.
+    #[serde(skip)]
+    pub origin: Option<Origin>,
 }
 /// Someone or something named in the text: `kind:id`, and its place in bytes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

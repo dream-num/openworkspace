@@ -120,8 +120,8 @@ pub fn entry() -> Entry {
     count(Count {
         app: "chat",
         ask: |api| {
-            let unread = api.call_value("chat.unread.get", &serde_json::json!({}))?;
-            Ok(unread["conversations"].as_u64().unwrap_or(0) as usize)
+            let unread = api.call::<chat::UnreadGet>(&chat::UnreadGetInput::default())?;
+            Ok(usize::try_from(unread.conversations).unwrap_or(0))
         },
         changes: &["chat."],
     });

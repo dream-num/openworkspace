@@ -110,6 +110,7 @@ chat.thread.list
 chat.thread.resolve
 chat.todos.board
 chat.todos.preferences.set
+chat.unread.get
 chat.unread.mark
 chat.upload.prepare
 chat.voice.get

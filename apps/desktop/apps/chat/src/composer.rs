@@ -32,6 +32,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace, drafts,
+    origin::{self, Origin},
     parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
     picture,
 };
@@ -86,6 +87,8 @@ pub struct Composer {
     pen: Pen,
     hint: SharedString,
     quote: Option<Quoted>,
+    /// The answer of the assistant that was put into the empty field.
+    origin: Option<Origin>,
     /// The message that is written anew, and what was being written before.
     editing: Option<(String, Draft)>,
     pub files: Vec<Attached>,
@@ -160,6 +163,7 @@ impl Composer {
             pen: Pen::default(),
             hint,
             quote: None,
+            origin: None,
             editing: None,
             files: vec![],
             meeting: false,
@@ -182,6 +186,7 @@ impl Composer {
         let kept: Option<Draft> = Workspace::of(cx).own(&this.place());
         if let Some(kept) = kept {
             this.show(kept, window, cx);
+            this.origin = origin::take(&this.place(), cx);
             this.known.replace(this.kept(cx));
         }
         this.follow_draft(window, cx);
@@ -223,6 +228,8 @@ impl Composer {
         let here = here.filter(|file| !kept.files.iter().any(|kept| kept.name == file.name));
         let here: Vec<_> = here.collect();
         kept.files.extend(here);
+        // What was added to something else is no answer any more.
+        kept.origin = origin::take(&self.place(), cx);
         if let Some((_, before)) = &mut self.editing {
             // A message is being written anew: the draft waits behind it.
             *before = kept.clone();
@@ -303,6 +310,7 @@ impl Composer {
             },
             clip: None,
             alone: false,
+            origin: self.origin.clone(),
             text,
         }
     }
@@ -311,6 +319,7 @@ impl Composer {
     pub fn show(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
         self.show_text(&draft.text, &draft.picks, window, cx);
         self.quote = draft.quote;
+        self.origin = draft.origin;
         self.hold(draft.files, cx);
         self.meeting = draft.meeting;
         self.offers = None;
@@ -386,6 +395,9 @@ impl Composer {
 
     pub fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
+        if self.field.read(cx).value().is_empty() {
+            self.origin = None;
+        }
         self.offer(cx);
         self.look_up(window, cx);
         cx.notify();

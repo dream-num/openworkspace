@@ -95,6 +95,7 @@ impl Timeline {
             return self.deliver(rest, cx);
         };
         unsent.problem = None;
+        let (origin, words) = (unsent.draft.origin.clone(), unsent.draft.text.clone());
         let input = chat::MessageSendInput {
             thread: self.thread.clone(),
             id: Some(id.clone()),
@@ -103,6 +104,12 @@ impl Timeline {
         cx.call::<SendPost>(input, move |this, answer, cx| {
             match answer {
                 Ok(post) => {
+                    let closed =
+                        this.room.encrypted == Some(true) || this.room.kind() == "ephemeral";
+                    if let Some(origin) = origin.filter(|_| !closed) {
+                        let sender = Workspace::of(cx).me.user.name.clone();
+                        origin.sent(&words, Some(&sender), cx);
+                    }
                     this.sent_to_secretary(&post, cx);
                     this.put(post);
                 }
