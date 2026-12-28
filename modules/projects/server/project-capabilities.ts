@@ -447,7 +447,7 @@ export function createProjectCapabilities(options: {
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE }],
         description:
-          "Find open, waiting, blocked, late or unscheduled work across up to 50 projects. Use owner @me for your tasks. Totals and planned minutes count each readable task once across all pages. Overlaps count all tasks in conflicting intervals. For one project, use downstreamOf (task ID) and optional finishAt (UTC instant) to preview dependent tasks, their projected finish and milestone IDs without rescheduling.",
+          "Find open, waiting, blocked, late or unscheduled work across up to 50 projects. Search titles and task IDs with query. Use owner @me for your tasks. Combine exact filters on stage, priority, parentTask, id, title, state, due, blocked, owner or custom fields. Cycles accept @previous, @current or @next. Request stage, priority, parentTask or custom IDs in fields for stored values ([] if unset) or read-only calculations. Child counts include readable children only. Totals and planned minutes count each readable task once across all pages. Overlaps count all tasks in conflicting intervals. For one project, use downstreamOf (task ID) and optional finishAt (UTC instant) to preview dependent tasks, their projected finish and milestone IDs without rescheduling.",
         input: workQuerySchema,
         output: workResultSchema,
       },
@@ -466,7 +466,7 @@ export function createProjectCapabilities(options: {
         requires: { scopes: ["write"] },
         acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
         description:
-          "Edit project task cells atomically. Use stage, priority or a custom field ID. Supply previous raw values on every edit to tolerate unrelated concurrent changes. Check handoffs first with projects.work.check.",
+          "Edit project task cells atomically. Use stage, priority, parentTask or an editable custom field ID. Cycle fields accept @previous, @current or @next. Read the current cycle first, then pass previous and explicit task IDs to carry selected work forward. From projects.work.query use projectVersion as expectedVersion and each fieldValues entry’s values as previous, including [] if unset. Re-read conflicts before retrying. Check handoffs first with projects.work.check.",
         input: workChangeSchema,
         output: eventObj({ version: { type: "integer" }, changed: { type: "integer" } }, ["version", "changed"]),
       },
@@ -751,7 +751,7 @@ export function createProjectCapabilities(options: {
         output: projectRecordSchema,
       },
       ({ projectId, scheduleZone, taskBindingsOnly }, context) =>
-        goalsService.getGoal(context, projectId, scheduleZone, taskBindingsOnly),
+        goalsService.getGoal(context, projectId, scheduleZone, taskBindingsOnly ? "tasks" : undefined),
     ),
 
     define<{ projectId: string; summarize?: boolean }>(

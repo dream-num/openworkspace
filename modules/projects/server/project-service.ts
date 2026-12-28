@@ -8,6 +8,7 @@ import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approv
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision } from "@open-workspace/core/files";
 import {
+  computedField,
   PROGRESS_RESOURCE_TYPE,
   defaultProjectWork,
   projectScheduleId,
@@ -873,7 +874,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     projectId: string,
     bookings?: Set<string>,
     scheduleZone?: string,
-    selection?: "discussions" | "tasks",
+    selection?: "discussions" | "tasks" | "tasksAndFiles",
   ) {
     const result: (StoredGoalBinding & ScheduleFields & { communication?: PinnedAnchor })[] = [];
     // Keep source reads bounded. Preserve binding order for citations and reuse the
@@ -883,7 +884,11 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     let bindings = all;
     if (selection === "discussions")
       bindings = all.filter((b) => b.resourceType === COMMUNICATION || b.resourceType === "chat.conversation");
-    if (selection === "tasks") bindings = all.filter((b) => b.resourceType === "todos.item");
+    if (selection === "tasks" || selection === "tasksAndFiles") {
+      bindings = all.filter(
+        (b) => b.resourceType === "todos.item" || (selection === "tasksAndFiles" && b.resourceType === "drive.file"),
+      );
+    }
     const batches = new Map<string, Map<string, ScheduleFields & { name?: string }>>();
     for (const type of ["todos.item", "chat.conversation", "calendar.event", "drive.file"] as const) {
       const ids = bindings.filter((b) => b.resourceType === type).map((b) => b.resourceId);
@@ -1035,14 +1040,14 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     goal: StoredProject,
     preloadedParticipants?: StoredGoalParticipant[],
     scheduleZone?: string,
-    taskBindingsOnly = false,
+    selection?: "tasks" | "tasksAndFiles",
   ): Promise<ProjectRecord> {
     const workspaceId = context.workspace;
     const [participants, bindings, openFindings, activeWatches, reports, savedIds, progress] = await Promise.all([
       preloadedParticipants
         ? Promise.resolve(preloadedParticipants)
         : goalsRepository.listParticipants(workspaceId, goal.id),
-      visibleBindings(context, goal.id, undefined, scheduleZone, taskBindingsOnly ? "tasks" : undefined),
+      visibleBindings(context, goal.id, undefined, scheduleZone, selection),
       visibleFindings(context, goal.id, "open"),
       goalsRepository.listWatches(workspaceId, { projectId: goal.id, status: "watching" }),
       goalsRepository.listReports(workspaceId, goal.id),
@@ -1269,10 +1274,15 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     context: ExecutionContext,
     projectId: string,
     scheduleZone?: string,
-    taskBindingsOnly = false,
+    selection?: "tasks" | { workFields: ReadonlySet<string> },
   ): Promise<ProjectRecord> {
     const { goal, participants } = await requireGoalAccess(context, projectId, "read");
-    return hydrateGoal(context, goal, participants, scheduleZone, taskBindingsOnly);
+    // Check Drive access only when a requested or filtered work field points to files.
+    const files =
+      selection &&
+      selection !== "tasks" &&
+      goal.plan?.work?.fields.some((field) => field.kind === "file" && selection.workFields.has(field.id));
+    return hydrateGoal(context, goal, participants, scheduleZone, selection && (files ? "tasksAndFiles" : "tasks"));
   }
 
   async function suggestionPage(
@@ -1854,7 +1864,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
           )) ||
         (rule.field && field?.kind !== "file") ||
         (rule.from && (rule.from === rule.stage || !work.stages.some((s) => s.id === rule.from))) ||
-        rule.required?.some((id) => !work.fields.some((f) => f.id === id))
+        rule.required?.some((id) => !work.fields.some((f) => f.id === id && !computedField(f.kind)))
       ) {
         throw new WorkspaceError("invalid_input", "Check the selected stage, fields and owner.");
       }
