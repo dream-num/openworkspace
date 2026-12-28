@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "현재 작업 통계로 관리자용 비공개 초안을 만듭니다.",
+  "flows.actionDescription.projects.progress.get": "게시된 보고만 읽습니다. 작업, 사용자, 출처 및 초안은 제외됩니다.",
+  "flows.actionDescription.projects.progress.change": "작업을 제출하거나 철회합니다. 관리자가 팀과 스페이스를 지정하고 게시를 직접 확인합니다.",
+  "flows.actionDescription.projects.thread.attach": "프로젝트 스페이스에서 볼 수 있는 대화 스레드를 작업에 연결합니다. 답글은 같은 스레드에 남습니다.",
   "flows.actionDescription.projects.work.query": "최대 50개 프로젝트의 작업을 찾습니다. 내 작업은 @me를 사용하세요. 각 작업은 한 번만 집계하며, 종속 작업을 이동하지 않고 변경에 따른 영향을 미리 볼 수 있습니다.",
   "flows.actionDescription.projects.work.change": "단계, 우선순위 또는 사용자 지정 필드를 함께 업데이트합니다. 관련 없는 변경 사항을 유지하려면 각 필드의 이전 값을 함께 전송하세요.",
   "flows.actionDescription.projects.work.check": "작업을 해당 단계로 이동하기 전에 담당자, 표시되는 차단 요소 및 누락된 필수 조건을 확인합니다.",

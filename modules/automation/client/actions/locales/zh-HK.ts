@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "按目前的任務統計為負責人草擬進度更新，不會自動發佈。",
+  "flows.actionDescription.projects.progress.get": "只讀取已發佈的進度，不包括任務、人員、來源和草稿。",
+  "flows.actionDescription.projects.progress.change": "提交或撤回任務。負責人可指定團隊和空間，發佈前須親自確認。",
+  "flows.actionDescription.projects.thread.attach": "將項目空間中可讀取的討論串連結至任務，回覆會保留在原討論串。",
   "flows.actionDescription.projects.work.query": "在最多 50 個項目中搜尋工作。使用 @me 尋找你的任務。每項任務只計算一次，並可預覽變更對相依任務的影響，而無需移動它們。",
   "flows.actionDescription.projects.work.change": "一併更新階段、優先次序或自訂欄位。傳送每個欄位的先前值，以保留無關的變更。",
   "flows.actionDescription.projects.work.check": "將任務移至某個階段前，檢查聯絡人、可見阻礙項目及缺少的要求。",

@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "أعدّ مسودة خاصة للمدير استنادًا إلى أعداد المهام الحالية.",
+  "flows.actionDescription.projects.progress.get": "اقرأ التحديثات المنشورة فقط دون المهام أو الأشخاص أو المصادر أو المسودات.",
+  "flows.actionDescription.projects.progress.change": "أرسل مهمة أو اسحبها. يختار المدير الفريق والمساحة ويؤكد النشر بنفسه.",
+  "flows.actionDescription.projects.thread.attach": "اربط سلسلة محادثة يمكنك قراءتها في مساحة المشروع بمهمة. تبقى الردود في السلسلة نفسها.",
   "flows.actionDescription.projects.work.query": "ابحث عن الأعمال عبر ما يصل إلى 50 مشروعًا. استخدم @me لمهامك. احتسب كل مهمة مرة واحدة وعاين أثر التغيير على المهام التابعة دون نقلها.",
   "flows.actionDescription.projects.work.change": "حدّث المرحلة أو الأولوية أو الحقول المخصصة معًا. أرسل القيمة السابقة لكل حقل للحفاظ على التغييرات غير المرتبطة.",
   "flows.actionDescription.projects.work.check": "تحقق من جهة الاتصال والعوائق الظاهرة والمتطلبات الناقصة قبل نقل مهمة إلى مرحلة.",

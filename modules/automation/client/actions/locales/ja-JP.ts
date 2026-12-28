@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "現在のタスク集計から管理者用の非公開の下書きを作成します。",
+  "flows.actionDescription.projects.progress.get": "公開済みの報告のみを取得します。タスク、メンバー、出典、下書きは含みません。",
+  "flows.actionDescription.projects.progress.change": "タスクを提出または取り下げます。管理者がチームとスペースを指定し、公開前に自ら確認します。",
+  "flows.actionDescription.projects.thread.attach": "プロジェクトのスペースで閲覧できるスレッドをタスクにリンクします。返信先は同じスレッドです。",
   "flows.actionDescription.projects.work.query": "最大50件のプロジェクトから作業を検索します。自分のタスクには @me を使用してください。各タスクは1回だけカウントされ、依存タスクを移動せずに変更の影響をプレビューできます。",
   "flows.actionDescription.projects.work.change": "ステージ、優先度、カスタムフィールドをまとめて更新します。関係のない変更を保持するため、各フィールドの変更前の値を送信してください。",
   "flows.actionDescription.projects.work.check": "タスクをステージへ移動する前に、連絡先、表示中のブロッカー、不足している要件を確認します。",

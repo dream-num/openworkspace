@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Prepareu un esborrany privat per al responsable amb el recompte actual de tasques.",
+  "flows.actionDescription.projects.progress.get": "Llegiu només les actualitzacions publicades, sense tasques, persones, fonts ni esborranys.",
+  "flows.actionDescription.projects.progress.change": "Envieu o retireu una tasca. El responsable tria l’equip i l’espai i confirma personalment la publicació.",
+  "flows.actionDescription.projects.thread.attach": "Enllaceu un fil visible de l’espai del projecte a una tasca. Les respostes es mantenen al fil.",
   "flows.actionDescription.projects.work.query": "Cerca feina en fins a 50 projectes. Fes servir @me per a les teves tasques. Compta cada tasca una vegada i previsualitza l'impacte d'un canvi en les tasques dependents sense moure-les.",
   "flows.actionDescription.projects.work.change": "Actualitza alhora la fase, la prioritat o els camps personalitzats. Envia el valor anterior de cada camp per conservar els canvis no relacionats.",
   "flows.actionDescription.projects.work.check": "Comprova el contacte, els bloquejos visibles i els requisits que falten abans de moure una tasca a una fase.",

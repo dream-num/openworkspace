@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Préparez un brouillon privé pour le responsable à partir du décompte des tâches.",
+  "flows.actionDescription.projects.progress.get": "Lisez uniquement les points publiés, sans tâches, personnes, sources ni brouillons.",
+  "flows.actionDescription.projects.progress.change": "Soumettez ou retirez une tâche. Le responsable choisit l’équipe et l’espace et confirme lui-même la publication.",
+  "flows.actionDescription.projects.thread.attach": "Liez un fil accessible dans l’espace du projet à une tâche. Les réponses restent dans ce fil.",
   "flows.actionDescription.projects.work.query": "Recherchez des tâches dans jusqu'à 50 projets. Utilisez @me pour vos tâches. Comptez chaque tâche une seule fois et prévisualisez l'impact d'une modification sur les tâches dépendantes sans les déplacer.",
   "flows.actionDescription.projects.work.change": "Mettez à jour l'étape, la priorité ou les champs personnalisés en même temps. Envoyez la valeur précédente de chaque champ pour conserver les modifications non liées.",
   "flows.actionDescription.projects.work.check": "Vérifiez le contact, les blocages visibles et les prérequis manquants avant de déplacer une tâche vers une étape.",

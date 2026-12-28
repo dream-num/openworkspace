@@ -1,5 +1,9 @@
 // The English sources are the descriptions supplied by the capability registry.
 export default {
+  "flows.actionDescription.projects.progress.draft": "根据当前任务统计整理负责人可见的草稿，不会自动发布。",
+  "flows.actionDescription.projects.progress.get": "仅查看已发布的进展，不含任务、人员、来源和草稿。",
+  "flows.actionDescription.projects.progress.change": "提交或撤回任务。负责人可指定团队和空间，发布须由本人确认。",
+  "flows.actionDescription.projects.thread.attach": "将项目空间中可见的聊天话题关联到任务，回复沿用原话题。",
   "flows.actionDescription.projects.work.query": "在最多 50 个项目中查找工作。用 @me 筛选自己的任务。汇总时任务只计一次，还可预览排期变化对后续任务的影响。",
   "flows.actionDescription.projects.work.change": "一并更新任务阶段、优先级或自定义字段。为每个字段提供原值可保留他人对其他字段的修改。",
   "flows.actionDescription.projects.work.check": "在移动任务前查看目标阶段的联系人、可见的阻塞任务和未满足的条件。",

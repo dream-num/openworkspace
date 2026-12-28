@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Pripravte súkromný koncept pre vedúceho podľa aktuálneho počtu úloh.",
+  "flows.actionDescription.projects.progress.get": "Čítajte len zverejnené správy bez úloh, ľudí, zdrojov a konceptov.",
+  "flows.actionDescription.projects.progress.change": "Odošlite alebo stiahnite úlohu. Vedúci vyberie tím a priestor a osobne potvrdí zverejnenie.",
+  "flows.actionDescription.projects.thread.attach": "Prepojte viditeľnú diskusiu v priestore projektu s úlohou. Odpovede zostanú v diskusii.",
   "flows.actionDescription.projects.work.query": "Nájdite prácu až v 50 projektoch. Pre svoje úlohy použite @me. Každú úlohu započítajte raz a zobrazte náhľad vplyvu zmeny na závislé úlohy bez ich presunutia.",
   "flows.actionDescription.projects.work.change": "Aktualizujte fázu, prioritu alebo vlastné polia naraz. Pre každé pole odošlite predchádzajúcu hodnotu, aby sa zachovali nesúvisiace zmeny.",
   "flows.actionDescription.projects.work.check": "Pred presunutím úlohy do fázy skontrolujte kontakt, viditeľné prekážky a chýbajúce požiadavky.",

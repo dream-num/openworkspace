@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "از آمار فعلی کارها پیش‌نویسی خصوصی برای مدیر تهیه کنید.",
+  "flows.actionDescription.projects.progress.get": "فقط گزارش‌های منتشرشده را بدون کارها، افراد، منابع یا پیش‌نویس‌ها بخوانید.",
+  "flows.actionDescription.projects.progress.change": "کاری را ارسال کنید یا پس بگیرید. مدیر تیم و فضا را انتخاب و انتشار را شخصاً تأیید می‌کند.",
+  "flows.actionDescription.projects.thread.attach": "یک گفتگوی قابل مشاهده در فضای پروژه را به کاری پیوند دهید. پاسخ‌ها در همان گفتگو می‌مانند.",
   "flows.actionDescription.projects.work.query": "کارها را در حداکثر ۵۰ پروژه پیدا کنید. برای وظایف خود از @me استفاده کنید. هر وظیفه را یک بار بشمارید و اثر تغییر بر وظایف وابسته را بدون جابه‌جایی آن‌ها پیش‌نمایش کنید.",
   "flows.actionDescription.projects.work.change": "مرحله، اولویت یا فیلدهای سفارشی را هم‌زمان به‌روزرسانی کنید. برای حفظ تغییرات نامرتبط، مقدار قبلی هر فیلد را ارسال کنید.",
   "flows.actionDescription.projects.work.check": "پیش از انتقال وظیفه به یک مرحله، فرد رابط، موانع قابل مشاهده و الزامات ناقص را بررسی کنید.",

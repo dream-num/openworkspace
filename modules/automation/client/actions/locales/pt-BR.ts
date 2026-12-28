@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Prepare um rascunho privado para o responsável com a contagem atual de tarefas.",
+  "flows.actionDescription.projects.progress.get": "Leia apenas as atualizações publicadas, sem tarefas, pessoas, fontes ou rascunhos.",
+  "flows.actionDescription.projects.progress.change": "Envie ou retire uma tarefa. O responsável escolhe a equipe e o espaço e confirma pessoalmente a publicação.",
+  "flows.actionDescription.projects.thread.attach": "Vincule uma conversa visível no espaço do projeto a uma tarefa. As respostas continuam na conversa.",
   "flows.actionDescription.projects.work.query": "Busque tarefas em até 50 projetos. Use @me para ver suas tarefas. Conte cada tarefa uma vez e visualize o impacto de uma alteração em tarefas dependentes sem movê-las.",
   "flows.actionDescription.projects.work.change": "Atualize etapa, prioridade ou campos personalizados juntos. Envie o valor anterior de cada campo para manter alterações não relacionadas.",
   "flows.actionDescription.projects.work.check": "Verifique o contato, os bloqueios visíveis e os requisitos pendentes antes de mover uma tarefa para uma etapa.",

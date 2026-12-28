@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Przygotuj prywatny szkic dla kierownika na podstawie bieżącej liczby zadań.",
+  "flows.actionDescription.projects.progress.get": "Czytaj tylko opublikowane aktualizacje bez zadań, osób, źródeł i szkiców.",
+  "flows.actionDescription.projects.progress.change": "Zgłoś lub wycofaj zadanie. Kierownik wybiera zespół i przestrzeń oraz osobiście potwierdza publikację.",
+  "flows.actionDescription.projects.thread.attach": "Połącz dostępny wątek w przestrzeni projektu z zadaniem. Odpowiedzi pozostają w tym wątku.",
   "flows.actionDescription.projects.work.query": "Znajdź zadania w maksymalnie 50 projektach. Użyj @me dla swoich zadań. Policz każde zadanie raz i sprawdź wpływ zmiany na zadania zależne bez ich przesuwania.",
   "flows.actionDescription.projects.work.change": "Zaktualizuj jednocześnie etap, priorytet lub pola niestandardowe. Prześlij poprzednią wartość każdego pola, aby zachować niepowiązane zmiany.",
   "flows.actionDescription.projects.work.check": "Sprawdź osobę kontaktową, widoczne blokady i brakujące wymagania przed przeniesieniem zadania do etapu.",

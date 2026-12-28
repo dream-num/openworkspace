@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Siapkan draf pribadi untuk pengelola berdasarkan jumlah tugas saat ini.",
+  "flows.actionDescription.projects.progress.get": "Baca hanya pembaruan yang diterbitkan, tanpa tugas, orang, sumber, atau draf.",
+  "flows.actionDescription.projects.progress.change": "Kirim atau tarik tugas. Pengelola memilih tim dan ruang serta mengonfirmasi penerbitan secara langsung.",
+  "flows.actionDescription.projects.thread.attach": "Tautkan utas yang dapat dibaca di ruang proyek ke tugas. Balasan tetap di utas tersebut.",
   "flows.actionDescription.projects.work.query": "Cari pekerjaan di hingga 50 proyek. Gunakan @me untuk tugas Anda. Hitung setiap tugas sekali dan pratinjau dampak perubahan pada tugas yang bergantung tanpa memindahkannya.",
   "flows.actionDescription.projects.work.change": "Perbarui tahap, prioritas, atau bidang kustom sekaligus. Kirim nilai sebelumnya untuk setiap bidang agar perubahan yang tidak terkait tetap terjaga.",
   "flows.actionDescription.projects.work.check": "Periksa kontak, penghambat yang terlihat, dan persyaratan yang belum terpenuhi sebelum memindahkan tugas ke suatu tahap.",

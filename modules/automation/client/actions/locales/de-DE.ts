@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Erstellen Sie aus den aktuellen Aufgabenzahlen einen privaten Entwurf für die Projektleitung.",
+  "flows.actionDescription.projects.progress.get": "Lesen Sie nur veröffentlichte Berichte ohne Aufgaben, Personen, Quellen oder Entwürfe.",
+  "flows.actionDescription.projects.progress.change": "Reichen Sie eine Aufgabe ein oder ziehen Sie sie zurück. Die Projektleitung wählt Team und Bereich und bestätigt die Veröffentlichung selbst.",
+  "flows.actionDescription.projects.thread.attach": "Verknüpfen Sie eine lesbare Diskussion im Projektbereich mit einer Aufgabe. Antworten bleiben in der Diskussion.",
   "flows.actionDescription.projects.work.query": "Aufgaben in bis zu 50 Projekten finden. @me für eigene Aufgaben verwenden. Jede Aufgabe einmal zählen und die Auswirkungen einer Änderung auf abhängige Aufgaben in der Vorschau anzeigen, ohne sie zu verschieben.",
   "flows.actionDescription.projects.work.change": "Phase, Priorität oder benutzerdefinierte Felder gemeinsam aktualisieren. Für jedes Feld den vorherigen Wert mitsenden, um unabhängige Änderungen beizubehalten.",
   "flows.actionDescription.projects.work.check": "Ansprechperson, sichtbare Blocker und fehlende Anforderungen prüfen, bevor eine Aufgabe in eine Phase verschoben wird.",

@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Prepara un borrador privado para el responsable con el recuento actual de tareas.",
+  "flows.actionDescription.projects.progress.get": "Lee solo los avances publicados, sin tareas, personas, fuentes ni borradores.",
+  "flows.actionDescription.projects.progress.change": "Envía o retira una tarea. El responsable elige el equipo y el espacio y confirma personalmente la publicación.",
+  "flows.actionDescription.projects.thread.attach": "Vincula un hilo visible del espacio del proyecto a una tarea. Las respuestas permanecen en el hilo.",
   "flows.actionDescription.projects.work.query": "Busca trabajo en hasta 50 proyectos. Usa @me para tus tareas. Cuenta cada tarea una sola vez y previsualiza el impacto de un cambio en las tareas dependientes sin moverlas.",
   "flows.actionDescription.projects.work.change": "Actualiza a la vez la fase, la prioridad o los campos personalizados. Envía el valor anterior de cada campo para conservar los cambios no relacionados.",
   "flows.actionDescription.projects.work.check": "Comprueba el contacto, los bloqueos visibles y los requisitos que faltan antes de mover una tarea a una fase.",

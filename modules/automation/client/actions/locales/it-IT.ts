@@ -1,4 +1,8 @@
 export default {
+  "flows.actionDescription.projects.progress.draft": "Prepara una bozza privata per il responsabile con i conteggi attuali delle attività.",
+  "flows.actionDescription.projects.progress.get": "Leggi solo gli aggiornamenti pubblicati, senza attività, persone, fonti o bozze.",
+  "flows.actionDescription.projects.progress.change": "Invia o ritira un’attività. Il responsabile sceglie il team e lo spazio e conferma di persona la pubblicazione.",
+  "flows.actionDescription.projects.thread.attach": "Collega a un’attività una discussione visibile nello spazio del progetto. Le risposte rimangono nella discussione.",
   "flows.actionDescription.projects.work.query": "Trova attività in un massimo di 50 progetti. Usa @me per le tue attività. Conta ogni attività una sola volta e visualizza in anteprima l'impatto di una modifica sulle attività dipendenti senza spostarle.",
   "flows.actionDescription.projects.work.change": "Aggiorna insieme fase, priorità o campi personalizzati. Invia il valore precedente per ciascun campo per conservare le modifiche non correlate.",
   "flows.actionDescription.projects.work.check": "Verifica il contatto, i blocchi visibili e i requisiti mancanti prima di spostare un'attività in una fase.",
