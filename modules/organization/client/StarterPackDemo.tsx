@@ -23,6 +23,7 @@ import {
 } from "@open-workspace/core/starter-packs";
 import type {
   AppliedStarterPack,
+  StarterPackDefinition,
   StarterPackId,
   StarterPackLanguage,
   StarterPackSample,
@@ -153,6 +154,8 @@ export function reviewFiles(pack: AppliedStarterPack, readerId?: string) {
 
 const reviewIcons = { doc: FileText, sheet: FileSpreadsheet, slide: Presentation };
 
+const monthlyBilling = (seats: number) => seats * 55;
+
 export function CaseReview({
   packId,
   files,
@@ -167,7 +170,7 @@ export function CaseReview({
   const id = useId();
   const [trial, setTrial] = useState(false);
   const review = starterPackById(packId)?.review;
-  const monthly = (trial ? 300 : 250) * 55;
+  const monthly = monthlyBilling(trial ? 300 : 250);
   const money = (amount: number) => displayMoney(amount, "USD", { maximumFractionDigits: 0 });
   const choices = review
     ? [localizeStarterPackText(review.original, locale), localizeStarterPackText(review.proposed, locale)]
@@ -181,7 +184,7 @@ export function CaseReview({
         { label: content("organization.demo.october"), value: monthly * 3 },
         { label: content("organization.demo.november"), value: monthly * 2 },
       ];
-  const maximum = review ? Math.max(review.before, review.after, 1) : 300 * 55 * 3;
+  const maximum = review ? Math.max(review.before, review.after, 1) : monthlyBilling(300) * 3;
 
   return (
     <section className="og-demo og-review" aria-labelledby={id}>
@@ -366,6 +369,36 @@ export function StarterPackMarks({ packId, locale, withTeam }: ExampleProps) {
   );
 }
 
+/** Use the workbook totals before the administrator has a file to open. */
+function CaseImpact({ review, locale }: { review: StarterPackDefinition["review"]; locale: StarterPackLanguage }) {
+  const label = (key: string) => translate(key, locale.tag);
+  if (!review) {
+    return (
+      <div className="og-sp-impact">
+        <small>{label("organization.demo.impact")}</small>
+        <strong>{displayMoney(monthlyBilling(250), "USD", { maximumFractionDigits: 0 })}</strong>
+      </div>
+    );
+  }
+  const maximum = Math.max(review.before, review.after, 1);
+  return (
+    <div className="og-sp-impact">
+      <small>{locale.text(review.metric)}</small>
+      <div>
+        {(["before", "after"] as const).map((point) => (
+          <div key={point}>
+            <span>{label(point === "after" ? "organization.demo.proposed" : "organization.demo.current")}</span>
+            <strong>{locale.number(review[point])}</strong>
+            <div aria-hidden>
+              <div style={{ width: `${(review[point] / maximum) * 100}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Draw the opening conversation and attachments from the same case the administrator can install. */
 export function StarterPackExample({ packId, locale, withTeam, custom = false }: ExampleProps & { custom?: boolean }) {
   const t = useT();
@@ -381,6 +414,7 @@ export function StarterPackExample({ packId, locale, withTeam, custom = false }:
             <h2 id={id}>{story.title}</h2>
             <p>{withTeam ? story.brief : story.question}</p>
           </div>
+          <CaseImpact review={pack.review} locale={locale} />
         </div>
       )}
       {withTeam && (
@@ -493,6 +527,7 @@ export function StarterTeamPanel({
               </Button>
             );
           })}
+          {team.inbox && <Button href={"#/groups/" + encodeURIComponent(team.inbox.id)}>{team.inbox.name}</Button>}
           {team.eventIds.length > 0 && <Button href="#/calendar">{t("organization.demo.teamMeetings")}</Button>}
           {team.projectId && (
             <Button href={"#/projects/p/" + encodeURIComponent(team.projectId)}>
