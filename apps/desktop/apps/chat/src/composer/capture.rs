@@ -407,7 +407,7 @@ impl Composer {
                     .named("recording-add");
                 let said = column()
                     .flex_1()
-                    .min_w_0()
+                    .min_w(px(160.))
                     .gap(px(4.))
                     .child(
                         div()
@@ -433,7 +433,13 @@ impl Composer {
                     .border_1()
                     .border_color(paint.outline_variant)
                     .child(film.clone());
-                row().items_start().gap(px(16.)).child(film).child(said)
+                // Beside a panel there is no room for both, and the words go below the film.
+                row()
+                    .flex_wrap()
+                    .items_start()
+                    .gap(px(16.))
+                    .child(film)
+                    .child(said)
             }
         };
         Some(
@@ -487,12 +493,17 @@ impl Composer {
             .label(cx.text("chat.capture.start"))
             .on_click(cx.listener(|this, _, window, cx| this.start_recording(window, cx)));
         let content = row()
+            .flex_wrap()
             .gap(px(12.))
             .child(glyph("screen_record"))
             .child(choices)
-            .child(div().flex_1())
-            .child(cancel.named("recording-cancel"))
-            .child(start.named("recording-start"));
+            .child(
+                row()
+                    .ml_auto()
+                    .gap(px(12.))
+                    .child(cancel.named("recording-cancel"))
+                    .child(start.named("recording-start")),
+            );
         framed(content, cx)
             .named("recording-options")
             .into_any_element()

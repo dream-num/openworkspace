@@ -24,9 +24,23 @@ pub fn choose(
     window: &mut Window,
     cx: &mut App,
 ) {
+    // Windows and Linux name no screen.
+    let screens = sources.iter().filter(|source| !source.window).count();
+    let mut number = 0;
     let sources: Vec<_> = sources
         .into_iter()
         .map(|mut source| {
+            if !source.window {
+                number += 1;
+                if source.name.is_empty() {
+                    let nth = [("number", i64::from(number).into())];
+                    source.name = match screens {
+                        1 => cx.text("ui.capture.region.whole"),
+                        _ => cx.text_with("ui.capture.display", &nth),
+                    }
+                    .into();
+                }
+            }
             let picture = source.picture.take().map(super::Picture::image);
             (source, picture)
         })

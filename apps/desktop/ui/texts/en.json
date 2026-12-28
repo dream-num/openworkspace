@@ -48,6 +48,7 @@
   "ui.capture.bar.resume": "Resume recording",
   "ui.capture.bar.stop": "Stop recording",
   "ui.capture.choose": "Choose what to record",
+  "ui.capture.display": "Screen {number}",
   "ui.capture.displays": "Screens",
   "ui.capture.region.hint": "Drag to choose an area, or click a window",
   "ui.capture.region.whole": "Whole screen",

@@ -48,6 +48,7 @@
   "ui.capture.bar.resume": "继续录制",
   "ui.capture.bar.stop": "停止录制",
   "ui.capture.choose": "选择要录制的内容",
+  "ui.capture.display": "屏幕 {number}",
   "ui.capture.displays": "屏幕",
   "ui.capture.region.hint": "拖动选择区域，或点击一个窗口",
   "ui.capture.region.whole": "整个屏幕",
