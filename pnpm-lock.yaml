@@ -884,8 +884,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@amamo/oxlint-config':
-        specifier: 1.3.0
-        version: 1.3.0(oxfmt@0.84.0)(oxlint-tailwindcss@1.18.0)(oxlint@1.99.0)
+        specifier: 1.4.0
+        version: 1.4.0(oxfmt@0.84.0)(oxlint-tailwindcss@1.18.0)(oxlint@1.99.0)
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.60.0)
@@ -2247,22 +2247,22 @@ packages:
     resolution: {integrity: sha512-jRvAhvW23+TeMGVCME2WGejP/TjzyDg7TplUep3t8HcEYnC2/8zqhCy9RRrjjVs1ljcygABZ8pQ21MbCRdF01w==}
     engines: {node: '>=22'}
 
-  '@amamo/oxlint-config@1.3.0':
-    resolution: {integrity: sha512-mVGUONCnWCsijWCb0JnwStLxnjxj/G5SNllTrtXxEdJDCLmHj2bofREP/I3oFP3c7JRClPiU6OMbTtCpA1OQMg==}
+  '@amamo/oxlint-config@1.4.0':
+    resolution: {integrity: sha512-SNzN6jULB6mDu9AbZetK474DsPwvTC6imeROcpl1y6aTQAbnL596/al4U2FVB2oE7Iduibyb6Lh89RXpdhLR6Q==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
-      eslint-plugin-cypress: ^7.2.0
+      eslint-plugin-cypress: ^7.3.0
       eslint-plugin-mocha: ^12.0.2
-      eslint-plugin-playwright: ^2.12.2
+      eslint-plugin-playwright: ^2.12.3
       eslint-plugin-regexp: ^3.3.3
       eslint-plugin-sonarjs: ^4.2.3
-      eslint-plugin-storybook: ^10.6.9
+      eslint-plugin-storybook: ^11.1.0
       eslint-plugin-testing-library: ^7.16.3
-      oxfmt: '>=0.80.0 <1.0.0'
-      oxlint: '>=1.95.0 <2.0.0'
-      oxlint-tailwindcss: ^1.17.2
-      oxlint-tsgolint: ^7.0.2008
+      oxfmt: '>=0.84.0 <1.0.0'
+      oxlint: '>=1.99.0 <2.0.0'
+      oxlint-tailwindcss: ^1.18.0
+      oxlint-tsgolint: ^7.1.2000
     peerDependenciesMeta:
       eslint-plugin-cypress:
         optional: true
@@ -7420,7 +7420,7 @@ snapshots:
     dependencies:
       json-schema: 0.4.0
 
-  '@amamo/oxlint-config@1.3.0(oxfmt@0.84.0)(oxlint-tailwindcss@1.18.0)(oxlint@1.99.0)':
+  '@amamo/oxlint-config@1.4.0(oxfmt@0.84.0)(oxlint-tailwindcss@1.18.0)(oxlint@1.99.0)':
     dependencies:
       jsonc-parser: 3.3.1
       oxfmt: 0.84.0

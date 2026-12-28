@@ -519,6 +519,8 @@ pnpm format:check  # Check formatting without writing
 
 Pass paths to target specific files, for example `pnpm format scripts/check.ts`. Use `pnpm lint .` and `pnpm format:check .` to inspect the entire repository, including existing issues outside your change.
 
+Use a separate `import type` declaration for TypeScript types. After `pnpm lint:fix`, run `pnpm lint` again. If a module has two type imports, merge them into one and keep its value import separate.
+
 ```sh
 pnpm check       # Lint and formatting, client & server types, package boundaries, migrations, schemas, capabilities, links, licenses, messages, tokens
 pnpm test:unit   # Run server and script unit tests with Node's built-in test runner
