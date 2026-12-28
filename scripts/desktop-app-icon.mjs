@@ -10,7 +10,8 @@ const mark = `data:image/svg+xml;base64,${readFileSync(new URL("../public/favico
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: 1024, height: 1024 } });
 
-/** The mark on a white tile. macOS draws its tile 824 of 1024 wide with a shadow below; elsewhere it fills the picture. */
+/** The mark on a white tile. macOS draws its tile 824 of 1024 wide with a shadow below; elsewhere it fills the picture.
+ *  Without a tile it is the mark alone. */
 async function draw(size, tile) {
   await page.setViewportSize({ width: size, height: size });
   const of = (share) => `${size * share}px`;
@@ -19,6 +20,7 @@ async function draw(size, tile) {
     div { position: absolute; inset: ${of((1 - tile) / 2)}; display: grid; place-items: center; background: #fff;
       border-radius: ${of(tile * 0.2246)}; box-shadow: ${tile < 1 ? `0 ${of(0.01)} ${of(0.02)} rgb(0 0 0 / .3)` : `inset 0 0 0 ${of(1 / 128)} rgb(0 0 0 / .08)`}; }
     img { width: 72%; height: 72%; }
+    ${tile ? "" : "div { inset: 0; background: none; box-shadow: none; } img { width: 100%; height: 100%; }"}
   </style><div><img src="${mark}"></div>`);
   // Decoded, and drawn: a picture taken in the frame before has the tile alone.
   await page.locator("img").evaluate(async (img) => {
@@ -74,5 +76,8 @@ sizes.forEach((size, index) => {
 });
 writeFileSync(`${to}open-workspace.ico`, Buffer.concat([head, ...pictures]));
 for (const size of [48, 128, 256, 512]) writeFileSync(`${to}${size}.png`, await draw(size, 1));
+// Over a notification of Windows. In its light look Windows takes a picture that is mostly white for a sign drawn in
+// white, and turns every color of it around.
+writeFileSync(`${to}mark.png`, await draw(256, 0));
 await browser.close();
 console.log(`The icon is drawn in ${to}`);
