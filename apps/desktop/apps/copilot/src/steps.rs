@@ -823,7 +823,7 @@ fn taken(
     cx: &mut App,
 ) {
     if let Some((room, words)) = &made.draft
-        && !draft_in_chat(room, None, words, cx)
+        && !draft_in_chat(room, None, words, None, cx)
     {
         return toast_note(cx.text("copilot.next.chatFailed"), window, cx);
     }

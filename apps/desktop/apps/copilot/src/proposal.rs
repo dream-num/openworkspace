@@ -241,7 +241,7 @@ impl Talk {
         let run = id.to_owned();
         match what {
             What::Reply { room, thread } => {
-                let fits = draft_in_chat(&room, thread.as_deref(), &words, cx);
+                let fits = draft_in_chat(&room, thread.as_deref(), &words, Some(&run), cx);
                 if fits {
                     signal(&run, "copilot_answer", "inserted", cx);
                 }

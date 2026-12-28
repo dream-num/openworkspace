@@ -21,7 +21,7 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, MEDIUM, Named, Paints, Route, When, Words, drafts,
     fields::{Offer, select},
-    open,
+    open, origin,
     parts::{Worded, button, column, row, small_button, tonal},
     workspace::open_link,
 };
@@ -49,16 +49,24 @@ fn place(id: &str, format: &str) -> Route {
 }
 
 /// Puts words into what the person writes in a conversation, after what stands there. Nothing is sent. False where
-/// both together are more than a message holds.
-pub fn draft_in_chat(room: &str, thread: Option<&str>, words: &str, cx: &mut gpui::App) -> bool {
+/// both together are more than a message holds. `run` is the one that answered them: what becomes of its answer can be
+/// told as long as the draft is that answer and nothing else.
+pub fn draft_in_chat(
+    room: &str,
+    thread: Option<&str>,
+    words: &str,
+    run: Option<&str>,
+    cx: &mut gpui::App,
+) -> bool {
     let name = format!("chat.draft/{room}/{}", thread.unwrap_or_default());
-    let mut there = false;
+    let (mut there, mut alone) = (false, false);
     let changed = drafts::change(
         &name,
         |draft| {
             let before = draft["text"].as_str().unwrap_or_default();
             // Asking for it twice does not write it twice.
             there = before.ends_with(words);
+            alone = before.is_empty();
             let text = match before {
                 "" => words.to_owned(),
                 before => format!("{before}\n\n{words}"),
@@ -71,6 +79,12 @@ pub fn draft_in_chat(room: &str, thread: Option<&str>, words: &str, cx: &mut gpu
         },
         cx,
     );
+    if changed {
+        origin::take(&name, cx);
+        if let Some(run) = run.filter(|_| alone) {
+            origin::note(name, run, words, cx);
+        }
+    }
     changed || there
 }
 
@@ -164,7 +178,7 @@ impl Highlight {
             move |api| api.call_once::<AgentHighlightReply>(&input, &once),
             |this, draft, window, cx| {
                 let thread = draft.thread.as_deref();
-                if !draft_in_chat(&draft.conversation, thread, &draft.text, cx) {
+                if !draft_in_chat(&draft.conversation, thread, &draft.text, None, cx) {
                     this.wrong = Some(cx.text("copilot.highlight.cannotDraft"));
                     return;
                 }

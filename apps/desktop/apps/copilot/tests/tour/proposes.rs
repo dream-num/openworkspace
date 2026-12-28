@@ -5,7 +5,7 @@ use crate::{
     seen::{chat, files},
     support::{call, go, script, stamp, start_with, until},
 };
-use ows_ui::{Language, Workspace, tour::Tour};
+use ows_ui::{Language, Workspace, origin, tour::Tour};
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -76,6 +76,9 @@ fn replies(look: &str, language: Language) {
     tour.shot("used");
     assert_eq!(draft(&mut tour, &room, &first), reply);
     assert_eq!(draft(&mut tour, &room, ""), "", "it is the thread's");
+    let name = format!("chat.draft/{room}/{first}");
+    let origin = tour.update(|_, cx| origin::take(&name, cx));
+    assert!(origin.is_some(), "which answer it is goes with the draft");
 
     // What is unread of a conversation is asked about from Chat's list.
     go(&mut tour, &format!("copilot?new=1&unread={room}"));

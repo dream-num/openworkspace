@@ -1,6 +1,7 @@
 # Material Symbols this app draws, beside the shared ones.
 audio_file
 auto_awesome
+auto_awesome-fill
 build
 call_end
 co_present
