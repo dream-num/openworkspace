@@ -343,6 +343,7 @@
   "projects.head.slideHint": "用于会议演示",
   "projects.head.template": "未配置 AI，将按模板整理你有权查看的项目记录。",
   "projects.head.templateResult": "已使用项目记录和模板生成。",
+  "projects.history.empty": "暂无修改记录",
   "projects.latest": "查看最新版",
   "projects.latestSide": "最新版",
   "projects.link": "关联到项目",

@@ -3,14 +3,11 @@
 //! `use-project-preferences.ts`.
 
 use gpui::{Context, SharedString, Subscription, Window};
-use ows_api::{
-    Capability, Value,
-    projects::{self as api, preferences_get},
-};
+use ows_api::{Capability, Value, projects as api};
 use ows_ui::{Calls, Words};
 use serde_json::json;
 
-pub use preferences_get::Value2 as Own;
+pub use api::preferences_get::{self, Value2 as Own};
 
 /// Where what belongs to no single project is kept.
 pub const HOME: &str = "home";

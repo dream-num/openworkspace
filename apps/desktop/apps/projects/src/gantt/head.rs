@@ -4,10 +4,12 @@ use super::{DAYS, EVENTS, Gantt, Hold, Unscheduled};
 use crate::{
     axis::days_of,
     bits::wide_button,
+    details,
     goal::{Goal, Record},
     plan::milestone,
+    prefs::Prefs,
     sources::{Item, Kind},
-    task,
+    work::Work,
 };
 use gpui::{
     AnyElement, App, Context, Entity, Hsla, IntoElement, MouseButton, PathBuilder, SharedString,
@@ -349,10 +351,17 @@ impl Gantt {
     }
 }
 
+/// The tasks of a project with the views on them, for a place that was given only the project.
+fn work_of(goal: &Entity<Goal>, cx: &mut App) -> Entity<Work> {
+    let id = goal.read(cx).id.clone();
+    let prefs = cx.new(|cx| Prefs::new(&id, cx));
+    cx.new(|cx| Work::new(goal.clone(), prefs, cx))
+}
 /// Opens what stands in the schedule: a task here, an event where it lives.
 pub fn show(goal: &Entity<Goal>, item: &Item, window: &mut Window, cx: &mut App) {
     if item.kind == Kind::Task {
-        task::show(goal, item.clone(), window, cx);
+        let work = work_of(goal, cx);
+        details::open(&work, &item.id, window, cx);
     } else if let Some(to) = &item.route {
         open(to.clone(), window, cx);
     } else {

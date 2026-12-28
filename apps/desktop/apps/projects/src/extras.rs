@@ -1,30 +1,34 @@
 //! A task's place in the plan: when it was meant to be done, what comes before it, and the milestones it counts for.
 
-use std::collections::BTreeMap;
-
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
     Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Selectable,
-    button::ButtonVariants,
+    Disableable,
     calendar::Date as Chosen,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState},
 };
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Baseline, Dependency, Milestone, Plan, Project};
+use ows_client::{Api, CallError};
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
-    parts::{
-        Pressed, Worded, column, glyph, quiet, row, small_button, small_input, symbol,
-        tiny_icon_button,
-    },
+    parts::{Pressed, Worded, column, glyph, quiet, quiet_cut, row, small_input, symbol},
     pick::{Day, date_field},
+    pieces::pill,
 };
+use serde_json::json;
 
-use crate::{form::written, goal::Record, groups::fresh, plan::turns_back, sources::Item};
+use crate::{
+    fold::{act, wrong},
+    form::written,
+    goal::Record,
+    groups::fresh,
+    plan::turns_back,
+    sources::{self, Item, PROJECT},
+};
 
 /// What of the plan belongs to one task.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -98,10 +102,19 @@ impl Place {
             });
         }
     }
+    /// Saves it in the plan as that is now. Making a task may have changed the project, so it is read again first.
+    pub fn save(&self, api: &Api, project: &str, task: &str) -> Result<(), CallError> {
+        let now = sources::record(api, project)?;
+        let mut plan = now.plan();
+        self.put(&mut plan, task);
+        let input = json!({ "projectId": project, "expectedVersion": now.version, "plan": plan });
+        api.call_value(&format!("{PROJECT}.update"), &input)
+            .map(|_| ())
+    }
 }
 
-/// From how many milestones on they can be searched.
-const SEVERAL: usize = 8;
+/// How many tasks are offered at once. A few letters find the others.
+const OFFERED: usize = 20;
 
 pub struct Extras {
     task: String,
@@ -120,6 +133,8 @@ pub struct Extras {
     making: bool,
     /// The days the task itself is planned on, to be taken over.
     pub days: Option<(Date, Date)>,
+    /// Nothing can be changed at this moment.
+    pub closed: bool,
     _heard: Vec<Subscription>,
 }
 impl Extras {
@@ -165,11 +180,15 @@ impl Extras {
             shown: [false; 3],
             making: false,
             days: None,
+            closed: false,
             _heard: heard,
         }
     }
     pub fn value(&self) -> &Place {
         &self.value
+    }
+    pub fn original(&self) -> &Place {
+        &self.original
     }
     pub fn is_changed(&self) -> bool {
         self.value != self.original
@@ -196,249 +215,309 @@ impl Extras {
         self.take(cx);
     }
 
-    /// A thing that is chosen, with a cross that lets go of it.
+    fn put(&mut self, change: impl FnOnce(&mut Place), cx: &mut Context<Self>) {
+        if !self.closed {
+            change(&mut self.value);
+            cx.notify();
+        }
+    }
+    fn title_of(&self, id: &str, cx: &App) -> SharedString {
+        let mut tasks = self.tasks.iter();
+        let task = tasks.find(|task| task.id == id);
+        task.map_or_else(
+            || cx.text("projects.team.restricted"),
+            |task| task.title.clone().into(),
+        )
+    }
+
+    /// What is chosen, which a press takes back.
     fn draw_taken(
         &self,
         name: String,
+        title: SharedString,
+        let_go: impl Fn(&mut Place) + Clone + 'static,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        pill(name.clone(), true, cx)
+            .disabled(self.closed)
+            .accessibility_label(title.clone())
+            .child(
+                div()
+                    .min_w_0()
+                    .max_w(px(300.))
+                    .truncate()
+                    .child(ows_ui::cut::cut(title)),
+            )
+            .child(glyph("close").size(px(14.)))
+            .on_click(cx.listener(move |this, _, _, cx| this.put(let_go.clone(), cx)))
+            .named(name)
+            .into_any_element()
+    }
+    /// What can be chosen, as a line of a list.
+    fn draw_offer(
+        &self,
+        name: String,
         title: String,
-        let_go: impl Fn(&mut Self) + 'static,
+        day: Option<String>,
+        find: &Entity<InputState>,
+        take: impl Fn(&mut Place) + Clone + 'static,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let paint = cx.paint();
+        let find = find.clone();
         row()
-            .h(px(28.))
-            .max_w(px(260.))
-            .gap(px(4.))
-            .pl(px(10.))
-            .pr(px(4.))
-            .rounded_full()
-            .bg(paint.primary_container)
-            .text_color(paint.on_primary_container)
-            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(title)))
+            .id(SharedString::from(name.clone()))
+            .relative()
+            .gap(px(8.))
+            .flex_none()
+            .min_h(px(32.))
+            .px(px(8.))
+            .rounded(px(6.))
+            .text_size(px(13.))
+            .pressed(paint.focus_ring)
+            .hover(|line| line.bg(paint.surface_hover))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.put(take.clone(), cx);
+                find.update(cx, |find, cx| find.set_value("", window, cx));
+            }))
+            .child(symbol("add").size(px(14.)).flex_none())
             .child(
-                tiny_icon_button(
-                    SharedString::from(name.clone()),
-                    "close",
-                    cx.text("projects.plan.remove"),
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    let_go(this);
-                    cx.notify();
-                }))
-                .named(name),
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(ows_ui::cut::cut(title)),
             )
+            .children(day.map(|day| quiet(day, cx).flex_none()))
+            .named(name)
             .into_any_element()
     }
-    fn draw_before(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let names: BTreeMap<_, _> = self
-            .tasks
-            .iter()
-            .map(|task| (&task.id, &task.title))
-            .collect();
-        let taken = self.value.before.iter().map(|id| {
-            let title = names.get(id).map_or_else(
-                || cx.text("projects.team.restricted").to_string(),
-                |title| (*title).clone(),
-            );
-            let gone = id.clone();
-            let let_go = move |this: &mut Self| this.value.before.retain(|one| *one != gone);
-            self.draw_taken(format!("not after {title}"), title, let_go, cx)
-        });
-        let taken = taken.collect::<Vec<_>>();
-        let wanted = self.find.read(cx).value().trim().to_lowercase();
-        let paint = cx.paint();
-        let mut links = self.plan.dependencies.clone();
-        links.retain(|link| link.after != self.task);
-        let offered = self
-            .tasks
-            .iter()
-            .filter(|task| !self.value.before.contains(&task.id))
-            .filter(|task| task.title.to_lowercase().contains(&wanted))
-            // A task that waits for this one cannot come before it.
-            .filter(|task| !turns_back(&links, &task.id, &self.task))
-            .take(20)
-            .map(|task| {
-                let (id, title) = (task.id.clone(), task.title.clone());
-                row()
-                    .id(SharedString::from(format!("after {id}")))
-                    .relative()
-                    .gap(px(6.))
-                    .flex_none()
-                    .h(px(28.))
-                    .px(px(6.))
-                    .rounded(px(6.))
-                    .pressed(paint.focus_ring)
-                    .hover(|line| line.bg(paint.surface_hover))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.value.before.push(id.clone());
-                        this.find
-                            .update(cx, |find, cx| find.set_value("", window, cx));
-                        cx.notify();
-                    }))
-                    .child(symbol("add").size(px(14.)))
-                    .child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .child(ows_ui::cut::cut(title.clone())),
-                    )
-                    .named(format!("after {title}"))
-                    .into_any_element()
-            })
-            .collect::<Vec<_>>();
-        let none = offered.is_empty().then(|| {
-            let words = if self.tasks.is_empty() {
-                "projects.plan.need"
-            } else {
-                "projects.plan.noResults"
-            };
-            quiet(cx.text(words), cx)
-        });
-        let find = div()
-            .relative()
-            .child(small_input(&self.find, cx))
-            .named("find-before");
+    /// The field that looks for one, over those it finds.
+    fn draw_offers(
+        find: &Entity<InputState>,
+        name: &'static str,
+        label: &str,
+        offers: Vec<AnyElement>,
+        cx: &App,
+    ) -> gpui::Div {
+        let field = small_input(find, cx).h(px(36.)).aria_label(cx.text(label));
         column()
-            .gap(px(8.))
-            .child(row().flex_wrap().gap(px(6.)).children(taken))
-            .children((!self.tasks.is_empty()).then_some(find))
+            .gap(px(4.))
+            .child(div().relative().child(field).named(name))
             .child(
                 column()
-                    .id("offered before")
-                    .max_h(px(140.))
+                    .id(SharedString::from(format!("{name} offered")))
+                    .max_h(px(160.))
                     .overflow_y_scroll()
-                    .children(offered),
+                    .children(offers),
             )
-            .children(none)
-    }
-    fn draw_marks(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let all = &self.plan.milestones;
-        let find = (all.len() > SEVERAL).then(|| {
-            let line = written(&self.find_mark, "find-mark", false, cx);
-            line.into_any_element()
-        });
-        let wanted = self.find_mark.read(cx).value().trim().to_lowercase();
-        // What is chosen stays in sight, whatever is looked for.
-        let shown = all.iter().filter(|mark| {
-            self.value.marks.contains(&mark.id) || mark.title.to_lowercase().contains(&wanted)
-        });
-        let marks = shown.map(|mark| {
-            let on = self.value.marks.contains(&mark.id);
-            let id = mark.id.clone();
-            let day = mark.date.parse::<Date>();
-            let day = day.map_or_else(|_| mark.date.clone(), |day| cx.clock().date_of(day));
-            small_button(SharedString::from(format!("mark {}", mark.id)))
-                .selected(on)
-                .icon(glyph(if on { "check" } else { "add" }).size(px(14.)))
-                .worded(format!("{} \u{b7} {day}", mark.title))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    if on {
-                        this.value.marks.retain(|one| *one != id);
-                    } else {
-                        this.value.marks.push(id.clone());
-                    }
-                    cx.notify();
-                }))
-                .named(format!("mark {}", mark.title))
-        });
-        let marks = marks.collect::<Vec<_>>();
-        let make = small_button("new-mark")
-            .ghost()
-            .icon(glyph(if self.making { "close" } else { "add" }).size(px(14.)))
-            .worded(cx.text("projects.plan.createMark"))
-            .on_click(cx.listener(|this, _, window, cx| {
-                this.making = !this.making;
-                if !this.making {
-                    this.title
-                        .update(cx, |title, cx| title.set_value("", window, cx));
-                    this.day.update(cx, |day, cx| {
-                        day.set_date(Chosen::Single(None), window, cx);
-                    });
-                    this.take(cx);
-                }
-                cx.notify();
-            }))
-            .named("new-mark");
-        let new = self.making.then(|| {
-            row()
-                .items_end()
-                .gap(px(8.))
-                .child(
-                    column()
-                        .flex_1()
-                        .gap(px(4.))
-                        .child(quiet(cx.text("projects.plan.name"), cx))
-                        .child(written(&self.title, "mark-title", false, cx)),
-                )
-                .child(
-                    column()
-                        .gap(px(4.))
-                        .child(quiet(cx.text("projects.plan.date"), cx))
-                        .child(
-                            div()
-                                .relative()
-                                .w(px(170.))
-                                .child(Day::new(&self.day))
-                                .named("mark-day"),
-                        ),
-                )
-        });
-        column()
-            .gap(px(8.))
-            .children(find)
-            .child(row().flex_wrap().gap(px(6.)).children(marks).child(make))
-            .children(new)
     }
     fn draw_plan(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let copy = self
-            .days
-            .filter(|_| self.value.start.is_empty() && self.value.end.is_empty());
-        let copy = copy.map(|(first, last)| {
-            small_button("copy-days")
-                .ghost()
-                .worded(cx.text("projects.plan.copy"))
+        let is_empty = self.value.start.is_empty() && self.value.end.is_empty();
+        let copy = self.days.filter(|_| is_empty).map(|(first, last)| {
+            act("copy-days", cx.text("projects.plan.copy"), cx)
+                .disabled(self.closed)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.plan_on(first, last, window, cx);
                 }))
                 .named("copy-days")
         });
         let day = |state: &Entity<DatePickerState>, name: &'static str, label: &str, cx: &App| {
-            column().gap(px(4.)).child(quiet(cx.text(label), cx)).child(
-                div()
-                    .relative()
-                    .w(px(180.))
-                    .child(Day::new(state).cleanable(true))
-                    .named(name),
-            )
+            let label = cx.text(label);
+            let field = Day::new(state)
+                .cleanable(true)
+                .disabled(self.closed)
+                .accessibility_label(label.clone());
+            column()
+                .flex_1()
+                .min_w(px(150.))
+                .gap(px(4.))
+                .child(quiet(label, cx))
+                .child(div().relative().child(field).named(name))
         };
-        column()
-            .gap(px(8.))
-            .child(
-                row()
-                    .justify_between()
-                    .child(quiet(cx.text("projects.plan.onlyGantt"), cx))
-                    .children(copy),
-            )
-            .child(
-                row()
-                    .gap(px(12.))
-                    .child(day(
-                        &self.first,
-                        "plan-first",
-                        "projects.plan.baseStart",
-                        cx,
-                    ))
-                    .child(day(&self.last, "plan-last", "projects.plan.baseEnd", cx)),
-            )
+        let first = day(&self.first, "plan-first", "projects.plan.baseStart", cx);
+        let last = day(&self.last, "plan-last", "projects.plan.baseEnd", cx);
+        section("projects.plan.onlyGantt", copy, cx)
+            .child(row().flex_wrap().gap(px(12.)).child(first).child(last))
     }
+    fn draw_before(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let part = section("projects.plan.before", None::<gpui::Div>, cx);
+        let taken = self.value.before.iter().map(|id| {
+            let (title, gone) = (self.title_of(id, cx), id.clone());
+            let let_go = move |place: &mut Place| place.before.retain(|one| *one != gone);
+            self.draw_taken(format!("not after {title}"), title, let_go, cx)
+        });
+        let taken = taken.collect::<Vec<_>>();
+        let taken = (!taken.is_empty()).then(|| row().flex_wrap().gap(px(8.)).children(taken));
+        if self.tasks.is_empty() {
+            return part
+                .children(taken)
+                .child(quiet(cx.text("projects.plan.need"), cx));
+        }
+        let wanted = self.find.read(cx).value().trim().to_lowercase();
+        let mut links = self.plan.dependencies.clone();
+        links.retain(|link| link.after != self.task);
+        let offers = self
+            .tasks
+            .iter()
+            .filter(|task| !self.value.before.contains(&task.id))
+            .filter(|task| task.title.to_lowercase().contains(&wanted))
+            // A task that waits for this one cannot come before it.
+            .filter(|task| !turns_back(&links, &task.id, &self.task))
+            .take(OFFERED)
+            .map(|task| {
+                let (id, name) = (task.id.clone(), format!("after {}", task.title));
+                let take = move |place: &mut Place| place.before.push(id.clone());
+                self.draw_offer(name, task.title.clone(), None, &self.find, take, cx)
+            })
+            .collect::<Vec<_>>();
+        let none = (offers.is_empty() && !wanted.is_empty())
+            .then(|| quiet(cx.text("projects.plan.noResults"), cx));
+        part.children(taken)
+            .child(Self::draw_offers(
+                &self.find,
+                "find-before",
+                "projects.plan.before",
+                offers,
+                cx,
+            ))
+            .children(none)
+    }
+    fn draw_marks(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let words = if self.making {
+            cx.text("projects.work.cancel")
+        } else {
+            cx.text("projects.plan.createMark")
+        };
+        let make = act("new-mark", words, cx)
+            .disabled(self.closed)
+            .on_click(cx.listener(|this, _, window, cx| this.make(!this.making, window, cx)))
+            .named("new-mark");
+        let part = section("projects.plan.chooseMark", Some(make), cx);
+        let new = self.making.then(|| self.draw_new_mark(cx));
+        let all = &self.plan.milestones;
+        if all.is_empty() {
+            return part.children(new);
+        }
+        let on = |mark: &&Milestone| self.value.marks.contains(&mark.id);
+        let taken = all.iter().filter(on).map(|mark| {
+            let gone = mark.id.clone();
+            let let_go = move |place: &mut Place| place.marks.retain(|one| *one != gone);
+            let title: SharedString = mark.title.clone().into();
+            self.draw_taken(format!("mark {title}"), title, let_go, cx)
+        });
+        let taken = taken.collect::<Vec<_>>();
+        let taken = (!taken.is_empty()).then(|| row().flex_wrap().gap(px(8.)).children(taken));
+        let wanted = self.find_mark.read(cx).value().trim().to_lowercase();
+        let offers = all
+            .iter()
+            .filter(|mark| !on(mark) && mark.title.to_lowercase().contains(&wanted))
+            .map(|mark| {
+                let id = mark.id.clone();
+                let day = mark.date.parse::<Date>();
+                let day = day.map_or_else(|_| mark.date.clone(), |day| cx.clock().date_of(day));
+                let take = move |place: &mut Place| place.marks.push(id.clone());
+                self.draw_offer(
+                    format!("mark {}", mark.title),
+                    mark.title.clone(),
+                    Some(day),
+                    &self.find_mark,
+                    take,
+                    cx,
+                )
+            })
+            .collect::<Vec<_>>();
+        let hint = "projects.plan.findMark";
+        part.children(taken)
+            .child(Self::draw_offers(
+                &self.find_mark,
+                "find-mark",
+                hint,
+                offers,
+                cx,
+            ))
+            .children(new)
+    }
+    /// Begins a milestone that is made along with the task, or lets go of it.
+    fn make(&mut self, making: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.making = making;
+        if !making {
+            self.title
+                .update(cx, |title, cx| title.set_value("", window, cx));
+            self.day.update(cx, |day, cx| {
+                day.set_date(Chosen::Single(None), window, cx);
+            });
+            self.take(cx);
+        }
+        cx.notify();
+    }
+    fn draw_new_mark(&self, cx: &App) -> gpui::Div {
+        let name = column()
+            .flex_1()
+            .min_w(px(150.))
+            .gap(px(4.))
+            .child(quiet(cx.text("projects.plan.name"), cx))
+            .child(written(&self.title, "mark-title", self.closed, cx));
+        let day = Day::new(&self.day).disabled(self.closed);
+        let day = column()
+            .flex_1()
+            .min_w(px(150.))
+            .gap(px(4.))
+            .child(quiet(cx.text("projects.plan.date"), cx))
+            .child(div().relative().child(day).named("mark-day"));
+        row().flex_wrap().gap(px(12.)).child(name).child(day)
+    }
+    /// What is chosen, in a line for each part that is folded away.
+    fn told(&self, cx: &App) -> [Option<String>; 3] {
+        let value = &self.value;
+        let line = |label: &str, what: Vec<String>| {
+            let what = what.join(" \u{b7} ");
+            (!what.is_empty()).then(|| format!("{} \u{b7} {what}", cx.text(label)))
+        };
+        let days = value.start.parse::<Date>().ok().zip(value.end.parse().ok());
+        let days = days.map(|(first, last)| cx.clock().dates(first, last));
+        let before = value.before.iter().map(|id| self.title_of(id, cx).into());
+        let marks = self.plan.milestones.iter();
+        let marks = marks
+            .filter(|mark| value.marks.contains(&mark.id))
+            .map(|mark| mark.title.clone())
+            .chain([value.title.clone()])
+            .filter(|title| !title.is_empty());
+        [
+            line("projects.plan.baseline", days.into_iter().collect()),
+            line("projects.plan.before", before.collect()),
+            line("projects.plan.mark", marks.collect()),
+        ]
+    }
+}
+/// One of the parts, with what can be done with all of it at its end.
+fn section(title: &str, end: Option<impl IntoElement>, cx: &App) -> gpui::Div {
+    column()
+        .gap(px(10.))
+        .p(px(12.))
+        .rounded(px(14.))
+        .bg(cx.paint().surface_container_low)
+        .child(
+            row()
+                .min_h(px(28.))
+                .justify_between()
+                .gap(px(8.))
+                .child(
+                    div()
+                        .text_size(px(15.))
+                        .font_weight(MEDIUM)
+                        .child(cx.text(title)),
+                )
+                .children(end),
+        )
 }
 impl Render for Extras {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
+        let value = &self.value;
         let filled = [
-            !self.value.start.is_empty(),
-            !self.value.before.is_empty(),
-            !self.value.marks.is_empty() || !self.value.title.is_empty(),
+            !value.start.is_empty(),
+            !value.before.is_empty(),
+            !value.marks.is_empty() || !value.title.is_empty(),
         ];
         let parts = [
             ("extra-plan", "projects.plan.baseline"),
@@ -446,9 +525,11 @@ impl Render for Extras {
             ("extra-marks", "projects.plan.mark"),
         ];
         let toggles = parts.iter().enumerate().map(|(at, (name, label))| {
-            small_button(*name)
-                .selected(self.shown[at])
-                .icon(glyph(if filled[at] { "check" } else { "add" }).size(px(14.)))
+            let icon = if filled[at] { "check" } else { "add" };
+            pill(*name, self.shown[at] || filled[at], cx)
+                .h(px(32.))
+                .rounded(px(16.))
+                .icon(glyph(icon).size(px(14.)))
                 .worded(cx.text(label))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.shown[at] = !this.shown[at];
@@ -457,33 +538,24 @@ impl Render for Extras {
                 .named(*name)
         });
         let toggles = toggles.collect::<Vec<_>>();
-        let part = |at: usize, body: gpui::Div, cx: &App| {
-            column()
-                .gap(px(8.))
-                .p(px(12.))
-                .rounded(px(8.))
-                .bg(paint.surface_container)
-                .child(div().font_weight(MEDIUM).child(cx.text(match at {
-                    0 => "projects.plan.baseline",
-                    1 => "projects.plan.before",
-                    _ => "projects.plan.chooseMark",
-                })))
-                .child(body)
-        };
+        let told = self.told(cx).into_iter().zip(self.shown);
+        let told = told
+            .filter(|(_, shown)| !shown)
+            .filter_map(|(told, _)| told);
+        let told = told.map(|words| row().justify_end().child(quiet_cut(words, cx)));
+        let told = told.collect::<Vec<_>>();
         let plan = self.shown[0].then(|| self.draw_plan(cx));
         let before = self.shown[1].then(|| self.draw_before(cx));
         let marks = self.shown[2].then(|| self.draw_marks(cx));
-        let wrong = self.value.is_wrong().then(|| {
-            div()
-                .text_color(paint.error)
-                .child(cx.text("projects.plan.incomplete"))
-        });
+        let is_wrong = self.value.is_wrong();
+        let wrong = is_wrong.then(|| wrong(cx.text("projects.plan.incomplete"), cx));
         column()
-            .gap(px(8.))
-            .child(row().gap(px(8.)).children(toggles))
-            .children(plan.map(|body| part(0, body, cx)))
-            .children(before.map(|body| part(1, body, cx)))
-            .children(marks.map(|body| part(2, body, cx)))
+            .gap(px(10.))
+            .child(row().flex_wrap().gap(px(8.)).children(toggles))
+            .children(told)
+            .children(plan)
+            .children(before)
+            .children(marks)
             .children(wrong)
     }
 }
