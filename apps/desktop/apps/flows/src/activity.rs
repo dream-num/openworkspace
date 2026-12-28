@@ -295,7 +295,7 @@ impl Activity {
                                         div()
                                             .id(SharedString::from(format!("run of {id}")))
                                             .relative()
-                                            .cursor_pointer()
+                                            .pressed(cx.paint().focus_ring)
                                             .hover(|flow| flow.underline())
                                             .child(flow)
                                             .on_click(move |_, window, cx| {

@@ -29,8 +29,8 @@ use ows_ui::{
     form::Form,
     markdown::markdown,
     parts::{
-        Ask, Parts, Waits, area, bare, column, confirm, empty, field, glyph, heading, quiet, row,
-        small_button, symbol, toast, toast_note,
+        Ask, Parts, Pressed, Waits, area, bare, column, confirm, empty, field, glyph, heading,
+        quiet, row, small_button, symbol, toast, toast_note,
     },
     pieces::star,
 };
@@ -220,7 +220,7 @@ fn skill_line(board: &Board<Skills>, skill: &Skill, cx: &mut Context<Board<Skill
         .relative()
         .flex_1()
         .min_w_0()
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .child(line(
             Some(front("menu_book", cx)),
             &skill.name,

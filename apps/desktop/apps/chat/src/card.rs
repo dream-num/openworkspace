@@ -13,7 +13,9 @@ use ows_api::chat;
 use ows_client::transfer;
 use ows_ui::{
     Named, Paints, Route, Words, Workspace, files, open,
-    parts::{column, large, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem},
+    parts::{
+        Pressed, column, large, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem,
+    },
     picture::picture,
     tip::Tip,
     voice::Player,
@@ -413,9 +415,10 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
                     .id("grow")
                     .group("picture")
                     .relative()
-                    .cursor_pointer()
+                    .pressed(cx.paint().focus_ring)
                     .child(shown)
                     .child(tools)
+                    .aria_label(name.clone())
                     .tip(name.clone())
                     .on_click(move |_, window, cx| open_file(&opened, window, cx)),
             )

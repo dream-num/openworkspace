@@ -18,7 +18,7 @@ use ows_ui::{
     checkbox::Checkbox,
     open,
     parts::{
-        Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, signed,
+        Pressed, Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, signed,
         small_button, toast_problem, waiting,
     },
     people::person,
@@ -252,7 +252,7 @@ impl Tasks {
                     .flex_1()
                     .min_w_0()
                     .relative()
-                    .cursor_pointer()
+                    .pressed(cx.paint().focus_ring)
                     .child(
                         div()
                             .when(finished, |title| title.line_through().opacity(0.6))

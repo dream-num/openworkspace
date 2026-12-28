@@ -20,7 +20,7 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, kind, open,
     parts::{
-        Ask, button, column, empty, failed, input, quiet, row, symbol, tiny_icon_button,
+        Ask, Pressed, button, column, empty, failed, input, quiet, row, symbol, tiny_icon_button,
         waiting_rows,
     },
 };
@@ -247,7 +247,7 @@ impl Form {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .cursor_pointer()
+                            .pressed(cx.paint().focus_ring)
                             .text_color(paint.primary)
                             .child(ows_ui::cut::cut(name.clone()))
                             .on_click(move |_, window, cx| open(route.clone(), window, cx)),

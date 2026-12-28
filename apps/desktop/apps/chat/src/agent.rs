@@ -22,8 +22,8 @@ use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, When, Words,
     checkbox::Checkbox,
     parts::{
-        Waits, Worded, button, chip, column, confirm, failed, field, input, quiet, quiet_cut, row,
-        small_button, switch, symbol, toast_problem, waiting,
+        Pressed, Waits, Worded, button, chip, column, confirm, failed, field, input, quiet,
+        quiet_cut, row, small_button, switch, symbol, toast_problem, waiting,
     },
     people::{self, Face, Owner},
     pieces::star,
@@ -143,7 +143,7 @@ pub fn agent_entry(room: &Room, cx: &App) -> Option<AnyElement> {
         .gap(px(4.))
         .text_size(px(12.))
         .line_height(px(18.))
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .child(portrait(agent, 20.))
         .child(
             div()
@@ -466,7 +466,7 @@ impl SpaceAgent {
             .h(px(40.))
             .px(px(8.))
             .rounded(px(6.))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .hover(|head| head.bg(paint.surface_hover))
             .child(symbol(icon).size(px(18.)))
             .child(div().flex_1().min_w_0().child(cx.text(title)))

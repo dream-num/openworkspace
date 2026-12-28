@@ -22,8 +22,8 @@ use ows_api::calendar::event_get::{Event, ScheduleChange};
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        Worded, bare, button, column, failed, glyph, icon_button, row, small_button, symbol, tonal,
-        waiting_rows,
+        Pressed, Worded, bare, button, column, failed, glyph, icon_button, row, small_button,
+        symbol, tonal, waiting_rows,
     },
     who::{self, Card},
 };
@@ -369,7 +369,7 @@ impl Details {
                         let link = format!("#{}", point.route);
                         div()
                             .id(("point", at))
-                            .cursor_pointer()
+                            .pressed(cx.paint().focus_ring)
                             .text_color(cx.paint().primary)
                             .child(point.text.clone())
                             .on_click(move |_, window, cx| open_link(&link, window, cx))

@@ -24,7 +24,9 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, Words,
     look::over,
-    parts::{Worded, button, column, icon_button, resting, row, small_button, switch, symbol},
+    parts::{
+        Pressed, Worded, button, column, icon_button, resting, row, small_button, switch, symbol,
+    },
 };
 use std::rc::Rc;
 
@@ -847,7 +849,7 @@ impl Builder {
         // Its words stand before it, and are pressed with it.
         let words = div()
             .id(SharedString::from(format!("required words {id}")))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .text_size(px(13.))
             .child(label)
             .on_click(cx.listener(move |this, _, window, cx| {

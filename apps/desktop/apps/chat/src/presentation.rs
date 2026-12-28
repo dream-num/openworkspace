@@ -14,7 +14,7 @@ use gpui::{
 use ows_api::chat::message_get::Card;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Parts, column, quiet, row, symbol},
+    parts::{Parts, Pressed, column, quiet, row, symbol},
 };
 use std::rc::Rc;
 
@@ -98,7 +98,7 @@ impl Presentation {
                 .rounded(px(8.))
                 .bg(paint.surface_container)
                 .overflow_hidden()
-                .cursor_pointer()
+                .pressed(cx.paint().focus_ring)
                 .on_click(move |_, window, cx| opens(&opened, window, cx))
                 .child(cover)
         });

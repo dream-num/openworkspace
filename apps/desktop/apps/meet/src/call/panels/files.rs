@@ -10,7 +10,7 @@ use ows_api::drive::{FileList, FileListInput, file_list::File};
 use ows_client::transfer::{self, media_type};
 use ows_ui::{
     Calls, Named, Paints, Route, Words, Workspace, files, kind, open,
-    parts::{column, icon_button, quiet, row, symbol, toast, toast_problem, waiting},
+    parts::{Pressed, column, icon_button, quiet, row, symbol, toast, toast_problem, waiting},
     picture::picture,
     work,
 };
@@ -177,7 +177,7 @@ pub fn draw(
                 div()
                     .id(SharedString::from(format!("picture {id}")))
                     .relative()
-                    .cursor_pointer()
+                    .pressed(cx.paint().focus_ring)
                     .child(shown)
                     .on_click(move |_, window, cx| grow(&id, &grown, window, cx))
                     .named(format!("picture {name}")),

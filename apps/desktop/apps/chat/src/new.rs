@@ -18,7 +18,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, open,
-    parts::{column, empty, failed, input, quiet, row, toast_problem, waiting},
+    parts::{Pressed, column, empty, failed, input, quiet, row, toast_problem, waiting},
     people::person,
     pick::{People, Someone},
 };
@@ -530,7 +530,7 @@ impl Render for Recipients {
                         .when(at == self.at, |line| line.bg(paint.surface_hover))
                         .when(closed, |line| line.opacity(0.5))
                         .when(!closed, |line| {
-                            line.cursor_pointer()
+                            line.pressed(paint.focus_ring)
                                 .hover(|line| line.bg(paint.surface_hover))
                         })
                         .child(face)

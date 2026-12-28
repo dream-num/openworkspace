@@ -24,7 +24,8 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace, open,
     parts::{
-        Parts, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol, tiny_button,
+        Parts, Pressed, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol,
+        tiny_button,
     },
     people::{self, Owner},
     texts::Given,
@@ -671,6 +672,8 @@ pub fn marker(room: &Room, drafts: &[Prepared], cx: &App) -> Option<AnyElement> 
         .relative()
         .flex_none()
         .child(symbol("checklist").size(px(16.)))
+        .pressed(cx.paint().focus_ring)
+        .aria_label(words.clone())
         .tip(words)
         .on_click(move |_, window, cx| {
             cx.stop_propagation();

@@ -9,10 +9,10 @@ use ows_api::notifications::{
     SubscriptionGet, SubscriptionGetInput, SubscriptionSet, SubscriptionSetInput,
 };
 use ows_ui::{
-    Calls, Named, Route, Words,
+    Calls, Named, Paints, Route, Words,
     fields::{hint, problem},
     open,
-    parts::{Waits, bare, button, column, row, toast},
+    parts::{Pressed, Waits, bare, button, column, row, toast},
     radio::Radio,
 };
 
@@ -112,7 +112,7 @@ impl Notify {
                     .id(SharedString::from(format!("choice {name}")))
                     .relative()
                     .gap(px(2.))
-                    .cursor_pointer()
+                    .pressed(cx.paint().focus_ring)
                     .on_click(take)
                     .child(
                         Radio::new(SharedString::from(name.clone()))

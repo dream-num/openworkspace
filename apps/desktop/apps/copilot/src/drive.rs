@@ -11,7 +11,7 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
     checkbox::Checkbox,
-    parts::{Ask, column, empty, failed, input, quiet, row, waiting_rows},
+    parts::{Ask, Pressed, column, empty, failed, input, quiet, row, waiting_rows},
 };
 use std::{ops::Range, time::Duration};
 
@@ -147,7 +147,7 @@ impl Choice {
                 .gap(px(10.))
                 .px(px(10.))
                 .rounded(px(6.))
-                .cursor_pointer()
+                .pressed(cx.paint().focus_ring)
                 .hover(|line| line.bg(cx.paint().surface_hover))
                 .child(Checkbox::new(("tick", at)).checked(chosen))
                 .child(sign(&file.name, &file.kind, 20., cx))

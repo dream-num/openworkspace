@@ -36,7 +36,7 @@ impl Editor {
     fn line(&self, name: &str, label: &str, input: &Entity<InputState>, cx: &App) -> Div {
         div().relative().flex_1().min_w_0().named(name).child(field(
             cx.text(label),
-            ows_ui::parts::input(input, cx),
+            ows_ui::parts::input(input, cx).aria_label(cx.text(label)),
             cx,
         ))
     }
@@ -198,11 +198,14 @@ impl Editor {
                             )),
                         ),
                 )
-                .child(div().relative().named(format!("lines {at}")).child(field(
-                    cx.text("contacts.addressLines"),
-                    ows_ui::parts::area(&form.lines, cx),
-                    cx,
-                )))
+                .child(
+                    div().relative().named(format!("lines {at}")).child(field(
+                        cx.text("contacts.addressLines"),
+                        ows_ui::parts::area(&form.lines, cx)
+                            .aria_label(cx.text("contacts.addressLines")),
+                        cx,
+                    )),
+                )
                 .child(
                     row()
                         .gap(px(8.))
@@ -401,7 +404,7 @@ impl Render for Editor {
             );
         let notes = div().relative().named("notes").child(field(
             cx.text("contacts.notes"),
-            ows_ui::parts::area(&self.notes, cx),
+            ows_ui::parts::area(&self.notes, cx).aria_label(cx.text("contacts.notes")),
             cx,
         ));
         let form = column()

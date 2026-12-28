@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::button::ButtonVariants;
 use ows_api::chat;
 use ows_ui::parts::{Worded, column, icon_button, quiet, row, small_button, symbol, toast_problem};
-use ows_ui::{Calls, Named, Paints, When, Words, open};
+use ows_ui::{Calls, Named, Paints, When, Words, open, parts::Pressed};
 
 impl Found {
     pub(super) fn line(&mut self, at: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -179,7 +179,7 @@ impl Found {
             .gap(px(12.))
             .px(px(16.))
             .py(px(8.))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(paint.state_hover))
             .child(sender_face(&post.sender, 36., cx))
             .child(
@@ -209,7 +209,7 @@ impl Found {
             .gap(px(12.))
             .px(px(16.))
             .py(px(8.))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().state_hover))
             .child(room_face(room, 32., cx))
             .child(

@@ -20,7 +20,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, open, open_link,
     parts::{
-        Parts, Worded, column, menu_choice, menu_item, quiet, row, small_button, symbol,
+        Parts, Pressed, Worded, column, menu_choice, menu_item, quiet, row, small_button, symbol,
         tiny_button, toast_problem,
     },
     picture::picture,
@@ -377,7 +377,7 @@ fn preview(
         .bg(paint.surface)
         .border_1()
         .border_color(paint.outline_variant)
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .hover(|card| card.border_color(paint.outline))
         .on_click(move |_, window, cx| open_link(&url, window, cx))
         .child(

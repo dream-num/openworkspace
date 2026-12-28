@@ -13,7 +13,7 @@ use ows_ui::{
     checkbox::Checkbox,
     files::choose,
     kind,
-    parts::{button, column, empty, failed, input, quiet, row, waiting},
+    parts::{Pressed, button, column, empty, failed, input, quiet, row, waiting},
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -160,7 +160,7 @@ impl Render for Picker {
                         .px(px(8.))
                         .h(px(36.))
                         .rounded(px(6.))
-                        .cursor_pointer()
+                        .pressed(cx.paint().focus_ring)
                         .hover(|line| line.bg(hover))
                         .child(
                             Checkbox::new(SharedString::from(format!("tick {}", hit.id)))

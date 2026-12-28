@@ -11,7 +11,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, kind,
-    parts::{column, empty, failed, input, row, waiting},
+    parts::{Pressed, column, empty, failed, input, row, waiting},
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -154,7 +154,7 @@ impl Render for Search {
                         .px(px(8.))
                         .h(px(36.))
                         .rounded(px(6.))
-                        .cursor_pointer()
+                        .pressed(cx.paint().focus_ring)
                         .hover(|line| line.bg(paint.surface_hover))
                         .child(kind::mark(kind::of(&hit.kind, &hit.name), 20., cx))
                         .child(

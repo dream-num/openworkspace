@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open as go,
-    parts::{Waits, button, column, empty, input, quiet, row, symbol},
+    parts::{Pressed, Waits, button, column, empty, input, quiet, row, symbol},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -181,7 +181,7 @@ impl Question {
             .gap(px(8.))
             .p(px(8.))
             .rounded(px(8.))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().surface_hover))
             .child(symbol(if said { "comment" } else { "draft" }).size(px(18.)))
             .child(

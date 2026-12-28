@@ -14,7 +14,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, Route, Words,
     look::{over, pale},
     open, open_link,
-    parts::{column, large, lifted, row, symbol, tiny_icon_button},
+    parts::{Pressed, column, large, lifted, row, symbol, tiny_icon_button},
     picture::{image, outside},
     prose::Prose,
 };
@@ -591,7 +591,7 @@ pub fn video(
         .id(ElementId::from(SharedString::from(format!("{id} link"))))
         .text_size(px(14.))
         .text_color(paint.primary)
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .hover(|link| link.underline())
         .child(caption)
         .on_click(move |_, window, cx| open_link(&link, window, cx));

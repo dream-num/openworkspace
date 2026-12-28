@@ -389,7 +389,7 @@ impl Contacts {
             move |_, cx| {
                 field(
                     cx.text("contacts.enterNames"),
-                    ows_ui::parts::area(&shown, cx),
+                    ows_ui::parts::area(&shown, cx).aria_label(cx.text("contacts.enterNames")),
                     cx,
                 )
                 .into_any_element()

@@ -18,8 +18,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, When, Words, Workspace, kind, open, open_link,
     parts::{
-        Worded, column, empty, glyph, icon_button, quiet, row, small_button, small_input, symbol,
-        toast, toast_problem,
+        Pressed, Worded, column, empty, glyph, icon_button, quiet, row, small_button, small_input,
+        symbol, toast, toast_problem,
     },
 };
 
@@ -151,7 +151,7 @@ impl Panel {
                 .gap(px(10.))
                 .px(px(16.))
                 .py(px(8.))
-                .cursor_pointer()
+                .pressed(cx.paint().focus_ring)
                 .hover(|line| line.bg(paint.state_hover))
                 .child(sender_face(&pin.sender, 28., cx))
                 .child(
@@ -307,7 +307,7 @@ impl Panel {
             .gap(px(10.))
             .px(px(16.))
             .py(px(6.))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().state_hover))
             .child(
                 symbol("link")

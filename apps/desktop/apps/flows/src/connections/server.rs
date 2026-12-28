@@ -12,7 +12,7 @@ use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
     checkbox::Checkbox,
     open_link,
-    parts::{Ask, button, column, field, glyph, quiet, row, symbol},
+    parts::{Ask, Pressed, button, column, field, glyph, quiet, row, symbol},
     pick::choice_button,
 };
 use serde_json::json;
@@ -330,7 +330,7 @@ impl Form {
             .id(address)
             .gap(px(4.))
             .text_color(cx.paint().primary)
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .on_click(move |_, window, cx| open_link(address, window, cx))
             .child(label)
             .child(symbol("open_in_new").size(px(14.)))

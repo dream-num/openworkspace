@@ -21,8 +21,8 @@ use ows_api::chat;
 use ows_ui::{
     Named, Paints, Words, Workspace, apart, open,
     parts::{
-        Worded, column, heading, icon_button, main_head, quiet, row, signed, small_button, symbol,
-        toast,
+        Pressed, Worded, column, heading, icon_button, main_head, quiet, row, signed, small_button,
+        symbol, toast,
     },
 };
 
@@ -95,7 +95,7 @@ impl Chat {
             .gap(px(2.))
             .px(px(6.))
             .rounded(px(6.))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .hover(|title| title.bg(cx.paint().state_hover))
             .child(heading(room.name(cx)).line_height(px(20.)))
             .child(

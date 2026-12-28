@@ -23,7 +23,7 @@ use ows_api::notifications::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        Parts, button, column, empty, failed, heading, icon_button, main_head, quiet, row,
+        Parts, Pressed, button, column, empty, failed, heading, icon_button, main_head, quiet, row,
         toast_problem, waiting,
     },
     people::{Owner, agent},
@@ -355,7 +355,7 @@ pub fn card(
         .border_1()
         .border_color(paint.outline_variant)
         .bg(paint.surface)
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .hover(|card| card.border_color(paint.outline))
         .child(head)
         .child(

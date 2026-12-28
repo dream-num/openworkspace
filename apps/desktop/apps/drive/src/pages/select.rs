@@ -9,7 +9,7 @@ use gpui::{
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window, canvas, div,
     fill, prelude::*, px, rgba,
 };
-use ows_ui::{Named, open_link, tip::Tip};
+use ows_ui::{Named, Paints, open_link, parts::Pressed, tip::Tip};
 use std::{ops::Range, sync::Arc};
 
 /// How far the pages move with each step of a pointer that has left them.
@@ -260,7 +260,7 @@ impl Pages {
             .top(px(spot.top * zoom))
             .w(px((spot.right - spot.left) * zoom))
             .h(px((spot.bottom - spot.top) * zoom))
-            .cursor_pointer()
+            .pressed(cx.paint().focus_ring)
             .on_click(cx.listener(move |this, _, window, cx| this.follow_link(&to, window, cx)));
         // It is seen where it leads before it is followed.
         let area = match &link.to {

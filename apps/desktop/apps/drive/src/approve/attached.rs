@@ -1,8 +1,8 @@
 //! What the approvers are given: files beside the one that is asked about, and links.
 
 use super::*;
-use ows_ui::Off;
 use ows_ui::parts::small_input;
+use ows_ui::{Off, parts::Pressed};
 
 impl Approving {
     /// Files that go with the request: looked for by their names among the person's own.
@@ -67,7 +67,7 @@ impl Approving {
                     .px(px(8.))
                     .py(px(4.))
                     .rounded(px(6.))
-                    .cursor_pointer()
+                    .pressed(cx.paint().focus_ring)
                     .hover(|row| row.bg(paint.state_hover))
                     .child(file.mark(18., cx))
                     .child(

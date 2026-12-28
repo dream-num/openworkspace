@@ -21,7 +21,7 @@ use ows_api::{
 };
 use ows_ui::{
     Language, MEDIUM, Named, Paints, Route, When, Words,
-    parts::{button, column, framed, row, symbol, tonal},
+    parts::{Pressed, button, column, framed, row, symbol, tonal},
     workspace::open_link,
 };
 use serde_json::{Value, json};
@@ -311,7 +311,7 @@ fn table(rows: &[Vec<String>], cx: &App) -> AnyElement {
                     div()
                         .id(("source", at))
                         .text_color(paint.primary)
-                        .cursor_pointer()
+                        .pressed(cx.paint().focus_ring)
                         .hover(|source| source.underline())
                         .child(first.clone())
                         .on_click(move |_, window, cx| open_link(&to, window, cx))

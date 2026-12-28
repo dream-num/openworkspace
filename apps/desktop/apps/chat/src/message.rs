@@ -22,7 +22,7 @@ use gpui::{
 use ows_api::chat::{self, message_get::Owner as Owned};
 use ows_ui::{
     Named, Paints, When, Words, Workspace, kind, open,
-    parts::{Avatar, column, quiet, quiet_cut, row, symbol},
+    parts::{Avatar, Pressed, column, quiet, quiet_cut, row, symbol},
     people::{Face, Owner, agent, person},
     tip::Tip,
     who::{self, Card},
@@ -801,7 +801,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
         .rounded(px(6.))
         .border_1()
         .border_color(gpui::transparent_black())
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .hover(|line| line.bg(paint.surface).border_color(paint.outline_variant))
         .child(row().children(faces.collect::<Vec<_>>()))
         .child(

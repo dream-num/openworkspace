@@ -15,10 +15,10 @@ use crate::{
     workspace::Words,
 };
 use gpui::{
-    AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div, ElementId, Entity, FocusHandle,
-    Focusable, Font, FontWeight, Hsla, Image, ImageFormat, ImageSource, InteractiveElement,
-    IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, img, prelude::*, px,
+    AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div, Element, ElementId, Entity,
+    FocusHandle, Focusable, Font, FontWeight, Hsla, Image, ImageFormat, ImageSource,
+    InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size,
+    Stateful, StatefulInteractiveElement, Styled, Window, div, img, prelude::*, px,
 };
 use gpui_component::{
     ActiveTheme, Disableable, Icon, Selectable, Sizable, WindowExt,
@@ -1463,17 +1463,22 @@ pub fn part(
 
 /// For what acts on a click and is no button, such as a line of a list: Tab reaches it, Enter and Space do what a click
 /// does, and whoever comes by the keyboard sees a ring where they are.
-pub trait Pressed: StatefulInteractiveElement + Styled {
+/// It is a button to a screen reader, named by its words, unless it said before what else it is.
+pub trait Pressed: StatefulInteractiveElement + Styled + Element {
     fn pressed(self, ring: Hsla) -> Self {
         let ring = BoxShadow::new(px(0.), px(0.), ring)
             .spread_radius(px(2.))
             .inset();
-        self.cursor_pointer()
+        let line = match self.a11y_role() {
+            Some(_) => self,
+            None => self.role(Role::Button),
+        };
+        line.cursor_pointer()
             .tab_index(0)
             .focus_visible(|line| line.shadow(vec![ring]))
     }
 }
-impl<E: StatefulInteractiveElement + Styled> Pressed for E {}
+impl<E: StatefulInteractiveElement + Styled + Element> Pressed for E {}
 
 /// A small control that begins a line, such as a tick: named where it stands, and not over the whole line.
 pub fn pointed(control: impl IntoElement, name: impl Into<String>) -> Div {

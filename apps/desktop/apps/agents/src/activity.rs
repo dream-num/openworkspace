@@ -19,7 +19,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{Tone, facts, state},
     open,
-    parts::{Parts, card, column, glyph, quiet, row, symbol, toast_problem},
+    parts::{Parts, Pressed, card, column, glyph, quiet, row, symbol, toast_problem},
     pick::small_choice_button,
     pieces::{app_color, app_tile, segment, segments, soft_tile},
 };
@@ -447,7 +447,7 @@ fn row_of(task: &Told, first: bool, last: bool, cx: &mut Context<Board<Activity>
         .gap(px(12.))
         .px(px(12.))
         .rounded(px(6.))
-        .cursor_pointer()
+        .pressed(cx.paint().focus_ring)
         .hover(|row| row.bg(paint.state_hover))
         .child(quiet(time, cx).flex_none().w(px(56.)).pt(px(12.)))
         .child(rail(mark, 8., first, last, cx))

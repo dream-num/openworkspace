@@ -14,7 +14,9 @@ use gpui_component::{
 use ows_api::chat::{RecipientSearch, RecipientSearchInput, recipient_search::Result as Found};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, Workspace, drafts, open,
-    parts::{column, empty, failed, framed, input, quiet, row, toast_problem, waiting_rows},
+    parts::{
+        Pressed, column, empty, failed, framed, input, quiet, row, toast_problem, waiting_rows,
+    },
     people::person,
     pieces::soft_tile,
 };
@@ -171,7 +173,7 @@ impl Forward {
                 .rounded(px(6.))
                 .when(closed, |line| line.opacity(0.5))
                 .when(!closed, |line| {
-                    line.cursor_pointer()
+                    line.pressed(paint.focus_ring)
                         .hover(|line| line.bg(paint.surface_hover))
                 })
                 .child(face)

@@ -24,8 +24,8 @@ use ows_ui::{
     checkbox::Checkbox,
     open_link,
     parts::{
-        Worded, avatar, banner, card, column, empty, failed, glyph, quiet, row, small_button,
-        toast, toast_problem, waiting_rows,
+        Pressed, Worded, avatar, banner, card, column, empty, failed, glyph, quiet, row,
+        small_button, toast, toast_problem, waiting_rows,
     },
     people::person,
     pick::small_choice_button,
@@ -558,7 +558,7 @@ impl Contacts {
                 .gap(px(12.))
                 .p(px(8.))
                 .rounded(px(6.))
-                .cursor_pointer()
+                .pressed(cx.paint().focus_ring)
                 .hover(|side| side.bg(hovered))
                 .child(avatar(one.name.full.clone(), one.photo.clone(), 36.))
                 .child(
