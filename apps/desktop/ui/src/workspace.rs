@@ -887,7 +887,11 @@ macro_rules! main_key {
 }
 
 /// The person's language, wherever there is an `App`.
-struct Spoken(Language);
+struct Spoken {
+    language: Language,
+    /// The ids by the words of the language that was spoken before, where the person has chosen another.
+    before: HashMap<String, String>,
+}
 impl Global for Spoken {}
 
 /// Sets the language of everything that is drawn, the components' own words included.
@@ -896,7 +900,24 @@ pub fn speak(language: Language, cx: &mut App) {
         Language::English => "en",
         Language::Chinese => "zh-CN",
     });
-    cx.set_global(Spoken(language));
+    let before = cx.try_global::<Spoken>().map(|spoken| spoken.language);
+    let before = before.filter(|before| *before != language);
+    cx.set_global(Spoken {
+        language,
+        before: before.map(crate::texts::ids).unwrap_or_default(),
+    });
+}
+
+/// Whether the person has chosen another language since the client was started.
+pub(crate) fn has_respoken(cx: &App) -> bool {
+    cx.try_global::<Spoken>()
+        .is_some_and(|spoken| !spoken.before.is_empty())
+}
+/// The words that were kept from the language before, in the one that is spoken now.
+pub(crate) fn respoken(words: &str, cx: &App) -> Option<SharedString> {
+    let spoken = cx.try_global::<Spoken>()?;
+    let now = spoken.language.text(spoken.before.get(words)?);
+    (now != words).then_some(now)
 }
 
 pub trait Words {
@@ -922,6 +943,6 @@ pub trait Words {
 impl Words for App {
     fn language(&self) -> Language {
         self.try_global::<Spoken>()
-            .map_or_else(Language::of_system, |spoken| spoken.0)
+            .map_or_else(Language::of_system, |spoken| spoken.language)
     }
 }

@@ -282,6 +282,12 @@ impl RenderOnce for Falls {
 /// A field of one line, in the same sizes, on the surface in dark as well: the components' own ground is a pale gray
 /// there. `Input::h` is about fields of several lines, so the style's is named.
 pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
+    hint_anew(
+        state,
+        |state| state.presentation().placeholder().clone(),
+        InputState::set_placeholder,
+        cx,
+    );
     let paint = cx.paint();
     let field = Styled::h(Input::new(state), px(36.));
     field
@@ -291,6 +297,12 @@ pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
         .border_color(paint.line())
 }
 pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
+    hint_anew(
+        state,
+        |state| state.presentation().placeholder().clone(),
+        InputState::set_placeholder,
+        cx,
+    );
     let paint = cx.paint();
     let field = Styled::h(Input::new(state), px(28.));
     field
@@ -302,10 +314,41 @@ pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
 }
 /// A field of several lines.
 pub fn area(state: &Entity<TextareaState>, cx: &App) -> Textarea {
+    hint_anew(
+        state,
+        |state| state.presentation().placeholder().clone(),
+        TextareaState::set_placeholder,
+        cx,
+    );
     let paint = cx.paint();
     Textarea::new(state)
         .bg(paint.surface)
         .border_color(paint.line())
+}
+/// A field keeps the hint it was made with. Once the person has chosen another language, it gets the same one in that
+/// as soon as it is seen again.
+fn hint_anew<S: 'static>(
+    state: &Entity<S>,
+    shows: fn(&S) -> SharedString,
+    set: fn(&mut S, SharedString, &mut Window, &mut Context<S>),
+    cx: &App,
+) {
+    if !crate::workspace::has_respoken(cx) {
+        return;
+    }
+    let Some(hint) = crate::workspace::respoken(&shows(state.read(cx)), cx) else {
+        return;
+    };
+    let state = state.downgrade();
+    cx.spawn(async move |cx| {
+        let window = cx.update(|cx| cx.windows().first().copied())?;
+        window
+            .update(cx, |_, window, cx| {
+                state.update(cx, |state, cx| set(state, hint, window, cx))
+            })
+            .ok()
+    })
+    .detach();
 }
 /// On or off at once, without a button that saves it.
 pub fn switch(id: impl Into<ElementId>, _: &App) -> Switch {
@@ -1521,3 +1564,42 @@ pub fn banner(icon: &str, text: impl Into<SharedString>, cx: &App) -> Div {
 
 /// A list of anything, for `children`.
 pub type Parts = Vec<AnyElement>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Language;
+    use gpui::{Render, TestAppContext};
+
+    struct Asks(Entity<InputState>);
+    impl Render for Asks {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            input(&self.0, cx)
+        }
+    }
+
+    #[gpui::test]
+    fn a_field_asks_in_the_language_that_was_chosen_meanwhile(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_component::init(cx);
+            let look = crate::look::Look::parse("clear:light");
+            look.expect("a palette and a mode").apply(cx);
+            crate::speak(Language::Chinese, cx);
+        });
+        let (view, cx) = cx.add_window_view(|window, cx| {
+            let hint = cx.text("ui.searchFiles");
+            Asks(cx.new(|cx| InputState::new(window, cx).placeholder(hint)))
+        });
+        let shows = |cx: &mut gpui::VisualTestContext| {
+            cx.run_until_parked();
+            let state = view.read_with(cx, |view, _| view.0.clone());
+            state.read_with(cx, |state, _| state.presentation().placeholder().clone())
+        };
+        assert_eq!(shows(cx), Language::Chinese.text("ui.searchFiles"));
+        cx.update(|_, cx| {
+            crate::speak(Language::English, cx);
+            cx.refresh_windows();
+        });
+        assert_eq!(shows(cx), "Search files");
+    }
+}

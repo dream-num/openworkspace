@@ -90,6 +90,15 @@ pub fn add(english: &'static str, chinese: &'static str) {
     }
 }
 
+/// The ids of a language's texts by their words, for what has kept the words and not the id.
+pub(crate) fn ids(language: Language) -> HashMap<String, String> {
+    let all = TEXTS.read().unwrap();
+    let texts = all.get(&language).into_iter().flatten();
+    texts
+        .map(|(id, words)| (words.clone(), id.clone()))
+        .collect()
+}
+
 /// The client's own texts that an organization's stand in the place of.
 static UNDER: Mutex<Option<(Language, Texts)>> = Mutex::new(None);
 
