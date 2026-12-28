@@ -639,11 +639,13 @@ impl Map {
                 .named(format!("only {kind}"))
         });
         let kinds = kinds.collect::<Vec<_>>();
+        // One line of it lies in the margin of the map. Any more take their room from the map, so that they hide nothing.
         row()
-            .absolute()
-            .left(px(14.))
-            .right(px(14.))
-            .bottom(px(10.))
+            .relative()
+            .flex_none()
+            .mt(px(-36.))
+            .mx(px(14.))
+            .mb(px(10.))
             .flex_wrap()
             .gap_x(px(15.))
             .gap_y(px(8.))
@@ -707,7 +709,7 @@ impl Map {
         } else {
             CursorStyle::OpenHand
         };
-        div()
+        column()
             .id("connections")
             .relative()
             .size_full()
@@ -746,8 +748,14 @@ impl Map {
                 this.zoom((by / 300.).exp(), Some(event.position), cx);
                 cx.stop_propagation();
             }))
-            .child(ground)
-            .children(points)
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(ground)
+                    .children(points),
+            )
             .child(self.draw_legend(cx))
             .child(self.draw_camera(cx))
             .named("map")

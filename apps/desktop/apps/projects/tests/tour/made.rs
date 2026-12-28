@@ -56,6 +56,14 @@ fn follows_connections() {
         settle(&mut tour);
         settle(&mut tour);
         tour.shot("compared");
+        // The legend has two lines here, and hides nothing of the map.
+        let legend = tour.wait("only person").top();
+        let lowest = tour
+            .names()
+            .into_iter()
+            .filter(|name| name.starts_with("node "));
+        let lowest = lowest.map(|name| tour.wait(&name).bottom()).max();
+        assert!(lowest.expect("points on the map") <= legend);
         filters(&mut tour);
         tour.click("graph-common");
         settle(&mut tour);
