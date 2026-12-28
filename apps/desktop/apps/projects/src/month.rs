@@ -327,7 +327,7 @@ impl Month {
 /// Something of the month in the color of how it stands, with the time it begins on this day.
 fn entry(item: &Item, day: Date, cx: &App) -> Div {
     let paint = cx.paint();
-    let (color, ground) = (color_of(state(item), cx), paint.card);
+    let (color, ground) = (color_of(state(item), cx), paint.surface);
     let mix = |share: f32| ground.blend(color.opacity(share));
     let begins = |at: &i64| !item.all_day && *at >= start_of(day, &zone(cx));
     let words = match item.start.filter(begins) {
@@ -488,7 +488,7 @@ impl Render for Month {
                     .rounded(px(16.))
                     .border_1()
                     .border_color(paint.outline_variant)
-                    .bg(paint.card)
+                    .bg(paint.surface)
                     .overflow_hidden()
                     .child(measured(
                         |this: &mut Self, room, cx| {

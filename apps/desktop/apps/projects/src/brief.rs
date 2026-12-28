@@ -18,7 +18,7 @@ use ows_ui::{
     open, open_link,
     parts::{
         Pressed, Worded, bare, base_button, column, icon_button, measured, quiet, row,
-        small_button, symbol, tiny_button, tonal, waiting,
+        small_button, symbol, tiny_button, waiting,
     },
     pieces::star,
 };
@@ -361,8 +361,10 @@ impl Brief {
 fn asks(id: &str, cx: &App) -> Option<impl IntoElement + use<>> {
     let id = id.to_owned();
     Workspace::of(cx).has("copilot").then(|| {
-        tonal(base_button("ask-project"), cx)
+        bare(base_button("ask-project"), cx)
             .h(px(32.))
+            .px(px(16.))
+            .bg(cx.paint().primary_container)
             .rounded_full()
             .child(
                 row()

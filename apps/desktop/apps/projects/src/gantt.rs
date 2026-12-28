@@ -420,7 +420,7 @@ impl Render for Gantt {
                     false => paint.outline_variant,
                 },
             )
-            .bg(paint.card)
+            .bg(paint.surface)
             .on_mouse_move(
                 cx.listener(move |this, event: &gpui::MouseMoveEvent, _, cx| {
                     let bounds = this.scroll.bounds();
