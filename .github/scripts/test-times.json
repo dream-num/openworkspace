@@ -5,6 +5,7 @@
   },
   "files": {
     "apps/api/src/__tests__/server.spec.ts": 1,
+    "apps/api/src/__tests__/wake-capacity.spec.ts": 23,
     "apps/api/src/act-grain.test.ts": 25,
     "apps/api/src/admin-reports.test.ts": 31,
     "apps/api/src/admission.test.ts": 1,
@@ -388,7 +389,6 @@
     "apps/api/src/uploads.test.ts": 159,
     "apps/api/src/voice-tidy.test.ts": 18,
     "apps/api/src/voice.test.ts": 75,
-    "apps/api/src/wake-capacity-smoke.test.ts": 23,
     "apps/api/src/wave3-seams.test.ts": 26,
     "apps/api/src/webmail.test.ts": 36,
     "apps/api/src/workbench-desk.test.ts": 27,
