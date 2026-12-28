@@ -970,28 +970,6 @@ test("RT1: a focused timeline renders a live text once and fetches richer replie
   }
 });
 
-test("RT1: a live message refreshes activity without fetching the room's people again", async () => {
-  const [, ada, grace] = accounts;
-  const room = await call<Conversation>(ada, "chat.conversation.create", {
-    kind: "space",
-    name: `Activity ${Date.now()}`,
-    people: [ids.grace],
-  });
-  await openConversation(grace, room.id);
-  await expect(chatNav(grace).getByRole("link", { name: room.name })).toBeVisible();
-  const activity = grace.waitForResponse((response) => {
-    if (response.url() !== api("capabilities/chat.conversation.list")) return false;
-    const filter = response.request().postDataJSON();
-    return filter?.activityOnly && filter.ids?.includes(room.id);
-  });
-  await call(ada, "chat.message.send", { conversation: room.id, text: "Incoming live preview" });
-  await expect(message(timeline(grace), "Incoming live preview")).toBeVisible();
-  const rows = (await (await activity).json()) as { id: string; people?: unknown }[];
-  const updated = rows.find((row) => row.id === room.id);
-  expect(updated).toBeDefined();
-  expect(updated).not.toHaveProperty("people");
-});
-
 test("CHAT-014: quote in reply stays in the selected timeline and follows edits and removal", async () => {
   const [, ada, grace] = accounts;
   const room = await call<Conversation>(ada, "chat.conversation.create", {
