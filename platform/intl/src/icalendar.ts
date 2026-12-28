@@ -304,11 +304,28 @@ export function importICalendar(
       const at = moment(property, value);
       if (series.time.kind === "allDay")
         return at.kind === "date" ? at.date : at.kind === "local" ? at.local.slice(0, 10) : at.instant.slice(0, 10);
-      if (series.time.kind === "instant")
-        return at.kind === "instant"
-          ? at.instant
-          : invalid(`${property.name} of ${uid} is not in UTC, as its event is.`);
-      if (at.kind === "local") return at.local;
+      if (series.time.kind === "instant") {
+        if (at.kind === "instant") return at.instant;
+        // A time in a named zone is the same moment: an EXDATE written where the sender is still names it.
+        if (at.kind === "local" && at.tzid && time.isZone(at.tzid))
+          return instant(
+            epochMilliseconds(
+              time.toInstant(at.local, at.tzid, icalendarDstPolicy).instant ??
+                invalid(`${property.name} of ${uid} does not exist in ${at.tzid}.`),
+            ),
+          );
+        return invalid(`${property.name} of ${uid} is not in UTC, as its event is.`);
+      }
+      if (at.kind === "local") {
+        // Written in another zone, it names the occurrence by the same moment on the series' own wall clock.
+        if (series.time.kind === "zoned" && at.tzid && at.tzid !== series.time.timeZone && time.isZone(at.tzid))
+          return time.toLocal(
+            time.toInstant(at.local, at.tzid, icalendarDstPolicy).instant ??
+              invalid(`${property.name} of ${uid} does not exist in ${at.tzid}.`),
+            series.time.timeZone,
+          );
+        return at.local;
+      }
       if (at.kind === "instant" && series.time.kind === "zoned") return time.toLocal(at.instant, series.time.timeZone);
       return invalid(`${property.name} of ${uid} does not name a time of its event.`);
     };
