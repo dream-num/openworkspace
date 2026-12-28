@@ -1,7 +1,11 @@
-; The installer for Windows: for the signed-in person alone, so that nobody is asked for an administrator. An update
-; runs it with /S /UPDATE: it waits for the client to end, takes its place and starts it again.
+; The installer for Windows: for the signed-in person alone, so that nobody is asked for an administrator. It has nothing
+; to ask: it shows how far it is, and opens the client in place of a last page. An update runs it with /S /UPDATE: it
+; waits for the client to end, takes its place and starts it again.
 ; scripts/desktop-package.ts gives FOLDER, OUT and VERSION.
 Unicode true
+; Drawn in the display's own points. Windows would enlarge a picture of it otherwise.
+ManifestDPIAware true
+ManifestSupportedOS all
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
@@ -26,19 +30,35 @@ VIAddVersionKey "LegalCopyright" "The Open Workspace contributors"
 
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
+; A line and a bar, without a list of the files.
+ShowInstDetails nevershow
+ShowUninstDetails nevershow
+AutoCloseWindow true
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW WithoutButtons
 !insertmacro MUI_PAGE_INSTFILES
-!insertmacro MUI_PAGE_FINISH
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "$(UNINSTALLS)"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
+; What Windows itself is written in. NSIS would take Tahoma and SimSun.
+SetFont /LANG=${LANG_ENGLISH} "Segoe UI" 9
+SetFont /LANG=${LANG_SIMPCHINESE} "Microsoft YaHei UI" 9
 LangString RUNNING ${LANG_ENGLISH} "Open Workspace is running. Quit it with Ctrl+Q, then try again."
 LangString RUNNING ${LANG_SIMPCHINESE} "Open Workspace 正在运行。请按 Ctrl+Q 退出，然后重试。"
 
 LangString UNINSTALLS ${LANG_ENGLISH} "The files in your sync folder that are on this computer stay here. What is only in Drive leaves the folder and stays in Drive."
 LangString UNINSTALLS ${LANG_SIMPCHINESE} "同步文件夹中已在这台电脑上的文件会保留。仅在云端硬盘的文件会从文件夹中移除，但仍在云端硬盘里。"
+
+; Back, Next and Cancel have nothing to do here.
+Function WithoutButtons
+  GetDlgItem $0 $HWNDPARENT 1
+  ShowWindow $0 ${SW_HIDE}
+  GetDlgItem $0 $HWNDPARENT 2
+  ShowWindow $0 ${SW_HIDE}
+  GetDlgItem $0 $HWNDPARENT 3
+  ShowWindow $0 ${SW_HIDE}
+FunctionEnd
 
 ; A program that runs cannot be written to. Half a minute is given to one that is ending.
 !macro WAIT UN
@@ -103,6 +123,7 @@ Section
   ClearErrors
   ${GetOptions} $0 "/UPDATE" $1
   ${IfNot} ${Errors}
+  ${OrIfNot} ${Silent}
     Exec '"$INSTDIR\${EXE}"'
   ${EndIf}
 SectionEnd
