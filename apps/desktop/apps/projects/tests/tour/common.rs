@@ -4,7 +4,7 @@ use ows_client::{Address, Api, Client, testing::Relay};
 use ows_shell::testing::{tour, tour_at};
 use ows_ui::{Language, Route, tour::Tour};
 use serde_json::{Value, json};
-use std::time::Duration;
+use std::{collections::HashSet, time::Duration};
 
 use crate::seed;
 
@@ -112,6 +112,22 @@ pub fn reach(tour: &mut Tour, pane: &str, name: &str) {
     }
     // Not found: this takes a picture of where it was looked for.
     tour.wait(name);
+}
+/// Everything a pane has from its top to its end. What is out of sight is not drawn, so something that must not be
+/// offered is looked for in all of it. It is left at its top.
+pub fn all_of(tour: &mut Tour, pane: &str) -> HashSet<String> {
+    let mut all = HashSet::new();
+    let mut still = 0;
+    while still < 3 {
+        let before = all.len();
+        all.extend(tour.names());
+        still = if all.len() == before { still + 1 } else { 0 };
+        tour.scroll(pane, 240.);
+        tour.pass(Duration::from_millis(60));
+    }
+    tour.scroll(pane, -20_000.);
+    settle(tour);
+    all
 }
 pub fn press(tour: &mut Tour, pane: &str, name: &str) {
     reach(tour, pane, name);
