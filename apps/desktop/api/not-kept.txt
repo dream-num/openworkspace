@@ -110,6 +110,7 @@ office.presentation.outline
 office.slide.draft
 office.slide.illustrate
 office.slide.narrate
+projects.progress.draft
 todos.rules.suggest
 
 # Searches, as far as somebody typed something.
@@ -122,3 +123,4 @@ knowledge.expertise.search ?query
 knowledge.search ?query
 mail.message.search ?from,to,subject,body,text
 organization.group.browse ?query
+projects.work.query ?query
