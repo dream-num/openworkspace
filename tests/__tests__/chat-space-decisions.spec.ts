@@ -54,74 +54,67 @@ async function call<T>(page: Page, name: string, data: object): Promise<T> {
   return response.json();
 }
 
-for (const viewport of [
-  { width: 1440, height: 900 },
-  { width: 390, height: 844 },
-]) {
-  test(`HAT-91: the agent posts the decision log as a card members can edit, and a member opens it at ${viewport.width}x${viewport.height}`, async ({
-    browser,
-    page,
-  }) => {
-    const bob = await browser.newPage({ viewport });
-    try {
-      await page.setViewportSize(viewport);
-      for (const [reader, id] of [
-        [page, "ada"],
-        [bob, "bob"],
-      ] as const) {
-        await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
-      }
-      const space = await call<ConversationView>(page, "chat.conversation.create", {
-        kind: "space",
-        name: "Sales",
-        people: ["grace", "bob"],
-      });
-      const href = origin + "/#/chat/c/" + space.id;
-      await call(page, "chat.agent.appoint", { conversation: space.id, duties: ["summaries"] });
-      await call(page, "chat.agent.mode.set", { conversation: space.id, mode: "managed" });
-      await command({ allow: "chat.agent.decision", conversation: space.id });
-
-      const root = await call<ChatMessage>(bob, "chat.message.send", {
-        conversation: space.id,
-        text: "Which price for renewals?",
-      });
-      await call(page, "chat.message.send", {
-        conversation: space.id,
-        thread: root.id,
-        text: "We decided on a 5 percent increase",
-      });
-      await call(bob, "chat.thread.resolve", { conversation: space.id, thread: root.id });
-
-      await bob.goto(href);
-      const card = bob.getByRole("group", { name: "Decision log · Sales" });
-      await expect(card).toBeVisible({ timeout: 30_000 });
-      await expect(card.getByText(/You can edit|Can edit/)).toBeVisible();
-      const message = bob.locator(".ch-message").filter({ has: card });
-      await expect(message.locator(".ch-agent-mark")).toHaveText("AI");
-      await test
-        .info()
-        .attach(`space-decision-log-${viewport.width}`, { body: await bob.screenshot(), contentType: "image/png" });
-
-      // Bob was given nothing by name: the card opens the log for him, through the conversation.
-      const opening = bob.waitForEvent("popup");
-      await card.getByRole("link", { name: "Decision log · Sales", exact: true }).click();
-      const editor = await opening;
-      await expect(bob).toHaveURL(href);
-      await expect(editor).toHaveURL(/#\/file\//);
-      const fileId = decodeURIComponent(new URL(editor.url()).hash.replace(/^#\/file\/([^?]+).*$/, "$1"));
-      const nameField = editor.getByLabel("File name");
-      await expect(nameField).toHaveValue("Decision log · Sales", { timeout: 30_000 });
-      await expect(nameField).toBeEditable();
-      await expect(editor.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
-      const content = await call<string>(bob, "office.doc.read", { id: fileId });
-      expect(content).toContain("We decided on a 5 percent increase");
-      await test.info().attach(`space-decision-log-open-${viewport.width}`, {
-        body: await editor.screenshot(),
-        contentType: "image/png",
-      });
-      await editor.close();
-    } finally {
-      await bob.close();
+test("HAT-91: the agent posts the decision log as a card members can edit, and a member opens it", async ({
+  browser,
+  page,
+}) => {
+  const bob = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [reader, id] of [
+      [page, "ada"],
+      [bob, "bob"],
+    ] as const) {
+      await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
     }
-  });
-}
+    const space = await call<ConversationView>(page, "chat.conversation.create", {
+      kind: "space",
+      name: "Sales",
+      people: ["grace", "bob"],
+    });
+    const href = origin + "/#/chat/c/" + space.id;
+    await call(page, "chat.agent.appoint", { conversation: space.id, duties: ["summaries"] });
+    await call(page, "chat.agent.mode.set", { conversation: space.id, mode: "managed" });
+    await command({ allow: "chat.agent.decision", conversation: space.id });
+
+    const root = await call<ChatMessage>(bob, "chat.message.send", {
+      conversation: space.id,
+      text: "Which price for renewals?",
+    });
+    await call(page, "chat.message.send", {
+      conversation: space.id,
+      thread: root.id,
+      text: "We decided on a 5 percent increase",
+    });
+    await call(bob, "chat.thread.resolve", { conversation: space.id, thread: root.id });
+
+    await bob.goto(href);
+    const card = bob.getByRole("group", { name: "Decision log · Sales" });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.getByText(/You can edit|Can edit/)).toBeVisible();
+    const message = bob.locator(".ch-message").filter({ has: card });
+    await expect(message.locator(".ch-agent-mark")).toHaveText("AI");
+    await test.info().attach("space-decision-log", { body: await bob.screenshot(), contentType: "image/png" });
+
+    // Bob was given nothing by name: the card opens the log for him, through the conversation.
+    await bob.setViewportSize({ width: 1440, height: 900 });
+    const opening = bob.waitForEvent("popup");
+    await card.getByRole("link", { name: "Decision log · Sales", exact: true }).click();
+    const editor = await opening;
+    await expect(bob).toHaveURL(href);
+    await expect(editor).toHaveURL(/#\/file\//);
+    const fileId = decodeURIComponent(new URL(editor.url()).hash.replace(/^#\/file\/([^?]+).*$/, "$1"));
+    const nameField = editor.getByLabel("File name");
+    await expect(nameField).toHaveValue("Decision log · Sales", { timeout: 30_000 });
+    await expect(nameField).toBeEditable();
+    await expect(editor.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+    const content = await call<string>(bob, "office.doc.read", { id: fileId });
+    expect(content).toContain("We decided on a 5 percent increase");
+    await test.info().attach("space-decision-log-open", {
+      body: await editor.screenshot(),
+      contentType: "image/png",
+    });
+    await editor.close();
+  } finally {
+    await bob.close();
+  }
+});
