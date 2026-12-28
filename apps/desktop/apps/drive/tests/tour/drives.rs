@@ -88,6 +88,8 @@ fn shared_drive(look: &str, language: Language) {
     let file = format!("{mark}.txt");
     send(&mut tour, &file, "to be published");
     tour.right_click(&format!("file {file}"));
+    tour.wait("rename");
+    tour.open_level("publish");
     tour.click("publish");
     tour.wait("target");
     tour.pass(Duration::from_millis(500));

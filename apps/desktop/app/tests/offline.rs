@@ -123,10 +123,7 @@ fn offline(name: &str, look: &str, language: Language, walk: Walk) {
 
 /// Every app, where `part` is one of three.
 fn apps_of<const PART: usize>(tour: &mut Tour, at: &str, _: &mut Vec<Route>) -> Vec<String> {
-    let mut missing = every_app(tour, at, (PART, 3));
-    // Which folders of Drive there are is asked where one chooses what to sync, and what is chosen has to be there.
-    missing.retain(|app| at == "there" || app != "sync");
-    missing
+    every_app(tour, at, (PART, 3))
 }
 fn things(tour: &mut Tour, at: &str, things: &mut Vec<Route>) -> Vec<String> {
     // The walks run side by side in one Drive.

@@ -1,6 +1,6 @@
 //! What the client does with the computer it runs on, and no window: it runs once, starts with the computer, writes a
-//! report when it ends unexpectedly, takes updates, brings the command line with it, and shows the system's
-//! notifications. The rules are in `apps/desktop/DESIGN.md`, "On the computer".
+//! report when it ends unexpectedly and comes back, takes updates, brings the command line with it, shows the system's
+//! notifications, and has a sign among the system's own. The rules are in `apps/desktop/DESIGN.md`, "On the computer".
 
 pub mod command_line;
 pub mod installed;
@@ -8,6 +8,7 @@ pub mod notify;
 pub mod once;
 pub mod reports;
 pub mod start_up;
+pub mod tray;
 pub mod update;
 
 pub use installed::Installed;

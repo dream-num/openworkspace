@@ -1,7 +1,7 @@
 //! What is in the synced folder and where its bytes are: the folders that are kept and what is in each, however deep.
 //! Of everything one sees whether it is here, and for each it can be chosen anew.
 
-use crate::{
+use super::{
     on::{TILE, folder_icon, folder_tile, there},
     open::{Then, came},
     trouble::why,
@@ -67,17 +67,17 @@ impl How {
 }
 
 /// The sign at the end of a line. Its words are shown under a resting pointer and read aloud.
-struct Sign {
+pub(super) struct Sign {
     /// What the tour finds it by.
-    name: &'static str,
-    icon: &'static str,
-    color: Hsla,
-    words: SharedString,
+    pub name: &'static str,
+    pub icon: &'static str,
+    pub color: Hsla,
+    pub words: SharedString,
 }
 
 impl Sign {
     /// None for a document of the workspace: it is a link, and there is nothing of it that could be here or not.
-    fn of(one: &Inside, path: &str, goes: bool, shown: &Shown, cx: &App) -> Option<Self> {
+    pub fn of(one: &Inside, path: &str, goes: bool, shown: &Shown, cx: &App) -> Option<Self> {
         let paint = cx.paint();
         let sign = |name, icon, color, words| {
             Some(Self {
@@ -91,7 +91,7 @@ impl Sign {
         let trouble = shown.status.troubles.iter().find(|one| of_it(&one.id));
         let attention = |words| sign("problem", "error", paint.error, words);
         if shown.status.conflicts.iter().any(|one| of_it(&one.id)) {
-            return attention(cx.text("sync.conflicts"));
+            return attention(cx.text("drive.sync.conflicts"));
         }
         if let Some(Trouble { why: what, .. }) = trouble {
             let words = why(what, cx);
@@ -100,7 +100,7 @@ impl Sign {
                 Weight::Waiting => sign("waits", "schedule", paint.warning, words),
                 // Its line says why.
                 Weight::Told => {
-                    let words = cx.text("sync.stand.never");
+                    let words = cx.text("drive.sync.stand.never");
                     sign("away", "cloud", paint.on_surface_variant, words)
                 }
             };
@@ -109,28 +109,28 @@ impl Sign {
             return None;
         }
         if one.is_folder && has_trouble(path, &shown.status.troubles) {
-            return attention(cx.text("sync.stand.within"));
+            return attention(cx.text("drive.sync.stand.within"));
         }
         let words = |id: &str| cx.text(id);
         match How::of(one, goes) {
             How::Away if one.is_folder => {
-                let words = words("sync.stand.away.folder");
+                let words = words("drive.sync.stand.away.folder");
                 sign("away", "cloud", paint.on_surface_variant, words)
             }
             How::Away => {
-                let words = words("sync.stand.away");
+                let words = words("drive.sync.stand.away");
                 sign("away", "cloud", paint.on_surface_variant, words)
             }
             How::Here => {
-                let words = words("sync.stand.here");
+                let words = words("drive.sync.stand.here");
                 sign("here", "check_circle", paint.success, words)
             }
             How::Always => {
-                let words = words("sync.stand.always");
+                let words = words("drive.sync.stand.always");
                 sign("always", "check_circle-fill", paint.success, words)
             }
             How::Going => {
-                let words = words("sync.stand.going");
+                let words = words("drive.sync.stand.going");
                 sign("going", "refresh", paint.primary, words)
             }
         }
@@ -194,14 +194,14 @@ fn much(one: &Inside, cx: &App) -> Option<SharedString> {
                 ("done", said(here.bytes).into()),
                 ("size", said(all).into()),
             ];
-            Some(cx.text_with("sync.moving.of", &given))
+            Some(cx.text_with("drive.sync.moving.of", &given))
         }
         _ => {
             let given = [
                 ("here", said(here.bytes).into()),
                 ("away", said(all - here.bytes).into()),
             ];
-            Some(cx.text_with("sync.amount.both", &given))
+            Some(cx.text_with("drive.sync.amount.both", &given))
         }
     }
 }
@@ -240,7 +240,7 @@ impl SyncFolder {
                     )),
                     Loaded::Ready(inside) if inside.is_empty() => div()
                         .py(px(16.))
-                        .child(quiet(cx.text("sync.inside.nothing"), cx))
+                        .child(quiet(cx.text("drive.sync.inside.nothing"), cx))
                         .relative()
                         .named("nothing"),
                     Loaded::Ready(inside) => self.rows(inside, shown, cx),
@@ -297,7 +297,7 @@ impl SyncFolder {
             .h(px(36.))
             .gap(px(6.))
             .child(
-                icon_button("up", "arrow_back", cx.text("sync.up"))
+                icon_button("up", "arrow_back", cx.text("drive.sync.up"))
                     .on_click(up)
                     .named("up"),
             )
@@ -309,7 +309,7 @@ impl SyncFolder {
         let rows = entries.iter().take(self.most);
         let rows = rows.map(|one| self.entry(one, shown, cx)).collect();
         column().child(lines(rows, cx)).when(more > 0, |list| {
-            let words = cx.text_with("sync.more", &[("count", more.into())]);
+            let words = cx.text_with("drive.sync.more", &[("count", more.into())]);
             list.child(
                 row().py(px(8.)).child(
                     small_button("more entries")
@@ -342,7 +342,7 @@ impl SyncFolder {
         let never = never(one, shown);
         let under = match never {
             Some(reason) => Some(why(reason, cx)),
-            None if one.document.is_some() => Some(cx.text("sync.inside.document")),
+            None if one.document.is_some() => Some(cx.text("drive.sync.inside.document")),
             None => much(one, cx),
         };
         // What has no bytes here has its page in the client, and nothing to choose.
@@ -406,7 +406,7 @@ impl SyncFolder {
         shown: &Shown,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let label = cx.text_with("sync.menu.of", &[("name", one.name.as_str().into())]);
+        let label = cx.text_with("drive.sync.menu.of", &[("name", one.name.as_str().into())]);
         let (this, of) = (cx.entity(), one.clone());
         let place = shown.folder.join(path);
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
@@ -420,17 +420,21 @@ impl SyncFolder {
             let menu = if of.is_folder {
                 let place = place.clone();
                 menu.item(
-                    menu_item("open entry", "folder_open", cx.text("sync.openFolder"))
-                        .on_click(move |_, _, cx| cx.open_with_system(there(&place))),
+                    menu_item(
+                        "open entry",
+                        "folder_open",
+                        cx.text("drive.sync.openFolder"),
+                    )
+                    .on_click(move |_, _, cx| cx.open_with_system(there(&place))),
                 )
             } else {
-                let open = menu_item("open entry", "visibility", cx.text("sync.open"));
+                let open = menu_item("open entry", "visibility", cx.text("drive.sync.open"));
                 let menu = menu.item(open.on_click(fetch(Then::Open)));
                 if is_here {
-                    let show = menu_item("show entry", "folder_open", cx.text("sync.reveal"));
+                    let show = menu_item("show entry", "folder_open", cx.text("drive.sync.reveal"));
                     menu.item(show.on_click(fetch(Then::Show)))
                 } else {
-                    let now = menu_item("fetch", "download", cx.text("sync.fetch"));
+                    let now = menu_item("fetch", "download", cx.text("drive.sync.fetch"));
                     menu.item(now.on_click(fetch(Then::Nothing)))
                 }
             };
@@ -438,7 +442,7 @@ impl SyncFolder {
             menu.when(of.amount.here.bytes > 0, |menu| {
                 let (this, id) = (this.clone(), of.id.clone());
                 menu.item(
-                    menu_item("free up", "cloud", cx.text("sync.freeUp")).on_click(
+                    menu_item("free up", "cloud", cx.text("drive.sync.freeUp")).on_click(
                         move |_, _, cx| {
                             this.update(cx, |this, cx| {
                                 this.with(cx, |sync| sync.free_up(&id));
@@ -474,9 +478,11 @@ impl SyncFolder {
             Choice::Kept
         };
         let (this, id) = (this.clone(), of.id.clone());
-        menu_choice("always here", cx.text("sync.always"), is_kept).on_click(move |_, _, cx| {
-            this.update(cx, |this, cx| this.with(cx, |sync| sync.choose(&id, other)));
-        })
+        menu_choice("always here", cx.text("drive.sync.always"), is_kept).on_click(
+            move |_, _, cx| {
+                this.update(cx, |this, cx| this.with(cx, |sync| sync.choose(&id, other)));
+            },
+        )
     }
 
     /// The files and folders for which something else was chosen than for what is around them.
@@ -488,7 +494,7 @@ impl SyncFolder {
         let is_open = self.whole.contains(&LIST);
         let count = shown.chosen.len();
         let head = small_button("own")
-            .worded(cx.text_with("sync.own", &[("count", count.into())]))
+            .worded(cx.text_with("drive.sync.own", &[("count", count.into())]))
             .icon(glyph("tune"))
             .dropdown_caret(true)
             .on_click(cx.listener(|this, _, _, cx| {
@@ -626,9 +632,8 @@ impl SyncFolder {
     /// The line over what is shown: the files, what happened, and what is set.
     pub(crate) fn tabs(&self, cx: &mut Context<Self>) -> Div {
         let parts = [
-            (Part::Files, "part files", "sync.part.files"),
-            (Part::Activity, "part activity", "sync.part.activity"),
-            (Part::Settings, "part settings", "sync.part.settings"),
+            (Part::Files, "part files", "drive.sync.part.files"),
+            (Part::Activity, "part activity", "drive.sync.part.activity"),
         ];
         let tabs = parts.map(|(part, name, text)| {
             ows_ui::pieces::tab(name, cx.text(text), self.part == part, cx)
@@ -640,7 +645,7 @@ impl SyncFolder {
         });
         let choose = small_button("choose")
             .icon(glyph("checklist"))
-            .worded(cx.text("sync.choose"))
+            .worded(cx.text("drive.sync.choose"))
             .named("choose")
             .on_click(cx.listener(|this, _, window, cx| this.choose(window, cx)));
         row()

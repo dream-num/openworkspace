@@ -4,7 +4,7 @@
 
 use crate::{
     Drive, go, menus,
-    place::{OFFICE, PLACES, Place},
+    place::{PLACES, Place},
 };
 use gpui::{AnyElement, Context, Entity, IntoElement, Pixels, ScrollStrategy, div, prelude::*, px};
 use gpui_component::{
@@ -12,9 +12,12 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu},
 };
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Words,
     edge::Limits,
-    parts::{SIDE, button, column, glyph, heading, icon_button, main_head, menu_item, row, symbol},
+    parts::{
+        SIDE, button, column, glyph, heading, icon_button, long_menu, main_head, menu_item, row,
+        symbol,
+    },
     workspace::Neighbor,
 };
 
@@ -106,7 +109,7 @@ impl Drive {
             .accessibility_label(title.clone())
             .child(heading(title))
             .child(glyph("keyboard_arrow_down").size(px(18.)))
-            .dropdown_menu(move |menu, _, cx| places_menu(menu, &view, cx));
+            .dropdown_menu(move |menu, window, cx| places_menu(long_menu(menu, window), &view, cx));
         let new = icon_button("new", "add", cx.text("drive.new"))
             .dropdown_menu(move |menu, window, cx| menus::new_files(menu, &make, window, cx));
         head.pl(px(8.))
@@ -152,24 +155,16 @@ impl Drive {
 }
 
 /// The places of the list on the left, and the shared drives.
-fn places_menu(menu: PopupMenu, view: &Entity<Drive>, cx: &mut Context<PopupMenu>) -> PopupMenu {
-    let office = Workspace::of(cx).has("office");
-    let mut menu = menu.max_h(px(560.)).scrollable(true);
+fn places_menu(
+    mut menu: PopupMenu,
+    view: &Entity<Drive>,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
     for (group, places) in PLACES.iter().enumerate() {
         if group > 0 {
             menu = menu.separator();
         }
         for (name, icon) in *places {
-            if OFFICE.contains(name) {
-                if office {
-                    let text = cx.text(&format!("drive.page.{name}"));
-                    let app = menu_item(format!("to {name}"), icon, text);
-                    menu = menu.item(app.on_click(move |_, window, cx| {
-                        ows_ui::open(Route::of([*name]), window, cx);
-                    }));
-                }
-                continue;
-            }
             let place = Place::named(name);
             let drive = view.read(cx);
             let (text, open) = (drive.title_of(&place, cx), drive.is_open(&place));

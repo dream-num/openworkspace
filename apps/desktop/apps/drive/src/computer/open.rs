@@ -1,7 +1,7 @@
 //! Opening a file of the synced folder, wherever its bytes are: one that is here opens at once, and one that is only in
 //! Drive comes first.
 
-use crate::{
+use super::{
     folder::{Folder, Stands},
     trouble::why,
 };
@@ -55,7 +55,7 @@ pub fn open_file(id: &str, window: &mut Window, cx: &mut App) {
                         Either::Left((answer, _)) => answer,
                         Either::Right((_, answer)) => {
                             let _ = cx.update(|window, cx| {
-                                toast_note(cx.text("sync.fetch.comes"), window, cx);
+                                toast_note(cx.text("drive.sync.fetch.comes"), window, cx);
                             });
                             answer.await
                         }
@@ -91,8 +91,8 @@ pub(crate) fn came(fetched: Fetched, then: Then, id: &str, window: &mut Window, 
         },
         Fetched::Not(problem) => toast_note(why(&problem, cx), window, cx),
         Fetched::While(State::Paused) => {
-            let goes_on = cx.text("sync.resume");
-            Said::new(Kind::Note, cx.text("sync.fetch.paused"))
+            let goes_on = cx.text("drive.sync.resume");
+            Said::new(Kind::Note, cx.text("drive.sync.fetch.paused"))
                 .action(goes_on, |_, cx| {
                     if let Stands::On(sync, _) = &Folder::of(cx).read(cx).stands {
                         sync.pause(false);
@@ -101,8 +101,10 @@ pub(crate) fn came(fetched: Fetched, then: Then, id: &str, window: &mut Window, 
                 .only(PAUSED)
                 .say(window, cx);
         }
-        Fetched::While(State::Offline) => toast_note(cx.text("sync.fetch.offline"), window, cx),
-        Fetched::While(_) => toast_note(cx.text("sync.fetch.stands"), window, cx),
+        Fetched::While(State::Offline) => {
+            toast_note(cx.text("drive.sync.fetch.offline"), window, cx)
+        }
+        Fetched::While(_) => toast_note(cx.text("drive.sync.fetch.stands"), window, cx),
         Fetched::Unknown => page(id, window, cx),
     }
 }

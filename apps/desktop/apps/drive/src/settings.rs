@@ -1,7 +1,9 @@
-//! What Drive does on this computer: where downloads go, and whether Office files become documents when they are sent.
+//! What Drive does on this computer: where downloads go, whether Office files become documents when they are sent, and
+//! how the sync folder goes.
 
 use crate::{
     Drive,
+    computer::{At, Folder, SyncFolder},
     disk::{CONVERTS, downloads},
 };
 use gpui::{Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
@@ -15,6 +17,8 @@ use ows_ui::{
 
 struct Settings {
     drive: Entity<Drive>,
+    /// Where the client has a sync folder: a walk through Drive alone has none.
+    synced: Option<Entity<SyncFolder>>,
 }
 
 impl Drive {
@@ -23,9 +27,11 @@ impl Drive {
         let view = gpui::AppContext::new(cx, |cx| {
             // The folder is chosen in a dialog of the system, and Drive tells when it was.
             cx.observe(&drive, |_, _, cx| cx.notify()).detach();
-            Settings { drive }
+            let synced = Folder::current(cx).is_some();
+            let synced = synced.then(|| cx.new(|cx| SyncFolder::new(At::Settings, cx)));
+            Settings { drive, synced }
         });
-        panel(|cx| cx.text("drive.settings"), 480., view, window, cx);
+        panel(|cx| cx.text("drive.settings"), 560., view, window, cx);
     }
 }
 
@@ -80,6 +86,7 @@ impl Render for Settings {
                             .child(quiet(cx.text("drive.settings.convertLead"), cx)),
                     ),
             )
+            .children(self.synced.clone())
             .child(
                 row().justify_end().child(
                     button("done")

@@ -7,6 +7,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+base64.workspace = true
+futures-channel.workspace = true
+futures-util.workspace = true
 gpui.workspace = true
 gpui-component.workspace = true
 hayro.workspace = true
@@ -14,9 +17,20 @@ image.workspace = true
 jiff.workspace = true
 ows-api.workspace = true
 ows-client.workspace = true
+ows-sync.workspace = true
 ows-ui.workspace = true
+ows-web.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 
 [dev-dependencies]
+ows-capture = { workspace = true, features = ["testing"] }
 ows-shell = { workspace = true, features = ["testing"] }
+ows-sync = { workspace = true, features = ["testing"] }
+ows-web = { workspace = true, features = ["testing"] }
+
+# A real window on the main thread, for the versions the page draws.
+[[test]]
+name = "review"
+harness = false

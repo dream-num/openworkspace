@@ -4,8 +4,8 @@
 use super::{At, Grip, Shell};
 use crate::{account::account_button, settings::among};
 use gpui::{
-    AnyElement, App, Context, Div, Entity, FontWeight, Pixels, Role, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, App, ClickEvent, Context, Div, Entity, FontWeight, Pixels, Role, SharedString,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     menu::{ContextMenuExt, PopupMenu},
@@ -413,9 +413,22 @@ impl Shell {
                 .children(count(mark.waiting, cx)),
         };
         let is_app = matches!(at, At::App(_));
-        let button = button.named(format!("app {id}")).on_click(
-            cx.listener(move |this, _, window, cx| this.open(at.clone(), None, window, cx)),
-        );
+        let button = button.named(format!("app {id}")).on_click(cx.listener(
+            move |this, click: &ClickEvent, window, cx| {
+                // The first click opens the app, and the second goes on to the next of what waits there.
+                let again = click.click_count().is_multiple_of(2);
+                let next = match &at {
+                    At::App(entry) if again => {
+                        let page = this.pages.get(entry);
+                        page.and_then(|page| page.next_waiting(cx))
+                    }
+                    _ => None,
+                };
+                if !again || next.is_some() {
+                    this.open(at.clone(), next, window, cx);
+                }
+            },
+        ));
         if id == "settings" {
             return button.into_any_element();
         }

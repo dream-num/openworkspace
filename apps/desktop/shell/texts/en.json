@@ -38,6 +38,7 @@
   "shell.computer.keep": "Keep running when the window is closed",
   "shell.computer.keep.lead.mac": "Notifications go on reaching you. Quit Open Workspace from its menu.",
   "shell.computer.keep.lead.other": "The window goes to the taskbar and notifications go on reaching you. Ctrl+Q quits Open Workspace.",
+  "shell.computer.keep.lead.sign": "Syncing goes on and notifications reach you. The cloud beside the clock opens Open Workspace again, or quits it.",
   "shell.computer.refused": "This computer did not allow it: {reason}",
   "shell.computer.start": "Start with the computer",
   "shell.computer.start.lead": "Open Workspace starts in the background when you sign in to this computer.",

@@ -15,7 +15,7 @@ use crate::{
     remote::{Id, Remote},
     report::{Answer, Keep, Passed, Question, State, Status, Trouble, Weight, Why},
     stand::{Amount, Inside},
-    tree::Inner,
+    tree::{Inner, on_disk},
     watch::{Watch, watch},
 };
 use ows_client::{Api, api, live::Event};
@@ -76,6 +76,8 @@ enum Order {
     /// The system fetched one by itself, or could not.
     Opened(Opened),
     Inside(Id, Sender<Vec<Inside>>),
+    About(Vec<Id>, Sender<Vec<Inside>>),
+    WhereIs(Id, Sender<PathBuf>),
     Ignore(Vec<String>),
     Limit(Limits),
     Pause(bool, Option<i64>),
@@ -336,6 +338,19 @@ impl Sync {
     pub fn inside(&self, folder: &str) -> Receiver<Vec<Inside>> {
         let (tell, answer) = mpsc::channel();
         self.order(Order::Inside(folder.into(), tell));
+        answer
+    }
+    /// How it stands with each of these, wherever it is: for a list of files that is no folder, as of a search. What is
+    /// not in the folder is not in the answer.
+    pub fn about(&self, ids: Vec<Id>) -> Receiver<Vec<Inside>> {
+        let (tell, answer) = mpsc::channel();
+        self.order(Order::About(ids, tell));
+        answer
+    }
+    /// Where an entry of the folder is on the computer, or will be once it came.
+    pub fn where_is(&self, id: &str) -> Receiver<PathBuf> {
+        let (tell, answer) = mpsc::channel();
+        self.order(Order::WhereIs(id.into(), tell));
         answer
     }
     /// Keeps out what has one of these names, as `ignore.rs` reads them.
@@ -809,6 +824,15 @@ impl Run {
             }
             Order::Inside(folder, answer) => {
                 let _ = answer.send(self.engine.inside(&folder));
+                Ok(())
+            }
+            Order::About(ids, answer) => {
+                let _ = answer.send(self.engine.about(&ids));
+                Ok(())
+            }
+            Order::WhereIs(id, answer) => {
+                let way = self.engine.way_to(&id);
+                let _ = answer.send(on_disk(self.engine.root(), &way));
                 Ok(())
             }
             Order::Ignore(rules) => self.engine.ignore(&rules),

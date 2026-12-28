@@ -13,6 +13,17 @@ folder_special
 grid_view
 home-fill
 keyboard_arrow_up
+mark_chat_unread
 restore_from_trash
 schedule-fill
 upload_file
+# The sync folder's.
+call_split
+check_circle-fill
+cloud_sync
+computer
+hard_drive-fill
+# The review of a request's files.
+fact_check
+# A PDF, which the system's own app prints.
+print

@@ -258,6 +258,19 @@ fn drive_is_asked_before_the_only_copy_goes() {
 }
 
 #[test]
+fn what_is_left_out_is_not_told_about() {
+    both(|desk, _| {
+        let films = desk.cloud.folder(MINE, "Films");
+        let one = desk.cloud.file(&films, "one.mov", b"one");
+        even(desk);
+        let about = desk.engine().about(std::slice::from_ref(&one));
+        assert_eq!(about[0].amount.here.files, 1);
+        desk.engine().leave_out(&films).unwrap();
+        assert_eq!(desk.engine().about(&[one, films]), []);
+    });
+}
+
+#[test]
 fn the_nearest_choice_counts() {
     both(|desk, name| {
         let films = desk.cloud.folder(MINE, "Films");
@@ -289,6 +302,10 @@ fn the_nearest_choice_counts() {
         let top = desk.engine().inside(MINE);
         assert_eq!((top[0].amount.here.files, top[0].amount.away.files), (1, 2));
         assert_eq!(desk.engine().inside(TOP).len(), 0);
+        // The same from a list that is no folder, without what is not kept here.
+        let mut about = desk.engine().about(&[one.clone(), films.clone(), "elsewhere".into()]);
+        about.sort_by(|a, b| a.name.cmp(&b.name));
+        assert_eq!(about, [top[0].clone(), inside[0].clone()]);
 
         // One answer for the whole of it replaces those inside.
         desk.engine().choose(&films, Choice::Kept).unwrap();

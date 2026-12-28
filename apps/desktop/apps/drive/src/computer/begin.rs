@@ -1,11 +1,11 @@
 //! Beginning: where the folder is, what is synced, and whether its files are here at once or come when they are opened.
 
-use crate::{
+use super::{
     choose::{Choose, Chosen, whole},
     folder::Folder,
     on::folder_tile,
     trouble::unfit,
-    view::{SyncFolder, WIDTH, pick},
+    view::{At, SyncFolder, WIDTH, pick},
 };
 use gpui::{App, Context, Entity, FontWeight, SharedString, Styled, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
@@ -131,7 +131,7 @@ impl SyncFolder {
         match unfit {
             None => {
                 self.begin = None;
-                cx.emit(crate::Begun);
+                cx.emit(super::Begun);
             }
             Some(unfit) => {
                 if let Some(begin) = &mut self.begin {
@@ -199,19 +199,19 @@ impl SyncFolder {
                 ("count", much.files.into()),
                 ("size", size(much.bytes as i64).into()),
             ];
-            let much = (much.files > 0).then(|| cx.text_with("sync.choose.brings", &given));
+            let much = (much.files > 0).then(|| cx.text_with("drive.sync.choose.brings", &given));
             (cx.text(id), much.unwrap_or_default())
         };
         let down = match choice {
-            Choice::Kept => "sync.first.down",
-            Choice::Fetched => "sync.stand.never",
+            Choice::Kept => "drive.sync.first.down",
+            Choice::Fetched => "drive.sync.stand.never",
         };
         let lines = vec![
-            line("sync.first.alike", first.alike),
-            line("sync.first.differ", first.differ),
-            line("sync.first.up", first.up),
+            line("drive.sync.first.alike", first.alike),
+            line("drive.sync.first.differ", first.differ),
+            line("drive.sync.first.up", first.up),
             line(down, first.down),
-            line("sync.first.outside", first.outside),
+            line("drive.sync.first.outside", first.outside),
         ];
         div()
             .relative()
@@ -223,6 +223,7 @@ impl SyncFolder {
     pub(crate) fn begin_part(&self, begin: &Begin, cx: &mut Context<Self>) -> gpui::Div {
         column()
             .gap(px(16.))
+            // Drive's own head says the title there.
             .child(
                 row()
                     .gap(px(12.))
@@ -233,29 +234,34 @@ impl SyncFolder {
                             .flex_1()
                             .min_w_0()
                             .gap(px(2.))
-                            .child(
-                                div()
-                                    .text_size(px(20.))
-                                    .line_height(px(28.))
-                                    .font_weight(FontWeight::BOLD)
-                                    .child(cx.text("sync.begin.title")),
-                            )
+                            .when(self.at != At::Drive, |words| {
+                                words.child(
+                                    div()
+                                        .text_size(px(20.))
+                                        .line_height(px(28.))
+                                        .font_weight(FontWeight::BOLD)
+                                        .child(cx.text("drive.sync.begin.title")),
+                                )
+                            })
                             .child(
                                 div()
                                     .text_color(cx.paint().on_surface_variant)
-                                    .child(cx.text("sync.begin.lead")),
+                                    .child(cx.text("drive.sync.begin.lead")),
                             ),
                     ),
             )
             .child(self.draw_where(begin, cx))
-            .child(block(cx.text("sync.begin.what"), None, vec![], cx).child(begin.choose.clone()))
+            .child(
+                block(cx.text("drive.sync.begin.what"), None, vec![], cx)
+                    .child(begin.choose.clone()),
+            )
             .child(self.draw_how(begin, cx))
     }
 
     /// The folder on this computer, and why it cannot be the one.
     fn draw_where(&self, begin: &Begin, cx: &mut Context<Self>) -> gpui::Div {
         let change = small_button("place")
-            .worded(cx.text("sync.begin.change"))
+            .worded(cx.text("drive.sync.begin.change"))
             .on_click(cx.listener(|this, _, window, cx| this.place(window, cx)))
             .named("place");
         let unfit = begin.unfit.as_ref().map(|why| {
@@ -283,7 +289,7 @@ impl SyncFolder {
                             .child(
                                 div()
                                     .font_weight(ows_ui::MEDIUM)
-                                    .child(cx.text("sync.begin.where")),
+                                    .child(cx.text("drive.sync.begin.where")),
                             )
                             .child(quiet_cut(short(&begin.folder), cx)),
                     )
@@ -298,17 +304,22 @@ impl SyncFolder {
         let stands = self.folder.read(cx).means.files.may_stand(&begin.folder);
         // Where the system has nothing of its own that stands for a file, a small one does, whose name says so.
         let fetched = if stands {
-            "sync.choice.fetched.lead"
+            "drive.sync.choice.fetched.lead"
         } else {
-            "sync.choice.fetched.small"
+            "drive.sync.choice.fetched.small"
         };
         let choices = [
-            (Choice::Fetched, "fetched", "sync.choice.fetched", fetched),
+            (
+                Choice::Fetched,
+                "fetched",
+                "drive.sync.choice.fetched",
+                fetched,
+            ),
             (
                 Choice::Kept,
                 "kept",
-                "sync.choice.kept",
-                "sync.choice.kept.lead",
+                "drive.sync.choice.kept",
+                "drive.sync.choice.kept.lead",
             ),
         ];
         let at = choices
@@ -331,8 +342,8 @@ impl SyncFolder {
                 cx.notify();
             }));
         block(
-            cx.text("sync.choice"),
-            Some(cx.text("sync.choice.lead")),
+            cx.text("drive.sync.choice"),
+            Some(cx.text("drive.sync.choice.lead")),
             vec![],
             cx,
         )
@@ -344,7 +355,7 @@ impl SyncFolder {
         let paint = cx.paint();
         let none = begin.chosen(cx).places.is_empty();
         let said = if none {
-            Some((cx.text("sync.begin.none"), false))
+            Some((cx.text("drive.sync.begin.none"), false))
         } else {
             whole(begin.choose.read(cx), begin.needs(), cx)
         };
@@ -357,9 +368,9 @@ impl SyncFolder {
         // A folder with files in it is taken only once the person read what will happen to them.
         let merge = matches!(begin.unfit, Some(Unfit::NotEmpty));
         let words = if merge {
-            "sync.begin.anyway"
+            "drive.sync.begin.anyway"
         } else {
-            "sync.begin"
+            "drive.sync.begin"
         };
         let start = small_button("begin")
             .primary()

@@ -1,6 +1,6 @@
 //! Choosing which folders of Drive are kept on this computer: a tree of them, each with what it brings along.
 
-use crate::on::folder_icon;
+use super::on::folder_icon;
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
@@ -237,7 +237,7 @@ impl Choose {
 
     fn read(&mut self, cx: &mut Context<Self>) {
         self.trees = Loaded::Waiting;
-        let (remote, my_files) = (self.remote.clone(), cx.text("sync.myFiles"));
+        let (remote, my_files) = (self.remote.clone(), cx.text("drive.sync.myFiles"));
         let read = move || -> Answer<Trees> { Ok(Trees::grow(remote.list()?, &my_files)) };
         let answer = aside(read);
         cx.spawn(async move |this, cx| {
@@ -297,9 +297,9 @@ impl Choose {
                     fold.role(Role::Button)
                         .aria_label(cx.text_with(
                             if open {
-                                "sync.choose.close"
+                                "drive.sync.choose.close"
                             } else {
-                                "sync.choose.open"
+                                "drive.sync.choose.open"
                             },
                             &[("name", branch.name.as_str().into())],
                         ))
@@ -323,7 +323,7 @@ impl Choose {
             brings => brings,
         };
         let brings = cx.text_with(
-            "sync.choose.brings",
+            "drive.sync.choose.brings",
             &[("count", files.into()), ("size", size(bytes as i64).into())],
         );
         let id = branch.id.clone();
@@ -392,7 +392,7 @@ impl Render for Choose {
             self.rows(branch, 0, false, &mut rows, cx);
         }
         if !trees.shared.is_empty() {
-            let shared = quiet(cx.text("sync.choose.shared"), cx);
+            let shared = quiet(cx.text("drive.sync.choose.shared"), cx);
             rows.push(shared.pt(px(12.)).pb(px(4.)).pl(px(4.)).into_any_element());
         }
         for branch in &trees.shared {
@@ -419,9 +419,9 @@ pub fn whole(choose: &Choose, room: Option<u64>, cx: &App) -> Option<(SharedStri
         ("room", size(room.unwrap_or_default() as i64).into()),
     ];
     let text = match room {
-        None => "sync.choose.whole",
-        Some(_) if fits => "sync.choose.fits",
-        Some(_) => "sync.choose.tooMuch",
+        None => "drive.sync.choose.whole",
+        Some(_) if fits => "drive.sync.choose.fits",
+        Some(_) => "drive.sync.choose.tooMuch",
     };
     Some((cx.text_with(text, &given), fits))
 }

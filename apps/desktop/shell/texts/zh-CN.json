@@ -38,6 +38,7 @@
   "shell.computer.keep": "关闭窗口后继续运行",
   "shell.computer.keep.lead.mac": "你仍会收到通知。要退出，请使用 Open Workspace 菜单。",
   "shell.computer.keep.lead.other": "窗口会收到任务栏，你仍会收到通知。按 Ctrl+Q 退出 Open Workspace。",
+  "shell.computer.keep.lead.sign": "同步会继续，你仍会收到通知。点时钟旁的云朵图标，可以再打开或退出 Open Workspace。",
   "shell.computer.refused": "这台电脑没有允许此操作：{reason}",
   "shell.computer.start": "开机时启动",
   "shell.computer.start.lead": "登录这台电脑后，Open Workspace 在后台启动。",

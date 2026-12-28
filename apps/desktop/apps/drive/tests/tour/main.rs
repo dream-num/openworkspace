@@ -15,6 +15,9 @@ use std::{
 mod acting;
 mod details;
 mod drives;
+mod here;
+mod import;
+mod media;
 mod places;
 mod preview;
 mod search;
@@ -173,7 +176,8 @@ fn folder(tour: &mut Tour, name: &str) {
     tour.keys("secondary-a");
     tour.write(name);
     tour.keys("enter");
-    tour.wait(&format!("file {name}"));
+    // What other walks left may have moved it down, where a long list does not draw it.
+    tour.bring(&format!("file {name}"));
     tour.click(&format!("file {name}"));
     tour.wait("step files");
     tour.wait("empty");
@@ -181,24 +185,35 @@ fn folder(tour: &mut Tour, name: &str) {
 
 /// Chooses this file alone by the box before its name. A click on the name opens it.
 fn choose(tour: &mut Tour, name: &str) {
-    let wanted = format!("chosen {name}");
-    while let Some(other) = other_chosen(tour, &wanted) {
-        tour.click(&other);
-        tour.wait_gone(&other);
+    let (wanted, free) = (format!("chosen {name}"), format!("choose {name}"));
+    for _ in 0..10 {
+        while let Some(other) = other_chosen(tour, &wanted) {
+            tour.click(&other);
+            tour.wait_gone(&other);
+        }
+        // One that was just sent is chosen by itself, a moment after it stands in the list.
+        sees_either(tour, |tour| tour.sees(&wanted) || tour.sees(&free));
+        tour.pass(Duration::from_millis(300));
+        if !tour.sees(&wanted) {
+            tour.click(&free);
+            // Another walk of the same person may have moved the list under the pointer.
+            sees_either(tour, |tour| {
+                tour.sees(&wanted) || other_chosen(tour, &wanted).is_some()
+            });
+        }
+        if tour.sees(&wanted) && other_chosen(tour, &wanted).is_none() {
+            return;
+        }
     }
-    // One that was just sent is chosen by itself, a moment after it stands in the list.
-    let free = format!("choose {name}");
+    panic!("{name} cannot be chosen alone");
+}
+fn sees_either(tour: &mut Tour, seen: impl Fn(&Tour) -> bool) {
     for _ in 0..200 {
-        if tour.sees(&wanted) || tour.sees(&free) {
-            break;
+        if seen(tour) {
+            return;
         }
         tour.pass(Duration::from_millis(60));
     }
-    tour.pass(Duration::from_millis(300));
-    if !tour.sees(&wanted) {
-        tour.click(&free);
-    }
-    tour.wait(&wanted);
 }
 fn other_chosen(tour: &Tour, wanted: &str) -> Option<String> {
     let mut names = tour.names().into_iter();
@@ -208,7 +223,7 @@ fn other_chosen(tour: &Tour, wanted: &str) -> Option<String> {
 /// Moves the tour's folder to the trash, and deletes it there for good.
 fn clean(tour: &mut Tour, name: &str) {
     tour.click("place files");
-    tour.wait(&format!("file {name}"));
+    tour.bring(&format!("file {name}"));
     choose(tour, name);
     tour.shot("before-trash");
     tour.click("do trash");

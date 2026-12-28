@@ -1,7 +1,7 @@
 //! What happened: the files that came and went, what was out of the ordinary, what is not synced on purpose, and how
 //! much came from computers nearby.
 
-use crate::{
+use super::{
     on::{line, there},
     trouble::what,
     view::SyncFolder,
@@ -21,7 +21,7 @@ impl SyncFolder {
         let told = self.troubles(Weight::Told, shown, cx);
         let nothing = happened
             .is_none()
-            .then(|| bare("history", cx.text("sync.happened.nothing"), cx));
+            .then(|| bare("history", cx.text("drive.sync.happened.nothing"), cx));
         column()
             .gap(px(16.))
             .children(nothing)
@@ -35,9 +35,9 @@ impl SyncFolder {
         let mut rows = self.unusual(shown, cx);
         rows.extend(shown.passed.iter().enumerate().map(|(at, one)| {
             let (icon, text) = if one.up {
-                ("arrow_upward", "sync.passed.up")
+                ("arrow_upward", "drive.sync.passed.up")
             } else {
-                ("arrow_downward", "sync.passed.down")
+                ("arrow_downward", "drive.sync.passed.down")
             };
             let lead = [
                 cx.clock().short(one.at_ms),
@@ -46,7 +46,7 @@ impl SyncFolder {
             ];
             let here = shown.folder.join(&one.path);
             let show = tiny_button(("passed", at))
-                .label(cx.text("sync.show"))
+                .label(cx.text("drive.sync.show"))
                 .on_click(move |_, _, cx| cx.reveal_path(there(&here)))
                 .into_any_element();
             let look = (icon, cx.paint().on_surface_variant);
@@ -70,7 +70,7 @@ impl SyncFolder {
             let here = shown.folder.join(&one.name);
             let show = one.what.leaves_a_file().then(|| {
                 tiny_button(("happened", at))
-                    .label(cx.text("sync.show"))
+                    .label(cx.text("drive.sync.show"))
                     .on_click(move |_, _, cx| cx.reveal_path(there(&here)))
                     .into_any_element()
             });
@@ -91,7 +91,7 @@ fn nearby(shown: &Shown, cx: &App) -> Option<Div> {
         ("came", size(came as i64).into()),
         ("gave", size(gave as i64).into()),
     ];
-    let said = quiet(cx.text_with("sync.nearby.much", &given), cx);
+    let said = quiet(cx.text_with("drive.sync.nearby.much", &given), cx);
     Some(div().relative().px(px(2.)).child(said).named("nearby much"))
 }
 

@@ -1,14 +1,14 @@
 //! The synced folder, walked through as a person, on a real folder of the test's own. Drive is a stand-in, so that
-//! everything that can go wrong does: `OWS_TOUR=… OWS_TOUR_COOKIE=… cargo test -p ows-sync-folder -- --ignored`.
+//! everything that can go wrong does: `OWS_TOUR=… OWS_TOUR_COOKIE=… cargo test -p ows-drive --test computer -- --ignored`.
 //! The engine against a workspace that runs is `sync/tests/workspace.rs`.
 
+use ows_drive::computer::{self, Folder, Means};
 use ows_shell::testing::tour;
 use ows_sync::{
     disk::Disk,
     remote::{Kept, MINE, Sort},
     testing::{Fuse, cloud::Cloud},
 };
-use ows_sync_folder::{Folder, Means};
 use ows_ui::{Language, Words, tour::Tour};
 use std::{
     fs,
@@ -29,8 +29,13 @@ impl Drop for Walk {
 }
 
 impl Walk {
+    /// Opens its place in Drive. The shared drives stand over it and may come a moment later.
+    fn opens(&mut self) {
+        self.until("the shared drives", |at| at.tour.first("drive ").is_some());
+        self.tour.click("place sync");
+    }
     fn begin(name: &str, look: &str, language: Language) -> Option<Self> {
-        let entries = vec![ows_sync_folder::entry()];
+        let entries = vec![ows_drive::entry()];
         let mut tour = tour(name, look, language, (1280., 860.), entries)?;
         let home = std::env::temp_dir().join(format!(
             "ows-{name}-{}-{}",
@@ -50,7 +55,7 @@ impl Walk {
         };
         tour.update(|_, cx| {
             cx.set_global(means);
-            ows_sync_folder::begin(cx);
+            computer::begin(cx);
         });
         Some(Self { tour, cloud, home })
     }
@@ -67,7 +72,7 @@ impl Walk {
     /// What the person's own files are called in the folder.
     fn my_files(&mut self) -> String {
         self.tour
-            .update(|_, cx| cx.text("sync.myFiles").to_string())
+            .update(|_, cx| cx.text("drive.sync.myFiles").to_string())
     }
     /// What moves takes its time from now on, or no longer, so that there is something on its way to be seen.
     fn slow(&self, is_slow: bool) {
@@ -83,6 +88,18 @@ impl Walk {
         self.tour.click(name);
         self.tour.wait(entry);
         self.tour.pass(Duration::from_millis(200));
+    }
+    /// What is set of the folder, in Drive's settings.
+    fn settings(&mut self) {
+        self.menu("menu", "settings");
+        self.tour.click("settings");
+        self.tour.wait("limit-up");
+        self.tour.pass(Duration::from_millis(400));
+    }
+    fn done(&mut self) {
+        self.tour.bring("done");
+        self.tour.click("done");
+        self.tour.wait_gone("limit-up");
     }
     /// Lets the engine's threads and the window go on until something is so.
     fn until(&mut self, what: &str, so: impl Fn(&Self) -> bool) {
@@ -107,7 +124,7 @@ impl Walk {
     fn hear(&mut self) {
         let news = self.cloud.news();
         self.tour.update(|_, cx| {
-            if let ows_sync_folder::Stands::On(sync, _) = &Folder::of(cx).read(cx).stands {
+            if let computer::Stands::On(sync, _) = &Folder::of(cx).read(cx).stands {
                 news.iter().for_each(|id| sync.changed_there(Some(id)));
             }
         });
@@ -138,11 +155,14 @@ fn walk(look: &str, language: Language) {
     let shared = at.cloud.folder("elsewhere", "Brand assets");
     at.cloud.file(&shared, "Logo.svg", b"<svg/>");
 
-    // Setting it up, in the settings.
-    at.tour.wait("app settings");
-    at.tour.click("app settings");
-    at.tour.wait("settings sync");
-    at.tour.click("settings sync");
+    // Setting it up, from Drive's settings and in its own place.
+    at.tour.wait("preferences");
+    at.tour.click("preferences");
+    at.tour.wait("set-up");
+    at.tour.pass(Duration::from_millis(400));
+    at.tour.shot("settings-off");
+    at.tour.click("set-up");
+    at.tour.wait_gone("done");
     at.tour.wait("keep Brand assets");
     at.tour.click("fold Spring campaign");
     at.tour.shot("begin");
@@ -320,7 +340,7 @@ fn walk(look: &str, language: Language) {
     at.tour.wait("state even");
 
     // How fast, and what stays out by its name.
-    at.tour.click("part settings");
+    at.settings();
     at.tour.click("limit-up");
     at.tour.wait("limit-up 1048576");
     at.tour.pass(Duration::from_millis(200));
@@ -346,6 +366,7 @@ fn walk(look: &str, language: Language) {
     // As narrow as the window gets.
     at.tour.resize(1000., 700.);
     at.tour.shot("settings-narrow");
+    at.done();
     at.tour.click("part activity");
     at.tour.bring(&format!("line {my_files}/build.log"));
     at.tour.shot("activity-narrow");
@@ -382,8 +403,7 @@ fn space(look: &str, language: Language) {
     at.cloud.file(&brand, "Guidelines.pdf", &vec![2; 5_200_000]);
 
     // One choice, and what suits this computer is chosen already.
-    at.tour.wait("card sync");
-    at.tour.click("card sync");
+    at.opens();
     at.tour.wait("keep Brand assets");
     at.tour.click("keep Brand assets");
     at.tour.shot("kept");
@@ -454,7 +474,7 @@ fn space(look: &str, language: Language) {
 
     // With the keyboard alone, from the tabs over the list.
     at.tour.click("part files");
-    at.tour.keys("tab tab tab tab");
+    at.tour.keys("tab tab tab");
     at.tour.shot("keyboard");
     at.tour.keys("enter");
     at.tour.wait("kept Minutes");
@@ -477,7 +497,7 @@ fn space(look: &str, language: Language) {
     // The small file that stands for one was opened in the system: the file comes, and is said to where it takes long.
     at.slow(true);
     at.tour
-        .update(|window, cx| ows_sync_folder::open_file(&offer, window, cx));
+        .update(|window, cx| computer::open_file(&offer, window, cx));
     at.until("the offer on its way", |at| {
         at.tour.first("moving ").is_some()
     });
@@ -513,7 +533,7 @@ fn space(look: &str, language: Language) {
     at.tour.click("part activity");
     at.tour.wait("happened");
     at.tour.shot("activity");
-    at.tour.click("part settings");
+    at.settings();
     at.tour.wait("nearby");
     at.tour.shot("nearby-off");
     at.tour.click("nearby");
@@ -521,6 +541,7 @@ fn space(look: &str, language: Language) {
     at.tour.shot("nearby-on");
     at.tour.click("nearby");
     at.tour.pass(Duration::from_millis(200));
+    at.done();
 }
 
 /// What the engine asks before it goes on.
@@ -536,19 +557,17 @@ fn answers(look: &str, language: Language) {
             format!("plan {number}").as_bytes(),
         );
     }
-    at.tour.wait("card sync");
-    at.tour.click("card sync");
+    at.opens();
     at.tour.wait("begin");
     at.tour.wait("keep Plans");
     // This organization wants no files from computers nearby, so nobody is asked about them.
     at.cloud.judge.rules.lock().unwrap().allowed = false;
     at.tour.click("begin");
     at.tour.wait("state even");
-    at.tour.click("part settings");
-    at.tour.wait("limit-up");
+    at.settings();
     at.tour.wait_gone("nearby");
     at.tour.shot("nearby-not-allowed");
-    at.tour.click("part files");
+    at.done();
     let mine = fs::read_dir(at.folder())
         .unwrap()
         .filter_map(Result::ok)

@@ -3,8 +3,8 @@
 
 use crate::updates::{State, Updates};
 use gpui::{
-    AnyElement, ClipboardItem, Context, Div, Entity, Render, SharedString, Subscription, Window,
-    div, prelude::*, px,
+    AnyElement, App, ClipboardItem, Context, Div, Entity, Global, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -27,9 +27,21 @@ use std::io;
 
 const KEEP: &str = "keepRunning";
 
-/// Whether closing the window leaves the client running. That is how every application of macOS behaves.
-pub fn keeps_running(store: &Store) -> bool {
-    store.choice(KEEP).unwrap_or(cfg!(target_os = "macos"))
+/// Something goes on without a window, such as the sync folder, and has a sign among the system's own.
+#[derive(Clone, Copy, Default)]
+pub struct GoesOn(pub bool);
+impl Global for GoesOn {}
+impl GoesOn {
+    fn now(cx: &App) -> bool {
+        cx.try_global::<Self>().is_some_and(|on| on.0)
+    }
+}
+
+/// Whether closing the window leaves the client running, where the person has not said. That is how every application of
+/// macOS behaves, and elsewhere those whose work does not end with their window.
+pub fn keeps_running(store: &Store, cx: &App) -> bool {
+    let kept = store.choice(KEEP);
+    kept.unwrap_or_else(|| cfg!(target_os = "macos") || GoesOn::now(cx))
 }
 
 /// One decision: what it is, what it means, and its control, which the tour finds by `name`.
@@ -46,6 +58,8 @@ pub(crate) fn line(
 fn keep_text(cx: &gpui::App) -> SharedString {
     cx.text(if cfg!(target_os = "macos") {
         "shell.computer.keep.lead.mac"
+    } else if GoesOn::now(cx) {
+        "shell.computer.keep.lead.sign"
     } else {
         "shell.computer.keep.lead.other"
     })
@@ -325,7 +339,7 @@ impl Render for Computer {
                 this.starts_with_it(*on, window, cx);
             }));
         let keeps = switch("keep", cx)
-            .checked(keeps_running(&store))
+            .checked(keeps_running(&store, cx))
             .accessibility_label(keep.clone())
             .on_click(cx.listener(move |_, on: &bool, _, cx| {
                 store.choose(KEEP, on);

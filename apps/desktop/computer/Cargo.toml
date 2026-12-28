@@ -23,12 +23,27 @@ serde_json.workspace = true
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
-# The notification center and the Dock, by the bindings GPUI uses there. The features leave out what needs CoreLocation.
+# The notification center, the Dock and the menu bar, by the bindings GPUI uses there. The features leave out what needs CoreLocation.
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSDockTile", "NSResponder", "objc2-core-foundation"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSDate", "NSDictionary", "NSEnumerator", "NSError", "NSObject", "NSSet", "NSString"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSApplication",
+    "NSButton",
+    "NSControl",
+    "NSDockTile",
+    "NSImage",
+    "NSMenu",
+    "NSMenuItem",
+    "NSResponder",
+    "NSStatusBar",
+    "NSStatusBarButton",
+    "NSStatusItem",
+    "NSView",
+    "objc2-core-foundation",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDate", "NSDictionary", "NSEnumerator", "NSError", "NSGeometry", "NSObject", "NSSet", "NSString"] }
 objc2-user-notifications = { version = "0.3", default-features = false, features = [
     "std",
     "bitflags",
@@ -45,28 +60,30 @@ objc2-user-notifications = { version = "0.3", default-features = false, features
     "UNUserNotificationCenter",
 ] }
 
-# The desktop's notifications over D-Bus. The client has it for the portals already.
+# The desktop's notifications and its place for signs over D-Bus. The client has it for the portals already.
 [target.'cfg(target_os = "linux")'.dependencies]
 futures-util.workspace = true
-zbus = { version = "6.9", default-features = false, features = ["default-rt", "proxy"] }
+zbus = { version = "6.9", default-features = false, features = ["default-rt", "proxy", "service"] }
 
 # A service that is pretended, at the other end of a socket.
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-zbus = { version = "6.9", default-features = false, features = ["p2p", "service"] }
+zbus = { version = "6.9", default-features = false, features = ["p2p"] }
 
 [target.'cfg(windows)'.dependencies]
-# Toasts and the taskbar, by the version GPUI uses.
+# Toasts, the taskbar and the signs beside the clock, by the version GPUI uses.
 windows = { version = "0.62", features = [
     "Data_Xml_Dom",
     "Foundation_Collections",
     "UI_Notifications",
     "Win32_Foundation",
+    "Win32_Graphics_Gdi",
     "Win32_System_Com",
+    "Win32_System_LibraryLoader",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
 windows-registry.workspace = true
-windows-sys = { version = "0.61.2", features = ["Win32_System_LibraryLoader", "Win32_System_SystemInformation"] }
+windows-sys = { version = "0.61.2", features = ["Win32_System_LibraryLoader", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
 [dev-dependencies]
 ows-client = { workspace = true, features = ["testing"] }

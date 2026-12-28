@@ -554,7 +554,7 @@ impl Drive {
                 .text_color(paint.on_surface_variant)
                 .into_any_element()
         };
-        let mut out = vec![];
+        let mut out: Vec<AnyElement> = self.sign_here(file, cx).into_iter().collect();
         if file.is_starred() {
             out.push(sign("star-fill"));
         }

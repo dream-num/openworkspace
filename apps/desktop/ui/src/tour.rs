@@ -467,6 +467,17 @@ impl Tour {
         on_the_way(self);
         self.send(PlatformInput::FileDrop(FileDropEvent::Submit { position }));
     }
+    /// Opens the second level of a menu that has this entry: goes down the menu until the entry shows.
+    pub fn open_level(&mut self, name: &str) {
+        for _ in 0..24 {
+            if self.sees(name) {
+                return;
+            }
+            self.keys("down");
+            self.pass(Duration::from_millis(60));
+        }
+        self.wait(name);
+    }
     pub fn hover(&mut self, name: &str) {
         let at = self.wait(name).center();
         self.move_to(at, None);

@@ -33,7 +33,7 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 ## DT6, the sync folder
 
 1. **The engine.** `ows-sync`: what both sides last agreed on, the rules for every combination, and each step made so that it can be broken off. Storms of random changes and breaks test it. Changed blocks only, limits, pauses, names that stay out and folders left out. DAT-17 to DAT-19.
-2. **The folder of a person.** `apps/sync`: choosing it, what is kept in it, what waits and what went wrong, two versions of a file, and what came and went, in Settings and in the first run.
+2. **The folder of a person.** `apps/drive/src/computer`: choosing it, what is kept in it, what waits and what went wrong, two versions of a file, and what came and went, in Drive under This computer, in Drive's settings and in the first run.
 3. **Files only in Drive.** Fetched when they are opened, by Cloud Files on Windows with Explorer's own signs, and by small files that say so on macOS and Linux, with emblems where GVfs keeps them.
 4. **In the Finder.** A File Provider extension and a Finder Sync extension on macOS. Needs the project's signing.
 

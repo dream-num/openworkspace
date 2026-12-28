@@ -14,6 +14,8 @@ pub enum Place {
     Starred,
     Trash,
     Storage,
+    /// What of Drive is on this computer. Only the client has it.
+    Computer,
     /// A folder or a shared drive.
     Folder(String),
     Search(Query),
@@ -68,24 +70,18 @@ pub const ROUTES: &[&str] = &[
     "folder",
     "project",
     "search",
+    "sync",
 ];
 
-/// The places in the list on the left, with their icons, in the groups and the order of the page. Their texts are
-/// `drive.page.<name>`, their addresses `#/<name>`. Those of [`OFFICE`] lead out of Drive.
-pub const PLACES: [&[(&str, &str)]; 5] = [
+/// The places in the list on the left, with their icons, in the groups and the order of the page. This computer stands
+/// under the person's own files, as in the Drive that people know. Their texts are `drive.page.<name>`, their addresses
+/// `#/<name>`. Every one of them opens in Drive: the apps of the Office have their own line among all apps.
+pub const PLACES: [&[(&str, &str)]; 4] = [
     &[
         ("home", "home"),
         ("shared-drives", "folder_special"),
         ("files", "folder_open"),
-    ],
-    &[
-        ("doc", "description"),
-        ("smartdoc", "app-smartdoc"),
-        ("sheet", "app-sheets"),
-        ("slide", "app-slides"),
-        ("base", "app-tables"),
-        ("board", "app-whiteboard"),
-        ("pdf", "picture_as_pdf"),
+        ("sync", "computer"),
     ],
     &[
         ("shared", "group"),
@@ -95,8 +91,6 @@ pub const PLACES: [&[(&str, &str)]; 5] = [
     &[("trash", "delete"), ("storage", "cloud")],
     &[("activity", "history")],
 ];
-/// The apps of the Office among them, each with a home of its own.
-pub const OFFICE: [&str; 7] = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"];
 
 impl Place {
     /// None where a route names no place of Drive.
@@ -137,6 +131,7 @@ impl Place {
             Some("starred") => Self::Starred,
             Some("trash") => Self::Trash,
             Some("storage") => Self::Storage,
+            Some("sync") => Self::Computer,
             Some("folder") => Self::Folder(id(1)?),
             Some("project") => {
                 let also = if route.get("manage") == Some("members") {
@@ -185,6 +180,7 @@ impl Place {
             Self::Starred => "starred",
             Self::Trash => "trash",
             Self::Storage => "storage",
+            Self::Computer => "sync",
             Self::Folder(_) => "folder",
             Self::Search(_) => "search",
             Self::Preview(_) => "preview",
@@ -196,7 +192,7 @@ impl Place {
 
     /// Whether it shows files that can be sorted, filtered and chosen.
     pub fn lists_files(&self) -> bool {
-        !matches!(self, Self::Activity | Self::Preview(_))
+        !matches!(self, Self::Activity | Self::Computer | Self::Preview(_))
     }
 }
 
@@ -227,8 +223,7 @@ mod tests {
         assert_eq!(place("#/drive/share"), None);
         assert_eq!(place("#/chat"), None);
         assert_eq!(place("#/sheet"), None);
-        let own = PLACES.into_iter().flatten();
-        for (name, _) in own.filter(|(name, _)| !OFFICE.contains(name)) {
+        for (name, _) in PLACES.into_iter().flatten() {
             let place = Place::named(name);
             assert_eq!(place.name(), *name);
             assert_eq!(Place::of(&place.route()).unwrap().0, place);

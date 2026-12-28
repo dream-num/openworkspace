@@ -22,7 +22,6 @@ pub fn all() -> Vec<Entry> {
         ows_contacts::entry(),
         ows_groups::entry(),
         ows_sites::company_entry(),
-        ows_sync_folder::entry(),
         ows_projects::entry(),
         ows_approvals::entry(),
         ows_notices::entry(),

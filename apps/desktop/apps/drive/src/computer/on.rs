@@ -1,12 +1,13 @@
 //! The folder while it is synced: how things stand in one line, what is on its way, and what waits for the person.
-//! Everything else is a click away: the files (`kept`), what happened (`activity`) and what is set (`settings`).
+//! Everything else is a click away: the files (`kept`) and what happened (`activity`). What is set stands in Drive's
+//! settings (`settings`).
 
-use crate::{
+use super::{
     begin::short,
     open::PAUSED,
     settings::speed,
     trouble::{asked, resolved, stands, why},
-    view::{Part, SyncFolder},
+    view::{At, Part, SetsUp, SyncFolder},
 };
 use gpui::{
     Anchor, AnyElement, App, Context, Div, Hsla, SharedString, Window, div, prelude::*, px,
@@ -68,7 +69,6 @@ impl SyncFolder {
                     .child(match self.part {
                         Part::Files => self.files(shown, cx),
                         Part::Activity => self.activity(shown, cx),
-                        Part::Settings => self.settings(shown, cx),
                     }),
             )
     }
@@ -129,7 +129,7 @@ impl SyncFolder {
             .child(
                 small_button("open-folder")
                     .icon(glyph("folder_open"))
-                    .worded(cx.text("sync.openFolder"))
+                    .worded(cx.text("drive.sync.openFolder"))
                     .named("open-folder")
                     .on_click(move |_, _, cx| cx.open_with_system(&folder)),
             )
@@ -137,14 +137,14 @@ impl SyncFolder {
                 small_button("again")
                     .primary()
                     .icon(glyph("refresh"))
-                    .worded(cx.text("sync.tryAgain"))
+                    .worded(cx.text("drive.sync.tryAgain"))
                     .named("again")
                     .on_click(cx.listener(|this, _, _, cx| this.try_again(cx)))
                     .into_any_element()
             } else if paused {
                 small_button("resume")
                     .icon(glyph("play_arrow"))
-                    .worded(cx.text("sync.resume"))
+                    .worded(cx.text("drive.sync.resume"))
                     .named("resume")
                     .on_click(cx.listener(|this, _, window, cx| {
                         ows_ui::said::over(PAUSED, window, cx);
@@ -161,34 +161,39 @@ impl SyncFolder {
 
     fn menu(&self, cx: &mut Context<Self>) -> Div {
         let this = cx.entity();
+        let sets_up = self.at == At::Drive;
         div()
             .relative()
             .child(
-                icon_button("menu", "more_vert", cx.text("sync.menu")).dropdown_menu_with_anchor(
-                    Anchor::TopRight,
-                    move |menu, _, cx| {
+                icon_button("menu", "more_vert", cx.text("drive.sync.menu"))
+                    .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
                         let (again, moved, stop) = (this.clone(), this.clone(), this.clone());
+                        let settings = this.clone();
                         menu.item(
-                            menu_item("look-again", "refresh", cx.text("sync.lookAgain"))
+                            menu_item("look-again", "refresh", cx.text("drive.sync.lookAgain"))
                                 .on_click(move |_, _, cx| again.read(cx).try_again(cx)),
                         )
                         .item(
-                            menu_item("moved", "drive_file_move", cx.text("sync.moved")).on_click(
-                                move |_, window, cx| {
+                            menu_item("moved", "drive_file_move", cx.text("drive.sync.moved"))
+                                .on_click(move |_, window, cx| {
                                     moved.update(cx, |this, cx| this.moved(window, cx))
-                                },
-                            ),
+                                }),
                         )
+                        .when(sets_up, |menu| {
+                            let item = menu_item("settings", "settings", cx.text("drive.settings"));
+                            menu.item(item.on_click(move |_, _, cx| {
+                                settings.update(cx, |_, cx| cx.emit(SetsUp));
+                            }))
+                        })
                         .separator()
                         .item(
-                            menu_item("stop", "close", cx.text("sync.stop")).on_click(
+                            menu_item("stop", "close", cx.text("drive.sync.stop")).on_click(
                                 move |_, window, cx| {
                                     stop.update(cx, |this, cx| this.stop(window, cx))
                                 },
                             ),
                         )
-                    },
-                ),
+                    }),
             )
             .named("menu")
     }
@@ -249,7 +254,8 @@ impl SyncFolder {
                         asked.child(column().gap(px(4.)).children(some))
                     })
                     .when(more > 0, |asked| {
-                        let more = cx.text_with("sync.question.more", &[("count", more.into())]);
+                        let more =
+                            cx.text_with("drive.sync.question.more", &[("count", more.into())]);
                         asked.child(quiet(more, cx))
                     })
                     .child(
@@ -261,7 +267,7 @@ impl SyncFolder {
                                 row.child(
                                     small_button("where")
                                         .primary()
-                                        .worded(cx.text("sync.answer.moved"))
+                                        .worded(cx.text("drive.sync.answer.moved"))
                                         .named("where")
                                         .on_click(cx.listener(|this, _, window, cx| {
                                             this.moved(window, cx)
@@ -272,7 +278,7 @@ impl SyncFolder {
                             .when(gone, |row| {
                                 row.child(
                                     small_button("again")
-                                        .worded(cx.text("sync.tryAgain"))
+                                        .worded(cx.text("drive.sync.tryAgain"))
                                         .named("again")
                                         .on_click(cx.listener(|this, _, _, cx| this.try_again(cx))),
                                 )
@@ -288,9 +294,9 @@ impl SyncFolder {
             .gap(px(12.))
             .children(moving.iter().enumerate().map(|(at, one)| {
                 let said = if one.up {
-                    "sync.moving.up"
+                    "drive.sync.moving.up"
                 } else {
-                    "sync.moving.down"
+                    "drive.sync.moving.down"
                 };
                 let label = cx.text_with(said, &[("name", one.name.as_str().into())]);
                 let of = [
@@ -312,7 +318,9 @@ impl SyncFolder {
                                     .truncate()
                                     .child(ows_ui::cut::cut(label.clone())),
                             )
-                            .child(quiet(cx.text_with("sync.moving.of", &of), cx).flex_none()),
+                            .child(
+                                quiet(cx.text_with("drive.sync.moving.of", &of), cx).flex_none(),
+                            ),
                     )
                     .child(
                         Progress::new(("moving", at))
@@ -353,7 +361,7 @@ impl SyncFolder {
         // Lists stand beside each other here, and a button in a line is told by what is around it.
         let rows = div().id(list).child(lines(rows.collect(), cx));
         column().child(rows).when(!all, |rows| {
-            let more = cx.text_with("sync.more", &[("count", more.into())]);
+            let more = cx.text_with("drive.sync.more", &[("count", more.into())]);
             rows.child(
                 row().pt(px(8.)).pb(px(4.)).child(
                     small_button(SharedString::from(format!("all {list}")))
@@ -376,7 +384,7 @@ impl SyncFolder {
         let mut rows: Vec<_> = conflicts.collect();
         rows.extend(self.taken_out(&shown.status.taken_out, cx));
         rows.extend(self.trouble_rows(Weight::Attention, shown, cx));
-        self.few("needs", cx.text("sync.troubles"), rows, cx)
+        self.few("needs", cx.text("drive.sync.troubles"), rows, cx)
     }
 
     pub(crate) fn troubles(
@@ -386,7 +394,7 @@ impl SyncFolder {
         cx: &mut Context<Self>,
     ) -> Option<Div> {
         let rows = self.trouble_rows(weight, shown, cx);
-        self.few("told", cx.text("sync.troubles.told"), rows, cx)
+        self.few("told", cx.text("drive.sync.troubles.told"), rows, cx)
     }
     fn trouble_rows(&self, weight: Weight, shown: &Shown, cx: &App) -> Vec<AnyElement> {
         let paint = cx.paint();
@@ -408,7 +416,8 @@ impl SyncFolder {
     fn show(&self, trouble: &Trouble, shown: &Shown, id: &str, cx: &App) -> Option<AnyElement> {
         let here = trouble.here.as_ref().map(|path| shown.folder.join(path));
         let there = trouble.id.clone();
-        let button = tiny_button(SharedString::from(id.to_owned())).label(cx.text("sync.show"));
+        let button =
+            tiny_button(SharedString::from(id.to_owned())).label(cx.text("drive.sync.show"));
         let button = match (here, there) {
             (Some(path), _) => button.on_click(move |_, _, cx| cx.reveal_path(&path)),
             (None, Some(id)) => button
@@ -426,11 +435,11 @@ impl SyncFolder {
     fn taken_out(&self, all: &[TakenOut], cx: &mut Context<Self>) -> Option<AnyElement> {
         let first = all.first()?;
         let given = [("others", (all.len() - 1).into())];
-        let said = cx.text_with("sync.takenOut", &given);
+        let said = cx.text_with("drive.sync.takenOut", &given);
         let look = ("link", cx.paint().warning);
         let answers = [
-            (false, "keep there", "sync.takenOut.keep"),
-            (true, "bin there", "sync.answer.toTrash"),
+            (false, "keep there", "drive.sync.takenOut.keep"),
+            (true, "bin there", "drive.sync.answer.toTrash"),
         ];
         let answers = answers.map(|(to_bin, name, text)| {
             small_button(name)
@@ -456,7 +465,7 @@ impl SyncFolder {
     ) -> AnyElement {
         let copy = shown.folder.join(&conflict.copy);
         let show = tiny_button(("conflict", at))
-            .label(cx.text("sync.show"))
+            .label(cx.text("drive.sync.show"))
             .on_click(move |_, _, cx| cx.reveal_path(&copy))
             .into_any_element();
         let name = conflict.copy.rsplit('/').next().unwrap_or(&conflict.copy);
@@ -464,12 +473,12 @@ impl SyncFolder {
             ("time", cx.clock().short(conflict.at_ms).into()),
             ("name", name.into()),
         ];
-        let said = cx.text_with("sync.conflict.lead", &given);
+        let said = cx.text_with("drive.sync.conflict.lead", &given);
         let look = ("call_split", cx.paint().warning);
         let answers = [
-            (Keep::Mine, "mine", "sync.conflict.mine"),
-            (Keep::Theirs, "theirs", "sync.conflict.theirs"),
-            (Keep::Both, "both", "sync.conflict.both"),
+            (Keep::Mine, "mine", "drive.sync.conflict.mine"),
+            (Keep::Theirs, "theirs", "drive.sync.conflict.theirs"),
+            (Keep::Both, "both", "drive.sync.conflict.both"),
         ];
         let answers = answers.map(|(keep, name, text)| {
             let copy = conflict.copy.clone();
@@ -588,15 +597,15 @@ fn progress(shown: &Shown, cx: &App) -> Option<SharedString> {
             ("minutes", ((minutes % 60) as i64).into()),
         ];
         let text = match minutes {
-            0 | 1 => "sync.left.moment",
-            2..60 => "sync.left.minutes",
-            _ => "sync.left.hours",
+            0 | 1 => "drive.sync.left.moment",
+            2..60 => "drive.sync.left.minutes",
+            _ => "drive.sync.left.hours",
         };
         cx.text_with(text, &given).to_string()
     });
     let said = [
-        much(left.up, "sync.left.up"),
-        much(left.down, "sync.left.down"),
+        much(left.up, "drive.sync.left.up"),
+        much(left.down, "drive.sync.left.down"),
         (shown.speed > 0).then(|| speed(shown.speed, cx).to_string()),
         time,
     ];

@@ -1,6 +1,9 @@
 //! The synced folder of whoever is signed in. It lives as long as the workspace is open, whatever is on the screen.
 
-use crate::{choose::Chosen, view::SyncFolder};
+use super::{
+    choose::Chosen,
+    view::{At, SyncFolder},
+};
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{App, AppContext, Context, Entity, Global, Subscription};
@@ -18,7 +21,7 @@ use ows_sync::{
     run::{Setting, Shown, Sync},
 };
 use ows_ui::{
-    Loaded, News, SettingsPart, Words as _, Workspace,
+    Loaded, News, Words as _, Workspace,
     setup::{self, Place, SetupPart},
     work::apart,
 };
@@ -90,28 +93,20 @@ pub struct Folder {
 struct Current(Entity<Folder>);
 impl Global for Current {}
 
-/// Goes on with the synced folder of whoever signs in, and ends it when they leave, and adds the settings' page and the line of
-/// the page for a new computer. The client calls it once, when it starts.
+/// Goes on with the synced folder of whoever signs in, and ends it when they leave, and adds the line of the page for a
+/// new computer. The client calls it once, when it starts.
 pub fn begin(cx: &mut App) {
-    let part = SettingsPart {
-        id: "sync",
-        name: "sync.name",
-        icon: "cloud_sync",
-        module: "drive",
-        view: |window, cx| cx.new(|cx| SyncFolder::new(window, cx)).into(),
-    };
-    part.add(cx);
     SetupPart {
         id: "sync",
-        name: "sync.name",
-        lead: "sync.setup.lead",
+        name: "drive.sync.name",
+        lead: "drive.sync.setup.lead",
         icon: "cloud_sync",
         module: "drive",
         stands: |cx| match Folder::of(cx).read(cx).stands {
             Stands::On(..) | Stands::Failed(_) => setup::Stands::Done,
             _ => setup::Stands::Waiting,
         },
-        place: Place::Here(|window, cx| cx.new(|cx| SyncFolder::new(window, cx)).into()),
+        place: Place::Here(|_, cx| cx.new(|cx| SyncFolder::new(At::FirstRun, cx)).into()),
     }
     .add(cx);
     cx.observe_global::<Workspace>(|cx| match Workspace::try_of(cx) {
@@ -122,6 +117,9 @@ pub fn begin(cx: &mut App) {
         None => {}
     })
     .detach();
+    if Workspace::try_of(cx).is_some() {
+        Folder::of(cx);
+    }
 }
 
 impl Folder {
@@ -136,6 +134,11 @@ impl Folder {
         let folder = cx.new(|cx| Self::new(account, cx));
         cx.set_global(Current(folder.clone()));
         folder
+    }
+
+    /// The same where the client began it. A walk through another app has none.
+    pub fn current(cx: &App) -> Option<Entity<Self>> {
+        cx.try_global::<Current>().map(|Current(it)| it.clone())
     }
 
     fn new(account: String, cx: &mut Context<Self>) -> Self {
@@ -189,9 +192,9 @@ impl Folder {
             remote: self.means.remote.clone(),
             data: self.means.data.clone(),
             words: Words {
-                my_files: cx.text("sync.myFiles").to_string(),
-                conflict: words("sync.copy.conflict"),
-                copy: words("sync.copy.own"),
+                my_files: cx.text("drive.sync.myFiles").to_string(),
+                conflict: words("drive.sync.copy.conflict"),
+                copy: words("drive.sync.copy.own"),
             },
         }
     }

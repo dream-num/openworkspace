@@ -20,6 +20,7 @@ mod shell;
 pub mod testing;
 pub mod updates;
 
+pub use computer::{GoesOn, keeps_running};
 pub use settings::arrived;
 pub use setup::{Offered, Setup};
 pub use shell::{Appearance, Begin, Ended, Shell};

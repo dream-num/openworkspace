@@ -241,7 +241,7 @@ pub fn list(asked: &Asked) -> Listing {
             order(&mut files, asked.sort, Some(query));
             return plain(files);
         }
-        Place::Activity | Place::Preview(_) => vec![],
+        Place::Activity | Place::Computer | Place::Preview(_) => vec![],
     };
     let mut files = files;
     order(&mut files, asked.sort, None);

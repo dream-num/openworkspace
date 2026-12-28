@@ -440,28 +440,87 @@ impl Engine {
             !entry.trashed && entry.parent.as_deref() == Some(folder) && !is_out(&entry.id)
         });
         let mut inside: Vec<Inside> = inside
-            .map(|entry| {
-                let (own, choice) = self.wishes().choice(&entry.id);
-                Inside {
-                    is_own: own == Some(entry.id.as_str()),
-                    choice,
-                    id: entry.id.clone(),
-                    name: entry.name.clone(),
-                    is_folder: entry.sort == Sort::Folder,
-                    document: match &entry.sort {
-                        Sort::Document(kind) => Some(kind.clone()),
-                        _ => None,
-                    },
-                    amount: amounts.get(entry.id.as_str()).copied().unwrap_or_default(),
-                    is_missing: !known.contains_key(&entry.id),
-                }
-            })
+            .map(|entry| self.told(entry, amounts.get(entry.id.as_str())))
             .collect();
         inside.sort_by(|one, other| {
             let key = |inside: &Inside| (!inside.is_folder, inside.name.to_lowercase());
             key(one).cmp(&key(other)).then(one.id.cmp(&other.id))
         });
         inside
+    }
+
+    /// The same about these entries, wherever each of them is. What is not in the folder is not in the answer.
+    pub fn about(&self, ids: &[Id]) -> Vec<Inside> {
+        let known = self.known.entries();
+        let is_kept = |id: &str| {
+            let mut at = id;
+            for _ in 0..=self.all.len() {
+                if self.without().iter().any(|out| out == at) {
+                    return false;
+                }
+                if self.places.iter().any(|place| place == at) {
+                    return true;
+                }
+                match self.all.get(at).and_then(|entry| entry.parent.as_deref()) {
+                    Some(above) => at = above,
+                    None => return false,
+                }
+            }
+            false
+        };
+        let mut amounts: HashMap<&str, Amount> = ids
+            .iter()
+            .filter(|id| is_kept(id))
+            .map(|id| (id.as_str(), Amount::default()))
+            .collect();
+        for entry in known
+            .values()
+            .filter(|entry| entry.sort == known::Kind::File)
+        {
+            let mut at = entry;
+            for _ in 0..=known.len() {
+                if let Some(amount) = amounts.get_mut(at.id.as_str()) {
+                    amount.count(entry, &self.all);
+                }
+                let Some(above) = known.get(&at.parent) else {
+                    break;
+                };
+                at = above;
+            }
+        }
+        for (id, size) in self.still_comes() {
+            let mut at = id;
+            for _ in 0..=self.all.len() {
+                if let Some(amount) = amounts.get_mut(at.as_str()) {
+                    amount.coming.add(*size);
+                }
+                match self.all.get(at).and_then(|entry| entry.parent.as_ref()) {
+                    Some(above) => at = above,
+                    None => break,
+                }
+            }
+        }
+        let there = amounts.iter().filter_map(|(id, amount)| {
+            let entry = self.all.get(*id).filter(|entry| !entry.trashed)?;
+            Some(self.told(entry, Some(amount)))
+        });
+        there.collect()
+    }
+    fn told(&self, entry: &Entry, amount: Option<&Amount>) -> Inside {
+        let (own, choice) = self.wishes().choice(&entry.id);
+        Inside {
+            is_own: own == Some(entry.id.as_str()),
+            choice,
+            id: entry.id.clone(),
+            name: entry.name.clone(),
+            is_folder: entry.sort == Sort::Folder,
+            document: match &entry.sort {
+                Sort::Document(kind) => Some(kind.clone()),
+                _ => None,
+            },
+            amount: amount.copied().unwrap_or_default(),
+            is_missing: !self.known.entries().contains_key(&entry.id),
+        }
     }
 
     // What the person says in the system's own windows.

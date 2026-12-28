@@ -295,7 +295,7 @@ impl Activity {
             }));
         let mark = icon_button(
             SharedString::from(format!("mark {}", notice.id)),
-            if new { "check" } else { "mail" },
+            if new { "check" } else { "mark_chat_unread" },
             cx.text(if new {
                 "drive.activity.markRead"
             } else {

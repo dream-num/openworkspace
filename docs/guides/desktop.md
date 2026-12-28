@@ -22,13 +22,15 @@ The client brings the `ows` command with it. In the client, Settings › This co
 
 ## Drive in a folder of your computer
 
-"Sync folder" keeps the Drive folders you choose as ordinary files on your computer. You are offered it when you set the client up, and find it later among your apps. It says how many files and how much room your choice takes before you press "Start syncing".
+The client keeps the Drive folders you choose as ordinary files on your computer. You are offered it when you set the client up, and find it later in Drive under "This computer". It says how many files and how much room your choice takes before you press "Start syncing". In Drive's lists a sign at each file says whether it is on this computer, and the file's menu changes that.
+
+While a folder is synced, the client shows a small sign beside the system's clock: whether all is up to date, something is on its way, or something needs you. From there you open the folder, pause, or quit. On Windows and Linux the client then goes on when you close its window, so that your files stay in step. Settings › This computer turns that off.
 
 - **When files are downloaded** is asked once: now, so that they open without a connection, or when you open them, which saves space. You can change it for each file and folder. On Windows such files stand in Explorer like any other, with "Always keep on this device" and "Free up space" in its menu. A large one opens once all of it is here. On macOS and Linux a small file, such as `Report.pdf.indrive`, stands for one that is only in Drive: open it, and the file comes and opens.
-- **When both sides change a file** you keep both. Drive's version has the name, yours is a copy beside it, and the sync folder lists what you can do. Files that you delete go to Drive's trash, and many at once are asked about first. What stands for a file, as `Report.pdf.indrive`, takes the file along only when it went to your computer's own trash. A file that a newer version replaced stays on your computer for 30 days, as long as all of them together take less than 2 GB.
+- **When both sides change a file** you keep both. Drive's version has the name, yours is a copy beside it, and "This computer" lists what you can do. Files that you delete go to Drive's trash, and many at once are asked about first. What stands for a file, as `Report.pdf.indrive`, takes the file along only when it went to your computer's own trash. A file that a newer version replaced stays on your computer for 30 days, as long as all of them together take less than 2 GB.
 - **From nearby computers**: turn on "Get files from nearby computers", and large files also come from colleagues in the same network whose computers have them, only those you both may open. An administrator can forbid this in Admin › Apps › Drive.
 
-Protected files never come to the folder. The folder's page has a pause, limits for downloads and uploads, and the names it leaves out. How files from nearby computers are kept safe: [decision 0151](../decisions/0151-files-from-nearby-computers.md).
+Protected files never come to the folder. "This computer" has a pause, and Drive's settings have the limits for downloads and uploads and the names that are left out. How files from nearby computers are kept safe: [decision 0151](../decisions/0151-files-from-nearby-computers.md).
 
 ## Agents on your computer
 

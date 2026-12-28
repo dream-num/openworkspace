@@ -1,15 +1,16 @@
 //! What the person sets once: how fast bytes may go, whether they come from computers nearby, which names stay out, and
 //! until when it rests. And where the versions are that a newer one took the place of.
 
-use crate::view::SyncFolder;
+use super::view::SyncFolder;
 use gpui::{Anchor, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
+    WindowExt,
     input::TextareaState,
     menu::{DropdownMenu, PopupMenu},
 };
 use ows_sync::{nearby::State, pace::Limits, run::Shown, versions};
 use ows_ui::{
-    Named, When, Words,
+    Named, Route, When, Words, open,
     parts::{
         Ask, Worded, area, column, glyph, holds, menu_choice, menu_item, quiet, small_button,
         switch, toast_note,
@@ -26,7 +27,7 @@ const MORNING: i8 = 9;
 
 /// A speed in the person's words.
 pub(crate) fn speed(bytes: u64, cx: &App) -> SharedString {
-    cx.text_with("sync.speed", &[("size", size(bytes as i64).into())])
+    cx.text_with("drive.sync.speed", &[("size", size(bytes as i64).into())])
 }
 
 /// The next morning on the clock the person reads, in milliseconds since 1970.
@@ -41,42 +42,56 @@ fn morning(cx: &App) -> Option<i64> {
 }
 
 impl SyncFolder {
+    /// Where nothing is synced: the way to begin.
+    pub(crate) fn set_up(&self, cx: &mut Context<Self>) -> Div {
+        let begin = small_button("set-up")
+            .worded(cx.text("drive.sync.setUp"))
+            .named("set-up")
+            .on_click(|_, window, cx| {
+                window.close_dialog(cx);
+                open(Route::of(["sync"]), window, cx);
+            });
+        let lead = Some(cx.text("drive.sync.setup.lead"));
+        let line = choice(cx.text("drive.sync.name"), lead, begin, cx);
+        group(None, vec![line.into_any_element()], cx)
+    }
+
     pub(crate) fn settings(&self, shown: &Shown, cx: &mut Context<Self>) -> Div {
         let limits = shown.limits;
         let up = self.limit("limit-up", limits.up, move |up| Limits { up, ..limits }, cx);
         let down = move |down| Limits { down, ..limits };
         let down = self.limit("limit-down", limits.down, down, cx);
         let names = small_button("ignored")
-            .worded(cx.text("sync.ignored.change"))
+            .worded(cx.text("drive.sync.ignored.change"))
             .named("ignored")
             .on_click(cx.listener(|this, _, window, cx| this.ignored(window, cx)));
         let ignored = if shown.ignored.is_empty() {
-            cx.text("sync.ignored.none")
+            cx.text("drive.sync.ignored.none")
         } else {
             shown.ignored.join(", ").into()
         };
         let old = versions::folder(&shown.folder);
         let old = small_button("replaced")
             .icon(glyph("folder_open"))
-            .worded(cx.text("sync.openFolder"))
+            .worded(cx.text("drive.sync.openFolder"))
             .named("replaced")
             .on_click(move |_, window, cx| {
                 if old.exists() {
                     cx.open_with_system(&old);
                 } else {
-                    toast_note(cx.text("sync.replaced.none"), window, cx);
+                    toast_note(cx.text("drive.sync.replaced.none"), window, cx);
                 }
             });
         let mut lines = vec![
-            choice(cx.text("sync.limit.up"), None, up, cx).into_any_element(),
-            choice(cx.text("sync.limit.down"), None, down, cx).into_any_element(),
+            choice(cx.text("drive.sync.limit.up"), None, up, cx).into_any_element(),
+            choice(cx.text("drive.sync.limit.down"), None, down, cx).into_any_element(),
         ];
         lines.extend(self.nearby(shown, cx).map(IntoElement::into_any_element));
         lines.extend([
-            choice(cx.text("sync.ignored"), Some(ignored), names, cx).into_any_element(),
+            choice(cx.text("drive.sync.ignored"), Some(ignored), names, cx).into_any_element(),
             choice(
-                cx.text("sync.replaced"),
-                Some(cx.text("sync.replaced.lead")),
+                cx.text("drive.sync.replaced"),
+                Some(cx.text("drive.sync.replaced.lead")),
                 old,
                 cx,
             )
@@ -89,10 +104,10 @@ impl SyncFolder {
     fn nearby(&self, shown: &Shown, cx: &mut Context<Self>) -> Option<Div> {
         let lead = match shown.nearby.state {
             State::NotAllowed => return None,
-            State::NoNetwork => "sync.nearby.noNetwork",
-            State::On | State::Off => "sync.nearby.lead",
+            State::NoNetwork => "drive.sync.nearby.noNetwork",
+            State::On | State::Off => "drive.sync.nearby.lead",
         };
-        let label = cx.text("sync.nearby");
+        let label = cx.text("drive.sync.nearby");
         let turn = switch("nearby", cx)
             .checked(shown.nearby.wanted)
             .accessibility_label(label.clone())
@@ -114,7 +129,7 @@ impl SyncFolder {
         cx: &mut Context<Self>,
     ) -> Div {
         let said = move |most: u64, cx: &App| match most {
-            0 => cx.text("sync.limit.none"),
+            0 => cx.text("drive.sync.limit.none"),
             most => speed(most, cx),
         };
         let this = cx.entity();
@@ -142,7 +157,7 @@ impl SyncFolder {
             return;
         };
         let before = shown.ignored.join("\n");
-        let hint = cx.text("sync.ignored.hint");
+        let hint = cx.text("drive.sync.ignored.hint");
         let field = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .auto_grow(5, 12)
@@ -153,17 +168,21 @@ impl SyncFolder {
         let body = move |_: &mut Window, cx: &mut App| {
             column()
                 .gap(px(10.))
-                .child(cx.text("sync.ignored.lead"))
+                .child(cx.text("drive.sync.ignored.lead"))
                 .child(
                     div()
                         .relative()
                         .child(area(&drawn, cx))
                         .named("ignored-names"),
                 )
-                .child(quiet(cx.text("sync.ignored.how"), cx))
+                .child(quiet(cx.text("drive.sync.ignored.how"), cx))
                 .into_any_element()
         };
-        Ask::new(cx.text("sync.ignored.title"), cx.text("sync.choose.save")).open(
+        Ask::new(
+            cx.text("drive.sync.ignored.title"),
+            cx.text("drive.sync.choose.save"),
+        )
+        .open(
             body,
             move |_, cx| {
                 let rules = field.read(cx).value();
@@ -183,16 +202,21 @@ impl SyncFolder {
         let this = cx.entity();
         let button = small_button("pause")
             .icon(glyph("pause"))
-            .worded(cx.text("sync.pause"))
+            .worded(cx.text("drive.sync.pause"))
             .dropdown_caret(true);
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
             type Until = fn(&App) -> Option<i64>;
             let lengths: [(&str, &str, &str, Until); 3] = [
-                ("pause hour", "schedule", "sync.pause.hour", |_| {
+                ("pause hour", "schedule", "drive.sync.pause.hour", |_| {
                     Some(ows_sync::run::clock() + 60 * 60 * 1000)
                 }),
-                ("pause morning", "light_mode", "sync.pause.morning", morning),
-                ("pause open", "pause", "sync.pause.open", |_| None),
+                (
+                    "pause morning",
+                    "light_mode",
+                    "drive.sync.pause.morning",
+                    morning,
+                ),
+                ("pause open", "pause", "drive.sync.pause.open", |_| None),
             ];
             lengths
                 .into_iter()

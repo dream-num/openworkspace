@@ -13,15 +13,19 @@ mod beside;
 mod cards;
 mod catalog;
 mod choosing;
+pub mod computer;
 mod content;
 mod convert;
 mod desk;
 mod details;
 mod disk;
+mod extensions;
 mod file;
 mod files;
 mod find;
 mod governance;
+mod images;
+mod import;
 mod labels;
 mod lacking;
 mod leaving;
@@ -38,6 +42,7 @@ mod place;
 mod preview;
 mod publish;
 mod query;
+mod refused;
 mod review;
 mod settings;
 mod share;
@@ -49,7 +54,9 @@ mod usage;
 use activity::Activity;
 use ask::Asking;
 use catalog::Catalog;
+use computer::{At, Folder, Here, SetsUp, SyncFolder};
 use details::{Details, Part, Told};
+use extensions::Extension;
 use file::File;
 use find::Finder;
 use gpui::{
@@ -96,6 +103,13 @@ pub fn entry() -> Entry {
         kind: Kind::FILE,
         page: page!(Drive),
     });
+    // The files of a request, as they were submitted.
+    apart::alone(Alone {
+        under: &ows_ui::review::UNDER,
+        module: "drive",
+        kind: Kind::FILE,
+        page: page!(review::place::Files),
+    });
     Entry {
         id: "drive",
         name: "drive.name",
@@ -127,6 +141,8 @@ pub struct Drive {
     overview: Option<Entity<Overview>>,
     /// The labels of the organization a file can have.
     labels: Vec<Definition>,
+    /// What this installation adds to Drive.
+    extensions: Vec<Extension>,
     listing: Listing,
     rows: files::Rows,
     /// How wide the list was when it was last drawn, for the cards of a row.
@@ -140,6 +156,10 @@ pub struct Drive {
     holding: Holding,
     /// What happened with the files, on the page of its own.
     activity: Option<Entity<Activity>>,
+    /// The sync folder, where the client has one, what of the list is in it, and its own place.
+    synced: Option<Entity<Folder>>,
+    here: Here,
+    computer: Option<Entity<SyncFolder>>,
     /// Copies of the files that are being dragged, for when they leave the window.
     leaving: leaving::Leaving,
     /// The details of a file beside the list, which follow the one that is chosen.
@@ -169,6 +189,8 @@ pub struct Drive {
     offered: Option<String>,
     /// The transfer whose file is to be chosen so.
     awaited: Option<usize>,
+    /// What comes from another tool. It goes on while its dialog is closed.
+    importing: Option<Entity<import::Import>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -194,6 +216,7 @@ impl Drive {
             finder: Finder::new(window, cx),
             overview: None,
             labels: vec![],
+            extensions: vec![],
             listing: Listing::default(),
             rows: files::Rows::default(),
             width: px(0.),
@@ -205,6 +228,9 @@ impl Drive {
             storage: Loaded::Waiting,
             holding: Holding::default(),
             activity: None,
+            synced: None,
+            here: Here::default(),
+            computer: None,
             leaving: leaving::Leaving::default(),
             details: None,
             preview: None,
@@ -218,9 +244,12 @@ impl Drive {
             drive_name: None,
             offered: None,
             awaited: None,
+            importing: None,
             _subscriptions,
         };
+        this.follow_folder(cx);
         this.read_kept(cx);
+        this.read_extensions(cx);
         this.read(cx);
         this
     }
@@ -289,13 +318,17 @@ impl Drive {
         &mut self,
         transfers: &Entity<Transfers>,
         over: &Over,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let transfers = transfers.read(cx);
         let Some(transfer) = transfers.get(over.id) else {
             return;
         };
+        if let State::Failed(error) = &transfer.state {
+            let error = error.clone();
+            return refused::offer(&error, window, cx);
+        }
         if transfer.job.way == Way::Up && transfer.state == State::Done {
             if self.awaited == Some(over.id) {
                 self.wanted = transfer.made.file.clone();
@@ -343,6 +376,7 @@ impl Drive {
                 listing
             };
             self.choice.keep(&self.listing);
+            self.look_here(cx);
         }
         self.lay_out();
         if let Some(id) = &self.wanted
@@ -523,6 +557,15 @@ impl Drive {
             let drive = cx.entity().downgrade();
             cx.new(|cx| Activity::new(drive, cx))
         });
+        self.computer = (self.place == Place::Computer).then(|| {
+            let computer = cx.new(|cx| SyncFolder::new(At::Drive, cx));
+            cx.subscribe_in(&computer, window, |this, _, _: &SetsUp, window, cx| {
+                this.open_settings(window, cx);
+            })
+            .detach();
+            computer
+        });
+        self.follow_folder(cx);
         self.look_for(cx);
         self.arrange(cx);
     }
@@ -566,6 +609,9 @@ impl Page for Drive {
     ) -> Option<(Pixels, Limits)> {
         self.stand_beside(other, cx)
     }
+    fn waiting(&self, cx: &App) -> usize {
+        self.decides(cx)
+    }
     fn title(&self, cx: &App) -> Option<SharedString> {
         let preview = self.preview.as_ref()?.read(cx);
         Some(preview.file.name.clone().into())
@@ -595,15 +641,18 @@ impl Render for Drive {
         if let Some(open) = &self.beside {
             return self.draw_beside(open, cx);
         }
-        let list = column()
-            .relative()
-            .size_full()
-            .child(self.draw_head(window, cx))
-            .child(div().flex_1().min_h_0().child(match &self.activity {
-                Some(activity) => activity.clone().into_any_element(),
-                None => self.draw_files(cx),
-            }))
-            .child(self.transfers.clone());
+        let list = column().relative().size_full();
+        let list = match self.computer.clone() {
+            // It has a head of its own, without what narrows a list of files.
+            Some(computer) => list.child(computer),
+            None => list
+                .child(self.draw_head(window, cx))
+                .child(div().flex_1().min_h_0().child(match &self.activity {
+                    Some(activity) => activity.clone().into_any_element(),
+                    None => self.draw_files(cx),
+                })),
+        };
+        let list = list.child(self.transfers.clone());
         let details = self.details.clone().map(IntoElement::into_any_element);
         let content =
             self.details_at
@@ -625,6 +674,17 @@ mod tests {
             include_str!("../texts/en.json"),
             include_str!("../texts/zh-CN.json"),
             &[
+                include_str!("computer/activity.rs"),
+                include_str!("computer/begin.rs"),
+                include_str!("computer/choose.rs"),
+                include_str!("computer/folder.rs"),
+                include_str!("computer/here.rs"),
+                include_str!("computer/kept.rs"),
+                include_str!("computer/on.rs"),
+                include_str!("computer/open.rs"),
+                include_str!("computer/settings.rs"),
+                include_str!("computer/trouble.rs"),
+                include_str!("computer/view.rs"),
                 include_str!("activity.rs"),
                 include_str!("acts.rs"),
                 include_str!("advanced.rs"),
@@ -641,9 +701,14 @@ mod tests {
                 include_str!("desk/page.rs"),
                 include_str!("details.rs"),
                 include_str!("disk.rs"),
+                include_str!("extensions.rs"),
                 include_str!("files.rs"),
                 include_str!("find.rs"),
                 include_str!("governance.rs"),
+                include_str!("images.rs"),
+                include_str!("import.rs"),
+                include_str!("import/chosen.rs"),
+                include_str!("import/report.rs"),
                 include_str!("labels.rs"),
                 include_str!("lacking.rs"),
                 include_str!("lib.rs"),
@@ -655,12 +720,17 @@ mod tests {
                 include_str!("notify.rs"),
                 include_str!("overview.rs"),
                 include_str!("pages.rs"),
+                include_str!("pages/find.rs"),
                 include_str!("panel.rs"),
                 include_str!("place.rs"),
                 include_str!("preview.rs"),
+                include_str!("preview/play.rs"),
+                include_str!("preview/zoom.rs"),
                 include_str!("publish.rs"),
+                include_str!("refused.rs"),
                 include_str!("review.rs"),
                 include_str!("review/approval.rs"),
+                include_str!("review/place.rs"),
                 include_str!("settings.rs"),
                 include_str!("share.rs"),
                 include_str!("share/adding.rs"),

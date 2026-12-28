@@ -509,10 +509,7 @@ impl Recent {
             0.
         };
         let whole = column().flex_1().min_h_0().relative().overflow_hidden();
-        let own = (file.preview.as_deref())
-            .filter(|words| words.starts_with("data:image/") && !file.is_protected());
-        let kept = file.cover().or_else(|| own.map(str::to_owned));
-        if let Some(cover) = kept.and_then(|path| picture(&path, window, cx)) {
+        if let Some(cover) = (file.cover()).and_then(|path| picture(&path, window, cx)) {
             let cover = cover
                 .absolute()
                 .top(u(above))

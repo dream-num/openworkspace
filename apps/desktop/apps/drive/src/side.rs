@@ -7,12 +7,12 @@ use crate::{
     go,
     listing::natural,
     menus,
-    place::{OFFICE, PLACES, Place},
+    place::{PLACES, Place},
 };
 use gpui::{AnyElement, Context, Div, IntoElement, SharedString, div, prelude::*, px};
 use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Words,
     parts::{
         column, glyph, row, side, side_button, side_head, side_main, side_row, side_row_button,
         symbol,
@@ -30,40 +30,18 @@ impl Drive {
                 .dropdown_menu(move |menu, window, cx| menus::new_files(menu, &view, window, cx)),
         );
         let mut entries: Vec<AnyElement> = vec![];
-        // The Office's apps are there where it is.
-        let office = Workspace::of(cx).has("office");
         let places = PLACES.into_iter().enumerate().flat_map(|(group, places)| {
             let places = places.iter().enumerate();
             places.map(move |(at, (name, icon))| (group > 0 && at == 0, *name, *icon))
         });
         for (begins, name, icon) in places {
-            if OFFICE.contains(&name) && !office {
-                continue;
-            }
             // A little room tells one group from the next.
             if begins {
                 entries.push(div().h(px(11.)).flex_none().into_any_element());
             }
-            if OFFICE.contains(&name) {
-                let app = side_row(name, false, cx)
-                    .child(symbol(icon).size(px(18.)))
-                    .child(
-                        div()
-                            .flex_1()
-                            .truncate()
-                            .child(ows_ui::cut::cut(cx.text(&format!("drive.page.{name}")))),
-                    )
-                    .on_click(move |_, window, cx| {
-                        ows_ui::open(Route::of([name]), window, cx);
-                    });
-                entries.push(app.named(format!("place {name}")).into_any_element());
-                continue;
-            }
             let place = Place::named(name);
             let open = self.is_open(&place);
-            let text = if name == "files" || name == "home" {
-                format!("drive.page.{name}")
-            } else if name == "shared-drives" {
+            let text = if name == "shared-drives" {
                 "drive.page.projects".to_owned()
             } else {
                 format!("drive.page.{name}")
@@ -71,7 +49,7 @@ impl Drive {
             let to = place.clone();
             // The open one is filled. The history has one form alone.
             let icon = match place {
-                Place::Activity => symbol(icon),
+                Place::Activity | Place::Computer => symbol(icon),
                 _ if open => symbol(&format!("{icon}-fill")),
                 _ => symbol(icon),
             };
@@ -105,6 +83,9 @@ impl Drive {
                         .named("unfold"),
                 );
             }
+            if place == Place::Computer {
+                entry = entry.children(self.sign_of_folder(cx));
+            }
             if place == Place::Mine {
                 let ground = cx.paint().side_selected;
                 entry = entry
@@ -126,12 +107,13 @@ impl Drive {
                 entries.extend(self.drives().map(|drive| self.draw_drive(drive, cx)));
             }
         }
+        entries.extend(self.draw_links(cx));
         let settings = side_button("preferences", "settings", cx.text("drive.settings"), cx)
             .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx)))
             .named("preferences");
         side(cx)
             .child(side_head(
-                cx.text("drive.name"),
+                self.brand(cx),
                 row().flex_none().gap(px(4.)).child(settings).child(new),
             ))
             .child(

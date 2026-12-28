@@ -13,14 +13,14 @@ use gpui_component::menu::{PopupMenu, PopupMenuItem};
 use ows_ui::{
     Words,
     kind::look,
-    parts::{menu_item, menu_words, symbol},
+    parts::{long_menu, menu_item, menu_words, symbol},
     share::{Action as Way, entries},
-    workspace::open_in_browser,
 };
 use std::rc::Rc;
 
 pub type Act = Rc<dyn Fn(&mut Drive, &mut Window, &mut Context<Drive>)>;
 
+#[derive(Clone)]
 pub struct Action {
     pub name: &'static str,
     pub icon: &'static str,
@@ -28,15 +28,41 @@ pub struct Action {
     pub allowed: bool,
     /// Whether it stands over the list as well, and not in the menu alone.
     pub handy: bool,
-    /// Whether a line stands before it in the menu.
-    pub apart: bool,
+    section: Section,
+    /// The second level it stands in, where that holds more than one.
+    under: Option<Under>,
     pub act: Act,
 }
 
-/// What opens into the ways to share a file.
-const SHARE: &str = "share";
+/// What stands together in the menu, with a line between one and the next.
+#[derive(Clone, Copy, PartialEq)]
+enum Section {
+    Open,
+    Work,
+    More,
+    Trash,
+}
 
-fn action(
+/// What opens into a second level, so that the first holds what is done every day.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Under {
+    Share,
+    Organize,
+    About,
+    Here,
+}
+impl Under {
+    fn look(self) -> (&'static str, &'static str) {
+        match self {
+            Under::Share => ("person_add", "drive.share"),
+            Under::Organize => ("drive_file_move", "drive.organize"),
+            Under::About => ("info", "drive.about"),
+            Under::Here => ("computer", "drive.page.sync"),
+        }
+    }
+}
+
+pub(crate) fn action(
     name: &'static str,
     icon: &'static str,
     text: SharedString,
@@ -48,12 +74,13 @@ fn action(
         text,
         allowed: true,
         handy: false,
-        apart: false,
+        section: Section::Open,
+        under: None,
         act: Rc::new(act),
     }
 }
 impl Action {
-    fn allowed(mut self, allowed: bool) -> Self {
+    pub(crate) fn allowed(mut self, allowed: bool) -> Self {
         self.allowed = allowed;
         self
     }
@@ -61,9 +88,13 @@ impl Action {
         self.handy = true;
         self
     }
-    fn apart(mut self) -> Self {
-        self.apart = true;
+    fn at(mut self, section: Section) -> Self {
+        self.section = section;
         self
+    }
+    pub(crate) fn under(mut self, under: Under) -> Self {
+        self.under = Some(under);
+        self.at(Section::More)
     }
 }
 
@@ -119,7 +150,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 move |this, window, cx| this.open_file(&opened, window, cx),
             ));
         }
-        // The head of an open one has the browser as a button.
+        // What is open has the browser as a button at its head, so the menu does not say it again.
         if !file.is_folder() && !is_open {
             let shown = file.clone();
             out.push(action(
@@ -128,15 +159,11 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 cx.text("ui.window.apart"),
                 move |this, window, cx| this.open_apart(&shown, window, cx),
             ));
-            let shown = file.clone();
-            out.push(action(
-                "browser",
-                "open_in_new",
-                cx.text("drive.openInBrowser"),
-                move |_, _, cx| crate::acts::open_in_the_browser(&shown, cx),
-            ));
         }
-        for (kind, name) in editors(&file).iter().zip(["edit-copy", "edit-other-copy"]) {
+        for (kind, name) in editors(&file, cx)
+            .iter()
+            .zip(["edit-copy", "edit-other-copy"])
+        {
             let edited = file.clone();
             out.push(
                 action(
@@ -150,18 +177,29 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 .allowed(file.capabilities.can_duplicate && file.capabilities.can_download),
             );
         }
-        if file.is_drive() {
-            let managed = file.clone();
-            out.push(
-                action(
-                    "manage",
-                    "group",
-                    cx.text("drive.teamDrives.manage"),
-                    move |this, window, cx| this.manage(&managed, window, cx),
-                )
-                .handy(),
-            );
+        if file.is_protected() {
+            let asked = file.clone();
+            out.push(action(
+                "ask-browser",
+                "lock",
+                cx.text("drive.askForThisBrowser"),
+                move |this, window, cx| this.ask_for_browser(&asked, window, cx),
+            ));
         }
+    }
+    let downloaded = all.clone();
+    out.push(
+        action(
+            "download",
+            "download",
+            cx.text("drive.download"),
+            move |this, window, cx| this.download(downloaded.clone(), window, cx),
+        )
+        .allowed(every(|file| file.capabilities.can_download))
+        .handy()
+        .at(Section::Work),
+    );
+    if let Some(file) = one.clone() {
         let renamed = file.clone();
         out.push(
             action(
@@ -171,7 +209,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 move |this, window, cx| this.rename(&renamed, window, cx),
             )
             .allowed(file.capabilities.can_edit)
-            .apart(),
+            .at(Section::Work),
         );
         if !file.is_folder() {
             let copied = file.clone();
@@ -182,62 +220,34 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                     cx.text("drive.makeACopy"),
                     move |this, window, cx| this.copy(&copied, window, cx),
                 )
-                .allowed(file.capabilities.can_duplicate),
+                .allowed(file.capabilities.can_duplicate)
+                .at(Section::Work),
+            );
+            let of_extensions = drive.acts_of_extensions(&file, cx);
+            out.extend(of_extensions.into_iter().map(|act| act.at(Section::Work)));
+        }
+        if file.is_drive() {
+            let managed = file.clone();
+            out.push(
+                action(
+                    "manage",
+                    "group",
+                    cx.text("drive.teamDrives.manage"),
+                    move |this, window, cx| this.manage(&managed, window, cx),
+                )
+                .handy()
+                .at(Section::More),
             );
         }
-        let informed = file.clone();
+        let shared = file.clone();
         out.push(
             action(
-                "info",
-                "info",
-                cx.text("drive.fileInformation"),
-                move |this, window, cx| this.inform(&informed, Part::Facts, window, cx),
-            )
-            .handy(),
-        );
-        if !file.is_folder() {
-            let reviewed = file.clone();
-            out.push(action(
-                "versions",
-                "history",
-                cx.text("drive.approvals.versionsMenu"),
-                move |this, window, cx| this.inform(&reviewed, Part::Review, window, cx),
-            ));
-            let asked = file.clone();
-            if file.capabilities.can_edit && file.source.is_none() {
-                out.push(action(
-                    "approval",
-                    "admin_panel_settings",
-                    cx.text("drive.approvals.requestAction"),
-                    move |this, window, cx| this.ask_for_approval(&asked, window, cx),
-                ));
-            }
-            if file.source.is_none() {
-                let published = file.clone();
-                out.push(action(
-                    "publish",
-                    "cloud_upload",
-                    cx.text("drive.publish.action"),
-                    move |this, window, cx| this.publish(&published, window, cx),
-                ));
-            }
-            let told = file.clone();
-            out.push(action(
-                "notify",
-                "notifications",
-                cx.text("drive.notificationSettings"),
-                move |this, window, cx| this.ask_what_to_tell(&told, window, cx),
-            ));
-        }
-        // The menu opens it into the ways to share.
-        out.push(
-            action(
-                SHARE,
+                "share",
                 "person_add",
                 cx.text("drive.share"),
-                move |this, window, cx| this.share(&file, window, cx),
+                move |this, window, cx| this.share(&shared, window, cx),
             )
-            .apart(),
+            .under(Under::Share),
         );
     }
     if !files.iter().any(File::is_drive) {
@@ -251,7 +261,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
             )
             .allowed(every(|file| file.capabilities.can_move))
             .handy()
-            .apart(),
+            .under(Under::Organize),
         );
     }
     let starred = every(File::is_starred);
@@ -272,19 +282,13 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
             }),
             move |this, window, cx| this.star(stars.clone(), !starred, window, cx),
         )
-        .handy(),
+        .handy()
+        .under(Under::Organize),
     );
-    let downloaded = all.clone();
-    out.push(
-        action(
-            "download",
-            "download",
-            cx.text("drive.download"),
-            move |this, window, cx| this.download(downloaded.clone(), window, cx),
-        )
-        .allowed(every(|file| file.capabilities.can_download))
-        .handy(),
-    );
+    if let Some(file) = one {
+        out.extend(about(&file, cx));
+    }
+    out.extend(drive.acts_here(files, cx));
     out.push(
         action(
             "trash",
@@ -294,8 +298,73 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
         )
         .allowed(every(|file| file.capabilities.can_trash))
         .handy()
-        .apart(),
+        .at(Section::Trash),
     );
+    out
+}
+
+/// Publishing, which stands with where a file is, and then what is known about it, its versions and its approvals. Only
+/// what Drive keeps itself has versions that can be approved.
+fn about(file: &File, cx: &App) -> Vec<Action> {
+    let mut out = vec![];
+    let is_ours = !file.is_folder() && file.source.is_none();
+    if is_ours {
+        let published = file.clone();
+        out.push(
+            action(
+                "publish",
+                "cloud_upload",
+                cx.text("drive.publish.action"),
+                move |this, window, cx| this.publish(&published, window, cx),
+            )
+            .under(Under::Organize),
+        );
+    }
+    let informed = file.clone();
+    let title = if file.is_folder() {
+        "drive.folderInformation"
+    } else {
+        "drive.fileInformation"
+    };
+    let mut known = vec![
+        action("info", "info", cx.text(title), move |this, window, cx| {
+            this.inform(&informed, Part::Facts, window, cx);
+        })
+        .handy(),
+    ];
+    if is_ours {
+        let reviewed = file.clone();
+        known.push(action(
+            "versions",
+            "history",
+            cx.text("drive.approvals.versionsMenu"),
+            move |this, window, cx| this.inform(&reviewed, Part::Review, window, cx),
+        ));
+        let asked = file.clone();
+        known.push(
+            action(
+                "approval",
+                "admin_panel_settings",
+                cx.text("drive.approvals.requestAction"),
+                move |this, window, cx| this.ask_for_approval(&asked, window, cx),
+            )
+            .allowed(file.capabilities.can_edit),
+        );
+    }
+    if !file.is_folder() {
+        let told = file.clone();
+        known.push(action(
+            "notify",
+            "notifications",
+            cx.text("drive.notificationSettings"),
+            move |this, window, cx| this.ask_what_to_tell(&told, window, cx),
+        ));
+    }
+    // Without approvals there is too little for a second level.
+    out.extend(known.into_iter().map(|act| match is_ours {
+        true => act.under(Under::About),
+        false => act.at(Section::More),
+    }));
     out
 }
 
@@ -328,18 +397,30 @@ pub fn on_chosen(
     on_files(menu, view, &chosen, window, cx)
 }
 
+fn second_level(
+    menu: PopupMenu,
+    under: Under,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+    entries: impl Fn(PopupMenu, &mut Context<PopupMenu>) -> PopupMenu + 'static,
+) -> PopupMenu {
+    let (icon, label) = under.look();
+    // The room that `menu_line` gives every other line of the menu.
+    let icon = symbol(icon).size(px(18.)).my(px(6.)).mr(px(6.));
+    let label = cx.text(label);
+    menu.submenu_with_icon(Some(icon), label, window, cx, move |menu, _, cx| {
+        entries(menu, cx)
+    })
+}
+
 /// The ways to share a file. Who has a shared drive are its members, so of one there is the link alone.
 fn ways_to_share(
     menu: PopupMenu,
-    action: &Action,
     file: File,
     window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
-    // The room that `menu_line` gives every other line of the menu.
-    let icon = symbol(action.icon).size(px(18.)).my(px(6.)).mr(px(6.));
-    let label = action.text.clone();
-    menu.submenu_with_icon(Some(icon), label, window, cx, move |menu, _, cx| {
+    second_level(menu, Under::Share, window, cx, move |menu, cx| {
         let named = cx.text("drive.share");
         let is_drive = file.is_drive();
         let keeps = move |way: Way| !is_drive || way == Way::Copy;
@@ -357,15 +438,26 @@ pub fn on_files(
 ) -> PopupMenu {
     let actions = actions(view.read(cx), files, cx);
     let all_allowed = actions.iter().all(|action| action.allowed);
-    let mut menu = menu.max_h(gpui::px(560.)).scrollable(true);
-    for action in &actions {
-        if action.apart {
+    let mut menu = long_menu(menu, window);
+    let mut section = None;
+    for these in actions.chunk_by(|one, next| one.under.is_some() && one.under == next.under) {
+        let first = &these[0];
+        let before = section.replace(first.section);
+        if before.is_some_and(|before| before != first.section) {
             menu = menu.separator();
         }
-        let shared = files.first().filter(|_| action.name == SHARE);
-        menu = match shared.cloned() {
-            Some(file) => ways_to_share(menu, action, file, window, cx),
-            None => menu.item(item(action, view)),
+        menu = match (first.under, files) {
+            (Some(Under::Share), [file]) => ways_to_share(menu, file.clone(), window, cx),
+            // One alone is quicker to reach where it is.
+            (Some(under), _) if these.len() > 1 => {
+                let these = these.to_vec();
+                let view = view.clone();
+                second_level(menu, under, window, cx, move |menu, _| {
+                    let items = these.iter().map(|action| item(action, &view));
+                    items.fold(menu, PopupMenu::item)
+                })
+            }
+            _ => menu.item(item(first, view)),
         };
     }
     if !all_allowed {
@@ -389,7 +481,7 @@ impl Drive {
 pub fn new_files(
     menu: PopupMenu,
     view: &Entity<Drive>,
-    _: &mut Window,
+    window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
     let drive = view.read(cx);
@@ -416,9 +508,7 @@ pub fn new_files(
     let entry = |name: &'static str, icon, id: &str, kind: &str| {
         menu_item(name, icon, cx.text(id)).disabled(!may_add || drive.refusal(kind).is_some())
     };
-    let mut menu = menu
-        .max_h(gpui::px(560.))
-        .scrollable(true)
+    let mut menu = long_menu(menu, window)
         .item(
             entry(
                 "new-folder",
@@ -457,10 +547,12 @@ pub fn new_files(
             )
             .on_click(act(Drive::choose_template)),
         )
-        .item(
-            menu_item("import", "archive", cx.text("drive.importInBrowser"))
-                .on_click(|_, _, cx| open_in_browser(&Place::Mine.route(), cx)),
-        )
+        .when(Drive::may_import(cx), |menu| {
+            menu.item(
+                menu_item("import", "archive", cx.text("drive.importFromTools"))
+                    .on_click(act(Drive::import)),
+            )
+        })
         .separator();
     for kind in &kinds {
         let (view, kind) = (view.clone(), *kind);
