@@ -110,10 +110,22 @@ pub fn reach(tour: &mut Tour, pane: &str, name: &str) {
         }
         tour.pass(Duration::from_millis(40));
     }
-    panic!("{name} does not come into view: {:?}", tour.names());
+    // Not found: this takes a picture of where it was looked for.
+    tour.wait(name);
 }
 pub fn press(tour: &mut Tour, pane: &str, name: &str) {
     reach(tour, pane, name);
+    tour.click(name);
+}
+/// Presses something in a list that is short itself and stands in a longer page. At its end the page would go on.
+pub fn press_in_short(tour: &mut Tour, pane: &str, name: &str) {
+    for _ in 0..60 {
+        if tour.sees(name) {
+            break;
+        }
+        tour.scroll(pane, 40.);
+        tour.pass(Duration::from_millis(40));
+    }
     tour.click(name);
 }
 /// Waits until a dialog stands still: it slides in.
@@ -177,6 +189,9 @@ pub fn actions(tour: &mut Tour) {
 }
 /// Lays the open project's work out in another way.
 pub fn layout(tour: &mut Tour, name: &str) {
+    if !tour.sees("open-view") {
+        reach(tour, "project progress", "open-view");
+    }
     tour.click("open-view");
     settle(tour);
     tour.click(&format!("layout {name}"));

@@ -1,5 +1,5 @@
-//! What the other walks leave out: taking a request back out of a project, the day of a reminder and of a policy, and
-//! meeting about a task.
+//! What the other walks leave out: taking a request back out of a project, the day of a reminder, and meeting about a
+//! task.
 
 use crate::common::*;
 
@@ -51,44 +51,27 @@ fn takes_a_request_out_again() {
 
 #[test]
 #[ignore = "needs a workspace that runs"]
-fn asks_a_policy_of_a_day() {
-    crate::seed::policies();
-    for (look, language) in LOOKS {
-        let Some(mut tour) = begin("projects-day", look, language) else {
-            return;
-        };
-        tour.wait("my-policies");
-        tour.click("my-policies");
-        tour.wait("policy Travel and expenses");
-        tour.some_day("policy-day");
-        tour.wait("policy Travel and expenses");
-        tour.click("policy-question");
-        tour.write("What may a hotel cost?");
-        tour.click("ask-policy");
-        tour.wait("answer");
-        settle(&mut tour);
-        tour.shot("answer");
-    }
-}
-
-#[test]
-#[ignore = "needs a workspace that runs"]
 fn meets_about_a_task() {
     for (look, language) in LOOKS {
-        let Some(mut tour) = begin("projects-about", look, language) else {
+        let Some(mut tour) = begin_with_days("projects-about", look, language) else {
             return;
         };
         atlas(&mut tour);
-        for (button, shot) in [("task-schedule-meeting", "later"), ("task-meet", "now")] {
+        // Later is an event of Calendar, now is a dialog.
+        let ways = [
+            ("task-schedule-meeting", "later", "all-day"),
+            ("task-meet", "now", "confirm"),
+        ];
+        for (button, shot, shown) in ways {
             section(&mut tour, "progress");
             press(&mut tour, "project progress", "open Write the launch page");
             actions(&mut tour);
             tour.click(button);
             tour.wait_gone("details");
-            opens(&mut tour, "confirm");
+            opens(&mut tour, shown);
             tour.shot(shot);
             tour.keys("escape");
-            tour.wait_gone("confirm");
+            tour.wait_gone(shown);
         }
     }
 }

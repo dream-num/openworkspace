@@ -1,7 +1,5 @@
 //! What a plan holds besides its tasks: milestones made on the way, connections drawn on the timeline, and the people who take part.
 
-use ows_ui::Language;
-
 use crate::common::*;
 
 /// Makes a task in the section that is open. `day` is one of the buttons that choose a day.
@@ -71,32 +69,26 @@ fn draws_a_plan() {
         settle(&mut tour);
         tour.shot("dependencies");
 
-        // The same without the timeline: the first task is found by typing and Enter, the second with the mouse.
-        let (before, after) = match language {
-            Language::Chinese => ("find 前置任务", "find 后续任务"),
-            _ => ("find Predecessor", "find Successor"),
-        };
-        tour.click(before);
-        tour.write("sign");
-        settle(&mut tour);
-        tour.keys("enter");
-        tour.click(after);
-        tour.write("nobody");
-        settle(&mut tour);
-        tour.shot("none");
-        tour.keys("cmd-a");
-        tour.write("thank");
-        settle(&mut tour);
-        tour.click("take Thank everyone");
-        settle(&mut tour);
+        // The same without the timeline.
+        for (field, task) in [
+            ("link-before", "Sign the contract"),
+            ("link-after", "Thank everyone"),
+        ] {
+            tour.click(field);
+            settle(&mut tour);
+            tour.click(&format!("choose {task}"));
+            settle(&mut tour);
+        }
         tour.shot("chosen");
         tour.click("confirm");
+        tour.wait_gone("link-before");
+        settle(&mut tour);
+        tour.click("dependencies");
         tour.wait("unlink Sign the contract Thank everyone");
         settle(&mut tour);
         tour.shot("joined");
         tour.click("unlink Sign the contract Thank everyone");
-        tour.wait_gone("unlink Sign the contract Thank everyone");
-        tour.keys("escape");
+        tour.wait_gone("link-before");
         settle(&mut tour);
         tour.click("milestone Signed");
         opens(&mut tour, "remove-milestone");

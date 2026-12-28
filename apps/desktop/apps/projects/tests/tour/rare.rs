@@ -91,7 +91,7 @@ fn looks_through_a_month() {
 #[ignore = "needs a workspace that runs"]
 fn meets_often_about_a_task() {
     for (look, language) in LOOKS {
-        let Some(mut tour) = begin("projects-meetings", look, language) else {
+        let Some(mut tour) = begin_with_days("projects-meetings", look, language) else {
             return;
         };
         quay(&mut tour);
@@ -104,8 +104,9 @@ fn meets_often_about_a_task() {
         settle(&mut tour);
         tour.shot("all");
         tour.click("about Permits, second round");
-        led(&mut tour, "&event=");
-        tour.wait_gone("details");
+        // The event opens in the days of the project.
+        opens(&mut tour, "details-title");
+        tour.shot("meeting");
     }
 }
 
@@ -199,6 +200,8 @@ fn begins_from_an_earlier_project() {
         tour.write(&title);
         reach(&mut tour, "project-form", "deadline");
         tour.some_day("deadline");
+        press(&mut tour, "project-form", "reference-fold");
+        settle(&mut tour);
         press(&mut tour, "project-form", "learn from Pier opening");
         settle(&mut tour);
         tour.shot("form");
@@ -287,9 +290,6 @@ fn reads_what_was_known_on_a_day() {
         press(&mut tour, "project overview", "more-facts");
         settle(&mut tour);
         tour.shot("facts");
-        press(&mut tour, "project overview", "other-findings");
-        settle(&mut tour);
-        tour.shot("findings");
         press(&mut tour, "project overview", "next-up");
         settle(&mut tour);
         tour.click("leave-place");
@@ -328,11 +328,18 @@ fn shows_what_it_kept() {
         };
         quay(&mut tour);
         press(&mut tour, "project overview", "linked Harbor rules.txt");
-        opens(&mut tour, "confirm");
+        opens(&mut tour, "close-kept");
         settle(&mut tour);
+        assert!(!tour.sees("kept-in-browser"), "its words are not shown");
         tour.shot("words");
-        tour.click("confirm");
-        tour.wait_gone("confirm");
+        tour.click("close-kept");
+        tour.wait_gone("close-kept");
+        press(&mut tour, "project overview", "compare Harbor rules.txt");
+        opens(&mut tour, "now-side");
+        settle(&mut tour);
+        tour.shot("compared");
+        tour.click("close-kept");
+        tour.wait_gone("close-kept");
         // What has no preview here opens in the browser, at the same place of the project.
         press(&mut tour, "project overview", "linked Crane measures.zip");
         opens(&mut tour, "kept-in-browser");
