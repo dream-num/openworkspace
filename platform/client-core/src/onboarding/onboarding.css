@@ -6,7 +6,7 @@
  * Strict invariants:
  * - 100% --ow-* semantic tokens (zero hardcoded colors, radii, fonts, or tokenised control heights).
  * - Logical CSS properties throughout (RTL-safe, verified by direction.test.ts).
- * - Every class styled here is registered in `platform/client-core/src/skin.ts` (verified by skin.test.ts).
+ * - Every class styled here is registered in `platform/client-core/src/skin.ts` (verified by __tests__/skin.spec.ts).
  */
 
 .ob-header-meta {

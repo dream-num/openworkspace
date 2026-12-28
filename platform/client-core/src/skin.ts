@@ -2,7 +2,7 @@
  * The skin's contract (U2, docs/design/interface.md, section 4). The components keep their behavior and their class
  * names; a skin is a stylesheet over those names that takes its values from the pack's tokens. These are the names a
  * skin may style, and the data attributes it may select on: a stylesheet that styles another fails the check
- * (skin.test.ts), so that a skin cannot come to depend on how a component happens to be built. A component that gives
+ * (__tests__/skin.spec.ts), so that a skin cannot come to depend on how a component happens to be built. A component that gives
  * itself a new name for a skin to style lists it here.
  *
  * The check reads the client core's stylesheets (base.css and setup/setup.css) and the stylesheets of every pack's
@@ -418,6 +418,7 @@ export const skinClasses: readonly string[] = [
   "ow-file-notif-link",
   "ow-file-notif-option",
   "ow-file-notif-option-text",
+  "ow-group",
   "ow-help-action-btn",
   "ow-help-audience-badge",
   "ow-help-back",

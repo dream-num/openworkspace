@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
-import { ProviderFailure } from "../providers/index.ts";
-import { pcmOf, wavOf } from "./audio.ts";
-import { synthesisEngineFor } from "./speak.ts";
+import { ProviderFailure } from "../../providers/index.ts";
+import { pcmOf, wavOf } from "../audio.ts";
+import { synthesisEngineFor } from "../speak.ts";
 
 test("synthesisEngineFor synthesizes Google Gemini native TTS from raw 24kHz PCM and WAV payloads", async () => {
   const rawPcm = new Uint8Array(4800); // 0.1 s of 24 kHz mono 16-bit LE PCM
@@ -210,7 +210,7 @@ test("Gemini falls back on a missing streaming route but never retries a permiss
   const stream = await engine.speakStream!(request);
   const chunks = [];
   for await (const chunk of stream.audio) chunks.push(chunk);
-  assert.deepEqual(Buffer.concat(chunks), [1, 0]);
+  assert.deepEqual(Buffer.concat(chunks), Buffer.from([1, 0]));
   assert.equal(paths.length, 2);
   assert.match(paths[1], /:generateContent$/);
   status = 403;
