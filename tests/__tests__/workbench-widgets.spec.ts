@@ -104,12 +104,16 @@ test("a to-do is finished, dated, renamed and added where it stands, and each ca
 
     await row.getByRole("button", { name: `Change the date or title of ${title}` }).click();
     await page.getByRole("menuitem", { name: "Change the title" }).click();
-    await tasks.getByRole("textbox", { name: "Title" }).fill("Check the figures again " + stamp);
-    await page.keyboard.press("Enter");
-    await expect.poll(async () => (await task()).title).toBe("Check the figures again " + stamp);
+    const renamed = "Check the figures again " + stamp;
+    const editor = tasks.getByRole("textbox", { name: "Title" });
+    await editor.fill(renamed);
+    await editor.press("Enter");
+    await expect(tasks.getByRole("link", { name: renamed })).toBeVisible();
+    expect((await task()).title).toBe(renamed);
 
-    await tasks.getByRole("textbox", { name: "Add a task" }).fill("Call the printer " + stamp);
-    await page.keyboard.press("Enter");
+    const add = tasks.getByRole("textbox", { name: "Add a task" });
+    await add.fill("Call the printer " + stamp);
+    await add.press("Enter");
     const added = tasks.getByRole("link", { name: "Call the printer " + stamp });
     await expect(added).toBeVisible();
     // Its name leads to the task itself.
@@ -467,24 +471,31 @@ test("the day's notifications are counted in their tile, which leaves on a day w
   page,
   request,
 }) => {
+  const ids: string[] = [];
+  const create = async (title: string, level: "P2" | "P3") => {
+    const notice = await capability<{ ids: string[] }>(request, "notifications.attention.create", {
+      kind: "notifications.notice",
+      title,
+      level,
+    });
+    ids.push(...notice.ids);
+    return notice.ids[0];
+  };
   await open(page, request, ["notifications.statistics", "medium"], ["calendar.agenda", "small"]);
   const statistics = tile(page, "notifications.statistics");
-  const today = await capability<{ total: number }>(request, "notifications.attention.summary");
-  if (!today.total) await expect(statistics).toBeHidden();
-  const { ids } = (await tool(request, "notifications_attention_create", {
-    kind: "notifications.notice",
-    title: "Lift out of order " + Date.now(),
-    level: "P2",
-  })) as { ids: string[] };
+  await expect(statistics).toBeAttached();
+  await expect(statistics).toBeHidden();
+  const chart = statistics.getByRole("img");
   try {
-    await expect
-      .poll(async () => (await capability<{ total: number }>(request, "notifications.attention.summary")).total)
-      .toBeGreaterThan(today.total);
-    await expect(statistics).toBeVisible({ timeout: 15_000 });
-    const { interrupted } = await capability<{ interrupted: number }>(request, "notifications.attention.summary");
-    await expect(statistics).toContainText(
-      interrupted ? /interrupted you|interruption/i : "Nothing interrupted you today",
-    );
+    await create("Lift maintenance next week", "P3");
+    await expect(chart).toHaveAccessibleName("Today by hour: 1 notification, 0 interrupted you", { timeout: 15_000 });
+    await expect(statistics).toContainText("Nothing interrupted you today");
+
+    // Count a card presentation regardless of whether the current hour allows automatic delivery.
+    const id = await create("Lift out of order", "P2");
+    await capability(request, "notifications.attention.present", { id });
+    await expect(chart).toHaveAccessibleName("Today by hour: 2 notifications, 1 interrupted you");
+    await expect(statistics).toContainText("Interrupted you once");
   } finally {
     await tool(request, "notifications_notification_remove", { ids });
   }
