@@ -6,7 +6,7 @@ mod tools;
 
 use crate::{
     bits::{small, tool},
-    goal::{Goal, requests, zone},
+    goal::{Goal, requests, zone, zone_name},
     map::{self, Bundle, Drawn, FEW, FEW_OF_TWO, Line, Map, Mode, draw_card},
     relations::{Found, Group, Tie, found, groups},
     sources::{self, Kind},
@@ -39,6 +39,8 @@ const SOME: usize = 30;
 /// filters fold.
 const BESIDE: f32 = 920.;
 const FOLDED: f32 = 760.;
+/// Up to here the graph is a list until the map is asked for.
+const SMALL: f32 = 780.;
 const DAY: i64 = 86_400_000;
 /// From this many lines on, the map says how many there are of each sort before it draws them all.
 const DENSE: usize = 48;
@@ -333,10 +335,15 @@ impl Graph {
         self.arrange(cx);
         let Some(id) = id else { return };
         let (zone, today) = (zone(cx), cx.clock().now().date());
-        let wanted = id.clone();
+        // Who does a task comes along only where it is said in which zone its days are meant.
+        let input = api::ProjectGetInput {
+            project_id: id.clone(),
+            schedule_zone: zone_name(cx),
+            ..Default::default()
+        };
         cx.work(
             move |api| {
-                let project = Arc::new(sources::record(&api, &wanted)?);
+                let project = Arc::new(api.call::<api::ProjectGet>(&input)?);
                 let during = sources::window(today, &zone, 0);
                 let rows = sources::rows(&api, &project, &Kind::ALL, &zone, during);
                 let found = found(&project, &rows, &requests(&api, &project));
@@ -501,6 +508,9 @@ impl Render for Graph {
                     .p(px(18.))
                     .border_l_1()
                     .border_color(paint.outline_variant)
+                    // Inside the round corners of the frame, whose ground is the map's.
+                    .rounded_r(px(19.))
+                    .bg(paint.surface)
                     .child(self.draw_evidence(&group, &shown, cx))
             });
             let main = if self.list {
@@ -528,13 +538,13 @@ impl Render for Graph {
                 .rounded(px(20.))
                 .border_1()
                 .border_color(paint.outline_variant)
+                .bg(paint.surface_tonal)
                 .when_some(high, |frame, high| frame.h(px(high)))
                 .child(
                     div()
                         .flex_1()
                         .min_w_0()
                         .when(high.is_some(), |field| field.h_full())
-                        .bg(paint.surface_tonal)
                         .child(main),
                 )
                 .children(evidence)
@@ -543,7 +553,12 @@ impl Render for Graph {
         let measure = measured(
             |this: &mut Self, room, cx| {
                 let now = f32::from(room.width);
-                if std::mem::replace(&mut this.room, now) != now {
+                let before = std::mem::replace(&mut this.room, now);
+                if before == 0. && now <= SMALL {
+                    this.list = true;
+                    this.arrange(cx);
+                }
+                if before != now {
                     cx.notify();
                 }
             },

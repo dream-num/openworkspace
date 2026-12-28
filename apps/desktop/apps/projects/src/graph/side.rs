@@ -359,10 +359,15 @@ pub(super) fn show(graph: Entity<Graph>, window: &mut Window, cx: &mut App) {
                 .w(px(440.))
                 .child(
                     div()
-                        .id("known")
-                        .max_h(px(room * 0.8))
-                        .overflow_y_scroll()
-                        .child(known.clone()),
+                        .relative()
+                        .child(
+                            div()
+                                .id("known")
+                                .max_h(px(room * 0.8))
+                                .overflow_y_scroll()
+                                .child(known.clone()),
+                        )
+                        .named("evidence-over"),
                 )
                 .on_close(move |_, _, cx| {
                     graph.update(cx, |graph, cx| {

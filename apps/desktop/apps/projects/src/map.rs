@@ -49,11 +49,14 @@ pub fn icon(category: &str) -> &'static str {
 }
 /// So much of one color in another.
 fn mixed(color: u32, ground: f32, part: f32) -> Hsla {
+    rgb(blend(color, ground, part)).into()
+}
+fn blend(color: u32, ground: f32, part: f32) -> u32 {
     let channel = |shift: u32| {
         let own = ((color >> shift) & 0xff) as f32;
         ((ground * (1. - part) + own * part).round() as u32) << shift
     };
-    rgb(channel(16) | channel(8) | channel(0)).into()
+    channel(16) | channel(8) | channel(0)
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -1070,8 +1073,8 @@ mod tests {
 
     #[test]
     fn a_color_is_mixed_into_the_ground() {
-        let shown = |color: Hsla| u32::from(gpui::Rgba::from(color)) >> 8;
-        assert_eq!(shown(mixed(0x000000, 245., 0.)), 0xf5f5f5);
-        assert_eq!(shown(mixed(0x123456, 245., 1.)), 0x123456);
+        assert_eq!(blend(0x000000, 245., 0.), 0xf5f5f5);
+        assert_eq!(blend(0x123456, 245., 1.), 0x123456);
+        assert_eq!(blend(0x000000, 200., 0.5), 0x646464);
     }
 }
