@@ -565,13 +565,23 @@ for (const engine of engines) {
       async () => Boolean(await ws.database.chatPlatforms.delivery(id, "1700000000000000105")),
       "paused delivery",
     );
-    await cap("chat.forwardrule.resume", { rule: rule.id, expectedVersion: paused.version });
-    gateway.event("MESSAGE_CREATE", item("1700000000000000106", "After resume"));
-    await until(async () => {
+    const resumed = await cap("chat.forwardrule.resume", { rule: rule.id, expectedVersion: paused.version });
+    // A resumed rule only accepts messages sent strictly after the change, even within one clock tick.
+    const resumedAt = resumed.rule.changedAt;
+    gateway.event("MESSAGE_CREATE", {
+      ...item("1700000000000000106", "At resume"),
+      timestamp: new Date(resumedAt).toISOString(),
+    });
+    gateway.event("MESSAGE_CREATE", {
+      ...item("1700000000000000107", "After resume"),
+      timestamp: new Date(resumedAt + 1).toISOString(),
+    });
+    const messages = await until(async () => {
       await flush();
-      return (await read()).some((m: { text: string }) => m.text === "After resume");
+      const posts = await read();
+      return posts.some((m: { text: string }) => m.text === "After resume") && posts;
     }, "the resumed pair");
-    assert.ok(!(await read()).some((m: { text: string }) => m.text === "During the pause"));
+    assert.ok(!messages.some((m: { text: string }) => m.text === "During the pause" || m.text === "At resume"));
     const off = await cap(ops.update.id, { id, privateChannelMessages: false });
     assert.equal(off.manifest.bot.privilegedIntents.messageContent, false);
     await until(async () => {
