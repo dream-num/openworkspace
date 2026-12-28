@@ -1,6 +1,6 @@
 //! Windows and Linux: WebView2 and WebKitGTK through `wry`, as children of the window. They stand in front of
-//! whatever GPUI draws, so a view is taken away while something of the client stands over its place, and it goes with
-//! the element that shows it.
+//! whatever GPUI draws, and a view goes with the element that shows it. On Windows the view leaves out what the client
+//! draws over it (`windows.rs`). On Linux it is taken away for that time.
 //!
 //! On Linux the window has to be one of X11 or XWayland. On Wayland no view can be made, and the page says so.
 
@@ -9,8 +9,10 @@ use crate::{
     page::NOTICES,
     told::{Fault, Plan, Said, Told},
 };
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result};
 use futures_channel::{mpsc::UnboundedSender, oneshot};
+#[cfg(windows)]
+use gpui::Subscription;
 use gpui::{
     AnyElement, App, AppContext, Entity, FocusHandle, Focusable, Hsla, IntoElement, ParentElement,
     RenderOnce, Rgba, Styled, Window, div,
@@ -18,7 +20,7 @@ use gpui::{
 use gpui_webview::{WebView, WebViewHandle};
 use ows_client::api::ViewCookie;
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     path::{Path, PathBuf},
     rc::Rc,
     sync::Mutex,
@@ -26,8 +28,10 @@ use std::{
 };
 use wry::{PermissionResponse, WebViewBuilder, cookie::Cookie, http::Request};
 
-/// Whether the view stands in front of what GPUI draws.
-pub(crate) const COVERS: bool = true;
+/// Whether the view stands in front of what GPUI draws, and leaves no room for it.
+pub(crate) const COVERS: bool = cfg!(not(windows));
+/// Whether a view ends with the window it is in.
+pub(crate) const ENDS_WITH_WINDOW: bool = true;
 /// Whether a page stays on the screen when loading it again fails. WebView2 puts a page about the failure in its place.
 pub(crate) const STAYS: bool = cfg!(not(windows));
 
@@ -35,12 +39,18 @@ pub(crate) struct Native {
     view: Entity<WebView>,
     handle: Held,
     tell: UnboundedSender<Told>,
+    #[cfg(windows)]
+    _keys: [Subscription; 2],
 }
 
 /// The view itself, and what holds as long as anybody here has it.
 #[derive(Clone)]
 struct Held {
     view: WebViewHandle,
+    /// How often an element began to show it. The last one of them is where it is.
+    shown: Rc<Cell<usize>>,
+    #[cfg(windows)]
+    room: Rc<crate::windows::Room>,
     #[cfg(target_os = "linux")]
     _leaves_in_time: Rc<[gpui::Subscription; 2]>,
 }
@@ -63,8 +73,12 @@ impl Native {
             let folder = std::env::temp_dir().join("open-workspace-web");
             wry::WebContext::new(Some(folder))
         };
+        // The thin bars over the content that Windows 11 has itself, as the page and the client draw theirs.
         #[cfg(windows)]
-        let builder = WebViewBuilder::new_with_web_context(&mut kept);
+        let builder = wry::WebViewBuilderExtWindows::with_scroll_bar_style(
+            WebViewBuilder::new_with_web_context(&mut kept),
+            wry::ScrollBarStyle::FluentOverlay,
+        );
         #[cfg(not(windows))]
         let builder = WebViewBuilder::new();
         let builder = builder
@@ -108,14 +122,22 @@ impl Native {
         guard(&view, plan.lock, &tell, given_text)?;
         #[cfg(target_os = "linux")]
         crate::linux::outlive_gone_windows();
+        #[cfg(windows)]
+        crate::windows::hears_focus(&view, &tell)?;
         let handle = Held {
             view: view.handle(),
+            shown: Rc::default(),
+            #[cfg(windows)]
+            room: crate::windows::Room::new(view.handle()),
             #[cfg(target_os = "linux")]
             _leaves_in_time: Rc::new(crate::linux::leaves_in_time(&view, window, cx)),
         };
         let _ = handle.raw().set_visible(false);
+        let view = cx.new(|_| view);
         let native = Self {
-            view: cx.new(|_| view),
+            #[cfg(windows)]
+            _keys: crate::windows::keyboard_follows(&view, window, cx),
+            view,
             handle,
             tell,
         };
@@ -232,9 +254,34 @@ impl Native {
         let _ = self.handle.raw().set_background_color((r, g, b, 255));
     }
 
-    /// The system makes the view in a window, and it stays in that one.
+    /// Takes the view into another window.
+    #[cfg(windows)]
+    pub fn attach(&mut self, window: &mut Window, cx: &mut App) -> Result<()> {
+        self.handle.raw().set_visible(false)?;
+        let own = crate::windows::window_handle(window)?;
+        wry::WebViewExtWindows::reparent(self.handle.raw(), own)?;
+        self._keys = crate::windows::keyboard_follows(&self.view, window, cx);
+        Ok(())
+    }
+    /// GTK makes the view in a window, and it stays in that one.
+    #[cfg(not(windows))]
     pub fn attach(&mut self, _window: &mut Window, _cx: &mut App) -> Result<()> {
-        bail!("this system's view stays in its window")
+        anyhow::bail!("this system's view stays in its window")
+    }
+    /// The client shows something else in the view's place, while the page goes on.
+    pub fn set_behind(&self, _behind: bool) {
+        #[cfg(windows)]
+        self.handle.room.set_behind(_behind);
+    }
+    /// The page took the keyboard, by a press or otherwise.
+    pub fn entered(&self, _window: &mut Window, _cx: &mut App) {
+        #[cfg(windows)]
+        crate::windows::enters(
+            &self.view.focus_handle(_cx),
+            &self.handle.room,
+            _window,
+            _cx,
+        );
     }
 
     pub fn element(&self) -> AnyElement {
@@ -252,9 +299,10 @@ impl Native {
         let _ = self.view.read(cx).focus();
     }
 
-    /// Whether the page's files stay on the computer from one start to the next: here a view has them in memory.
+    /// Whether the page's files stay on the computer from one start to the next. A view has them in memory here, and the
+    /// client's own door keeps them where there is one.
     pub fn begin(_: &str) -> bool {
-        false
+        ows_client::gate::OFFERED
     }
     /// Each view keeps its session in memory for itself, and gives it up when it goes.
     pub fn forget() {}
@@ -272,13 +320,29 @@ struct Drawn {
 impl RenderOnce for Drawn {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // The state of an element goes with the first frame that is drawn without it.
-        window.use_keyed_state("web-view-drawn", cx, |_, _| Hides(self.handle));
-        div().size_full().child(self.view)
+        let shows = |handle: Held| {
+            let this = handle.shown.get() + 1;
+            handle.shown.set(this);
+            Hides(handle, this)
+        };
+        let shown = window.use_keyed_state("web-view-drawn", cx, |_, _| shows(self.handle.clone()));
+        if shown.read(cx).1 != self.handle.shown.get() {
+            // It was elsewhere meanwhile.
+            shown.update(cx, |shown, _| *shown = shows(self.handle.clone()));
+        }
+        let place = div().size_full().relative().child(self.view);
+        #[cfg(windows)]
+        let place = place.child(self.handle.room.looks());
+        place
     }
 }
-struct Hides(Held);
+struct Hides(Held, usize);
 impl Drop for Hides {
     fn drop(&mut self) {
+        // The view is shown in another place already, or in another window.
+        if self.1 != self.0.shown.get() {
+            return;
+        }
         // X11 gives the keyboard back to the client's window by itself, once the view's is not seen any more.
         #[cfg(windows)]
         let _ = self.0.raw().focus_parent();

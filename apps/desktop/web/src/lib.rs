@@ -2,7 +2,8 @@
 //! ([`WebPage`]), and given text with a layout of its own ([`WebText`]). Both are the system's web view, locked: it
 //! goes nowhere but where it is told, and the page cannot reach the client (decision 0139, items 3 and 7).
 //!
-//! macOS is in `mac/`, and Windows and Linux are in `other.rs`. Nothing outside them knows which system it is.
+//! macOS is in `mac/`, and Windows and Linux are in `other.rs`, with what each needs besides in `windows.rs` and
+//! `linux.rs`. Nothing outside them knows which system it is.
 
 mod ahead;
 mod bar;
@@ -21,12 +22,16 @@ mod native;
 #[path = "other.rs"]
 mod native;
 mod page;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod room;
 mod send;
 mod stand;
 #[cfg(feature = "testing")]
 pub mod testing;
 mod text;
 mod told;
+#[cfg(windows)]
+mod windows;
 
 pub use ahead::{get_editors, place as editors};
 pub use frames::origins_of_site;

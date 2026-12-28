@@ -25,8 +25,8 @@ const VERSION: &str = "/workspace-api/capabilities/office.version.current";
 pub(crate) fn names_of(file: &str) -> String {
     format!("document {file} ")
 }
-/// macOS first. The other two follow when their views were tried with it.
-pub const OFFERED: bool = cfg!(target_os = "macos");
+/// Linux follows when its view was tried with it.
+pub const OFFERED: bool = cfg!(any(target_os = "macos", windows));
 const CHOICE: &str = "documents.keep";
 
 /// Whether the documents that a person opens stay on this computer, as they chose for it.

@@ -41,6 +41,8 @@ use std::{cell::RefCell, ptr::NonNull, rc::Rc};
 
 /// Whether the view stands in front of what GPUI draws. Here it does not.
 pub(crate) const COVERS: bool = false;
+/// Whether a view ends with the window it is in.
+pub(crate) const ENDS_WITH_WINDOW: bool = false;
 /// Whether a page stays on the screen when loading it again fails.
 pub(crate) const STAYS: bool = true;
 
@@ -150,6 +152,9 @@ impl Native {
         self.element = Some(element);
         Ok(())
     }
+    /// What the client shows in the view's place stands over it here, and GPUI hears of every press.
+    pub fn set_behind(&self, _behind: bool) {}
+    pub fn entered(&self, _window: &mut Window, _cx: &mut App) {}
 
     /// Loads an address of the workspace. The session is in the view's cookie store before anything is asked for, and
     /// nothing of an earlier one is.

@@ -3,11 +3,14 @@
 
 use crate::Paints;
 use gpui::{
-    Anchor, AnyView, App, AppContext, Bounds, Context, Global, InteractiveElement, Interactivity,
-    IntoElement, Pixels, Render, ScrollHandle, SharedString, StatefulInteractiveElement, Window,
-    anchored, div, point, prelude::*, px,
+    Anchor, AnyView, App, AppContext, Bounds, Context, EntityId, Global, InteractiveElement,
+    Interactivity, IntoElement, Pixels, Render, ScrollHandle, SharedString,
+    StatefulInteractiveElement, Window, WindowId, anchored, canvas, div, point, prelude::*, px,
 };
-use std::time::{Duration, Instant};
+use std::{
+    cell::Cell,
+    time::{Duration, Instant},
+};
 
 /// How far under the control it stands, and from the window's edges.
 const APART: Pixels = px(6.);
@@ -57,7 +60,11 @@ impl Tells for Interactivity {
                 cx.remove_global::<Pressed>();
             }
             let words = words(cx);
-            AnyView::from(cx.new(|_| Strip { at, words }))
+            AnyView::from(cx.new(|cx| Strip {
+                own: cx.entity_id(),
+                at,
+                words,
+            }))
         });
         self.tooltip_show_delay(Duration::from_millis(200));
     }
@@ -77,9 +84,27 @@ impl Render for Silent {
     }
 }
 
+thread_local! {
+    /// Where the strip stands that is seen now, in which window, and which one it is.
+    static SHOWN: Cell<Option<(EntityId, WindowId, Bounds<Pixels>)>> = const { Cell::new(None) };
+}
+/// Where the strip of this window stands. It keeps no press from what lies under it, so this is the way to know of it.
+pub fn shown(window: &Window) -> Option<Bounds<Pixels>> {
+    let (_, within, place) = SHOWN.get()?;
+    (within == window.window_handle().window_id()).then_some(place)
+}
+
 struct Strip {
+    own: EntityId,
     at: Bounds<Pixels>,
     words: SharedString,
+}
+impl Drop for Strip {
+    fn drop(&mut self) {
+        if SHOWN.get().is_some_and(|(shown, ..)| shown == self.own) {
+            SHOWN.set(None);
+        }
+    }
 }
 impl Render for Strip {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -87,7 +112,12 @@ impl Render for Strip {
         // Nothing wraps by itself in what the window lays out without a size: a long one gets the page's width.
         let letters = |letter: char| if letter.is_ascii() { 6.2 } else { 12. };
         let long = self.words.chars().map(letters).sum::<f32>() > 264.;
+        let own = self.own;
+        let notes = move |place, window: &mut Window, _: &mut App| {
+            SHOWN.set(Some((own, window.window_handle().window_id(), place)));
+        };
         let strip = div()
+            .relative()
             .when(long, |strip| strip.w(px(280.)))
             .px(px(8.))
             .py(px(4.))
@@ -98,7 +128,8 @@ impl Render for Strip {
             .font_weight(crate::MEDIUM)
             .text_size(px(12.))
             .line_height(px(16.))
-            .child(self.words.clone());
+            .child(self.words.clone())
+            .child(canvas(notes, |_, (), _, _| {}).absolute().inset_0());
         // It stands over the control where there is no room under it.
         let under = self.at.bottom() + APART + px(24.) + MARGIN < window.viewport_size().height;
         let (corner, from) = if under {

@@ -38,6 +38,9 @@ pub(crate) type Reply<T> = Box<dyn FnOnce(T)>;
 pub(crate) enum Told {
     /// The page draws.
     Shown,
+    /// The page took the keyboard, and only its own window hears what is pressed in it.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    Entered,
     /// Everything the page asked for at first is there.
     Done,
     Failed(Fault),

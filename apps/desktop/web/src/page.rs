@@ -6,7 +6,7 @@ use crate::{
     gate::{self, Origin},
     leave::Opened,
     lock::Lock,
-    native::{COVERS, Native, STAYS},
+    native::{COVERS, ENDS_WITH_WINDOW, Native, STAYS},
     told::{Fault, Plan, Reply, Said, Script, Told, color},
 };
 use futures_channel::{mpsc, oneshot};
@@ -168,6 +168,7 @@ pub struct WebPage {
     focus: FocusHandle,
     listens: Task<()>,
     _news: Subscription,
+    _closes: Option<Subscription>,
 }
 impl EventEmitter<Happened> for WebPage {}
 
@@ -242,6 +243,16 @@ impl WebPage {
             }
             _ => {}
         });
+        let own = cx.weak_entity();
+        let _closes = ENDS_WITH_WINDOW.then(|| {
+            cx.on_window_closed(move |cx, closed| {
+                let _ = own.update(cx, |this, _| {
+                    if this.window.window_id() == closed {
+                        (this.native, this.state) = (None, State::Ended);
+                    }
+                });
+            })
+        });
         let mut this = Self {
             route,
             places: places.iter().map(|&place| place.to_owned()).collect(),
@@ -273,6 +284,7 @@ impl WebPage {
             focus: cx.focus_handle(),
             listens: Task::ready(()),
             _news,
+            _closes,
         };
         Opened::add(cx.weak_entity(), cx);
         if this.part.until.is_none() {
@@ -654,6 +666,12 @@ impl WebPage {
                     self.take_keyboard(window, cx);
                 }
             }
+            Told::Entered => {
+                if let Some(native) = &self.native {
+                    native.entered(window, cx);
+                }
+                return;
+            }
             Told::Failed(Fault::Offline) if self.is_kept_away() => {
                 gate::fails(cx);
                 self.load(window, cx);
@@ -936,6 +954,10 @@ impl Render for WebPage {
         let paint = cx.paint();
         if COVERS {
             self.make_room(window, cx);
+        }
+        if let Some(native) = &self.native {
+            // Whoever opened the page shows what stands there until then.
+            native.set_behind(self.part.until.is_some() && !self.is_drawn());
         }
         let shown = self.state == State::Shown && !self.leaving && !self.covered;
         div()
