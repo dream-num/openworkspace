@@ -3,7 +3,7 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import type { FileSentRecord } from "@open-workspace/core/file-sending";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
-  Archive, ArrowDown, ArrowUp, Bell, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, Cloud, CloudUpload, Copy, Download,
+  Archive, ArrowDown, ArrowUp, Bell, Check, ChevronDown, ChevronRight, Clock3, Cloud, CloudUpload, Copy, Download,
   EllipsisVertical, ExternalLink, Eye, FileArchive, FileAudio, FileImage, FileUp, FileVideo, Folder, FolderInput, FolderKanban,
   FolderOpen, FolderPlus, FolderUp, HardDrive, History, House, Info, LayoutGrid, List, Menu as MenuIcon, Pencil, Plus, RestoreFromTrash, Search,
   Settings, ShieldCheck, Star, Trash2, X,
@@ -45,7 +45,7 @@ import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups, type Navigat
 import { composing, UserText } from "@open-workspace/client-core/text";
 import { appPath, download, errorText, FileDialog, filePath, ProductIcon, type Action, NewMark } from "@open-workspace/client-core/shell";
 import { ShareButton, useSharing } from "@open-workspace/client-core/sharing";
-import { createFile, deleteFile, duplicateFile, filesChanged, filesPlace, markFreshFile, sharingHere, updateFile } from "@open-workspace/client-core/storage";
+import { createFile, deleteFile, duplicateFile, filesChanged, markFreshFile, sharingHere, updateFile } from "@open-workspace/client-core/storage";
 import { convertsOnUpload, editorsFor, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import { EditCopyDialog } from "./EditCopyDialog";
 import { RESUMABLE_ABOVE } from "@open-workspace/drive-contracts/uploads";
@@ -711,6 +711,29 @@ export function Drive({ app, route, files }: AppPageProps) {
     ];
     const editors = one && file.kind === "upload" ? editorsFor(file) : [];
     const movable = targets.filter((target) => target.kind !== "project" && can(target, "canMove"));
+    // Only what Drive keeps itself has versions that can be approved and published.
+    const reviewed = one && sharingHere() && !isContainer(file.kind) && !file.source;
+    const details: Entry[] = !one ? [] : [
+      { id: "details", label: t(isContainer(file.kind) ? "drive.folderInformation" : "drive.fileInformation"), icon: <Info size={20}/>,
+        run: () => setDetailsTarget({ file }) },
+      ...(reviewed ? [
+        { id: "versions", label: t("drive.approvals.versionsMenu"), icon: <History size={20}/>, run: () => setDetailsTarget({ file, review: true }) },
+        {
+          id: "request-approval",
+          label: t("drive.approvals.requestAction"),
+          icon: <ShieldCheck size={20}/>,
+          ...(!can(file, "canEdit") || principal?.workspace?.role === "guest"
+            ? { disabled: true, title: notAllowed }
+            : approvalPolicy?.requestAllowed === false
+              ? { disabled: true, title: t("drive.approvals.requestDisabled") }
+              : {}),
+          run: () => setApprovalTarget(file),
+        },
+      ] : []),
+      ...(sharingHere() && !isContainer(file.kind) ? [{ id: "notifications", label: t("drive.notificationSettings"), icon: <Bell size={20}/>,
+        run: () => setNotifyTarget(file) }] : []),
+    ];
+    const known: Entry[] = reviewed ? [{ id: "about", label: t("drive.about"), icon: <Info size={20}/>, children: details }] : details;
     return [
       ...(one ? [isContainer(file.kind)
         ? { id: "open", label: t("drive.open"), icon: <Folder size={20}/>, run: () => open(file) }
@@ -749,40 +772,10 @@ export function Drive({ app, route, files }: AppPageProps) {
           title: movable.length ? undefined : targets.some((target) => target.kind !== "project") ? notAllowed : t("drive.aProjectStaysAtTheTop"), run: () => startMove(movable) },
         { id: "star", label: t(targets.every((target) => target.starred) ? "drive.removeFromStarred" : "drive.addToStarred"), icon: <Star size={20}/>,
           run: () => star(targets) },
+        ...(reviewed && !isTrashed(files, file) ? [{ id: "publish-to-drive", label: t("drive.publish.action"), icon: <CloudUpload size={20}/>,
+          run: () => setPublishTarget(file) }] : []),
       ] },
-      ...(one ? [{ id: "details", label: t(isContainer(file.kind) ? "drive.folderInformation" : "drive.fileInformation"), icon: <Info size={20}/>,
-        run: () => setDetailsTarget({ file }) },
-      ...(sharingHere() && !isContainer(file.kind) && !file.source ? [
-        ...(!isTrashed(files, file) ? [{
-          id: "publish-to-drive",
-          label: t("drive.publish.action"),
-          icon: <CloudUpload size={20}/>,
-          run: () => setPublishTarget(file),
-        }] : []),
-        {
-          id: "request-approval",
-          label: t("drive.approvals.requestAction"),
-          icon: <ShieldCheck size={20}/>,
-          ...(!can(file, "canEdit") || principal?.workspace?.role === "guest"
-            ? { disabled: true, title: notAllowed }
-            : approvalPolicy?.requestAllowed === false
-              ? { disabled: true, title: t("drive.approvals.requestDisabled") }
-              : {}),
-          run: () => setApprovalTarget(file),
-        },
-        {
-          id: "versions",
-          label: t("drive.approvals.versionsMenu"),
-          icon: <History size={20}/>,
-          run: () => setDetailsTarget({ file, review: true }),
-        },
-      ] : []),
-      ...(sharingHere() && labelDefs.length > 0 ? [{ id: "labels", label: t("drive.labels.menu"), icon: <Info size={20}/>,
-        run: () => setDetailsTarget({ file }) }] : []),
-      ...(sharingHere() && !isContainer(file.kind) ? [{ id: "notifications", label: t("drive.notificationSettings"), icon: <Bell size={20}/>,
-        run: () => setNotifyTarget(file) }] : []),
-      { id: "offline", label: t("drive.makeAvailableOffline"), icon: <CircleCheck size={20}/>, disabled: true,
-        title: t(filesPlace().note) }] : []),
+      ...known,
       "separator",
       { id: "trash", label: t("drive.moveToTrash"), icon: <Trash2 size={20}/>, shortcut: "Delete", ...denied(all(targets, "canTrash")), run: () => moveToTrash(targets) },
     ];

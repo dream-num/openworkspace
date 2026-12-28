@@ -37,6 +37,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const hedyRow = hedy.locator(".dr-item", { hasText: sheetName }).first();
     await expect(hedyRow).toBeVisible();
     await hedyRow.getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await hedy.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await hedy.getByRole("menuitem", { name: "Request approval" }).click();
 
     const modal = hedy.getByRole("dialog", { name: "Request file approval" });
@@ -66,6 +67,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const graceRow = grace.locator(".dr-item", { hasText: sheetName }).first();
     await expect(graceRow).toBeVisible();
     await graceRow.getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await grace.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await grace.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const graceDialog = grace.getByRole("dialog");
     await expect(graceDialog.getByText("Please approve Q4 budget in order")).toBeVisible();
@@ -77,6 +79,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const adaRow = ada.locator(".dr-item", { hasText: sheetName }).first();
     await expect(adaRow).toBeVisible();
     await adaRow.getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await ada.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await ada.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const adaDialog = ada.getByRole("dialog");
     await expect(adaDialog.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
@@ -118,6 +121,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await visit(hedy, "#/files");
     const hedyRowAfterEdit = hedy.locator(".dr-item", { hasText: sheetName }).first();
     await hedyRowAfterEdit.getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await hedy.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await hedy.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const hedyResetDialog = hedy.getByRole("dialog");
     await expect(hedyResetDialog.getByText(/Reset 1 time\(s\) after edits — now reviewing version 2/)).toBeVisible();
@@ -131,6 +135,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     // Step 5: Ada re-approves Version 2, then Grace approves Version 2 -> completes & locks automatically!
     await visit(ada, "#/shared");
     await ada.locator(".dr-item", { hasText: sheetName }).first().getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await ada.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await ada.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const adaV2Dialog = ada.getByRole("dialog");
     await adaV2Dialog.getByLabel("Approval comment").fill("Updated 650 approved");
@@ -141,6 +146,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
 
     await visit(grace, "#/shared");
     await grace.locator(".dr-item", { hasText: sheetName }).first().getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await grace.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await grace.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const graceV2Dialog = grace.getByRole("dialog");
     await expect(graceV2Dialog.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
@@ -163,6 +169,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     expect(blockedWrite.status()).toBe(409);
 
     await lockedRow.getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await hedy.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await hedy.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const unlockDialog = hedy.getByRole("dialog");
     await expect(unlockDialog.getByText("Locked after approval")).toBeVisible();
@@ -178,6 +185,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const unlockedRow = hedy.locator(".dr-item", { hasText: sheetName }).first();
     await expect(unlockedRow.locator(".dr-lock-badge")).toHaveCount(0);
     await unlockedRow.getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await hedy.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await hedy.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const versionsDialog = hedy.getByRole("dialog");
     await versionsDialog.locator(".dr-versions-section summary").click();
@@ -208,6 +216,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await revise(1200);
     await visit(owner, "#/files");
     await owner.getByRole("button", { name: `Actions for ${name}` }).click();
+    await owner.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await owner.getByRole("menuitem", { name: "Request approval" }).click();
     const dialog = owner.getByRole("dialog", { name: "Request file approval" });
     await dialog.getByLabel("Select person").fill("Ada Lovelace");

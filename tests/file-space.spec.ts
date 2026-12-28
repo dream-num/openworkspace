@@ -28,6 +28,7 @@ async function details(page: Page, name: string, hash: string) {
   await visit(page, hash);
   await page.getByRole("radio", { name: "List layout" }).click();
   await row(page, name).click({ button: "right" });
+  await menuItem(page, "Information & approvals").hover();
   await menuItem(page, "File information").click();
   const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name, exact: true }) });
   await expect(dialog).toBeVisible();

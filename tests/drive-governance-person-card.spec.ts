@@ -229,6 +229,7 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     await expect(clara.page.locator('.dr-item[aria-label="Q4 Budget Template"]')).toBeVisible({ timeout: 20_000 });
 
     await clara.page.getByRole("button", { name: "Actions for Q4 Budget Template" }).click();
+    await clara.page.getByRole("menuitem", { name: "Organize", exact: true }).hover();
     await clara.page.getByRole("menuitem", { name: "Publish to shared drive", exact: true }).click();
 
     const publishModal = clara.page.getByRole("dialog", { name: "Publish to shared drive" });

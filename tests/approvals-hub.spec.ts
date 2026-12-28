@@ -328,6 +328,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     });
     await grace.page.goto(server.origin + "/#/files");
     await grace.page.getByRole("button", { name: "Actions for Travel budget" }).click();
+    await grace.page.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await grace.page.getByRole("menuitem", { name: "Request approval" }).click();
     const draft = grace.page.getByRole("dialog", { name: "Request file approval" });
     await draft.getByLabel("Select person").fill("Linus Torvalds");
@@ -351,6 +352,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await postCap(grace.page, server.origin, "office.doc.write", { id: attachments[0], text: "Replacement itinerary" });
     await linus.page.goto(server.origin + "/#/shared");
     await linus.page.getByRole("button", { name: "Actions for Travel budget" }).click();
+    await linus.page.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await linus.page.getByRole("menuitem", { name: "Version history & approvals" }).click();
     async function verifyViewer(surface: Locator, id: string, marker: string) {
       const docVersion = await expectReview(surface);
@@ -1143,6 +1145,7 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     // The generic upload route opens today's bytes. History must use the pinned viewer instead.
     await page.goto(origin + "/#/files");
     await page.getByRole("button", { name: "Actions for Acceptance.pdf" }).click();
+    await page.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await page.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const history = page.locator(".dr-versions-section");
     await history.locator("summary").click();
@@ -1646,6 +1649,7 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await postCap(page, origin, "drive.access.grant", { id, subject: { kind: "user", id: reviewer.id }, role: "viewer" });
     await go("files");
     await button("客户服务交接计划 的操作").click();
+    await page.getByRole("menuitem", { name: "信息与审批" }).hover();
     await page.getByRole("menuitem", { name: "发起审批" }).click();
     await dialog.getByLabel("选择人员").fill("Jordan");
     await dialog.getByRole("option", { name: /Jordan Lee/ }).click();

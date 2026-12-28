@@ -104,6 +104,7 @@ test("DOCM-AT-02: an administrator defines a classification label in Admin, an e
     await expect(grace.getByText(unlabeledName)).toBeVisible();
     const row = grace.locator(".dr-item", { hasText: labeledName }).first();
     await row.getByRole("button", { name: `Actions for ${labeledName}` }).click();
+    await grace.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await grace.getByRole("menuitem", { name: "File information" }).click();
     const dialog = grace.getByRole("dialog");
     await expect(dialog).toBeVisible();
