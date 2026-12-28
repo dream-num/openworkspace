@@ -33,7 +33,7 @@ Proves: CL-10 in `../api/src/worker-roles.test.ts` (a worker killed with a conve
 ## BR6: Kept connections
 
 - [x] Start the kept connections with the worker; stop them first on a clean stop and when the machine is removed.
-- [x] BAT-11: two servers on one PostgreSQL; the one holding Discord's connection stops, the other takes it over, resumes the session, and every mention is handed over once (`../api/src/chat-platform-discord.test.ts`).
+- [x] BAT-11: two servers on one PostgreSQL; the one holding Discord's connection stops, the other takes it over, resumes the session, and every mention is handed over once (`../api/src/__tests__/chat-platform-discord.spec.ts`).
 
 ## AP8.2 Chat platform installations
 

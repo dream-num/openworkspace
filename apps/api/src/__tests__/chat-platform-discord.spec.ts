@@ -40,10 +40,10 @@ import type { ServerModule } from "@open-workspace/server-core/module";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
-import { installed } from "./modules.ts";
-import { accountsServer } from "./testing.ts";
-import type { Headers } from "./testing.ts";
+import { homeserver, MATRIX_KEY } from "../chat-matrix.testing.ts";
+import { installed } from "../modules.ts";
+import { accountsServer } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
 /*
  * AGP-AT-09 and BAT-09 for Discord, and BAT-11: Discord delivers only over its Gateway, which the workers keep open
@@ -74,7 +74,7 @@ async function until<T>(
   }
 }
 
-interface Sent {
+interface ISent {
   method: string;
   path: string;
   body: Record<string, unknown>;
@@ -82,7 +82,7 @@ interface Sent {
 
 /** Discord's REST API for one bot: who it is, where the Gateway is, a conversation with a person, and messages. */
 function restStandIn() {
-  const sent: Sent[] = [];
+  const sent: ISent[] = [];
   let message = 0,
     canRead = true,
     privateGroup = false,
@@ -301,7 +301,7 @@ async function listed(ws: Workspace, admin: Headers, id: string) {
 }
 
 /** The first mention of an unlinked speaker: the bot writes to them alone, in two steps, and they confirm the link. */
-async function link(ws: Workspace, admin: Headers, gateway: Awaited<ReturnType<typeof gatewayStandIn>>, sent: Sent[]) {
+async function link(ws: Workspace, admin: Headers, gateway: Awaited<ReturnType<typeof gatewayStandIn>>, sent: ISent[]) {
   const before = sent.length;
   gateway.message({ id: "1600000000000000001" });
   await until(() => sent.length >= before + 2, "the private message");

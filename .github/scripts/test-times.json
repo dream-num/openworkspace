@@ -4,6 +4,7 @@
     "browser": [245, 184]
   },
   "files": {
+    "apps/api/src/__tests__/chat-platform-discord.spec.ts": 96,
     "apps/api/src/__tests__/server.spec.ts": 1,
     "apps/api/src/__tests__/wake-capacity.spec.ts": 23,
     "apps/api/src/act-grain.test.ts": 25,
@@ -70,7 +71,6 @@
     "apps/api/src/chat-platform-agent-runs.test.ts": 218,
     "apps/api/src/chat-platform-dingtalk-runs.test.ts": 19,
     "apps/api/src/chat-platform-dingtalk.test.ts": 20,
-    "apps/api/src/chat-platform-discord.test.ts": 96,
     "apps/api/src/chat-platform-feishu.test.ts": 24,
     "apps/api/src/chat-platform-fixture.test.ts": 50,
     "apps/api/src/chat-platform-google-chat-runs.test.ts": 17,
