@@ -1,22 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flowDslVersion } from "@open-workspace/automation-server/flows";
-import type { EntitySearchResult, GraphContext, OntologyDescription } from "@open-workspace/core/knowledge";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type {
+  EntityNeighbourhood,
+  EntitySearchResult,
+  GraphContext,
+  OntologyDescription,
+} from "@open-workspace/core/knowledge";
 import { installed } from "./modules.ts";
-import { accountsServer } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(engine + ": governed business context through Knowledge and Studio without a model", async (t) => {
-    const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-    if (pg) t.after(() => pg.stop());
-    const api = await accountsServer(
+    const api = await accountsServerOn(
       t,
+      engine,
       {
         WORKSPACE_TESTING: "1",
         WORKSPACE_WORKER: "embedded",
         WORKSPACE_WORKER_INTERVAL: "50",
-        ...(pg && { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() }),
       },
       installed,
     );
@@ -217,4 +219,41 @@ for (const engine of ["sqlite", "postgres"] as const)
     assert.ok((await checkMapping()).includes("business_scope"));
     assert.equal((await api.capability("knowledge.entity.get", { id: found[0].id }, ada)).status, 404);
     assert.deepEqual((await search()).entities, []);
+
+    await t.test("a crowded personal graph checks recent overdue work before undated tasks", async () => {
+      const work: string[] = [];
+      for (let i = 0; i < 20; i++) {
+        const item = await ok<{ id: string }>("todos.item.create", {
+          title: "Outstanding delivery " + i,
+          ...(i >= 11 && { due: "2020-03-01" }),
+        });
+        work.push(item.id);
+      }
+      await t.waitFor(
+        async () => {
+          const page = await ok<EntityNeighbourhood>("knowledge.entity.related", {
+            type: "Person",
+            principal: "ada",
+            relations: ["owns"],
+            limit: 50,
+          });
+          const indexed = new Set(page.entities.map((entity) => entity.resource?.id));
+          assert.ok(work.every((id) => indexed.has(id)));
+        },
+        { timeout: 15_000 },
+      );
+      const personal = await context({});
+      assert.equal(personal.sample.truncated, true);
+      assert.deepEqual(
+        personal.risks.filter((risk) => risk.reason === "overdue").map((risk) => risk.resource.id),
+        work.slice(-8).toReversed(),
+      );
+      assert.deepEqual(
+        (await context({}, bob)).risks.filter((risk) => risk.reason === "overdue"),
+        [],
+      );
+      const last = work.at(-1)!;
+      await ok("todos.item.complete", { item: last });
+      assert.ok(!(await context({})).risks.some((risk) => risk.resource.id === last));
+    });
   });

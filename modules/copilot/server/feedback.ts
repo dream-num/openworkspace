@@ -60,6 +60,8 @@ import type {
   AcceptedEvalCasesFilter,
   AcceptedFeedbackEvalCase,
   AiFeedbackPort,
+  AssetUsageTotals,
+  FlowUsageTotals,
   LinkChatPlatformMessageInput,
   NotifyResolvedFeedbackInput,
   NotifyResolvedFeedbackResult,
@@ -1414,6 +1416,61 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
   }
 
   const port: AiFeedbackPort = {
+    async assetTotals(workspace, members, minimum, at) {
+      const totals: AssetUsageTotals = {};
+      if (!copilotRepository || members.size < minimum) return totals;
+      const weekly: FlowUsageTotals[] = [];
+      const approval: FlowUsageTotals[] = [];
+      const edits: NonNullable<AssetUsageTotals["edits"]>[] = [];
+      // A missing secretary or an old snapshot contributes nothing, even to
+      // the privacy threshold. Read only at the authorized workspace key.
+      for (const [id, member] of members) {
+        const work = await copilotRepository.work(workspace, id);
+        const row = work?.assetUsage;
+        if (
+          !row ||
+          work?.stoppedAt !== undefined ||
+          row.at > at ||
+          at - row.at >= 48 * 3_600_000 ||
+          row.department !== member.department ||
+          row.role !== member.role
+        )
+          continue;
+        if (row.totals.weekly) weekly.push(row.totals.weekly);
+        if (row.totals.approval) approval.push(row.totals.approval);
+        if (row.totals.edits) edits.push(row.totals.edits);
+      }
+      const flows = (rows: FlowUsageTotals[]) => {
+        const sum = (key: keyof FlowUsageTotals) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
+        return {
+          drafts: sum("drafts"),
+          ...(rows.filter((r) => r.drafts).length >= minimum &&
+            rows.every((r) => r.idleDrafts !== undefined) && { idleDrafts: sum("idleDrafts") }),
+          enabled: sum("enabled"),
+          // The inventory can be large even when a single person has any
+          // observable runs. Suppress each denominator independently.
+          ...(rows.filter((r) => r.measurable).length >= minimum && {
+            measurable: sum("measurable"),
+            started: sum("started"),
+            ...(rows.every((r) => r.reused !== undefined) && { reused: sum("reused") }),
+          }),
+          ...(rows.filter((r) => r.mature).length >= minimum && {
+            mature: sum("mature"),
+            sustained: sum("sustained"),
+          }),
+          ...(rows.filter((r) => r.observed).length >= minimum && { used: sum("used"), observed: sum("observed") }),
+        };
+      };
+      if (weekly.length >= minimum) totals.weekly = flows(weekly);
+      if (approval.length >= minimum) totals.approval = flows(approval);
+      if (edits.length >= minimum)
+        totals.edits = {
+          compared: edits.reduce((n, r) => n + r.compared, 0),
+          reduced: edits.reduce((n, r) => n + r.reduced, 0),
+          increased: edits.reduce((n, r) => n + r.increased, 0),
+        };
+      return totals;
+    },
     registerOutput,
     listOutputsByCorrelation: async (workspace, correlationId) =>
       repository.listOutputsByCorrelation ? repository.listOutputsByCorrelation(workspace, correlationId) : [],

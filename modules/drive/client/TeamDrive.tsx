@@ -1,6 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { Dialog } from "@open-workspace/client-core/home/dialogs";
+import { Dialog as DriveDialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayStorageBytes } from "@open-workspace/client-core/model";
@@ -10,9 +10,12 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { filesChanged } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ArrowLeft, Settings, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { Select, SelectControl } from "@open-workspace/client-core/ui/Select";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { LabelDefinition } from "@open-workspace/core/document-management";
 import type { SharedDriveStorageStatus } from "@open-workspace/core/drive-ai";
 import type { Member } from "@open-workspace/core/organization";
@@ -38,19 +41,15 @@ import type {
   TeamDriveServiceAccount,
   TeamDriveSetting,
 } from "@open-workspace/core/team-drives";
-import { useId, useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { listDepartments } from "./departments";
+import type { OrgDepartment } from "./departments";
 import "./team-drive.css";
 
 export type TeamDriveView = Omit<TeamDrive, "members"> & {
   members?: (TeamDriveMember & { inactive?: true })[];
   trashedAt?: number;
 };
-
-interface OrgDepartment {
-  id: string;
-  name: string;
-  displayPath?: string;
-}
 
 function readDrive(id: string, administration: boolean) {
   return administration
@@ -84,6 +83,169 @@ const audienceNames: Record<TeamDriveAudienceKind, string> = {
   members: "drive.teamDrives.governance.audience.members",
   departments: "drive.teamDrives.governance.audience.departments",
 };
+
+// A new drive starts with the creator alone. Apply a wider audience only
+// after an explicit choice, using the same version check as Manage members.
+export function NewSharedDrive({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const t = useT();
+  const field = useRef<HTMLInputElement>(null);
+  const form = useId();
+  const [name, setName] = useState("");
+  const [audience, setAudience] = useState<TeamDriveAudienceKind>("none");
+  const [role, setRole] = useState<TeamDriveDefaultAudienceRole>("viewer");
+  const [department, setDepartment] = useState("");
+  const [departments, setDepartments] = useState<OrgDepartment[]>();
+  const [loadError, setLoadError] = useState("");
+  const [created, setCreated] = useState<TeamDrive>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const scoped = audience === "departments";
+  useEffect(() => {
+    if (!scoped || departments) return;
+    let live = true;
+    listDepartments()
+      .then((items) => {
+        if (live) setDepartments(items);
+      })
+      .catch((reason) => {
+        if (live) setLoadError(errorText(reason));
+      });
+    return () => {
+      live = false;
+    };
+  }, [scoped, departments]);
+
+  const ready = name.trim() && (!scoped || departments?.some((item) => item.id === department));
+  async function submit() {
+    if (!ready || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      let drive = created ?? (await callCapability<TeamDrive>(teamDriveOperations.create.id, { name: name.trim() }));
+      setCreated(drive);
+      // An implicit manager grant on every file would survive a transfer.
+      // Apply this before sharing and honor any administrator lock.
+      if (scoped && drive.settings.creatorsManage) {
+        drive = await callCapability<TeamDrive>(teamDriveOperations.update.id, {
+          id: drive.id,
+          expectedVersion: drive.settingsVersion,
+          settings: { creatorsManage: false },
+        });
+        setCreated(drive);
+      }
+      if (audience !== "none") {
+        await callCapability(teamDriveGovernanceOperations.update.id, {
+          id: drive.id,
+          expectedVersion: drive.settingsVersion,
+          governance: {
+            defaultAudience: audience,
+            defaultAudienceRole: role,
+            ownerDepartmentId: scoped ? department : null,
+            defaultDepartmentIds: scoped ? [department] : [],
+          },
+        });
+      }
+      onCreated(drive.id);
+    } catch (reason) {
+      setError(errorText(reason));
+      setBusy(false);
+    } finally {
+      filesChanged();
+    }
+  }
+
+  return (
+    <Dialog
+      open
+      title={t("drive.newProject")}
+      initialFocus={field}
+      className="dr-create-dialog"
+      onOpenChange={(open) => {
+        if (!open && !busy) onClose();
+      }}
+      actions={
+        <>
+          <Button disabled={busy} onClick={onClose}>
+            {t(created ? "workspace.close" : "workspace.cancel")}
+          </Button>
+          <Button type="submit" form={form} variant="filled" disabled={busy || !ready}>
+            {t(created ? "drive.teamDrives.governance.save" : "workspace.create")}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={form}
+        className="dr-create-fields"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <TextField
+          inputRef={field}
+          label={t("drive.adminFiles.name")}
+          value={name}
+          required
+          disabled={busy || !!created}
+          placeholder={t("drive.teamDrives.unnamed")}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <Select
+          label={t("drive.teamDrives.governance.defaultAudience")}
+          value={audience}
+          disabled={busy}
+          onChange={(event) => {
+            setLoadError("");
+            setAudience(event.target.value as TeamDriveAudienceKind);
+          }}
+          options={teamDriveAudienceKinds.map((value) => ({ value, label: t(audienceNames[value]) }))}
+        />
+        {scoped &&
+          (loadError ? (
+            <span role="alert">{loadError}</span>
+          ) : !departments ? (
+            <LoadingBar />
+          ) : departments.length ? (
+            <div className="ow-ui-field">
+              <label className="ow-ui-field-label" htmlFor={form + "-department"}>
+                {t("drive.teamDrives.governance.ownerDepartment")}
+              </label>
+              <DepartmentSelect
+                id={form + "-department"}
+                items={departments}
+                empty={t("drive.approvals.selectDepartment")}
+                className="ow-ui-select"
+                label={t("drive.teamDrives.governance.ownerDepartment")}
+                required
+                value={department}
+                disabled={busy}
+                onChange={setDepartment}
+              />
+            </div>
+          ) : (
+            <span className="ow-ui-field-hint">{t("drive.teamDrives.governance.noDepartments")}</span>
+          ))}
+        {audience !== "none" && (
+          <Select
+            label={t("drive.teamDrives.governance.defaultRole")}
+            value={role}
+            disabled={busy}
+            hint={scoped ? t("drive.teamDrives.departmentPermissions") : undefined}
+            onChange={(event) => setRole(event.target.value as TeamDriveDefaultAudienceRole)}
+            options={teamDriveDefaultAudienceRoles.map((value) => ({ value, label: t(roleNames[value]) }))}
+          />
+        )}
+        {error && (
+          <div role="alert">
+            {created && <p>{t("drive.projectCreated")}</p>}
+            {error}
+          </div>
+        )}
+      </form>
+    </Dialog>
+  );
+}
 
 const approverSourceNames: Record<DriveApproverSource, string> = {
   drive_managers: "drive.teamDrives.governance.approverSource.drive_managers",
@@ -196,10 +358,9 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
       .catch(() => {
         /* Fall back to governance carried on the drive summary or defaults. */
       });
-    callCapability<{ departments?: OrgDepartment[] } | OrgDepartment[]>("organization.department.list", {})
-      .then((res) => {
-        if (!live) return;
-        setDepartments(Array.isArray(res) ? res : (res?.departments ?? []));
+    listDepartments()
+      .then((items) => {
+        if (live) setDepartments(items);
       })
       .catch(() => {
         if (live) setDepartments([]);
@@ -1295,7 +1456,7 @@ export default function TeamDriveDialog({ id, name, onClose }: { id: string; nam
   const t = useT();
   const [settings, setSettings] = useState(false);
   return (
-    <Dialog
+    <DriveDialog
       title={settings ? t("drive.teamDrives.driveSettings") : t("drive.teamDrives.manageNamed", { name })}
       className="td-dialog"
       onClose={onClose}
@@ -1314,6 +1475,6 @@ export default function TeamDriveDialog({ id, name, onClose }: { id: string; nam
           {t("drive.teamDrives.done")}
         </button>
       </div>
-    </Dialog>
+    </DriveDialog>
   );
 }

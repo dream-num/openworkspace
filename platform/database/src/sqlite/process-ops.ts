@@ -136,6 +136,11 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       outcome = excluded.outcome, step_durations_json = excluded.step_durations_json`);
 
   const getProposal = sql("SELECT * FROM models_learning_proposals WHERE workspace_id = ? AND id = ?");
+  const claimProposal = sql(`UPDATE models_learning_proposals SET decided_by = ?
+    WHERE workspace_id = ? AND id = ? AND status = 'proposed' AND decided_by IS NULL`);
+  const purgePendingFlows = sql(`DELETE FROM models_learning_proposals
+    WHERE workspace_id = ? AND target_user_id = ? AND target_scope = 'personal'
+      AND kind = 'flow' AND status = 'proposed' AND decided_by IS NULL AND created_at < ?`);
   const putProposal = sql(`INSERT INTO models_learning_proposals (
       workspace_id, id, kind, target_scope, target_user_id, pattern_key, title, description,
       draft_payload_json, evidence_count, status, decided_by, decided_at, created_at
@@ -370,6 +375,10 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
         where.push("target_user_id = ?");
         values.push(filter.targetUserId);
       }
+      if (filter.assets) {
+        where.push("json_extract(draft_payload_json, '$.assetId') IN (SELECT value FROM json_each(?))");
+        values.push(JSON.stringify(filter.assets));
+      }
       if (filter.status) {
         where.push("status = ?");
         values.push(filter.status);
@@ -386,6 +395,10 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
     getProposal: (workspace, id) => {
       const row = getProposal.get(workspace, id) as LearningProposalRow | undefined;
       return row ? learningProposalFromRow(row) : undefined;
+    },
+    claimProposal: (workspace, id, actor) => Number(claimProposal.run(actor, workspace, id).changes ?? 0) > 0,
+    purgePendingFlows: (workspace, userId, before) => {
+      purgePendingFlows.run(workspace, userId, before);
     },
     putProposal: (proposal) => {
       putProposal.run(...learningProposalValues(proposal));

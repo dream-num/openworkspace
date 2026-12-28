@@ -26,6 +26,7 @@ export function sqliteChat(database: SqliteDatabase): ChatRepository {
       "conversation",
       "activeConversations",
       "message",
+      "messagesById",
       "conversationMembership",
       "activeConversationMemberships",
     ],

@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "同意",
+  "models.learning.proposal.enable": "同意且启用",
+  "models.learning.proposal.decline": "拒绝",
+  "models.learning.proposal.weekly":
+    "建议每逢{weekday} 09:00（{zone}）执行。可先在工作提议中修改时间。「同意且启用」按选定时间运行，「同意」仅保存草稿，可稍后在流程中设置。「拒绝」不会创建流程。",
+  "models.learning.proposal.weeklyTime": "每{weekday} {time}（{zone}）",
+  "models.learning.proposal.saveDraft": "存为草稿",
+  "models.learning.proposal.enableWeekly": "按周启用",
+  "models.learning.proposal.varying": "工作时间不固定。可以先存为草稿，选好时间再启用。",
+  "models.learning.proposal.manual":
+    "预演不写入。每次手动运行最多提交一份申请，通知审批人和抄送人。所有审批均由人决定。\n{paths}",
+  "models.learning.proposal.preview": "执行预演",
+  "models.learning.proposal.saved": "打开已保存的流程",
+  "models.learning.proposal.inactive": "已保存，未启用。请在流程中检查步骤和执行周期。",
+  "models.learning.proposal.active": "流程已启用。可在流程中查看触发条件和执行步骤。",
+  "models.learning.proposal.route": "查看从 {count} 份申请中学到的审批路径",
+  "models.learning.proposal.pair": "可选择手动技能、定时流程或两者。每项选择都需要你单独确认。",
   "models.connect.key": "服务商拒绝了密钥（401）。连接未保存，请检查 API 密钥后重试。",
   "models.connect.denied": "服务商拒绝了访问（403）。连接未保存，请检查密钥是否有权使用该模型。",
   "models.connect.limit": "服务商限制了请求频率（429）。连接未保存，请稍后重试。",
@@ -21,7 +38,7 @@ export default {
   "models.release.guardrail.breach.title": "P0：AI 发布版本 {release} 已自动回滚",
   "models.release.guardrail.breach.body":
     "触发流程或注意力护栏阈值，部门灰度发布已一步回滚。请在 AI 发布记录中查看详情。",
-  "models.learning.proposal.flow.title": "你每逢{weekday}都会整理 {label}，是否生成自动化流程？",
+  "models.learning.proposal.flow.title": "每{weekday}自动整理「{label}」吗？",
   "models.learning.proposal.flow.body":
     "已连续 {count} 个{weekday}检测到 {label} 的重复操作，可在“我的学习数据”中接受并生成流程草稿。",
   "models.provider.degraded.title": "AI 模型暂不可用 — 已降级为仅规则模式",

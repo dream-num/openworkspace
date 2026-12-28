@@ -70,14 +70,14 @@ const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=
 const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 
 /**
- * Extracts matching tokens from both Latin/non-CJK scripts (4+ letter words stemmed to 5 letters, excluding COMMON)
+ * Extracts matching tokens from both Latin/non-CJK scripts (4+ letter words, by default stemmed to 5 letters, excluding COMMON)
  * and CJK scripts (sliding 2-character bigrams over Han, Hiragana, Katakana, and Hangul runs, excluding COMMON_CJK).
  */
-export function words(text: string): Set<string> {
+export function words(text: string, mode: "stem" | "exact" = "stem"): Set<string> {
   const tokens = new Set<string>();
   const lower = text.toLowerCase();
   for (const word of lower.replace(CJK_CHAR, " ").match(/\p{L}{4,}/gu) ?? []) {
-    if (!COMMON.has(word)) tokens.add(word.slice(0, 5));
+    if (!COMMON.has(word)) tokens.add(mode === "exact" ? word : word.slice(0, 5));
   }
   for (const run of lower.match(CJK_RUN) ?? []) {
     const chars = [...run];

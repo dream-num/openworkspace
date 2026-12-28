@@ -1,4 +1,6 @@
 export default {
+  "drive.teamDrives.departmentPermissions": "Pembuat file mengikuti izin departemennya. Izin terpisah tetap berlaku.",
+  "drive.teamDrives.departmentTree": "{name} dan subdepartemen",
   "drive.uploadExpired": "Waktu upload habis atau upload dibatalkan. Upload ulang file.",
   "drive.uploadResponse": "Server ruang kerja merespons dengan {status}.",
   "drive.approvals.category": "Kategori bisnis",

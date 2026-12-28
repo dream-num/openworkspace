@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Accepta",
+  "models.learning.proposal.enable": "Accepta i activa",
+  "models.learning.proposal.decline": "Rebutja",
+  "models.learning.proposal.weekly":
+    "Proposta setmanal per a {weekday} a les 09:00 ({zone}). Pots canviar l’hora abans d’activar-la. Si només acceptes, es desa un esborrany inactiu. Si la rebutges, no es crea cap flux.",
+  "models.learning.proposal.weeklyTime": "Cada {weekday} a les {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Desa l’esborrany",
+  "models.learning.proposal.enableWeekly": "Activa cada setmana",
+  "models.learning.proposal.varying": "L’horari varia. Desa un esborrany o tria l’hora abans d’activar.",
+  "models.learning.proposal.manual":
+    "La previsualització no modifica res. Cada execució manual pot enviar una sol·licitud i avisar els revisors i destinataris en còpia. Les persones decideixen.\n{paths}",
+  "models.learning.proposal.preview": "Previsualització",
+  "models.learning.proposal.saved": "Obre el flux desat",
+  "models.learning.proposal.inactive": "Desat sense activar. Revisa els passos i la programació a Fluxos.",
+  "models.learning.proposal.active": "Flux activat. Revisa el desencadenant i els passos a Fluxos.",
+  "models.learning.proposal.route": "Revisa les rutes d’aprovació de {count} sol·licituds",
+  "models.learning.proposal.pair": "Tria una habilitat manual, una programació o totes dues. Confirma cada opció.",
   "models.connect.key":
     "El proveïdor ha rebutjat la clau (401). No s’ha desat res. Comprova la clau d’API i torna-ho a provar.",
   "models.connect.denied":

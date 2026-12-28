@@ -100,7 +100,9 @@ export function nodeMark(node: FlowNode, t: Translate): Mark {
     case "raise":
       return { icon: CircleAlert, label: t("flows.step.raise") };
     case "unknown":
-      return { icon: CircleAlert, label: node.name };
+      return node.what === "switch"
+        ? { icon: GitBranch, label: t("flows.step.checkIf") }
+        : { icon: CircleAlert, label: node.name };
   }
 }
 

@@ -37,7 +37,12 @@ export const capability = (
 
 type Provider = () => SurfaceDescription;
 const levels = { page: 0, section: 1, editor: 2, focus: 3 } as const;
-const providers: { provider: Provider; level: number; visit: symbol; insertDraft?: (text: string) => boolean }[] = [];
+const providers: {
+  provider: Provider;
+  level: number;
+  visit: symbol;
+  insertDraft?: (text: string, output?: string) => boolean;
+}[] = [];
 const listeners = new Set<() => void>();
 let generation = 0;
 const changed = () => {
@@ -49,7 +54,7 @@ const changed = () => {
 export function provideSurface(
   provider: Provider,
   level: keyof typeof levels = "page",
-  insertDraft?: (text: string) => boolean,
+  insertDraft?: (text: string, output?: string) => boolean,
 ): () => void {
   const entry = { provider, level: levels[level], visit: Symbol(), insertDraft };
   // Kept in order of level, the latest last among equals, so the one in front is the last.
@@ -99,9 +104,9 @@ export function surfaceDraftTarget(): symbol | undefined {
 }
 
 /** Insert only after the person chooses an answer and the same composer is still in front. */
-export function insertSurfaceDraft(visit: symbol, text: string): boolean {
+export function insertSurfaceDraft(visit: symbol, text: string, output?: string): boolean {
   const current = providers.at(-1);
-  return current?.visit === visit && current.insertDraft?.(text) === true;
+  return current?.visit === visit && current.insertDraft?.(text, output) === true;
 }
 
 /**

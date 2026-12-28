@@ -485,7 +485,7 @@ Where each group of requirements stands. "Partly" means some of its P0 items hol
 | GLB globalization | Yes | Intl runtime, layered language/format/time-zone resolution, 19 selectable languages with bundled catalogs verified by `tests/release-languages.spec.ts`, five temporal types, graphemes/collation/RTL, document locales, at-rest data regions with department overrides (G1–G9, BP38) | Human review of the 17 additional languages (G3.2) and Univer native calculation time zone / RTL rendering |
 | [Workbench](../modules/workbench/README.md) | Implemented | An optional organization, group or personal start page. The viewer’s current work and dated activity use existing capabilities, events and audit records. |
 | [Projects](../modules/projects/README.md) | Implemented | Shared project dashboards, participants and grants, retained source revisions, linked communication and approvals, reader-specific automatic briefs, inline project references, relationship graphs, project fields, saved list and board views, calendar and Gantt views, private portfolios, group-based assignment, task submissions, reviewed progress updates, stage conditions, form intake, cited task suggestions, weekly reports, schedule history and review. Calendar and Knowledge own the fact timeline. |
-| Project sign-off (`BP73`–`BP93`) | Implemented | [Approvals owns the request](decisions/0128-project-approvals.md). Projects binds the request and shows its status. Process traces, standards exports and dated policies remain independent. | Legacy records remain in storage under their retention rules. The standalone register and associated tools are retired. |
+| Project sign-off (`BP73`–`BP93`) | Implemented | [Approvals owns the request](decisions/0128-project-approvals.md). Projects binds the request and shows its status. Drive manages shared documents, Knowledge indexes permitted content and the secretary rechecks source versions on use. Dated historical records remain queryable. | Legacy records remain in storage under their retention rules. The standalone register and associated tools are retired. |
 
 ## 20. Migration
 
@@ -571,6 +571,8 @@ Open, with the current proposal. These are the parameters the requirements leave
 | Performance and recovery targets | Set from measurement | Step 8 |
 
 ## 22. Copilot and Sites
+
+**Source review (BP54, BP55, BP59, WSA-004, WSA-006).** Personal proposals surface [affected work](../modules/copilot/README.md#checking-work-against-its-sources) when the underlying evidence changes. Copilot stores approved personal dependencies in the owner's work record and organization policy links on published skills. Models keeps the provenance of approval flows. Approvals resolves the current routing during rehearsal and submission. The secretary propagates changes to downstream assets on scheduled review, and live use checks the sources again. The existing JSON records support these optional fields on SQLite and PostgreSQL.
 
 [Personal secretary replies in Chat](../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031) use the existing agent account, organization model, Chat queue and private workspace requests. Chat owns the source and the destination. A committed owner approval authorizes one publication in the original conversation.
 

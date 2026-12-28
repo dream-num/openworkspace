@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Aceptar",
+  "models.learning.proposal.enable": "Aceptar y activar",
+  "models.learning.proposal.decline": "Rechazar",
+  "models.learning.proposal.weekly":
+    "Horario semanal sugerido para {weekday} a las 09:00 ({zone}). Puedes cambiar la hora antes de activar el flujo. Aceptar sin activar guarda un borrador inactivo. Rechazar no crea ningún flujo.",
+  "models.learning.proposal.weeklyTime": "Cada {weekday} a las {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Guardar borrador",
+  "models.learning.proposal.enableWeekly": "Activar cada semana",
+  "models.learning.proposal.varying": "El horario varía. Guarda un borrador o elige la hora antes de activar.",
+  "models.learning.proposal.manual":
+    "La vista previa no modifica nada. Cada ejecución manual puede presentar una solicitud y avisar a revisores y destinatarios en copia. Las personas deciden.\n{paths}",
+  "models.learning.proposal.preview": "Vista previa",
+  "models.learning.proposal.saved": "Abrir flujo guardado",
+  "models.learning.proposal.inactive": "Guardado sin activar. Revisa los pasos y el horario en Flujos.",
+  "models.learning.proposal.active": "Flujo activado. Revisa el activador y los pasos en Flujos.",
+  "models.learning.proposal.route": "Revisa las rutas de aprobación de {count} solicitudes",
+  "models.learning.proposal.pair": "Elige una habilidad manual, un horario o ambos. Confirma cada opción.",
   "models.connect.key":
     "El proveedor ha rechazado la clave (401). No se ha guardado nada. Comprueba la clave de API y vuelve a intentarlo.",
   "models.connect.denied":

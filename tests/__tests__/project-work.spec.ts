@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
-import { addDays, calendarDays } from "../platform/intl/src/time";
-import { chooseLayout, test } from "./support/project-work";
-import { SERVER, startEmpty, tool } from "./support/workspace";
+import { addDays, calendarDays } from "../../platform/intl/src/time";
+import { chooseLayout, test } from "../support/project-work";
+import { SERVER, startEmpty, tool } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -351,11 +351,13 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await page.locator(".pw-values").getByRole("button", { name: "High", exact: true }).click();
   await expect(card).toContainText("High");
   await card.getByRole("button", { name: /^Due date ·/ }).click();
-  await page.locator(".pw-popup").getByRole("button", { name: "Tomorrow" }).click();
-  await expect
-    .poll(async () => (await tool(request, "todos_item_get", { item: item.id })).due.date)
-    .not.toBe("2031-04-20");
+  const tomorrow = addDays(calendarDays("Asia/Shanghai").today, 1);
+  const picker = page.locator(".pw-popup");
+  await picker.getByRole("button", { name: "Tomorrow" }).click();
+  await expect(picker).toBeHidden();
+  await expect(card.getByRole("button", { name: `Due date · Review release notes · ${tomorrow}` })).toBeVisible();
   const updated = await tool(request, "todos_item_get", { item: item.id });
+  expect(updated.due.date).toBe(tomorrow);
   expect(updated.due.timeZone).toBe("Asia/Shanghai");
   expect(updated.due.time).toMatch(/^14:30/);
   expect(updated.title).toBe("Review release notes");

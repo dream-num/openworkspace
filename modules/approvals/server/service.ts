@@ -2651,6 +2651,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     context: ExecutionContext,
     input: {
       templateId: string;
+      expectedTemplateVersion?: number;
+      requireHumanReview?: boolean;
       title?: string;
       formValues: Record<string, unknown>;
       leaveCover?: ApprovalCover;
@@ -2671,6 +2673,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         : undefined;
     if (!(await canSubmitTemplate(context, template, versionSnap?.submitterAudience))) {
       throw new WorkspaceError("forbidden", await message(context, "approvals.error.audience"));
+    }
+    if (input.expectedTemplateVersion !== undefined && input.expectedTemplateVersion !== lockedVersion) {
+      throw new WorkspaceError("precondition_failed", await message(context, "approvals.error.assignmentChanged"));
     }
 
     const rules = await loadRulesForRequest(context, template, lockedVersion, context.actor.id);
@@ -2694,6 +2699,15 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       throw new WorkspaceError("precondition_failed", preview.blockingErrors.join(" "), {
         detail: { blockingErrors: preview.blockingErrors, warnings: preview.warnings },
       });
+    }
+
+    // A personnel change can change the eligible reviewers without a new template version.
+    if (
+      input.requireHumanReview &&
+      (!preview.steps.length ||
+        preview.steps.some((step) => step.skippedReason || step.autoPassCandidate || !step.approvers.length))
+    ) {
+      throw new WorkspaceError("precondition_failed", await message(context, "approvals.error.assignmentChanged"));
     }
 
     const at = now();

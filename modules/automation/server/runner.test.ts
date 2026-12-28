@@ -95,6 +95,7 @@ test("event redelivery retries a failed task enqueue and keeps one run and task"
   assert.equal(kept.length, 1);
   assert.ok(kept[0].task);
   assert.equal((await tasks.get(kept[0].task))?.state, "queued");
+  assert.equal((await tasks.get(kept[0].task))?.priority, "batch");
 });
 
 test("a Chat event cannot start an old revision or actor after its source read", async (t) => {
@@ -183,6 +184,58 @@ test("a Chat event cannot start an old revision or actor after its source read",
   assert.equal(serviceActive, false);
   assert.deepEqual(await repository.documentRuns(flow.workspace, { flow: flow.id, limit: 10 }), []);
   assert.equal(enqueue.mock.callCount(), 0);
+});
+
+test("a personal live start takes priority over scheduled work from the same workspace", async () => {
+  const repository = memoryAutomation();
+  const store = memoryTasks();
+  const tasks = createTasks({ repository: store });
+  tasks.defineQueue({
+    name: "automation",
+    concurrency: 1,
+    organizationShare: 1,
+    timeoutMs: 1000,
+    maxWaiting: 100,
+    maxWaitingPerOrganization: 100,
+  });
+  const events = createEvents({ outbox: memoryOutbox(), tasks });
+  events.declare("automation", Object.values(flowEvents));
+  const runner = startRunner({
+    repository,
+    tasks,
+    events,
+    registry: createRegistry(),
+    blocked: async () => [],
+    limits: async () => ({
+      runsPerDay: 30,
+      steps: 50,
+      loop: 20,
+      aiSteps: 0,
+      pauseAfterFailedRuns: 0,
+      pauseAfterFailingDays: 0,
+    }),
+  });
+  const actor = { id: "ada", name: "Ada", kind: "person" as const };
+  const start = (id: string, channel: "http" | "automation") =>
+    runner.start(
+      {
+        id,
+        flow: "f1",
+        workspace: "default",
+        revision: 1,
+        mode: "live",
+        state: "queued",
+        at: 0,
+        correlationId: id,
+        actor,
+      },
+      { actor, workspace: "default", channel, requestId: id, scopes: ["read", "write"] },
+    );
+  const batch = await start("background", "automation");
+  const direct = await start("manual", "http");
+  assert.equal(batch.task.priority, "batch");
+  assert.equal(direct.task.priority, "interactive");
+  assert.equal((await store.due("automation", Date.now(), 1))[0]?.id, direct.task.id);
 });
 
 test("a live run and its failure streak commit together, with pause limits read only on failure (FLW-032)", async (t) => {

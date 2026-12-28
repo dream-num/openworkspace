@@ -1,7 +1,7 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { apps, appName, notificationFeeds } from "@open-workspace/client-core/apps";
 import type { AppManifest, NotificationStreamProps } from "@open-workspace/client-core/apps";
-import { openAttentionDetail } from "@open-workspace/client-core/attention";
+import { findAttentionDetailRenderer, openAttentionDetail } from "@open-workspace/client-core/attention";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, formatWhen } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
@@ -81,6 +81,7 @@ function Card({
   const locale = useLocale();
   const Actions = app.notificationFeed?.Actions;
   const href = addressOf(entry);
+  const detail = entry.decision || !!findAttentionDetailRenderer(entry);
   const unread = entry.readAt === undefined;
   return (
     <li className="nt-stream-card" data-notice={entry.id} data-unread={unread}>
@@ -97,10 +98,10 @@ function Card({
       </div>
       <a
         className="nt-stream-link"
-        href={entry.decision ? `#attention-${entry.id}` : href}
-        {...(!entry.decision && documentTarget(entry.link))}
+        href={detail ? `#attention-${entry.id}` : href}
+        {...(!detail && documentTarget(entry.link))}
         onClick={(event) => {
-          if (entry.decision) {
+          if (detail) {
             event.preventDefault();
             openAttentionDetail(entry.id);
           }

@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "秘書接下來會做什麼？",
+  "copilot.work.firstCheckBody":
+    "秘書會在你的權限範圍內自動檢查工作動態。開啟學習後，秘書也會根據重複的工作提出建議。由你決定是否儲存及啟用流程。",
+  "copilot.work.firstCheckSettings": "調整時間或暫停檢查",
+  "copilot.work.gotIt": "知道了",
   "copilot.review.unchanged": "本次檢查未發現變更。",
   "copilot.review.changed": "偵測到變更，請在管理頁面確認結果。",
   "copilot.handoff.waiting": "等待決定",

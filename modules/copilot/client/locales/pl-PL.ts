@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Co dalej?",
+  "copilot.work.firstCheckBody":
+    "Agent sprawdza zmiany w tle w ramach Twoich uprawnień. Gdy uczenie jest włączone, może sugerować powtarzające się zadania. Ty wybierasz przepływy do zapisania i włączenia.",
+  "copilot.work.firstCheckSettings": "Zmień harmonogram lub wstrzymaj sprawdzanie",
+  "copilot.work.gotIt": "Rozumiem",
   "copilot.review.unchanged": "Nie wykryto zmian podczas sprawdzania.",
   "copilot.review.changed": "Wykryto zmianę. Sprawdź wynik w panelu administracyjnym.",
   "copilot.handoff.waiting": "Oczekuje na decyzję",

@@ -22,6 +22,25 @@ test("W14: pages serialize only within the scope and correlate results, even aft
   assert.deepEqual(pages, ["a/1,2", "b/9", "a/3,4", "a/5"]);
 });
 
+test("W14: interactive pages take concurrent originals before the next reader turn", async () => {
+  const pages: string[][] = [];
+  const submit = collectPage<string, string>(
+    2,
+    async (_, entries) => {
+      pages.push(entries);
+      return entries;
+    },
+    queueMicrotask,
+  );
+  const first = submit("org", "one"),
+    second = submit("org", "two");
+  await Promise.resolve();
+  assert.deepEqual(pages, [["one", "two"]]);
+  assert.deepEqual(await Promise.all([first, second]), ["one", "two"]);
+  assert.equal(await submit("org", "one"), "one");
+  assert.deepEqual(pages, [["one", "two"], ["one"]]);
+});
+
 test("W14: a short result cannot acknowledge a different task or poison a retry", async () => {
   assert.throws(() => collectPage(0, async () => []), RangeError);
   const submit = collectPage<number, number>(8, async (_, entries) => (entries.length > 1 ? [1] : entries));

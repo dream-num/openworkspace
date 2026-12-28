@@ -568,9 +568,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
         const reqs = await modelRequests();
         return reqs.find((r) => msgText(r.messages[0].content).includes("Aggressive host"));
       }, "Bob turn model request");
-      const offeredToolNames = (bobTurnReq.tools ?? []).map((tool) => tool.function?.name);
-      assert.equal(offeredToolNames.includes("rtc_call_end"), false, "non-host turn must not offer rtc_call_end");
-      assert.equal(offeredToolNames.includes("rtc_participant_restrict"), false, "non-host turn must not offer mute");
+      const offeredToolNames = new Set((bobTurnReq.tools ?? []).map((tool) => tool.function?.name));
+      assert.equal(offeredToolNames.has("rtc_call_end"), false, "non-host turn must not offer rtc_call_end");
+      assert.equal(offeredToolNames.has("rtc_participant_restrict"), false, "non-host turn must not offer mute");
 
       await ok("meet.agent.stop", { call: call3 }, ada);
       await ok("rtc.call.end", { call: call3 }, ada);
@@ -791,8 +791,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
         );
         return msgs.messages.find((m) => m.sender.kind === "app");
       }, "space answer with org-published Acme space manager skill");
-      assert.match(a2.text, /Acme Support/);
       const spaceReqs2 = await modelRequests();
+      const evidence = JSON.parse(msgText(spaceReqs2.at(-1)!.messages[1].content));
+      assert.ok(evidence.passages.every((p: { text: string }) => p.text !== evidence.question));
+      assert.match(a2.text, /within 30 days of purchase/);
+      assert.match(a2.text, /Acme Support/);
       const spaceSys2 = msgText(spaceReqs2.at(-1)!.messages[0].content);
       assert.match(spaceSys2, /<role-skill-[0-9a-f]{12} name="Acme space manager">/);
       assert.match(spaceSys2, /Mention the support handbook when helpful\./);

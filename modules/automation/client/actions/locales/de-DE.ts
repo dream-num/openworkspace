@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Prüfen, ob persönliche Abhängigkeiten den Ablauf blockieren, ohne Quellen oder Erinnerungsinhalte zurückzugeben.",
   "flows.actionDescription.projects.progress.draft":
     "Erstellen Sie aus den aktuellen Aufgabenzahlen einen privaten Entwurf für die Projektleitung.",
   "flows.actionDescription.projects.progress.get":

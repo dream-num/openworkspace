@@ -69,7 +69,14 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     expect(requestWidth).toBeGreaterThanOrEqual(560);
     expect(requestWidth).toBeLessThanOrEqual(640);
     await captureApproval(hedy, "drive-request-desktop", modal.locator("form"));
-    await modal.getByRole("button", { name: "Preview", exact: true }).click();
+    // The native write may already be visible while Drive still has no mirrored body.
+    const [preview] = await Promise.all([
+      hedy.waitForResponse(api("capabilities/office.version.snapshot")),
+      modal.getByRole("button", { name: "Preview", exact: true }).click(),
+    ]);
+    const live = await preview.json();
+    expect(live).toMatchObject({ fileId: sheetId, isHistorical: false });
+    expect(JSON.stringify(live.snapshot)).toContain("Cloud");
     const beforeSend = hedy.locator(".dr-review-expanded");
     await expect(beforeSend.locator(".dv-office-host")).toHaveAttribute("data-state", "ready", { timeout: 20000 });
     await captureApproval(hedy, "before-send-desktop", beforeSend);

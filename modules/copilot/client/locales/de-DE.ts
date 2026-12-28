@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Wie geht es weiter?",
+  "copilot.work.firstCheckBody":
+    "Der Agent sucht im Hintergrund mit Ihren Berechtigungen nach Änderungen. Bei aktivierter Lernfunktion kann er wiederkehrende Aufgaben vorschlagen. Sie entscheiden, welche Abläufe Sie speichern und aktivieren.",
+  "copilot.work.firstCheckSettings": "Zeitplan ändern oder Prüfungen pausieren",
+  "copilot.work.gotIt": "Verstanden",
   "copilot.review.unchanged": "Bei der Prüfung wurde keine Änderung erkannt.",
   "copilot.review.changed": "Eine Änderung wurde erkannt. Prüfe das Ergebnis in der Verwaltung.",
   "copilot.handoff.waiting": "Entscheidung ausstehend",

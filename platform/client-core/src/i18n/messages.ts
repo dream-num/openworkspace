@@ -164,6 +164,7 @@ export default {
   "workspace.attention.kindName.copilot.feedback.resolved": "Resolved feedback",
   "workspace.attention.kindName.copilot.feedback.spike": "Feedback spikes",
   "workspace.attention.kindName.copilot.pending_change": "Changes awaiting confirmation",
+  "workspace.attention.kindName.copilot.learning": "Learning suggestions",
   "workspace.attention.kindName.copilot.proposal": "Agent proposals",
   "workspace.attention.kindName.copilot.worktree.stale": "Stale agent workspaces",
   "workspace.attention.kindName.projects.policy.updated": "Updated policies",

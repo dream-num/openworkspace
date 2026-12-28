@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Mínimo",
   "flows.actionInput.option.maximum": "Máximo",
   "flows.actionInput.option.completion": "Finalización",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Versión de plantilla en la vista previa",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Enviar solo si la versión publicada coincide con la vista previa.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Exigir revisión humana",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Bloquear el envío si una etapa se omite o admite aprobación automática.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Solo uso de recursos",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Resumir el ámbito autorizado sin filtros de población ni datos capturados.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Retirar",
   "flows.actionInput.projects.progress.change.action.option.publish": "Publicar",
   "flows.actionInput.projects.progress.change.action.option.team": "Elegir equipo y espacio",

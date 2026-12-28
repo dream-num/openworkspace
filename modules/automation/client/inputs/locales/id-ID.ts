@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Minimum",
   "flows.actionInput.option.maximum": "Maksimum",
   "flows.actionInput.option.completion": "Penyelesaian",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Versi templat dalam pratinjau",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Kirim hanya jika versi yang diterbitkan cocok dengan pratinjau.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Wajibkan tinjauan manusia",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Blokir pengiriman jika tahap dilewati atau dapat disetujui otomatis.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Hanya penggunaan aset",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Ringkas cakupan yang diizinkan tanpa filter kelompok atau data rekaman.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Tarik",
   "flows.actionInput.projects.progress.change.action.option.publish": "Terbitkan",
   "flows.actionInput.projects.progress.change.action.option.team": "Pilih tim dan ruang",

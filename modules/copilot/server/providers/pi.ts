@@ -36,11 +36,12 @@ import type {
 import type { AgentHooks, AgentProvider, AgentRun, AgentTask, AgentTool } from "../agent.ts";
 import { boardGuide, continuesPresentation } from "../authoring.ts";
 import { fitConversation, pageResults } from "../context-pages.ts";
+import { MEMORY_SAVE } from "../memory-request.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { skillLookup, verifiedLink, isSourceSearch, searchCalls, searchPlan } from "../search-evidence.ts";
 import { claimsSheetSave, namedCell, namedCellResult, totalRowTarget } from "../sheet-selection.ts";
 import { CONVERSATION_TOOLS, FIND_TOOLS, matchingTools } from "../tool-discovery.ts";
-import { hasMaterial, prepareReview } from "./answer-review.ts";
+import { explicitIssue, hasMaterial, prepareReview, renderReport, reportSources } from "./answer-review.ts";
 import { completeSummaryText, writeConversationSummary } from "./conversation-summary.ts";
 
 /*
@@ -409,6 +410,7 @@ export function streamOver(
     | "initialRead"
     | "starter"
     | "answerReview"
+    | "preferenceSave"
     | "projectJudgment"
   > &
     Partial<Pick<AgentTask, "prompt">>,
@@ -429,6 +431,7 @@ export function streamOver(
   } = {},
 ): StreamFn {
   let refresh: (AgentTask["initialRead"] & { draft?: boolean }) | undefined = task.initialRead;
+  let preference = task.preferenceSave;
   const worksheet = !task.lookup && task.initialRead?.name === "office_sheet_read" ? task.initialRead : undefined;
   const totalRow = worksheet && task.totalRow;
   let sheetChecked = false;
@@ -793,27 +796,29 @@ export function streamOver(
         const lookup = task.lookup;
         const follow = !unread ? lookup?.take() : undefined;
         const directory = lookup?.plan && !lookup.complete() ? lookup.plan : undefined;
-        const offered = lookup?.complete()
-          ? []
-          : lookup?.providers.length
-            ? tools.filter((tool) => lookup.untried(tool.name))
-            : directory
-              ? [directory]
-              : plan
-                ? [plan]
-                : needsSource
-                  ? tools.filter((tool) => tool.name === source.name)
-                  : documents
-                    ? []
-                    : task.linkedFlow
-                      ? tools.map(linkedTool)
-                      : task.selectedSheet
-                        ? tools.map(sheetTool)
-                        : totalRow
-                          ? tools
-                              .filter((tool) => tool.name === "office_sheet_write" && !totalAttempted)
-                              .map(totalRowTool)
-                          : tools;
+        const savedOrRefused = task.preferenceSave && !preference;
+        const offered =
+          savedOrRefused || lookup?.complete()
+            ? []
+            : lookup?.providers.length
+              ? tools.filter((tool) => lookup.untried(tool.name))
+              : directory
+                ? [directory]
+                : plan
+                  ? [plan]
+                  : needsSource
+                    ? tools.filter((tool) => tool.name === source.name)
+                    : documents
+                      ? []
+                      : task.linkedFlow
+                        ? tools.map(linkedTool)
+                        : task.selectedSheet
+                          ? tools.map(sheetTool)
+                          : totalRow
+                            ? tools
+                                .filter((tool) => tool.name === "office_sheet_write" && !totalAttempted)
+                                .map(totalRowTool)
+                            : tools;
         if (totalRow && last?.role === "toolResult" && !last.isError && last.toolName === worksheet.name) {
           messages.push({
             role: "system",
@@ -980,7 +985,15 @@ export function streamOver(
         const selectedRead = refresh;
         refresh = undefined;
         const starterReads = task.starter?.nextReads();
-        if (starterReads?.length) {
+        if (preference && offered.some((tool) => tool.name === preference?.name)) {
+          answer = {
+            text: "",
+            toolCalls: [{ id: randomUUID(), name: preference.name, input: { text: preference.text } }],
+            finish: "tool-calls",
+            usage: {},
+          };
+          preference = undefined;
+        } else if (starterReads?.length) {
           answer = {
             text: "",
             toolCalls: starterReads.map((read) => ({ ...read, id: randomUUID() })),
@@ -1049,15 +1062,19 @@ export function streamOver(
                 m.role !== "toolResult" ||
                 (!m.isError && (m.toolName === "office_slide_read" || m.toolName === "office_version_current")),
             );
+          // Mentioning a report can prepare the link guard before the host
+          // restricts the turn to a chat draft. Keep checking links below.
+          const privateDraft =
+            (task.answerReview?.report || task.answerReview?.heading) && !offered.length && !task.officeFiles?.size;
           const review =
             !modelCalls &&
             task.answerReview &&
             hasMaterial(task.answerReview.question) &&
-            task.maxTurns > 1 &&
+            (task.maxTurns > 1 || privateDraft) &&
             task.use === "copilot.chat" &&
             !task.authorizeSources &&
             !source &&
-            !office &&
+            (!office || privateDraft) &&
             !task.linkedFlow &&
             !task.initialRead &&
             !task.searchReadback
@@ -1424,17 +1441,28 @@ export function streamOver(
             if (text) block().text = answerBody(answer.text);
           }
           // Withhold the provisional text until the last, tool-free call has finished.
+          let ranked: string | undefined;
+          const column =
+            review?.format === "table" ? (await copilotMessages(task.context))("copilot.output.statement") : "";
           if (review && modelCalls < task.maxTurns && answer.finish === "stop" && !answer.toolCalls.length) {
-            const edit = prepareReview(review, answer.text);
+            const edit = prepareReview(review, answer.text, column);
             if (edit) {
               modelCalls++;
               try {
                 const result = await models.generate(
-                  { ...request, messages: edit.messages, reasoningEffort: "off" },
+                  {
+                    ...request,
+                    messages: edit.messages,
+                    reasoningEffort: "off",
+                    ...(review.heading && { temperature: 0 }),
+                  },
                   task.context,
                 );
                 const corrected = edit.checked(result);
-                if (corrected) answer = { ...answer, text: corrected };
+                if (corrected) {
+                  ranked = corrected;
+                  answer = { ...answer, text: corrected };
+                }
               } catch (error) {
                 // A temporary failure of the optional edit must not lose the completed answer.
                 if (options?.signal?.aborted || (error instanceof Error && error.name === "AbortError")) throw error;
@@ -1442,6 +1470,17 @@ export function streamOver(
                   throw error;
               }
             }
+          }
+          if (privateDraft && review && !ranked && answer.finish === "stop" && !answer.toolCalls.length) {
+            // A failed ranking or a one-off format override must not expose the unverified first draft.
+            const facts = !review.policy && reportSources(review.question);
+            const heading = facts && explicitIssue(review.heading, facts[0]) ? review.heading : undefined;
+            answer = {
+              ...answer,
+              text: facts
+                ? renderReport(facts, review.format, column, heading)
+                : (await copilotMessages(task.context))("copilot.lookup.unverified"),
+            };
           }
           // No action has run yet. A made-up Drive link must never reach the conversation or its next turn.
           if (!lookup && checkFirstReply && !answer.toolCalls.length) {
@@ -1880,6 +1919,9 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
       const sources = task.contextSources;
       if (sources) tools = tools.filter((tool) => tool.name !== READ_CONTEXT);
       const byName = new Map(tools.map((tool) => [tool.name, tool]));
+      if (task.preferenceSave && byName.get(task.preferenceSave.name)?.capability !== MEMORY_SAVE) {
+        throw new Error("The requested memory tool is unavailable.");
+      }
       if (task.initialRead && byName.get(task.initialRead.name)?.effect !== "none") {
         throw new Error("The initial read must be an available read-only tool.");
       }

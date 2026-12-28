@@ -672,9 +672,11 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
     expect(location.get("passage")).toBeTruthy();
     expect(location.get("revision")).toBeTruthy();
     await question.getByRole("button", { name: "Ask", exact: true }).click();
-    await expect(question.getByText("Friday.", { exact: true })).toBeVisible();
     await expect(question.locator(".cp-face")).toHaveAttribute("data-state", "done");
-    await expect(question.getByText(citation, { exact: true })).toBeVisible();
+    // A short model paraphrase must keep the full source wording, shown once.
+    await expect(question.locator('[aria-live="polite"]').getByText(citation, { exact: true })).toBeVisible();
+    await expect(question.getByText(citation, { exact: true })).toHaveCount(1);
+    await expect(question.getByText("Friday.", { exact: true })).toHaveCount(0);
     await expect(question.getByRole("link")).toHaveAttribute("href", sourceLink!);
     await test.info().attach("shared-space-answer", { body: await question.screenshot(), contentType: "image/png" });
     await call(admin, "drive.access.revoke", { id: document.id, subject: { kind: "user", id: account.id } });

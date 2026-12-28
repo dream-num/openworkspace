@@ -4,13 +4,19 @@ import { downloadSnapshot, menu, openProduct, resource, saved, startEmpty, tool 
 
 test.beforeEach(startEmpty);
 
+async function ready(page: Page) {
+  await saved(page, 30_000);
+  // The file can be saved while the editor is still loading and about to take focus.
+  await expect(page.locator('[data-u-comp="workbench-skeleton-content"]')).toHaveCount(0);
+}
+
 async function blank(page: Page, product: string) {
   await openProduct(page, product);
   await page
     .getByRole("button", { name: /^Blank / })
     .first()
     .click();
-  await saved(page, 30_000);
+  await ready(page);
 }
 
 async function reopen(page: Page) {
@@ -18,7 +24,7 @@ async function reopen(page: Page) {
   await downloadSnapshot(page);
   await saved(page, 30_000);
   await page.reload();
-  await saved(page, 30_000);
+  await ready(page);
   return downloadSnapshot(page);
 }
 
@@ -823,10 +829,15 @@ test("Sheets protects the previous range from paste special and annotations whil
 
 test("Sheets keeps cell formatting when clearing a selection of characters", async ({ page }) => {
   await blank(page, "Sheets");
-  await page.mouse.click(90, 173);
+  const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
+  const address = page.locator('.univer-host [data-u-comp="defined-name"] input');
+  await grid.click({ position: { x: 76, y: 35 } });
+  await expect(address).toHaveValue("A1");
   const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
   await toolbar.getByLabel("Fill color", { exact: true }).click();
   await page.getByRole("button", { name: "#e06666", exact: true }).click();
+  await grid.dblclick({ position: { x: 76, y: 35 } });
+  await expect(page.locator('[data-u-comp="editor"][contenteditable="true"]:focus')).toBeAttached();
   await page.keyboard.type("Team");
   await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("Shift+ArrowLeft");
@@ -840,6 +851,7 @@ test("Sheets keeps cell formatting when clearing a selection of characters", asy
   const style = typeof cell.s === "string" ? data.styles[cell.s] : cell.s;
   expect(style).toMatchObject({ bg: { rgb: "#e06666" } });
   expect(style.ht).not.toBe(2);
+  expect(cell.p.body.dataStream.trim()).toBe("Team");
   expect(cell.p.body.textRuns).toContainEqual(
     expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ it: 1 }) }),
   );
@@ -872,13 +884,19 @@ test("Sheets applies formatting shortcuts to the range after returning from a dr
 
 test("Sheets uses the selection as function input and protects the result cell", async ({ page }) => {
   await blank(page, "Sheets");
-  await page.mouse.click(90, 173);
+  const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
+  const address = page.locator('.univer-host [data-u-comp="defined-name"] input');
+  await grid.click({ position: { x: 76, y: 35 } });
+  await expect(address).toHaveValue("A1");
   await page.keyboard.type("100");
   await page.keyboard.press("Enter");
+  await expect(address).toHaveValue("A2");
   await page.keyboard.type("200");
   await page.keyboard.press("Enter");
+  await expect(address).toHaveValue("A3");
   const selectColumn = async () => {
-    await page.mouse.click(90, 173);
+    await grid.click({ position: { x: 76, y: 35 } });
+    await expect(address).toHaveValue("A1");
     await page.keyboard.press("Shift+ArrowDown");
   };
   await selectColumn();
@@ -1099,6 +1117,7 @@ for (const [product, x, y] of [
     await info.attach("shape-text-toolbar", { body: await toolbar.screenshot(), contentType: "image/png" });
     await page.mouse.click(1030, 800);
     await expect(editor).toBeHidden();
+    await expect(line).toBeHidden();
     await saved(page, 30_000);
     await page.mouse.click(x, y);
     await expect(line).toBeVisible();
@@ -1228,6 +1247,9 @@ for (const [product, x, y] of [
 
 for (const product of ["Docs", "Sheets", "Slides"]) {
   test(`${product} saves a quick style when changing the selected shape`, async ({ page }) => {
+    const line = page
+      .getByRole("toolbar", { name: "Editing toolbar" })
+      .getByRole("button", { name: "Line color", exact: true });
     await blank(page, product);
     if (product === "Slides") {
       await page.getByRole("button", { name: "Shape", exact: true }).click();
@@ -1235,8 +1257,14 @@ for (const product of ["Docs", "Sheets", "Slides"]) {
     } else {
       await menu(page, "Insert", "Drawing");
       await page.locator(".office-shape-gallery button").nth(32).click();
-      if (product === "Docs") await page.mouse.click(460, 270);
+      if (product === "Docs") {
+        await saved(page, 30_000);
+        await page.mouse.click(1030, 800);
+        await expect(line).toBeHidden();
+        await page.mouse.click(460, 270);
+      }
     }
+    await expect(line).toBeVisible();
     await menu(page, "Format", "Shape", "Quick styles");
     await page.locator(".office-native-panel button").last().click();
     await page.getByRole("menuitem", { name: "Change shape", exact: true }).click();

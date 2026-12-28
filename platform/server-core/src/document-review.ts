@@ -38,18 +38,25 @@ interface Receipt {
   file: string;
   previous?: DocumentSave;
   saved?: DocumentSave;
+  read?: number;
 }
 type Observed = ExecutionContext & { [saveReceipt]?: Receipt };
 
 export function observeDocumentSave(context: ExecutionContext, file: string, previous?: DocumentSave) {
   const receipt: Receipt = { request: context.requestId, file, previous };
   const observed: Observed = { ...context, [saveReceipt]: receipt };
-  return { context: observed, result: () => receipt.saved };
+  return { context: observed, result: () => receipt.saved, read: () => receipt.read };
 }
 
 function receiptFor(context: ExecutionContext, file: string) {
   const receipt = (context as Observed)[saveReceipt];
   if (receipt && receipt.request === context.requestId && receipt.file === file) return receipt;
+}
+
+/** Record the version that provided the tool result, even if a subsequent save wins the race. */
+export function recordDocumentRead(context: ExecutionContext, file: string, revision: number) {
+  const receipt = receiptFor(context, file);
+  if (receipt) receipt.read = revision;
 }
 
 export function recordDocumentSave(context: ExecutionContext, save: DocumentSave) {

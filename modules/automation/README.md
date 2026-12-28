@@ -4,6 +4,8 @@ Flows across modules, and later Workspace Script.
 
 With proactive help enabled, Studio offers a weekly review when the caller's graph contains overdue work, open follow-through or a watched outside state. A review started from Studio checks the sample each Monday at 09:00. An agent proposal checks one opaque entity and creates a personal task only if that same risk is still present. Saved proposals omit source names and observed values. When a model drafts from words, the graph can raise the rank of entries already in the caller's catalog. The model receives no additional graph text. Studio can bind a published outside type and an explicit state to the event filter, or a visible entity to a graph read. Changing the filter, removing the mapping or losing access can block the flow. A write gated by a business risk requires a fresh check, even after a wait. See [business context](../knowledge/README.md#business-context-for-studio-and-workspace-agent).
 
+`automation.template.list` accepts an optional `templateId`. The daily business review requests only `business-review` to avoid checking unrelated tools and model policies for every employee. The caller still needs access to the graph and the task action. Omit the field to list all starters.
+
 During **prepare** (F2, FLW-010), Studio checks the requested starter and the data each step can use. A personal risk review reads the caller's sample. A named read can search by name if there is no unique match, but a change that needs an exact target requires one. If drafting needs clarification, Discover keeps the description and asks for the missing information before saving anything.
 
 For a **review** of retained knowledge (BP68, U.1–U.4), describe the effective date and what was known on a particular date. For example, “List knowledge facts about ‘travel policy’ valid on 2026-06-30 as known on 2026-07-02.” Use one calendar date per axis. Studio drafts a read-only lookup and keeps the dates on the knowledge steps. The runner still needs access to the sources today. Current graph recommendations and outside observations do not reconstruct past external records.
@@ -45,6 +47,8 @@ A second Discover template receives a goal when an employee selects the organiza
 Studio hosts [Flows, Skills and Awaiting me](../../docs/ui/flows.md#studio-navigation-measured-on-2026-12-15) under the existing `#/flows` route. Awaiting me embeds pending decisions from the Approval Center. Discover links directly to its template editor. Discover and the editor follow the [Studio authoring measurements](../../docs/ui/flows.md#authoring-review-on-2026-12-11). A person can prepare an inactive draft from a template, a description or a secretary conversation, edit it with undo and redo, then test and activate it.
 
 The Studio editor accepts [Drive choices, workspace links and runtime variables](../../docs/ui/flows.md#choosing-files-in-the-editor) for file inputs. It can load worksheets, tables and named ranges for a fixed spreadsheet (FLW-012, GLB-021, carry out).
+
+The editor groups a switch whose cases jump to distinct terminal steps into paths in execution order. Selecting the condition shows the complete guards. For learned approval paths, preview checks a sample against the current policy under the viewer's permissions. It displays reviewers and copy recipients without creating a request. The definition keeps no reviewer names. A real submission still requires the workflow's checks and the Approval Center's decisions.
 
 ## Owns
 
@@ -107,6 +111,8 @@ For disabled data connections, `disabledReason` carries an explicit explanation 
 Set a step's state here when it is merged (`planned`, `in progress`, `done`), and keep the "Today" line true.
 
 ## Rules here
+
+A person starting or confirming a live personal flow gets interactive queue priority. Scheduled, event-driven, delegated and service-account work remains in the batch lane. Queue priority leaves each workspace's concurrency limits, authorization and activation checks in place.
 
 - A flow is data, never code
 - A reference passed between steps passes no permission

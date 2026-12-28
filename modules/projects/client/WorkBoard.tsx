@@ -414,12 +414,15 @@ function BoardRow({
     aim(undefined);
   };
   const stageEditable = canEdit && group === "stage";
-  const focus = (id: string) =>
-    requestAnimationFrame(() => {
-      const card = host.current?.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(id)}"] .pw-title`);
-      card?.focus({ preventScroll: true });
-      card?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    });
+  // Moving a card between lanes replaces its title button. Focus the one React just mounted.
+  const [focusRequest, setFocusRequest] = useState<{ id: string }>();
+  const focus = (id: string) => setFocusRequest({ id });
+  useLayoutEffect(() => {
+    if (!focusRequest) return;
+    const card = host.current?.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(focusRequest.id)}"] .pw-title`);
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [focusRequest]);
   async function saveStage(name: string, id?: string) {
     const stages = w.work.stages;
     if (stages.some((s) => s.id !== id && s.name.toLowerCase() === name.toLowerCase())) {

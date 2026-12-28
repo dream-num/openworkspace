@@ -176,8 +176,9 @@ export interface PassageSources {
   projectionEvents?(): readonly string[];
   /** The first native open replaces the stored file revision, even without an edit. */
   nativeOpened?(resource: ResourceRef, revision: number): Promise<void>;
-  /** An asynchronous native snapshot can finish after the same revision was already indexed. */
-  snapshotSaved?(resource: ResourceRef, revision: number): Promise<void>;
+  /** A committed edit can be indexed incrementally. A later materialized snapshot
+   * can add calculated values for the same revision and needs a separate rebuild. */
+  snapshotSaved?(resource: ResourceRef, revision: number, change?: "edit"): Promise<void>;
   project(kind: string, snapshot: unknown): SourcePassage[];
 }
 

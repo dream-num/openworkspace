@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Điều gì sẽ xảy ra tiếp theo?",
+  "copilot.work.firstCheckBody":
+    "Trợ lý kiểm tra cập nhật ở chế độ nền theo quyền của bạn. Khi bật tính năng học, trợ lý có thể đề xuất công việc lặp lại. Bạn quyết định lưu và bật quy trình nào.",
+  "copilot.work.firstCheckSettings": "Đổi lịch hoặc tạm dừng kiểm tra",
+  "copilot.work.gotIt": "Đã hiểu",
   "copilot.review.unchanged": "Không phát hiện thay đổi khi kiểm tra.",
   "copilot.review.changed": "Đã phát hiện thay đổi. Hãy xác minh kết quả trên trang quản trị.",
   "copilot.handoff.waiting": "Đang chờ quyết định",

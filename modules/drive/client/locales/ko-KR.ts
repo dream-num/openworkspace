@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "파일 작성자의 권한은 부서에 따라 변경됩니다. 별도로 부여된 권한은 유지됩니다.",
+  "drive.teamDrives.departmentTree": "{name} 및 하위 부서",
   "drive.uploadExpired": "업로드 시간이 만료되었거나 업로드가 취소되었습니다. 파일을 다시 업로드하세요.",
   "drive.uploadResponse": "워크스페이스 서버가 {status} 응답을 보냈습니다.",
   "drive.approvals.category": "업무 카테고리",

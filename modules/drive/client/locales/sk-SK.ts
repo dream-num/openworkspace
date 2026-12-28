@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Na autorov súborov sa vzťahujú práva ich oddelenia. Samostatné povolenia ostávajú v platnosti.",
+  "drive.teamDrives.departmentTree": "{name} a podriadené oddelenia",
   "drive.uploadExpired": "Čas na nahrávanie vypršal alebo bolo nahrávanie zrušené. Nahrajte súbor znova.",
   "drive.uploadResponse": "Server pracovného priestoru vrátil stav {status}.",
   "drive.approvals.category": "Kategória činností",

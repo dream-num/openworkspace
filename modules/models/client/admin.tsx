@@ -23,6 +23,7 @@ export const modelsPages: AdminPage[] = [
     messages: "models",
     order: 30,
     privileges: {
+      department: [ids.adminReportsRead, ids.reportsRead],
       organization: [
         ids.modelsConnectionsManage,
         ids.modelsBudgetManage,

@@ -1669,6 +1669,48 @@ test("personal authoring offers only the requested draft, never other Copilot ac
   assert.ok(unattended.every((ids) => ids.every((id) => !id.startsWith("copilot."))));
 });
 
+test("a fitting read skill gives a private run its method and authorized reader in the first tool window", async (t) => {
+  const skill = { id: "manifest", name: "Review dispatch", scope: "personal" as const, description: "For dispatch." };
+  const provider = scripted(async () => ({ state: "done", answer: "Inspected." }));
+  const offered: { system: string; first?: readonly string[] }[] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(),
+    contexts,
+    profiles,
+    settings,
+    registry: registry([
+      ...Array.from({ length: 16 }, (_, i) => catalogTool("drive.file.info" + i, "drive")),
+      catalogTool("logistics.delivery.list", "logistics"),
+    ]),
+    skills: {
+      forRun: async () => ({
+        used: [{ ...skill, how: "fits" }],
+        applied: [{ ...skill, instructions: "Check the manifest. `capability:logistics.delivery.list`" }],
+      }),
+    },
+    provider: {
+      ...provider,
+      toolDiscovery: true,
+      start(task, tools, hooks) {
+        offered.push({ system: task.system, first: task.initialTools });
+        return provider.start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const started = await runs.start({ prompt: "Show pending shipments here in chat." }, ada);
+  for await (const _event of runs.follow(started.id, 0, ada, AbortSignal.timeout(10_000))) {
+    /* until it ends */
+  }
+  assert.match(offered[0].system, /Check the manifest/);
+  assert.equal(offered[0].first?.[0], "logistics_delivery_list");
+  const batch = await runs.start({ prompt: "Dispatch review for batch 45-7." }, ada);
+  for await (const _event of runs.follow(batch.id, 0, ada, AbortSignal.timeout(10_000))) {
+    /* until it ends */
+  }
+  assert.equal(offered[1].first?.[0], "logistics_delivery_list");
+});
+
 test("an explicit immediate dispatch keeps one short named skill, with directory fallback for ambiguity", async () => {
   const skill = { id: "digest", scope: "personal" as const, name: "Send report", description: "For reports" };
   const flow = { id: "weekly", name: "Team digest", revision: 37 };

@@ -1,4 +1,4 @@
-import { useModelsConfigured } from "@open-workspace/client-core/account";
+import { sessionScope, useModelsConfigured, useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -7,6 +7,7 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
 import {
+  AutoAwesome,
   Check,
   CircleAlert,
   CirclePause,
@@ -57,11 +58,51 @@ export default function AgentPage(props: AppPageProps) {
 
 type Work = ReturnType<typeof useWorkStatus>;
 
+function FirstCheck({ storageKey, createdAt }: { storageKey: string; createdAt: number }) {
+  const t = useT();
+  const [dismissed, dismiss] = useState(() => {
+    if (Date.now() - createdAt >= 86_400_000) return true;
+    try {
+      return localStorage.getItem(storageKey) === "seen";
+    } catch {
+      return false;
+    }
+  });
+  if (dismissed) return null;
+  return (
+    <section className="ag-first-check" aria-labelledby="ag-first-title">
+      <AutoAwesome size={24} aria-hidden />
+      <div>
+        <h2 id="ag-first-title">{t("copilot.work.firstCheck")}</h2>
+        <p>{t("copilot.work.firstCheckBody")}</p>
+        <Button size="sm" href="#/agent/background">
+          {t("copilot.work.firstCheckSettings")}
+        </Button>
+      </div>
+      <Button
+        variant="tonal"
+        onClick={() => {
+          dismiss(true);
+          try {
+            localStorage.setItem(storageKey, "seen");
+          } catch {
+            /* Storage is optional. */
+          }
+        }}
+      >
+        {t("copilot.work.gotIt")}
+      </Button>
+    </section>
+  );
+}
+
 export function TaskOverview({ work, files }: { work: Work; files: AppPageProps["files"] }) {
   const t = useT();
   const locale = useLocale();
   const modelsConfigured = useModelsConfigured();
   const { agent } = useAgent();
+  const scope = sessionScope(useSession());
+  const welcomeKey = scope && agent && "copilot.first-check:" + scope + ":" + agent.id;
   const { status, error, load } = work;
   const actions = usePendingAction();
   const [problem, setProblem] = useState("");
@@ -176,6 +217,14 @@ export function TaskOverview({ work, files }: { work: Work; files: AppPageProps[
               )}
             </div>
           </header>
+          {welcomeKey &&
+            agent &&
+            agent.state === "active" &&
+            status.nextWake !== undefined &&
+            status.proactive.on &&
+            (canCheck || running) && (
+              <FirstCheck key={welcomeKey} storageKey={welcomeKey} createdAt={agent.createdAt} />
+            )}
           {problem && (
             <p className="cp-error" role="alert">
               {problem}

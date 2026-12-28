@@ -249,16 +249,56 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
 
   const item = data?.item;
   const history = data?.history ?? [];
-  const contributed = item ? findAttentionDetailRenderer(item)?.(item) : undefined;
+  const renderer = item && findAttentionDetailRenderer(item);
+  // A private suggestion has its own preview and choices. Keep the full
+  // decision panel for delegated, urgent or externally consequential items.
+  const focused = !!(
+    renderer?.suggestionSource &&
+    !["dismissed", "expired", "decided"].includes(item?.state ?? "") &&
+    item &&
+    (item.level === "P2" || item.level === "P3") &&
+    !item.onBehalfOfUserId &&
+    !item.deadlineAt &&
+    !item.effect &&
+    !item.facts &&
+    !item.evidence.length &&
+    !item.provenance &&
+    !item.requiresDetailReview
+  );
+  const buttons =
+    item &&
+    item.actions.map((action) => (
+      <button
+        key={action.id}
+        type="button"
+        className={action.primary ? "at-btn at-btn-primary" : "at-btn"}
+        {...pendingButton(busy === action.id, busy !== "")}
+        data-testid={`attention-detail-action-${action.id}`}
+        onClick={() => void runAction(action)}
+      >
+        {attentionDefaultText(t, action.label)}
+      </button>
+    ));
   const levelClass = item ? `at-badge at-badge-${item.level.toLowerCase()}` : "at-badge";
   const isOpenTodo = item
     ? item.state === "new" || item.state === "presented" || item.state === "seen" || item.state === "snoozed"
     : false;
 
+  const contributed =
+    item &&
+    renderer?.(
+      item,
+      focused && isOpenTodo && item.actions.length > 0 ? (
+        <fieldset className="at-actions" aria-label={t("workspace.attention.sectionActions")}>
+          {buttons?.slice().reverse()}
+        </fieldset>
+      ) : undefined,
+    );
   const title = item ? attentionText(t, item, item.title) : t("workspace.attention.detailsTitle");
   return (
     <aside
       className="at-drawer"
+      data-suggestion={focused || undefined}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The detail panel is part of the surrounding layout and manages its own focus.
       role="dialog"
       aria-modal="false"
@@ -268,7 +308,16 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
     >
       <header className="at-drawer-head">
         <div className="at-actions">
-          {item && <span className={levelClass}>{item.level}</span>}
+          {item && focused && (
+            <>
+              <AgentEntryMark size={24} />
+              <strong>{attentionSource(t, item)}</strong>
+              <time dateTime={new Date(item.at).toISOString()}>
+                {displayDate(item.at, locale, { timeStyle: "short" })}
+              </time>
+            </>
+          )}
+          {item && !focused && <span className={levelClass}>{item.level}</span>}
           {item?.onBehalfOfUserName && (
             <span className="at-badge">{t("workspace.attention.onBehalfOf", { name: item.onBehalfOfUserName })}</span>
           )}
@@ -292,7 +341,14 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
           </p>
         )}
 
-        {item && (
+        {item && focused && (
+          <section className="at-section">
+            <h2>{title}</h2>
+            {/* The preview revalidates the schedule and impact. A stored inbox summary can be stale. */}
+            {contributed ?? (item.body && <p>{attentionText(t, item, item.body)}</p>)}
+          </section>
+        )}
+        {item && !focused && (
           <>
             {/* 1. Conclusion + priority reason */}
             <section className="at-section" aria-label={t("workspace.attention.sectionConclusion")}>
@@ -468,18 +524,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
               <div className="at-actions">
                 {isOpenTodo && (
                   <>
-                    {item.actions.map((action) => (
-                      <button
-                        key={action.id}
-                        type="button"
-                        className={action.primary ? "at-btn at-btn-primary" : "at-btn"}
-                        {...pendingButton(busy === action.id, busy !== "")}
-                        data-testid={`attention-detail-action-${action.id}`}
-                        onClick={() => void runAction(action)}
-                      >
-                        {attentionDefaultText(t, action.label)}
-                      </button>
-                    ))}
+                    {buttons}
                     {item.decision && (
                       <button
                         type="button"

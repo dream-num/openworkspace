@@ -126,6 +126,8 @@ import {
 import type { InputSchema as Schema } from "./labels";
 import { SheetFields } from "./SheetFields";
 import { SkillChoice } from "./SkillChoice";
+import { terminalPaths } from "./terminal-paths";
+import { TerminalPathList } from "./TerminalPaths";
 import { Chip, typesOf, VariablePicker, variablesForSlot } from "./Variables";
 
 /*
@@ -2598,6 +2600,16 @@ export function StepPanel(props: PanelProps) {
         </fieldset>
       </div>
     );
+  }
+  if (node.kind === "unknown" && node.what === "switch") {
+    const paths = terminalPaths(readFlow(definition), node.pointer);
+    if (paths)
+      return (
+        <div className="fl-panel-form">
+          {heading(t("flows.step.checkIf"))}
+          <TerminalPathList paths={paths} />
+        </div>
+      );
   }
   if (node.kind === "branch") {
     return (

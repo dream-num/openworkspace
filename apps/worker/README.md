@@ -24,7 +24,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 | Step | Delivers | State |
 | --- | --- | --- |
-| BR6 | Keep the connections platforms deliver over, one holder each, taken over when it stops (BRG-061) | done: BAT-11 on PostgreSQL in `apps/api/src/chat-platform-discord.test.ts` |
+| BR6 | Keep the connections platforms deliver over, one holder each, taken over when it stops (BRG-061) | done: BAT-11 on PostgreSQL in `apps/api/src/__tests__/chat-platform-discord.spec.ts` |
 | AP8.2 | Expire chat platform deliveries | implemented |
 | W7 | Delivers events from the outbox | done, in `platform/server-core/src/worker.ts` |
 | W14 | Runs the tasks of every queue | done |

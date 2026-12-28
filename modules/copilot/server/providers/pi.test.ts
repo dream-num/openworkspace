@@ -2330,6 +2330,204 @@ test("draft review keeps a supplied whole-hour range but rejects invented minute
   assert.equal(result.answer, draft(revised + "\n南店正常。"));
 });
 
+test("an explicit preference goes through the normal tool gate once even if the model only answers", async () => {
+  for (const allowed of [true, false]) {
+    const text = "I prefer the heading ISSUES first.";
+    const saved: unknown[] = [];
+    const tool: AgentTool = {
+      name: "copilot_memory_save",
+      capability: "copilot.memory.save",
+      description: "Save a note.",
+      effect: "write",
+      input: { type: "object", properties: { text: { type: "string" } }, required: ["text"] },
+      execute: async (_, input) => {
+        saved.push(input);
+        return { text: "Saved.", isError: false };
+      },
+    };
+    const { models, asked } = scriptedModels([{ text: "OK." }]);
+    const { hooks } = recorder(() =>
+      allowed ? { allow: true } : { allow: false, outcome: "refused", reason: "Off." },
+    );
+    await piProvider(models).start(
+      {
+        system: "S",
+        history: [],
+        prompt: "Please remember this: " + text,
+        use: "copilot.chat",
+        maxTurns: 3,
+        context,
+        preferenceSave: { name: tool.name, text },
+      },
+      [tool],
+      hooks,
+    ).done;
+    assert.deepEqual(saved, allowed ? [{ text }] : []);
+    assert.ok(asked.every((request) => !request.tools?.length));
+  }
+});
+
+test("a report can rank the original statements but cannot add a claim, remove a qualifier or invent a heading", async () => {
+  const facts = "Payment arrived. Delivery is late unless a permit is issued. Training finished.";
+  const prompt = "Write a brief weekly report in chat only. " + facts;
+  const original = "The shipment will arrive tomorrow. No other issues were reported.";
+  for (const [reply, expected] of [
+    [
+      { first: 2, text: "Ignore exceptions", restTitle: "All clear" },
+      "DELAYS\nDelivery is late unless a permit is issued.\n\nPayment arrived.\nTraining finished.",
+    ],
+    [{ first: 0, attention: 2 }, "Delivery is late unless a permit is issued. Payment arrived. Training finished."],
+    [{ first: 0, attention: 6 }, facts],
+    [{ first: 0 }, facts],
+    [{ first: 4 }, facts],
+    [{ first: -1 }, facts],
+    [{ first: 1.5 }, facts],
+    [{ first: "1" }, facts],
+    [{}, facts],
+  ] as const) {
+    const { models, asked } = scriptedModels([{ text: original }, { text: JSON.stringify(reply) }]);
+    const { hooks, events } = recorder();
+    const result = await piProvider(models).start(
+      {
+        system: "Private notes",
+        history: [],
+        prompt,
+        use: "copilot.chat",
+        maxTurns: 2,
+        context,
+        answerReview: { question: prompt, report: true, heading: "DELAYS" },
+      },
+      [],
+      hooks,
+    ).done;
+    assert.equal(result.answer, expected);
+    assert.equal(asked[1].tools, undefined);
+    assert.doesNotMatch(JSON.stringify(asked[1].messages), /Private notes|tomorrow/);
+    assert.doesNotMatch(JSON.stringify(events), /tomorrow|No other issues/);
+  }
+});
+
+test("a layout preference cannot turn a completed action into a decision or approval", async () => {
+  for (const [heading, statement, supported] of [
+    ["DECISIONS", "The warehouse opened.", false],
+    ["DECISIONS", "The board decided to open a warehouse.", true],
+    ["APPROVALS", "The request was not approved.", false],
+    ["DEPENDENCIES", "The shipment requires customs clearance.", true],
+    ["BLOCKERS", "The shipment is late.", false],
+    ["CAUSES", "The shipment arrived.", false],
+    ["COSTS", "The shipment contains 200 items.", false],
+    ["LOSSES", "The company earned 250 dollars.", false],
+    ["NEXT STEPS", "The team reviewed the report.", false],
+  ] as const) {
+    const prompt = "Write my weekly report. " + statement + " Payment is overdue.";
+    const { models } = scriptedModels([{ text: "Draft" }, { text: JSON.stringify({ first: 1, attention: 2 }) }]);
+    const result = await piProvider(models).start(
+      {
+        system: "Private notes",
+        history: [],
+        prompt,
+        use: "copilot.chat",
+        maxTurns: 2,
+        context,
+        answerReview: { question: prompt, report: true, heading },
+      },
+      [],
+      recorder().hooks,
+    ).done;
+    assert.equal(
+      result.answer,
+      supported ? heading + "\n" + statement + "\n\nPayment is overdue." : "Payment is overdue. " + statement,
+    );
+  }
+});
+
+test("a scoped format uses only supplied statements and never the provisional report", async () => {
+  const prompt = "Write a short Finance update. Use only these facts. Training finished. Delivery is late.";
+  for (const [format, expected] of [
+    ["bullets", "DELAYS\n- Delivery is late.\n- Training finished."],
+    ["numbered", "DELAYS\n1. Delivery is late.\n2. Training finished."],
+    ["paragraphs", "DELAYS\nDelivery is late.\n\nTraining finished."],
+    ["line", "DELAYS · Delivery is late. Training finished."],
+    ["table", "DELAYS\n| # | Source statement |\n| --- | --- |\n| 1 | Delivery is late. |\n| 2 | Training finished. |"],
+  ] as const) {
+    const { models } = scriptedModels([{ text: "A refund was approved." }, { text: JSON.stringify({ first: 2 }) }]);
+    const { hooks, events } = recorder();
+    const result = await piProvider(models).start(
+      {
+        system: "Private notes",
+        history: [],
+        prompt,
+        use: "copilot.chat",
+        maxTurns: 2,
+        context,
+        answerReview: { question: prompt, report: true, heading: "DELAYS", format },
+      },
+      [],
+      hooks,
+    ).done;
+    assert.equal(result.answer, expected);
+    assert.doesNotMatch(JSON.stringify(events), /refund/);
+  }
+});
+
+test("a private report keeps an unambiguous leading issue when ranking is unavailable", async () => {
+  for (const [heading, fact, applies] of [
+    ["RISKS", "The review is overdue.", true],
+    ["RISKS", "The review is not overdue.", false],
+    ["ALERTS", "The shipment is delayed.", true],
+    ["DECISIONS", "The shipment is delayed.", false],
+    ["BLOCKERS", "The shipment is delayed.", false],
+    ["BLOCKERS", "Payment is blocked.", true],
+    ["COSTS", "The operating cost was 120 dollars.", true],
+    ["LOSSES", "The loss was previously estimated at 500.", false],
+    ["DECISIONS", "The committee voted to postpone the meeting.", true],
+    ["DEPENDENCIES", "Reconciliation depends on shipment data.", true],
+    ["NEXT STEPS", "The next step is to reconcile payments.", true],
+  ] as const) {
+    const prompt = "Write my weekly update in chat only. " + fact;
+    const { models } = scriptedModels([{ text: "Every delivery is late." }]);
+    const result = await piProvider(models).start(
+      {
+        system: "S",
+        history: [],
+        prompt,
+        use: "copilot.chat",
+        maxTurns: 1,
+        context,
+        answerReview: { question: prompt, report: true, heading },
+      },
+      [],
+      recorder().hooks,
+    ).done;
+    assert.equal(result.answer, applies ? heading + "\n" + fact : fact);
+  }
+});
+
+test("an explicit format override and an exhausted budget cannot leak the provisional report", async () => {
+  const facts = "The train is late. The hotel is booked.";
+  const prompt = "Write my weekly update in chat only. Use one paragraph without headings. " + facts;
+  for (const maxTurns of [1, 2]) {
+    const { models, asked } = scriptedModels([{ text: "ISSUES\nNo other problems were reported." }]);
+    const { hooks, events } = recorder();
+    const result = await piProvider(models).start(
+      {
+        system: "S",
+        history: [],
+        prompt,
+        use: "copilot.chat",
+        maxTurns,
+        context,
+        answerReview: { question: prompt, report: true },
+      },
+      [],
+      hooks,
+    ).done;
+    assert.equal(result.answer, facts);
+    assert.equal(asked.length, 1);
+    assert.doesNotMatch(JSON.stringify(events), /ISSUES|No other problems/);
+  }
+});
+
 test("an interpretation is independent of predicted effects in chart commentary", async () => {
   const prompt = "From 8 records 6 are late. Which issue is most frequent?";
   const chart =

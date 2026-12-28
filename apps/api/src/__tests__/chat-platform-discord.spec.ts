@@ -40,10 +40,10 @@ import type { ServerModule } from "@open-workspace/server-core/module";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
-import { installed } from "./modules.ts";
-import { accountsServer } from "./testing.ts";
-import type { Headers } from "./testing.ts";
+import { homeserver, MATRIX_KEY } from "../chat-matrix.testing.ts";
+import { installed } from "../modules.ts";
+import { accountsServer } from "../testing.ts";
+import type { Headers } from "../testing.ts";
 
 /*
  * AGP-AT-09 and BAT-09 for Discord, and BAT-11: Discord delivers only over its Gateway, which the workers keep open
@@ -74,7 +74,7 @@ async function until<T>(
   }
 }
 
-interface Sent {
+interface ISent {
   method: string;
   path: string;
   body: Record<string, unknown>;
@@ -82,7 +82,7 @@ interface Sent {
 
 /** Discord's REST API for one bot: who it is, where the Gateway is, a conversation with a person, and messages. */
 function restStandIn() {
-  const sent: Sent[] = [];
+  const sent: ISent[] = [];
   let message = 0,
     canRead = true,
     privateGroup = false,
@@ -301,7 +301,7 @@ async function listed(ws: Workspace, admin: Headers, id: string) {
 }
 
 /** The first mention of an unlinked speaker: the bot writes to them alone, in two steps, and they confirm the link. */
-async function link(ws: Workspace, admin: Headers, gateway: Awaited<ReturnType<typeof gatewayStandIn>>, sent: Sent[]) {
+async function link(ws: Workspace, admin: Headers, gateway: Awaited<ReturnType<typeof gatewayStandIn>>, sent: ISent[]) {
   const before = sent.length;
   gateway.message({ id: "1600000000000000001" });
   await until(() => sent.length >= before + 2, "the private message");
@@ -565,13 +565,23 @@ for (const engine of engines) {
       async () => Boolean(await ws.database.chatPlatforms.delivery(id, "1700000000000000105")),
       "paused delivery",
     );
-    await cap("chat.forwardrule.resume", { rule: rule.id, expectedVersion: paused.version });
-    gateway.event("MESSAGE_CREATE", item("1700000000000000106", "After resume"));
-    await until(async () => {
+    const resumed = await cap("chat.forwardrule.resume", { rule: rule.id, expectedVersion: paused.version });
+    // A resumed rule only accepts messages sent strictly after the change, even within one clock tick.
+    const resumedAt = resumed.rule.changedAt;
+    gateway.event("MESSAGE_CREATE", {
+      ...item("1700000000000000106", "At resume"),
+      timestamp: new Date(resumedAt).toISOString(),
+    });
+    gateway.event("MESSAGE_CREATE", {
+      ...item("1700000000000000107", "After resume"),
+      timestamp: new Date(resumedAt + 1).toISOString(),
+    });
+    const messages = await until(async () => {
       await flush();
-      return (await read()).some((m: { text: string }) => m.text === "After resume");
+      const posts = await read();
+      return posts.some((m: { text: string }) => m.text === "After resume") && posts;
     }, "the resumed pair");
-    assert.ok(!(await read()).some((m: { text: string }) => m.text === "During the pause"));
+    assert.ok(!messages.some((m: { text: string }) => m.text === "During the pause" || m.text === "At resume"));
     const off = await cap(ops.update.id, { id, privateChannelMessages: false });
     assert.equal(off.manifest.bot.privilegedIntents.messageContent, false);
     await until(async () => {

@@ -1334,10 +1334,9 @@ export default {
     "Schválenia, Formuláre, Postupy, Externé pripojenia a sledovanie medzi systémami.",
   "admin.featureSuites.suite.policies.include.0":
     "Schválené a uzamknuté pravidlá s dátumami účinnosti a sledovaním nahradení",
-  "admin.featureSuites.suite.policies.include.1": "Osobné zobrazenie „Moje pravidlá“ a odpovede asistenta podľa dátumu",
+  "admin.featureSuites.suite.policies.include.1": "Odpovede k dátumu podľa dostupných zdrojov",
   "admin.featureSuites.suite.policies.name": "Platné pravidlá",
-  "admin.featureSuites.suite.policies.summary":
-    "Schválené a uzamknuté pravidlá s dátumami účinnosti, „Moje pravidlá“ a odpovede asistenta podľa dátumu.",
+  "admin.featureSuites.suite.policies.summary": "Overte verziu pravidiel platnú v daný deň.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Práva na vytváranie projektov, zdieľané panely, roly účastníkov, žiadosti o schválenie a odkazy na históriu",
   "admin.featureSuites.suite.projects.core.include.1": "Prepojené správy, stretnutia a verzie súborov",

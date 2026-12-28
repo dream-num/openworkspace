@@ -94,6 +94,9 @@ export interface ProjectAlert {
 }
 
 export interface AgentNotice {
+  /** Only present on a private notice while all of its original turns remain readable. */
+  preference?: string;
+  inboxOnly?: boolean;
   id: string;
   at: number;
   kind: "proposal" | "work";

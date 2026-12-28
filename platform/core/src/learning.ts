@@ -12,6 +12,67 @@ import type { EventDefinition } from "./event.ts";
  *   notice in Settings and self-service opt-out and erasure rights for employees.
  */
 
+/** Old weekly drafts have no time hint. Explicit owner choices take precedence. */
+export function proposalLocalTime(data: Record<string, unknown>) {
+  for (const time of [data.selectedLocalTime, data.suggestedLocalTime]) {
+    if (typeof time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return time;
+  }
+  return "09:00";
+}
+
+export type DraftEdit = "format" | "business" | "signature";
+export interface OutputInteraction {
+  at: number;
+  edited: boolean;
+  change?: DraftEdit;
+}
+
+export function draftEditTag(tag: string): DraftEdit | undefined {
+  if (tag === "draft_sent:format") return "format";
+  if (tag === "draft_sent:business") return "business";
+  if (tag === "draft_sent:signature") return "signature";
+}
+
+// A new line alone is not evidence of a signature. Trust only the sender's
+// known display name on its own final line. Never learn a suffix from chats.
+function withoutSignOff(text: string, sender?: string) {
+  const name = sender?.trim();
+  if (!name || /[\r\n]/u.test(name) || !/\p{L}/u.test(name)) return text;
+  const message = text.trimEnd();
+  const line = message.lastIndexOf("\n");
+  if (line <= 0) return text;
+  const tail = message.slice(line + 1).trim();
+  if (tail !== name && tail.replace(/^(?:--?|\u2013|\u2014)\s*/u, "") !== name) return text;
+  return message
+    .slice(0, line)
+    .replace(/\r?\n--[ \t]*\r?$/u, "")
+    .trimEnd();
+}
+
+// Compare locally. Never send text, signatures, amounts or hashes of a
+// message to learning. An unknown rewrite is not a negative rating.
+export function classifyDelivery(original: string, sent: string, senderName?: string): DraftEdit | "sent" | "edited" {
+  if (sent === original) return "sent";
+  // Compare the body even when a sign-off accompanies a correction.
+  const body = withoutSignOff(sent, senderName);
+  const layout = (text: string) => text.trim().replace(/\s+/gu, " ");
+  const before = layout(original);
+  if (before === layout(sent)) return "format";
+  const after = layout(body);
+  if (before && before === after) return "signature";
+  // Require the same surrounding text and number of fields. Added context,
+  // changed decimal separators and rewrites need explicit feedback.
+  const fields = (text: string) => text.split(/[-+\u2212]?\d+(?:[.,]\d+)*/gu);
+  const left = fields(before),
+    right = fields(after);
+  if (left.length > 1 && left.length === right.length && left.every((s, i) => s === right[i])) {
+    const numbers = (text: string) => text.match(/[-+\u2212]?\d+(?:[.,]\d+)*/gu) ?? [];
+    const values = numbers(before);
+    if (numbers(after).some((n, i) => n.replace(/[.,]/gu, "") !== values[i].replace(/[.,]/gu, ""))) return "business";
+  }
+  return "edited";
+}
+
 export const LEARNING_CAPTURE_KINDS = ["ai_outcome", "trajectory", "cited_qa", "org_style"] as const;
 export type LearningCaptureKind = (typeof LEARNING_CAPTURE_KINDS)[number];
 
@@ -100,7 +161,30 @@ export interface LearningEmployeeNotice {
   erased: boolean;
 }
 
+/** Private structure from a completed comparison. No prompt, reply, or file text. */
+export interface DocumentPurpose {
+  action: "inspect" | "calculate" | "summarize" | "translate" | "extract";
+  topics: string[];
+  /** Ordered business participants, fingerprinted within the same private scope. */
+  relation?: string;
+}
+
+/** A receipt tied to a server-observed use of a particular revision. */
+export interface AssetUseReceipt {
+  /** Distinct expected operations completed together in one verified invocation. */
+  combinedActions?: number;
+  kind: "skill" | "memory" | "knowledge";
+  id: string;
+  revision: number;
+  output: string;
+  result: "completed" | "failed" | "conflict";
+}
+
 export interface LearningApprovalStep {
+  /** Private execution evidence. Never supplied by a public capture request. */
+  reuse?: AssetUseReceipt;
+  /** Private, server-observed whole-document read. Never exposed in learning exports. */
+  read?: { id: string; revision: number; purpose?: DocumentPurpose };
   capability: string;
   decision: "approved" | "declined" | "auto";
   at: number;
@@ -117,6 +201,16 @@ export interface LearningSensitivityTag {
   labelId: string;
   name?: string;
   restricted?: boolean;
+}
+
+const RESTRICTED_LABEL_RE =
+  /\b(confidential|restricted|secret|private|internal[_\s-]?only|do[_\s-]?not[_\s-]?train|no[_\s-]?train|non[_\s-]?trainable|pii)\b/i;
+
+export function isRestrictedLabel(tag: LearningSensitivityTag): boolean {
+  if (tag.restricted) return true;
+  if (tag.name && RESTRICTED_LABEL_RE.test(tag.name)) return true;
+  if (RESTRICTED_LABEL_RE.test(tag.labelId)) return true;
+  return false;
 }
 
 export interface LearningCaptureContent {

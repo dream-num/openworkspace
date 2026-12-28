@@ -1,4 +1,6 @@
 export default {
+  "drive.teamDrives.departmentPermissions": "Права авторов файлов зависят от отдела. Отдельные разрешения сохраняются.",
+  "drive.teamDrives.departmentTree": "{name} и подотделы",
   "drive.uploadExpired": "Срок загрузки истёк или она была отменена. Загрузите файл ещё раз.",
   "drive.uploadResponse": "Ответ сервера рабочей области: {status}.",
   "drive.approvals.category": "Бизнес-категория",

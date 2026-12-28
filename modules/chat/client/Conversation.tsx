@@ -1490,6 +1490,7 @@ export function Conversation({
       // Whoever it names is told after the organization's delay: the platform's notice offers Undo until then (MN1).
       if (rest.mentions?.length || rest.everyone) mentionMade();
       if (rest.mentions?.some((mention) => mention.secretary)) void secretaryWork.look();
+      return true;
     } catch (failure) {
       if (retryable(failure) || (failure instanceof CapabilityRefusal && failure.code === "precondition_failed"))
         outbox.failed(pending.id);

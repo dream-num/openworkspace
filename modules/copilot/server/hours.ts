@@ -39,6 +39,7 @@ const weekDays: Record<string, number> = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 function zoneOk(zone: string) {
+  if (formatters.has(zone)) return true;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: zone });
     return true;

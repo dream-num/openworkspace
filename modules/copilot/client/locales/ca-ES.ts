@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Què passarà ara?",
+  "copilot.work.firstCheckBody":
+    "L’agent cerca novetats en segon pla amb els teus permisos. Si actives l’aprenentatge, pot suggerir tasques recurrents. Tu decideixes quins fluxos vols desar i activar.",
+  "copilot.work.firstCheckSettings": "Canvia l’horari o posa en pausa les comprovacions",
+  "copilot.work.gotIt": "Entesos",
   "copilot.review.unchanged": "No s’ha detectat cap canvi en la comprovació.",
   "copilot.review.changed": "S’ha detectat un canvi. Comprova el resultat a Administració.",
   "copilot.handoff.waiting": "Pendent de decisió",

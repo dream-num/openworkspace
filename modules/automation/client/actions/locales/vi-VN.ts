@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Kiểm tra xem các phần phụ thuộc cá nhân có chặn quy trình hay không mà không trả về nguồn hoặc nội dung bộ nhớ.",
   "flows.actionDescription.projects.progress.draft":
     "Tạo bản nháp riêng cho người quản lý dựa trên số lượng nhiệm vụ hiện tại.",
   "flows.actionDescription.projects.progress.get":

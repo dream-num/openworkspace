@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Skontrolovať, či osobné závislosti blokujú postup, bez vrátenia zdrojov alebo obsahu pamäte.",
   "flows.actionDescription.projects.progress.draft":
     "Pripravte súkromný koncept pre vedúceho podľa aktuálneho počtu úloh.",
   "flows.actionDescription.projects.progress.get": "Čítajte len zverejnené správy bez úloh, ľudí, zdrojov a konceptov.",

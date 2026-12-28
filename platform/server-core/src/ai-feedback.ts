@@ -108,7 +108,34 @@ export interface NotifyResolvedFeedbackResult {
   resolvedFeedbackCount: number;
 }
 
+/** Counts only. A reporting caller cannot request individual method names or run records. */
+export interface FlowUsageTotals {
+  drafts: number;
+  idleDrafts?: number;
+  enabled: number;
+  measurable?: number;
+  started?: number;
+  reused?: number;
+  mature?: number;
+  sustained?: number;
+  used?: number;
+  observed?: number;
+}
+
+export interface AssetUsageTotals {
+  weekly?: FlowUsageTotals;
+  approval?: FlowUsageTotals;
+  edits?: { compared: number; reduced: number; increased: number };
+}
+
 export interface AiFeedbackPort {
+  /** Models resolves the authorized population. Copilot suppresses each small contributor group before returning totals. */
+  assetTotals?(
+    workspace: string,
+    members: ReadonlyMap<string, { department: string | null; role: string }>,
+    minimum: number,
+    at: number,
+  ): Promise<AssetUsageTotals>;
   registerOutput(input: RegisterAiOutputInput): Promise<RegisteredAiOutput>;
   /** Lists registered AI outputs sharing a correlation ID so late business outcomes (`Y.9`) attribute back to leading AI outputs. */
   listOutputsByCorrelation?(workspace: string, correlationId: string): Promise<RegisteredAiOutput[]>;

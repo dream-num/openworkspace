@@ -48,6 +48,10 @@ export function startWorker(options: {
   }
   let running: Promise<void> = Promise.resolve();
   let polling = false;
+  // Brief page loads get a small slice. A continuous stream of requests must
+  // not pin the outbox at eight events per poll while new events pile up.
+  const initialPage = 8;
+  let foregroundPage = initialPage;
   // The tasks keep their own passes (tasks.start); the loop hands events on, which become tasks.
   const timer = setInterval(() => {
     // Waiting on storage must not accumulate an unbounded chain of overdue polls.
@@ -62,7 +66,10 @@ export function startWorker(options: {
         for (let page = 0; page < 4 && !stopped; page++) {
           // Keep handing off events under steady traffic, but bound each turn.
           const busy = options.foreground?.();
-          const count = await events.dispatch(busy ? 8 : DISPATCH_PAGE);
+          const limit = busy ? foregroundPage : DISPATCH_PAGE;
+          const count = await events.dispatch(limit);
+          foregroundPage =
+            busy && count === limit && !options.databasePool?.()?.waiting ? Math.min(limit * 2, 64) : initialPage;
           if (!count || stopped || busy || options.foreground?.()) break;
           // An embedded worker has its own task timer. Give waiting foreground
           // checkouts the next turn, but keep dispatching one page per interval.

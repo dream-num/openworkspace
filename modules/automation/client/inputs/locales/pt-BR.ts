@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Mínimo",
   "flows.actionInput.option.maximum": "Máximo",
   "flows.actionInput.option.completion": "Conclusão",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Versão do modelo na prévia",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Envie somente se a versão publicada corresponder à prévia.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Exigir revisão humana",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Bloqueie o envio se alguma etapa for ignorada ou puder ser aprovada automaticamente.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Apenas uso dos recursos",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Resuma o escopo autorizado sem filtros de grupo nem conteúdo capturado.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Retirar",
   "flows.actionInput.projects.progress.change.action.option.publish": "Publicar",
   "flows.actionInput.projects.progress.change.action.option.team": "Escolher equipe e espaço",

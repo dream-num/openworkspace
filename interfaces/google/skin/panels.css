@@ -258,6 +258,62 @@
     box-shadow: var(--ow-elevation-popup);
     font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
   }
+  /* A passive suggestion stays with the inbox. Keep the same scroll owner
+     and close control as the full review when its preview is long. */
+  .at-drawer[data-suggestion] {
+    top: min(72px, 12dvh);
+    inset-inline-end: 16px;
+    bottom: auto;
+    width: min(420px, 100vw - 32px);
+    max-block-size: calc(100dvh - min(72px, 12dvh) - 16px);
+    border: 1px solid var(--ow-color-outline-variant);
+    border-radius: var(--ow-radius-20);
+    overflow: hidden;
+  }
+  .at-drawer[data-suggestion] .at-drawer-head {
+    border: 0;
+    padding-inline: 20px 12px;
+    padding-block-start: 4px;
+  }
+  .at-drawer[data-suggestion] time {
+    font-size: var(--ow-font-size-12);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .at-drawer[data-suggestion] .at-drawer-body {
+    flex: 0 1 auto;
+    padding: 0 20px 20px;
+  }
+  .at-drawer[data-suggestion] .at-section {
+    gap: 16px;
+  }
+  .at-drawer[data-suggestion] fieldset.at-actions {
+    justify-content: flex-end;
+    border: 0;
+    min-inline-size: 0;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .at-drawer[data-suggestion] fieldset.at-actions .at-btn:first-child:not(.at-btn-primary) {
+    margin-inline-end: auto;
+    border-color: transparent;
+    color: var(--ow-color-on-surface-variant);
+  }
+  @media (max-width: 480px) {
+    .at-drawer[data-suggestion] {
+      top: auto;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      inset-inline-end: 12px;
+      width: calc(100vw - 24px);
+      max-block-size: calc(100dvh - 36px - env(safe-area-inset-bottom));
+    }
+    .at-drawer[data-suggestion] .at-drawer-body {
+      padding-inline: 16px;
+    }
+    .at-drawer[data-suggestion] .at-btn {
+      min-block-size: var(--ow-control-height-40);
+      padding-inline: 10px;
+    }
+  }
   .at-drawer-head {
     display: flex;
     align-items: center;

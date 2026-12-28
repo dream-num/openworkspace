@@ -223,6 +223,7 @@ export default {
   "flows.event.copilot.image.generated": "图片已生成",
   "flows.event.copilot.injection.cleared": "提示注入风险标记已移除",
   "flows.event.copilot.injection.flagged": "提示注入风险已标记",
+  "flows.event.copilot.assets.changed": "资产依赖已更改",
   "flows.event.copilot.memory.changed": "记忆已更改",
   "flows.event.copilot.pendingchange.changesrequested": "已要求修改待确认的内容",
   "flows.event.copilot.pendingchange.confirmed": "已确认智能体提出的更改",

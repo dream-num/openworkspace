@@ -135,6 +135,37 @@ test("W14: foreground reads bound automatic handoff without stopping delivery or
   }
 });
 
+test("W14: sustained foreground traffic grows a full handoff but yields to storage pressure and resets when caught up", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const tasks = createTasks({ repository: memoryTasks() });
+  const events = createEvents({ tasks, outbox: memoryOutbox() });
+  const sizes: number[] = [];
+  let waiting = 0;
+  const worker = startWorker({
+    tasks,
+    intervalMs: 100,
+    foreground: () => true,
+    databasePool: () => ({ waiting }),
+    events: {
+      ...events,
+      async dispatch(limit = DISPATCH_PAGE) {
+        sizes.push(limit);
+        return sizes.length === 7 ? 1 : limit;
+      },
+    },
+  });
+  try {
+    for (let i = 0; i < 8; i++) {
+      waiting = i === 4 ? 1 : 0;
+      t.mock.timers.tick(100);
+      await flush();
+    }
+    assert.deepEqual(sizes, [8, 16, 32, 64, 64, 8, 16, 8]);
+  } finally {
+    await worker.stop();
+  }
+});
+
 test("W14: a busy pool still hands off one page and catches up once pressure clears", async (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
   const tasks = createTasks({ repository: memoryTasks() });

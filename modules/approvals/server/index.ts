@@ -952,6 +952,8 @@ export const approvals: ServerModule = {
 
       cap<{
         templateId: string;
+        expectedTemplateVersion?: number;
+        requireHumanReview?: boolean;
         title?: string;
         leaveCover?: ApprovalCover;
         formValues: Record<string, unknown>;
@@ -976,6 +978,16 @@ export const approvals: ServerModule = {
             required: ["templateId", "formValues"],
             properties: {
               templateId: { ...idProp, description: "Published approval template id." },
+              expectedTemplateVersion: {
+                type: "integer",
+                minimum: 1,
+                description: "If supplied, only submit under the published version that was previewed.",
+              },
+              requireHumanReview: {
+                type: "boolean",
+                description:
+                  "Reject submission if any review stage would be skipped or eligible for automatic approval.",
+              },
               title: { type: "string", maxLength: 300, description: "Optional custom request title." },
               leaveCover: {
                 type: "object",

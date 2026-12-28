@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Minimum",
   "flows.actionInput.option.maximum": "Maximum",
   "flows.actionInput.option.completion": "Miera dokončenia",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Verzia šablóny v ukážke",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Odoslať iba vtedy, ak sa zverejnená verzia zhoduje s ukážkou.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Vyžadovať kontrolu človekom",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Zablokovať odoslanie, ak sa niektorý krok preskočí alebo ho možno schváliť automaticky.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Iba používanie zdrojov",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Zhrnúť povolený rozsah bez filtrov skupín a zachyteného obsahu.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Stiahnuť",
   "flows.actionInput.projects.progress.change.action.option.publish": "Zverejniť",
   "flows.actionInput.projects.progress.change.action.option.team": "Vybrať tím a priestor",

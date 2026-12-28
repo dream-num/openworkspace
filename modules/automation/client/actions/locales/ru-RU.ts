@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Проверить, мешают ли личные зависимости запуску процесса, не возвращая источники и содержимое памяти.",
   "flows.actionDescription.projects.progress.draft":
     "Создайте личный черновик для руководителя на основе текущего числа задач.",
   "flows.actionDescription.projects.progress.get":

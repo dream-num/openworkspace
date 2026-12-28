@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Minimum",
   "flows.actionInput.option.maximum": "Maximum",
   "flows.actionInput.option.completion": "Abschlussgrad",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Vorab angezeigte Vorlagenversion",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Nur senden, wenn die veröffentlichte Version der Vorschau entspricht.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Manuelle Prüfung verlangen",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Übermittlung verhindern, wenn ein Schritt übersprungen oder automatisch genehmigt werden kann.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Nur Ressourcennutzung",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Nur den zulässigen Bereich ohne Gruppenfilter oder erfasste Inhalte zusammenfassen.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Zurückziehen",
   "flows.actionInput.projects.progress.change.action.option.publish": "Veröffentlichen",
   "flows.actionInput.projects.progress.change.action.option.team": "Team und Bereich festlegen",

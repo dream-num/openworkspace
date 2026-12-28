@@ -1,4 +1,6 @@
 export default {
+  "drive.teamDrives.departmentPermissions": "檔案建立者的權限隨部門調整，個別授權仍然有效。",
+  "drive.teamDrives.departmentTree": "{name}及下屬部門",
   "drive.uploadExpired": "上傳已逾時或已取消。請重新上傳檔案。",
   "drive.uploadResponse": "工作區伺服器回應了 {status}。",
   "drive.approvals.category": "業務類別",

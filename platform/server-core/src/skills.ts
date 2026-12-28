@@ -1,4 +1,5 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { DocumentPurpose } from "@open-workspace/core/learning";
 import type { AgentSkillRole, RoleSkillSummary, SkillScope } from "@open-workspace/core/skills";
 import { token } from "./module.ts";
 
@@ -49,6 +50,34 @@ export interface OrganizationSkillSnapshot {
 }
 
 export interface Skills {
+  /** A readable document used repeatedly by a personal method. Only the opaque stamp belongs in a proposal. */
+  methodSource?(
+    context: ExecutionContext,
+    ids: readonly string[],
+  ): Promise<
+    | {
+        stamp: string;
+        previews: { id: string; name: string; revision: string }[];
+        pin(target: { kind: "skill" | "flow"; id: string }, purpose?: DocumentPurpose): Promise<void>;
+      }
+    | undefined
+  >;
+  /** Current, authorized personal revisions only. No outputs, source text or reviewer identity cross this port. */
+  methodResults?(
+    context: ExecutionContext,
+    ids: readonly string[],
+    since: number,
+  ): Promise<
+    Map<
+      string,
+      {
+        verifiedDays: number;
+        adverseDays: number;
+      }
+    >
+  >;
+  /** Personal methods that cannot be promoted independently of the owner's lifecycle or private sources. */
+  contributionHolds?(workspace: string, owner: string): Promise<Set<string>>;
   /**
    * The skills among `ids` that the context's person has turned on and the organization lets them use, read now, in
    * the order given; each other one is refused with why. Nothing is applied that the person could not turn on.

@@ -171,7 +171,7 @@ for (const engine of ["sqlite", "postgres"] as const)
         [bobs.found, bobs.answer, bobs.sources.map((source) => [source.resource.id, source.anchor.kind, source.text])],
         [
           true,
-          "Bluewhale costs 40 euros per seat.",
+          "Bluewhale pricing is 40 euros per seat",
           [[rates.id, "paragraph", "Bluewhale pricing is 40 euros per seat"]],
         ],
       );
@@ -209,9 +209,17 @@ for (const engine of ["sqlite", "postgres"] as const)
       assert.notEqual(told.isError, true, JSON.stringify(told));
       assert.deepEqual(JSON.parse(told.content[0].text), {
         found: true,
-        answer: "40 euros per seat.",
+        answer: bobs.sources[0].text,
         sources: bobs.sources,
       });
+      await stub.says({ found: true, answer: "Bluewhale costs 55 euros.", used: [1] });
+      assert.deepEqual(await ask("Bluewhale pricing?", bob), { found: false, sources: [] });
+      await stub.says({
+        found: true,
+        answer: "Bluewhale no longer costs 40 euros per seat. No other fees apply.",
+        used: [1],
+      });
+      assert.equal((await ask("Bluewhale pricing?", bob)).answer, bobs.sources[0].text);
       // A transient provider failure must not turn an incomplete search into a definitive negative.
       offline = true;
       const beforeOutage = (await stub.asked()).length;
@@ -225,7 +233,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       assert.notEqual(partial.isError, true, JSON.stringify(partial));
       assert.deepEqual(JSON.parse(partial.content[0].text), {
         found: true,
-        answer: "40 euros per seat.",
+        answer: bobs.sources[0].text,
         sources: bobs.sources,
         unavailableModules: ["answerfixture"],
       });

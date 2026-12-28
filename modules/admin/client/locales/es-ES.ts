@@ -1359,11 +1359,9 @@ export default {
     "Aprobaciones, Formularios, Flujos de trabajo, Conexiones externas y trazas entre sistemas.",
   "admin.featureSuites.suite.policies.include.0":
     "Políticas aprobadas y bloqueadas con fechas de entrada en vigor y seguimiento de sustituciones",
-  "admin.featureSuites.suite.policies.include.1":
-    "Vista personal «Mis políticas» y respuestas del asistente según la fecha",
+  "admin.featureSuites.suite.policies.include.1": "Respuestas por fecha con fuentes autorizadas",
   "admin.featureSuites.suite.policies.name": "Políticas vigentes",
-  "admin.featureSuites.suite.policies.summary":
-    "Políticas aprobadas y bloqueadas con fechas de entrada en vigor, «Mis políticas» y respuestas del asistente según la fecha.",
+  "admin.featureSuites.suite.policies.summary": "Consulta qué versión estaba en vigor en una fecha concreta.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Permisos para crear proyectos, paneles compartidos, roles de participantes, solicitudes de aprobación y referencias históricas",
   "admin.featureSuites.suite.projects.core.include.1": "Mensajes, reuniones y versiones de archivos vinculados",

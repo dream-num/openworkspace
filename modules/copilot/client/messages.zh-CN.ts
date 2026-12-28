@@ -204,6 +204,11 @@ export default {
   "copilot.pending.relatedChanges": "上方请求的更多操作（{count, number}）",
   "copilot.work.checkInterval": "当前每{interval}检查一次。",
   "copilot.work.nextCheck": "下次检查：{time}（{zone}）",
+  "copilot.work.firstCheck": "秘书接下来会做什么？",
+  "copilot.work.firstCheckBody":
+    "秘书会在你的权限范围内自动检查工作动态。开启学习后，秘书还会根据重复的工作提出建议。推荐的流程由你决定是否保存、是否启用。",
+  "copilot.work.firstCheckSettings": "调整检查时间或暂停检查",
+  "copilot.work.gotIt": "知道了",
   "copilot.daily.title": "通过 Chat 发送日报",
   "copilot.daily.recipient": "收件人",
   "copilot.daily.lead": "通过单聊把当天完成的任务或日历活动发给一位同事。",

@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Für Dateiersteller gelten die Rechte ihrer Abteilung. Einzelne Freigaben bleiben gültig.",
+  "drive.teamDrives.departmentTree": "{name} und Unterabteilungen",
   "drive.uploadExpired": "Der Upload ist abgelaufen oder wurde abgebrochen. Laden Sie die Datei erneut hoch.",
   "drive.uploadResponse": "Der Arbeitsbereichsserver antwortete mit {status}.",
   "drive.approvals.category": "Geschäftskategorie",

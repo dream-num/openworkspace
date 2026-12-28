@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Comprova si les dependències personals bloquegen el flux sense retornar fonts ni continguts de la memòria.",
   "flows.actionDescription.projects.progress.draft":
     "Prepareu un esborrany privat per al responsable amb el recompte actual de tasques.",
   "flows.actionDescription.projects.progress.get":

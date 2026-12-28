@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "الحد الأدنى",
   "flows.actionInput.option.maximum": "الحد الأقصى",
   "flows.actionInput.option.completion": "الإكمال",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "إصدار القالب في المعاينة",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "لا ترسل إلا إذا تطابق الإصدار المنشور مع المعاينة.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "اشتراط مراجعة بشرية",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "امنع الإرسال إذا كانت أي مرحلة ستُتخطى أو يمكن اعتمادها تلقائيًا.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "استخدام الأصول فقط",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "اعرض ملخص النطاق المصرح به دون تصفية المجموعات أو إرجاع المحتوى المسجل.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "سحب",
   "flows.actionInput.projects.progress.change.action.option.publish": "نشر",
   "flows.actionInput.projects.progress.change.action.option.team": "اختيار الفريق والمساحة",

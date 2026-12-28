@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Verifique se as dependências pessoais bloqueiam o fluxo sem retornar fontes ou conteúdo da memória.",
   "flows.actionDescription.projects.progress.draft":
     "Prepare um rascunho privado para o responsável com a contagem atual de tarefas.",
   "flows.actionDescription.projects.progress.get":

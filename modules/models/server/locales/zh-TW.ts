@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "同意",
+  "models.learning.proposal.enable": "同意並啟用",
+  "models.learning.proposal.decline": "拒絕",
+  "models.learning.proposal.weekly":
+    "建議每逢{weekday} 09:00（{zone}）執行。可先在工作提議中修改時間。「同意並啟用」依選定時間執行，「同意」只儲存草稿，可稍後在流程中設定。「拒絕」不會建立流程。",
+  "models.learning.proposal.weeklyTime": "每逢{weekday} {time}（{zone}）",
+  "models.learning.proposal.saveDraft": "儲存草稿",
+  "models.learning.proposal.enableWeekly": "每週啟用",
+  "models.learning.proposal.varying": "工作時間不固定。可先儲存草稿，選好時間再啟用。",
+  "models.learning.proposal.manual":
+    "預覽不會寫入。每次手動執行最多提交一份申請，通知審核人及副本收件者，由人決定。\n{paths}",
+  "models.learning.proposal.preview": "執行預覽",
+  "models.learning.proposal.saved": "開啟已儲存的流程",
+  "models.learning.proposal.inactive": "已儲存，尚未啟用。請在流程中檢查步驟和排程。",
+  "models.learning.proposal.active": "流程已啟用。請在流程中查看觸發條件和步驟。",
+  "models.learning.proposal.route": "查看從 {count} 份申請學到的簽核路徑",
+  "models.learning.proposal.pair": "可選擇手動技能、排程或兩者。請分別確認每個選項。",
   "models.connect.key": "服務供應商拒絕了金鑰（401）。未儲存任何資料。請檢查 API 金鑰後再試一次。",
   "models.connect.denied": "服務供應商拒絕存取（403）。未儲存任何資料。請檢查金鑰是否有權使用此模型。",
   "models.connect.limit": "服務供應商限制了要求頻率（429）。未儲存任何資料。請稍後再試。",

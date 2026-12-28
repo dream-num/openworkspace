@@ -298,7 +298,7 @@ for (const engine of ["sqlite", "postgres"] as const)
           shared.withheld,
           shared.sources.map((source) => source.resource.id),
         ],
-        [true, "It is reviewed at ten.", true, false, [agenda.id]],
+        [true, "Quartzline revenue is reviewed at ten", true, false, [agenda.id]],
       );
       assert.deepEqual(shared.checked, [{ workspace: "default", type: "knowledge.passage", id: shared.sources[0].id }]);
       nothingOfTheFigures((await stub.sent()).join("\n"));

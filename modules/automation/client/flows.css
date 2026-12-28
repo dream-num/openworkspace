@@ -953,6 +953,80 @@
 .fl-path .fl-paths {
   gap: 16px;
 }
+.fl-terminal {
+  width: min(860px, 100%);
+  gap: 12px;
+  margin-bottom: 0;
+}
+.fl-terminal::after {
+  display: none;
+}
+.fl-terminal .fl-path {
+  padding: 14px;
+  gap: 6px;
+}
+.fl-terminal .fl-path-label {
+  white-space: normal;
+  text-align: center;
+  height: auto;
+}
+.fl-terminal .fl-card {
+  margin-top: auto;
+}
+.fl-terminal-list {
+  overflow-wrap: anywhere;
+}
+.fl-terminal-list section {
+  padding: 16px 0;
+  border-top: 1px solid var(--ow-color-outline-variant);
+}
+.fl-terminal-list p {
+  margin: 6px 0 12px;
+  color: var(--ow-color-on-surface-variant);
+}
+.fl-path-title,
+.fl-reviewers li,
+div.fl-reviewers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fl-path-title strong {
+  font-weight: var(--ow-font-weight-medium);
+}
+.fl-reviewers {
+  padding: 0;
+  margin: 12px 0;
+}
+.fl-reviewers li,
+div.fl-reviewers {
+  flex-wrap: wrap;
+  padding-block: 4px;
+}
+.fl-reviewers strong {
+  flex-basis: 100%;
+  font-weight: var(--ow-font-weight-medium);
+}
+.fl-terminal-list details {
+  margin-top: 12px;
+}
+.fl-terminal-list summary {
+  cursor: pointer;
+  color: var(--ow-color-primary);
+}
+.fl-terminal-list code {
+  display: block;
+  padding-top: 8px;
+  white-space: pre-wrap;
+}
+@container (min-width: 660px) {
+  .fl-terminal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fl-terminal > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 @container (min-width: 580px) {
   .fl-root > .fl-branch > .fl-paths:not(.multiple, .nested) {
     width: 100%;
