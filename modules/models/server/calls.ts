@@ -253,6 +253,7 @@ type Attempted =
       detail: string;
       retryAfterMs?: number;
       temporary?: boolean;
+      disconnected?: boolean;
       invalidOutput?: boolean;
       providerStatus?: number;
       denied?: WorkspaceError;
@@ -429,22 +430,23 @@ const configuredModelInflight = new WeakMap<object, Promise<boolean>>();
  * catalog sweep) without retaining any cached result once settled.
  */
 export function hasConfiguredModel(
-  repository: Pick<ModelsRepository, "connections" | "models">,
+  repository: Pick<ModelsRepository, "connections" | "models"> & Partial<Pick<ModelsRepository, "hasEnabledModel">>,
   _workspace?: string,
 ): Promise<boolean> {
   const existing = configuredModelInflight.get(repository);
   if (existing) return existing;
-  const pending = Promise.all([repository.connections(), repository.models()])
-    .then(([connections, models]) => {
+  const check =
+    repository.hasEnabledModel?.() ??
+    Promise.all([repository.connections(), repository.models()]).then(([connections, models]) => {
       const enabledConnections = new Set(connections.filter((entry) => entry.enabled).map((entry) => entry.id));
       if (enabledConnections.size === 0) return false;
       return models.some((entry) => entry.enabled && enabledConnections.has(entry.connection));
-    })
-    .finally(() => {
-      if (configuredModelInflight.get(repository) === pending) {
-        configuredModelInflight.delete(repository);
-      }
     });
+  const pending = check.finally(() => {
+    if (configuredModelInflight.get(repository) === pending) {
+      configuredModelInflight.delete(repository);
+    }
+  });
   configuredModelInflight.set(repository, pending);
   return pending;
 }
@@ -511,7 +513,7 @@ export function createCalls(options: CallsOptions): Calls {
     wanted: ModelNeed[],
   ): Promise<Candidate | undefined> {
     const connection = await repository.connection(ref.connection);
-    const model = (await repository.models(ref.connection)).find((entry) => entry.model === ref.model);
+    const model = (await repository.models(ref.connection, ref.model)).find((entry) => entry.model === ref.model);
     return connection?.enabled && model?.enabled && serves(model, kind, wanted) ? { connection, model } : undefined;
   }
 
@@ -528,7 +530,9 @@ export function createCalls(options: CallsOptions): Calls {
     if (!use.declaration.personal || !options.personal || !context.actor) return {};
     const chosen = await options.personal(context);
     if (!chosen) return {};
-    const model = (await repository.models(chosen.ref.connection)).find((entry) => entry.model === chosen.ref.model);
+    const model = (await repository.models(chosen.ref.connection, chosen.ref.model)).find(
+      (entry) => entry.model === chosen.ref.model,
+    );
     const name = model?.name ?? chosen.ref.model;
     const instead = (why: string) => ({
       notice: `Your own model, ${name}, ${why} Your organization's model answers instead.`,
@@ -1132,12 +1136,15 @@ export function createCalls(options: CallsOptions): Calls {
         return { ok: false, outcome: stopped ? "cancelled" : "timeout", detail, temporary: !stopped };
       }
       await finish("failed", failure.message, failure.usage, failure.kind === "refused");
+      const disconnected =
+        failure.kind === "failed" && failure.temporary && failure.status === undefined && !failure.usage;
       return {
         ok: false,
         outcome: "failed",
         detail: failure.message,
         providerStatus: failure.status,
         temporary: failure.temporary,
+        disconnected,
         invalidOutput: failure.kind === "invalid_output",
       };
     }
@@ -1438,6 +1445,19 @@ export function createCalls(options: CallsOptions): Calls {
           temporary ||= outcome.temporary === true;
           break;
         }
+        // A pooled connection may close before the first byte. Give the last
+        // interactive chat provider one fresh, metered attempt. No workspace
+        // step is replayed and a partial answer has already exited above.
+        if (
+          outcome.disconnected &&
+          waited === 0 &&
+          index === list.length - 1 &&
+          operation === "generate" &&
+          useId === "copilot.chat" &&
+          priority === "interactive" &&
+          !current.signal?.aborted
+        )
+          continue;
         const again =
           outcome.outcome === "rate_limited" &&
           outcome.retryAfterMs !== undefined &&

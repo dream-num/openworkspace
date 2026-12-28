@@ -94,13 +94,16 @@ export function startEngine(options: {
     type === calendarOccurrenceDue.type;
   const now = options.now ?? Date.now;
 
+  // Keep the two existing scheduled slots per tenant. A direct start
+  // need not wait for either schedule, or consume the last tenant slot.
   tasks.defineQueue({
     name: "automation",
     concurrency: 4,
     timeoutMs: 120_000,
     maxWaiting: 100_000,
     maxWaitingPerOrganization: 10_000,
-    organizationShare: 2,
+    organizationShare: 3,
+    backgroundShare: 2,
   });
   tasks.define({
     kind: RUN,

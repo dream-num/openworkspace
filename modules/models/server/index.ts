@@ -1,4 +1,5 @@
 import { aiDisclosureEvents } from "@open-workspace/core/ai-disclosure";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { learningEvents } from "@open-workspace/core/learning";
@@ -28,6 +29,7 @@ import { MODEL_ROLES_PORT, MODELS, translateFeatures } from "@open-workspace/ser
 import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { ATTENTION_METRICS_PORT, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
 import {
   CROSS_SYSTEM_OUTCOMES_REPOSITORY,
   OUTCOME_LABELS_PORT,
@@ -63,6 +65,7 @@ import { macProxy } from "./mac-proxy.ts";
 import { memberKeys } from "./member-keys.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import { methodScope } from "./method-scope.ts";
 import { modelNetwork } from "./network.ts";
 import { createOutcomeLabelsService } from "./outcome-labels.ts";
 import { policyCapabilitiesOf, policyEvents, tellPolicyChanges } from "./policies.ts";
@@ -135,6 +138,7 @@ export const models: ServerModule = {
       { ...STAGE_METRICS_PORT, lookup: "on-use" },
       CAPABILITIES,
       MEMBERSHIPS,
+      { ...ORGANIZATION_ROLES, lookup: "on-use" },
       RETENTION_PORT,
       ONTOLOGY_INFO,
       LEARNING_GOVERNANCE,
@@ -202,6 +206,7 @@ export const models: ServerModule = {
         acts: ["read", "create", "edit", "delete", "set_policy", "approve", "decline", "export", "run_once", "restore"],
         resourceKinds: ["models.learning", "copilot.feedback", "copilot.feedback_request"],
         capabilities: [
+          "models.learning.stats",
           "copilot.feedbackRequest.create",
           "copilot.feedbackRequest.list",
           "copilot.feedbackRequest.get",
@@ -395,7 +400,7 @@ export const models: ServerModule = {
         description: "An automatic rollout rollback triggered by a process or attention guardrail breach.",
       },
       {
-        id: "models.learning.proposal",
+        id: LEARNING_ATTENTION_KINDS.flow,
         defaultLevel: "P2",
         decision: true,
         defaultActions: ["models.learning.proposals.decide"],
@@ -445,6 +450,7 @@ export const models: ServerModule = {
     const audit = services.get(AUDIT_LOG);
     const events = services.find(EVENTS);
     const notifications = services.find(NOTIFICATIONS);
+    notifications?.registerHandoverCheck?.(LEARNING_ATTENTION_KINDS.flow, async () => false);
     const weekday = new Map([
       ["Sunday", "models.learning.proposal.flow.sunday"],
       ["Monday", "models.learning.proposal.flow.monday"],
@@ -460,6 +466,8 @@ export const models: ServerModule = {
       (locale) => import(`./locales/${locale}.ts`),
       {
         "models.learning.proposal.flow.title": { weekday },
+        "models.learning.proposal.weekly": { weekday },
+        "models.learning.proposal.weeklyTime": { weekday },
         "models.learning.proposal.flow.body": { weekday },
       },
     );
@@ -542,7 +550,29 @@ export const models: ServerModule = {
       testing: Boolean(config.testing),
       ...(now ? { now } : {}),
     });
-    services.provide(LEARNING_CAPTURE, learning.capturePort);
+    services.provide(LEARNING_CAPTURE, {
+      async methodRefs(context) {
+        const accepted = await processOpsRepo.listProposals(context.workspace, {
+          targetScope: "personal",
+          targetUserId: context.actor.id,
+          status: "accepted",
+          limit: 500,
+        });
+        return accepted.flatMap(({ kind, draftPayload }) =>
+          (kind === "skill" || kind === "flow") && typeof draftPayload.assetId === "string"
+            ? [{ kind, id: draftPayload.assetId }]
+            : [],
+        );
+      },
+      ...learning.capturePort,
+      methodStatus: methodScope(
+        processOpsRepo,
+        learningRepo,
+        () => services.find(CAPABILITIES),
+        services.find(MEMBERSHIPS),
+        () => services.find(ORGANIZATION_ROLES),
+      ),
+    });
     const outcomeLabels = createOutcomeLabelsService({
       modelsRepository: repository,
       crossSystemOutcomes: services.find(CROSS_SYSTEM_OUTCOMES_REPOSITORY),
@@ -584,6 +614,8 @@ export const models: ServerModule = {
       ...(now ? { now } : {}),
     });
     const learningLoop = createLearningLoopService({
+      orgRoles: () => services.find(ORGANIZATION_ROLES),
+      skills: () => services.find(SKILLS),
       processOpsRepository: processOpsRepo,
       learningRepository: learningRepo,
       modelsRepository: repository,
@@ -595,6 +627,7 @@ export const models: ServerModule = {
       memberships: services.find(MEMBERSHIPS),
       capabilitiesRegistry: () => services.find(CAPABILITIES),
       capturePort: learning.capturePort,
+      governance: services.find(LEARNING_GOVERNANCE),
       emergencyStop: () => services.find(EMERGENCY_STOP_PORT),
       localization: services.find(LOCALIZATION),
       ...(now ? { now } : {}),

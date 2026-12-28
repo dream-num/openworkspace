@@ -1151,7 +1151,7 @@ function TurnView({
             <Button
               variant="filled"
               onClick={() => {
-                const ok = insertSurfaceDraft(turn.draftTarget!, run.answer);
+                const ok = insertSurfaceDraft(turn.draftTarget!, run.answer, run.id);
                 setDraftResult(ok ? "used" : "full");
                 if (ok) void recordImplicitFeedbackSignal(run.id, "inserted", "copilot_answer");
               }}
@@ -2587,6 +2587,7 @@ export function Conversation({
   }
   if (privateThread) {
     for (const notice of privateThread.notices) {
+      if (notice.inboxOnly) continue;
       if (!latestFeedbackTarget || notice.at >= latestFeedbackTarget.at) {
         latestFeedbackTarget = { kind: "notice", id: notice.id, at: notice.at };
       }
@@ -2606,7 +2607,7 @@ export function Conversation({
   if (privateThread) {
     const reviews = privateThread.notices.flatMap((entry) => entry.projects ?? []);
     const latestReview = privateThread.notices.filter((entry) => entry.projects?.length).at(-1);
-    for (const notice of privateThread.notices)
+    for (const notice of privateThread.notices.filter((entry) => !entry.inboxOnly))
       entries.push({
         at: notice.at,
         node: (

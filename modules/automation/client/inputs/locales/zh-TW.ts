@@ -24,6 +24,14 @@ export default {
   "flows.actionInput.option.minimum": "最小值",
   "flows.actionInput.option.maximum": "最大值",
   "flows.actionInput.option.completion": "完成度",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "預覽時的範本版本",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint": "僅在已發布的範本版本與預覽時一致時提交。",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "要求人工審批",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "若有任何審批步驟會略過或可自動通過，則不提交。",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "僅查看資產使用摘要",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "僅顯示授權範圍的統計，不支援人群篩選，也不傳回擷取內容。",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "撤回",
   "flows.actionInput.projects.progress.change.action.option.publish": "發布",
   "flows.actionInput.projects.progress.change.action.option.team": "指定團隊與空間",

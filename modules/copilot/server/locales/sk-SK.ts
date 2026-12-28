@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} naplánoval prvú kontrolu",
+  "copilot.notify.firstCheck":
+    "Pozrite si termín ďalšej kontroly, oprávnenia agenta a možnosti pozastavenia práce na pozadí.",
+  "copilot.output.statement": "Pôvodný text",
+  "copilot.notify.learning.assets": "Zdroj sa zmenil alebo vypršala jeho platnosť. Skontrolujte súvisiace úlohy.",
   "copilot.starter.tasks": "Otvorená úloha",
   "copilot.starter.calendar": "Kalendár",
   "copilot.starter.approvals": "Na schválenie",
@@ -230,6 +235,11 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Táto pripomienka úlohy už nie je aktívna.",
   "copilot.notify.conversation.plan": "Asistent pripravil ďalší krok na kontrolu.",
   "copilot.notify.conversation.projects": "Vaše projekty si vyžadujú pozornosť",
+  "copilot.notify.learning.memory": "Uložiť túto opakovanú predvoľbu?",
+  "copilot.notify.learning.knowledge": "Skontrolujte opakujúce sa témy a ich zdroje.",
+  "copilot.notify.learning.skill": "Úloha sa opakovala. Skontrolujte navrhovanú zručnosť.",
+  "copilot.learning.preference":
+    "V troch rôznych dňoch ste uviedli „{preference}“. Ak to mám zohľadniť v ďalších rozhovoroch, požiadajte ma, aby som si to zapamätal.",
   "copilot.notify.conversation.proposal": "Váš agent má návrh na schválenie.",
   "copilot.notify.conversation.work": "Váš agent dokončil zadanú prácu.",
   "copilot.notify.failure.budget": "Agent {agent} vyčerpal dnešný rozpočet a zajtra obnoví samostatnú činnosť.",

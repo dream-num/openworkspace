@@ -307,7 +307,8 @@ test.describe("The Workspace Agent and flows", () => {
     const title = "Review the shipment manifest";
     const task = await call("todos.item.create", { title, due: "2020-03-01" });
     try {
-      await expect.poll(async () => (await call("knowledge.graph.context", {})).risks.length).toBeGreaterThan(0);
+      // Other projects can already have overdue work. Wait for the evidence this proposal will bind.
+      await expect.poll(async () => (await call("knowledge.graph.context", {})).risks[0]?.resource.id).toBe(task.id);
       await call("copilot.agent.wake", {});
       await expect
         .poll(

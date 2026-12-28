@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Apa yang terjadi selanjutnya?",
+  "copilot.work.firstCheckBody":
+    "Agen memeriksa pembaruan di latar belakang sesuai izin Anda. Jika pembelajaran aktif, agen dapat menyarankan tugas berulang. Anda menentukan alur yang disimpan dan diaktifkan.",
+  "copilot.work.firstCheckSettings": "Ubah jadwal atau jeda pemeriksaan",
+  "copilot.work.gotIt": "Mengerti",
   "copilot.review.unchanged": "Tidak ada perubahan yang terdeteksi saat diperiksa.",
   "copilot.review.changed": "Perubahan terdeteksi. Verifikasi hasilnya di Admin.",
   "copilot.handoff.waiting": "Menunggu keputusan",

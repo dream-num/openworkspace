@@ -47,6 +47,8 @@ In the workspace database, in both of its forms, every row with its workspace.
 
 ## How it works
 
+Read receipts travel with the Office task checkpoint through the authorized result path. A receipt records the actual revision used for a whole document, so the secretary cannot mistake an edit arriving after the read for evidence. Checking a policy dependency uses the authorized editor revision without opening a collaboration unit. Initializing the native unit from an existing Drive snapshot preserves the reviewed content version. The first open still changes the revision used by Knowledge for citations. Office asks Knowledge to index that native source even when no edit follows, using the existing snapshot notification and queue.
+
 - A process shares one headless SDK. Collaborative tool edits and scoped form writes take a turn per file through submission. Only opening, applying and capturing the edit hold the shared editor. A different file can use it while storage or collaboration responds. The local turn ends even after a rejection. Across processes the collaboration service still orders mutations and checks access, and standalone writes still check their base revision.
 - One write path: a change is a Univer operation sent to the collaboration service, which orders, deduplicates and persists it before confirming. Tools and scripts join as participants through the headless Univer.
 - A file's unit is made by the server from Drive's content when the file is first opened (`POST /workspace-api/files/:id/unit`), or from a template or a conversion the page hands it; nobody else may make one. After each committed change the module writes Drive's content and preview from the unit, as a trusted participant.

@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "Minimum",
   "flows.actionInput.option.maximum": "Maksimum",
   "flows.actionInput.option.completion": "Stopień ukończenia",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Wersja szablonu z podglądu",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Wyślij tylko wtedy, gdy opublikowana wersja jest zgodna z podglądem.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Wymagaj weryfikacji przez człowieka",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Zablokuj wysyłanie, jeśli etap zostanie pominięty lub może zostać zatwierdzony automatycznie.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Tylko użycie zasobów",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Podsumuj dozwolony zakres bez filtrów grup i bez zarejestrowanych treści.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Wycofaj",
   "flows.actionInput.projects.progress.change.action.option.publish": "Opublikuj",
   "flows.actionInput.projects.progress.change.action.option.team": "Wybierz zespół i przestrzeń",

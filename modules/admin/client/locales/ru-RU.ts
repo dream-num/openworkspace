@@ -1341,10 +1341,9 @@ export default {
     "Согласования, Формы, Потоки, Внешние подключения и межсистемная трассировка.",
   "admin.featureSuites.suite.policies.include.0":
     "Утверждённые и заблокированные политики с датами вступления в силу и отслеживанием замен",
-  "admin.featureSuites.suite.policies.include.1": "Личный раздел «Мои политики» и ответы помощника с учётом даты",
+  "admin.featureSuites.suite.policies.include.1": "Ответы на указанную дату по доступным источникам",
   "admin.featureSuites.suite.policies.name": "Действующие политики",
-  "admin.featureSuites.suite.policies.summary":
-    "Утверждённые и заблокированные политики с датами вступления в силу, «Мои политики» и ответы помощника с учётом даты.",
+  "admin.featureSuites.suite.policies.summary": "Проверьте редакцию правил на выбранную дату.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Права на создание проектов, общие панели, роли участников, заявки на согласование и ссылки на прошлые проекты",
   "admin.featureSuites.suite.projects.core.include.1": "Связанные сообщения, встречи и версии файлов",

@@ -1180,6 +1180,7 @@ export const automationModule = (transport?: OutsideTransport): ServerModule => 
     services.provide(FLOW_TASK_REVIEWERS, owners);
     services.find(REQUESTS)?.registerManagers(owners.managers);
     const runner = startRunner({
+      dependencyBlocked: (context, id) => services.find(FLOW_AGENTS)?.dependencyBlocked?.(context, id),
       goals,
       documents,
       authorization: services.find(AUTHORIZATION),

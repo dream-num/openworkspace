@@ -9,6 +9,7 @@ import type { Capability, CapabilityRegistry } from "@open-workspace/server-core
 import {
   observeDocumentSave,
   previousDocumentSave,
+  recordDocumentRead,
   recordDocumentSave,
 } from "@open-workspace/server-core/document-review";
 import type { DocumentSave } from "@open-workspace/server-core/document-review";
@@ -112,6 +113,7 @@ export function queuedTools(
     }
     await canRead(saved.file, context);
     if (saved.receipt?.file === saved.file) recordDocumentSave(context, saved.receipt);
+    if (saved.readRevision !== undefined) recordDocumentRead(context, saved.file, saved.readRevision);
     return saved.output;
   };
   async function submit(
@@ -182,7 +184,14 @@ export function queuedTools(
           );
           const file = definition.id === "office.document.create" ? (output as { id: string }).id : String(input.id);
           const receipt = observation?.result();
-          await run.saveCheckpoint({ stage: "done", file, output, ...(receipt && { receipt }) } satisfies Checkpoint);
+          const readRevision = observation?.read();
+          await run.saveCheckpoint({
+            stage: "done",
+            file,
+            output,
+            ...(receipt && { receipt }),
+            ...(readRevision !== undefined && { readRevision }),
+          } satisfies Checkpoint);
         });
       },
     });

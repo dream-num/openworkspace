@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Els creadors segueixen els permisos del departament. Es mantenen els permisos individuals.",
+  "drive.teamDrives.departmentTree": "{name} i subdepartaments",
   "drive.uploadExpired": "La pujada ha caducat o s’ha cancel·lat. Torna a penjar el fitxer.",
   "drive.uploadResponse": "El servidor de l’espai de treball ha retornat {status}.",
   "drive.approvals.category": "Categoria d’activitat",

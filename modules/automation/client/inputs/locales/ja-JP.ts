@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "最小値",
   "flows.actionInput.option.maximum": "最大値",
   "flows.actionInput.option.completion": "完了率",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "プレビューしたテンプレートのバージョン",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "公開版がプレビュー時のバージョンと一致する場合のみ送信します。",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "人による審査を必須にする",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "省略される段階や自動承認可能な段階があれば送信しません。",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "アセットの利用状況のみ",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "対象者の絞り込みを行わず、記録内容を除いた権限範囲内の集計のみを返します。",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "取り下げる",
   "flows.actionInput.projects.progress.change.action.option.publish": "公開する",
   "flows.actionInput.projects.progress.change.action.option.team": "チームとスペースを指定",

@@ -62,6 +62,8 @@ import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { callMark, MarkIcon, moduleLabel, starterMark } from "./FlowMarks";
 import { displayProperties, eventName, inputChoices, inputOption, inputText } from "./labels";
 import type { InputSchema } from "./labels";
+import { terminalPaths } from "./terminal-paths";
+import { pathTitle, stageSummary } from "./TerminalPaths";
 
 /*
  * The flowchart (FLW-011, decision 0034): drawn from the definition's tree, top to bottom, the starter first, each step
@@ -653,6 +655,9 @@ export function Chart(props: ChartProps) {
       return card(node, <Hand size={20} />, t("flows.step.ask"), undefined, approvalLine(input));
     const mark = callMark(id, input, t);
     const icon = <MarkIcon mark={mark} size={"app" in mark ? 24 : 20} />;
+    if (node.function === "approvals.request.preview:1@default") {
+      return card(node, icon, stepName(fn?.name ?? node.function, t), moduleLabel(module), t("flows.paths.check"));
+    }
     const properties = fn?.input.properties as Record<string, InputSchema> | undefined;
     const line = cardInputs(node)
       .map(({ key, value, target }) => {
@@ -683,6 +688,64 @@ export function Chart(props: ChartProps) {
 
   const sequence = (list: FlowNode[], at: string): ReactNode[] => {
     sequenceLengths.set(at, list.length);
+    const choice = at === "/do" && list.find((n) => n.kind === "unknown" && n.what === "switch");
+    const paths = choice && terminalPaths(list, choice.pointer);
+    if (choice && paths) {
+      const taken = new Set(
+        props.steps
+          ?.get(choice.pointer)
+          ?.map((step) => step.path)
+          .filter(Boolean),
+      );
+      const index = list.indexOf(choice);
+      return [
+        ...list.slice(0, index).flatMap((node, i) => [
+          plus({ sequence: at, index: i }, list[i - 1]),
+          <li key={node.pointer} className={`fl-node fl-${node.kind}`}>
+            {draw(node)}
+          </li>,
+        ]),
+        plus({ sequence: at, index }, list[index - 1]),
+        <li key={choice.pointer} className="fl-node fl-branch">
+          <div className="fl-branch-head">
+            {card(
+              choice,
+              <GitBranch size={20} />,
+              t("flows.step.checkIf"),
+              undefined,
+              t("flows.condition.first", { count: paths.length }),
+            )}
+          </div>
+          <section className="fl-paths multiple fl-terminal" aria-label={t("flows.chart.paths")}>
+            {paths.map((path, i) => (
+              <section
+                key={path.name}
+                className={`fl-path ${taken.has(path.name) ? "taken" : taken.size ? "not-taken" : ""}`}
+              >
+                <div className="fl-path-heading">
+                  <span className="fl-path-label">
+                    {i + 1}. {pathTitle(path, t)}
+                  </span>
+                  {taken.has(path.name) && <span className="fl-path-match">{t("flows.condition.matched")}</span>}
+                </div>
+                <span className="fl-path-rule">{stageSummary(path, t)}</span>
+                {path.approval
+                  ? card(
+                      path.target,
+                      <ShieldCheck size={20} />,
+                      t("flows.paths.submit"),
+                      undefined,
+                      t("flows.paths.human"),
+                    )
+                  : path.review
+                    ? card(path.target, <Hand size={20} />, t("flows.paths.stop"), undefined, path.target.name)
+                    : draw(path.target)}
+              </section>
+            ))}
+          </section>
+        </li>,
+      ];
+    }
     return [
       ...list.flatMap((node, index) => [
         plus({ sequence: at, index }, list[index - 1]),

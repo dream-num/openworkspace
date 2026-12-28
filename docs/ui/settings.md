@@ -14,6 +14,16 @@ Connections groups the eleven service presets and the custom server action in on
 
 Language and region and the learning privacy page display the translated default notice and preserve the organization's own text. Both ask for confirmation before a learning-data erasure request. Cancelling preserves an optional reason already entered.
 
+### Private learning notifications
+
+The account page at `#/my-learning` keeps capture, opt-out, erasure and personal feedback controls. Suggestions use the existing notification list and its detail panel. Opening a suggestion checks the current private evidence. A changed document links to the readable source with the prior and current revision. Missing sources offer no name, link or confirmation action. Confirming a revision affects only that dependency.
+
+Create, revise or trash the file in Drive. Ask for approval from its actions menu when needed. Change executable approval rules in Approvals. Manage organization terminology in Knowledge. Saving an ordinary document neither publishes a definition nor starts an approval.
+
+The approval preview pairs each condition with the sequence of reviewers. Expand a condition to inspect sample inputs or the evidence list to open the original requests. The field labels come from the corresponding template version when available. Approvers use the shared person card. The narrow layout places reviewers below their conditions. Accept saves a draft. Accept and enable requests activation. Decline leaves no flow to clean up.
+
+The [account reference](#account-page-layout) still applies to privacy settings. Learning data in Admin reuses the existing report card and table. The detail panel uses the same disclosure rows as other notifications. [Browser coverage](../../tests/process-ops-learning.spec.ts) checks notification review, keyboard controls, source redaction and the separation of reporting and privacy.
+
 ## App launcher
 
 In the Google pack, each app tile, organization link and full-page shortcut in the nine-dot menu opens a separate browser tab. The source tab keeps its route and unsaved work. Pinning and opening a side panel stay in place. The Slack rail and its overflow menu retain in-place workspace navigation.

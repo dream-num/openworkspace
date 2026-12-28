@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "ソースやメモリの内容を返さずに、個人の依存関係がフローの実行を妨げていないか確認します。",
   "flows.actionDescription.projects.progress.draft": "現在のタスク集計から管理者用の非公開の下書きを作成します。",
   "flows.actionDescription.projects.progress.get":
     "公開済みの報告のみを取得します。タスク、メンバー、出典、下書きは含みません。",

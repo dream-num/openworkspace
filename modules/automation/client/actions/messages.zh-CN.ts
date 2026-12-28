@@ -344,6 +344,7 @@ export default {
   "flows.actionDescription.contacts.trash.change": "恢复选中的联系人或将其永久删除。",
   "flows.actionDescription.contacts.trash.list": "查看从个人通讯录移入回收站的联系人。",
   "flows.actionDescription.copilot.agent.face": "将个人智能体的当前形象绘制为静态 SVG 图像。",
+  "flows.actionDescription.copilot.assets.check": "检查当前用户的个人依赖是否阻止该流程运行，不返回来源或记忆内容。",
   "flows.actionDescription.copilot.agent.get": "查看个人工作区智能体的身份和配置。",
   "flows.actionDescription.copilot.agent.status": "查看个人智能体正在处理的工作和运行状态。",
   "flows.actionDescription.copilot.agent.step": "把任务交给流程所有者的个人智能体，只允许使用本步骤指定的工具。",

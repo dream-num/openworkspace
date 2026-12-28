@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "次に何が起きますか？",
+  "copilot.work.firstCheckBody":
+    "エージェントが権限の範囲内で更新を自動確認します。学習が有効な場合、繰り返す作業に基づき提案します。フローの保存と有効化は自分で決められます。",
+  "copilot.work.firstCheckSettings": "確認の日時を変更または一時停止",
+  "copilot.work.gotIt": "了解",
   "copilot.review.unchanged": "確認した範囲に変更はありません。",
   "copilot.review.changed": "変更が検出されました。管理画面で結果を確認してください。",
   "copilot.handoff.waiting": "決定待ち",

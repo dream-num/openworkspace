@@ -139,7 +139,7 @@ test("a space-owned agent answers from shared files and messages through the mod
     assert.ok(reply.sender.kind === "app" && reply.sender.spaceAgent);
     assert.equal(reply.sender.name, name);
     assert.deepEqual(reply.sender.face, face);
-    assert.equal(reply.text, code);
+    assert.equal(reply.text, text);
     assert.ok(prompts.at(-1)?.includes(code));
     assert.ok(!prompts.at(-1)?.includes("RED-712"));
   }

@@ -42,9 +42,11 @@ import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { passageFields } from "@open-workspace/core/knowledge";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
+import type { LearningApprovalStep } from "@open-workspace/core/learning";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
 import type { MentionTaskView } from "@open-workspace/core/mention-task";
 import { administers } from "@open-workspace/core/organization";
+import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import { PLAN_ACTS_MAX, requestPage } from "@open-workspace/core/request";
 import type { RequestRef, RequestState } from "@open-workspace/core/request";
 import type { ResourceRef } from "@open-workspace/core/resource";
@@ -96,6 +98,7 @@ import type { ModelService } from "@open-workspace/server-core/models";
 import { attachOutsideDlp } from "@open-workspace/server-core/outside-connections";
 import type { PlaceMemoryService } from "@open-workspace/server-core/place-memory";
 import type { Requests } from "@open-workspace/server-core/requests";
+import { capabilitiesNamed } from "@open-workspace/server-core/server-skills";
 import type { ServerSkills } from "@open-workspace/server-core/server-skills";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { Tasks } from "@open-workspace/server-core/tasks";
@@ -109,7 +112,7 @@ import {
   reviewFocus,
   reviewRevision,
 } from "./admin-review.ts";
-import type { AgentHooks, AgentProvider, AgentRun, AgentTool, GateAnswer, ReadSkill } from "./agent.ts";
+import type { AgentHooks, AgentProvider, AgentRun, AgentTool, GateAnswer, ReadSkill, ReportFormat } from "./agent.ts";
 import {
   attachmentReadCapability,
   enrichRunAttachments,
@@ -175,8 +178,11 @@ import {
   selectedDriveDocument,
   selectedInlineDocument,
 } from "./doc-passage.ts";
+import { documentPurpose, operation, purposeScope } from "./document-purpose.ts";
+import { contradictedSources } from "./document-relations.ts";
 import { flowProposal, savedFlow } from "./flow-proposal.ts";
 import { dayOf } from "./hours.ts";
+import { literalPreference, reportLayout, reportRequest } from "./learning-review.ts";
 import {
   appRead,
   approvalAuthoring,
@@ -199,6 +205,7 @@ import {
   besidesMemory,
   claimsMemory,
   correctedMemory,
+  declinesMemory,
   MEMORY_SAVE,
   memoryGuide,
   memoryRequest,
@@ -212,6 +219,7 @@ import type { Profiles } from "./profile.ts";
 import { projectEvidence } from "./project-evidence.ts";
 import { projectJudgment } from "./project-judgment.ts";
 import { answerFormat, attachmentsBlock, instructions, serverSkillsBlock, situation, skillsBlock } from "./prompt.ts";
+import { explicitIssue, observedFormat, reportSources } from "./providers/answer-review.ts";
 import { piProvider } from "./providers/pi.ts";
 import { recapRequest, repeatedTopic } from "./recap.ts";
 import type { CopilotRepository, StoredRun, StoredSession } from "./repository.ts";
@@ -776,6 +784,10 @@ interface Live {
   officeKinds?: string[];
   smartTable?: "records" | "layout";
   officeSaves?: Map<string, DocumentSave>;
+  skillRevision?: number;
+  observedTools?: string[];
+  reportUses?: { id: string; revision: number; heading?: string; format?: ReportFormat }[];
+  officeReads?: Map<string, { id: string; revision?: number; text?: string }>;
   passageEdit?: string;
   sheetEdit?: string;
   usedReviewReferences?: boolean;
@@ -859,7 +871,8 @@ export interface RunsOptions {
   /** Published data sync nodes (BP52 section 4.2): discovered and executed under caller permissions. */
   dataNodes?: () => DataNodesPort | undefined;
   /** The agent's work on its own: its stop, its proposals and its activity (WA2). */
-  work?: Pick<Work, "halted" | "propose" | "record"> & Partial<Pick<Work, "conversation">>;
+  work?: Pick<Work, "halted" | "propose" | "record"> &
+    Partial<Pick<Work, "conversation" | "observePreference" | "flagConflictingResult">>;
   /** The provider of runs of the agent on its own, whose model calls are held to the agent's budget. */
   backgroundProvider?: AgentProvider;
   /** The person's skills, chosen for each run of a conversation (WA6). */
@@ -1444,7 +1457,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         : undefined;
     const own = (id: string) =>
       id === MEMORY_SAVE
-        ? live.remembers === true
+        ? live.remembers === true && !declinesMemory(live.record.prompt)
         : (id === "copilot.skill.create" || id === "copilot.gem.create") && drafts?.has(id);
     return live.mention?.connector !== undefined
       ? []
@@ -2456,6 +2469,15 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               ? made.id
               : undefined;
           if (office) live.officeFiles?.set(office, (file as { name: string }).name);
+          // Only a successful, private Office read can identify the source
+          // of a learned method. Never infer it from names in the prompt.
+          if (typeof fileId === "string" && entry.kind === "query" && entry.effect === "none") {
+            (live.officeReads ??= new Map()).set(call, {
+              id: fileId,
+              revision: observation?.read(),
+              ...(entry.id === "office.doc.read" && typeof output === "string" && { text: output.slice(0, 16_384) }),
+            });
+          }
           const saved = observation?.result();
           if (saved) (live.officeSaves ??= new Map()).set(saved.file, saved);
           if (recordsFileReceipts(live) && !sources && (!live.bounded || entry.id === "sites.part.replace")) {
@@ -3995,13 +4017,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       !skipCapture &&
       !record.session.startsWith("member-") &&
       options.learningCapture &&
-      record.state === "done" &&
+      (record.state === "done" || record.state === "failed") &&
       live.base.actor.kind === "person" &&
       live.base.role !== "guest"
     ) {
       const doneSteps = record.steps.filter((s) => s.capability !== ANSWER_TOOL);
       const capabilityIds = [...new Set(doneSteps.filter((s) => s.outcome === "done").map((s) => s.capability))];
-      const approvals = doneSteps.map((s) => ({
+      const approvals: LearningApprovalStep[] = doneSteps.map((s) => ({
         capability: s.capability,
         decision: (s.outcome === "declined" || s.outcome === "refused"
           ? "declined"
@@ -4019,23 +4041,195 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const hasDeclined = approvals.some((a) => a.decision === "declined");
       const hasApproved = approvals.some((a) => a.decision === "approved");
       const captureTask = (async () => {
-        const targetRes = record.target?.resource;
+        // The agent checking its own inbox is not a task repeatedly chosen by its person.
+        if (live.background && live.background.source.kind !== "person") return;
+        // A capture has one source. Do not turn a comparison of projects into a rule for either one.
+        const projects = sources?.sourceSelection.filter((item) => item.kind === "project") ?? [];
+        if (projects.length > 1) return;
+        // A partial run must not teach the successful subset as a method.
+        const privateUse =
+          !live.background &&
+          !live.shared &&
+          !projects.length &&
+          !record.target &&
+          !hasDeclined &&
+          !live.base.delegation;
+        const failed = record.state === "failed" || doneSteps.some((step) => step.outcome === "failed");
+        const skill =
+          privateUse &&
+          record.skills?.length === 1 &&
+          live.skillRevision !== undefined &&
+          doneSteps.length &&
+          doneSteps.every((step) => step.outcome === "done" || step.outcome === "failed")
+            ? record.skills[0]
+            : undefined;
+        if (!skill && (failed || (!hasDeclined && doneSteps.some((step) => step.outcome !== "done")))) return;
+        if (
+          skill &&
+          live.observedTools?.length &&
+          !live.observedTools.every((id) => doneSteps.some((step) => step.capability === id))
+        )
+          return;
+        let conflict = false;
+        const receipts = live.officeReads;
+        const reads = new Set([...(receipts?.values() ?? [])].map((item) => item.id));
+        const target = record.target?.resource;
+        if (
+          reads.size &&
+          ((target?.type === FILE_RESOURCE && !reads.has(target.id)) ||
+            recordAttachments(record)?.some((file) => !reads.has(file.id)))
+        )
+          return;
+        if (
+          !failed &&
+          reads.size > 1 &&
+          reads.size <= 8 &&
+          record.skills?.length === 1 &&
+          record.skills[0].how === "fits" &&
+          !hasDeclined &&
+          !live.background &&
+          !live.shared &&
+          !projects.length &&
+          !target &&
+          record.answer &&
+          operation(record.prompt) === "inspect" &&
+          capabilityIds.length === 1 &&
+          capabilityIds[0] === "office.doc.read" &&
+          doneSteps.every((step) => receipts?.get(step.call)?.revision !== undefined)
+        ) {
+          const docs = [...receipts!.values()];
+          const disputed = contradictedSources(
+            record.prompt,
+            record.answer,
+            docs.map((r) => r.text ?? ""),
+          );
+          conflict = disputed.length > 0;
+          if (conflict)
+            await options.work?.flagConflictingResult?.(
+              live.base,
+              record.skills[0].id,
+              record.startedAt,
+              new Map(docs.map((doc) => [doc.id, doc.revision!])),
+              new Set(disputed.map((i) => docs[i].id)),
+            );
+        }
+        const read =
+          reads.size && !record.skills?.length && !projects.length && !target && !hasDeclined
+            ? [...reads].sort()[0]
+            : undefined;
+        // Never turn a partially read comparison or a write into an unbound method.
+        const whole = read && capabilityIds.length === 1 && capabilityIds[0] === "office.doc.read";
+        if (reads.size > 1 && !whole && !skill) return;
+        if (
+          whole &&
+          (reads.size > 8 ||
+            doneSteps.length > 50 ||
+            doneSteps.some((step) => step.outcome !== "done" || receipts?.get(step.call)?.revision === undefined))
+        )
+          return;
+        const comparison = reads.size > 1 && (whole || (skill && !failed && !conflict));
+        const purpose = comparison
+          ? documentPurpose(purposeScope(record.workspace, record.user, reads), record.prompt, record.answer ?? "", [
+              ...new Map([...receipts!.values()].map((r) => [r.id, r.text ?? ""])).values(),
+            ])
+          : undefined;
+        if (comparison && !purpose) return;
+        // Attribution requires one observed revision and an actual execution.
+        // Mere inclusion in a prompt or a skill directory earns no credit.
+        if (skill) {
+          // Count only distinct expected operations executed by one request.
+          const pairedReads =
+            comparison &&
+            purpose &&
+            record.skills?.[0]?.how === "fits" &&
+            capabilityIds.length === 1 &&
+            capabilityIds[0] === "office.doc.read" &&
+            reads.size <= 8 &&
+            doneSteps.every((step) => receipts?.get(step.call)?.revision !== undefined);
+          const combined = pairedReads
+            ? reads.size
+            : new Set(live.observedTools?.filter((id) => capabilityIds.includes(id))).size;
+          approvals[0].reuse = {
+            kind: "skill",
+            id: skill.id,
+            revision: live.skillRevision!,
+            output: record.id,
+            ...(!failed && !conflict && !hasApproved && combined > 1 && { combinedActions: combined }),
+            result: failed ? "failed" : conflict ? "conflict" : "completed",
+          };
+        } else if (privateUse && live.reportUses && !doneSteps.length && !record.skills?.length && record.answer) {
+          const facts = reportSources(record.prompt);
+          const first = record.answer
+            .trimStart()
+            .split("\n", 1)[0]
+            .replace(/^#+\s*/, "")
+            .replaceAll("**", "")
+            .trim();
+          const label = live.reportUses.find((item) => item.heading)?.heading;
+          for (const { id, revision, heading, format } of live.reportUses) {
+            if (!facts) continue;
+            let applied: boolean | undefined;
+            if (heading) {
+              applied =
+                first === heading ||
+                first.startsWith(heading + ":") ||
+                first.startsWith(heading + "\uff1a") ||
+                first.startsWith(heading + " \u00b7 ");
+              if (!applied && !explicitIssue(heading, facts[0])) continue;
+              if (!facts.every((s) => record.answer!.includes(s) || record.answer!.includes(s.replaceAll("|", "\\|"))))
+                continue;
+            } else if (format) applied = observedFormat(record.answer, format, facts, label);
+            if (applied === undefined) continue;
+            approvals.push({
+              capability: "copilot.run.start",
+              decision: "auto",
+              at: record.endedAt ?? now(),
+              reuse: { kind: "memory", id, revision, output: record.id, result: applied ? "completed" : "failed" },
+            });
+          }
+        }
+        const targetRes = projects.length
+          ? { type: PROJECT_RESOURCE_TYPE, id: projects[0].projectId }
+          : (target ??
+            (record.skills?.length === 1 && (capabilityIds.length || skill) && !hasDeclined
+              ? { type: "copilot.skill", id: record.skills[0].id }
+              : read
+                ? { type: FILE_RESOURCE_TYPE, id: read }
+                : undefined));
         const isDriveFile =
           targetRes?.type === FILE_RESOURCE || targetRes?.type === FILE_RESOURCE_TYPE || targetRes?.type === "file";
         const isOrgWide =
-          isDriveFile && targetRes?.id
+          !read && isDriveFile && targetRes?.id
             ? await options
                 .learningGovernance?.()
                 ?.isFileOrgWide?.(record.workspace, targetRes.id)
                 .catch(() => false)
             : false;
-        await options.learningCapture!.recordTrajectory(live.base, {
+        const captured = await options.learningCapture!.recordTrajectory(live.base, {
           app: "copilot",
-          outcome: hasApproved ? "approved" : hasDeclined ? "declined" : "accepted",
+          outcome: failed || conflict ? "rejected" : hasApproved ? "approved" : hasDeclined ? "declined" : "accepted",
           ...(live.modelSource ? { modelId: live.modelSource.model, provider: live.modelSource.provider } : {}),
           capabilityIds,
           objectTypes,
-          approvals,
+          approvals: whole
+            ? approvals.map((approval, index) => {
+                const receipt = receipts!.get(doneSteps[index].call)!;
+                return {
+                  ...approval,
+                  read: { id: receipt.id, revision: receipt.revision!, ...(index === 0 && purpose && { purpose }) },
+                  ...(purpose &&
+                    privateUse && {
+                      reuse: {
+                        kind: "knowledge" as const,
+                        id: receipt.id,
+                        revision: receipt.revision!,
+                        output: record.id,
+                        result: "completed" as const,
+                      },
+                    }),
+                };
+              })
+            : approvals,
           timings: {
             startedAt: record.startedAt,
             endedAt: record.endedAt ?? now(),
@@ -4043,19 +4237,40 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           },
           audience: isOrgWide ? "org_wide" : "private",
           ...(targetRes ? { sourceResourceType: targetRes.type, sourceResourceId: targetRes.id } : {}),
-          content: {
-            prompt: record.prompt,
-            answer: record.answer,
-            toolCalls: doneSteps.map((s, idx) => ({
-              id: `call_${idx + 1}`,
-              capability: s.capability,
-              objectType: targetRes?.type ?? s.capability.split(".")[1] ?? "Resource",
-            })),
-          },
+          content:
+            failed || conflict || (skill && reads.size > 1)
+              ? undefined
+              : {
+                  prompt: record.prompt,
+                  answer: record.answer,
+                  toolCalls: doneSteps.map((s, idx) => ({
+                    id: `call_${idx + 1}`,
+                    capability: s.capability,
+                    objectType: targetRes?.type ?? s.capability.split(".")[1] ?? "Resource",
+                  })),
+                },
         });
+        if (
+          captured.captured &&
+          live.conversation &&
+          live.remembers &&
+          !live.memoryAsked &&
+          !live.shared &&
+          !live.background &&
+          !record.context &&
+          !record.target &&
+          !hasDeclined &&
+          !record.input &&
+          !record.skills?.length
+        ) {
+          await options.work?.observePreference?.(live.base, record);
+        }
       })().catch(() => undefined);
       pendingCaptures.add(captureTask);
-      void captureTask.finally(() => pendingCaptures.delete(captureTask));
+      void captureTask.finally(() => {
+        live.officeReads?.clear();
+        pendingCaptures.delete(captureTask);
+      });
     }
   }
 
@@ -4393,7 +4608,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         timeOf(input, prompt, context, target),
         member?.mode === "custom" || bounded || connectorMention || identity || (sources && !projectTurn)
           ? undefined
-          : options.skills?.forRun(context, skillPrompt, input.skills ?? []).catch(() => undefined),
+          : options.skills
+              ?.forRun(
+                context,
+                skillPrompt,
+                input.skills ?? [],
+                turnAttachments?.attachments.map((file) => file.id),
+              )
+              .catch(() => undefined),
       ]);
       const used = chosen?.used.length ? { skills: chosen.used } : {};
       const preferences = profile.items.instructions;
@@ -4965,6 +5187,18 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           live.page.pairReads(tools.map((tool) => tool.name));
         }
         if (includePlan && !lookup && !page) tools.push(planTool(live));
+        // A matching read skill can reuse the ordinary reader. Its references
+        // can only reorder tools already admitted to this private conversation.
+        const fit =
+          chosen?.used.length === 1 &&
+          chosen.used[0].how === "fits" &&
+          chosen.applied.length === 1 &&
+          !chosen.applied[0].flows?.length
+            ? chosen.applied[0]
+            : undefined;
+        const references = fit ? capabilitiesNamed(fit.instructions) : [];
+        const fitTool =
+          references.length === 1 && tools.find((tool) => tool.capability === references[0] && tool.effect === "none");
         const ordinary =
           searchable &&
           live.conversation &&
@@ -4977,8 +5211,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !previewList &&
           !discard &&
           !storedAttachments?.length &&
-          !chosen?.used.length &&
-          !chosen?.applied.length &&
+          (fitTool || (!chosen?.used.length && !chosen?.applied.length)) &&
           !input.docAction &&
           !input.mailAction &&
           !live.mailReview?.hasPrevious &&
@@ -5020,6 +5253,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           intent?.readOnly ||
           (ordinary && live.memoryAsked && read(prompt).readOnly) ||
           undefined;
+        const draftOnly =
+          intent?.chatDraft &&
+          !live.memoryAsked &&
+          !resolved &&
+          !storedAttachments?.length &&
+          !authorizedHistory.length &&
+          !chosen?.used.length;
         if (live.readOnly) {
           // An active resource needs an explicit request for a service. External proposals always wait for approval (AGT-23).
           const unscoped =
@@ -5053,11 +5293,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             if (review?.id === id && review.enabled === true)
               live.proposal = { file: id, value, revision: main.revision };
           }
-          tools = intent?.tutorial
-            ? []
-            : tools.filter(
-                (tool) => tool.capability !== PLAN_TOOL && allowedEffect(live, tool.effect, tool.capability),
-              );
+          tools =
+            intent?.tutorial || draftOnly
+              ? []
+              : tools.filter(
+                  (tool) => tool.capability !== PLAN_TOOL && allowedEffect(live, tool.effect, tool.capability),
+                );
         }
         if (connectorMention && !tools.length)
           throw new WorkspaceError(
@@ -5178,10 +5419,24 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             .filter((tool) => tool.capability === "automation.flow.get" || tool.capability === "automation.flow.run")
             .map((tool) => tool.name);
         const saver = live.memoryAsked && tools.find((tool) => tool.capability === MEMORY_SAVE);
-        if (saver && initialTools)
+        // A standalone preference can sound like an instruction to write a report now.
+        // Keep the usual confirmation gate and discovery for requests that also ask for work.
+        const rememberOnly =
+          saver && ordinary && !beside && live.memoryAsked === "remember" && ownWords(prompt, prompt);
+        const literal =
+          rememberOnly &&
+          !authorizedHistory.length &&
+          !live.shared &&
+          !live.background &&
+          !resolved &&
+          literalPreference(prompt);
+        if (rememberOnly) initialTools = [saver.name];
+        else if (saver && initialTools)
           initialTools = [...new Set([saver.name, ...initialTools])].slice(0, CONVERSATION_TOOLS - 2);
+        // A self-contained draft has no operations. Inlining the owner's
+        // administration catalog here can exhaust the entire model window.
         const serverSkills =
-          intent?.tutorial || discard || discussion || sources || bounded || setup || live.namedFlow
+          draftOnly || intent?.tutorial || discard || discussion || sources || bounded || setup || live.namedFlow
             ? []
             : serverSkillsForRun(
                 options.serverSkills,
@@ -5202,10 +5457,19 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               // would instruct the model to send internal version fields again.
               skillsBlock([{ ...chosen.applied[0], flows: undefined }], context.actor.name)
             : "";
-        const inlineSkill = dispatchBlock && textCost(dispatchBlock) <= pageBudget ? dispatchBlock : "";
+        const matched =
+          fit && fitTool && ordinary && !live.memoryAsked && !intent?.tutorial && tools.includes(fitTool)
+            ? skillsBlock([fit], context.actor.name)
+            : "";
+        const shortSkill = dispatchBlock || matched;
+        const inlineSkill = shortSkill && textCost(shortSkill) <= pageBudget ? shortSkill : "";
+        if (matched && initialTools && fitTool) {
+          initialTools = [...new Set([fitTool.name, ...initialTools])].slice(0, CONVERSATION_TOOLS - 2);
+        }
         const readSkills = new Map<string, ReadSkill>();
         const pages =
           provider.toolDiscovery &&
+          !draftOnly &&
           !intent?.tutorial &&
           !discussion &&
           !discard &&
@@ -5379,8 +5643,21 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         }
         if (directRead && initialTools)
           initialTools = [directRead.name, ...initialTools.filter((name) => name !== directRead.name)];
+        // A batch reference can make an ordinary skill task look like a
+        // document search. Keep its authorized reader unless the person
+        // requested a particular source, a public search or a follow-up.
+        const skillRead =
+          matched &&
+          intent &&
+          !intent.sources.length &&
+          !intent.guarded &&
+          !intent.publicSources &&
+          !intent.refresh &&
+          !intent.related &&
+          !resolved;
         const evidence =
           !directRead &&
+          !skillRead &&
           intent?.specific &&
           !intent.tutorial &&
           discover &&
@@ -5434,7 +5711,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                     : "general");
         const exportOnly = exportingExisting(prompt);
         const authoring = interactive && purpose === "general" && !exportOnly && live.smartTable !== "layout";
-        const guide = authoring ? authoringGuide(prompt, resolved?.moduleId, activeKind) : "";
+        const guide = rememberOnly
+          ? "This turn asks only to save a personal preference. Call copilot_memory_save with the person's exact words in text before replying. Do not carry out the work described in the preference."
+          : authoring
+            ? authoringGuide(prompt, resolved?.moduleId, activeKind)
+            : "";
         const editableDocument =
           interactive &&
           purpose === "general" &&
@@ -5845,6 +6126,35 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           await requireKeptRun(live);
           await currentCitations(evidence, registry, await sourceCaller(record, context), options.reviewReferences);
         };
+        live.skillRevision = chosen?.revision;
+        if (chosen?.revision !== undefined && chosen.applied.length === 1)
+          live.observedTools = capabilitiesNamed(chosen.applied[0].instructions);
+        const layout =
+          !evidence &&
+          interactive &&
+          !previous.length &&
+          !storedAttachments?.length &&
+          !chosen?.used.length &&
+          !live.background &&
+          !live.shared &&
+          !resolved &&
+          intent?.chatDraft &&
+          !live.memoryAsked &&
+          live.remembers
+            ? reportLayout(prompt, agent?.notes ?? [])
+            : undefined;
+        if (layout && !profile.policy?.text && !reportLayout(prompt, [])) {
+          const notes = await repository.notes(context.workspace, context.actor.id);
+          const matches = notes.map((note) => ({ note, rule: reportLayout(prompt, [note]) }));
+          live.reportUses = [];
+          for (const field of ["heading", "format"] as const) {
+            if (!layout[field]) continue;
+            const candidates = matches.filter(({ rule }) => rule?.[field] === layout[field]);
+            if (candidates.length !== 1) continue;
+            const { note } = candidates[0];
+            live.reportUses.push({ id: note.id, revision: note.updatedAt, [field]: layout[field] });
+          }
+        }
         live.agent = selectedProvider.start(
           {
             lookup: evidence,
@@ -5882,6 +6192,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                 answerReview: {
                   question: prompt,
                   policy: profile.policy?.text,
+                  ...(intent?.chatDraft &&
+                    !live.memoryAsked &&
+                    reportRequest(prompt) && { report: true, ...reportLayout(prompt, agent?.notes ?? []) }),
                   dates: timing.time?.mentions.flatMap((m) =>
                     m.state === "resolved" || m.state === "clarified" ? [{ text: m.text, meaning: m.meaning }] : [],
                   ),
@@ -5894,6 +6207,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                 linkedFlow: { ...live.binding.flow, dispatch: !!dispatch },
                 flowQueued: (call: string) => live.queuedFlows?.has(call) === true,
               }),
+            ...(saver &&
+              literal &&
+              !evidence &&
+              !directRead &&
+              ownWords(literal, prompt) && { preferenceSave: { name: saver.name, text: literal } }),
             ...(directRead && { initialRead: directRead }),
             totalRow,
             ...(evidence?.prior && { initialRead: evidence.prior }),

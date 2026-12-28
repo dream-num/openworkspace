@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} a planifié la première vérification",
+  "copilot.notify.firstCheck":
+    "Consultez l’heure de la prochaine vérification, les droits de l’agent et les options de pause du travail en arrière-plan.",
+  "copilot.output.statement": "Texte source",
+  "copilot.notify.learning.assets": "Une source a changé ou expiré. Vérifiez le travail concerné.",
   "copilot.starter.tasks": "Tâche en cours",
   "copilot.starter.calendar": "Agenda",
   "copilot.starter.approvals": "À approuver",
@@ -247,6 +252,11 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Ce rappel de tâche n’est plus actif.",
   "copilot.notify.conversation.plan": "Votre assistant a préparé un suivi à examiner.",
   "copilot.notify.conversation.projects": "Vos projets demandent votre attention",
+  "copilot.notify.learning.memory": "Mémoriser cette préférence récurrente ?",
+  "copilot.notify.learning.knowledge": "Vérifiez les sujets récurrents et leurs sources.",
+  "copilot.notify.learning.skill": "Vous avez répété une tâche. Examinez la compétence suggérée.",
+  "copilot.learning.preference":
+    "Vous avez dit « {preference} » à trois dates différentes. Pour que j’en tienne compte lors de nos prochains échanges, demandez-moi de le mémoriser.",
   "copilot.notify.conversation.proposal": "Votre agent vous soumet une proposition pour approbation.",
   "copilot.notify.conversation.work": "Votre agent a terminé le travail demandé.",
   "copilot.notify.failure.budget": "{agent} a épuisé le budget du jour et reprendra ses activités autonomes demain.",

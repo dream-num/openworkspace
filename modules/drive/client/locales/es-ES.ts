@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Quien crea un archivo tiene los permisos de su departamento. Los permisos individuales se conservan.",
+  "drive.teamDrives.departmentTree": "{name} y subdepartamentos",
   "drive.uploadExpired": "La subida ha caducado o se ha cancelado. Vuelve a subir el archivo.",
   "drive.uploadResponse": "El servidor del espacio de trabajo ha devuelto {status}.",
   "drive.approvals.category": "Categoría de negocio",

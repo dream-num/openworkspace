@@ -780,7 +780,11 @@ export function createFlowAgents(options: FlowAgentsOptions) {
       if ((await policy.explain(acting, CREATE_FLOW)).decision === "forbidden") return;
       await agents.prepare(acting);
       type Templates = { templates: { id: string; name: string; description: string; definition?: object }[] };
-      const result = (await registry.execute("automation.template.list", {}, acting)) as Templates;
+      const result = (await registry.execute(
+        "automation.template.list",
+        { templateId: "business-review" },
+        acting,
+      )) as Templates;
       const review = result.templates.find((template) => template.id === "business-review");
       if (!review?.definition || signal.aborted) return;
       const { request } = await work.propose(context, {
@@ -804,7 +808,7 @@ export function createFlowAgents(options: FlowAgentsOptions) {
       if ((await policy.explain(acting, CREATE_FLOW)).decision === "forbidden") return;
       await agents.prepare(acting);
       const read = knowledgeGraphCapabilities.context.id;
-      const available = await registry.catalog({ ...acting, channel: "automation" });
+      const available = await registry.catalog({ ...acting, channel: "automation" }, [read]);
       const entry = available.find(
         (item) => item.id === read && item.channels.includes("automation") && item.availability.state === "ready",
       );

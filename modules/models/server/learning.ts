@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
+import { personInPerson } from "@open-workspace/core/agent-delegation";
 import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -22,9 +23,11 @@ import {
   LEARNING_RELEASE_STATUSES,
   LEARNING_ROLLOUT_STATUSES,
   LEARNING_SAMPLE_REVIEW_STATUSES,
+  draftEditTag,
   learningExportRoutes,
 } from "@open-workspace/core/learning";
 import type {
+  OutputInteraction,
   DeidentificationRules,
   LearningAffectedRelease,
   LearningApprovalStep,
@@ -99,11 +102,13 @@ import type { DeclaredUse } from "./calls.ts";
 import { deidentifySamplePayload, deidentifyText } from "./learning-deidentify.ts";
 import type { DeidentificationContext } from "./learning-deidentify.ts";
 import { buildLearningExportPackage } from "./learning-export-format.ts";
+import { isRestrictedLabel } from "./learning-policy.ts";
 import type { LearningRepository } from "./learning-repository.ts";
 import type { ModelNetwork } from "./network.ts";
 import { presetOf } from "./presets.ts";
 import { failureOf, providerFor as sdkProvider } from "./providers/index.ts";
 import type { Endpoint, Provider } from "./providers/index.ts";
+import { preferencePrefix } from "./recommendation.ts";
 import type { ModelRef, ModelsRepository } from "./repository.ts";
 
 /*
@@ -125,8 +130,6 @@ const EXPORT_AREA = "learning-exports";
 const EXPORT_S3_AREA = "learning-exports-s3";
 const EXPORT_QUEUE = "models.learning.export";
 const EXPORT_TASK = "models.learning.export.run";
-const RESTRICTED_LABEL_RE =
-  /\b(confidential|restricted|secret|private|internal[_\s-]?only|do[_\s-]?not[_\s-]?train|no[_\s-]?train|non[_\s-]?trainable|pii)\b/i;
 const ID_SAFE = /^[A-Za-z0-9_-]{1,128}$/;
 const S3_BUCKET_RE = /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/;
 const S3_PREFIX_RE = /^[A-Za-z0-9._/-]{1,200}$/;
@@ -196,13 +199,6 @@ const memberAvailability = (context: ExecutionContext) =>
         reason: "Learning data self-service controls are available only to active organization members.",
       }
     : { state: "ready" as const };
-
-function isRestrictedLabel(tag: LearningSensitivityTag): boolean {
-  if (tag.restricted) return true;
-  if (tag.name && RESTRICTED_LABEL_RE.test(tag.name)) return true;
-  if (RESTRICTED_LABEL_RE.test(tag.labelId)) return true;
-  return false;
-}
 
 function retentionAppForResource(resourceType?: string): string | undefined {
   if (!resourceType) return undefined;
@@ -422,6 +418,14 @@ function buildSampleFromCapture(
   capture: LearningCapture,
   targetKind: LearningDatasetKind,
 ): LearningSamplePayload | undefined {
+  // A browser event is an observation, never a training label.
+  if (
+    capture.objectTypes.some(
+      (t) =>
+        t === "report_opened" || t === "draft_sent" || t.startsWith("draft_sent:") || t.startsWith(preferencePrefix),
+    )
+  )
+    return;
   // Part Y.3 / Y.9 strict unknown isolation: unknown outcomes NEVER enter BP54 training datasets or L.5 eval sets.
   if (capture.objectTypes.includes("graded_outcome:unknown") || capture.objectTypes.includes("outcome:unknown")) {
     return undefined;
@@ -812,6 +816,14 @@ export function createLearningService(options: LearningServiceOptions): Learning
   async function resolveEffectivePolicy(workspace: string, userId: string, app: string) {
     const policies = await repository.listPolicies(workspace);
     const chain = (await memberships?.departmentChain?.(workspace, { user: userId }).catch(() => [])) ?? [];
+    return effectivePolicy(policies, chain, app);
+  }
+
+  function effectivePolicy(
+    policies: Awaited<ReturnType<typeof repository.listPolicies>>,
+    chain: string[],
+    app: string,
+  ) {
     const primaryDepartmentId = chain.length ? chain[chain.length - 1] : undefined;
 
     let structureCapture = true;
@@ -855,6 +867,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
       sensitivityLabels?: LearningSensitivityTag[];
       content?: LearningCaptureContent;
     },
+    internalTrajectory = false,
   ): Promise<RecordCaptureResult> {
     const workspace = context.workspace;
     const userId = context.actor.id;
@@ -933,6 +946,10 @@ export function createLearningService(options: LearningServiceOptions): Learning
 
     // Whitelist approvals & sensitivity labels (prevent smuggling free text through structure_only captures).
     const approvals: LearningApprovalStep[] = (input.approvals ?? []).slice(0, 50).map((a) => ({
+      ...(internalTrajectory && audience === "private" && app === "copilot" && a.reuse && { reuse: a.reuse }),
+      ...(internalTrajectory && audience === "private" && a.capability === "office.doc.read" && a.read
+        ? { read: { id: a.read.id, revision: a.read.revision, ...(a.read.purpose && { purpose: a.read.purpose }) } }
+        : {}),
       capability: String(a.capability).trim().slice(0, 120),
       decision: a.decision === "declined" ? "declined" : a.decision === "auto" ? "auto" : "approved",
       at: typeof a.at === "number" && Number.isFinite(a.at) ? Math.round(a.at) : timestamp,
@@ -944,9 +961,11 @@ export function createLearningService(options: LearningServiceOptions): Learning
       restricted: Boolean(tag.restricted),
     }));
     if (sourceResourceId && (sourceResourceType === "drive.file" || sourceResourceType === "file") && governance) {
-      const fileLabels = await governance.fileSensitivityLabels(workspace, sourceResourceId);
-      for (const fl of fileLabels) {
-        if (!labels.some((existing) => existing.labelId === fl.labelId)) labels.push(fl);
+      const files = new Set([sourceResourceId, ...approvals.flatMap((a) => (a.read ? [a.read.id] : []))]);
+      for (const id of files) {
+        for (const label of await governance.fileSensitivityLabels(workspace, id)) {
+          if (!labels.some((existing) => existing.labelId === label.labelId)) labels.push(label);
+        }
       }
     }
 
@@ -1054,8 +1073,79 @@ export function createLearningService(options: LearningServiceOptions): Learning
   }
 
   const capturePort: LearningCapturePort = {
+    async outputInteractions(context, since, app) {
+      if (!personInPerson(context) || context.role === "guest") return;
+      const {
+        workspace,
+        actor: { id: userId },
+      } = context;
+      const [policy, optOut, erased] = await Promise.all([
+        resolveEffectivePolicy(workspace, userId, app),
+        repository.getOptOut(workspace, userId),
+        repository.isUserErased(workspace, userId),
+      ]);
+      if (erased || optOut?.structureOptOut || !policy.structureCapture) return;
+      const rows = await repository.listCaptures(workspace, { userId, app, from: since, limit: 2000 });
+      const result = new Map<string, OutputInteraction>();
+      const report = app === "automation";
+      for (const c of rows) {
+        const id = c.sourceResourceId;
+        const change = report ? undefined : draftEditTag(c.objectTypes[0]);
+        if (
+          !id ||
+          c.userId !== userId ||
+          c.workspace !== workspace ||
+          c.app !== app ||
+          c.createdAt < since ||
+          c.departmentId !== policy.primaryDepartmentId ||
+          c.kind !== "ai_outcome" ||
+          c.audience !== "private" ||
+          c.deletedSinceCapture ||
+          c.sensitivityLabels.some(isRestrictedLabel) ||
+          c.sourceResourceType !== (report ? "automation.run" : "copilot.run") ||
+          c.objectTypes.length !== 1 ||
+          (change ? c.outcome !== "edited" : c.objectTypes[0] !== (report ? "report_opened" : "draft_sent")) ||
+          (c.outcome !== "accepted" && (report || c.outcome !== "edited"))
+        )
+          continue;
+        // Only the first delivery counts. A later reuse cannot rewrite the
+        // amount of editing required for that delivery.
+        const prior = result.get(id);
+        if (!prior || c.createdAt < prior.at || (c.createdAt === prior.at && c.outcome === "edited"))
+          result.set(id, { at: c.createdAt, edited: c.outcome === "edited", ...(change && { change }) });
+      }
+      return result;
+    },
+    async assetUses(context, since) {
+      const { workspace, actor } = context;
+      if (actor.kind !== "person" || context.role === "guest" || context.delegation || actor.agent) return;
+      const [policy, optOut, erased] = await Promise.all([
+        resolveEffectivePolicy(workspace, actor.id, "copilot"),
+        repository.getOptOut(workspace, actor.id),
+        repository.isUserErased(workspace, actor.id),
+      ]);
+      if (!policy.structureCapture || optOut?.structureOptOut || erased) return;
+      const captures = await repository.listCaptures(workspace, {
+        userId: actor.id,
+        app: "copilot",
+        from: since,
+        limit: 2000,
+      });
+      return captures.flatMap((c) => {
+        if (
+          c.createdAt < since ||
+          c.audience !== "private" ||
+          c.departmentId !== policy.primaryDepartmentId ||
+          c.deletedSinceCapture ||
+          c.sensitivityLabels.some(isRestrictedLabel)
+        )
+          return [];
+        return c.approvals.flatMap((step) => (step.reuse ? [{ ...step.reuse, at: c.timings.startedAt }] : []));
+      });
+    },
     recordAiOutcome: (context, input: RecordAiOutcomeInput) => recordCaptureInternal(context, "ai_outcome", input),
-    recordTrajectory: (context, input: RecordTrajectoryInput) => recordCaptureInternal(context, "trajectory", input),
+    recordTrajectory: (context, input: RecordTrajectoryInput) =>
+      recordCaptureInternal(context, "trajectory", input, true),
     markSourceDeleted: (workspace, resourceType, resourceId) =>
       repository.markSourceDeleted(workspace, resourceType, resourceId),
     deleteCapture: (workspace, captureId) =>
@@ -2095,13 +2185,45 @@ export function createLearningService(options: LearningServiceOptions): Learning
       async (input, context) => {
         requireMemberPerson(context);
         if (input.kind === "cited_qa" || input.kind === "org_style") await requireLearningAdmin(context);
+        if (
+          input.objectTypes?.some(
+            (t) => ["draft_sent", "report_opened"].includes(t.trim()) || t.trim().startsWith("draft_sent:"),
+          )
+        ) {
+          const tag = input.objectTypes[0].trim();
+          const report = tag === "report_opened";
+          if (
+            (tag.startsWith("draft_sent:") && (!draftEditTag(tag) || input.outcome !== "edited")) ||
+            !personInPerson(context) ||
+            context.channel === "automation" ||
+            input.kind !== "ai_outcome" ||
+            input.audience !== "private" ||
+            !input.sourceResourceId?.trim() ||
+            input.content ||
+            input.timings ||
+            input.approvals?.length ||
+            input.capabilityIds?.length ||
+            input.objectTypes.length !== 1 ||
+            input.app !== (report ? "automation" : "chat") ||
+            input.sourceResourceType !== (report ? "automation.run" : "copilot.run") ||
+            (input.outcome !== "accepted" && (report || input.outcome !== "edited"))
+          )
+            throw invalid("A personal output interaction requires a private reference only.");
+        }
         // Finding #11: Reject caller-spoofed system-of-record business-outcome label prefixes.
-        const reservedPrefixes = ["label:", "label_weight:", "weight_score:", "graded_outcome:", "outcome:"];
+        const reservedPrefixes = [
+          preferencePrefix,
+          "label:",
+          "label_weight:",
+          "weight_score:",
+          "graded_outcome:",
+          "outcome:",
+        ];
         if (
           (input.objectTypes ?? []).some((tag) => reservedPrefixes.some((p) => tag.trim().toLowerCase().startsWith(p)))
         ) {
           throw invalid(
-            "Reserved system-of-record outcome label prefixes (label:, label_weight:, weight_score:, graded_outcome:, outcome:) cannot be supplied via models.learning.capture.record.",
+            "Reserved system-of-record outcome label prefixes (proposal-signal:, label:, label_weight:, weight_score:, graded_outcome:, outcome:) cannot be supplied via models.learning.capture.record.",
           );
         }
         return recordCaptureInternal(context, input.kind, input);
@@ -2587,6 +2709,10 @@ export function createLearningService(options: LearningServiceOptions): Learning
           minimumGroupSize: minSize,
           captures: list.map(({ content, userId: _strippedUserId, ...metadata }) => {
             const out = { ...metadata, hasContent: Boolean(content) };
+            if (out.approvals.some((step) => step.read || step.reuse)) {
+              out.approvals = out.approvals.map(({ read: _read, reuse: _reuse, ...step }) => step);
+              delete out.sourceResourceId;
+            }
             if (visibleDepartmentIds && out.departmentId && !visibleDepartmentIds.has(out.departmentId)) {
               delete out.departmentId;
             }
@@ -3039,7 +3165,10 @@ export function createLearningService(options: LearningServiceOptions): Learning
             continue;
           }
           // Audience filter: ONLY org_wide content OR structure_only behavior (content already removed) — NEVER leak restricted group/private facts!
-          if (capture.captureMode === "content" && capture.audience !== "org_wide") {
+          if (
+            capture.approvals.some((step) => step.read || step.reuse) ||
+            (capture.captureMode === "content" && capture.audience !== "org_wide")
+          ) {
             stats.excludedByAudience++;
             continue;
           }
@@ -4396,6 +4525,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
       from?: number;
       to?: number;
       byDepartment?: boolean;
+      assetUsageOnly?: boolean;
     }>(
       {
         ...adminBase,
@@ -4404,7 +4534,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
         effect: "none",
         idempotent: true,
         requires: { scopes: ["read"] },
-        acts: [{ act: "read", resource: "models.learning" }],
+        acts: [{ act: "read", resource: "admin.report" }],
         description:
           "Returns aggregate learning capture statistics across the organization or a filtered cohort (department, group, role, app, date range) and optional per-department breakdown. Enforces organization.privacy.minimumGroupSize (Part S.1): any cohort or department with fewer people than the threshold is suppressed with no rates, counts, or raw rows returned.",
         input: {
@@ -4428,6 +4558,10 @@ export function createLearningService(options: LearningServiceOptions): Learning
             },
             from: { type: "number", description: "Optional start timestamp in epoch ms." },
             to: { type: "number", description: "Optional end timestamp in epoch ms." },
+            assetUsageOnly: {
+              type: "boolean",
+              description: "Return only the caller's fixed reporting scope, without cohort filters or captures.",
+            },
             byDepartment: {
               type: "boolean",
               description:
@@ -4440,6 +4574,8 @@ export function createLearningService(options: LearningServiceOptions): Learning
           additionalProperties: false,
           required: ["workspace", "headcount", "suppressed", "minimumGroupSize"],
           properties: {
+            assetUsage: { type: "object" },
+            reportScope: { enum: ["organization", "department"] },
             workspace: { type: "string" },
             headcount: { type: "integer", minimum: 0 },
             suppressed: { type: "boolean" },
@@ -4505,6 +4641,60 @@ export function createLearningService(options: LearningServiceOptions): Learning
         },
       },
       async (input, context) => {
+        if (input.assetUsageOnly) {
+          const privileges = ["admin.reports.read", "reports.read"];
+          const scope = (await hasLearningAdmin(context))
+            ? { mode: "organization" as const }
+            : await adminPrivileges?.scopeForPrivileges(context, privileges);
+          if (!scope || context.actor.kind !== "person" || context.delegation || context.role === "guest") {
+            throw await privilegeRefusal(context, privileges);
+          }
+          // A single fixed cohort prevents differencing by changing filters.
+          if (Object.keys(input).some((key) => key !== "assetUsageOnly"))
+            throw invalid("Asset totals do not accept filters.");
+          const { workspace } = context;
+          const [people, minimum, policies, erased, optOuts] = await Promise.all([
+            memberships?.listMembersForReview?.(workspace) ?? [],
+            getMinimumGroupSize(minimumGroupSize?.(), workspace),
+            repository.listPolicies(workspace),
+            repository.erasedUserIds(workspace),
+            repository.listOptOuts(workspace),
+          ]);
+          const excluded = new Set(erased);
+          for (const row of optOuts) if (row.structureOptOut) excluded.add(row.userId);
+          const members = new Map<string, { department: string | null; role: string }>();
+          const chains = new Map<string, string[]>();
+          for (const person of people) {
+            if (person.state !== "active" || person.role === "guest" || excluded.has(person.userId)) continue;
+            const department = person.primaryDepartmentId;
+            if (department === undefined) continue;
+            let chain = department ? chains.get(department) : [];
+            if (department && !chain) {
+              chain = await memberships?.departmentChain?.(workspace, { department });
+              if (chain?.at(-1) !== department) continue;
+              chains.set(department, chain);
+            }
+            if (!chain || !effectivePolicy(policies, chain, "copilot").structureCapture) continue;
+            if (
+              scope.mode === "department" &&
+              !scope.targets.some((target) =>
+                target.includeDescendants ? chain.includes(target.departmentId) : department === target.departmentId,
+              )
+            )
+              continue;
+            members.set(person.userId, { department, role: person.role });
+          }
+          const assetUsage = (await options.aiFeedback?.()?.assetTotals?.(workspace, members, minimum, now())) ?? {};
+          const suppressed = !Object.keys(assetUsage).length;
+          return {
+            workspace,
+            headcount: suppressed ? 0 : members.size,
+            suppressed,
+            minimumGroupSize: minimum,
+            reportScope: scope.mode,
+            assetUsage,
+          };
+        }
         if (!(await hasLearningAdmin(context))) {
           throw await privilegeRefusal(context, ["models.learning.manage"]);
         }

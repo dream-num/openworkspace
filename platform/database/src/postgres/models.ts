@@ -114,13 +114,32 @@ export function postgresModels(database: PostgresDatabase): ModelsRepository {
           [id],
         );
       },
-      models: async (on, connectionId) =>
-        (connectionId
-          ? await on.query<ModelRow>("SELECT * FROM models_models WHERE connection_id = $1 ORDER BY model", [
+      async hasEnabledModel(on) {
+        return (
+          (
+            await on.query(
+              "SELECT 1 FROM models_models m JOIN models_connections c ON c.id = m.connection_id WHERE c.enabled = 1 AND m.enabled = 1 LIMIT 1",
+            )
+          ).rows.length > 0
+        );
+      },
+      async models(on, connectionId, model) {
+        if (connectionId && model !== undefined) {
+          return (
+            await on.query<ModelRow>("SELECT * FROM models_models WHERE connection_id = $1 AND model = $2", [
               connectionId,
+              model,
             ])
-          : await on.query<ModelRow>("SELECT * FROM models_models ORDER BY connection_id, model")
-        ).rows.map(modelRow),
+          ).rows.map(modelRow);
+        }
+        return (
+          connectionId
+            ? await on.query<ModelRow>("SELECT * FROM models_models WHERE connection_id = $1 ORDER BY model", [
+                connectionId,
+              ])
+            : await on.query<ModelRow>("SELECT * FROM models_models ORDER BY connection_id, model")
+        ).rows.map(modelRow);
+      },
       async rest(on, ref, until) {
         await on.query(
           "UPDATE models_models SET retry_at = GREATEST(retry_at, $3) WHERE connection_id = $1 AND model = $2",

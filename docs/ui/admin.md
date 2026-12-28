@@ -155,6 +155,8 @@ Apps → Approvals uses the existing [category controls](../../modules/approvals
 
 ## AI models
 
+Learning data (BP59, S.1) uses one existing Admin card for flow and skill usage. The heading shows the authorized reporting scope. The table aligns draft and enabled counts, first runs, reuse and outcomes across scheduled and approval flows. The two 88 × 4px bars have visible counts and accessible names. A dash preserves missing or suppressed values. A skill comparison appears below the table only when available. At 780px of card content or less, each flow type has a two-column list of labeled measurements. An employee's notification contains none of these counts.
+
 The provider dialog groups proxy choices as radio buttons following [Firefox Connection Settings](https://support.mozilla.org/en-US/kb/connection-settings-firefox). It uses the Admin 12 px legend and 14 px labels, 36 px minimum rows and a 12 px column gap. The choices wrap into one column on a phone. The 40 px select appears only when choosing a saved proxy. Model-list timings use the table's 12 px secondary text with a 2 px top margin. Google Admin has no equivalent per-provider proxy setting.
 
 The [Business Plus comparison](#account-and-generative-ai) covers Google's organization settings for Gemini. The workspace's provider dialog and usage controls have no direct equivalent there. The [Admin setup scenario](../../tests/__tests__/setup.spec.ts) starts after skipping AI. In Chrome at 1440×900 and 390×844, the Google light theme's role dialog measured 560 px and 358 px wide respectively, with 40 px selects. Both interface packs fit these viewports in light and dark themes.

@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Akceptuj",
+  "models.learning.proposal.enable": "Akceptuj i włącz",
+  "models.learning.proposal.decline": "Odrzuć",
+  "models.learning.proposal.weekly":
+    "Proponowany termin co tydzień w dniu {weekday} o 09:00 ({zone}). Możesz zmienić godzinę przed aktywacją. Sama akceptacja zapisuje nieaktywną wersję roboczą. Odrzucenie nie tworzy przepływu.",
+  "models.learning.proposal.weeklyTime": "Co tydzień · {weekday}, {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Zapisz szkic",
+  "models.learning.proposal.enableWeekly": "Włącz co tydzień",
+  "models.learning.proposal.varying": "Godziny są zmienne. Zapisz szkic lub wybierz godzinę przed włączeniem.",
+  "models.learning.proposal.manual":
+    "Podgląd nie wprowadza zmian. Każde ręczne uruchomienie może złożyć jeden wniosek i powiadomić zatwierdzających oraz odbiorców kopii. Decyzje podejmują ludzie.\n{paths}",
+  "models.learning.proposal.preview": "Podgląd",
+  "models.learning.proposal.saved": "Otwórz zapisany przepływ",
+  "models.learning.proposal.inactive": "Zapisano bez włączania. Sprawdź kroki i harmonogram w aplikacji Przepływy.",
+  "models.learning.proposal.active": "Przepływ włączony. Sprawdź wyzwalacz i kroki w aplikacji Przepływy.",
+  "models.learning.proposal.route": "Sprawdź ścieżki zatwierdzania na podstawie {count} wniosków",
+  "models.learning.proposal.pair": "Wybierz umiejętność ręczną, harmonogram lub obie opcje. Potwierdź każdy wybór.",
   "models.connect.key": "Dostawca odrzucił klucz (401). Nic nie zapisano. Sprawdź klucz API i spróbuj ponownie.",
   "models.connect.denied":
     "Dostawca odmówił dostępu (403). Nic nie zapisano. Sprawdź, czy klucz pozwala korzystać z modelu.",

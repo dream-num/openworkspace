@@ -24,6 +24,15 @@ export default {
   "flows.actionInput.option.minimum": "کمینه",
   "flows.actionInput.option.maximum": "بیشینه",
   "flows.actionInput.option.completion": "میزان تکمیل",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "نسخهٔ الگو در پیش‌نمایش",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "فقط در صورت تطابق نسخهٔ منتشرشده با پیش‌نمایش ارسال شود.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "الزام بررسی انسانی",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "اگر مرحله‌ای رد می‌شود یا امکان تأیید خودکار دارد، ارسال متوقف شود.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "فقط استفاده از دارایی‌ها",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "خلاصهٔ محدودهٔ مجاز بدون فیلتر گروه یا محتوای ثبت‌شده نمایش داده شود.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "پس گرفتن",
   "flows.actionInput.projects.progress.change.action.option.publish": "انتشار",
   "flows.actionInput.projects.progress.change.action.option.team": "انتخاب تیم و فضا",

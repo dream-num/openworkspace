@@ -1317,10 +1317,9 @@ export default {
   "admin.featureSuites.suite.automation.flows.name": "自動化とフロー",
   "admin.featureSuites.suite.automation.flows.summary": "承認、フォーム、フロー、外部接続とシステム間のトレース。",
   "admin.featureSuites.suite.policies.include.0": "承認後にロックされたポリシーと発効日、置き換え履歴の追跡",
-  "admin.featureSuites.suite.policies.include.1": "個人用の「自分のポリシー」と日付を考慮したアシスタントの回答",
+  "admin.featureSuites.suite.policies.include.1": "閲覧可能な資料に基づく指定日時点の回答",
   "admin.featureSuites.suite.policies.name": "有効なポリシー",
-  "admin.featureSuites.suite.policies.summary":
-    "承認後にロックされたポリシーと発効日、「自分のポリシー」と日付を考慮したアシスタントの回答。",
+  "admin.featureSuites.suite.policies.summary": "指定日に有効だった規程の版を確認します。",
   "admin.featureSuites.suite.projects.core.include.0":
     "プロジェクト作成権限、共有ダッシュボード、参加者の役割、承認申請、過去の資料の参照",
   "admin.featureSuites.suite.projects.core.include.1": "関連するメッセージ、会議、ファイルの版",

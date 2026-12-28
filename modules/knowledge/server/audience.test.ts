@@ -6,6 +6,7 @@ import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { ModelService } from "@open-workspace/server-core/models";
+import { named, withoutQuestion } from "./answer.ts";
 import { audienceAnswers } from "./audience.ts";
 
 const ada: ExecutionContext = {
@@ -25,6 +26,25 @@ const passage: KnowledgePassage = {
   language: "en",
   updatedAt: 1,
 };
+
+test("a question, a number from an uncited document and a reversed condition cannot supply a conclusion", () => {
+  const question = "Does a booking count as revenue?";
+  const echo = { ...passage, resource: { ...passage.resource, type: "chat.message" }, text: question };
+  const policy = { ...passage, id: "p2", text: "A booking counts as revenue. This applies only after payment." };
+  const previous = { ...echo, id: "p3", text: "Can I count bookings before payment?" };
+  const choices = withoutQuestion([echo, previous, policy, passage], question);
+  assert.deepEqual(choices, [policy, passage]);
+  const qualified = { ...echo, text: "We need payment. Did it arrive?" };
+  assert.deepEqual(withoutQuestion([qualified], question), [qualified]);
+  const cite = (answer: string) => named({ found: true, answer, used: [1] }, choices);
+  assert.equal(cite("Bookings contributed 4.2 million.").found, false);
+  assert.equal(cite("A booking counts as revenue.").answer, policy.text);
+  assert.equal(cite("A booking counts as revenue [1].").answer, policy.text);
+  assert.equal(cite("A booking counts as revenue [2].").found, false);
+  assert.equal(cite("All bookings count before payment.").answer, policy.text);
+  assert.equal(cite("[policy](file:private)").found, false);
+  assert.equal(named({ found: true, answer: "Yes", used: [3] }, choices).found, false);
+});
 
 function fixture() {
   let touched = 0;
@@ -279,7 +299,7 @@ test("searchBetween and answerBetween intersect reader and partner access and re
   // Answer between Ada and Bob answers from p-shared only.
   const answered = await answers.answerBetween!({ question: "What is the price?" }, ada, bob);
   assert.equal(answered.found, true);
-  assert.equal(answered.answer, "Price is 12.");
+  assert.equal(answered.answer, shared.text);
   assert.deepEqual(
     answered.sources.map((p) => p.id),
     ["p-shared"],

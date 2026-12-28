@@ -12,7 +12,7 @@ import type { Collaboration } from "../collaboration.ts";
 import type { ToolChange } from "../tool-changes.ts";
 
 type Progress =
-  | { stage: "done"; file: string; output: unknown; receipt?: DocumentSave }
+  | { stage: "done"; file: string; output: unknown; receipt?: DocumentSave; readRevision?: number }
   | {
       stage: "submit";
       file: string;

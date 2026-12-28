@@ -5,6 +5,16 @@ import { interfaceLanguages } from "@open-workspace/core/localization";
 import type { KnowledgeDeclaration } from "@open-workspace/core/ontology";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { entityOf, ontologyOf } from "./ontology.ts";
+import { mentionsTopic } from "./service.ts";
+
+test("a published topic is a complete literal phrase, including languages without spaces", () => {
+  assert.ok(mentionsTopic("Refunds, pending.", "Refunds"));
+  assert.ok(mentionsTopic("Prepayment. Payment cleared.", "Payment"));
+  assert.ok(mentionsTopic("本月退款需要审批。", "退款"));
+  assert.ok(!mentionsTopic("Refunds", "Refund"));
+  assert.ok(!mentionsTopic("RePayment due", "Payment"));
+  assert.ok(!mentionsTopic("A different subject", ""));
+});
 
 const chat: KnowledgeDeclaration = {
   types: [{ id: "chat.Space", description: "A conversation with a name that people join.", kindOf: "Conversation" }],

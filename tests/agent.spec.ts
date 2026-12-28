@@ -161,6 +161,19 @@ test("an administrator chooses a calendar interval for the checks employees see 
   }
 });
 
+test("the first background check explains control of suggestions and can be dismissed", async ({ page, request }) => {
+  await agentOf(request);
+  await page.goto("/#/copilot/tasks");
+  const guide = page.getByRole("region", { name: "What happens next?" });
+  await expect(guide).toContainText("whether to enable them");
+  await expect(guide.getByRole("link")).toHaveAttribute("href", "#/agent/background");
+  await guide.getByRole("button", { name: "Got it" }).click();
+  await expect(guide).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".ag-next-check")).toBeVisible();
+  await expect(guide).toHaveCount(0);
+});
+
 test("personal checks use the workspace limits and keep the saved interval across languages", async ({
   page,
   request,

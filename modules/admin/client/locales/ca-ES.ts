@@ -1359,11 +1359,9 @@ export default {
     "Aprovacions, Formularis, Fluxos, Connexions externes i traces entre sistemes.",
   "admin.featureSuites.suite.policies.include.0":
     "Polítiques aprovades i bloquejades amb dates d’entrada en vigor i seguiment de substitucions",
-  "admin.featureSuites.suite.policies.include.1":
-    "Vista personal «Les meves polítiques» i respostes de l’assistent segons la data",
+  "admin.featureSuites.suite.policies.include.1": "Respostes per data amb fonts accessibles",
   "admin.featureSuites.suite.policies.name": "Polítiques vigents",
-  "admin.featureSuites.suite.policies.summary":
-    "Polítiques aprovades i bloquejades amb dates d’entrada en vigor, «Les meves polítiques» i respostes de l’assistent segons la data.",
+  "admin.featureSuites.suite.policies.summary": "Consulteu la versió vigent en una data concreta.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Permisos de creació de projectes, taulers compartits, rols dels participants, sol·licituds d’aprovació i referències històriques",
   "admin.featureSuites.suite.projects.core.include.1": "Missatges, reunions i versions de fitxers vinculats",

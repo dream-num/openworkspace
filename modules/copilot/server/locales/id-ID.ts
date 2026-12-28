@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} telah menjadwalkan pemeriksaan pertama",
+  "copilot.notify.firstCheck":
+    "Lihat waktu pemeriksaan berikutnya, izin agen, dan cara menjeda aktivitas latar belakang.",
+  "copilot.output.statement": "Teks sumber",
+  "copilot.notify.learning.assets": "Sumber berubah atau kedaluwarsa. Tinjau pekerjaan yang terdampak.",
   "copilot.starter.tasks": "Tugas terbuka",
   "copilot.starter.calendar": "Kalender",
   "copilot.starter.approvals": "Menunggu persetujuan",
@@ -236,6 +241,11 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Pengingat tugas ini tidak lagi aktif.",
   "copilot.notify.conversation.plan": "Asisten Anda telah menyiapkan tindak lanjut untuk ditinjau.",
   "copilot.notify.conversation.projects": "Proyek Anda perlu diperhatikan",
+  "copilot.notify.learning.memory": "Simpan preferensi yang berulang ini?",
+  "copilot.notify.learning.knowledge": "Tinjau topik berulang dan sumbernya.",
+  "copilot.notify.learning.skill": "Anda mengulangi tugas. Tinjau keterampilan yang disarankan.",
+  "copilot.learning.preference":
+    "Anda mengatakan “{preference}” pada tiga hari yang berbeda. Agar saya menerapkannya dalam percakapan berikutnya, minta saya mengingatnya.",
   "copilot.notify.conversation.proposal": "Agen Anda memiliki usulan untuk disetujui.",
   "copilot.notify.conversation.work": "Agen telah menyelesaikan pekerjaan Anda.",
   "copilot.notify.failure.budget":

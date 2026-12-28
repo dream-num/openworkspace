@@ -51,6 +51,48 @@ test("a subscriber whose module an organization turned off is not handed that or
   assert.deepEqual(handed, ["globex"]);
 });
 
+test("a single projected original reaches the interactive queue directly and is claimed once", async () => {
+  const outbox = memoryOutbox();
+  outbox.claim = async (ids, at) => {
+    await outbox.dispatched(ids, at);
+    return new Set(ids);
+  };
+  const tasks = createTasks({ repository: memoryTasks() });
+  const events = createEvents({ outbox, tasks });
+  const received: string[] = [];
+  tasks.defineQueue({
+    name: "notes",
+    concurrency: 1,
+    organizationShare: 1,
+    maxWaiting: 4,
+    maxWaitingPerOrganization: 4,
+    timeoutMs: 5000,
+  });
+  tasks.define({
+    kind: "notes.index",
+    queue: "notes",
+    description: "Index one original.",
+    async run(_input, { task, context }) {
+      received.push(task.priority, context.requestId);
+    },
+  });
+  events.declare("notes", [{ type: "notes.changed", version: 1, description: "Updated.", data: { type: "object" } }]);
+  events.subscribe({
+    name: "notes.search",
+    types: ["notes.changed"],
+    project: (event) => ({ kind: "notes.index", key: event.id, input: {} }),
+    async handle() {
+      received.push("ordinary");
+    },
+  });
+  await events.publish(ada("acme"), "notes.changed", {});
+  assert.equal(await events.dispatch(), 1);
+  assert.equal(await events.dispatch(), 0);
+  await tasks.tick();
+  await tasks.idle();
+  assert.deepEqual(received, ["interactive", "r-acme"]);
+});
+
 test("dispatch reuses candidates only for one subscriber, workspace, type and pass", async () => {
   const tasks = createTasks({ repository: memoryTasks() });
   const events = createEvents({ outbox: memoryOutbox(), tasks });

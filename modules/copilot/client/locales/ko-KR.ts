@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "이제 어떻게 되나요?",
+  "copilot.work.firstCheckBody":
+    "에이전트는 사용자 권한 내에서 변경 사항을 자동으로 확인합니다. 학습을 켜면 반복 작업에 기반해 제안할 수 있습니다. 흐름 저장 및 사용 여부는 직접 결정합니다.",
+  "copilot.work.firstCheckSettings": "일정 변경 또는 확인 일시중지",
+  "copilot.work.gotIt": "확인",
   "copilot.review.unchanged": "확인한 범위에서 변경 사항이 없습니다.",
   "copilot.review.changed": "변경 사항이 감지되었습니다. 관리 페이지에서 결과를 확인하세요.",
   "copilot.handoff.waiting": "결정 대기 중",

@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "پذیرش",
+  "models.learning.proposal.enable": "پذیرش و فعال‌سازی",
+  "models.learning.proposal.decline": "رد",
+  "models.learning.proposal.weekly":
+    "زمان هفتگی پیشنهادی {weekday} ساعت 09:00 ({zone}) است. می‌توانید پیش از فعال‌سازی زمان را تغییر دهید. پذیرش به‌تنهایی پیش‌نویس غیرفعال ذخیره می‌کند. رد کردن جریانی ایجاد نمی‌کند.",
+  "models.learning.proposal.weeklyTime": "هر {weekday} ساعت {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "ذخیره پیش‌نویس",
+  "models.learning.proposal.enableWeekly": "فعال‌سازی هفتگی",
+  "models.learning.proposal.varying": "ساعت کار متغیر است. پیش‌نویس ذخیره کنید یا پیش از فعال‌سازی ساعت را انتخاب کنید.",
+  "models.learning.proposal.manual":
+    "پیش‌نمایش چیزی را تغییر نمی‌دهد. در هر اجرای دستی حداکثر یک درخواست ارسال می‌شود و تأییدکنندگان و گیرندگان رونوشت مطلع می‌شوند. تصمیم‌گیری با افراد است.\n{paths}",
+  "models.learning.proposal.preview": "پیش‌نمایش",
+  "models.learning.proposal.saved": "باز کردن گردش کار ذخیره‌شده",
+  "models.learning.proposal.inactive": "بدون فعال‌سازی ذخیره شد. مراحل و زمان‌بندی را در گردش کار بررسی کنید.",
+  "models.learning.proposal.active": "گردش کار فعال شد. محرک و مراحل را در گردش کار بررسی کنید.",
+  "models.learning.proposal.route": "مسیرهای تأیید {count} درخواست را بررسی کنید",
+  "models.learning.proposal.pair": "مهارت دستی، زمان‌بندی یا هر دو را انتخاب و جداگانه تأیید کنید.",
   "models.connect.key": "ارائه‌دهنده کلید را رد کرد (401). چیزی ذخیره نشد. کلید API را بررسی و دوباره تلاش کنید.",
   "models.connect.denied":
     "ارائه‌دهنده اجازهٔ دسترسی نداد (403). چیزی ذخیره نشد. بررسی کنید که کلید مجوز استفاده از این مدل را داشته باشد.",

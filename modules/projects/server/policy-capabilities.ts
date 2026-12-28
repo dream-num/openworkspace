@@ -353,7 +353,7 @@ export function createPolicyCapabilities(options: {
         requires: { scopes: ["write"] },
         acts: [{ act: "read", resource: POLICY_RESOURCE, target: "policyId" }],
         description:
-          "Records that the caller opened a readable policy version so My policies clears the Updated indicator until a newer version comes into force.",
+          "Records that the caller opened a readable policy version to keep the caller’s version history current.",
         input: {
           type: "object",
           additionalProperties: false,

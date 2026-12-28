@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Chi crea file ha le autorizzazioni del reparto. Restano valide le autorizzazioni individuali.",
+  "drive.teamDrives.departmentTree": "{name} e sottoreparti",
   "drive.uploadExpired": "Il caricamento è scaduto o è stato annullato. Carica di nuovo il file.",
   "drive.uploadResponse": "Il server dell’area di lavoro ha restituito {status}.",
   "drive.approvals.category": "Categoria aziendale",

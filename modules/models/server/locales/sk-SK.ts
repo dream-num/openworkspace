@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Prijať",
+  "models.learning.proposal.enable": "Prijať a zapnúť",
+  "models.learning.proposal.decline": "Odmietnuť",
+  "models.learning.proposal.weekly":
+    "Navrhovaný čas každý týždeň je {weekday} o 09:00 ({zone}). Pred aktiváciou môžete čas zmeniť. Samotné prijatie uloží neaktívny koncept. Odmietnutím sa postup nevytvorí.",
+  "models.learning.proposal.weeklyTime": "Každý týždeň · {weekday}, {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Uložiť koncept",
+  "models.learning.proposal.enableWeekly": "Zapnúť týždenne",
+  "models.learning.proposal.varying": "Čas sa mení. Uložte koncept alebo pred zapnutím vyberte čas.",
+  "models.learning.proposal.manual":
+    "Ukážka nič nemení. Každé ručné spustenie môže podať jednu žiadosť a upozorniť schvaľovateľov a príjemcov kópie. Rozhodujú ľudia.\n{paths}",
+  "models.learning.proposal.preview": "Ukážka",
+  "models.learning.proposal.saved": "Otvoriť uložený tok",
+  "models.learning.proposal.inactive": "Uložené bez spustenia. Skontrolujte kroky a plán v aplikácii Toky.",
+  "models.learning.proposal.active": "Tok zapnutý. Skontrolujte spúšťač a kroky v aplikácii Toky.",
+  "models.learning.proposal.route": "Skontrolujte schvaľovacie postupy podľa žiadostí ({count})",
+  "models.learning.proposal.pair": "Vyberte manuálnu zručnosť, plán alebo oboje. Každú možnosť potvrďte.",
   "models.connect.key": "Poskytovateľ odmietol kľúč (401). Nič sa neuložilo. Skontrolujte kľúč API a skúste to znova.",
   "models.connect.denied":
     "Poskytovateľ zamietol prístup (403). Nič sa neuložilo. Skontrolujte, či kľúč umožňuje používať model.",

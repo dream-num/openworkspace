@@ -24,6 +24,16 @@ export default {
   "flows.actionInput.option.minimum": "Mínim",
   "flows.actionInput.option.maximum": "Màxim",
   "flows.actionInput.option.completion": "Finalització",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.label":
+    "Versió de la plantilla a la vista prèvia",
+  "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
+    "Envia només si la versió publicada coincideix amb la vista prèvia.",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Requereix revisió humana",
+  "flows.actionInput.approvals.request.create.requireHumanReview.hint":
+    "Bloca l’enviament si s’omet una fase o es pot aprovar automàticament.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Només ús de recursos",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
+    "Resumeix l’àmbit autoritzat sense filtres de població ni dades capturades.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Retira",
   "flows.actionInput.projects.progress.change.action.option.publish": "Publica",
   "flows.actionInput.projects.progress.change.action.option.team": "Tria l’equip i l’espai",

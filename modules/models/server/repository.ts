@@ -302,8 +302,10 @@ export interface ModelsRepository {
   putConnection(connection: ModelConnection): Promise<void>;
   /** Removes a connection with its models and the defaults that name them. */
   removeConnection(id: string): Promise<void>;
-  /** The models of one connection, or of all, by connection and then by id. */
-  models(connection?: string): Promise<ModelEntry[]>;
+  /** One named model on a connection, its catalog, or all catalogs in connection and id order. */
+  models(connection?: string, model?: string): Promise<ModelEntry[]>;
+  /** A shared deployment has an enabled connection with at least one enabled model. */
+  hasEnabledModel(): Promise<boolean>;
   putModel(model: ModelEntry): Promise<void>;
   /** Persist a provider pause without shortening a longer pause from another worker. */
   rest(ref: ModelRef, until: number): Promise<void>;

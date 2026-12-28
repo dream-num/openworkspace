@@ -23,6 +23,19 @@ import {
 import { copilotMessages } from "./run-messages.ts";
 import { frameOf, readTimes } from "./time.ts";
 
+test("a partial lookup cannot clear every risk, invoice or approval", () => {
+  for (const claim of [
+    "No other issues were reported.",
+    "All payments have been cleared.",
+    "No approval is required.",
+    "\u65e0\u5176\u4ed6\u98ce\u9669",
+    "\u65e0\u9700\u5ba1\u6279",
+  ]) {
+    assert.equal(supportedClaims(claim, claim, ["One receipt arrived."], false), false, claim);
+    assert.equal(supportedClaims(claim, "Current status", [claim], false), true, claim);
+  }
+});
+
 test("teaching someone to create a file is read-only even when the prompt contains a write verb", () => {
   for (const text of [
     "Teach me to create a spreadsheet",
@@ -32,6 +45,10 @@ test("teaching someone to create a file is read-only even when the prompt contai
   ]) {
     assert.equal(lookupIntent(text).readOnly, true, text);
   }
+  const preference = "I prefer bullet points in my dispatch shift review.";
+  assert.equal(lookupIntent(preference).specific, false);
+  assert.equal(lookupIntent(preference).readOnly, true);
+  assert.equal(lookupIntent(preference + " Find our latest dispatch report in Drive.").specific, true);
   assert.equal(lookupIntent("Create a presentation").readOnly, false);
   assert.equal(lookupIntent("How do I organize my spreadsheet?").tutorial, true);
   assert.equal(lookupIntent("教我用文档起草一份会议记录。").tutorial, true);
@@ -171,6 +188,40 @@ test("a Chinese request to edit a contract and explain the edit can write, while
   ]) {
     assert.equal(lookupIntent(prompt).readOnly, true, prompt);
   }
+});
+
+test("chat-only drafts allow reads without treating the reply destination as a source", () => {
+  for (const prompt of [
+    "Write my status report in chat only.",
+    "Draft the reply only in this chat.",
+    "只在聊天里回复，写一份周报。",
+  ]) {
+    const intent = lookupIntent(prompt);
+    assert.equal(intent.readOnly, true, prompt);
+    assert.equal(intent.constrained, true, prompt);
+    assert.deepEqual(intent.sources, []);
+  }
+  assert.equal(lookupIntent("Write my status report in a new document.").readOnly, false);
+  assert.equal(lookupIntent("Create a document and show its link here in chat.").readOnly, false);
+  assert.equal(lookupIntent("Show my open tasks here in chat.").readOnly, true);
+  assert.ok(lookupIntent("Summarize the latest chat messages in chat only.").sources.includes("chat"));
+  assert.ok(
+    lookupIntent("I prefer slides for this meeting only. Draft a brief reply in chat only. The train is late.")
+      .chatDraft,
+  );
+  assert.ok(lookupIntent("Write a brief quarterly status report in chat only. The license is active.").chatDraft);
+  assert.ok(lookupIntent("Write my weekly update in chat only for the launch. The audit is late.").chatDraft);
+  assert.ok(
+    !lookupIntent("Write my weekly update in chat only for the launch. Search for the latest messages.").chatDraft,
+  );
+  const report = "Write a brief weekly report in chat only. ";
+  assert.ok(lookupIntent(report + "The invoice cleared. The license was renewed.").chatDraft);
+  assert.ok(lookupIntent(report + "Our amendment was signed.").chatDraft);
+  assert.ok(!lookupIntent(report + "Use the attached invoice.").chatDraft);
+  assert.ok(!lookupIntent(report + "The attached invoice has the figures.").chatDraft);
+  assert.ok(!lookupIntent(report + "Refer to the signed amendment.").chatDraft);
+  assert.ok(!lookupIntent("Draft a reply to the project brief in chat only. Mention costs.").chatDraft);
+  assert.ok(!lookupIntent("Draft a brief reply in chat only. Read the calendar for the new dates.").chatDraft);
 });
 
 test("discovery separates information requests from explicit changes in both languages", () => {

@@ -1,4 +1,6 @@
 export default {
+  "drive.teamDrives.departmentPermissions": "تتبع صلاحيات منشئي الملفات أقسامهم. وتظل المنح المنفصلة سارية.",
+  "drive.teamDrives.departmentTree": "{name} والأقسام التابعة له",
   "drive.uploadExpired": "انتهت مهلة التحميل أو تم إلغاؤه. حمِّل الملف مجددًا.",
   "drive.uploadResponse": "أرسل خادم مساحة العمل الردّ {status}.",
   "drive.approvals.category": "فئة النشاط التجاري",

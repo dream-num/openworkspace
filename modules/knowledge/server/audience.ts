@@ -15,7 +15,7 @@ import { readableNow } from "@open-workspace/server-core/audiences";
 import type { AudienceReader, Audiences } from "@open-workspace/server-core/audiences";
 import type { AudienceAnswers, AudienceChecked } from "@open-workspace/server-core/knowledge";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { instructions, named, output, PASSAGES } from "./answer.ts";
+import { instructions, named, output, PASSAGES, withoutQuestion } from "./answer.ts";
 
 /*
  * Passages for the audience of a shared place (AX2; requirements-agent-host, AGH-010; docs/design/agent-host.md,
@@ -274,8 +274,8 @@ export function audienceAnswers(
       }
       found = await filterForPartner(pinned, partner, most);
     } else found = await searchBetween({ ...filters, query: question, limit: most }, reader, partner);
-    if (!found.passages.length) return { found: false, sources: [], withheld: found.withheld };
-    const { passages } = found;
+    const passages = withoutQuestion(found.passages, question);
+    if (!passages.length) return { found: false, sources: [], withheld: found.withheld };
     const persona = options?.persona;
     let changed = false;
     const result = await models
@@ -362,8 +362,8 @@ export function audienceAnswers(
         ...(revision ? { revision } : {}),
       });
       // Nothing that everyone present may read speaks of it: said without asking a model, which would only guess.
-      if (!found.passages.length) return none(found.withheld);
-      const { passages } = found;
+      const passages = withoutQuestion(found.passages, question);
+      if (!passages.length) return none(found.withheld);
       const persona = options?.persona;
       let changed = false;
       const result = await models

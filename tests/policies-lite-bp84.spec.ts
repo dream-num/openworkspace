@@ -2,14 +2,6 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 
-/*
- * BP84-Lite Chrome E2E — Policies in Force Lite:
- *   1. "My policies" department scoping (Sales member sees Travel + Sales Discount, NOT Engineering On-Call)
- *      + "Updated" pill when Travel v2 takes effect after opening v1.
- *   2. Date-aware policy check ("Check policy as of date") switching 2026-03-20 (v1, $200/night)
- *      vs 2026-04-20 (v2, $250/night) with zero AI model configured (P.3).
- */
-
 let accounts: Page[];
 test.beforeAll(async ({ browser }) => {
   accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
@@ -18,7 +10,7 @@ test.afterAll(async () => {
   await closeAccounts(accounts ?? []);
 });
 
-test("BP84-Lite E2E: My policies department scoping and effective date", async () => {
+test("BP84-Lite E2E: legacy sources retain department scoping and effective dates", async () => {
   const [admin, sales] = accounts;
   const stamp = Date.now();
   await admin.setViewportSize({ width: 1440, height: 900 });
@@ -117,42 +109,38 @@ test("BP84-Lite E2E: My policies department scoping and effective date", async (
       effectiveFrom: "2026-01-01",
     });
 
-    // ---------------------------------------------------------------------------
-    // 1. Open Projects -> "My policies" as Sales member (Bob)
-    // ---------------------------------------------------------------------------
     await visit(sales, "#/projects");
-    await sales.getByRole("link", { name: "My policies" }).click();
-    await expect(sales.getByTestId("projects-my-policies-section")).toBeVisible();
+    await expect(sales.getByRole("link", { name: "My policies" })).toHaveCount(0);
+    const mine = await call<{ policies: { slug: string; updatedSinceLastOpened: boolean }[] }>(
+      sales,
+      "projects.policy.mine",
+      { asOf: "2026-04-20" },
+    );
+    expect(mine.policies.map((policy) => policy.slug)).toEqual(expect.arrayContaining([salesSlug, travelSlug]));
+    expect(mine.policies.map((policy) => policy.slug)).not.toContain(engSlug);
+    expect(mine.policies.find((policy) => policy.slug === travelSlug)?.updatedSinceLastOpened).toBe(true);
+    await visit(sales, "#/projects/policies?policy=" + travelV2Draft.id);
+    const source = sales.getByRole("dialog", { name: "Travel Policy" });
+    await expect(source).toContainText("$250/night");
+    await source.press("Escape");
+    await expect(sales).toHaveURL(/#\/shared-drives$/);
+    await visit(sales, "#/projects/policies?policy=" + engDraft.id);
+    await expect(sales).toHaveURL(/#\/shared-drives$/);
+    await visit(sales, "#/projects/policies");
+    await expect(sales).toHaveURL(/#\/shared-drives$/);
 
-    // Travel Policy (org-wide, v2, Updated pill!) & Sales Discount Policy visible; Engineering On-Call NOT visible!
-    await expect(sales.getByTestId(`policy-card-${travelSlug}`)).toBeVisible();
-    await expect(sales.getByTestId(`policy-version-${travelSlug}`)).toHaveText("v2");
-    await expect(sales.getByTestId(`policy-updated-${travelSlug}`)).toBeVisible();
-    await expect(sales.getByTestId(`policy-card-${salesSlug}`)).toBeVisible();
-    await expect(sales.getByTestId(`policy-card-${engSlug}`)).toHaveCount(0);
-
-    // Clicking Travel Policy v2 clears the "Updated" pill
-    await sales.getByTestId(`policy-card-${travelSlug}`).click();
-    await expect(sales.getByTestId("policy-detail-rules")).toContainText("$250/night");
-    await expect(sales.getByTestId(`policy-updated-${travelSlug}`)).toHaveCount(0);
-
-    // ---------------------------------------------------------------------------
-    // 2. Date-aware check: 2026-03-20 (v1, $200/night) vs 2026-04-20 (v2, $250/night)
-    // ---------------------------------------------------------------------------
-    await sales.getByTestId("policy-as-of-date-input").fill("2026-03-20");
-    await sales.getByTestId("policy-question-input").fill("What is the hotel limit?");
-    await sales.getByTestId("policy-check-submit").click();
-
-    await expect(sales.getByTestId(`policy-version-${travelSlug}`)).toHaveText("v1");
-    await expect(sales.getByTestId("policy-date-answer")).toContainText("$200/night");
-    await expect(sales.getByTestId("policy-date-answer")).toContainText("version 1");
-
-    await sales.getByTestId("policy-as-of-date-input").fill("2026-04-20");
-    await sales.getByTestId("policy-check-submit").click();
-
-    await expect(sales.getByTestId(`policy-version-${travelSlug}`)).toHaveText("v2");
-    await expect(sales.getByTestId("policy-date-answer")).toContainText("$250/night");
-    await expect(sales.getByTestId("policy-date-answer")).toContainText("version 2");
+    for (const [asOf, limit, version] of [
+      ["2026-03-20", "$200/night", 1],
+      ["2026-04-20", "$250/night", 2],
+    ] as const) {
+      const result = await call<{ answer: string; citations: { versionNumber: number }[] }>(
+        sales,
+        "projects.policy.answerForDate",
+        { slug: travelSlug, asOf, question: "What is the hotel limit?" },
+      );
+      expect(result.answer).toContain(limit);
+      expect(result.citations[0].versionNumber).toBe(version);
+    }
   } finally {
     await call(admin, "organization.member.departments.set", {
       userId: salesUserId,

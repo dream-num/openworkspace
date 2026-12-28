@@ -76,6 +76,10 @@ export function sqliteModels(database: SqliteDatabase): ModelsRepository {
   );
   const allModels = sql("SELECT * FROM models_models ORDER BY connection_id, model");
   const modelsOf = sql("SELECT * FROM models_models WHERE connection_id = ? ORDER BY model");
+  const namedModel = sql("SELECT * FROM models_models WHERE connection_id = ? AND model = ?");
+  const enabledModel = sql(
+    "SELECT 1 FROM models_models m JOIN models_connections c ON c.id = m.connection_id WHERE c.enabled = 1 AND m.enabled = 1 LIMIT 1",
+  );
   const putModel =
     sql(`INSERT INTO models_models (connection_id, model, name, capabilities, corrected, context_length, price, enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (connection_id, model) DO UPDATE SET name = excluded.name, capabilities = excluded.capabilities, corrected = excluded.corrected,
@@ -173,8 +177,12 @@ export function sqliteModels(database: SqliteDatabase): ModelsRepository {
         clearRolePrimaryByConn.run(id);
         clearRoleFallbackByConn.run(id);
       },
-      models: (connectionId) =>
-        ((connectionId ? modelsOf.all(connectionId) : allModels.all()) as ModelRow[]).map(modelRow),
+      hasEnabledModel: () => !!enabledModel.get(),
+      models(connectionId, model) {
+        if (connectionId && model !== undefined)
+          return (namedModel.all(connectionId, model) as ModelRow[]).map(modelRow);
+        return ((connectionId ? modelsOf.all(connectionId) : allModels.all()) as ModelRow[]).map(modelRow);
+      },
       rest: (ref, until) => void rest.run(until, ref.connection, ref.model),
       resting: (ref) =>
         (resting.get(ref.connection, ref.model) as { retry_at: number | null } | undefined)?.retry_at ?? undefined,

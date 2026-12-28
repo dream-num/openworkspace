@@ -1337,11 +1337,9 @@ export default {
     "Zatwierdzenia, Formularze, Przepływy, Połączenia zewnętrzne i śledzenie między systemami.",
   "admin.featureSuites.suite.policies.include.0":
     "Zatwierdzone i zablokowane zasady z datami wejścia w życie i historią zastąpień",
-  "admin.featureSuites.suite.policies.include.1":
-    "Widok osobisty „Moje zasady” i odpowiedzi asystenta uwzględniające datę",
+  "admin.featureSuites.suite.policies.include.1": "Odpowiedzi według daty z dostępnych źródeł",
   "admin.featureSuites.suite.policies.name": "Obowiązujące zasady",
-  "admin.featureSuites.suite.policies.summary":
-    "Zatwierdzone i zablokowane zasady z datami wejścia w życie, „Moje zasady” i odpowiedzi asystenta uwzględniające datę.",
+  "admin.featureSuites.suite.policies.summary": "Sprawdź wersję zasad obowiązującą w wybranym dniu.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Uprawnienia do tworzenia projektów, wspólne panele, role uczestników, wnioski o zatwierdzenie i odwołania do historii",
   "admin.featureSuites.suite.projects.core.include.1": "Powiązane wiadomości, spotkania i wersje plików",

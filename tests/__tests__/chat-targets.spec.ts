@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import type { Response } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "../support/accounts";
 import { attachChatScreen, openChatPlatforms } from "../support/chat-platforms";
 
@@ -20,6 +21,7 @@ test("BAT-04: a webhook target only sends, says it was removed and never shows i
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [page] = pages;
+  const answers: Response[] = [];
   let disclosed = false;
   try {
     const organization = await call<{ id: string }>(page, "organization.organization.create", {
@@ -29,10 +31,9 @@ test("BAT-04: a webhook target only sends, says it was removed and never shows i
     page.on("console", (message) => {
       disclosed ||= disclosing(message.text());
     });
-    await page.route("**/workspace-api/capabilities/identity.platform.**", async (route) => {
-      const response = await route.fetch();
-      disclosed ||= disclosing(await response.text());
-      await route.fulfill({ response });
+    // Observe the real answers. A refresh can cancel a request while a route handler is reissuing it.
+    page.on("response", (response) => {
+      if (response.url().includes("/workspace-api/capabilities/identity.platform.")) answers.push(response);
     });
 
     await visit(page, "#/admin");
@@ -107,13 +108,16 @@ test("BAT-04: a webhook target only sends, says it was removed and never shows i
     await dialog.getByRole("button", { name: "Remove" }).click();
     await expect(main.getByText("Your organization has no chat targets.")).toBeVisible();
     expect(page.url().startsWith(PAGE)).toBe(true);
-  } finally {
-    // Removal refreshes the installation list. Inspect every response already in flight before closing the caller.
-    try {
-      await page.unrouteAll({ behavior: "wait" });
-    } finally {
-      await closeAccounts(pages);
+    for (const action of ["create", "update"]) {
+      expect(answers.some((answer) => answer.ok() && answer.url().endsWith("identity.platform.target." + action))).toBe(
+        true,
+      );
     }
+    for (const answer of answers) {
+      expect(disclosing(await answer.text()), "a webhook address appeared in an answer").toBe(false);
+    }
+    expect(disclosed, "a webhook address appeared in the console").toBe(false);
+  } finally {
+    await closeAccounts(pages);
   }
-  expect(disclosed, "a webhook address appeared in an answer or the console").toBe(false);
 });

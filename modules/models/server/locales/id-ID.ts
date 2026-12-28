@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Terima",
+  "models.learning.proposal.enable": "Terima dan aktifkan",
+  "models.learning.proposal.decline": "Tolak",
+  "models.learning.proposal.weekly":
+    "Jadwal yang disarankan setiap {weekday} pukul 09:00 ({zone}). Waktu dapat diubah sebelum aktivasi. Menyetujui tanpa mengaktifkan hanya menyimpan draf nonaktif. Menolak tidak membuat alur.",
+  "models.learning.proposal.weeklyTime": "Setiap {weekday} pukul {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Simpan draf",
+  "models.learning.proposal.enableWeekly": "Aktifkan setiap minggu",
+  "models.learning.proposal.varying": "Jam kerja bervariasi. Simpan draf atau pilih waktu sebelum mengaktifkan.",
+  "models.learning.proposal.manual":
+    "Pratinjau tidak mengubah data. Setiap eksekusi manual dapat mengirim satu permintaan dan memberi tahu pemberi persetujuan dan penerima salinan. Manusia yang memutuskan.\n{paths}",
+  "models.learning.proposal.preview": "Pratinjau",
+  "models.learning.proposal.saved": "Buka alur tersimpan",
+  "models.learning.proposal.inactive": "Disimpan tanpa diaktifkan. Periksa langkah dan jadwal di Alur.",
+  "models.learning.proposal.active": "Alur diaktifkan. Periksa pemicu dan langkah di Alur.",
+  "models.learning.proposal.route": "Tinjau alur persetujuan dari {count} permintaan",
+  "models.learning.proposal.pair": "Pilih keterampilan manual, jadwal, atau keduanya. Konfirmasi setiap pilihan.",
   "models.connect.key": "Penyedia menolak kunci (401). Tidak ada data yang disimpan. Periksa kunci API lalu coba lagi.",
   "models.connect.denied":
     "Penyedia menolak akses (403). Tidak ada data yang disimpan. Periksa apakah kunci memiliki izin untuk menggunakan model ini.",
