@@ -45,6 +45,7 @@ import type { Caller } from "@open-workspace/server-core/documents";
 import type { ApprovalRoleResolver, DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { ProjectIdentityPort } from "@open-workspace/server-core/projects";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { FilesAccess } from "./access.ts";
@@ -133,6 +134,7 @@ export interface DriveApprovalsOptions {
   configuration: ConfigurationService;
   memberships?: Memberships;
   requests?: Requests;
+  notifications?: Notifications;
   projectIdentity?: () => ProjectIdentityPort | undefined;
   now?: () => number;
 }
@@ -2139,6 +2141,25 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     }
     if (outcome.approval.status === "pending" && outcome.fileName) {
       await issueRequestsForActiveSteps(workspace, context, outcome.approval, outcome.fileName, outcome.steps);
+    }
+    const { approval } = outcome;
+    if (approval.status === "approved" || approval.status === "declined") {
+      await options.notifications
+        ?.notify(context, {
+          recipients: [approval.requestedBy],
+          app: "drive",
+          category: "decision",
+          key: `drive.approval.completed:${approval.id}`,
+          title: {
+            id: "drive.approvals.completed",
+            params: { name: outcome.fileName, version: approval.versionNumber, outcome: approval.status },
+          },
+          resource: { type: "drive.file", id: approval.fileId },
+          link: `/d/${encodeURIComponent(approval.fileId)}`,
+          actor: user,
+          attention: { kind: "files.approval.decided", decision: false },
+        })
+        .catch(() => undefined);
     }
     const canManage = await access.may(caller, outcome.approval.fileId, "edit");
     const fresh = (await repository.fileApproval(workspace, outcome.approval.id)) ?? outcome.approval;

@@ -60,6 +60,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
 import { definitionSubmission } from "@open-workspace/core/knowledge";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
+import { computeRequestFacts } from "@open-workspace/core/pending-changes";
 import { peopleCapabilities } from "@open-workspace/core/people";
 import type { PeopleSearchResult } from "@open-workspace/core/people";
 import { appliesOnApproval, requestPage } from "@open-workspace/core/request";
@@ -182,6 +183,13 @@ function slugify(name: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 64);
   return base || `template-${randomUUID().slice(0, 8)}`;
+}
+
+function pendingAssignees(step: StoredApprovalStep) {
+  const approved = new Set(
+    step.decisions.filter((decision) => decision.decision === "approved").map((decision) => decision.userId),
+  );
+  return step.assignedUserIds.filter((uid) => !approved.has(uid));
 }
 
 export function createApprovalsService(options: ApprovalsServiceOptions) {
@@ -1910,6 +1918,25 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
   }
 
+  async function notifyCompletion(context: ExecutionContext, request: StoredApprovalRequest) {
+    await notifications
+      ?.notify(context, {
+        recipients: [...new Set([request.requesterId, ...request.copyToUserIds])],
+        app: "approvals",
+        category: "decision",
+        key: `approvals.completed:${request.id}:${request.status}`,
+        title: {
+          id: "approvals.notify.completed",
+          params: { title: request.title, outcome: request.status },
+        },
+        link: `/#/approvals/${request.id}`,
+        resource: { type: APPROVAL_REQUEST_RESOURCE, id: request.id },
+        ...(context.actor.kind === "person" ? { actor: context.actor.id } : {}),
+        mail: {},
+      })
+      .catch(() => undefined);
+  }
+
   async function notifyStepAssigned(
     context: ExecutionContext,
     request: StoredApprovalRequest,
@@ -1919,9 +1946,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     onlyUserIds?: string[],
   ): Promise<void> {
     if (step.status !== "active" || !step.assignedUserIds.length) return;
-    const recipients = (
-      onlyUserIds ? step.assignedUserIds.filter((uid) => onlyUserIds.includes(uid)) : step.assignedUserIds
-    ).filter((uid) => !step.decisions.some((d) => d.userId === uid && d.decision === "approved"));
+    const pending = pendingAssignees(step);
+    const recipients = onlyUserIds ? pending.filter((uid) => onlyUserIds.includes(uid)) : pending;
     if (!recipients.length) return;
     const people = await peopleMap(request.workspaceId, [request.requesterId, ...recipients]);
     const requesterName = nameOf(people, request.requesterId);
@@ -2144,6 +2170,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const approveInput = { id: request.id, stepId: step.id, decision: "approved" as const };
       const rejectInput = { id: request.id, stepId: step.id, decision: "declined" as const };
       for (const { users, t, label, summary, figure } of deliveries.values()) {
+        const account = `${label} — ${summary}`;
         await notifications
           .notify(context, {
             recipients: users,
@@ -2173,6 +2200,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
                   }
                 : {}),
               decision: true,
+              facts: computeRequestFacts({ capability: "approvals.request.decide", shown: { audience: account } }),
               actions: [
                 {
                   id: "approve",
@@ -2194,7 +2222,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
                 },
               ],
               ...(step.dueAt ? { deadlineAt: step.dueAt } : {}),
-              account: `${label} — ${summary}`,
+              account,
               effect: {
                 canUndo: false,
                 question: t("approvals.attention.question", { title: request.title }),
@@ -2813,14 +2841,16 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (startedFlowRun) await attachFlowRun(context, request, steps, startedFlowRun);
 
     await notifyStepAssigned(context, request, activeStep, rules.templateName, template.slug);
-    if (copyToUserIds.length && notifications) {
+    const copyOnly = copyToUserIds.filter((uid) => !activeStep.assignedUserIds.includes(uid));
+    if (copyOnly.length && notifications) {
       await notifications
         .notify(context, {
-          recipients: copyToUserIds,
+          recipients: copyOnly,
           includeActor: false,
           app: "approvals",
           category: "approval",
           key: `approvals.copyto:${request.id}`,
+          attention: { kind: "notifications.notice", decision: false },
           title: { id: "approvals.notify.copied", params: { title: request.title } },
           link: `/#/approvals/${request.id}`,
           resource: { type: APPROVAL_REQUEST_RESOURCE, id: request.id },
@@ -3380,25 +3410,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         template?.slug,
       );
     }
-    if ((updatedRequest.status === "approved" || updatedRequest.status === "declined") && notifications) {
-      const tellUsers = [...new Set([updatedRequest.requesterId, ...updatedRequest.copyToUserIds])];
-      await notifications
-        .notify(context, {
-          recipients: tellUsers,
-          includeActor: false,
-          app: "approvals",
-          category: "approval",
-          key: `approvals.completed:${updatedRequest.id}:${updatedRequest.status}`,
-          title: {
-            id: "approvals.notify.completed",
-            params: { title: updatedRequest.title, outcome: updatedRequest.status },
-          },
-          link: `/#/approvals/${updatedRequest.id}`,
-          resource: { type: APPROVAL_REQUEST_RESOURCE, id: updatedRequest.id },
-          actor: context.actor.id,
-          mail: {},
-        })
-        .catch(() => undefined);
+    if (updatedRequest.status === "approved" || updatedRequest.status === "declined") {
+      await notifyCompletion(context, updatedRequest);
     }
 
     const latest = await readRequest(context, request.id);
@@ -3530,7 +3543,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           recipients: [request.requesterId],
           includeActor: false,
           app: "approvals",
-          category: "approval",
+          category: "decision",
           key: `approvals.returned:${request.id}:${at}`,
           title: { id: "approvals.notify.returned", params: { title: request.title } },
           body: { id: "approvals.notify.summary", params: { summary: comment } },
@@ -4154,9 +4167,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (!active || !active.assignedUserIds.length) {
       throw new WorkspaceError("conflict", await message(context, "approvals.error.noPending"));
     }
-    const pendingUsers = active.assignedUserIds.filter(
-      (uid) => !active.decisions.some((d) => d.userId === uid && d.decision === "approved"),
-    );
+    const pendingUsers = pendingAssignees(active);
     if (!pendingUsers.length) {
       throw new WorkspaceError("conflict", await message(context, "approvals.error.allDecided"));
     }
@@ -4184,6 +4195,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           app: "approvals",
           category: "approval",
           key: `approvals.remind:${request.id}:${active.id}:${at}`,
+          attention: { kind: "approvals.request.pending", decision: false },
           title: { id: "approvals.notify.reminder", params: { title: request.title, step: active.label } },
           ...(input.message?.trim()
             ? { body: { id: "approvals.notify.summary", params: { summary: input.message.trim() } } }
@@ -5180,11 +5192,12 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (notifications) {
           await notifications
             .notify(sysContext, {
-              recipients: active.assignedUserIds,
+              recipients: pendingAssignees(active),
               includeActor: false,
               app: "approvals",
               category: "approval",
               key: `approvals.sla-remind:${req.id}:${active.id}`,
+              attention: { kind: "approvals.request.pending", decision: false },
               title: { id: "approvals.notify.reminder", params: { title: req.title, step: active.label } },
               link: `/#/approvals/${req.id}`,
               resource: { type: APPROVAL_REQUEST_RESOURCE, id: req.id },
@@ -5229,6 +5242,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           await advanceBackingFlowStep(sysContext, updated, active.id, "expired", undefined, "SLA timeout expired");
           await withdrawStepAp3Requests(workspaceId, active, "Approval request expired after SLA timeout.");
           await settleForUsers(workspaceId, req.id, active.assignedUserIds);
+          await notifyCompletion(sysContext, updated);
           expired++;
         } else {
           // Escalate to active, non-submitter, non-SoD next-level manager or template admins (Finding #13)

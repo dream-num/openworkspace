@@ -24,7 +24,7 @@ Taken from the workspace's tokens, which hold Google's measured values for the h
 | Title row | 56 high, title 18/24, a text button "Mark all as read", a 40px settings button |
 | Entry | At least 72 high with a 40px mark and a 12px gap. Google uses 14 × 18 padding. Slack uses 10 × 16 padding and a 1px divider. A personal agent's entry shows its owner's chosen Open Bot Avatar. Other entries show the sender's picture or initial, or the app's mark. |
 | Entry text | Title 14/20, medium in Google and bold in Slack while unread. Text 13/18, app and time 12/16 with the priority label vertically centered alongside. An 8px dot in the primary color marks unread items. |
-| Entry actions | Two 36px round buttons at the entry's right, shown on hover and on focus, always on a phone |
+| Entry actions | Two 36px round buttons at the entry's right, shown on hover and on focus, always on a phone. A 20px open envelope marks the entry read, a closed envelope marks it unread and an archive box dismisses it. |
 | Page | A column up to 840 wide with 24px desktop insets and edge-to-edge phone cards, tabs 48 high with a 3px underline; cards with radius 16 and a 1px outline; table rows 48, device rows at least 56 |
 
 The bell opens on All. Google uses 36px rounded filter buttons with a filled selection. Slack uses 40px tabs with a 2px underline. The controls take their colors from the popup surface even on a dark top bar. On phones the bell stacks the two row actions vertically. The full inbox keeps them side by side. Checked at 1440 × 900 and 375 × 760 in both packs.
@@ -43,7 +43,7 @@ Attention preferences respond immediately and save in click order. The confirmat
 
 In the full page, date-ordered lists group entries under Today, Yesterday and Earlier in the reader's time zone. To do keeps priority order and includes only pending decisions and tasks. Ordinary mentions and announcements appear in All and, until read, Unread. Urgent and important entries carry a label beside the time. Other priorities are quiet. The More actions menu holds Build digest. Dismissed omits that menu and Mark all as read.
 
-Dismissing from a row or a floating card offers Undo in the workspace snackbar for eight seconds. Undo and Restore use the same operation. Neither decides a request nor completes a task.
+Dismissing from a row or a floating card offers Undo in the workspace snackbar for eight seconds. Undo and Restore use the same operation. Reading or dismissing a notification leaves any underlying decision pending. Open an approval notification to review the request and choose **Approve** or **Reject**. If a decision is made while the notification is dismissed, restoring it shows the outcome and keeps it out of **To do**.
 
 The bell and full list show the employee's current agent name beside its private messages, reminders, drafts awaiting review and approval requests. Renaming the agent or changing its face updates open lists. Its face waits for the employee, shows completed work, or shows a blocked run. Reduced motion keeps the corresponding still. The browser can show the same still in a desktop notification, while phone push carries the name and localized message.
 
@@ -53,7 +53,7 @@ Chat keeps publication decisions with the original question. A private draft cre
 
 - The bell stands before the launcher in every header that has one: Drive's, the products' home pages, and every app's bar. It shows only where the workspace server answers and the organization has notifications on.
 - The count follows the live channel: a new notification raises it without a reload, and reading on another device lowers it.
-- Mark all as read shows the full unread count across filters and pages, including rows that have not loaded. Opening an entry marks it read and goes where it leads. The × on an active entry and on the floating card dismisses it and clears its unread mark. Only Dismissed shows these entries. Restore keeps the original timestamp and read mark without showing the card again. Marking read or unread, dismissing and restoring keep the panel open.
+- Mark all as read shows the full unread count across filters and pages, including rows that have not loaded. Opening an entry marks it read and goes where it leads. The archive box on an active entry and the × on the floating card dismiss it and clear its unread mark. Only Dismissed shows these entries. Restore keeps the original timestamp and read mark without showing the card again. Marking read or unread, dismissing and restoring keep the panel open.
 - "See all notifications" opens `#/notifications` with the current status and kind. The bell and full page share All, Unread, To do, Done and Dismissed. Its filters travel in the URL so that reload and Back keep the chosen view. Settings are at `#/notifications/settings`.
 - A desktop notification is shown for each new notification while the workspace is open in the browser and the person turned them on there; choosing it brings the window forward, marks it read and opens it.
 - An app turned off for the list cannot be on for phones, and its box says so. Where the organization turned push off, the phones' boxes are off with that reason.

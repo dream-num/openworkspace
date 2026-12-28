@@ -215,6 +215,8 @@ export function requestOf(event: EventEnvelope): NotificationRequest | undefined
     const { conversation, message, person, reason = alert ? "mention" : "all" } = event.data as ChatNotice;
     const recipient = alert ? person : event.subject;
     if (!recipient || !conversation || !message) return undefined;
+    // The approval card stays in Chat. Its assignment already reaches the reviewer's inbox.
+    if (event.actorkind === "service" && event.actorid === "approvals" && message.startsWith("approval-card:")) return;
     // A personal secretary has no directory entry. Never display its internal id as a person's name.
     const actor = event.actorkind === "agent" && message.startsWith("secretary-") ? undefined : personOf(event);
     const anchor = { kind: "message", id: message };

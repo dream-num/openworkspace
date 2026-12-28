@@ -15,6 +15,10 @@ The `organization_head` step resolves active business heads from the directory a
 
 ### Preparing and deciding a request
 
+Each active reviewer gets one Approval Center notification for a template assignment, even when copied on the request. The phone link and Chat card open the same review without additional inbox alerts. Marking the notification read or dismissing it leaves the decision pending. Copies, reminders, reports and results open their source without adding another decision to **To do**. Reminders go only to people who still need to vote.
+
+The submitter can follow progress in **Sent by me** or the open request. Both views and the Chat card update over the live channel. An open confirmation keeps the step the reviewer saw, and a stale decision requires a fresh review.
+
 Small teams can publish a general request, time off, reimbursement or purchase with one manager review. **Customize** starts an unsaved draft. Quick setup exposes the fields, required flags, audience scope and reviewer. **Advanced setup** opens the full designer, including line items, conditions, multiple stages and cross-department review. Switching views keeps the same draft.
 
 Both Drive and business requests accept formatted text, files and links to earlier requests. A future reviewer can see stage counts when the template opts in. Record access still starts when the request reaches their stage unless another read grant applies.

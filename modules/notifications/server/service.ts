@@ -900,18 +900,25 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
         // A decision claimed by the card or detail panel is already terminal and owns its own history.
         const open = await store.listAttentionItems(context.workspace, userId, {
           kind,
-          states: ["new", "presented", "seen", "snoozed"],
+          states: ["new", "presented", "seen", "snoozed", "dismissed"],
         });
         const resolved: string[] = [];
         for (const item of open) {
-          if (!item.decision || !item.actionsJson.includes(JSON.stringify(resource.id))) continue;
+          if (!item.decision) continue;
+          // Full-page reviews have no inline actions. The notification's resource identifies them.
+          if (item.actionsJson !== "[]" && !item.actionsJson.includes(JSON.stringify(resource.id))) continue;
           const notice = await store.get(context.workspace, item.id);
           if (notice?.resource?.type !== resource.type || notice.resource.id !== resource.id) continue;
+          const dismissed = item.state === "dismissed";
+          if (dismissed) {
+            const history = await store.listAttentionHistory(item.workspaceId, item.id);
+            if (history.some(({ event }) => event === "decided" || event === "expired")) continue;
+          }
           const superseded = action === "superseded";
           const state = superseded ? "expired" : "decided";
           await store.putAttentionItem({
             ...item,
-            state,
+            state: dismissed ? "dismissed" : state,
             updatedAt: at,
             snoozeUntil: undefined,
             ...(!superseded && { decidedVia: "app" as const, decidedAt: at, decidedAction: action }),
@@ -930,7 +937,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
           resolved.push(item.id);
           await tell(context, "notifications.attention.updated", userId, {
             itemId: item.id,
-            state,
+            state: dismissed ? "dismissed" : state,
             level: item.level,
             via: "app",
             action,

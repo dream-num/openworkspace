@@ -3547,6 +3547,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(expireSweep.expired >= 1);
     const expiredDetail = await ok<ApprovalRequestDetail>("approvals.request.get", { id: expReq.id }, grace.headers);
     assert.equal(expiredDetail.status, "expired");
+    const results = await ok<{ notifications: { link?: string; title: string; decision: boolean }[] }>(
+      "notifications.notification.list",
+      { app: "approvals" },
+      grace.headers,
+    );
+    assert.deepEqual(
+      results.notifications
+        .filter((entry) => entry.link === `/#/approvals/${expReq.id}`)
+        .map((entry) => [entry.title, entry.decision]),
+      [[`Request expired: ${expReq.title}`, false]],
+    );
 
     // -------------------------------------------------------------------------
     // Finding #14: Guests & Service Accounts hidden via `availability` in catalog/MCP AND refused on direct execution!

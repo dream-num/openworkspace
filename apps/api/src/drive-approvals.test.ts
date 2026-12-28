@@ -14,6 +14,7 @@ import type {
   FileLockState,
   FileVersionsAndApprovals,
 } from "@open-workspace/core/drive-approvals";
+import type { NotificationPage } from "@open-workspace/core/notification";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { COLLABORATION } from "@open-workspace/office-server/collaboration";
@@ -262,6 +263,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(requested.steps.length, 2);
     assert.equal(requested.steps[0].decision, "pending");
     assert.equal(requested.steps[1].decision, "pending");
+    const reviewNotices = await ok<NotificationPage>(
+      "notifications.notification.list",
+      { app: "requests" },
+      grace.headers,
+    );
+    assert.deepEqual(
+      reviewNotices.notifications.map(({ title, decision }) => [title, decision]),
+      [["Ada Lovelace requested your approval of Q4 Budget (version 1)", true]],
+    );
 
     await ok("office.doc.write", { id: supporting.id, text: "Later revision" }, ada.headers);
     const review = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: sheet.id }, grace.headers);
@@ -356,6 +366,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(completed.status, "approved");
     assert.equal(completed.versionNumber, 2);
     assert.equal(completed.id, requested.id);
+    const { notifications } = await ok<NotificationPage>("notifications.notification.list", {}, ada.headers);
+    assert.deepEqual(
+      notifications
+        .filter((item) => item.app === "requests" || item.category === "decision")
+        .map(({ title, decision, link }) => ({ title, decision, link })),
+      [{ title: "File approved: Q4 Budget (version 2)", decision: false, link: `/d/${sheet.id}` }],
+      "one final result, no withdrawals or intermediate approvals after an edit and two votes",
+    );
     assert.equal(completed.versionId, afterReset.versionId);
     assert.ok(
       completed.approvalSummary?.includes("Grace Hopper"),
@@ -534,6 +552,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       grace.headers,
     );
     assert.equal(declined.status, "declined");
+    const results = await ok<NotificationPage>("notifications.notification.list", { app: "drive" }, ada.headers);
+    assert.equal(
+      results.notifications.find((item) => item.link === `/d/${base.id}`)?.title,
+      "File declined: Vendor Tracker (version 1)",
+    );
     await ok("office.base.write", { id: base.id, records: [{ values: { Name: "Acme Updated" } }] }, ada.headers);
 
     // C. Uploaded PDF file approval + reset on replacement upload + lock + cancel releases lock
@@ -882,6 +905,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(ap3Res.status, 200, JSON.stringify(ap3Res.body));
     const afterAp3 = await ok<FileApprovalDetailView>("drive.approval.get", { id: ap3Approval.id }, ada.headers);
     assert.equal(afterAp3.status, "approved", "AP3 approval completes the Drive file approval");
+    const notices = await ok<NotificationPage>("notifications.notification.list", {}, ada.headers);
+    assert.equal(
+      notices.notifications.filter((item) => item.link === `/d/${doc.id}` && item.category === "decision").length,
+      1,
+    );
+    assert.ok(!notices.notifications.some((item) => item.link === `/#/requests/${stepRequestId}`));
     assert.equal(afterAp3.lock.locked, true, "AP3 approval triggers automatic lock");
     await ok("drive.file.unlock", { id: doc.id, reason: "Unlock for MCP test" }, ada.headers);
 

@@ -271,6 +271,7 @@ export function approvalManagement(options: ApprovalsServiceOptions) {
               app: "approvals",
               category: "approval",
               key: `approvals.report:${r.id}:${r.nextAt}`,
+              attention: { kind: "notifications.notice", decision: false },
               title: {
                 id: "approvals.notify.report",
                 params: { name: r.name, total: total.total, pending: total.pending, overdue: total.overdue },
