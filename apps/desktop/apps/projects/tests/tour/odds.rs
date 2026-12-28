@@ -41,13 +41,10 @@ fn takes_a_request_out_again() {
         tour.click("remind-words");
         tour.write("Ask for the proof");
         tour.some_day("remind-day");
+        reach(&mut tour, "project overview", "leave-reminder");
         tour.shot("reminder");
-        tour.keys("escape");
-        settle(&mut tour);
-        if tour.sees("confirm") {
-            tour.keys("escape");
-            settle(&mut tour);
-        }
+        tour.click("leave-reminder");
+        tour.wait_gone("remind-words");
         clear(&mut tour);
     }
 }
@@ -83,7 +80,7 @@ fn meets_about_a_task() {
         atlas(&mut tour);
         for (button, shot) in [("task-schedule-meeting", "later"), ("task-meet", "now")] {
             section(&mut tour, "progress");
-            press(&mut tour, "project progress", "item Write the launch page");
+            press(&mut tour, "project progress", "open Write the launch page");
             opens(&mut tour, "task-connections");
             tour.click(button);
             tour.wait_gone("task-connections");

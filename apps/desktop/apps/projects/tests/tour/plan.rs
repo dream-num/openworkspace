@@ -40,15 +40,15 @@ fn draws_a_plan() {
         tour.shot("mark");
         tour.click("confirm");
         tour.wait_gone("confirm");
-        tour.wait("item Agree on the price");
+        tour.wait("open Agree on the price");
         task(&mut tour, "Sign the contract", Some("task-tomorrow"));
         tour.click("confirm");
         tour.wait_gone("confirm");
-        tour.wait("item Sign the contract");
+        tour.wait("open Sign the contract");
         task(&mut tour, "Thank everyone", None);
         tour.click("confirm");
         tour.wait_gone("confirm");
-        tour.wait("item Thank everyone");
+        tour.wait("open Thank everyone");
         settle(&mut tour);
 
         tour.click("view-gantt");
@@ -140,7 +140,7 @@ fn searches_a_long_plan() {
         };
         project(&mut tour, "Long road");
         section(&mut tour, "progress");
-        tour.wait("item Mile 01");
+        tour.wait("open Mile 01");
         if !tour.sees("dependencies") {
             tour.click("plan-overview");
             settle(&mut tour);
@@ -156,7 +156,7 @@ fn searches_a_long_plan() {
         tour.shot("found");
         tour.keys("escape");
         tour.wait_gone("find-link");
-        tour.click("item Mile 01");
+        tour.click("open Mile 01");
         opens(&mut tour, "extra-marks");
         tour.click("extra-marks");
         opens(&mut tour, "find-mark");

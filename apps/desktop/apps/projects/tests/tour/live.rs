@@ -46,7 +46,7 @@ fn follows_what_happens_meanwhile() {
             api.call_value("projects.project.bind", &link)
                 .expect("a link");
         });
-        tour.wait("item Made elsewhere");
+        tour.wait("open Made elsewhere");
         settle(&mut tour);
         tour.shot("linked");
         clear(&mut tour);

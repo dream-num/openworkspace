@@ -1,54 +1,49 @@
-//! The briefing at the top of a project: what moved, what people disagree about and what could go wrong. The facts are
-//! worked out here, and the server reads the discussions as this person may read them.
+//! The briefing at the top of a project: what could go wrong, what people disagree about and what moved. The facts are
+//! worked out here, and the server reads the discussions as this person may read them. Beside the discussions
+//! themselves it stands without the facts, shut until somebody wants it. The page's side is `ProjectBrief.tsx`.
 
 use std::time::{Duration, Instant};
 
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px, relative,
+    AnyElement, App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
+    Subscription, Window, div, linear_color_stop, linear_gradient, prelude::*, px,
 };
 use gpui_component::button::ButtonVariants;
 use ows_api::projects::{self as api, ProjectDigestOutput, project_digest::Signal};
 use ows_client::CallError;
 use ows_ui::{
-    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
+    Calls, Named, Paints, When, Words, Workspace,
     beside::ask,
-    look::hsla,
+    look::over,
     open, open_link,
-    palette::AVATARS,
     parts::{
-        Pressed, Worded, card, column, measured, quiet, row, small_button, symbol, tiny_button,
-        waiting_rows,
+        Pressed, Worded, bare, base_button, column, icon_button, measured, quiet, row,
+        small_button, symbol, tiny_button, tonal, waiting,
     },
-    pieces::{ink_of, star},
+    pieces::star,
 };
 
 use crate::{
-    bits::{assistant, small, whose},
+    bits::{assistant, small, when, whose},
     excerpt::{plain, two_lines},
     facts::{Fact, Seen, facts, words_of},
-    goal::{Goal, Record},
+    goal::{Goal, Record, me},
     report::ask_models,
     sources::Kind,
 };
 
-const PARTS: [(&str, &str, &str); 3] = [
-    ("progress", "check_circle", "projects.brief.noneProgress"),
-    ("difference", "chat", "projects.brief.noneDifference"),
-    ("risk", "warning", "projects.brief.noneRisk"),
+/// What it is made of, in the order of the page: what needs a look first.
+const PARTS: [(&str, &str); 3] = [
+    ("risk", "warning"),
+    ("difference", "chat"),
+    ("progress", "check_circle"),
 ];
 /// How often a model may be asked again while people write.
 const PAUSE: Duration = Duration::from_secs(300);
 /// What parts one of its columns from the next, on both sides of the line between them.
 const APART: f32 = 20.;
-/// How wide one is that has nothing to say, beside others that do.
-const EMPTY: f32 = 200.;
-/// From how much room on the three stand beside each other, each with its name on one line, and from how much on one
-/// that stands under another has its name at its left.
-const BESIDE: f32 = 748.;
-const NAMED: f32 = 500.;
-/// How wide a name at the left is.
-const NAME: f32 = 220.;
+/// Up to how much room they stand under each other, and only the first of them before somebody asks for all.
+const NARROW: f32 = 740.;
 
 pub struct Brief {
     goal: Entity<Goal>,
@@ -61,9 +56,11 @@ pub struct Brief {
     looked: i64,
     turn: usize,
     version: i64,
-    /// How wide its parts are together, as they were drawn last, and how many of them share that.
+    /// It tells of the discussions alone, and is open.
+    is_talk: bool,
+    is_open: bool,
+    /// How wide its parts are together, as they were drawn last.
     width: f32,
-    filled: usize,
     _heard: [Subscription; 2],
 }
 
@@ -73,24 +70,38 @@ enum Line {
     Signal(Signal),
 }
 
-/// How the three parts stand.
-#[derive(Clone, Copy, PartialEq)]
-enum Stands {
-    Beside,
-    /// One under another, with their names at the left or over them.
-    Under(bool),
+impl Line {
+    fn kind(&self) -> &str {
+        match self {
+            Self::Fact(fact) => fact.kind,
+            Self::Signal(signal) => &signal.kind,
+        }
+    }
+    /// What it says: in short, where a model wrote that.
+    fn words(&self, cx: &App) -> SharedString {
+        match self {
+            Self::Fact(fact) => cx.text_with(
+                fact.text,
+                &[
+                    ("title", fact.title.clone().into()),
+                    ("before", fact.title.clone().into()),
+                    ("after", fact.after.clone().into()),
+                ],
+            ),
+            Self::Signal(signal) => plain(words_of(signal)).into(),
+        }
+    }
 }
 
 impl Brief {
-    fn stands(&self) -> Stands {
-        // Before it is measured it stands as in much room.
-        if self.width == 0. || self.width >= BESIDE {
-            Stands::Beside
-        } else {
-            Stands::Under(self.width >= NAMED)
-        }
-    }
     pub fn new(goal: Entity<Goal>, cx: &mut Context<Self>) -> Self {
+        Self::made(goal, false, cx)
+    }
+    /// The one beside the discussions.
+    pub fn of_talks(goal: Entity<Goal>, cx: &mut Context<Self>) -> Self {
+        Self::made(goal, true, cx)
+    }
+    fn made(goal: Entity<Goal>, is_talk: bool, cx: &mut Context<Self>) -> Self {
         let heard = [
             cx.observe(&goal, |this, goal, cx| {
                 let version = goal.read(cx).ready().map_or(0, |goal| goal.version);
@@ -110,8 +121,10 @@ impl Brief {
         let workspace = Workspace::of(cx);
         let name = format!("project seen {}", goal.read(cx).id);
         let looked = workspace.own(&name).unwrap_or(0);
-        let now = cx.clock().now().timestamp().as_millisecond();
-        workspace.keep_own(&name, &now);
+        if !is_talk {
+            let now = cx.clock().now().timestamp().as_millisecond();
+            workspace.keep_own(&name, &now);
+        }
         let version = goal.read(cx).ready().map_or(0, |goal| goal.version);
         let mut brief = Self {
             goal,
@@ -123,8 +136,9 @@ impl Brief {
             looked,
             turn: 0,
             version,
+            is_talk,
+            is_open: !is_talk,
             width: 0.,
-            filled: PARTS.len(),
             _heard: heard,
         };
         brief.read(cx);
@@ -185,7 +199,18 @@ impl Brief {
         });
     }
 
+    /// What is to be seen to first, in the words of the briefing.
+    pub fn risk(&self, cx: &App) -> Option<SharedString> {
+        let lines = self.lines(cx);
+        let risk = lines.iter().find(|line| line.kind() == "risk")?;
+        Some(risk.words(cx))
+    }
     fn lines(&self, cx: &App) -> Vec<Line> {
+        let signals = self.digest.iter().flat_map(|digest| digest.signals.clone());
+        let signals = signals.map(Line::Signal);
+        if self.is_talk {
+            return signals.collect();
+        }
         let goal = self.goal.read(cx);
         let Some(record) = goal.ready() else {
             return vec![];
@@ -196,6 +221,9 @@ impl Brief {
                 .map(|(id, file)| (id.clone(), file.name.clone(), file.saved))
                 .collect::<Vec<_>>()
         });
+        let rows = goal.all();
+        let past = rows.iter().filter(|row| row.kind == Kind::Reference);
+        let past = past.filter_map(|row| Some((row.binding.id.clone(), row.item.clone()?)));
         let asked = goal.asked.ready().cloned().unwrap_or_default();
         let now = cx.clock().now();
         let seen = Seen {
@@ -207,50 +235,39 @@ impl Brief {
             today: now.date(),
             zone: &cx.clock().zone,
             looked: self.looked,
+            me: &me(cx),
+            past: &past.collect::<Vec<_>>(),
         };
-        let signals = self.digest.iter().flat_map(|digest| digest.signals.clone());
-        signals
-            .map(Line::Signal)
-            .chain(facts(&seen).into_iter().map(Line::Fact))
-            .collect()
+        let facts = facts(&seen).into_iter().map(Line::Fact);
+        facts.chain(signals).collect()
     }
 
     fn draw_line(
         &self,
         at: usize,
         line: &Line,
+        width: f32,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let paint = cx.paint();
-        // The parts share what the gaps and the empty ones leave, and all but the first have a hairline before them.
-        let empty = (PARTS.len() - self.filled) as f32 * EMPTY.min(self.width / 3.);
-        let gaps = (PARTS.len() - 1) as f32 * APART;
-        let width = px(match self.stands() {
-            Stands::Beside => (self.width - gaps - empty) / self.filled.max(1) as f32 - APART - 1.,
-            Stands::Under(true) => self.width - NAME - APART,
-            Stands::Under(false) => self.width,
-        });
+        let words = line.words(cx);
         let body = |at: usize, words: SharedString| {
             div()
                 .id(("brief", at))
                 .pressed(paint.focus_ring)
                 .rounded(px(6.))
-                .hover(|line| line.text_color(paint.primary))
-                .child(div().line_clamp(2).child(two_lines(&words, width, window)))
+                .hover(|line| line.text_color(paint.primary).underline())
+                .child(
+                    div()
+                        .line_clamp(2)
+                        .child(two_lines(&words, px(width), window)),
+                )
         };
         match line {
             Line::Fact(fact) => {
-                let words = cx.text_with(
-                    fact.text,
-                    &[
-                        ("title", fact.title.clone().into()),
-                        ("before", fact.title.clone().into()),
-                        ("after", fact.after.clone().into()),
-                    ],
-                );
                 let to = fact.to.clone();
-                let when = cx.short(fact.at);
+                let when = when(fact.at, cx);
                 let since = fact.since.then(|| cx.text("projects.context.since"));
                 let under =
                     since.map_or(when.to_string(), |since| format!("{since} \u{b7} {when}"));
@@ -264,8 +281,7 @@ impl Brief {
             }
             Line::Signal(signal) => {
                 let link = signal.href.clone();
-                let words: SharedString = plain(words_of(signal)).into();
-                let when = cx.short(signal.at as i64);
+                let when = when(signal.at as i64, cx);
                 let author = signal.author.clone().map(|name| {
                     let Some(id) = signal.author_id.as_deref().filter(|id| !id.is_empty()) else {
                         return small(format!("{name} \u{b7}"), false, cx);
@@ -304,7 +320,7 @@ impl Brief {
                                     .child(plain(&evidence.text))
                                     .on_click(move |_, window, cx| open_link(&link, window, cx)),
                             )
-                            .child(small(cx.short(evidence.at as i64), false, cx))
+                            .child(small(crate::bits::when(evidence.at as i64, cx), false, cx))
                     });
                     column()
                         .gap(px(4.))
@@ -341,103 +357,114 @@ impl Brief {
     }
 }
 
+/// The part of the page that asks the assistant about the project.
+fn asks(id: &str, cx: &App) -> Option<impl IntoElement + use<>> {
+    let id = id.to_owned();
+    Workspace::of(cx).has("copilot").then(|| {
+        tonal(base_button("ask-project"), cx)
+            .h(px(32.))
+            .rounded_full()
+            .child(
+                row()
+                    .gap(px(8.))
+                    .child(star(18.))
+                    .child(cx.text("projects.context.ask")),
+            )
+            .on_click(move |_, window, cx| {
+                ask(assistant("").with("project", id.as_str()), window, cx);
+            })
+            .named("ask-project")
+    })
+}
+
 impl Render for Brief {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let lines = self.lines(cx);
         let (talks, goal) = (self.talks(cx), self.goal.read(cx));
-        let id = goal.ready().map(|goal| goal.id.clone());
-        let pending = goal.rows.ready().is_none() || (talks && self.digest.is_none());
-        let partial = self.digest.as_ref().is_some_and(|digest| digest.partial);
-        let kind_of = |line: &Line| match line {
-            Line::Fact(fact) => fact.kind.to_owned(),
-            Line::Signal(signal) => signal.kind.clone(),
+        let is_read = goal.rows.ready().is_some() && goal.asked.ready().is_some();
+        let Some(id) = goal.ready().map(|goal| goal.id.clone()) else {
+            return div().into_any_element();
         };
-        // What waits may come to say something: it keeps its room, so that nothing moves aside then.
-        let says = |kind: &str| pending || lines.iter().any(|line| kind_of(line) == kind);
-        let filled = PARTS.iter().filter(|(kind, ..)| says(kind)).count();
-        self.filled = if filled == 0 { PARTS.len() } else { filled };
-        let stands = self.stands();
-        let mut hidden = 0;
-        let mut at = 0;
-        let parts = PARTS.map(|(kind, icon, none)| {
-            let these = lines
-                .iter()
-                .filter(|line| kind_of(line) == kind)
-                .collect::<Vec<_>>();
-            hidden += these.len().saturating_sub(2);
-            let most = if self.more { usize::MAX } else { 2 };
-            let shown = these.iter().take(most).map(|line| {
-                at += 1;
-                self.draw_line(at, line, window, cx)
-            });
-            let shown = shown.collect::<Vec<_>>();
-            let nothing = these.is_empty().then(|| {
-                if pending {
-                    return waiting_rows(1).into_any_element();
-                }
-                let words = if partial {
-                    "projects.brief.partial"
-                } else if !talks && kind == "difference" {
-                    "projects.brief.noDiscussion"
-                } else {
-                    none
-                };
-                quiet(cx.text(words), cx).into_any_element()
-            });
-            let color = match kind {
-                "progress" => paint.success,
-                "risk" => paint.warning,
-                _ => ink_of(hsla(AVATARS[4]), cx),
-            };
-            let count = (!these.is_empty()).then(|| quiet(these.len().to_string(), cx));
-            let name = row()
-                .gap(px(6.))
-                .child(symbol(icon).size(px(18.)).text_color(color))
-                .child(
-                    div()
-                        .font_weight(MEDIUM)
-                        .child(cx.text(&format!("projects.brief.{kind}"))),
-                )
-                .children(count);
-            let said = column().gap(px(12.)).children(shown).children(nothing);
-            // A hairline parts the three, and the first begins where the title does.
-            let later = kind != PARTS[0].0;
-            match stands {
-                Stands::Beside => column()
-                    .map(|part| {
-                        if says(kind) || filled == 0 {
-                            part.flex_1().min_w_0()
-                        } else {
-                            part.flex_none().w(px(EMPTY)).max_w(relative(1. / 3.))
-                        }
-                    })
-                    .gap(px(8.))
-                    .when(later, |part| part.pl(px(APART)).border_l_1())
-                    .border_color(paint.divider_soft)
-                    .child(name)
-                    .child(said),
-                Stands::Under(named) => if named {
-                    let name = name.flex_none().w(px(NAME));
-                    row().items_start().gap(px(APART)).child(name)
-                } else {
-                    column().gap(px(6.)).child(name)
-                }
-                .when(later, |part| part.pt(px(10.)).border_t_1())
-                .border_color(paint.divider_soft)
-                .child(said.when(named, |said| said.flex_1().min_w_0())),
+        if self.is_talk && !talks {
+            return div().into_any_element();
+        }
+        let lines = self.lines(cx);
+        let partial = self.digest.as_ref().is_some_and(|digest| digest.partial);
+        if lines.is_empty() && !partial {
+            if !self.is_talk && !is_read {
+                return div().into_any_element();
             }
+            if talks && self.digest.is_none() {
+                return div().h(px(3.)).child(waiting(cx)).into_any_element();
+            }
+            let asks = asks(&id, cx).filter(|_| !self.is_talk);
+            return row().children(asks).into_any_element();
+        }
+        let groups = PARTS.map(|(kind, icon)| {
+            let these = lines.iter().filter(|line| line.kind() == kind);
+            (kind, icon, these.collect::<Vec<_>>())
         });
-        let more = (hidden > 0).then(|| {
+        let groups = groups.into_iter().filter(|group| !group.2.is_empty());
+        let mut groups = groups.collect::<Vec<_>>();
+        let count = groups.len();
+        // Before it is measured it stands as in much room.
+        let is_narrow = self.width > 0. && self.width <= NARROW;
+        let hidden = if is_narrow {
+            lines.len().saturating_sub(1)
+        } else {
+            lines.len() - count
+        };
+        if is_narrow && !self.more {
+            groups.truncate(1);
+        }
+        let share = if is_narrow || count == 0 {
+            self.width
+        } else {
+            (self.width - (count - 1) as f32 * APART) / count as f32
+        };
+        let mut at = 0;
+        let parts = groups
+            .iter()
+            .enumerate()
+            .map(|(place, (kind, icon, these))| {
+                let later = place > 0;
+                let inset = if later && !is_narrow { APART + 1. } else { 0. };
+                let most = if self.more { usize::MAX } else { 1 };
+                let shown = these.iter().take(most).map(|line| {
+                    at += 1;
+                    self.draw_line(at, line, share - inset, window, cx)
+                });
+                let shown = shown.collect::<Vec<_>>();
+                let color = match *kind {
+                    "progress" => paint.success,
+                    "risk" => paint.warning,
+                    _ => paint.tertiary,
+                };
+                let name = row()
+                    .gap(px(8.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(symbol(icon).size(px(18.)).text_color(color))
+                    .child(cx.text(&format!("projects.brief.{kind}")))
+                    .child(quiet(these.len().to_string(), cx).font_weight(FontWeight::NORMAL));
+                let part = column().min_w_0().gap(px(8.)).child(name).children(shown);
+                let part = match (is_narrow, later) {
+                    (true, true) => part.pt(px(12.)).border_t_1(),
+                    (false, true) => part.pl(px(APART)).border_l_1(),
+                    _ => part,
+                };
+                part.when(!is_narrow, |part| part.flex_1())
+                    .border_color(paint.outline_variant)
+                    .named(format!("brief {kind}"))
+            });
+        let parts = parts.collect::<Vec<_>>();
+        let more = (lines.len() > 1 && (hidden > 0 || self.more)).then(|| {
             let label = if self.more {
                 cx.text("projects.brief.less")
             } else {
                 cx.text_with("projects.brief.more", &[("count", hidden.into())])
             };
             row().child(
-                small_button("more-facts")
-                    .ghost()
-                    .text_color(paint.primary)
+                bare(small_button("more-facts"), cx)
                     // Its words begin where the lines above do.
                     .ml(px(-10.))
                     .worded(label)
@@ -453,70 +480,86 @@ impl Render for Brief {
         } else {
             "projects.brief.access"
         };
-        let basis = format!(
-            "{} \u{b7} {}",
-            cx.text("projects.brief.private"),
-            cx.text(basis)
-        );
-        let asks = id.filter(|_| Workspace::of(cx).has("copilot")).map(|id| {
-            small_button("ask-project")
-                .child(star(18.))
-                .worded(cx.text("projects.context.ask"))
-                .on_click(move |_, window, cx| {
-                    ask(assistant("").with("project", id.as_str()), window, cx);
-                })
-                .named("ask-project")
+        let private = cx.text("projects.brief.private");
+        let basis = format!("{private} \u{b7} {}", cx.text(basis));
+        let title = if self.is_talk {
+            "projects.brief.discussion"
+        } else {
+            "projects.brief.title"
+        };
+        let title = cx.text(title);
+        let toggle = self.is_talk.then(|| {
+            let icon = if self.is_open {
+                "keyboard_arrow_up"
+            } else {
+                "keyboard_arrow_down"
+            };
+            icon_button("show-brief", icon, title.clone())
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.is_open = !this.is_open;
+                    cx.notify();
+                }))
+                .named("show-brief")
         });
+        let name = row()
+            .gap(px(8.))
+            .text_size(px(17.))
+            .line_height(px(24.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .children(self.models.then(|| star(22.)))
+            .child(title);
         let measure = measured(
             |brief: &mut Self, room, cx| {
                 let now = f32::from(room.width);
-                if brief.width != now {
-                    brief.width = now;
+                if std::mem::replace(&mut brief.width, now) != now {
                     cx.notify();
                 }
             },
             cx,
         );
-        // Where little stands in a line, whom it is for goes below the title and the button stays beside that.
-        let beside = stands == Stands::Beside;
-        let basis = small(basis, false, cx);
-        let (in_line, below) = if beside {
-            (Some(basis), None)
-        } else {
-            (None, Some(basis))
-        };
-        card(cx)
-            .relative()
-            .p(px(16.))
-            .gap(px(12.))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(star(22.))
-                    .child(
-                        div()
-                            .flex_none()
-                            .text_size(px(15.))
-                            .line_height(px(22.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(cx.text("projects.brief.title")),
-                    )
-                    .children(in_line)
-                    .child(div().flex_1())
-                    .children(asks),
-            )
-            .children(below.map(|basis| basis.mt(px(-4.))))
-            .child(
-                if beside {
-                    row().items_stretch().gap(px(APART))
+        let asks = asks(&id, cx);
+        let head = row()
+            .flex_wrap()
+            .gap_x(px(14.))
+            .gap_y(px(8.))
+            .child(name)
+            .children(toggle)
+            .child(quiet(basis, cx).text_size(px(13.)).line_height(px(20.)))
+            .map(|head| {
+                if is_narrow {
+                    head.children(asks.map(|asks| row().w_full().child(asks)))
                 } else {
-                    column().gap(px(10.))
+                    head.child(div().flex_1()).children(asks)
                 }
-                .relative()
-                .child(measure)
-                .children(parts),
-            )
-            .children(more)
+            });
+        let grid = |is_narrow: bool| -> Div {
+            if is_narrow {
+                column().gap(px(14.))
+            } else {
+                row().items_stretch().gap(px(APART))
+            }
+        };
+        let shown = self
+            .is_open
+            .then(|| grid(is_narrow).mt(px(16.)).children(parts));
+        let ground = linear_gradient(
+            110.,
+            linear_color_stop(over(paint.primary_container, 0.26, paint.surface), 0.),
+            linear_color_stop(paint.surface, 0.55),
+        );
+        column()
+            .relative()
+            .px(px(22.))
+            .py(px(18.))
+            .rounded(px(20.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(ground)
+            .child(div().relative().w_full().child(measure))
+            .child(head)
+            .children(shown)
+            .children(more.filter(|_| self.is_open).map(|more| more.mt(px(10.))))
             .named("brief")
+            .into_any_element()
     }
 }

@@ -1,74 +1,54 @@
-//! The first section of a project: its briefing, the plan, what comes next, how the tasks and requests stand, the
-//! next weeks, the files, the chat, and the records of it.
+//! The first section of a project: its briefing, what comes next, how the project stands, its files, its chat and the
+//! records of it. The page's side is `ProjectOverview.tsx`, whose order and two columns these are.
+
+mod focus;
+mod metrics;
+mod records;
 
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Pixels, Render,
-    SharedString, Subscription, Window, div, linear_color_stop, linear_gradient, prelude::*, px,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Selectable, button::ButtonVariants};
 use ows_api::projects::{self as api, project_get::Project, project_report_list::Report};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
-    look::over,
-    open, open_link,
-    parts::{
-        Pressed, Worded, card, chip, column, failed, glyph, measured, quiet, row, small_button,
-        symbol, waiting_rows,
-    },
+    Calls, Loaded, Named, Paints, Route, When, Words, open, open_link,
+    parts::{Pressed, Worded, column, glyph, measured, quiet, row, small_button, symbol},
 };
 
 use crate::{
-    bits::{event_ties, head, leads, line, place, plain_chip, request_chip, small, told, whose},
+    bits::{badge, event_ties, leads, line, on_day, place, small, soft_card, when, whose},
     brief::Brief,
     checks::Checks,
-    dashboard::change,
-    facts::{Seen, facts, open_tasks, requests},
-    goal::{Goal, Record, Request, follow, name_of, role_text},
+    facts::requests,
+    goal::{Goal, Record, Request, follow},
     materials::Materials,
-    plan,
+    pulse::Pulse,
     reminders::Reminders,
     report,
-    sources::{Item, Kind, dated, ms},
+    sources::{Item, Kind, dated, ms, start_of},
+    suggest::Suggest,
     talk::Talk,
-    updates::Updates,
 };
+use metrics::State;
 
-const DAY: i64 = 86_400_000;
-/// How wide the column at the right is.
-const SIDE: f32 = 336.;
-/// From how much room on it stands there. In less its cards follow the others.
-const TWO: f32 = 760.;
-
-/// The tasks by how they stand, in the order of the band under them.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum State {
-    Done,
-    Pending,
-    Late,
-}
-const STATES: [(State, &str); 3] = [
-    (State::Done, "done"),
-    (State::Pending, "pending"),
-    (State::Late, "late"),
-];
-fn state_of(task: &Item, now: i64) -> State {
-    if task.done() {
-        State::Done
-    } else if task.due.is_some_and(|due| due < now) {
-        State::Late
-    } else {
-        State::Pending
-    }
-}
+/// How far ahead the calendars are looked at.
+const AHEAD: i32 = 30;
+/// How narrow the column at the right may be, and from how much room on there is one. In less its cards follow the
+/// others.
+const SIDE: f32 = 322.;
+const TWO: f32 = 740.;
+/// What parts the columns and the cards.
+const APART: f32 = 18.;
 
 pub struct Overview {
     goal: Entity<Goal>,
     brief: Entity<Brief>,
+    pulse: Entity<Pulse>,
+    suggest: Entity<Suggest>,
     checks: Entity<Checks>,
     materials: Entity<Materials>,
     reminders: Entity<Reminders>,
     talk: Entity<Talk>,
-    updates: Entity<Updates>,
     reports: Loaded<Vec<Report>>,
     /// Which tasks are listed under the counts.
     state: Option<State>,
@@ -81,19 +61,18 @@ impl Overview {
     pub fn new(goal: Entity<Goal>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let reminders = cx.new(|cx| Reminders::new(goal.clone(), cx));
         let heard = [
-            cx.observe(&goal, |this: &mut Self, _, cx| {
-                this.warn(cx);
-                cx.notify();
-            }),
+            cx.observe(&goal, |_, _, cx| cx.notify()),
             cx.observe(&reminders, |_, _, cx| cx.notify()),
             follow(&goal, cx, Self::read),
         ];
+        let brief = cx.new(|cx| Brief::new(goal.clone(), cx));
         let mut overview = Self {
-            brief: cx.new(|cx| Brief::new(goal.clone(), cx)),
+            pulse: cx.new(|cx| Pulse::new(goal.clone(), brief.clone(), window, cx)),
+            suggest: cx.new(|cx| Suggest::new(goal.clone(), window, cx)),
+            brief,
             checks: cx.new(|cx| Checks::new(goal.clone(), cx)),
             materials: cx.new(|cx| Materials::new(goal.clone(), cx)),
             talk: cx.new(|cx| Talk::new(goal.clone(), window, cx)),
-            updates: cx.new(|cx| Updates::new(goal.clone(), window, cx)),
             reminders,
             goal,
             reports: Loaded::Waiting,
@@ -103,35 +82,7 @@ impl Overview {
             _heard: heard,
         };
         overview.read(cx);
-        overview.warn(cx);
         overview
-    }
-    /// Tells the progress what stands out as a risk, which a manager sees before they share an update.
-    fn warn(&mut self, cx: &mut Context<Self>) {
-        let goal = self.goal.read(cx);
-        let Some(record) = goal.ready() else { return };
-        let (now, asked) = (cx.clock().now(), goal.asked.ready().cloned());
-        let ready = asked.is_some() && matches!(goal.rows, Loaded::Ready(_));
-        let seen = Seen {
-            goal: &record,
-            tasks: &goal.tasks(cx),
-            asked: &asked.unwrap_or_default(),
-            files: &[],
-            now: now.timestamp().as_millisecond(),
-            today: now.date(),
-            zone: &cx.clock().zone,
-            looked: 0,
-        };
-        let risk = facts(&seen).into_iter().find(|fact| fact.kind == "risk");
-        let risk = risk.map(|fact| {
-            let said = [
-                ("title", fact.title.as_str().into()),
-                ("after", fact.after.as_str().into()),
-            ];
-            cx.text_with(fact.text, &said)
-        });
-        self.updates
-            .update(cx, |updates, cx| updates.warn(risk, ready, cx));
     }
     fn read(&mut self, cx: &mut Context<Self>) {
         let input = api::ProjectReportListInput {
@@ -142,393 +93,143 @@ impl Overview {
         });
     }
 
-    /// What the project is for, as its people wrote it, and until when.
-    fn draw_about(&self, goal: &Project, cx: &App) -> Option<Div> {
-        let about = goal.summary.as_deref().map(str::trim);
-        let about = about.filter(|words| !words.is_empty());
-        let due = goal.deadline().map(|at| {
-            let late = goal.active() && at < cx.clock().now().timestamp().as_millisecond();
-            let when = [("when", cx.long(at).into())];
-            row()
-                .gap(px(4.))
-                .when(late, |due| due.text_color(cx.paint().error))
-                .child(symbol("schedule").size(px(16.)))
-                .child(cx.text_with("projects.workspace.deadlineDue", &when))
-        });
-        (about.is_some() || due.is_some()).then(|| {
-            column()
-                .gap(px(4.))
-                .text_color(cx.paint().on_surface_variant)
-                .children(due)
-                .children(about.map(|words| div().child(words.to_owned())))
-        })
-    }
-
-    /// The one thing to do now: a request that came back, the next task, or a request that waits.
-    fn draw_next(&self, goal: &Project, tasks: &[Item], asked: &[&Request], cx: &App) -> Div {
-        let paint = cx.paint();
-        let now = cx.clock().now().timestamp().as_millisecond();
-        let back = asked.iter().find(|one| one.status == "returned");
-        let open_ones = open_tasks(tasks);
-        let waits = asked.iter().find(|one| one.status == "pending");
-        let request = back.or(if open_ones.is_empty() { waits } else { None });
-        let icon = match request {
-            Some(_) => "assignment",
-            None => "checklist",
-        };
-        let next = if let Some(request) = request {
-            let status = cx.text(&format!("projects.approval.state.{}", request.status));
-            let who = (request.requester_id.clone(), request.requester_name.clone());
-            let to = Route::of(["approvals", request.id.as_str()]);
-            Some((
-                request.title.clone(),
-                status,
-                back.is_some(),
-                Some(who),
-                Some(to),
-                None,
-            ))
-        } else {
-            open_ones.first().map(|task| {
-                let late = task.due.is_some_and(|due| due < now);
-                // An hour alone does not say of which day it is.
-                let when = |due| {
-                    let clock = cx.clock();
-                    if clock.at(due).date() == clock.now().date() {
-                        return format!("{} {}", cx.text("ui.today"), clock.time(due)).into();
-                    }
-                    cx.long(due)
-                };
-                let status = match task.due {
-                    None => cx.text("projects.summary.openTask"),
-                    Some(due) if late => format!(
-                        "{} \u{b7} {}",
-                        cx.text("projects.summary.overdue"),
-                        when(due)
-                    )
-                    .into(),
-                    Some(due) => when(due),
-                };
-                let who = task
-                    .assignee
-                    .as_ref()
-                    .map(|one| (one.id.clone(), one.name.clone()));
-                (
-                    task.title.clone(),
-                    status,
-                    late,
-                    who,
-                    task.route.clone(),
-                    task.notes.clone(),
-                )
-            })
-        };
-        let label = row()
-            .gap(px(8.))
-            .text_size(px(13.))
-            .font_weight(MEDIUM)
-            .text_color(paint.primary)
-            .child(symbol(icon).size(px(18.)))
-            .child(cx.text("projects.summary.next"));
-        let body = match next {
-            Some((title, status, urgent, who, to, notes)) => {
-                let face = who.map(|(id, name)| {
-                    // The face begins where the words do.
-                    let who = whose("next-who", (&id, &name), None, 20., cx);
-                    row().ml(px(-2.)).child(who)
-                });
-                let notes = notes
-                    .filter(|notes| !notes.trim().is_empty())
-                    .map(|notes| div().line_clamp(2).text_ellipsis().child(quiet(notes, cx)));
-                column()
-                    .id("next-up")
-                    .relative()
-                    .gap(px(6.))
-                    .pressed(paint.focus_ring)
-                    .on_click(move |_, window, cx| {
-                        if let Some(to) = &to {
-                            open(to.clone(), window, cx);
-                        }
-                    })
-                    .child(row().justify_between().gap(px(8.)).child(label).child(chip(
-                        status,
-                        if urgent {
-                            paint.error_container
-                        } else {
-                            paint.surface_container_high
-                        },
-                        if urgent {
-                            paint.on_error_container
-                        } else {
-                            paint.on_surface_variant
-                        },
-                    )))
-                    .child(
-                        div()
-                            .text_size(px(20.))
-                            .line_height(px(28.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(title),
-                    )
-                    .children(notes)
-                    .children(face)
-                    .named("next-up")
-                    .into_any_element()
-            }
-            None => column()
-                .gap(px(6.))
-                .child(label)
-                .child(quiet(cx.text("projects.summary.noAction"), cx))
-                .into_any_element(),
-        };
-        let schedule = if goal.editable() && tasks.is_empty() {
-            "projects.summary.start"
-        } else {
-            "projects.summary.allTasks"
-        };
-        let way = |section: &'static str, icon: &str, label: &str| {
-            let to = place(&goal.id, section);
-            small_button(SharedString::from(format!("to {section} {label}")))
-                .icon(glyph(icon))
-                .worded(cx.text(label))
-                .on_click(move |_, window, cx| open(to.clone(), window, cx))
-                .named(format!("to {section}"))
-        };
-        // The one card with a color of its own: what is done next is seen first.
-        card(cx)
-            .relative()
-            .p(px(16.))
-            .gap(px(16.))
-            .justify_between()
-            .bg(linear_gradient(
-                100.,
-                linear_color_stop(over(paint.primary, 0.14, paint.card), 0.),
-                linear_color_stop(paint.card, 1.),
-            ))
-            .child(rings(paint.primary))
-            .child(body)
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap(px(8.))
-                    .child(way("progress", "calendar_month", schedule))
-                    .child(way("communication", "chat", "projects.summary.activity")),
-            )
-    }
-
-    fn draw_tasks(&self, goal: &Project, tasks: &[Item], cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let now = cx.clock().now().timestamp().as_millisecond();
-        let color = |state: State| match state {
-            State::Done => paint.success,
-            State::Pending => paint.warning,
-            State::Late => paint.error,
-        };
-        let of = |state: State| {
-            tasks
-                .iter()
-                .filter(move |task| state_of(task, now) == state)
-        };
-        let counts = STATES.map(|(state, name)| {
-            let count = of(state).count();
-            let on = self.state == Some(state);
-            column()
-                .id(name)
-                .relative()
-                .flex_1()
-                .items_center()
-                .px(px(8.))
-                .py(px(8.))
-                .rounded(px(6.))
-                .when(on, |one| one.bg(paint.primary_container))
-                .when(count > 0 || on, |one| {
-                    one.pressed(paint.focus_ring)
-                        .when(!on, |one| one.hover(|one| one.bg(paint.state_hover)))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.state = Some(state).filter(|state| this.state != Some(*state));
-                            cx.notify();
-                        }))
-                })
-                .child(
-                    div()
-                        .text_size(px(24.))
-                        .line_height(px(32.))
-                        .font_weight(FontWeight::BOLD)
-                        .when(count == 0, |none| none.text_color(paint.on_surface_muted))
-                        .child(count.to_string()),
-                )
-                .child(
-                    row()
-                        .gap(px(6.))
-                        .text_size(px(13.))
-                        .child(div().size(px(8.)).rounded_full().bg(color(state)))
-                        .child(cx.text(&format!("projects.summary.{name}"))),
-                )
-                .named(format!("tasks {name}"))
-        });
-        let band = (!tasks.is_empty()).then(|| {
-            let parts = STATES.map(|(state, _)| {
-                let share = of(state).count() as f32 / tasks.len() as f32;
-                (share > 0.).then(|| {
-                    div()
-                        .h_full()
-                        .rounded_full()
-                        .flex_grow(share)
-                        .flex_basis(px(0.))
-                        .bg(color(state))
-                })
-            });
-            row()
-                .h(px(8.))
-                .gap(px(2.))
-                .children(parts.into_iter().flatten())
-        });
-        let left = tasks.iter().filter(|task| !task.done()).count();
-        let words = (!tasks.is_empty()).then(|| {
-            let words = cx.text_with("projects.summary.taskCount", &[("count", left.into())]);
-            small(words, false, cx)
-        });
-        let listed = self.state.map(|state| {
-            let lines = of(state).map(|task| {
-                let late = state == State::Late;
-                let due = task
-                    .due
-                    .map(|due| small(cx.short(due), late, cx).into_any_element());
-                let face = task.assignee.as_ref().map(|one| {
-                    let who = whose("who", (&one.id, &one.name), None, 20., cx);
-                    row().ml(px(-2.)).child(who).into_any_element()
-                });
-                line(
-                    format!("task {}", task.title),
-                    symbol("checklist").size(px(16.)),
-                    task.title.clone(),
-                    face,
-                    due,
-                    task.route.clone(),
-                    cx,
-                )
-            });
-            column().children(lines.collect::<Vec<_>>())
-        });
-        card(cx)
-            .p(px(16.))
-            .gap(px(12.))
-            .child(head(
-                cx.text("projects.summary.tasks"),
-                leads(&goal.id, "progress", "projects.summary.manage", cx),
-            ))
-            .child(row().gap(px(4.)).children(counts))
-            .children(band)
-            .children(words)
-            .children(listed)
-    }
-
+    /// How the requests of the project stand, and the last of them.
     fn draw_requests(&self, goal: &Project, asked: &[&Request], cx: &App) -> Option<Div> {
         let known = self.goal.read(cx).asked.ready()?;
         if known.is_empty() {
             return None;
         }
+        let paint = cx.paint();
         let of = |status: &str| asked.iter().filter(|one| one.status == status).count();
         let words = if asked.is_empty() {
-            cx.text("projects.panel.unavailable").to_string()
+            quiet(cx.text("projects.panel.unavailable"), cx)
         } else {
             let approved = cx.text_with(
                 "projects.summary.approvalCount",
                 &[("count", of("approved").into())],
             );
             let waits = cx.text("projects.summary.approvals");
-            format!("{waits} \u{b7} {} \u{b7} {approved}", of("pending"))
+            quiet(
+                format!("{waits} \u{b7} {} \u{b7} {approved}", of("pending")),
+                cx,
+            )
         };
-        let lines = asked.iter().take(4).map(|one| {
+        let lines = asked.iter().take(4).enumerate().map(|(at, one)| {
             let who = (one.requester_id.as_str(), one.requester_name.as_str());
-            let when = format!("\u{b7} {}", cx.short(one.updated_at));
             let who = row()
                 .ml(px(-2.))
                 .gap(px(4.))
-                .child(whose("who", who, None, 20., cx))
-                .child(small(when, false, cx).flex_none());
-            line(
+                .child(whose(("who", at), who, None, 20., cx))
+                .child(small("\u{b7}", false, cx))
+                .child(small(when(one.updated_at, cx), false, cx).flex_none());
+            let (ground, ink) = match one.status.as_str() {
+                "approved" => (paint.success_container, paint.on_success_container),
+                "returned" => (paint.surface_tonal, paint.error),
+                _ => (paint.surface_tonal, paint.on_surface_variant),
+            };
+            let state = cx.text(&format!("projects.approval.state.{}", one.status));
+            let line = line(
                 format!("request {}", one.title),
-                symbol(Kind::Request.icon()).size(px(16.)),
+                sign(Kind::Request.icon(), at, cx),
                 one.title.clone(),
                 Some(who.into_any_element()),
-                Some(request_chip(&one.status, cx).into_any_element()),
+                Some(badge(state, ground, ink).into_any_element()),
                 Some(Route::of(["approvals", one.id.as_str()])),
                 cx,
-            )
+            );
+            div()
+                .when(at > 0, |line| line.border_t_1())
+                .border_color(paint.outline_variant)
+                .child(line)
         });
         Some(
-            card(cx)
-                .p(px(16.))
-                .gap(px(8.))
-                .child(head(
+            column()
+                .relative()
+                .child(heading(
                     cx.text("projects.summary.approvalProgress"),
                     leads(&goal.id, "approvals", "projects.summary.openApprovals", cx),
                 ))
-                .child(small(words, false, cx))
-                .children(lines.collect::<Vec<_>>()),
+                .child(words)
+                .children(lines.collect::<Vec<_>>())
+                .named("approval-progress"),
         )
     }
 
-    fn draw_weeks(&self, goal: &Project, cx: &App) -> Option<Div> {
+    /// The reminders that came true, and what the calendars hold in the next thirty days.
+    fn draw_weeks(&self, goal: &Project, events: &[Item], cx: &App) -> Option<Div> {
         let due = self.reminders.read(cx).due();
-        let events = self.coming(cx);
         if due.is_empty() && events.is_empty() {
             return None;
         }
-        let reminders = due.iter().take(2).map(|watch| {
+        let paint = cx.paint();
+        let reminders = due.iter().take(2).enumerate().map(|(at, watch)| {
             line(
                 format!("due {}", watch.condition_summary),
-                symbol("schedule").size(px(18.)),
+                sign("schedule", at, cx),
                 watch.condition_summary.clone(),
                 None,
-                Some(small(cx.text("projects.summary.reminder"), true, cx).into_any_element()),
+                Some(small(cx.text("projects.summary.reminder"), false, cx).into_any_element()),
                 None,
                 cx,
             )
         });
         let lines = events.iter().take(3).map(|event| {
-            let at = event.start.unwrap_or_default();
-            let when = if event.all_day {
-                cx.clock().date(at)
-            } else {
-                cx.long(at).to_string()
-            };
+            let when = small(
+                day_of(event.start.unwrap_or_default(), event.all_day, cx),
+                false,
+                cx,
+            );
+            let end = row()
+                .gap(px(4.))
+                .child(when)
+                .children(event_ties(goal, event, cx));
             line(
                 format!("event {}", event.title),
-                symbol(event.kind.icon()).size(px(18.)),
+                sign(event.kind.icon(), 0, cx),
                 event.title.clone(),
-                Some(small(when, false, cx).into_any_element()),
-                event_ties(goal, event, cx),
-                event.route.clone(),
+                None,
+                Some(end.into_any_element()),
+                way_of(goal, event, cx),
                 cx,
             )
         });
-        let booked = events
-            .iter()
-            .filter(|event| !event.booked.is_empty())
-            .count();
-        let words = cx.text_with("projects.summary.booked", &[("count", booked.into())]);
-        Some(
-            card(cx)
-                .p(px(16.))
-                .gap(px(8.))
-                .child(head(
+        let lines = lines.collect::<Vec<_>>();
+        let booked = events.iter().filter(|event| !event.booked.is_empty());
+        let words = cx.text_with(
+            "projects.summary.booked",
+            &[("count", booked.count().into())],
+        );
+        let coming = (!lines.is_empty()).then(|| {
+            column()
+                .when(!due.is_empty(), |part| {
+                    part.mt(px(12.)).pt(px(14.)).border_t_1()
+                })
+                .border_color(paint.outline_variant)
+                .child(heading(
                     cx.text("projects.summary.schedule"),
-                    leads(&goal.id, "progress", "projects.summary.manageSchedule", cx),
+                    quiet(words, cx),
                 ))
-                .children((!events.is_empty()).then(|| small(words, false, cx)))
+                .children(lines)
+        });
+        Some(
+            ruled(cx)
                 .children(reminders.collect::<Vec<_>>())
-                .children(lines.collect::<Vec<_>>()),
+                .children(coming)
+                .named("coming"),
         )
     }
     /// What the calendars hold in the next thirty days.
     fn coming(&self, cx: &App) -> Vec<Item> {
-        let now = cx.clock().now().timestamp().as_millisecond();
+        let now = cx.clock().now();
+        let until = now.date().saturating_add(jiff::Span::new().days(AHEAD));
+        let (now, until) = (
+            now.timestamp().as_millisecond(),
+            start_of(until, &cx.clock().zone),
+        );
         let mut all = dated(&self.goal.read(cx).all());
         all.retain(|item| {
             let start = item.start.unwrap_or_default();
-            item.kind != Kind::Task && item.end.unwrap_or(start) >= now && start < now + 30 * DAY
+            item.kind != Kind::Task && item.end.unwrap_or(start) >= now && start < until
         });
         all.sort_by_key(|item| item.start);
         all
@@ -542,208 +243,159 @@ impl Overview {
                 .on_click(cx.listener(|this, _, window, cx| report::open(&this.goal, window, cx)))
                 .named("new-report")
         });
-        let count = self.reports.ready().map_or(0, Vec::len);
+        let all = self.reports.ready().map_or(&[][..], Vec::as_slice);
         let title = cx.text_with(
             "projects.workspace.briefingsRailHeading",
-            &[("count", count.into())],
+            &[("count", all.len().into())],
         );
-        let body = match &self.reports {
-            Loaded::Waiting => waiting_rows(1),
-            Loaded::Failed(error) => failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx),
-            Loaded::Ready(all) => column().children(
-                all.iter()
-                    .map(|one| draw_report(one, cx))
-                    .collect::<Vec<_>>(),
-            ),
-        };
-        card(cx)
-            .p(px(16.))
-            .gap(px(8.))
-            .child(head(title, row().children(add)))
-            .child(body)
-    }
-
-    fn draw_records(&self, goal: &Project, cx: &mut Context<Self>) -> Div {
-        let toggle = small_button("records")
-            .ghost()
-            .ml(px(-10.))
-            .icon(
-                glyph(if self.records {
-                    "keyboard_arrow_down"
-                } else {
-                    "chevron_right"
-                })
-                .size(px(18.)),
-            )
-            .worded(cx.text("projects.summary.records"))
-            .selected(self.records)
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.records = !this.records;
-                cx.notify();
-            }))
-            .named("records");
-        let whole = column().gap(px(12.)).child(row().child(toggle));
-        if !self.records {
-            return whole;
-        }
-        let checks = (goal.open_findings_count == 0).then(|| self.checks.clone());
-        let owner = goal
-            .participants
-            .iter()
-            .filter(|one| one.user_id == goal.owner_id);
-        let others = goal
-            .participants
-            .iter()
-            .filter(|one| one.user_id != goal.owner_id);
-        let people = owner.chain(others).take(4).map(|one| {
-            let name = name_of(one);
-            let mut words = role_text(&one.role, cx).to_string();
-            if let Some(duty) = one.responsibility.as_ref().filter(|duty| !duty.is_empty()) {
-                words.push_str(&format!(" \u{b7} {duty}"));
-            }
-            row()
-                .id(SharedString::from(format!("member {name}")))
-                .relative()
-                .min_h(px(44.))
-                .gap(px(12.))
-                .ml(px(-2.))
-                .justify_between()
-                .child(whose("who", (&one.user_id, &name), None, 32., cx))
-                .child(small(words, false, cx).min_w_0())
-                .named(format!("member {name}"))
-        });
-        let title = format!(
-            "{} \u{b7} {}",
-            cx.text("projects.summary.people"),
-            goal.participants.len()
-        );
-        let people = card(cx)
-            .p(px(16.))
-            .gap(px(4.))
-            .child(head(
-                title,
-                leads(&goal.id, "people", "projects.summary.roles", cx),
-            ))
-            .children(people.collect::<Vec<_>>());
-        let rows = self.goal.read(cx).all();
-        let past = rows.iter().filter(|row| row.kind == Kind::Reference);
-        let past = past.filter_map(|row| row.item.as_ref()).map(|item| {
-            line(
-                format!("past {}", item.title),
-                symbol("folder_special").size(px(18.)),
-                item.title.clone(),
-                None,
-                None,
-                item.route.clone(),
-                cx,
-            )
-        });
-        let past = past.collect::<Vec<_>>();
-        let past = (!past.is_empty()).then(|| {
-            card(cx)
-                .p(px(16.))
-                .gap(px(4.))
-                .child(head(cx.text("projects.nav.reference"), div()))
-                .children(past)
-        });
-        whole
-            .children(checks)
-            .children(self.draw_changes(goal, cx))
-            .child(people)
-            .children(past)
-    }
-    /// What was linked last, and by whom.
-    fn draw_changes(&self, goal: &Project, cx: &App) -> Option<Div> {
-        let shown = self.goal.read(cx);
-        let (rows, files) = (
-            shown.all(),
-            shown.files.ready().cloned().unwrap_or_default(),
-        );
-        let mut all = goal.bindings.iter().filter_map(|binding| {
-            let item = rows.iter().find(|row| row.binding.id == binding.id);
-            let title = item
-                .and_then(|row| row.item.as_ref().map(|item| item.title.clone()))
-                .or_else(|| {
-                    files
-                        .get(&binding.resource.id)
-                        .map(|file| file.name.clone())
-                })?;
-            Some((title, binding, ms(&binding.added_at)?))
-        });
-        let mut all = all.by_ref().collect::<Vec<_>>();
-        all.sort_by_key(|one| std::cmp::Reverse(one.2));
-        let lines = all.iter().take(3).map(|(title, binding, at)| {
-            let who = goal.person(&binding.added_by).map(name_of);
-            let who = who.unwrap_or_else(|| cx.text("projects.summary.member").to_string());
-            let who = whose("who", (&binding.added_by, &who), None, 20., cx);
-            let words = told(who, "projects.summary.linked", &[("title", title)], cx);
-            row()
-                .id(SharedString::from(binding.id.clone()))
-                .relative()
-                .min_h(px(44.))
-                .gap(px(12.))
-                .ml(px(-2.))
-                .child(words.flex_1())
-                .child(small(cx.short(*at), false, cx).flex_none())
-                .named(format!("change {title}"))
-        });
+        let lines = all.iter().map(|one| draw_report(one, cx));
         let lines = lines.collect::<Vec<_>>();
-        (!lines.is_empty()).then(|| {
-            card(cx)
-                .p(px(16.))
-                .gap(px(4.))
-                .child(head(cx.text("projects.summary.recent"), div()))
-                .children(lines)
-        })
+        soft_card(cx)
+            .py(px(12.))
+            .child(side_head(title, row().children(add), cx))
+            .children((!lines.is_empty()).then(|| column().gap(px(12.)).children(lines)))
+            .named("reports")
     }
 }
 
-/// A report as a line that opens it.
+/// The name of a part of the page, and what leads on from it.
+fn heading(title: impl Into<SharedString>, end: impl IntoElement) -> Div {
+    row()
+        .flex_wrap()
+        .justify_between()
+        .gap(px(8.))
+        .mb(px(6.))
+        .min_h(px(28.))
+        .child(
+            div()
+                .text_size(px(16.))
+                .line_height(px(24.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title.into()),
+        )
+        .child(end)
+}
+/// The name of a card at the right, which is quieter.
+pub fn side_head(title: impl Into<SharedString>, end: impl IntoElement, cx: &App) -> Div {
+    row()
+        .flex_wrap()
+        .justify_between()
+        .gap(px(8.))
+        .min_h(px(28.))
+        .child(
+            div()
+                .text_size(px(15.))
+                .line_height(px(22.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title.into()),
+        )
+        .text_color(cx.paint().on_surface_variant)
+        .child(end)
+}
+/// A part under a hairline. The left column has no cards beside its first ones.
+fn ruled(cx: &App) -> Div {
+    column()
+        .relative()
+        .min_w_0()
+        .pt(px(18.))
+        .border_t_1()
+        .border_color(cx.paint().outline_variant)
+}
+/// The sign at the start of a line, on a ground that changes from line to line.
+fn sign(icon: &str, at: usize, cx: &App) -> Div {
+    let paint = cx.paint();
+    let (ground, ink) = if at.is_multiple_of(2) {
+        (paint.primary_container, paint.on_primary_container)
+    } else {
+        (paint.success_container, paint.on_success_container)
+    };
+    row()
+        .flex_none()
+        .size(px(30.))
+        .justify_center()
+        .rounded(px(8.))
+        .bg(ground)
+        .child(symbol(icon).size(px(16.)).text_color(ink))
+}
+/// When something is: with its time, or as the day it takes whole.
+fn day_of(at: i64, is_whole: bool, cx: &App) -> SharedString {
+    if is_whole {
+        cx.clock().date(at).into()
+    } else {
+        cx.long(at)
+    }
+}
+/// An event of the project opens in the project's own schedule, on its day.
+fn way_of(goal: &Project, event: &Item, cx: &App) -> Option<Route> {
+    let start = event.start.filter(|_| event.kind == Kind::Event);
+    let Some(start) = start.filter(|_| goal.schedule_id.is_some()) else {
+        return event.route.clone();
+    };
+    let day = cx.clock().at(start).date();
+    Some(place(&goal.id, "progress").with("on", day.to_string()))
+}
+
+/// A report as a card that opens it.
 pub fn draw_report(report: &Report, cx: &App) -> AnyElement {
+    let paint = cx.paint();
     let sources = cx.text_with(
         "projects.workspace.evidenceRefsCount",
         &[("count", report.evidence_refs.len().into())],
     );
-    let when = ms(&report.created_at)
-        .map(|at| cx.short(at))
-        .unwrap_or_default();
+    let when = ms(&report.created_at).map(|at| on_day(at, cx));
+    let when = when.unwrap_or_default();
     let format = cx.text(&format!(
         "projects.workspace.reportFormat.{}",
         report.format
     ));
     let link = report.href.clone();
-    div()
+    let title = row()
+        .items_start()
+        .flex_1()
+        .min_w_0()
+        .gap(px(8.))
+        .child(
+            symbol(report::format_icon(&report.format))
+                .size(px(16.))
+                .mt(px(2.)),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .font_weight(ows_ui::MEDIUM)
+                .child(report.title.clone()),
+        );
+    let format = badge(format, paint.primary_container, paint.on_primary_container);
+    item(cx)
         .id(SharedString::from(format!("open report {}", report.id)))
-        .pressed(cx.paint().focus_ring)
+        .hover(|item| item.bg(paint.surface_tonal))
+        .pressed(paint.focus_ring)
         .on_click(move |_, window, cx| open_link(&link, window, cx))
-        .child(line(
-            format!("report {}", report.title),
-            symbol(report::format_icon(&report.format)).size(px(18.)),
-            report.title.clone(),
-            Some(small(format!("{sources} \u{b7} {when}"), false, cx).into_any_element()),
-            Some(plain_chip(format, cx).into_any_element()),
-            None,
-            cx,
-        ))
+        .child(
+            row()
+                .items_start()
+                .justify_between()
+                .gap(px(12.))
+                .child(title)
+                .child(format),
+        )
+        .child(quiet(format!("{sources} \u{b7} {when}"), cx))
+        .named(format!("report {}", report.title))
         .into_any_element()
 }
-
-/// Quiet rings in the corner of the card, as the page draws them: they fill what its few words leave free, and grow
-/// fainter the farther they are out.
-fn rings(color: gpui::Hsla) -> Div {
-    const RINGS: usize = 24;
-    let rings = (1..RINGS).map(|at| {
-        let radius = at as f32 * 8.;
-        div()
-            .absolute()
-            .right(px(32. - radius))
-            .top(px(32. - radius))
-            .size(px(radius * 2.))
-            .rounded_full()
-            .border_1()
-            .border_color(color.opacity(0.18 * (1. - at as f32 / RINGS as f32)))
-    });
-    div().absolute().inset_0().overflow_hidden().children(rings)
+/// One thing in a card at the right.
+pub fn item(cx: &App) -> Div {
+    let paint = cx.paint();
+    column()
+        .relative()
+        .gap(px(8.))
+        .px(px(16.))
+        .py(px(14.))
+        .rounded(px(12.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .bg(paint.surface)
 }
 
 impl Render for Overview {
@@ -753,51 +405,76 @@ impl Render for Overview {
             return column();
         };
         let tasks = shown.tasks(cx);
-        let asked = shown.asked.ready().cloned().unwrap_or_default();
-        let asked = requests(&asked);
+        let known = shown.asked.ready().cloned();
+        let is_ready = shown.rows.ready().is_some() && known.is_some();
+        let known = known.unwrap_or_default();
+        let asked = requests(&known);
         let hidden = shown.all().iter().any(|row| row.item.is_none())
-            || shown
-                .asked
-                .ready()
-                .is_some_and(|all| all.iter().any(|one| one.request.is_none()));
-        let hidden = hidden.then(|| quiet(cx.text("projects.summary.unavailable"), cx));
-        let edit = goal.manages() && goal.active() && goal.plan().objective.is_none();
-        let edit = edit.then(|| {
-            let entity = self.goal.clone();
-            small_button("write-objective")
-                .worded(cx.text("projects.edit"))
-                .on_click(move |_, window, cx| change(&entity, window, cx))
-        });
-        let checks = (goal.open_findings_count > 0).then(|| self.checks.clone());
-        let two = self.room >= px(TWO);
-        let side = |card: Div| {
-            if two {
-                card.flex_none().w(px(SIDE))
-            } else {
-                card.w_full()
-            }
-        };
-        let line = || if two { row().items_start() } else { column() }.gap(px(16.));
-        // What is done next stands beside how the tasks stand. While these are listed the first keeps its height.
-        let next = self.draw_next(&goal, &tasks, &asked, cx);
-        let first = line()
-            .when(two && self.state.is_none(), |first| first.items_stretch())
-            .child(next.when(two, |next| next.flex_1().min_w_0()))
-            .child(side(self.draw_tasks(&goal, &tasks, cx)));
-        let left = column()
-            .when(two, |left| left.flex_1())
+            || known.iter().any(|one| one.request.is_none());
+        let hidden = (is_ready && hidden)
+            .then(|| quiet(cx.text("projects.summary.unavailable"), cx).text_size(px(13.)));
+        let events = self.coming(cx);
+        let focus = is_ready.then(|| self.draw_focus(&goal, &tasks, &asked, cx));
+        let metrics = column()
+            .gap(px(APART))
             .min_w_0()
-            .gap(px(16.))
-            .children(checks)
-            .children(self.draw_requests(&goal, &asked, cx))
-            .children(self.draw_weeks(&goal, cx))
-            .child(self.materials.clone())
-            .child(self.draw_records(&goal, cx));
-        let right = side(column())
-            .gap(px(16.))
-            .child(self.talk.clone())
-            .child(self.draw_reports(&goal, cx))
-            .child(self.reminders.clone());
+            .child(self.draw_tasks(&goal, &tasks, cx))
+            .children(metrics::draw_plan(&goal, &tasks, cx));
+        let checks = goal.open_findings_count > 0;
+        let checks = checks.then(|| self.checks.clone().into_any_element());
+        let context = heading(
+            cx.text("projects.summary.context"),
+            leads(&goal.id, "graph", "projects.plan.relations", cx),
+        );
+        let first = [checks, focus.map(IntoElement::into_any_element)];
+        let first = first.into_iter().flatten();
+        let told = [
+            self.pulse.clone().into_any_element(),
+            self.suggest.clone().into_any_element(),
+        ];
+        let work = [
+            self.draw_requests(&goal, &asked, cx),
+            self.draw_weeks(&goal, &events, cx),
+            Some(context.mb_0()),
+        ];
+        let work = work
+            .into_iter()
+            .flatten()
+            .map(IntoElement::into_any_element);
+        let work = work.chain([
+            self.materials.clone().into_any_element(),
+            self.draw_records(&goal, &events, cx).into_any_element(),
+        ]);
+        let side = [
+            self.talk.clone().into_any_element(),
+            self.draw_reports(&goal, cx).into_any_element(),
+            self.reminders.clone().into_any_element(),
+        ];
+        let layout = if self.room >= px(TWO) {
+            let wide = ((self.room - px(APART)) / 3.).max(px(SIDE));
+            let left = column()
+                .flex_1()
+                .min_w_0()
+                .gap(px(APART))
+                .children(first)
+                .children(told)
+                .children(work);
+            let right = column().flex_none().w(wide).gap(px(APART));
+            row()
+                .items_start()
+                .gap(px(APART))
+                .child(left)
+                .child(right.child(metrics).children(side))
+        } else {
+            // What is next and how the tasks stand come first, then everything else in its order.
+            column()
+                .gap(px(APART))
+                .children(first)
+                .child(metrics)
+                .children(told)
+                .children(work)
+                .children(side)
+        };
         let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
             if std::mem::replace(&mut this.room, room.width) != room.width {
                 cx.notify();
@@ -807,12 +484,37 @@ impl Render for Overview {
             .relative()
             .gap(px(16.))
             .child(measured(room, cx))
-            .children(self.draw_about(&goal, cx))
             .child(self.brief.clone())
             .children(hidden)
-            .children(plan::summary(&goal, &tasks, edit, cx))
-            .child(first)
-            .child(self.updates.clone())
-            .child(line().child(left).child(right))
+            .child(layout)
     }
+}
+
+/// A line that leads to a section, with what is in it.
+fn to_section(
+    goal: &Project,
+    (section, icon): (&'static str, &str),
+    title: SharedString,
+    under: SharedString,
+    at: usize,
+    cx: &App,
+) -> AnyElement {
+    let name = format!("see {section}");
+    line(
+        name,
+        sign(icon, at, cx),
+        title,
+        Some(small(under, false, cx).into_any_element()),
+        Some(symbol("chevron_right").size(px(16.)).into_any_element()),
+        Some(place(&goal.id, section)),
+        cx,
+    )
+}
+/// Opens a section of the project.
+fn go(
+    goal: &Project,
+    section: &'static str,
+) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + use<> {
+    let to = place(&goal.id, section);
+    move |_, window, cx| open(to.clone(), window, cx)
 }

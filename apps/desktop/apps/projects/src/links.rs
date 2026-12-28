@@ -4,25 +4,27 @@
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::projects::project_get::Project;
+use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
     beside::ask,
+    cut::cut,
     open,
     parts::{
-        Ask, Pressed, Worded, card, column, confirm, field, glyph, quiet, row, small_button,
-        symbol, toast, toast_problem, waiting_rows,
+        Ask, Pressed, Worded, bare, column, confirm, field, glyph, measured, quiet, row,
+        small_button, symbol, toast_problem, waiting, waiting_rows,
     },
-    pieces::{list_head, star},
+    pieces::star,
 };
 use serde_json::json;
 
 use crate::{
-    bits::{assistant, head, nothing, plain_chip, small, whose},
+    bits::{again, assistant, section_head, small, state_badge, tool, whose},
     form::written,
     goal::{Goal, Record, bound, name_of, zone},
     link,
@@ -63,8 +65,14 @@ pub struct Links {
     /// The flows of the earlier project that is unfolded.
     flows: Option<(String, Loaded<Vec<Item>>)>,
     busy: bool,
+    /// The flow that was copied last, with its name.
+    copied: Option<(String, String)>,
+    /// How wide the section is, as it was drawn last.
+    room: f32,
     _heard: Subscription,
 }
+/// Up to which width each link has several lines, in the place of columns with a head.
+const NARROW: f32 = 680.;
 impl Links {
     pub fn new(goal: Entity<Goal>, which: Which, cx: &mut Context<Self>) -> Self {
         let heard = cx.observe(&goal, |_, _, cx| cx.notify());
@@ -74,6 +82,8 @@ impl Links {
             shown: None,
             flows: None,
             busy: false,
+            copied: None,
+            room: 0.,
             _heard: heard,
         }
     }
@@ -167,20 +177,22 @@ impl Links {
         self.busy = true;
         let goal = self.goal.read(cx);
         let (project, workspace) = (goal.id.clone(), goal.workspace());
+        let called = name.clone();
         let copy = move |api: ows_client::Api| {
             let flow = api.call_value("automation.flow.get", &json!({ "id": id }))?;
             let input = json!({ "definition": flow["definition"], "name": name });
             let made = api.call_value("automation.flow.create", &input)?;
             let made = made["id"].as_str().unwrap_or_default().to_owned();
             let input = bound(&project, &workspace, Kind::Flow.resource(), &made);
-            api.call_value(&format!("{PROJECT}.bind"), &input)
+            api.call_value(&format!("{PROJECT}.bind"), &input)?;
+            Ok::<_, CallError>(made)
         };
         cx.work_in(window, copy, |this, answer, window, cx| {
             this.busy = false;
             match answer {
-                Ok(_) => {
+                Ok(made) => {
                     window.close_dialog(cx);
-                    toast(cx.text("projects.links.copySuccess"), window, cx);
+                    this.copied = Some((made, called));
                 }
                 Err(error) => toast_problem(&error, window, cx),
             }
@@ -189,26 +201,42 @@ impl Links {
         });
     }
 
-    fn draw_line(&self, at: usize, one: &Row, edits: bool, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let Some(item) = &one.item else {
-            let words = cx.text("projects.panel.unavailable");
-            return row()
-                .justify_between()
-                .py(px(8.))
-                .child(quiet(words.clone(), cx))
-                .children(edits.then(|| self.draw_unlink(one, words.to_string(), cx)))
-                .into_any_element();
-        };
-        let open = self.shown.as_ref() == Some(&one.binding.id);
-        let when = match self.which {
+    fn is_narrow(&self) -> bool {
+        self.room > 0. && self.room <= NARROW
+    }
+    /// The four columns: what it is, whose, when, and how it stands.
+    fn columns(cells: [AnyElement; 4]) -> Div {
+        let [name, owner, time, state] = cells;
+        let part = |cell: AnyElement| div().flex_1().min_w_0().child(cell);
+        let mut name = part(name);
+        name.style().flex_grow = Some(2.);
+        row()
+            .gap(px(16.))
+            .child(name)
+            .child(part(owner))
+            .child(part(time))
+            .child(div().flex_none().w(px(110.)).child(state))
+    }
+    /// When the project ends or was put away, or how the flow ran last.
+    fn time_of(&self, item: &Item, cx: &App) -> Div {
+        let clock = cx.clock();
+        let day = |at: i64| clock.dated(clock.at(at).date());
+        match self.which {
             Which::Automation => match &item.run {
-                None => cx.text("projects.links.never").to_string(),
-                Some(run) => format!(
-                    "{} \u{b7} {}",
-                    cx.text(&format!("projects.panel.run.{}", run.state)),
-                    cx.short(run.at)
-                ),
+                None => div().child(cx.text("projects.links.never")),
+                Some(run) => {
+                    let words = cx.text(&format!("projects.panel.run.{}", run.state));
+                    let is_failed = run.state == "failed";
+                    let words = div()
+                        .when(is_failed, |words| words.text_color(cx.paint().error))
+                        .child(words);
+                    let when = small(cx.short(run.at), false, cx);
+                    if self.is_narrow() {
+                        row().gap(px(8.)).child(words).child(when)
+                    } else {
+                        column().child(words).child(when)
+                    }
+                }
             },
             which => {
                 let project = item.project.as_ref();
@@ -219,54 +247,101 @@ impl Links {
                         project.deadline()
                     }
                 });
-                date.map_or("\u{2014}".into(), |at| cx.clock().date(at))
+                div().child(date.map_or("\u{2014}".into(), day))
             }
+        }
+    }
+    fn time_words(&self) -> &'static str {
+        match self.which {
+            Which::Related => "projects.links.deadline",
+            Which::Reference => "projects.links.archiveDate",
+            Which::Automation => "projects.links.lastRun",
+        }
+    }
+    fn draw_line(&self, one: &Row, edits: bool, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
+        let Some(item) = &one.item else {
+            let words = cx.text("projects.panel.unavailable");
+            let label = cx.text(&format!("projects.panel.kind.{}", one.kind.id()));
+            return row()
+                .justify_between()
+                .px(px(12.))
+                .py(px(10.))
+                .border_b_1()
+                .border_color(paint.outline_variant)
+                .child(div().child(words))
+                .children(edits.then(|| self.draw_unlink(one, label.to_string(), cx)))
+                .into_any_element();
         };
+        let is_open = self.shown.as_ref() == Some(&one.binding.id);
         let owner = item.owner.as_ref().map(|owner| {
             let who = (owner.id.as_str(), owner.name.as_str());
             whose("owner", who, owner.picture.clone(), 24., cx)
         });
-        let state = (!item.status.is_empty()).then(|| {
-            plain_chip(
-                cx.text(&format!("projects.panel.status.{}", item.status)),
-                cx,
-            )
-        });
+        let state = (!item.status.is_empty()).then(|| state_badge(&item.status, cx));
+        let sign = if is_open {
+            "keyboard_arrow_down"
+        } else {
+            "chevron_right"
+        };
         let shown = one.clone();
-        let line = row()
+        let name = row()
             .id(SharedString::from(format!("linked {}", one.binding.id)))
             .relative()
-            .min_h(px(44.))
-            .gap(px(12.))
-            .px(px(16.))
+            .max_w_full()
+            .min_h(px(36.))
+            .ml(px(-8.))
+            .px(px(8.))
+            .gap(px(6.))
+            .rounded(px(8.))
+            .font_weight(MEDIUM)
+            .when(is_open, |name| name.text_color(paint.primary))
+            .hover(|name| name.text_color(paint.primary))
             .pressed(paint.focus_ring)
-            .hover(|line| line.bg(paint.state_hover))
             .on_click(cx.listener(move |this, _, _, cx| this.unfold(&shown, cx)))
-            .child(
-                symbol(if open {
-                    "keyboard_arrow_down"
-                } else {
-                    "chevron_right"
-                })
-                .size(px(18.)),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .font_weight(MEDIUM)
-                    .child(ows_ui::cut::cut(item.title.clone())),
-            )
-            .child(row().w(px(170.)).min_w_0().children(owner))
-            .child(div().w(px(170.)).child(small(when, false, cx)))
-            .child(row().w(px(90.)).children(state))
+            .child(symbol(sign).size(px(18.)).flex_none())
+            .child(div().min_w_0().truncate().child(cut(item.title.clone())))
             .named(format!("linked {}", item.title));
-        let more = open.then(|| self.draw_more(one, item, edits, cx));
+        let name = row().min_w_0().child(name);
+        let time = self.time_of(item, cx);
+        let line = if self.is_narrow() {
+            let part = |label: SharedString, value: AnyElement| {
+                row()
+                    .justify_between()
+                    .gap(px(8.))
+                    .child(quiet(label, cx))
+                    .child(value)
+            };
+            let owner =
+                owner.map(|owner| part(cx.text("projects.links.owner"), owner.into_any_element()));
+            column()
+                .gap(px(8.))
+                .px(px(8.))
+                .py(px(12.))
+                .child(
+                    row()
+                        .justify_between()
+                        .gap(px(8.))
+                        .child(name.flex_1())
+                        .children(state),
+                )
+                .children(owner)
+                .child(part(cx.text(self.time_words()), time.into_any_element()))
+        } else {
+            Self::columns([
+                name.into_any_element(),
+                row().children(owner).into_any_element(),
+                time.into_any_element(),
+                row().children(state).into_any_element(),
+            ])
+            .px(px(12.))
+            .py(px(12.))
+        };
+        let more = is_open.then(|| self.draw_more(one, item, edits, cx));
         column()
-            .when(at > 0, |all| {
-                all.border_t_1().border_color(paint.divider_soft)
-            })
+            .border_b_1()
+            .border_color(paint.outline_variant)
+            .when(is_open, |all| all.bg(paint.surface_container_low))
             .child(line)
             .children(more)
             .into_any_element()
@@ -274,9 +349,11 @@ impl Links {
     fn draw_unlink(&self, one: &Row, name: String, cx: &mut Context<Self>) -> AnyElement {
         let gone = one.clone();
         let named = format!("unlink {name}");
-        small_button(SharedString::from(format!("unlink {}", one.binding.id)))
-            .ghost()
-            .worded(cx.text("projects.panel.unlink"))
+        let id = SharedString::from(format!("unlink {}", one.binding.id));
+        let button = tool(id, "", cx.text("projects.panel.unlink"), cx);
+        button
+            .text_color(cx.paint().on_surface_variant)
+            .disabled(self.goal.read(cx).busy)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.ask_unlink(gone.clone(), name.clone(), window, cx);
             }))
@@ -284,64 +361,54 @@ impl Links {
             .into_any_element()
     }
     fn draw_more(&self, one: &Row, item: &Item, edits: bool, cx: &mut Context<Self>) -> AnyElement {
-        let flow = self.which == Which::Automation;
-        let label = if flow {
+        let is_flow = self.which == Which::Automation;
+        let label = if is_flow {
             "projects.links.openFlow"
         } else {
             "projects.links.openProject"
         };
         let see = item.route.clone().map(|to| {
-            small_button("open-linked")
-                .worded(cx.text(label))
+            tool("open-linked", "", cx.text(label), cx)
+                .ml(px(-10.))
+                .child(glyph("open_in_new").size(px(16.)))
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named("open-linked")
         });
-        let details = if flow {
-            let words = if item.status == "disabled" {
-                Some("projects.links.off")
-            } else {
-                item.current.map(|current| {
-                    if current {
-                        "projects.links.current"
-                    } else {
-                        "projects.links.changed"
-                    }
-                })
-            };
-            let run = item
-                .run
-                .as_ref()
-                .filter(|run| !run.id.is_empty())
-                .map(|run| {
-                    let to = Route::of(["flows", "r", run.id.as_str()]);
-                    small_button("open-run")
-                        .ghost()
-                        .worded(cx.text("projects.links.openRun"))
-                        .on_click(move |_, window, cx| open(to.clone(), window, cx))
-                });
-            row()
-                .gap(px(8.))
-                .children(words.map(|words| quiet(cx.text(words), cx)))
-                .children(run)
-                .into_any_element()
-        } else {
-            match (&item.project, self.which) {
-                (Some(project), Which::Reference) if project.state == "archived" => {
-                    self.draw_preparation(one, project, edits, cx)
-                }
-                (Some(project), Which::Related) => draw_project(project, cx),
-                _ => quiet(cx.text("projects.panel.unavailable"), cx).into_any_element(),
-            }
+        let about = match (&item.project, self.which) {
+            (_, Which::Automation) => Some(draw_flow(item, cx).into_any_element()),
+            (Some(project), Which::Related) => Some(draw_project(project, cx)),
+            _ => None,
         };
+        let past = item.project.as_ref();
+        let past = past.filter(|_| self.which == Which::Reference);
+        let past = past.map(|project| {
+            if project.state == "archived" {
+                self.draw_preparation(one, project, edits, cx)
+            } else {
+                quiet(cx.text("projects.panel.unavailable"), cx).into_any_element()
+            }
+        });
         let unlink = edits.then(|| self.draw_unlink(one, item.title.clone(), cx));
+        let (left, right) = if self.is_narrow() {
+            (8., 8.)
+        } else {
+            (36., 16.)
+        };
         column()
-            .pl(px(48.))
-            .pr(px(16.))
-            .pt(px(4.))
-            .pb(px(16.))
+            .pl(px(left))
+            .pr(px(right))
+            .pb(px(14.))
             .gap(px(8.))
-            .child(details)
-            .child(row().gap(px(8.)).children(see).children(unlink))
+            .children(about)
+            .child(
+                row()
+                    .flex_wrap()
+                    .justify_between()
+                    .gap(px(12.))
+                    .child(row().children(see))
+                    .children(unlink),
+            )
+            .children(past)
             .into_any_element()
     }
     /// What the earlier project had, each to be made a task of, and its flows to be copied.
@@ -352,75 +419,89 @@ impl Links {
         edits: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
+        let paint = cx.paint();
         let counts = Counts::of(past).0;
         let faces = past
             .participants
             .iter()
             .enumerate()
             .map(|(at, one)| whose(("who", at), (&one.user_id, &name_of(one)), None, 20., cx));
-        let lines =
-            PARTS
-                .iter()
-                .zip(counts)
-                .filter(|part| part.1 > 0)
-                .map(|((id, icon), count)| {
-                    let title = cx.text(&format!("projects.panel.check.{id}"));
-                    let words =
-                        cx.text_with("projects.panel.precedent", &[("count", count.into())]);
-                    let make = edits.then(|| {
-                        let (goal, title) = (self.goal.clone(), title.to_string());
-                        small_button(SharedString::from(format!("prepare {id}")))
-                            .ghost()
-                            .worded(cx.text("projects.panel.createTask"))
-                            .on_click(move |_, window, cx| {
-                                let draft = task::Draft {
-                                    title: title.clone(),
-                                    ..task::Draft::default()
-                                };
-                                task::create(&goal, draft, window, cx);
-                            })
-                            .named(format!("prepare {id}"))
-                    });
+        let lines = PARTS.iter().zip(counts).filter(|part| part.1 > 0);
+        let lines = lines.map(|((id, _), count)| {
+            let title = cx.text(&format!("projects.panel.check.{id}"));
+            let words = cx.text_with("projects.panel.precedent", &[("count", count.into())]);
+            let make = edits.then(|| {
+                let (goal, title) = (self.goal.clone(), title.to_string());
+                let named = SharedString::from(format!("prepare {id}"));
+                tool(named.clone(), "", cx.text("projects.panel.createTask"), cx)
+                    .disabled(self.busy)
+                    .on_click(move |_, window, cx| {
+                        let draft = task::Draft {
+                            title: title.clone(),
+                            ..task::Draft::default()
+                        };
+                        task::create(&goal, draft, window, cx);
+                    })
+                    .named(named)
+            });
+            row()
+                .justify_between()
+                .gap(px(8.))
+                .min_h(px(44.))
+                .border_b_1()
+                .border_color(paint.outline_variant)
+                .child(
                     row()
-                        .gap(px(8.))
-                        .py(px(2.))
-                        .child(symbol(icon).size(px(18.)))
-                        .child(div().flex_1().child(title))
-                        .child(small(words, false, cx))
-                        .children(make)
-                });
-        let flows = self
-            .flows
-            .as_ref()
-            .filter(|flows| flows.0 == one.binding.id);
+                        .flex_1()
+                        .min_w_0()
+                        .flex_wrap()
+                        .gap_x(px(10.))
+                        .gap_y(px(2.))
+                        .child(title)
+                        .child(small(words, false, cx)),
+                )
+                .children(make)
+        });
+        let lines = lines.collect::<Vec<_>>();
+        // Two stand beside each other where there is room for both.
+        let is_wide = self.room > 840.;
+        let half = px((self.room - 36. - 16. - 32. - 32.) / 2.);
+        let lines = lines
+            .into_iter()
+            .map(|line| if is_wide { line.w(half) } else { line.w_full() });
+        let flows = self.flows.as_ref();
+        let flows = flows.filter(|flows| flows.0 == one.binding.id && edits);
+        let is_read = flows.is_none_or(|flows| flows.1.ready().is_some());
+        let reading = (!is_read).then(|| div().h(px(3.)).child(waiting(cx)));
         let flows = flows
             .and_then(|flows| flows.1.ready())
             .filter(|flows| !flows.is_empty());
         let flows = flows.map(|flows| {
             let lines = flows.iter().map(|flow| {
                 let taken = flow.clone();
-                let copy = edits.then(|| {
-                    small_button(SharedString::from(format!("copy {}", flow.id)))
-                        .ghost()
-                        .worded(cx.text("projects.panel.copyFlow"))
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            this.ask_copy(taken.clone(), window, cx);
-                        }))
-                        .named(format!("copy {}", flow.title))
+                let id = SharedString::from(format!("copy {}", flow.id));
+                let copy = tool(id, "", cx.text("projects.panel.copyFlow"), cx)
+                    .disabled(self.busy)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.ask_copy(taken.clone(), window, cx);
+                    }))
+                    .named(format!("copy {}", flow.title));
+                let id = SharedString::from(format!("flow {}", flow.id));
+                let see = flow.route.clone().map(|to| {
+                    tool(id, "", flow.title.clone(), cx)
+                        .ml(px(-10.))
+                        .child(glyph("open_in_new").size(px(16.)))
+                        .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 });
                 row()
+                    .justify_between()
                     .gap(px(8.))
-                    .child(symbol("flowchart").size(px(18.)))
-                    .child(div().flex_1().child(flow.title.clone()))
-                    .children(copy)
+                    .child(row().min_w_0().children(see))
+                    .child(copy)
             });
             column()
                 .gap(px(6.))
-                .child(
-                    div()
-                        .font_weight(MEDIUM)
-                        .child(cx.text("projects.links.workflows")),
-                )
+                .child(title_of(cx.text("projects.links.workflows")))
                 .child(quiet(cx.text("projects.panel.flowCopyNotice"), cx))
                 .children(lines.collect::<Vec<_>>())
         });
@@ -428,21 +509,62 @@ impl Links {
             "projects.panel.plan",
             &[("title", past.title.clone().into())],
         );
+        let people = (!past.participants.is_empty()).then(|| {
+            row()
+                .flex_wrap()
+                .gap_x(px(16.))
+                .gap_y(px(6.))
+                .child(quiet(cx.text("projects.links.historyPeople"), cx))
+                .children(faces.collect::<Vec<_>>())
+        });
         column()
-            .gap(px(8.))
-            .child(div().font_weight(MEDIUM).child(plan))
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap(px(4.))
-                    .child(quiet(cx.text("projects.links.historyPeople"), cx))
-                    .children(faces.collect::<Vec<_>>()),
-            )
-            .children(lines.collect::<Vec<_>>())
+            .p(px(16.))
+            .gap(px(10.))
+            .rounded(px(12.))
+            .bg(paint.surface)
+            .child(title_of(plan))
+            .children(people)
+            .child(row().flex_wrap().gap_x(px(32.)).children(lines))
             .child(quiet(cx.text("projects.panel.noCopy"), cx))
+            .children(reading)
             .children(flows)
             .into_any_element()
     }
+}
+fn title_of(words: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(15.))
+        .line_height(px(22.))
+        .font_weight(MEDIUM)
+        .child(words.into())
+}
+/// Whether the flow runs as it was edited last, with the way to its last run.
+fn draw_flow(item: &Item, cx: &App) -> Div {
+    let words = if item.status == "disabled" {
+        Some("projects.links.off")
+    } else {
+        item.current.map(|current| {
+            if current {
+                "projects.links.current"
+            } else {
+                "projects.links.changed"
+            }
+        })
+    };
+    let run = item.run.as_ref().filter(|run| !run.id.is_empty());
+    let run = run.map(|run| {
+        let to = Route::of(["flows", "r", run.id.as_str()]);
+        tool("open-run", "", cx.text("projects.links.openRun"), cx)
+            .child(glyph("open_in_new").size(px(16.)))
+            .on_click(move |_, window, cx| open(to.clone(), window, cx))
+            .named("open-run")
+    });
+    row()
+        .flex_wrap()
+        .gap_x(px(16.))
+        .gap_y(px(6.))
+        .children(words.map(|words| quiet(cx.text(words), cx)))
+        .children(run)
 }
 fn draw_project(project: &Project, cx: &App) -> AnyElement {
     let note = project
@@ -479,11 +601,12 @@ fn draw_project(project: &Project, cx: &App) -> AnyElement {
 
 impl Render for Links {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
         let Some(goal) = self.goal.read(cx).ready() else {
             return column();
         };
         let (edits, kind) = (goal.editable(), self.which.kind());
-        let loaded = self.goal.read(cx).rows.ready().is_some();
+        let is_read = self.goal.read(cx).rows.ready().is_some();
         let rows = self.goal.read(cx).all();
         let rows = rows
             .iter()
@@ -498,80 +621,116 @@ impl Render for Links {
         let add = edits.then(|| {
             let goal = self.goal.clone();
             small_button("link-more")
+                .primary()
+                .h(px(32.))
+                .px(px(14.))
                 .icon(glyph("link").size(px(16.)))
                 .worded(cx.text(&format!("projects.panel.add.{}", kind.id())))
                 .disabled(self.busy)
                 .on_click(move |_, window, cx| link::open(&goal, kind, window, cx))
                 .named("link-more")
         });
-        let flows = (self.which == Which::Automation).then(|| {
-            let asks = Workspace::of(cx).has("copilot").then(|| {
-                small_button("ask-secretary")
-                    .ghost()
-                    .child(star(16.))
-                    .worded(cx.text("projects.secretary.workflow"))
-                    .on_click(|_, window, cx| {
-                        let words = cx.text("projects.secretary.flowPrompt").to_string();
-                        ask(assistant(words), window, cx);
-                    })
-                    .named("ask-secretary")
-            });
-            row().gap(px(6.)).children(asks.filter(|_| edits)).child(
-                small_button("open-studio")
-                    .ghost()
-                    .worded(cx.text("projects.panel.studio"))
-                    .on_click(|_, window, cx| open(Route::of(["flows", "mine"]), window, cx))
-                    .named("open-studio"),
-            )
+        let is_flows = self.which == Which::Automation;
+        let asks = is_flows && edits && Workspace::of(cx).has("copilot");
+        let asks = asks.then(|| {
+            bare(small_button("ask-secretary"), cx)
+                .child(star(16.))
+                .worded(cx.text("projects.secretary.workflow"))
+                .on_click(|_, window, cx| {
+                    let words = cx.text("projects.secretary.flowPrompt").to_string();
+                    ask(assistant(words), window, cx);
+                })
+                .named("ask-secretary")
         });
+        let studio = is_flows.then(|| {
+            tool("open-studio", "", cx.text("projects.panel.studio"), cx)
+                .child(glyph("open_in_new").size(px(16.)))
+                .on_click(|_, window, cx| open(Route::of(["flows", "mine"]), window, cx))
+                .named("open-studio")
+        });
+        let tools = row()
+            .flex_wrap()
+            .gap(px(6.))
+            .children(asks)
+            .children(studio)
+            .children(add)
+            .child(again(&self.goal, cx));
         let hint = match self.which {
             Which::Related => "projects.links.relatedHint",
             Which::Reference => "projects.links.referenceHint",
             Which::Automation => "projects.links.flowHint",
         };
-        let last = match self.which {
-            Which::Related => "projects.links.deadline",
-            Which::Reference => "projects.links.archiveDate",
-            Which::Automation => "projects.links.lastRun",
-        };
-        let first = if self.which == Which::Automation {
-            "projects.links.flow"
-        } else {
-            "projects.links.project"
-        };
-        let body = if rows.is_empty() && !loaded {
+        let body = if rows.is_empty() && !is_read {
             waiting_rows(3)
         } else if rows.is_empty() {
             let words = cx.text(&format!("projects.panel.empty.{}", self.which.id()));
-            nothing(kind.icon(), words, cx).h(px(320.))
+            quiet(words, cx).text_size(px(14.)).line_height(px(22.))
         } else {
-            let title =
-                |label: &str, cx: &App| div().truncate().child(ows_ui::cut::cut(cx.text(label)));
-            card(cx)
-                .overflow_hidden()
-                .child(
-                    list_head(cx)
-                        .child(div().w(px(18.)))
-                        .child(title(first, cx).flex_1())
-                        .child(title("projects.links.owner", cx).w(px(170.)))
-                        .child(title(last, cx).w(px(170.)))
-                        .child(title("projects.links.state", cx).w(px(90.))),
-                )
-                .children(
-                    rows.iter()
-                        .enumerate()
-                        .map(|(at, one)| self.draw_line(at, one, edits, cx))
-                        .collect::<Vec<_>>(),
-                )
+            let first = if is_flows {
+                "projects.links.flow"
+            } else {
+                "projects.links.project"
+            };
+            let name = |label: &str| {
+                div()
+                    .truncate()
+                    .child(cut(cx.text(label)))
+                    .into_any_element()
+            };
+            let head = (!self.is_narrow()).then(|| {
+                Self::columns([
+                    name(first),
+                    name("projects.links.owner"),
+                    name(self.time_words()),
+                    name("projects.links.state"),
+                ])
+                .px(px(12.))
+                .py(px(10.))
+                .text_size(px(13.))
+                .text_color(paint.on_surface_variant)
+                .border_b_1()
+                .border_color(paint.outline_variant)
+            });
+            let lines = rows.iter().map(|one| self.draw_line(one, edits, cx));
+            let lines = lines.collect::<Vec<_>>();
+            column()
+                .child(quiet(cx.text(hint), cx).mb(px(10.)))
+                .children(head)
+                .children(lines)
         };
         let title = cx.text(&format!("projects.panel.title.{}", self.which.id()));
+        let copied = self.copied.as_ref().map(|(id, name)| {
+            let to = Route::of(["flows", "f", id.as_str()]);
+            let see = tool("open-copied", "", name.clone(), cx)
+                .child(glyph("open_in_new").size(px(16.)))
+                .on_click(move |_, window, cx| open(to.clone(), window, cx));
+            row()
+                .relative()
+                .flex_wrap()
+                .gap(px(8.))
+                .px(px(16.))
+                .py(px(8.))
+                .rounded(px(12.))
+                .bg(paint.surface_container_low)
+                .child(cx.text("projects.links.copySuccess"))
+                .child(see)
+                .named("flow-copied")
+        });
+        let measure = measured(
+            |this: &mut Self, room, cx| {
+                let now = f32::from(room.width);
+                if std::mem::replace(&mut this.room, now) != now {
+                    cx.notify();
+                }
+            },
+            cx,
+        );
         column()
-            .gap(px(12.))
-            .child(
-                column()
-                    .child(head(title, row().gap(px(8.)).children(flows).children(add)))
-                    .child(quiet(cx.text(hint), cx)),
-            )
+            .relative()
+            .gap(px(14.))
+            .child(measure)
+            .child(section_head(title, tools))
+            .children(copied)
             .child(body)
     }
 }

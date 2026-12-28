@@ -200,6 +200,30 @@ pub fn name_of(person: &Participant) -> String {
         .or(person.email.clone())
         .unwrap_or_default()
 }
+/// Somebody of the project: who takes part, and who came along with its team.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Someone {
+    pub id: String,
+    pub name: String,
+    /// What they are here, where they were asked themselves.
+    pub role: Option<String>,
+    pub duty: Option<String>,
+}
+/// The server leaves out of the team who takes part directly, so that nobody stands here twice.
+pub fn people_of(goal: &Project) -> Vec<Someone> {
+    let direct = goal.participants.iter().map(|one| Someone {
+        id: one.user_id.clone(),
+        name: name_of(one),
+        role: Some(one.role.clone()),
+        duty: one.responsibility.clone().filter(|duty| !duty.is_empty()),
+    });
+    let team = goal.team_members.iter().flatten().map(|one| Someone {
+        id: one.user_id.clone(),
+        name: one.name.clone().or(one.email.clone()).unwrap_or_default(),
+        ..Someone::default()
+    });
+    direct.chain(team).collect()
+}
 
 pub enum Said {
     /// It is deleted, or the person has no access any more.

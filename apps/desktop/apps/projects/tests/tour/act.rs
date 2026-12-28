@@ -41,7 +41,7 @@ fn begins_and_ends_a_project() {
         settle(&mut tour);
         tour.shot("begun");
 
-        tour.click("edit-project");
+        act(&mut tour, "edit-project");
         opens(&mut tour, "project-name");
         reach(&mut tour, "project-form", "project-criteria");
         tour.click("project-criteria");
@@ -67,7 +67,6 @@ fn begins_and_ends_a_project() {
             tour.shot("reopen");
             tour.click("confirm");
         }
-        tour.wait("edit-project");
         act_then(&mut tour, "archive-project");
         agree(&mut tour);
         tour.wait_gone("confirm");
@@ -118,7 +117,7 @@ fn plans_the_work() {
             tour.shot("task");
             tour.click("confirm");
             tour.wait_gone("confirm");
-            tour.wait(&format!("item {title}"));
+            tour.wait(&format!("open {title}"));
             settle(&mut tour);
         }
         tour.click("create");
@@ -130,7 +129,7 @@ fn plans_the_work() {
         tour.shot("event");
         tour.click("confirm");
         tour.wait_gone("confirm");
-        tour.wait("item Look at the proof");
+        tour.wait("open Look at the proof");
         settle(&mut tour);
 
         tour.click("plan-overview");
@@ -161,7 +160,7 @@ fn plans_the_work() {
         tour.click("plan-overview");
         settle(&mut tour);
 
-        tour.click("item Print the text");
+        tour.click("open Print the text");
         settle(&mut tour);
         tour.click("task-history");
         settle(&mut tour);
