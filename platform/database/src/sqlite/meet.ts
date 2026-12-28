@@ -67,26 +67,29 @@ import {
   userPreferencesRow,
   userPreferencesUpdate,
   userPreferencesValues,
-  type ActionFollowupRow,
-  type AgendaRow,
-  type AgentActRow,
-  type AgentAppointmentRow,
-  type AttendeeAgentRow,
-  type AttendeeNotesRow,
-  type BreakoutRow,
-  type CallAnswerRow,
-  type CallInteractionSettingsRow,
-  type CallOpenQuestionRow,
-  type ExternalInviteRow,
-  type MeetingRow,
-  type MessageRow,
-  type MinutesPostRow,
-  type PollRow,
-  type PollVoteRow,
-  type QuestionRow,
-  type UserPreferencesRow,
 } from "../schema/meet.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  ActionFollowupRow,
+  AgendaRow,
+  AgentActRow,
+  AgentAppointmentRow,
+  AttendeeAgentRow,
+  AttendeeNotesRow,
+  BreakoutRow,
+  CallAnswerRow,
+  CallInteractionSettingsRow,
+  CallOpenQuestionRow,
+  ExternalInviteRow,
+  MeetingRow,
+  MessageRow,
+  MinutesPostRow,
+  PollRow,
+  PollVoteRow,
+  QuestionRow,
+  UserPreferencesRow,
+} from "../schema/meet.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const insert = `INSERT INTO meet_meetings (${meetingColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 

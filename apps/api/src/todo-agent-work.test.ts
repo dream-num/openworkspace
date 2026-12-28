@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { routes } from "@open-workspace/core/api";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(

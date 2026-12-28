@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { passwordPolicyKeys, signInRequirementKeys } from "@open-workspace/core/accounts";
-import { memberCsvImportCapability, type MemberCsvImportResult } from "@open-workspace/core/csv-import";
+import { memberCsvImportCapability } from "@open-workspace/core/csv-import";
+import type { MemberCsvImportResult } from "@open-workspace/core/csv-import";
 import type { Department } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
 import {
@@ -11,15 +13,16 @@ import {
   scimRoutes,
   scimSchemas,
   scimSettingKeys,
-  type ScimTokenCreated,
-  type ScimTokenListView,
 } from "@open-workspace/core/scim";
-import { securityPostureCapability, type SecurityPostureReport } from "@open-workspace/core/security-posture";
+import type { ScimTokenCreated, ScimTokenListView } from "@open-workspace/core/scim";
+import { securityPostureCapability } from "@open-workspace/core/security-posture";
+import type { SecurityPostureReport } from "@open-workspace/core/security-posture";
 import type { SharedAgents } from "@open-workspace/core/service-account";
 import { sessionSettingKeys } from "@open-workspace/core/session-control";
 import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP31 dual-database API & MCP verification suite (IDP-001 to IDP-006; IDP-AT-01 to IDP-AT-04):

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { createServer, type AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { createServer } from "node:net";
+import type { AddressInfo } from "node:net";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   MAIL_IMPORT_MAX_ARCHIVE_BYTES,

@@ -1,5 +1,6 @@
 export type { PrivateImportGrant } from "@open-workspace/core/mail-import";
-import { astring, imapSession, SignInRefused, type ImapSecret, type ImapServer } from "./providers/imap-client.ts";
+import { astring, imapSession, SignInRefused } from "./providers/imap-client.ts";
+import type { ImapSecret, ImapServer } from "./providers/imap-client.ts";
 
 export class ImportSourceError extends Error {
   readonly reason: "reconnect" | "source_unavailable" | "ambiguous";
@@ -14,7 +15,7 @@ export async function withImportIdentities<T>(
   server: ImapServer,
   user: string,
   secret: ImapSecret,
-  use: (
+  work: (
     read: (folder: string, uidValidity: number, uids: number[]) => Promise<Map<number, string>>,
     count: (folder: string) => Promise<number>,
   ) => Promise<T>,
@@ -31,7 +32,7 @@ export async function withImportIdentities<T>(
         : capabilities.includes("X-GM-EXT-1")
           ? "X-GM-MSGID"
           : undefined;
-    return await use(
+    return await work(
       async (folder, uidValidity, uids) => {
         if (!item) throw new ImportSourceError("ambiguous");
         const opened = await session.run("EXAMINE ", astring(folder));

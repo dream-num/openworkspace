@@ -4,18 +4,19 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import {
-  type BitemporalFact,
-  type ConflictListResult,
-  type ConflictResolveResult,
-  type FactHistoryResult,
-  type FactsListResult,
-  type KnowledgeAnswer,
-  type KnowledgeConflict,
-  type KnowledgeSearchPage,
+import type {
+  BitemporalFact,
+  ConflictListResult,
+  ConflictResolveResult,
+  FactHistoryResult,
+  FactsListResult,
+  KnowledgeAnswer,
+  KnowledgeConflict,
+  KnowledgeSearchPage,
 } from "@open-workspace/core/knowledge";
 import { getSimulatedCompany, SIMULATED_COMPANY } from "@open-workspace/core/simulated-company";
 import { openPostgres } from "@open-workspace/database/postgres/database";
@@ -23,7 +24,8 @@ import { workspaceMigrations } from "@open-workspace/database/schema";
 import { openDatabase } from "@open-workspace/database/sqlite/database";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP68 — Supplementary Requirement U: Bitemporal Knowledge (U.1 – U.8, ADR 0081).
@@ -106,7 +108,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const ada = await person("ada", "owner");
     const bob = await person("bob", "member");
     const carol = await person("carol", "member");
-    const dave = await person("dave", "member");
+    await person("dave", "member");
     await database.accounts.addAdministrator("ada@example.com", currentNow);
     await database.accounts.claimAdministrator("ada@example.com", "ada");
 
@@ -118,16 +120,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const res = await capability(id, input, actor);
       assert.equal(res.status, 200, `${id} failed (${res.status}): ${JSON.stringify(res.body)}`);
       return res.body as T;
-    };
-    const replaceCommitted = async (
-      ref: { workspace: string; type: string; id: string },
-      payload: Parameters<typeof database.knowledge.replace>[2],
-    ) => {
-      for (let attempt = 0; attempt < 20; attempt++) {
-        if (await database.knowledge.replace(ref, await database.knowledge.begin(ref), payload)) return;
-        await wait(50);
-      }
-      assert.fail(`replaceCommitted failed after retries for ${ref.id}`);
     };
 
     const mcpCall = async <T = Record<string, unknown>>(

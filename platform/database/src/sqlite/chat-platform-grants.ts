@@ -1,8 +1,11 @@
 import type { PlatformGrantRepository } from "@open-workspace/identity-server/chat-platform-grants-repository";
-import { platformGrantStatements, type PlatformGrantStore } from "../chat-platform-grants.ts";
+import { platformGrantStatements } from "../chat-platform-grants.ts";
+import type { PlatformGrantStore } from "../chat-platform-grants.ts";
 import { speakerKey } from "../chat-platform-links.ts";
-import { itemOf, type ItemRow } from "../sqlite/apps.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import { itemOf } from "../sqlite/apps.ts";
+import type { ItemRow } from "../sqlite/apps.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqlitePlatformGrants(database: SqliteDatabase): PlatformGrantRepository {
   const sql = platformGrantStatements(() => "?");

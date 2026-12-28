@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { menu, offerCapabilities, resource, SERVER, startEmpty } from "./support/workspace";
 

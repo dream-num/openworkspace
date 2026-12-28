@@ -6,14 +6,8 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Caller, NewFilePart, StoredFilePart } from "@open-workspace/server-core/documents";
-import {
-  FileError,
-  FileSource,
-  UniverFileService,
-  type FileRecord,
-  type IFileBlobStore,
-  type IFileDatabaseAdapter,
-} from "@univerjs-pro/collaboration-file-service";
+import { FileError, FileSource, UniverFileService } from "@univerjs-pro/collaboration-file-service";
+import type { FileRecord, IFileBlobStore, IFileDatabaseAdapter } from "@univerjs-pro/collaboration-file-service";
 import { pictureParts } from "./embedded-files.ts";
 import { EXPORT_READS, exportReadsGuarded, partsFileStore, UNIT_HINT } from "./embedded-parts.ts";
 import { forgetPicturesMoved, movePictures, MOVE_DONE } from "./pictures-move.ts";
@@ -165,7 +159,7 @@ function drive(options: { editors?: string[]; maxBytes?: number; full?: boolean 
     documents,
     blobs,
     copy(from: string, to: string) {
-      for (const [key, part] of [...parts])
+      for (const [key, part] of Array.from(parts))
         if (key.startsWith(`default/${from}/`)) parts.set(`default/${to}/${part.name}`, part);
     },
   };

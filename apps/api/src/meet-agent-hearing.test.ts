@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { CallSnapshot, JoinAnswer, ListeningState } from "@open-workspace/core/call";
 import type { Caption, SignalingLive } from "@open-workspace/core/call-agent";
@@ -9,13 +10,17 @@ import type { MeetingSummary, Transcript } from "@open-workspace/core/call-artif
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The hosting agent hears the room (MA2 step 4; docs/requirements-agent-host.md: HAT-29, HAT-30, HAT-32;
@@ -23,7 +28,6 @@ import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
  * media, call-voice, speech recognition and summary generation.
  */
 
-const SAID = "Remind the team about the review on Friday.";
 let speech: { port: number; url: string; close(): Promise<void> };
 let llm: { port: number; url: string; key: string; close(): Promise<void> };
 

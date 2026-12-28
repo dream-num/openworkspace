@@ -1,19 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  audienceStill,
-  audienceVerdictSchema,
-  readableByAll,
-  type Audience,
-  type AudiencePrincipal,
-} from "@open-workspace/core/audience";
+import { audienceStill, audienceVerdictSchema, readableByAll } from "@open-workspace/core/audience";
+import type { Audience, AudiencePrincipal } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Placement } from "@open-workspace/server-core/authorization";
-import { createAudiences, type AudienceLimits } from "./audiences.ts";
+import { createAudiences } from "./audiences.ts";
+import type { AudienceLimits } from "./audiences.ts";
 import { memoryAccess } from "./memory.ts";
 import { createAuthorization } from "./service.ts";
 

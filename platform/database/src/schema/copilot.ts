@@ -1,5 +1,12 @@
-import type { RunState, RunStep, RunTarget, RunTime, RunView } from "@open-workspace/copilot-contracts";
-import type { AgentFace, AgentPersona } from "@open-workspace/copilot-contracts";
+import type {
+  RunState,
+  RunStep,
+  RunTarget,
+  RunTime,
+  RunView,
+  AgentFace,
+  AgentPersona,
+} from "@open-workspace/copilot-contracts";
 import type {
   StoredActivity,
   StoredAgent,

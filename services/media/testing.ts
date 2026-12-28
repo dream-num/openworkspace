@@ -2,7 +2,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createSocket } from "node:dgram";
 import { createServer } from "node:net";
 import type { MediaRtpCapabilities, MediaRtpCodec, MediaRtpParameters } from "@open-workspace/core/media-service";
-import { EngineRefusal, type EngineProducer, type MediaEngine } from "./engine.ts";
+import { EngineRefusal } from "./engine.ts";
+import type { EngineProducer, MediaEngine } from "./engine.ts";
 
 /*
  * An engine that forwards nothing, for the registry's and the server's tests: it makes objects with ids, remembers
@@ -155,7 +156,7 @@ export function fakeEngine(workers = 1) {
     },
     /** A worker dies: every room is lost. */
     crash(reason = "worker_died") {
-      for (const tell of [...lost.values()]) tell(reason);
+      for (const tell of Array.from(lost.values())) tell(reason);
       lost.clear();
     },
     /** A peer ends its DTLS. */

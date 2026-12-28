@@ -1,5 +1,6 @@
 import { API } from "./api.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -133,6 +134,7 @@ const sampleView = (states: FirstDaySamples["state"][]): JsonSchema => ({
   additionalProperties: false,
   properties: { state: { enum: states }, ...sampleFields },
   if: { properties: { state: { enum: ["new", "withdrawn"] } } },
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { properties: { guide: false, checklist: false, checklistUpdates: false, setupAvailable: false } },
   dependencies: { checklistUpdates: ["checklist"], setupAvailable: ["checklistUpdates"] },
 });

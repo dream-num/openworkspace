@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type {
   PlatformDelivery,
   PlatformCredentials,
@@ -8,7 +9,8 @@ import type {
   PlatformResponse,
 } from "./chat-platform.ts";
 import type { EventDefinition } from "./event.ts";
-import { chatTargetSchema, targetAbilitiesSchema, type ChatTarget, type TargetAbilities } from "./recipient.ts";
+import { chatTargetSchema, targetAbilitiesSchema } from "./recipient.ts";
+import type { ChatTarget, TargetAbilities } from "./recipient.ts";
 
 /*
  * The connections an organization's administrators make to chat platforms, and the targets they reach (BRG-001 to

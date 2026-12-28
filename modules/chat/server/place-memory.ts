@@ -3,7 +3,8 @@ import { delegationInForce, namesAgent, personInPerson } from "@open-workspace/c
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { administers } from "@open-workspace/core/organization";
 import type { PlaceMemoryEntry } from "@open-workspace/core/place-memory";
-import { appointmentMark, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { PlaceMemoryAccess, PlaceMemoryPolicy } from "@open-workspace/server-core/place-memory";
 import type { ChatRepository } from "./repository.ts";
 import type { Chat } from "./service.ts";

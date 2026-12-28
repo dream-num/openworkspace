@@ -4,7 +4,6 @@ import {
   itemColumns,
   itemValues,
   itemOf,
-  type ItemRow,
   attemptsOf,
   clientOf,
   codeColumns,
@@ -15,14 +14,11 @@ import {
   ssoAppColumns,
   ssoAppOf,
   ssoAppQuery,
-  type SigningKeyRow,
-  type SsoAppRow,
   clientsInQuery,
   grantsInQuery,
   grantsOfEntry,
   grantsOfQuery,
   organizationGrantOf,
-  type OrganizationGrantRow,
   codeOf,
   grantOf,
   holderOf,
@@ -40,15 +36,22 @@ import {
   standingTrustsQuery,
   standingTrustsInQuery,
   endTrustsInStatement,
-  type TrustRow,
-  type AttemptsRow,
-  type ClientsInRow,
-  type GrantsOfRow,
-  type ServiceAccountRow,
-  type ServiceCredentialRow,
-  type TokenRow,
 } from "../sqlite/apps.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  ItemRow,
+  SigningKeyRow,
+  SsoAppRow,
+  OrganizationGrantRow,
+  TrustRow,
+  AttemptsRow,
+  ClientsInRow,
+  GrantsOfRow,
+  ServiceAccountRow,
+  ServiceCredentialRow,
+  TokenRow,
+} from "../sqlite/apps.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const grantColumns = "id, workspace_id, user_id, client_id, scopes, created_at, used_at, revoked_at";
 

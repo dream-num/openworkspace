@@ -7,16 +7,11 @@ import type { IBoardData } from "@univerjs-pro/boards";
 import type { UniverCommentService } from "@univerjs-pro/collaboration-comment-service";
 import { CollabError } from "@univerjs-pro/collaboration-service";
 import type { ISlideData } from "@univerjs-pro/slides";
-import {
-  CustomDecorationType,
-  type IBaseSnapshot,
-  type IDocumentBody,
-  type IDocumentData,
-  type IMutationInfo,
-  type IWorkbookData,
-} from "@univerjs/core";
+import { CustomDecorationType } from "@univerjs/core";
+import type { IBaseSnapshot, IDocumentBody, IDocumentData, IMutationInfo, IWorkbookData } from "@univerjs/core";
 import { DEFAULT_DOC_SUBUNIT_ID } from "@univerjs/docs-thread-comment";
-import { CommentSolvedStatus, type ICommentReaction as CommentReaction } from "@univerjs/protocol";
+import { CommentSolvedStatus } from "@univerjs/protocol";
+import type { ICommentReaction as CommentReaction } from "@univerjs/protocol";
 import {
   AddCommentMutation,
   DeleteCommentMutation,
@@ -156,7 +151,7 @@ function placeOf(
         const { body, range } = found;
         // Field markers, such as the ones around a mention, are not part of the quote.
         return {
-          quote: body.dataStream.slice(range.startOffset, range.endOffset).replace(/[\u0000-\u0009\u000b-\u001f]/g, ""),
+          quote: body.dataStream.slice(range.startOffset, range.endOffset).replace(/[^\n\x20-\uffff]/g, ""),
         };
       }
       return thread.ref ? { quote: thread.ref } : {};

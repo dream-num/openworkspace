@@ -4,7 +4,8 @@ import { openPostgres } from "./postgres/database.ts";
 import { postgresOffice } from "./postgres/office.ts";
 import { workspaceMigrations } from "./schema/index.ts";
 import { sqliteOffice } from "./sqlite/office.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 import { openTestDatabase } from "./testing/sqlite.ts";
 
 /* The Office module's store keeps the same contract in SQLite and PostgreSQL as in memory (G6). */

@@ -68,7 +68,7 @@ async function compile(path) {
   compiled.add(path);
   const destination = join(temp, "runtime", asJavaScript(relative(root, path)));
   await mkdir(dirname(destination), { recursive: true });
-  if (/\.json$/u.test(path)) {
+  if (path.endsWith(".json")) {
     await cp(path, destination);
     return;
   }

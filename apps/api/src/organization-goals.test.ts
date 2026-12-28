@@ -8,17 +8,23 @@ import type {
   FlowFunction,
   FlowRunView,
 } from "@open-workspace/automation-server/flows";
-import { CHAT_REPOSITORY, type ChatRepository } from "@open-workspace/chat-server/repository";
-import { firstFace, type AgentFace } from "@open-workspace/core/agent-face";
+import { CHAT_REPOSITORY } from "@open-workspace/chat-server/repository";
+import type { ChatRepository } from "@open-workspace/chat-server/repository";
+import { firstFace } from "@open-workspace/core/agent-face";
+import type { AgentFace } from "@open-workspace/core/agent-face";
 import { fileRef } from "@open-workspace/core/files";
 import type { KnowledgeAnswer, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { KNOWLEDGE_REPOSITORY, type KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
+import { KNOWLEDGE_REPOSITORY } from "@open-workspace/knowledge-server/repository";
+import type { KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
-import { DOCUMENTS, type Documents } from "@open-workspace/server-core/documents";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { DOCUMENTS } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, bearer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, bearer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(engine + ": an employee addresses one signed message to the organization agent for review", async (t) => {

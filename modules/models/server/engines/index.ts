@@ -1,10 +1,12 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { transcriptMarks, type PassageEvidence } from "@open-workspace/core/call-artifacts";
+import { transcriptMarks } from "@open-workspace/core/call-artifacts";
+import type { PassageEvidence } from "@open-workspace/core/call-artifacts";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import type { TranscriptResult } from "@open-workspace/server-core/models";
 import { experimental_streamTranscribe as streamTranscribe, transcribe } from "ai";
 import { geminiLiveTranscriber, qwenAsr, scribeRealtime } from "../catalog.ts";
-import { failureOf, ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { failureOf, ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import type { ModelEntry } from "../repository.ts";
 import { resampler, secondsOf, wavOf } from "./audio.ts";
 import { transcriptionSocket } from "./live-socket.ts";

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { MAX_RUN_SAMPLE_ROWS, type DataSyncStepSummary } from "@open-workspace/automation-contracts/data-sync";
+import { MAX_RUN_SAMPLE_ROWS } from "@open-workspace/automation-contracts/data-sync";
+import type { DataSyncStepSummary } from "@open-workspace/automation-contracts/data-sync";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { pageBudget, paging } from "@open-workspace/server-core/agent-access";
 import { textCost } from "@open-workspace/server-core/models";

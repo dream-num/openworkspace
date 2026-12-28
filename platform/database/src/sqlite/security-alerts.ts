@@ -4,8 +4,8 @@ import {
   securityAlertOf,
   securityAlertSummary,
   securityAlertValues,
-  type SecurityAlertRow,
 } from "../schema/security-alerts.ts";
+import type { SecurityAlertRow } from "../schema/security-alerts.ts";
 import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteSecurityAlerts(database: SqliteDatabase): SecurityAlertRepository {

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cell, SERVER, saved, downloadSnapshot, firstSheet, startEmpty } from "./support/workspace";
+import { SERVER, downloadSnapshot, firstSheet, startEmpty } from "./support/workspace";
 
 // What a program can do: the MCP endpoint and the tools of the modules.
 test.beforeEach(startEmpty);

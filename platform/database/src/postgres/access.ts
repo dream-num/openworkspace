@@ -8,13 +8,11 @@ import {
   protectedPlaceRow,
   settingRow,
   subjectColumns,
-  type GrantDbRow,
-  type PartDbRow,
-  type ProtectedPlaceDbRow,
-  type SettingDbRow,
 } from "../schema/access.ts";
+import type { GrantDbRow, PartDbRow, ProtectedPlaceDbRow, SettingDbRow } from "../schema/access.ts";
 import { credentialReads, primaryBatchLimit } from "./credential-reads.ts";
-import { repositoryOf, withTransactionReads, type PostgresDatabase, type Queryable } from "./database.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 import { readerRules } from "./reader-rules.ts";
 
 export function postgresAccess(database: PostgresDatabase): AccessRepository {

@@ -20,17 +20,20 @@ import {
   subscriptionValues,
   workLocationRow,
   workLocationValues,
-  type BuildingRow,
-  type BusinessCalendarRow,
-  type BusinessCalendarVersionRow,
-  type CalendarRow,
-  type EventRow,
-  type MailImportRow,
-  type ResourceRow,
-  type SubscriptionRow,
-  type WorkLocationRow,
 } from "../schema/calendar.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import type {
+  BuildingRow,
+  BusinessCalendarRow,
+  BusinessCalendarVersionRow,
+  CalendarRow,
+  EventRow,
+  MailImportRow,
+  ResourceRow,
+  SubscriptionRow,
+  WorkLocationRow,
+} from "../schema/calendar.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteCalendar(database: SqliteDatabase): CalendarRepository {
   const sql = (text: string) => database.prepare(text);
@@ -278,9 +281,10 @@ export function sqliteCalendar(database: SqliteDatabase): CalendarRepository {
         putEvent.run(...eventValues(entry));
         removeAttendees.run(entry.workspace, entry.id);
         // Invited to all of it or to one occurrence (G7): either way their invitations are found by the person.
-        for (const person of [
-          ...new Set([...entry.attendees, ...(entry.occurrences ?? []).flatMap((one) => one.attendees)]),
-        ])
+        for (const person of new Set([
+          ...entry.attendees,
+          ...(entry.occurrences ?? []).flatMap((one) => one.attendees),
+        ]))
           addAttendee.run(entry.workspace, entry.id, person);
         removeEventResources.run(entry.workspace, entry.id);
         for (const booking of entry.resources ?? [])

@@ -1,4 +1,5 @@
-import { execFile, type ChildProcess } from "node:child_process";
+import { execFile } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import type { PictureRefusal } from "@open-workspace/media-contracts/pictures";
 

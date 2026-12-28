@@ -1,14 +1,15 @@
-import {
-  contactBook,
-  type ArchivedContact,
-  type Contact,
-  type ContactLabel,
-  type ContactsRepository,
-  type OtherContactSource,
-  type SharedExternalContact,
-  type StoredOtherContact,
+import { contactBook } from "@open-workspace/contacts-server/repository";
+import type {
+  ArchivedContact,
+  Contact,
+  ContactLabel,
+  ContactsRepository,
+  OtherContactSource,
+  SharedExternalContact,
+  StoredOtherContact,
 } from "@open-workspace/contacts-server/repository";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 function mapOther(row: {
   id: string;

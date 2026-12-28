@@ -2,11 +2,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { IndexingProgress, IndexingTarget } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
-import {
-  grantedAdminPrivilege,
-  stripAdminPrivilege,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { grantedAdminPrivilege, stripAdminPrivilege } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { IndexedSource, IndexingControls } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Tasks } from "@open-workspace/server-core/tasks";

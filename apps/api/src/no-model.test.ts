@@ -7,10 +7,12 @@ import type { CatalogEntry } from "@open-workspace/core/capability";
 import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Work without a model (AP7, AGP-072), through HTTP and MCP on SQLite and PostgreSQL. AGP-AT-01: a deployment of one

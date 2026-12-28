@@ -3,7 +3,8 @@
 import { spawn } from "node:child_process";
 import { channel } from "node:diagnostics_channel";
 import { once } from "node:events";
-import { IncomingMessage, type IncomingHttpHeaders } from "node:http";
+import { IncomingMessage } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import { Socket } from "node:net";
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";

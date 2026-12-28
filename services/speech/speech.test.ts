@@ -5,13 +5,16 @@ import { once } from "node:events";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test, { type TestContext } from "node:test";
+import test from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { promisify } from "node:util";
 import { labelPassages, speakerChanges } from "./diarization.ts";
-import { model, whisper, type Recognize, type SpeechSegment } from "./recognizer.ts";
+import { model, whisper } from "./recognizer.ts";
+import type { Recognize, SpeechSegment } from "./recognizer.ts";
 import { serveSpeech } from "./server.ts";
-import { localVoice, pronounce, voiceModel, type Synthesize } from "./synthesis.ts";
+import { localVoice, pronounce, voiceModel } from "./synthesis.ts";
+import type { Synthesize } from "./synthesis.ts";
 
 async function setup(t: TestContext, recognize: Recognize, installedModel = model, synthesize?: Synthesize) {
   const key = randomBytes(32).toString("hex");

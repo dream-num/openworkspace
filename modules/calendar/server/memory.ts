@@ -1,19 +1,19 @@
 import { scheduleProjectId } from "@open-workspace/core/projects";
-import {
-  inviteesOf,
-  type AppointmentScheduleRecord,
-  type BuildingRecord,
-  type BusinessCalendarRecord,
-  type BusinessCalendarVersion,
-  type CalendarRecord,
-  type CalendarRepository,
-  type CalendarSubscriptionRecord,
-  type EventRecord,
-  type EventReminder,
-  type GuestAppointmentRecord,
-  type MailImportRecord,
-  type ResourceRecord,
-  type WorkLocationRecord,
+import { inviteesOf } from "./repository.ts";
+import type {
+  AppointmentScheduleRecord,
+  BuildingRecord,
+  BusinessCalendarRecord,
+  BusinessCalendarVersion,
+  CalendarRecord,
+  CalendarRepository,
+  CalendarSubscriptionRecord,
+  EventRecord,
+  EventReminder,
+  GuestAppointmentRecord,
+  MailImportRecord,
+  ResourceRecord,
+  WorkLocationRecord,
 } from "./repository.ts";
 
 /* Calendars, events and business calendars in memory: the repository's second implementation, for tests. */

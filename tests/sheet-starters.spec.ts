@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { IWorksheetData } from "@univerjs/core";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { downloadSnapshot, openProduct, resource, saved, startEmpty } from "./support/workspace";

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { startDurable } from "@open-workspace/automation-server/durable";
 import {
   createTimeService,
@@ -11,12 +12,11 @@ import {
   fixedClock,
   flowDslVersion,
   flowEvents,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
 } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import type { DocumentFlow } from "@open-workspace/automation-server/repository";
-import { startRunner, type EngineStep } from "@open-workspace/automation-server/runner";
+import { startRunner } from "@open-workspace/automation-server/runner";
+import type { EngineStep } from "@open-workspace/automation-server/runner";
 import { startSchedules } from "@open-workspace/automation-server/schedule";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { openWorkspaceDatabase } from "@open-workspace/database/open";
@@ -26,7 +26,8 @@ import { createRegistry } from "@open-workspace/server-core/capabilities";
 import { createEvents } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { createTasks } from "@open-workspace/server-core/tasks";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Durable runs (F3; EVT-04, FLW-030 to FLW-032), on SQLite and on PostgreSQL. Through the server as it is put
@@ -206,7 +207,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
   });
 
   test(`${engine}: EVT-04 a run waits for a person's approval, named by the flow, and branches on the first answer, over HTTP and MCP`, async (context) => {
-    const { ok, done, tool, capability, app, hedy, ada, bob, run, settled, events } = await workspace(context, engine);
+    const { ok, done, tool, capability, app, hedy, ada, bob, settled, events } = await workspace(context, engine);
     const assistant = await app("Ada's assistant", ada);
     const bobs = await app("Bob's assistant", bob);
     // The step is in the catalog of steps, as every step is.

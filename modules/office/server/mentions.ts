@@ -1,13 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  MOST_MENTION_DELAY_SECONDS,
-  mentionCreatedEvent,
-  mentionRemovedEvent,
-  type MentionCreated,
-  type MentionRef,
-  type MentionRemoved,
-} from "@open-workspace/core/mention";
+import { MOST_MENTION_DELAY_SECONDS, mentionCreatedEvent, mentionRemovedEvent } from "@open-workspace/core/mention";
+import type { MentionCreated, MentionRef, MentionRemoved } from "@open-workspace/core/mention";
 import {
   OFFICE_MENTION_BODY,
   OFFICE_MENTION_FIELD,
@@ -17,10 +11,8 @@ import {
   isOfficeMentionId,
   officeMentionAnchor,
   officeMentionPerson,
-  type OfficeMention,
-  type OfficeMentionAnchor,
-  type OfficeMentionPlace,
 } from "@open-workspace/core/office-mention";
+import type { OfficeMention, OfficeMentionAnchor, OfficeMentionPlace } from "@open-workspace/core/office-mention";
 import { GET_LIMIT, peopleCapabilities } from "@open-workspace/core/people";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -28,14 +20,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { IBoardData, IBoardPageElement } from "@univerjs-pro/boards";
 import { RevertRevisionMutation } from "@univerjs-pro/collaboration";
 import type { ISlideData } from "@univerjs-pro/slides";
-import {
-  CustomRangeType,
-  type ICellData,
-  type IDocumentBody,
-  type IDocumentData,
-  type IMutationInfo,
-  type IWorkbookData,
-} from "@univerjs/core";
+import { CustomRangeType } from "@univerjs/core";
+import type { ICellData, IDocumentBody, IDocumentData, IMutationInfo, IWorkbookData } from "@univerjs/core";
 import { visibleBoardPages } from "./knowledge-comments.ts";
 
 /*
@@ -101,7 +87,7 @@ export interface FoundMention extends Omit<FoundField, "mentionId"> {
 export const shownName = (text: string, start: number, end: number) =>
   text
     .slice(start, end + 1)
-    .replace(/[\u0000-\u001f]/g, "")
+    .replace(/[^\x20-\uffff]/g, "")
     .slice(0, 300)
     .replace(/\p{Surrogate}/gu, "");
 
@@ -497,7 +483,8 @@ export function formulaMentionProblem(
     // A changeset as submitted carries each mutation's parameters as JSON; one made here carries them as they are.
     let params = mutation.params;
     if (typeof mutation.data === "string") {
-      if (!/\\u001[ef]|[\u001e\u001f]/.test(mutation.data)) continue;
+      if (!/\\u001[ef]/.test(mutation.data) && !mutation.data.includes("\u001e") && !mutation.data.includes("\u001f"))
+        continue;
       try {
         params = JSON.parse(mutation.data);
       } catch {
@@ -516,7 +503,7 @@ export function formulaMentionProblem(
 function formulaWithField(value: unknown, depth: number): boolean {
   if (depth > 12 || value === null || typeof value !== "object") return false;
   const cell = value as { f?: unknown };
-  if (typeof cell.f === "string" && /[\u001e\u001f]/.test(cell.f)) return true;
+  if (typeof cell.f === "string" && (cell.f.includes("\u001e") || cell.f.includes("\u001f"))) return true;
   for (const part of Array.isArray(value) ? value : Object.values(value))
     if (formulaWithField(part, depth + 1)) return true;
   return false;

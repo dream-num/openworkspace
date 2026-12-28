@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { text } from "node:stream/consumers";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { localBlobStores, openBlobStores } from "@open-workspace/connector-storage";
 import type { ClusterView, EnableReport, NodeView } from "@open-workspace/core/cluster";
@@ -21,7 +22,8 @@ import { FileSource, UniverFileService } from "@univerjs-pro/collaboration-file-
 import { joinCluster, runCluster } from "./cluster-cli.ts";
 import { checkTarget, enablePending, objectsEnvironment, pendingPath, targetEnvironment } from "./enable.ts";
 import { installed, version } from "./server.ts";
-import { accountsServer, PAGE, suiteDirectories, type Headers } from "./testing.ts";
+import { accountsServer, PAGE, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * `cluster enable` (N2 with N0 and N1; docs/design/cluster.md, section 2): a one-machine installation on SQLite and its

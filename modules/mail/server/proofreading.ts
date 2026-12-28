@@ -1,6 +1,7 @@
 import type { LocaleTag } from "@open-workspace/core/localization";
 import { intlTextProvider } from "@open-workspace/intl/text";
-import { MAIL_PROOFREAD_BODY_LIMIT, type MailCorrection } from "@open-workspace/mail-contracts";
+import { MAIL_PROOFREAD_BODY_LIMIT } from "@open-workspace/mail-contracts";
+import type { MailCorrection } from "@open-workspace/mail-contracts";
 import { preservesFigures } from "@open-workspace/server-core/models";
 
 export const correctionSchema = {

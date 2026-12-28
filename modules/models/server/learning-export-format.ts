@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import {
-  trlPreferenceToOpenAiDpo,
-  type LearningExportFormat,
-  type LearningRelease,
-  type LearningReleaseSample,
-  type OpenAiDpoSample,
-  type TrlConversationalSample,
-  type TrlPreferenceSample,
+import { trlPreferenceToOpenAiDpo } from "@open-workspace/core/learning";
+import type {
+  LearningExportFormat,
+  LearningRelease,
+  LearningReleaseSample,
+  OpenAiDpoSample,
+  TrlConversationalSample,
+  TrlPreferenceSample,
 } from "@open-workspace/core/learning";
 
 /*

@@ -15,6 +15,7 @@ const suites = { unit: "unit", "e2e-shard": "browser" };
 /** The lines of a job's log: when each was written, and its text without colors. */
 function lines(log) {
   return log.split("\n").flatMap((line) => {
+    // oxlint-disable-next-line no-control-regex -- CI logs include ANSI color escape sequences.
     const match = /^\uFEFF?(\d{4}-\d\d-\d\dT[\d:.]+Z) (.*)$/.exec(line.replaceAll(/\u001B\[[\d;]*m/g, "").trimEnd());
     return match ? [{ at: Date.parse(match[1]), text: match[2] }] : [];
   });

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { JoinAnswer, ListeningState } from "@open-workspace/core/call";
 import type { Caption, SignalingLive } from "@open-workspace/core/call-agent";
@@ -10,20 +11,20 @@ import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import {
-  CALL_AGENTS,
-  CALL_VOICE_SESSIONS,
-  type CallAgents,
-  type CallVoiceSessions,
-} from "@open-workspace/server-core/call-agents";
-import { CALL_EXITS, type CallExits } from "@open-workspace/server-core/call-exits";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CALL_AGENTS, CALL_VOICE_SESSIONS } from "@open-workspace/server-core/call-agents";
+import type { CallAgents, CallVoiceSessions } from "@open-workspace/server-core/call-agents";
+import { CALL_EXITS } from "@open-workspace/server-core/call-exits";
+import type { CallExits } from "@open-workspace/server-core/call-exits";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { acceptWebSocket } from "@open-workspace/server-core/websocket";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Hosting agent speech, barge-in, turn-taking, voice/language, audience safety and metrics (MA3;

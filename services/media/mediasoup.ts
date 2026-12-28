@@ -1,16 +1,16 @@
 import * as mediasoup from "mediasoup";
 import type { types } from "mediasoup";
 import { watchPrimary } from "./camera-layers.ts";
-import {
-  EngineRefusal,
-  type EngineConsumer,
-  type EngineEntry,
-  type EngineExit,
-  type EngineProducer,
-  type EnginePipe,
-  type EngineRoom,
-  type EngineTransport,
-  type MediaEngine,
+import { EngineRefusal } from "./engine.ts";
+import type {
+  EngineConsumer,
+  EngineEntry,
+  EngineExit,
+  EngineProducer,
+  EnginePipe,
+  EngineRoom,
+  EngineTransport,
+  MediaEngine,
 } from "./engine.ts";
 
 /*
@@ -107,7 +107,7 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
       pool.push(entry);
       worker.on("died", (error) => {
         options.log?.(`A media worker died: ${error.message}`);
-        for (const tell of [...entry.lost]) tell("worker_died");
+        for (const tell of Array.from(entry.lost)) tell("worker_died");
         entry.lost.clear();
       });
       if (!Array.isArray(options.ports))

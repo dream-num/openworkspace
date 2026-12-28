@@ -1,12 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { officeCommentMentionProperties } from "@open-workspace/core/office-mention";
-import {
-  createParagraphId,
-  createSectionId,
-  CustomRangeType,
-  type ICustomRange,
-  type IDocumentBody,
-} from "@univerjs/core";
+import { createParagraphId, createSectionId, CustomRangeType } from "@univerjs/core";
+import type { ICustomRange, IDocumentBody } from "@univerjs/core";
 import { commentMentionRanges } from "../comment-mentions.ts";
 import { ToolInputError } from "./define.ts";
 
@@ -108,6 +103,6 @@ export function readComment(body: IDocumentBody, names: ReadonlyMap<string, stri
   return stream
     .replace(/\r?\n$/, "")
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0009\u000b-\u001f]/g, "")
+    .replace(/[^\n\x20-\uffff]/g, "")
     .replace(/\n+$/, "");
 }

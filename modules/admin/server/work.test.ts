@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { memoryAudit, type AuditRecord } from "@open-workspace/server-core/audit";
+import { memoryAudit } from "@open-workspace/server-core/audit";
+import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { auditCsv, workCapabilities } from "./work.ts";
 
 /* The audit that answers (ENT-015): filtered by a period, a person, a file and a kind, and exported as CSV or JSON. */

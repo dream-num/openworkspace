@@ -17,18 +17,20 @@ import {
   fileSharingPolicies,
   thirdPartyAppsPolicies,
   messageTakeBackModes,
-  type ChatPolicyView,
-  type EphemeralPolicy,
-  type ExternalPolicy,
-  type FileSharingPolicy,
-  type HistoryDefault,
-  type HistoryMode,
-  type HistoryPolicy,
-  type HistoryToggleRole,
-  type MessageEditDeletePolicy,
-  type MessageTakeBackMode,
-  type TakeBackPolicy,
-  type ThirdPartyAppsPolicy,
+} from "@open-workspace/chat-contracts";
+import type {
+  ChatPolicyView,
+  EphemeralPolicy,
+  ExternalPolicy,
+  FileSharingPolicy,
+  HistoryDefault,
+  HistoryMode,
+  HistoryPolicy,
+  HistoryToggleRole,
+  MessageEditDeletePolicy,
+  MessageTakeBackMode,
+  TakeBackPolicy,
+  ThirdPartyAppsPolicy,
 } from "@open-workspace/chat-contracts";
 import type { Role } from "@open-workspace/core/access";
 import type { ConfigValue } from "@open-workspace/core/configuration";

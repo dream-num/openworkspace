@@ -11,9 +11,11 @@ import { space, testCredentials } from "../../../connectors/google-chat/fixtures
 import { startTestPostgres } from "../../../platform/database/src/testing/postgres.ts";
 import { startGateway } from "../../../platform/server-core/src/cluster/gateway.ts";
 import { issueCertificate, makeAuthority, makeNodeKeys } from "../../../platform/server-core/src/cluster/x509.ts";
-import { EVENTS, type Events } from "../../../platform/server-core/src/events/bus.ts";
+import { EVENTS } from "../../../platform/server-core/src/events/bus.ts";
+import type { Events } from "../../../platform/server-core/src/events/bus.ts";
 import type { ServerModule } from "../../../platform/server-core/src/module.ts";
-import { TASKS, type Tasks } from "../../../platform/server-core/src/tasks/queue.ts";
+import { TASKS } from "../../../platform/server-core/src/tasks/queue.ts";
+import type { Tasks } from "../../../platform/server-core/src/tasks/queue.ts";
 
 // Run with the built client, Chromium and the existing Matrix and Google DI fixtures.
 for (const engine of ["sqlite", "postgres"] as const) {

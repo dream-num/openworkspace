@@ -4,15 +4,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { test, type TestContext } from "node:test";
-import {
-  INCOMING_WEBHOOK_STARTER_KEY,
-  flowDslVersion,
-  type FlowDocument,
-  type FlowView,
-  type IncomingWebhookWithSecret,
-} from "@open-workspace/automation-server/flows";
-import { API, type Session } from "@open-workspace/core/api";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { INCOMING_WEBHOOK_STARTER_KEY, flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowView, IncomingWebhookWithSecret } from "@open-workspace/automation-server/flows";
+import { API } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import type {
   Ocel2Log,
@@ -25,7 +22,8 @@ import { SECRET_PREFIX } from "@open-workspace/core/subscription";
 import { parseTraceparent } from "@open-workspace/core/trace-propagation";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP80 — Process Standards at the Edges & Secretary Process Context
@@ -150,7 +148,7 @@ for (const engine of engines) {
       ((await harness.call("GET", `${API}/session`, undefined, headers)).body as Session).principal!.user.id;
     const adaId = await getUserId(ada);
     const graceId = await getUserId(grace);
-    const bobId = await getUserId(bob);
+    await getUserId(bob);
 
     const graceMcp = (await harness.app("Grace BP80 MCP", grace, "read write")).headers;
     const bobMcp = (await harness.app("Bob BP80 MCP", bob, "read write")).headers;

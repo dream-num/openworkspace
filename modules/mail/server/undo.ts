@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { MAIL_UNDO_MS, type HeldSend, type SendOutcome } from "@open-workspace/mail-contracts";
+import { MAIL_UNDO_MS } from "@open-workspace/mail-contracts";
+import type { HeldSend, SendOutcome } from "@open-workspace/mail-contracts";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Sealer } from "@open-workspace/server-core/config/sealer";
 import type { Events } from "@open-workspace/server-core/events";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { MailHold, MailRepository } from "./repository.ts";
 
 export type SendCapability = "mail.message.send" | "mail.message.reply" | "mail.message.forward" | "mail.draft.send";

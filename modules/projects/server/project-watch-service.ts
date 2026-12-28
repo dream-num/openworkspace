@@ -1,16 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   PROJECT_EVENTS,
   GOAL_WATCH_KINDS,
   GOAL_WATCH_STATUSES,
-  type GoalWatch,
-  type GoalWatchKind,
-  type GoalWatchStatus,
-  type ProjectRecord,
   PROJECT_RESOURCE_TYPE,
 } from "@open-workspace/core/projects";
+import type { GoalWatch, GoalWatchKind, GoalWatchStatus, ProjectRecord } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages } from "@open-workspace/server-core/localization";
@@ -20,7 +18,8 @@ import type { Tasks } from "@open-workspace/server-core/tasks";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type { GoalAdvisorService } from "./project-advisor-service.ts";
-import { materializeGoalWatch, type ProjectsRepository, type StoredGoalWatch } from "./project-repository.ts";
+import { materializeGoalWatch } from "./project-repository.ts";
+import type { ProjectsRepository, StoredGoalWatch } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
 
 const watchMessages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));

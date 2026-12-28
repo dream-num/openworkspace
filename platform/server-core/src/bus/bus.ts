@@ -156,7 +156,7 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
       async publish(channel, message) {
         if (state() === "down") return false;
         // Delivered after the publisher goes on, as over a network.
-        for (const handler of [...(handlers.get(channel) ?? [])]) {
+        for (const handler of Array.from(handlers.get(channel) ?? [])) {
           setImmediate(() => {
             if (down !== undefined) return;
             try {
@@ -242,7 +242,7 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
       if (down === undefined) return;
       const since = down;
       down = undefined;
-      for (const listener of [...resumeListeners]) {
+      for (const listener of Array.from(resumeListeners)) {
         try {
           listener(since);
         } catch {

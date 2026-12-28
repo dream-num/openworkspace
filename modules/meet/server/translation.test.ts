@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Caption } from "@open-workspace/core/call-agent";
-import { LIVE_INTERPRETATION_USE, type CallAgents } from "@open-workspace/server-core/call-agents";
+import { LIVE_INTERPRETATION_USE } from "@open-workspace/server-core/call-agents";
+import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { ModelService, SpeakInput } from "@open-workspace/server-core/models";
 import type { TextTranslator } from "@open-workspace/server-core/translation";

@@ -12,14 +12,17 @@ import {
   aiOutputRegistryValues,
   chatPlatformOutputLinkFromRow,
   chatPlatformOutputLinkValues,
-  type AiFeedbackRequestPromptRow,
-  type AiFeedbackRequestRow,
-  type AiFeedbackRow,
-  type AiFeedbackUserPrefsRow,
-  type AiOutputRegistryRow,
-  type ChatPlatformOutputLinkRow,
 } from "../schema/ai-feedback.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  AiFeedbackRequestPromptRow,
+  AiFeedbackRequestRow,
+  AiFeedbackRow,
+  AiFeedbackUserPrefsRow,
+  AiOutputRegistryRow,
+  ChatPlatformOutputLinkRow,
+} from "../schema/ai-feedback.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const marks = (n: number) => Array(n).fill("?").join(", ");
 

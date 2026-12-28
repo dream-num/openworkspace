@@ -2,12 +2,10 @@ import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, memberWelcomeSettings, type MemberWelcomeView } from "@open-workspace/core/organization";
-import {
-  skillCapabilities,
-  skillWelcomeDepartmentSetting,
-  type WelcomeSkillDepartmentMap,
-} from "@open-workspace/core/skills";
+import { administers, memberWelcomeSettings } from "@open-workspace/core/organization";
+import type { MemberWelcomeView } from "@open-workspace/core/organization";
+import { skillCapabilities, skillWelcomeDepartmentSetting } from "@open-workspace/core/skills";
+import type { WelcomeSkillDepartmentMap } from "@open-workspace/core/skills";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";

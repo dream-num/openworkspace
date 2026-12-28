@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
@@ -607,7 +608,9 @@ test("FAT-07: a Decide step's answer and its reason show in the run, and the pat
               {
                 checkIfCondition: {
                   switch: [
+                    // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                     { checkIfYes: { when: "${ $context.decide.decision == true }", then: "checkIfYes" } },
+                    // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                     { checkIfNo: { then: "checkIfNo" } },
                   ],
                 },
@@ -623,6 +626,7 @@ test("FAT-07: a Decide step's answer and its reason show in the run, and the pat
                       },
                     },
                   ],
+                  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                   then: "exit",
                   metadata: { label: "A complaint" },
                 },

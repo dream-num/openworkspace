@@ -1,4 +1,5 @@
-import { resolvePinnedAnchor, type AnchorResolutionResult, type PinnedAnchor } from "@open-workspace/core/anchors";
+import { resolvePinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { PassageAnchor, SourcePassage } from "@open-workspace/core/knowledge";
 import { DECISION_CAPABILITIES, DECISION_EVENTS } from "@open-workspace/core/project-records";
@@ -7,7 +8,8 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";
 import { needsProductGrant, productResources } from "@open-workspace/server-core/knowledge-query";
 import type { DecisionRightsPort } from "@open-workspace/server-core/projects";
-import { materializeOptions, type ProjectRecordsRepository, type StoredDecision } from "./repository.ts";
+import { materializeOptions } from "./repository.ts";
+import type { ProjectRecordsRepository, StoredDecision } from "./repository.ts";
 
 /*
  * Canonical `decision` PassageAnchor Producer & Live-Rights Anchor Resolver (BP89; Z.17 E.8, E.9):

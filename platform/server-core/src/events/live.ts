@@ -3,16 +3,12 @@ import { channel } from "node:diagnostics_channel";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import type { Principal } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
-import { eventForActor, type EventDefinition, type EventEnvelope } from "@open-workspace/core/event";
-import {
-  LIVE_LIMITS,
-  LIVE_PING_SECONDS,
-  readLiveClientMessage,
-  typeMatches,
-  type LiveFocus,
-  type LiveServerMessage,
-} from "@open-workspace/core/live";
+import { isWorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import { eventForActor } from "@open-workspace/core/event";
+import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event";
+import { LIVE_LIMITS, LIVE_PING_SECONDS, readLiveClientMessage, typeMatches } from "@open-workspace/core/live";
+import type { LiveFocus, LiveServerMessage } from "@open-workspace/core/live";
 import { administers } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "../authorization.ts";
@@ -21,7 +17,8 @@ import { MAX_LIVE_EGRESS_MS } from "../cluster/live-egress.ts";
 import { checkingLiveCredentials } from "../identity.ts";
 import { NO_ORGANIZATION } from "../module.ts";
 import type { LiveView, ReplayAudience } from "./bus.ts";
-import { createLiveRouter, localCandidates, type LocalBinding } from "./live-router.ts";
+import { createLiveRouter, localCandidates } from "./live-router.ts";
+import type { LocalBinding } from "./live-router.ts";
 
 /*
  * The live channel's connections (K2; platform/core/src/live.ts): what each subscribed to, which events each may be
@@ -1148,7 +1145,7 @@ export function createLiveHub(options: {
         before = page[page.length - 1].id;
       }
       if (missed.length > maxReplay) {
-        for (const connection of [...connections]) {
+        for (const connection of Array.from(connections)) {
           if (connection.workspace === workspace)
             send(connection, {
               type: "reset",
@@ -1399,7 +1396,7 @@ export function createLiveHub(options: {
     },
     size: () => connections.size,
     close() {
-      for (const connection of [...connections]) close(connection, undefined, CLOSE.goingAway);
+      for (const connection of Array.from(connections)) close(connection, undefined, CLOSE.goingAway);
     },
   };
 }

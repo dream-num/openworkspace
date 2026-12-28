@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { NotificationPage } from "@open-workspace/core/notification";
 import type { OfficeMentions } from "@open-workspace/core/office-mention";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { UniverCommentService } from "@univerjs-pro/collaboration-comment-service";
 import type { IDocumentBody } from "@univerjs/core";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Mentions in the comments of Office documents (MN3, decision 0094, points 1, 5 and 6), through the server as it is put

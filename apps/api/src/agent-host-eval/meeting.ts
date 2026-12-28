@@ -4,31 +4,23 @@ import { setTimeout as wait } from "node:timers/promises";
 import { createTimeService } from "@open-workspace/automation-server/flows";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
-import {
-  ownShareMs,
-  type CallAgentStage,
-  type CallAnswerView,
-  type Caption,
-  type SignalingLive,
-} from "@open-workspace/core/call-agent";
+import { ownShareMs } from "@open-workspace/core/call-agent";
+import type { CallAgentStage, CallAnswerView, Caption, SignalingLive } from "@open-workspace/core/call-agent";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import type { Instant } from "@open-workspace/core/localization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CALL_VOICE_SESSIONS } from "@open-workspace/server-core/call-agents";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { callVoiceStandIn } from "../call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "../rtc-media.testing.ts";
 import { installed } from "../server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "../testing.ts";
-import {
-  createEvalScope,
-  scoreMeeting,
-  type EvalDatabase,
-  type MeetingEvaluation,
-  type MeetingRawMetrics,
-} from "./scoring.ts";
+import { accountsServer, turnOnWithDefaults } from "../testing.ts";
+import type { Headers } from "../testing.ts";
+import { createEvalScope, scoreMeeting } from "./scoring.ts";
+import type { EvalDatabase, MeetingEvaluation, MeetingRawMetrics } from "./scoring.ts";
 
 /*
  * AX7 Scripted Meeting Evaluation Harness (AGH-040, AGH-041, AGH-042; HAT-20, HAT-21).

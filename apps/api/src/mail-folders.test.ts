@@ -3,17 +3,23 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * E2's second part through the server's ways in, on both databases, over HTTP and MCP: drafts kept in the mailbox's

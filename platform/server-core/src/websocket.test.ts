@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
-import { createServer, type Server } from "node:http";
-import { connect, type AddressInfo, type Socket } from "node:net";
-import { test, type TestContext } from "node:test";
-import { acceptWebSocket, closeCodes, type WebSocketConnection } from "./websocket.ts";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
+import { connect } from "node:net";
+import type { AddressInfo, Socket } from "node:net";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { acceptWebSocket, closeCodes } from "./websocket.ts";
+import type { WebSocketConnection } from "./websocket.ts";
 
 /* The server's side of a WebSocket (websocket.ts), against Node's own client and against frames written by hand. */
 

@@ -1,5 +1,7 @@
-import { examples, validateAvatar, type AvatarDefinition } from "open-bot-avatar";
-import { agentShapes, type AgentShape } from "./agent.ts";
+import { examples, validateAvatar } from "open-bot-avatar";
+import type { AvatarDefinition } from "open-bot-avatar";
+import { agentShapes } from "./agent.ts";
+import type { AgentShape } from "./agent.ts";
 import { gallery } from "./gallery.ts";
 
 /*

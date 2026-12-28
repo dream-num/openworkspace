@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import {
   createTimeService,
   epochMilliseconds,
@@ -11,10 +12,8 @@ import {
   flowEvents,
   intlZoneRules,
   withZoneChange,
-  type FlowDocument,
-  type FlowScheduleSettings,
-  type ZoneRules,
 } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowScheduleSettings, ZoneRules } from "@open-workspace/automation-server/flows";
 import type { DocumentFlow } from "@open-workspace/automation-server/repository";
 import { startRunner } from "@open-workspace/automation-server/runner";
 import { FIRE, startSchedules } from "@open-workspace/automation-server/schedule";

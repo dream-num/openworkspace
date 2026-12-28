@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { TaskView } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(`${engine}: an authorized translation task creates one independent Office copy with the selected model and organization glossary (AI-07)`, async (context) => {
@@ -142,7 +144,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       gate.closeAllConnections();
       gate.close();
     });
-    const gatePort = (gate.address() as import("node:net").AddressInfo).port;
+    const gatePort = (gate.address() as AddressInfo).port;
     const slow = await http("models.connection.create", {
       preset: "deepl",
       address: "http://127.0.0.1:" + gatePort + "/v2",

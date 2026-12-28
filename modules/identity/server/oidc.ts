@@ -1,3 +1,4 @@
+import type { JsonWebKey } from "node:crypto";
 import * as client from "openid-client";
 import type { SignInProvider } from "./provider.ts";
 
@@ -55,7 +56,7 @@ export function oidcProvider({ issuer, clientId, clientSecret, name }: OidcSetti
 
   // The keys the provider signs logout tokens with, read from its JWKS address and kept ten minutes, as its own
   // published caching usually allows. A token signed by a key not among them makes them be read again.
-  let published: { keys: import("node:crypto").JsonWebKey[]; at: number } | undefined;
+  let published: { keys: JsonWebKey[]; at: number } | undefined;
   async function keys(fresh: boolean) {
     if (!fresh && published && Date.now() - published.at < 10 * 60 * 1000) return published.keys;
     const address = (await configuration()).serverMetadata().jwks_uri;

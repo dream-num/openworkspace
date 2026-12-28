@@ -11,7 +11,8 @@ import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
-import { BRAND_AREA, BRAND_IMAGES, brandService, imageFacts, type Brand, type BrandSettings } from "./brand.ts";
+import { BRAND_AREA, BRAND_IMAGES, brandService, imageFacts } from "./brand.ts";
+import type { Brand, BrandSettings } from "./brand.ts";
 import { adminCapabilities } from "./index.ts";
 
 /** A picture made here, of one invented color: a real PNG, so that what is kept is what a browser would draw. */

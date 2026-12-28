@@ -7,7 +7,8 @@ import { frontmatterOf, serverSkills } from "@open-workspace/server-core/server-
 import { createResultStore, resultCapabilities, RESULT_LIMIT } from "./results.ts";
 import { loadInstructions, mcpSkills, skillCapabilities, skillEntry } from "./skills.ts";
 import { inputSchemaOf, refusalOf } from "./tools.ts";
-import { chosenToolsets, listedIn, toolsetsOf, UnknownToolset } from "./toolsets.ts";
+import type { UnknownToolset } from "./toolsets.ts";
+import { chosenToolsets, listedIn, toolsetsOf } from "./toolsets.ts";
 
 /* What agents get from the endpoint (X7): toolsets, skills, refusals they can act on, and answers that fit. */
 

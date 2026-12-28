@@ -1,4 +1,5 @@
-import { watch, type FSWatcher } from "node:fs";
+import { watch } from "node:fs";
+import type { FSWatcher } from "node:fs";
 import { Server as HttpsServer } from "node:https";
 import { workspacePage } from "@open-workspace/server-core/address";
 import { startGateway } from "@open-workspace/server-core/cluster/gateway";

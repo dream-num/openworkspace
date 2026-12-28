@@ -8,14 +8,16 @@ import { FILE_RESOURCE_TYPE, fileRef } from "@open-workspace/core/files";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import { documentRoute } from "@open-workspace/core/navigation";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type {
   CallAgentAnswers,
   CallAnswerRequest,
   CallAnswerResult,
   PresentationNarrationDraftRequest,
 } from "@open-workspace/server-core/call-agents";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { AudienceAnswers } from "@open-workspace/server-core/knowledge";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import type { ModelService } from "@open-workspace/server-core/models";
@@ -57,7 +59,7 @@ function unmark(text: string): string {
 const sanitizeInline = (text: string) =>
   unmark(
     text
-      .replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ")
+      .replace(/\p{Cc}+/gu, " ")
       .replace(/\s+/g, " ")
       .trim(),
   );

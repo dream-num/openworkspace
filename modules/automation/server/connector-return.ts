@@ -2,7 +2,8 @@ import { CONNECTIONS_PAGE } from "@open-workspace/automation-contracts/connector
 
 /** Only application-relative addresses can survive the browser's URL normalization and remain in this workspace. */
 export function workspaceReturn(value: string | undefined) {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(value)) return;
+  if (!value || !value.startsWith("/") || value.startsWith("//") || /(?:[^\x20-\x7e\u0080-\uffff]|[\\])/.test(value))
+    return;
   const base = "https://workspace.invalid";
   const url = new URL(value, base);
   if (url.origin === base && !url.pathname.startsWith("//")) return value;

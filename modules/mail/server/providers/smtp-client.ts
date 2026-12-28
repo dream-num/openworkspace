@@ -9,9 +9,8 @@ import {
   openSocket,
   ServerUnreachable,
   SignInRefused,
-  type ImapSecret,
-  type ImapServer,
 } from "./imap-client.ts";
+import type { ImapSecret, ImapServer } from "./imap-client.ts";
 
 /*
  * Submitting a message by SMTP (RFC 5321, RFC 6409; AUTH PLAIN and LOGIN, RFC 4954, or with an OAuth token by

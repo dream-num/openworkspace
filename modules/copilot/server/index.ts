@@ -6,15 +6,13 @@ import {
   COPILOT_FEATURE,
   COPILOT_SPEECH_USE,
   COPILOT_VOICE_USE,
-} from "@open-workspace/copilot-contracts";
-import {
   agentRuleKeys,
   AUTONOMOUS_USE,
   TRIAGE_USE,
   WAKE_MINUTES_SETTING,
   WAKE_SCHEDULE_SETTING,
+  scheduledActionEvents,
 } from "@open-workspace/copilot-contracts";
-import { scheduledActionEvents } from "@open-workspace/copilot-contracts";
 import { aiFeedbackEvents, feedbackReasons } from "@open-workspace/core/ai-feedback";
 import { CAPABILITY_ID } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
@@ -58,13 +56,13 @@ import { DIRECTORY } from "@open-workspace/server-core/directory";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { IDENTITY } from "@open-workspace/server-core/identity";
-import { AUDIENCE_ANSWERS } from "@open-workspace/server-core/knowledge";
-import { BITEMPORAL_KNOWLEDGE_PORT } from "@open-workspace/server-core/knowledge";
+import { AUDIENCE_ANSWERS, BITEMPORAL_KNOWLEDGE_PORT } from "@open-workspace/server-core/knowledge";
 import { LEARNING_CAPTURE, LEARNING_GOVERNANCE } from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { OUTSIDE_CONNECTIONS_PORT } from "@open-workspace/server-core/outside-connections";
 import {

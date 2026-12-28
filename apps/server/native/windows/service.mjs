@@ -237,7 +237,7 @@ async function install() {
   }
 }
 
-const [action, ...args] = process.argv.slice(2);
+const [action] = process.argv.slice(2);
 if (action === "install") await install();
 else if (action === "remove") {
   const current = await owned(service());

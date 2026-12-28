@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { TEXT_READ_LIMIT } from "@open-workspace/core/drive-ai";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { knowledgeOcrMode, knowledgeOcrSettings as keys, type SourcePassage } from "@open-workspace/core/knowledge";
+import { knowledgeOcrMode, knowledgeOcrSettings as keys } from "@open-workspace/core/knowledge";
+import type { SourcePassage } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Config } from "@open-workspace/server-core/config";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";

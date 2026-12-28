@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import type { KnowledgePassage, KnowledgeSearchPage } from "../platform/core/src/knowledge";
 import { importAndOpen, menu, offerCapabilities, openProduct, saved, SERVER, startEmpty } from "./support/workspace";

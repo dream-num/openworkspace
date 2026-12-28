@@ -5,14 +5,15 @@ import {
   appointmentOf,
   delegationRules,
   roleActRuling,
-  type AgentDelegation,
 } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { appointmentMark, carryAppointment, delegationRuling, hostActs, withAppointment } from "./agent-delegations.ts";
 import { memoryAudit } from "./audit.ts";
-import { askFirst, createRegistry, type AppointmentRules } from "./capabilities.ts";
+import { askFirst, createRegistry } from "./capabilities.ts";
+import type { AppointmentRules } from "./capabilities.ts";
 import { memoryRequests } from "./requests/memory.ts";
 import { createRequests } from "./requests/service.ts";
 

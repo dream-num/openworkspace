@@ -1,13 +1,11 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import {
-  extractResourceLinks,
-  matchResourceLink,
-  sanitizeResolvedCard,
-  type ParsedResourceLink,
-  type ResolvedCard,
-  type ResourceLinkDeclaration,
-  type ResourceLinkTarget,
+import { extractResourceLinks, matchResourceLink, sanitizeResolvedCard } from "@open-workspace/core/resource-links";
+import type {
+  ParsedResourceLink,
+  ResolvedCard,
+  ResourceLinkDeclaration,
+  ResourceLinkTarget,
 } from "@open-workspace/core/resource-links";
 import { token } from "./module.ts";
 
@@ -81,7 +79,7 @@ export function createResourceLinks(publicUrl: string): ResourceLinks {
     async resolve(context, refs) {
       if (!refs.length) return [];
       const items = refs.map(toResolveItem);
-      const output = new Array<ResolvedCard>(items.length);
+      const output: ResolvedCard[] = [];
       const groups = new Map<ResourceLinkModuleResolver, { index: number; item: ResourceLinkResolveItem }[]>();
 
       for (let i = 0; i < items.length; i++) {

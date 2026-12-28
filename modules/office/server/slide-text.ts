@@ -1,4 +1,5 @@
-import { PageElementTypeEnum, type ISlidePageElement } from "@univerjs-pro/slides";
+import { PageElementTypeEnum } from "@univerjs-pro/slides";
+import type { ISlidePageElement } from "@univerjs-pro/slides";
 import type { IDocumentBody } from "@univerjs/core";
 import { withCurrentNames } from "./mentions.ts";
 
@@ -8,7 +9,7 @@ const lines = (dataStream: string | undefined) =>
     .replace(/\r\n$/, "")
     .replace(/\n$/, "")
     .split(/\r|\n/)
-    .map((line) => line.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trimEnd());
+    .map((line) => line.replace(/[^\t\n\x20-\uffff]/g, "").trimEnd());
 const plain = (dataStream: string | undefined) => lines(dataStream).join("\n").trim();
 
 /** The text an element shows, whichever kind of element holds it, each mention in it with the name given for its person (MN2). */

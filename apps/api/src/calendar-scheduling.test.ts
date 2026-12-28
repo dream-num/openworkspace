@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { MODELS, type GenerateInput } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { MODELS } from "@open-workspace/server-core/models";
+import type { GenerateInput } from "@open-workspace/server-core/models";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: scheduling checks both program grants and current availability after a held model call`, async (t) => {

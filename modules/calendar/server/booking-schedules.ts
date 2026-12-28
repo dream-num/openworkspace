@@ -3,17 +3,18 @@ import {
   appointmentIdSchema as id,
   hasAvailability,
   appointmentSchemas,
-  type AppointmentSchedule,
-  type AppointmentSettings,
 } from "@open-workspace/calendar-contracts/booking";
+import type { AppointmentSchedule, AppointmentSettings } from "@open-workspace/calendar-contracts/booking";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import { CALENDAR, type CalendarAccess } from "./access.ts";
+import { CALENDAR } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import { checkedAppointmentSettings } from "./booking-slots.ts";
 import type { AppointmentScheduleRecord, CalendarRepository } from "./repository.ts";
 

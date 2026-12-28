@@ -1,12 +1,16 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { CHANGED_ELSEWHERE, contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
-import { CommandType, type IMutationInfo, type UniverInstanceType } from "@univerjs/core";
+import { CHANGED_ELSEWHERE, contentRevision } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
+import { CommandType } from "@univerjs/core";
+import type { IMutationInfo, UniverInstanceType } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import type { Collaboration } from "../collaboration.ts";
-import { keepResources, withUnitTurn, type HeadlessLicense } from "./headless.ts";
+import { keepResources, withUnitTurn } from "./headless.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { savedResult, submitToolChange } from "./recovery.ts";
 
 /*

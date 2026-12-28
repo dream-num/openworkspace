@@ -1,5 +1,6 @@
 import { API } from "./api.ts";
-import { trackSources, type CallSnapshot, type IceServer, type ProducerView, type TrackSource } from "./call.ts";
+import { trackSources } from "./call.ts";
+import type { CallSnapshot, IceServer, ProducerView, TrackSource } from "./call.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { ErrorCode } from "./errors.ts";
 import type {

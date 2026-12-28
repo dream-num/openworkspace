@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type {
@@ -13,7 +14,8 @@ import type {
   NotebookSummary,
 } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP35: Unified cross-app search and research notebooks (KNO-BP-001 to KNO-BP-004; KNO-BP-AT-01 to KNO-BP-AT-04)

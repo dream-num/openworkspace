@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DAILY_BUDGET_SETTING, type ProfileInEffect } from "@open-workspace/copilot-contracts";
+import { DAILY_BUDGET_SETTING } from "@open-workspace/copilot-contracts";
+import type { ProfileInEffect } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -14,7 +15,8 @@ import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Documents } from "@open-workspace/server-core/documents";
-import { createEvents, type Events, type Subscriber } from "@open-workspace/server-core/events";
+import { createEvents } from "@open-workspace/server-core/events";
+import type { Events, Subscriber } from "@open-workspace/server-core/events";
 import { memoryOutbox } from "@open-workspace/server-core/events/repository";
 import { memoryIdempotency } from "@open-workspace/server-core/idempotency";
 import { productLocalization } from "@open-workspace/server-core/localization";
@@ -23,7 +25,8 @@ import type { GenerateInput, ModelService } from "@open-workspace/server-core/mo
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { createRequests } from "@open-workspace/server-core/requests";
 import { memoryRequests } from "@open-workspace/server-core/requests/memory";
-import { createTasks, RetryLater, type TaskKind, type TaskRun } from "@open-workspace/server-core/tasks";
+import { createTasks, RetryLater } from "@open-workspace/server-core/tasks";
+import type { TaskKind, TaskRun } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import type { AgentProvider, AgentRun, AgentTask } from "./agent.ts";
 import type { Contexts } from "./context.ts";
@@ -41,6 +44,7 @@ import { createRuns } from "./runs.ts";
 import { secretaryRoutines } from "./secretary.ts";
 import type { SelectedRunSources } from "./selected-sources.ts";
 import { workCapabilities } from "./work-capabilities.ts";
+import type { WorkOptions } from "./work.ts";
 import {
   BURST_MS,
   concerned,
@@ -116,8 +120,8 @@ const definitionOf = (id: string, effect: Effect): CapabilityDefinition => ({
 });
 
 interface Options {
-  emergencyStop?: import("./work.ts").WorkOptions["emergencyStop"];
-  busy?: import("./work.ts").WorkOptions["busy"];
+  emergencyStop?: WorkOptions["emergencyStop"];
+  busy?: WorkOptions["busy"];
   beforeModel?(input: GenerateInput): void | Promise<void>;
   partner?: NonNullable<Memberships["partnerForWork"]>;
   beforeDone?(): void;
@@ -3377,12 +3381,10 @@ test("the first-hour setup offer waits for personal opt-in and creates one docum
   assert.equal(asked.capability, "office.document.create");
   assert.equal(w.executed.length, 0);
   await w.requests.decide(ada, asked.id, "approve");
-  await w.kinds
-    .get(PROPOSAL)!
-    .run(proposal.input, {
-      ...wakeOf({ ...ada, actor: proposal.actor, correlationId: proposal.correlationId }),
-      task: proposal,
-    });
+  await w.kinds.get(PROPOSAL)!.run(proposal.input, {
+    ...wakeOf({ ...ada, actor: proposal.actor, correlationId: proposal.correlationId }),
+    task: proposal,
+  });
   assert.deepEqual(
     w.executed.map((each) => each.id),
     ["office.document.create"],

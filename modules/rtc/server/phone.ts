@@ -3,13 +3,16 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { rootCertificates } from "node:tls";
 import type { IceServer } from "@open-workspace/core/call";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { administers } from "@open-workspace/core/organization";
-import { publicNumber, starterExtension, type PhoneCodec } from "@open-workspace/core/phone";
+import { publicNumber, starterExtension } from "@open-workspace/core/phone";
+import type { PhoneCodec } from "@open-workspace/core/phone";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { unavailable, type EngineEvent, type PhoneEngine } from "./phone-engine.ts";
+import { unavailable } from "./phone-engine.ts";
+import type { EngineEvent, PhoneEngine } from "./phone-engine.ts";
 import {
   account,
   connections,
@@ -25,11 +28,8 @@ import {
   invalid,
   resolveNumber,
   validateLine,
-  type Destination,
-  type Installation,
-  type Line,
-  type Settings,
 } from "./phone-routing.ts";
+import type { Destination, Installation, Line, Settings } from "./phone-routing.ts";
 import type { RtcRepository } from "./repository.ts";
 
 interface Ports {

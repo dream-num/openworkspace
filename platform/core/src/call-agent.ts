@@ -1,26 +1,14 @@
-import {
-  agentDelegationSchema,
-  delegationListsSchema,
-  delegationRulings,
-  type DelegatedAct,
-  type DelegationRole,
-  type ListedRuling,
-} from "./agent-delegation.ts";
-import { callReactionSchema, type CallReaction } from "./call-interaction.ts";
-import {
-  callAgentRoles,
-  listeningStateSchema,
-  participantViewSchema,
-  type CallAgentRole,
-  type CallOrigin,
-  type ListeningState,
-  type ParticipantView,
-  type Transitions,
-} from "./call.ts";
+import { agentDelegationSchema, delegationListsSchema, delegationRulings } from "./agent-delegation.ts";
+import type { DelegatedAct, DelegationRole, ListedRuling } from "./agent-delegation.ts";
+import { callReactionSchema } from "./call-interaction.ts";
+import type { CallReaction } from "./call-interaction.ts";
+import { callAgentRoles, listeningStateSchema, participantViewSchema } from "./call.ts";
+import type { CallAgentRole, CallOrigin, ListeningState, ParticipantView, Transitions } from "./call.ts";
 import type { CapabilityAct, CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 import { interfaceLanguageTag } from "./localization.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 import { activitySkillRefSchema, ROLE_INSTRUCTIONS_LIMIT, roleSkillSummarySchema } from "./skills.ts";
 
 /*

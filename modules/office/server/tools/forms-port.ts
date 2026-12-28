@@ -1,7 +1,9 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import { contentRevision } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type {
   BaseFieldKind,
@@ -13,18 +15,15 @@ import type {
   ScopedBaseRecordDelete,
   ScopedBaseRecordWrite,
 } from "@open-workspace/server-core/office-tables";
-import {
-  BaseFieldType,
-  createDefaultBaseTableSnapshot,
-  getBasesEmptySnapshot,
-  type BaseCellValue,
-  type IBaseSnapshot,
-} from "@univerjs/core";
+import { BaseFieldType, createDefaultBaseTableSnapshot, getBasesEmptySnapshot } from "@univerjs/core";
+import type { BaseCellValue, IBaseSnapshot } from "@univerjs/core";
 import type { Collaboration } from "../collaboration.ts";
-import { fieldView, openBase, previewOf as basePreview, writeRecords, type Table } from "./bases.ts";
+import { fieldView, openBase, previewOf as basePreview, writeRecords } from "./bases.ts";
+import type { Table } from "./bases.ts";
 import { kinds } from "./define.ts";
 import { officeEvents } from "./events.ts";
-import { keepResources, withUnitTurn, withUniver, type HeadlessLicense } from "./headless.ts";
+import { keepResources, withUnitTurn, withUniver } from "./headless.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { ofUnit, onLatest, recorded, visibleFile } from "./session.ts";
 import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
 

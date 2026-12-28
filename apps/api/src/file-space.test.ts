@@ -1,24 +1,21 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { openBlobStores } from "@open-workspace/connector-storage";
 import { routes } from "@open-workspace/core/api";
-import {
-  filePartOperations,
-  fileSpaceFreedEvent,
-  fileSpaceOperations,
-  type FilePart,
-  type FileSpace,
-  type FileSpaceFreed,
-} from "@open-workspace/core/file-parts";
+import { filePartOperations, fileSpaceFreedEvent, fileSpaceOperations } from "@open-workspace/core/file-parts";
+import type { FilePart, FileSpace, FileSpaceFreed } from "@open-workspace/core/file-parts";
 import type { FileView } from "@open-workspace/core/files";
 import type { DocumentWorktree } from "@open-workspace/core/office-review";
 import type { PersonalStorageSummary } from "@open-workspace/core/storage-quota";
-import { teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
+import { teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { FileSource } from "@univerjs-pro/collaboration-file-service";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Freeing a file's space by a person's choice (OD2, step 4; issue #1287) through the composed server, over HTTP and as

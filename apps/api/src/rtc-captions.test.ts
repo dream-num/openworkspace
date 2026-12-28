@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { Caption, SignalingLive } from "@open-workspace/core/call-agent";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CALLS, type Calls } from "@open-workspace/server-core/calls";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CALLS } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Captions without an agent (MA2; docs/requirements-agent-host.md: HAT-30 to HAT-32 as far as captions go; AGH-111 to

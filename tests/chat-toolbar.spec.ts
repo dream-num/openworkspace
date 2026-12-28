@@ -1,6 +1,7 @@
 import type { ChatEmojiList, ConversationView } from "@open-workspace/chat-contracts";
 import type { ProjectIdentitySnapshot } from "@open-workspace/core/projects";
-import { expect, test, type Locator, type Page, type Request } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*

@@ -1,8 +1,10 @@
 import type { TimeFrame } from "@open-workspace/copilot-contracts";
 import type { OntologyDescription } from "@open-workspace/core/knowledge";
-import { daysBetween, type ITimeService } from "@open-workspace/intl/time";
+import { daysBetween } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { sum } from "./lookup-calculation.ts";
-import { decisionInstruction, decisionSchema, projectAction, type ProjectDecision } from "./project-actions.ts";
+import { decisionInstruction, decisionSchema, projectAction } from "./project-actions.ts";
+import type { ProjectDecision } from "./project-actions.ts";
 import type { copilotMessages } from "./run-messages.ts";
 import { readTimes } from "./time.ts";
 
@@ -113,7 +115,7 @@ function literalSpan(text: string, candidate: string) {
   const needle = compact(value);
   const offset = compact(text).indexOf(needle);
   if (offset < 0) return "";
-  const start = [...compact(text).slice(0, offset)].length;
+  const start = compact(text).slice(0, offset).length;
   const last = chars[start + [...needle].length - 1];
   if (!last) return "";
   return text.slice(chars[start].index, last.index + last[0].length);
@@ -166,8 +168,8 @@ function checkedEquation(answer: string, inputs: Operand[], question: string) {
       unit.split("/").every((word) => sources.some((source) => source.includes(word))) ? digit : match,
   );
   const equation =
-    /(?<![\d.+\-])(\d+(?:\.\d+)?)\s*([+\-\u2212\u00d7*])\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)(?![\d.])/gu;
-  const amounts = (body: string) => [...body.matchAll(/(?<![\d.\-])\d+(?:\.\d+)?/gu)].map((m) => Number(m[0]));
+    /(?<![\d.+-])(\d+(?:\.\d+)?)\s*([+\-\u2212\u00d7*])\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)(?![\d.])/gu;
+  const amounts = (body: string) => [...body.matchAll(/(?<![\d.-])\d+(?:\.\d+)?/gu)].map((m) => Number(m[0]));
   const records = sources.flatMap(amounts);
   const values = [...records, ...amounts(question)];
   const results: number[] = [];
@@ -207,7 +209,7 @@ function checkedRates(answer: string, inputs: Operand[], decision?: ProjectDecis
       (input) =>
         input.source === satisfiedBy &&
         input.quote.split(/[\r\n]/u).some((row) => {
-          const values: string[] = row.match(/[+\-]?\d+(?:\.\d+)?/gu) ?? [];
+          const values: string[] = row.match(/[+-]?\d+(?:\.\d+)?/gu) ?? [];
           return values.includes(fraction[1]) && values.includes(fraction[2]);
         }),
     );

@@ -162,12 +162,7 @@ export function projectAction(
     )
       return cite(lead);
     const next = withoutTags(decision.next);
-    if (
-      next.length > 160 ||
-      /[\r\n\[\]]/u.test(decision.next) ||
-      !grounded(next, evidence) ||
-      !overlaps(next, evidence)
-    )
+    if (next.length > 160 || /[\r\n[\]]/u.test(decision.next) || !grounded(next, evidence) || !overlaps(next, evidence))
       return cite(lead);
     const seen = words(lead);
     const tokens = [...words(next)];

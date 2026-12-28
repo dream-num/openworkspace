@@ -4,8 +4,9 @@ import { test } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { assertProviderEndpoint } from "@open-workspace/mail-server/settings";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
-import { launchMailProviders as launch, providerFixtureSecret as APP_SECRET } from "./testing-mail-providers.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { launchMailProviders as launch, fixtureSecret as APP_SECRET } from "./testing-mail-providers.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP40 — External mail accounts (E3: Gmail & Microsoft 365 against deterministic local fakes; MAIL-EXT-001 to

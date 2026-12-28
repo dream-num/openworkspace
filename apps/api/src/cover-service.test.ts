@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { localBlobStores } from "@open-workspace/connector-storage";
 import { COVER_CROP, COVER_REVISION, coverUnits, routes } from "@open-workspace/core/api";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import fastify from "fastify";
 import { accountsServer, suiteDirectories } from "./testing.ts";
 

@@ -3,14 +3,12 @@ import { isDeepStrictEqual } from "node:util";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { errorCodes, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
-import {
-  firstDaySampleCapabilities,
-  setupCapabilities,
-  type FirstDaySamples,
-  type SetupView,
-} from "@open-workspace/core/setup";
-import { callOf, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type FirstDayFiles } from "@open-workspace/server-core/documents";
+import { firstDaySampleCapabilities, setupCapabilities } from "@open-workspace/core/setup";
+import type { FirstDaySamples, SetupView } from "@open-workspace/core/setup";
+import { callOf } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { FirstDayFiles } from "@open-workspace/server-core/documents";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { checklistRows } from "./checklist-rows.ts";

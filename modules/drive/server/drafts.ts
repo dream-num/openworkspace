@@ -11,14 +11,14 @@ import {
   isDocument,
   isTrashed,
   PROTECTED_DRAFT,
-  type DraftReason,
-  type FileDraft,
-  type WorkspaceFile,
 } from "@open-workspace/core/files";
+import type { DraftReason, FileDraft, WorkspaceFile } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
 import { stageParts } from "./parts.ts";
 import type { PutNewFile } from "./projects.ts";

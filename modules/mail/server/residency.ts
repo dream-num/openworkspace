@@ -1,11 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  isSelfHostedProvider,
-  type MailConnectKind,
-  type MailProviderKind,
-  type MailResidency,
-} from "@open-workspace/mail-contracts";
+import { isSelfHostedProvider } from "@open-workspace/mail-contracts";
+import type { MailConnectKind, MailProviderKind, MailResidency } from "@open-workspace/mail-contracts";
 import type { ProviderPlacement, RegionPolicyService } from "@open-workspace/server-core/region";
 import type { MailSettings } from "./settings.ts";
 

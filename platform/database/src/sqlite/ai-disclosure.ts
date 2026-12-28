@@ -8,12 +8,15 @@ import {
   aiDisclosureUserPrefsValues,
   aiTextMarkFromRow,
   aiTextMarkValues,
-  type AiDisclosurePolicyRow,
-  type AiDisclosureRecordRow,
-  type AiDisclosureUserPrefsRow,
-  type AiTextMarkRow,
 } from "../schema/ai-disclosure.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  AiDisclosurePolicyRow,
+  AiDisclosureRecordRow,
+  AiDisclosureUserPrefsRow,
+  AiTextMarkRow,
+} from "../schema/ai-disclosure.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const marks = (n: number) => Array(n).fill("?").join(", ");
 

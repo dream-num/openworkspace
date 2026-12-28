@@ -1,8 +1,10 @@
 import { CONVERSATION, CONVERSATION_SUBJECT, INBOX, MESSAGE } from "@open-workspace/chat-contracts";
-import { rank, roles, type Role } from "@open-workspace/core/access";
+import { rank, roles } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
-import { appointmentPlace, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { appointmentPlace } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import { readableFloor } from "./lifecycle.ts";
 import type { ChatRepository, StoredConversation, StoredMember } from "./repository.ts";

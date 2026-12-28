@@ -3,24 +3,25 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { fileEntrySchema, type WorkspaceFile } from "@open-workspace/core/files";
+import { fileEntrySchema } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { productDefaults } from "@open-workspace/core/localization";
-import {
-  officeLocaleCapabilities as ids,
-  type CsvChoices,
-  type CsvImportRecord,
-  type DocumentLocaleUpdate,
-} from "@open-workspace/core/office-locale";
+import { officeLocaleCapabilities as ids } from "@open-workspace/core/office-locale";
+import type { CsvChoices, CsvImportRecord, DocumentLocaleUpdate } from "@open-workspace/core/office-locale";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { CellValueType, LocaleType } from "@univerjs/core";
 import { ToolInputError, kinds } from "../tools/define.ts";
-import { withUniver, type HeadlessLicense } from "../tools/headless.ts";
+import { withUniver } from "../tools/headless.ts";
+import type { HeadlessLicense } from "../tools/headless.ts";
 import { openWorkbook, previewOf } from "../tools/sheets.ts";
-import { readCsv, type CsvReading } from "./csv.ts";
+import { readCsv } from "./csv.ts";
+import type { CsvReading } from "./csv.ts";
 import type { OfficeRepository } from "./repository.ts";
-import { localeChanged, type DocumentLocales } from "./settings.ts";
+import { localeChanged } from "./settings.ts";
+import type { DocumentLocales } from "./settings.ts";
 
 /*
  * The capabilities of a document's locale, of importing CSV with a preview, and of reading an export's context (G6).

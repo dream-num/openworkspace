@@ -1,11 +1,7 @@
 import type { Actor } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  agentMeters,
-  type ModelAllowance,
-  type ModelKind,
-  type ReasoningEffort,
-} from "@open-workspace/server-core/models";
+import { agentMeters } from "@open-workspace/server-core/models";
+import type { ModelAllowance, ModelKind, ReasoningEffort } from "@open-workspace/server-core/models";
 import { token } from "@open-workspace/server-core/module";
 
 /*

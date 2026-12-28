@@ -1,9 +1,5 @@
-import {
-  processingStates,
-  searchTranscript,
-  transcriptSchema,
-  type TranscriptPassageSearch,
-} from "@open-workspace/core/call-artifacts";
+import { processingStates, searchTranscript, transcriptSchema } from "@open-workspace/core/call-artifacts";
+import type { TranscriptPassageSearch } from "@open-workspace/core/call-artifacts";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -14,14 +10,16 @@ import {
   MEETING_TRANSCRIPT_SOURCE,
   RECORDING_SPEECH_SOURCE,
 } from "@open-workspace/server-core/call-permissions";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { createTranscriptDriveFiling } from "./drive.ts";
@@ -252,13 +250,11 @@ export const transcription: ServerModule = {
       };
     }
     // Live captions and kept live transcripts in calls (MA2): what a call's voice session hears.
-    services
-      .find(CALL_VOICE_SESSIONS)
-      ?.hearing(
-        liveRecognition(models, (error, message) => server.app.log.error(error, message), Date.now, {
-          append: service.appendLive,
-        }),
-      );
+    services.find(CALL_VOICE_SESSIONS)?.hearing(
+      liveRecognition(models, (error, message) => server.app.log.error(error, message), Date.now, {
+        append: service.appendLive,
+      }),
+    );
     const finalizeFor = (event: { workspace: string; type: string; time: string; data: unknown }) => {
       const data = event.data as { call?: string; on?: boolean; notes?: boolean; delegation?: string };
       if (!data?.call) return;

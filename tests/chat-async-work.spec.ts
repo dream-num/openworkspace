@@ -1,9 +1,11 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { ConversationView } from "../modules/chat/contracts/index.ts";
 
 /*
@@ -105,12 +107,10 @@ for (const viewport of [
         .getByLabel("Option 1")
         .fill(viewport.width === 390 ? "MargheritaPizzaWithExtraMozzarella" : "Pizza");
       await pollDialog.getByLabel("Option 2").fill("Sushi");
-      await test
-        .info()
-        .attach(`create-poll-${viewport.width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`create-poll-${viewport.width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
       await pollDialog.getByRole("button", { name: "Post poll" }).click();
       await expect(pollDialog).toHaveCount(0);
 
@@ -133,12 +133,10 @@ for (const viewport of [
       await pollCard.getByRole("button", { name: "Close poll" }).click();
       await expect(pollCard).toHaveAttribute("data-state", "closed", { timeout: 15_000 });
       await expectCardWidth(pollCard, viewport.width);
-      await test
-        .info()
-        .attach(`poll-${viewport.width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`poll-${viewport.width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
 
       // -----------------------------------------------------------------------------------------------------------
       // 2. HAT-97: Create anonymous survey, submit private answers as Ada & Bob, compile, verify no author leak.
@@ -152,12 +150,10 @@ for (const viewport of [
       await surveyDialog.getByLabel("Question 1 option 1").fill("Good");
       await surveyDialog.getByLabel("Question 1 option 2").fill("Too fast");
       await surveyDialog.getByLabel("Question 2 prompt").fill("Any suggestion?");
-      await test
-        .info()
-        .attach(`create-survey-${viewport.width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`create-survey-${viewport.width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
       await surveyDialog.getByRole("button", { name: "Post survey" }).click();
       await expect(surveyDialog).toHaveCount(0);
 
@@ -198,12 +194,10 @@ for (const viewport of [
       const surveyText = await surveyCard.innerText();
       expect(surveyText).not.toContain("Ada Lovelace");
       expect(surveyText).not.toContain("Bob Kahn");
-      await test
-        .info()
-        .attach(`survey-${viewport.width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`survey-${viewport.width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
 
       // -----------------------------------------------------------------------------------------------------------
       await page.locator(".ch-conversation-head").getByRole("button", { name: "More options" }).click();

@@ -5,9 +5,11 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { crc32, deflateRawSync } from "node:zlib";
-import { exitCodes, main, type Terminal } from "./cli.ts";
+import { exitCodes, main } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 import { renderServiceDefinition } from "./host.ts";
 import {
   recorderAsset,

@@ -18,7 +18,8 @@ import type {
   TokenHolder,
 } from "@open-workspace/identity-server/apps-repository";
 import { platformAppMethods } from "../chat-platform-grants.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 interface ClientRow {
   task_only?: number;

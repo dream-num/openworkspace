@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { SERVER, saved, startEmpty } from "./support/workspace";
+import { SERVER, startEmpty } from "./support/workspace";
 
 // The file catalog and the content on the server, through its routes.
 test.beforeEach(startEmpty);

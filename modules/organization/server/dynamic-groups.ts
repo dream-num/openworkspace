@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { ancestorIdsOf, formatDepartmentPath, type Department } from "@open-workspace/core/departments";
+import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { DEFAULT_DIRECTORY_EDITABLE_FIELDS, directorySettingKeys } from "@open-workspace/core/directory-admin";
 import {
   DYNAMIC_GROUP_CUSTOM_KEY_PATTERN,
@@ -13,13 +14,16 @@ import {
   formatDynamicRuleCel,
   parseDynamicRuleCel,
   validateDynamicGroupRule,
-  type DynamicGroupMemberContext,
-  type DynamicGroupRule,
-  type DynamicGroupRuleRecord,
-  type DynamicGroupScalar,
+} from "@open-workspace/core/dynamic-groups";
+import type {
+  DynamicGroupMemberContext,
+  DynamicGroupRule,
+  DynamicGroupRuleRecord,
+  DynamicGroupScalar,
 } from "@open-workspace/core/dynamic-groups";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";

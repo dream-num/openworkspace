@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { routes } from "@open-workspace/core/api";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { CatalogError, type WorkspaceFile } from "@open-workspace/core/files";
+import { CatalogError } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { THUMBNAIL_WIDTH } from "@open-workspace/media-contracts/draw";
 import {
   identity,
@@ -13,25 +15,23 @@ import {
   partDocument,
   SOURCE_TYPES,
   upgraded,
-  type ImageContent,
-  type ImageDocument,
-  type ImageSize,
-  type ImageSource,
-  type ImageTransform,
-  type SourceType,
 } from "@open-workspace/media-contracts/image";
-import {
-  animated,
-  MAX_PIXELS,
-  MAX_SIDE,
-  pictureHeader,
-  sniffed,
-  type PictureRefusal,
-} from "@open-workspace/media-contracts/pictures";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import type {
+  ImageContent,
+  ImageDocument,
+  ImageSize,
+  ImageSource,
+  ImageTransform,
+  SourceType,
+} from "@open-workspace/media-contracts/image";
+import { animated, MAX_PIXELS, MAX_SIDE, pictureHeader, sniffed } from "@open-workspace/media-contracts/pictures";
+import type { PictureRefusal } from "@open-workspace/media-contracts/pictures";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { MAX_SENT_BYTES, pictureRefused, type PictureRenderer } from "./renderer.ts";
+import { MAX_SENT_BYTES, pictureRefused } from "./renderer.ts";
+import type { PictureRenderer } from "./renderer.ts";
 import { texts } from "./texts.ts";
 
 /*

@@ -1,10 +1,12 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { createSocket } from "node:dgram";
 import { lookup } from "node:dns/promises";
-import { connect as tcp, type Socket } from "node:net";
+import { connect as tcp } from "node:net";
+import type { Socket } from "node:net";
 import { connect as tls } from "node:tls";
 import { texts } from "./texts.ts";
-import { iceUrlSafetyProblem, isBlockedRelayIp, parseIceUrl, turnCredential, type IceAddress } from "./turn.ts";
+import { iceUrlSafetyProblem, isBlockedRelayIp, parseIceUrl, turnCredential } from "./turn.ts";
+import type { IceAddress } from "./turn.ts";
 
 /*
  * Whether a deployment's STUN and TURN servers answer, asked the way a browser asks them (R4; RTC-033, RTC-050,

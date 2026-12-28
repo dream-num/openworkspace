@@ -1,20 +1,17 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  exportAs,
-  flowDslVersion,
-  type FlowDocument,
-  type FlowFunction,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { exportAs, flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowFunction, FlowView } from "@open-workspace/automation-server/flows";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { turnStandIn } from "@open-workspace/rtc-server/testing/turn";
 import { mediaStandIn } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Calls as a part of the platform (R8; docs/requirements-rtc-meet.md: RAT-01, RAT-02, RAT-28; RTC-001 to RTC-006,

@@ -1,4 +1,5 @@
-import { createHash, createPrivateKey, generateKeyPairSync, randomBytes, sign, type JsonWebKey } from "node:crypto";
+import { createHash, createPrivateKey, generateKeyPairSync, randomBytes, sign } from "node:crypto";
+import type { JsonWebKey } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import type { LicensePair } from "./managed-license.ts";

@@ -4,7 +4,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -17,12 +18,14 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import type { Instant } from "@open-workspace/core/localization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { configureMinutes } from "./minutes.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP27: Meet media and meeting management (Issue #1128; resumes R3 & R4) across SQLite & PostgreSQL,

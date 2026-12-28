@@ -1,29 +1,23 @@
-import { guestAddress } from "@open-workspace/calendar-contracts/booking";
-import {
-  eventLinesSchema as descriptionLinesSchema,
-  type DescriptionLine,
-} from "@open-workspace/calendar-contracts/booking";
+import { guestAddress, eventLinesSchema as descriptionLinesSchema } from "@open-workspace/calendar-contracts/booking";
+import type { DescriptionLine } from "@open-workspace/calendar-contracts/booking";
 import type { ExternalWriteOutcome } from "@open-workspace/calendar-contracts/coexistence";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
-import { calendarEventAgendaSchema, type CalendarEventAgenda } from "@open-workspace/core/call-agenda";
+import { calendarEventAgendaSchema } from "@open-workspace/core/call-agenda";
+import type { CalendarEventAgenda } from "@open-workspace/core/call-agenda";
 import { CALL_ATTEND_DEFAULTS } from "@open-workspace/core/call-agent";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  dstPolicySchema,
-  instantSchema,
-  plainDateSchema,
-  timeZoneSchema,
-  type Instant,
-  type TimeZoneId,
-} from "@open-workspace/core/localization";
+import { dstPolicySchema, instantSchema, plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { Instant, TimeZoneId } from "@open-workspace/core/localization";
 import { mentionCreatedEvent, mentionRemovedEvent } from "@open-workspace/core/mention";
-import { scheduleChangeSchema, type ScheduleChange } from "@open-workspace/core/projects";
+import { scheduleChangeSchema } from "@open-workspace/core/projects";
+import type { ScheduleChange } from "@open-workspace/core/projects";
 import type { EventTime, SeriesOverride } from "@open-workspace/intl/recurrence";
 import { externalSyncSchema } from "./coexistence.ts";
 import type { CalendarKind, EventKind, EventMailSource, OrganizationAccess } from "./repository.ts";
-import { eventResourceSchema, type EventResourceView } from "./resources.ts";
+import { eventResourceSchema } from "./resources.ts";
+import type { EventResourceView } from "./resources.ts";
 
 /*
  * The calendar's calendars, events, free and busy and sharing, as programs and the page see them (L1; COM-07,
@@ -700,6 +694,7 @@ export const eventOperations = {
       type: "object",
       additionalProperties: false,
       if: { required: ["ids"] },
+      // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
       then: { maxProperties: 1 },
       else: { required: ["from", "to"] },
       properties: {

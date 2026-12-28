@@ -1,5 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import { liveSocket } from "./live-socket.ts";
 
 /**

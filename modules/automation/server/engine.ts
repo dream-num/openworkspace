@@ -1,13 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { isReactionEvent } from "@open-workspace/automation-contracts/chat";
-import { personalMentionEvent } from "@open-workspace/automation-contracts/chat";
-import {
-  evaluate,
-  expressionBody,
-  isExpression,
-  parse,
-  type Scope,
-} from "@open-workspace/automation-contracts/expression";
+import { isReactionEvent, personalMentionEvent } from "@open-workspace/automation-contracts/chat";
+import { evaluate, expressionBody, isExpression, parse } from "@open-workspace/automation-contracts/expression";
+import type { Scope } from "@open-workspace/automation-contracts/expression";
 import { isOfficeSource } from "@open-workspace/automation-contracts/sheet-ranges";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import type { ExecutionContext } from "@open-workspace/core/context";

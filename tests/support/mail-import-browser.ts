@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { chromium, expect, type Locator } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 /** Enroll using the real OWS form; intercept the one synthetic credential before it can leave the browser test. */
 export async function checkCloudImport(section: Locator, personal: boolean, target: string) {

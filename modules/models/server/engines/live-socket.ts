@@ -1,4 +1,5 @@
-import { ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 
 /** The transcription SDK uses a separate socket constructor, independent of its fetch hook. */
 export function transcriptionSocket(transport: NonNullable<Endpoint["transport"]>) {

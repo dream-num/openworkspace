@@ -1,5 +1,7 @@
-import { randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from "node:crypto";
-import { PASSWORD_MAX, PASSWORD_MIN, type PasswordProblem } from "@open-workspace/core/accounts";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import type { ScryptOptions } from "node:crypto";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@open-workspace/core/accounts";
+import type { PasswordProblem } from "@open-workspace/core/accounts";
 
 /*
  * Passwords, kept only as a memory-hard hash (ACC-002, CFG-05). `crypto.scrypt` is Node's own, so no dependency

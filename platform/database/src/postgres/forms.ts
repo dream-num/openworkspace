@@ -8,14 +8,17 @@ import {
   responseStoredToValues,
   sheetSyncRowToStored,
   uploadRowToStored,
-  type FormChallengeRow,
-  type FormDedupKeyRow,
-  type FormDefinitionRow,
-  type FormResponseRow,
-  type FormSheetSyncRow,
-  type FormUploadRow,
 } from "../schema/forms.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  FormChallengeRow,
+  FormDedupKeyRow,
+  FormDefinitionRow,
+  FormResponseRow,
+  FormSheetSyncRow,
+  FormUploadRow,
+} from "../schema/forms.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresForms(database: PostgresDatabase): FormsRepository {
   return repositoryOf<FormsRepository>(

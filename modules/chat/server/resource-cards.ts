@@ -1,14 +1,15 @@
 import { CONVERSATION_SUBJECT } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  sanitizeResolvedCard,
-  type ResolvedCard,
-  type ResolvedCardGrant,
-  type ResolvedCardKind,
-  type StoredResourceLink,
+import { sanitizeResolvedCard } from "@open-workspace/core/resource-links";
+import type {
+  ResolvedCard,
+  ResolvedCardGrant,
+  ResolvedCardKind,
+  StoredResourceLink,
 } from "@open-workspace/core/resource-links";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { ResourceLinkResolveItem, ResourceLinks } from "@open-workspace/server-core/resource-links";
 import type { ChatRepository, StoredMessage } from "./repository.ts";
 import type { ChatText } from "./summary-messages.ts";

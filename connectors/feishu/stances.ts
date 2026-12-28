@@ -3,9 +3,8 @@ import {
   encodePlatformStanceValue,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
+import type { PlatformStanceAction, PlatformStanceProposalPrompt } from "@open-workspace/core/chat-platform";
 
 /*
  * BP90 — Feishu / Lark interactive card 4-stance builder & callback parser (Z.17 E.15).

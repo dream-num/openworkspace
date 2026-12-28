@@ -1,9 +1,11 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { chmod, mkdir, open, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ImportSourceError, type PrivateImportGrant } from "@open-workspace/mail-server/import-identities";
+import { ImportSourceError } from "@open-workspace/mail-server/import-identities";
+import type { PrivateImportGrant } from "@open-workspace/mail-server/import-identities";
 import { sealer, secretKey } from "@open-workspace/server-core/config/sealer";
 import { copyMailbox } from "./copy.ts";
 import type { Progress } from "./verified-export.ts";

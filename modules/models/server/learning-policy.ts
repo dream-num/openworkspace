@@ -1,8 +1,5 @@
-import {
-  DEFAULT_LEARNING_EMPLOYEE_NOTICE,
-  type LearningCapturePolicy,
-  type LearningPolicyScope,
-} from "@open-workspace/core/learning";
+import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
+import type { LearningCapturePolicy, LearningPolicyScope } from "@open-workspace/core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 
 export interface DeptNodeInfo {

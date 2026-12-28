@@ -1,12 +1,6 @@
 import type { ChatPlatformRepository } from "@open-workspace/identity-server/chat-platform-repository";
-import {
-  addressRow,
-  linkRow,
-  linkStatements,
-  speakerKey,
-  type AddressRow,
-  type LinkRow,
-} from "../chat-platform-links.ts";
+import { addressRow, linkRow, linkStatements, speakerKey } from "../chat-platform-links.ts";
+import type { AddressRow, LinkRow } from "../chat-platform-links.ts";
 import {
   messagePairStatements,
   connectionRow,
@@ -20,11 +14,10 @@ import {
   setConnectionValues,
   signatureStatements,
   updateValues,
-  type ConnectionRow,
-  type DeliveryRow,
-  type InstallationRow,
 } from "../chat-platforms.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type { ConnectionRow, DeliveryRow, InstallationRow } from "../chat-platforms.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresChatPlatforms(database: PostgresDatabase): ChatPlatformRepository {
   const sql = linkStatements((index) => "$" + index);

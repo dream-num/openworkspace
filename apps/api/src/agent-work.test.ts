@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createTimeService } from "@open-workspace/automation-server/flows";
 import type { ActivityStep, ActivityTask, AgentList } from "@open-workspace/core/agent-activity";
 import { routes } from "@open-workspace/core/api";
 import { authorizationDetailType } from "@open-workspace/core/grant";
 import { copilotScenario } from "./copilot-testing.ts";
-import { accountsServer, almostNothing, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing, kindGrant, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The Workspace Agent at work on its own (WA2) through the server's ways in, over HTTP and MCP, on SQLite and
@@ -493,7 +495,7 @@ copilotScenario(
         tools?: string[];
       }[]
     ).filter((request) => request.path === "/v1/chat/completions" && request.tools?.length);
-    assert.ok(offered.length > 0 && offered.some((request) => request.tools!.includes("calendar_event_create")));
+    assert.ok(offered.some((request) => request.tools!.includes("calendar_event_create")));
     for (const request of offered)
       assert.deepEqual(
         request.tools!.filter((name) =>
@@ -667,7 +669,7 @@ copilotScenario(
       ["calendar.event", "drive.folder", "drive.file", "todos.todo"],
     );
     const agent = await ok<{ id: string }>("copilot.agent.get", {}, ada);
-    assert.deepEqual([...new Set(done.map((step) => step.task.id))].length, 1, "one run is one task");
+    assert.deepEqual(new Set(done.map((step) => step.task.id)).size, 1, "one run is one task");
     assert.deepEqual(
       [block.task.agent.kind, block.task.agent.id, block.task.for, block.task.from.kind, block.grant],
       ["inside", agent.id, "person", "copilot", undefined],

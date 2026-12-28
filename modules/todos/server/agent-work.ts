@@ -9,7 +9,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { contentDigest } from "@open-workspace/server-core/requests";
 import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
-import { TODO, todoEvents, type TodoView } from "./definitions.ts";
+import { TODO, todoEvents } from "./definitions.ts";
+import type { TodoView } from "./definitions.ts";
 import type { TodoAgentWork, TodoRecord, TodoRepository, TodoStore } from "./repository.ts";
 
 export type DelegateInput = { item: string; expectedVersion: number; instruction?: string };

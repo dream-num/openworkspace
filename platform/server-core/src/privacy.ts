@@ -6,8 +6,8 @@ import {
   smallGroupMessage,
   suppressSmallGroup,
   validateMinimumGroupSize,
-  type MinimumGroupSizeResult,
 } from "@open-workspace/core/privacy";
+import type { MinimumGroupSizeResult } from "@open-workspace/core/privacy";
 import { token } from "./module.ts";
 
 /*

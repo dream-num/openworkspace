@@ -1,7 +1,8 @@
 import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { PROJECT_CAPABILITIES, projectProgressFacts, type ProjectActionSource } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, projectProgressFacts } from "@open-workspace/core/projects";
+import type { ProjectActionSource } from "@open-workspace/core/projects";
 import { fingerprintOf, readForConfirmation } from "@open-workspace/server-core/capabilities";
 import type { GoalAdvisorServiceOptions } from "./project-advisor-service.ts";
 import { discussionSources } from "./project-digest.ts";

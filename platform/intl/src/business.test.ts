@@ -11,8 +11,8 @@ import {
   deadlineEffects,
   isWorkingDay,
   workingDaysBetween,
-  type BusinessCalendarRules,
 } from "./business.ts";
+import type { BusinessCalendarRules } from "./business.ts";
 import { createTimeService } from "./time.ts";
 
 /* Working days, holidays and shifted working days as data, and what a change of them moves (GLB-033; GAT-17). */

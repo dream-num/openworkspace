@@ -3,27 +3,27 @@ import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/depart
 import type { DirectoryAdminSettings } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { LocaleTag } from "@open-workspace/core/localization";
-import { administers, type Group, type Member } from "@open-workspace/core/organization";
-import {
-  GET_LIMIT,
-  GROUP_CARD_MEMBERS,
-  peopleCapabilities,
-  SEARCH_LIMIT,
-  type DirectoryCard,
-  type DirectoryEntry,
-  type DirectoryKind,
-  type DirectoryMemberState,
-  type DirectoryRank,
-  type GroupCardMember,
-  type PeopleSearchInput,
-  type PeopleSearchResult,
+import { administers } from "@open-workspace/core/organization";
+import type { Group, Member } from "@open-workspace/core/organization";
+import { GET_LIMIT, GROUP_CARD_MEMBERS, peopleCapabilities, SEARCH_LIMIT } from "@open-workspace/core/people";
+import type {
+  DirectoryCard,
+  DirectoryEntry,
+  DirectoryKind,
+  DirectoryMemberState,
+  DirectoryRank,
+  GroupCardMember,
+  PeopleSearchInput,
+  PeopleSearchResult,
 } from "@open-workspace/core/people";
-import { contentLanguage, indexText, searchQuery, type IndexedText } from "@open-workspace/intl/search";
+import { contentLanguage, indexText, searchQuery } from "@open-workspace/intl/search";
+import type { IndexedText } from "@open-workspace/intl/search";
 import { intlTextProvider } from "@open-workspace/intl/text";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { AgentSource, DirectoryAgent, SharedPlaces } from "@open-workspace/server-core/directory";
 import { isOrgAdmin } from "./admin-scopes.ts";
-import { directoryCandidates, type OrganizationRepository } from "./repository.ts";
+import { directoryCandidates } from "./repository.ts";
+import type { OrganizationRepository } from "./repository.ts";
 
 /*
  * The directory every app finds people in (PE1; PEO-001 to PEO-003, PEO-008; decision 0030), and the rule of who may

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { namesAgent, personInPerson, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import { CALL_RESOURCE, callOver, hosts, type CallView, type ParticipantView } from "@open-workspace/core/call";
+import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { CALL_RESOURCE, callOver, hosts } from "@open-workspace/core/call";
+import type { CallView, ParticipantView } from "@open-workspace/core/call";
 import {
   AGENDA_DEFAULTS,
   callAgendaCapabilities,
@@ -10,15 +12,17 @@ import {
   missingInviteeIds,
   parseCalendarAgenda,
   raisedHandQueue,
-  type AgendaActionItem,
-  type AgendaDecision,
-  type AgendaItem,
-  type MeetingAgenda,
-  type MeetingAgendaView,
-  type MissingInvitee,
-  type ParkedItem,
-  type PreviousOpenSummary,
-  type RaisedHandEntry,
+} from "@open-workspace/core/call-agenda";
+import type {
+  AgendaActionItem,
+  AgendaDecision,
+  AgendaItem,
+  MeetingAgenda,
+  MeetingAgendaView,
+  MissingInvitee,
+  ParkedItem,
+  PreviousOpenSummary,
+  RaisedHandEntry,
 } from "@open-workspace/core/call-agenda";
 import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -26,7 +30,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { isPlainDate } from "@open-workspace/intl/time";
 import { appointmentMark, carryAppointment } from "@open-workspace/server-core/agent-delegations";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { CallAgendaNotes, CallAgents, CallPromptSource } from "@open-workspace/server-core/call-agents";
 import type { Calls, OriginEvents } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -194,7 +199,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
   function wake(workspace: string, callId: string) {
     const set = waiters.get(keyOf(workspace, callId));
     if (!set) return;
-    for (const resolve of [...set]) resolve();
+    for (const resolve of Array.from(set)) resolve();
   }
 
   const MAX_QUEUED_PROMPTS = 32;
@@ -1146,7 +1151,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
     // 4. Raised-hand queue notification in strict order (AGH-144, HAT-44).
     const queue = raisedHandQueue(participants);
     const activeHandKeys = new Set(queue.map((entry) => `${entry.participant}:${entry.raisedAt}`));
-    for (const old of [...seenHands]) {
+    for (const old of Array.from(seenHands)) {
       if (!activeHandKeys.has(old)) seenHands.delete(old);
     }
     const newlyRaised = queue.filter((entry) => !seenHands.has(`${entry.participant}:${entry.raisedAt}`));

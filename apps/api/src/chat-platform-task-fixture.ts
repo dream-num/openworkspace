@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { platformAgentRunTask, type PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
+import { platformAgentRunTask } from "@open-workspace/core/chat-platform-runs";
+import type { PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ChatPlatformRepository } from "@open-workspace/identity-server/chat-platform-repository";
 import type { HandOverAnswer } from "@open-workspace/identity-server/chat-platform-task-page";

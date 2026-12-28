@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { compactEvidence, modelBatches, type Message } from "@open-workspace/server-core/models";
+import { compactEvidence, modelBatches } from "@open-workspace/server-core/models";
+import type { Message } from "@open-workspace/server-core/models";
 import type { SlideView } from "../tools/slides.ts";
 
 /*
@@ -451,7 +452,7 @@ export function parsedSlideNarrations(
       continue;
     }
     const script = map.get(slide.id);
-    const numbers = (text: string) => text.normalize("NFKC").match(/[+\-]?\p{Nd}+(?:[.,]\p{Nd}+)*/gu) ?? [];
+    const numbers = (text: string) => text.normalize("NFKC").match(/[+-]?\p{Nd}+(?:[.,]\p{Nd}+)*/gu) ?? [];
     const known = new Set(numbers(slideTitleOf(slide) + "\n" + body));
     if (!script || numbers(script).some((value) => !known.has(value))) map.set(slide.id, fallbackSlideScript(slide));
   }

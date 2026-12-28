@@ -3,11 +3,14 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import { copilotScenario } from "./copilot-testing.ts";
-import { accountsServer, almostNothing, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The Workspace Agent's identity and rules (WA1) through the server's ways in, over HTTP and MCP, on SQLite and

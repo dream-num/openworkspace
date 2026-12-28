@@ -1,5 +1,6 @@
 import type { MediaEvent, MediaRpc, MediaRpcMethod, MediaTransport } from "@open-workspace/core/media-service";
-import { MediaServiceError, type MediaServiceClient } from "./media-client.ts";
+import { MediaServiceError } from "./media-client.ts";
+import type { MediaServiceClient } from "./media-client.ts";
 
 /** The binding and transport handles are server-private. Every API can reconstruct routing after a restart. */
 const prefix = "edge/";

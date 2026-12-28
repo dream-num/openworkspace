@@ -5,12 +5,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
-import {
-  PROJECT_CAPABILITIES as caps,
-  type GoalReportArtifact,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
+import { PROJECT_CAPABILITIES as caps } from "@open-workspace/core/projects";
+import type { GoalReportArtifact, ProjectRecord } from "@open-workspace/core/projects";
 import { accountsServer } from "./testing.ts";
 
 // Keep the old client IDs here so a registration from a different module also fails this test.

@@ -1,14 +1,8 @@
 import type { TodoRepository, TodoStore } from "@open-workspace/todos-server/repository";
-import {
-  todoListRow,
-  todoListValues,
-  todoPeople,
-  todoRow,
-  todoValues,
-  type TodoListRow,
-  type TodoRow,
-} from "../schema/todos.ts";
-import { repositoryOf, withTransactionReads, type PostgresDatabase } from "./database.ts";
+import { todoListRow, todoListValues, todoPeople, todoRow, todoValues } from "../schema/todos.ts";
+import type { TodoListRow, TodoRow } from "../schema/todos.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresTodos(database: PostgresDatabase): TodoRepository {
   const store = todos(database, []);

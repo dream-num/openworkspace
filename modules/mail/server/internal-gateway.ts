@@ -1,6 +1,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage } from "node:http";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isSelfHostedProvider, MAILBOX_RESOURCE } from "@open-workspace/mail-contracts";
 import type { Authorization } from "@open-workspace/server-core/authorization";
@@ -8,9 +9,11 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { FastifyInstance } from "fastify";
-import { normalizedId, type ExternalPolicy } from "./external.ts";
+import { normalizedId } from "./external.ts";
+import type { ExternalPolicy } from "./external.ts";
 import type { SelfHostedMailboxClient } from "./providers/backend.ts";
-import { extractAppPasswordPrefix, type MailRepository } from "./repository.ts";
+import { extractAppPasswordPrefix } from "./repository.ts";
+import type { MailRepository } from "./repository.ts";
 import { evaluateOrgRules } from "./security.ts";
 import type { MailSettings } from "./settings.ts";
 

@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import {
   agentSkillRoles,
@@ -8,15 +9,11 @@ import {
   skillEvents,
   skillTemplateCategories,
   skillViewSchema,
-  type AgentSkillRole,
-  type SkillText,
 } from "@open-workspace/core/skills";
+import type { AgentSkillRole, SkillText } from "@open-workspace/core/skills";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import {
-  assertModelConfigured,
-  requireConfiguredModelAvailability,
-  type ModelService,
-} from "@open-workspace/server-core/models";
+import { assertModelConfigured, requireConfiguredModelAvailability } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import type { Skills } from "./skills.ts";
 
 /*

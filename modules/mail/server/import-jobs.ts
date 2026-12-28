@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
-import { isIP, type LookupFunction } from "node:net";
+import { isIP } from "node:net";
+import type { LookupFunction } from "node:net";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -15,31 +16,27 @@ import {
   isSelfHostedProvider,
   parseMailboxMappingCsv,
   sanitizeFolderName,
-  type MailImportFolderProgress,
-  type MailImportItemError,
-  type MailImportItemView,
-  type MailImportJobView,
-  type MailImportPersonalListResult,
-  type MailImportProviderPreset,
-  type MailSecurity,
+} from "@open-workspace/mail-contracts";
+import type {
+  MailImportFolderProgress,
+  MailImportItemError,
+  MailImportItemView,
+  MailImportJobView,
+  MailImportPersonalListResult,
+  MailImportProviderPreset,
+  MailSecurity,
 } from "@open-workspace/mail-contracts";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { parseMessage } from "./mime.ts";
 import type { SelfHostedMailboxClient } from "./providers/backend.ts";
-import {
-  astring,
-  imapSession,
-  OAuthUnsupported,
-  ServerUnreachable,
-  SignInRefused,
-  type ImapSecret,
-  type ImapSession,
-} from "./providers/imap-client.ts";
+import { astring, imapSession, OAuthUnsupported, ServerUnreachable, SignInRefused } from "./providers/imap-client.ts";
+import type { ImapSecret, ImapSession } from "./providers/imap-client.ts";
 import { parseIpv6Groups, privateAddress } from "./remote.ts";
 import type { MailImportItemRecord, MailImportJobRecord, MailRepository } from "./repository.ts";
-import { hostAllowed, type MailSettings } from "./settings.ts";
+import { hostAllowed } from "./settings.ts";
+import type { MailSettings } from "./settings.ts";
 
 /*
  * BP23: Mail import jobs engine (MIG-001 to MIG-005).

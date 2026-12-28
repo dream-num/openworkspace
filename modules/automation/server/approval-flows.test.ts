@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { flowEvents } from "@open-workspace/automation-contracts";
 import { durableEvents } from "@open-workspace/automation-contracts/durable";
 import { evaluate, parse } from "@open-workspace/automation-contracts/expression";
-import { approvalStarterTemplates, type ApprovalChainSpec } from "@open-workspace/core/approvals";
+import { approvalStarterTemplates } from "@open-workspace/core/approvals";
+import type { ApprovalChainSpec } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { createTimeService, epochMilliseconds, fixedClock } from "@open-workspace/intl/time";
 import { createRegistry } from "@open-workspace/server-core/capabilities";
@@ -18,7 +19,8 @@ import {
   createApprovalFlowEngine,
 } from "./approval-flows.ts";
 import { memoryAutomation } from "./memory.ts";
-import { startRunner, type EngineStep } from "./runner.ts";
+import { startRunner } from "./runner.ts";
+import type { EngineStep } from "./runner.ts";
 import { workflowSchemaError } from "./schema.ts";
 
 const ada = { id: "ada", name: "Ada" };
@@ -262,7 +264,7 @@ test("real Flows engine runs multi-step approval chain with conditional branchin
 });
 
 test("real Flows engine short-circuits immediately on declined step and handles pre-settled decisions race-free", async () => {
-  const { repository, engine, work } = createHarness();
+  const { engine, work } = createHarness();
   const chainSpec: ApprovalChainSpec = {
     nodes: [
       { id: "s1", kind: "step", label: "First", mode: "any_one", target: { kind: "users", userIds: [linus.id] } },

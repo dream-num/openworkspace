@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { geminiConversation, qwenConversation, qwenInterpretation } from "../catalog.ts";
-import { ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import { liveSocket } from "./live-socket.ts";
 
 /**
@@ -143,7 +144,10 @@ async function connect(
         if (words.length > 4000) return invalid();
         if (event.type === "response.audio.delta") append(event.delta);
         if (event.type === "response.done" && event.response?.status !== "completed") return invalid();
-        if (event.type === (interpret ? "session.finished" : "response.done")) bytes ? finish() : invalid();
+        if (event.type === (interpret ? "session.finished" : "response.done")) {
+          if (bytes) finish();
+          else invalid();
+        }
         return;
       }
       const content = event.serverContent;
@@ -158,7 +162,10 @@ async function connect(
         if (!/^audio\/pcm;\s*rate=24000$/i.test(mimeType) || typeof data !== "string") return invalid();
         append(data);
       }
-      if (content.turnComplete) bytes ? finish() : invalid();
+      if (content.turnComplete) {
+        if (bytes) finish();
+        else invalid();
+      }
     } catch {
       invalid();
     }

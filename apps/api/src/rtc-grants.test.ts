@@ -4,20 +4,21 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { defaultCallPolicy, JOIN_GRANT_AUDIENCE, type MediaObjectBinding } from "@open-workspace/core/call";
-import { DEFAULT_WORKSPACE, type ExecutionContext } from "@open-workspace/core/context";
+import { defaultCallPolicy, JOIN_GRANT_AUDIENCE } from "@open-workspace/core/call";
+import type { MediaObjectBinding } from "@open-workspace/core/call";
+import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { rtcModule } from "@open-workspace/rtc-server";
-import {
-  RTC_PERMISSIONS,
-  type CallAuthority,
-  type CallMembership,
-  type RtcPermissions,
-} from "@open-workspace/server-core/call-permissions";
-import { readConfig, type Config } from "@open-workspace/server-core/config";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { compose, installed, type WorkspaceServer } from "./server.ts";
+import { RTC_PERMISSIONS } from "@open-workspace/server-core/call-permissions";
+import type { CallAuthority, CallMembership, RtcPermissions } from "@open-workspace/server-core/call-permissions";
+import { readConfig } from "@open-workspace/server-core/config";
+import type { Config } from "@open-workspace/server-core/config";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { compose, installed } from "./server.ts";
+import type { WorkspaceServer } from "./server.ts";
 
 const workspace = DEFAULT_WORKSPACE;
 const call = "planning";

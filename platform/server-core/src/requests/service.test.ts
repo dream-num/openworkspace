@@ -7,7 +7,8 @@ import { DAY_MS } from "@open-workspace/core/request";
 import { memoryTasks } from "../tasks/memory.ts";
 import { createTasks } from "../tasks/queue.ts";
 import { memoryRequests } from "./memory.ts";
-import { createRequests, refusalWith, type RequestNews } from "./service.ts";
+import { createRequests, refusalWith } from "./service.ts";
+import type { RequestNews } from "./service.ts";
 
 const person = (
   id: string,
@@ -805,7 +806,7 @@ test("a task whose step waits for a request goes on when it is approved, and fai
   assert.deepEqual(asked.map((request) => request.task).sort(), [approved, declined, lapses].sort());
   const of = (task: string) => asked.find((request) => request.task === task)!.id;
   assert.equal(waiting[0]?.waitingFor, `A decision on request ${of(approved)}.`);
-  assert.deepEqual((waiting[0]?.error?.detail as { request: { id: string; state: string } }).request.state, "waiting");
+  assert.deepEqual((waiting[0]?.error?.detail as { request: { id: string; state: string } })?.request.state, "waiting");
   // Nothing happens while nobody decides.
   clock += 60_000;
   await turn();

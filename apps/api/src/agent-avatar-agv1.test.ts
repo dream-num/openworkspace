@@ -6,7 +6,8 @@ import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * AGV1 (#1256): Composite agent avatar owner metadata over HTTP and MCP on SQLite and PostgreSQL.

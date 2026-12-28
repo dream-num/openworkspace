@@ -1,4 +1,5 @@
-import { clusterCapabilities as definitions, type ClusterRole } from "@open-workspace/core/cluster";
+import { clusterCapabilities as definitions } from "@open-workspace/core/cluster";
+import type { ClusterRole } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Capability } from "../capabilities.ts";

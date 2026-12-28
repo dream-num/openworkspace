@@ -1,11 +1,7 @@
 import { setTimeout as wait } from "node:timers/promises";
 import type { Documents } from "@open-workspace/server-core/documents";
-import {
-  FileSource,
-  type FileRecord,
-  type IFileBlobStore,
-  type IFileDatabaseAdapter,
-} from "@univerjs-pro/collaboration-file-service";
+import { FileSource } from "@univerjs-pro/collaboration-file-service";
+import type { FileRecord, IFileBlobStore, IFileDatabaseAdapter } from "@univerjs-pro/collaboration-file-service";
 
 /*
  * The pictures the Univer SDK's file service kept before pictures were parts move onto parts of their documents' Drive

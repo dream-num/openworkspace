@@ -6,13 +6,16 @@ import { automationModule } from "@open-workspace/automation-server";
 import type { Connector } from "@open-workspace/automation-server/repository";
 import { TASK_REFERENCE_TOKEN_TYPE, TASK_TOKEN_EXCHANGE } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
-import { CHAT_POSTS, type ChatPosts } from "@open-workspace/server-core/chat-posts";
+import { CHAT_POSTS } from "@open-workspace/server-core/chat-posts";
+import type { ChatPosts } from "@open-workspace/server-core/chat-posts";
 import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TASK_CREDENTIALS } from "@open-workspace/server-core/task-credentials";
 import { approveMentionConsent } from "./mention-task-fixture.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const [engine, directory, mode] = process.argv.slice(2);
 assert.ok(

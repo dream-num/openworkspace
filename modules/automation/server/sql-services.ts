@@ -1,7 +1,9 @@
 import type { DataConnectionConfig, SqlServiceKind } from "@open-workspace/automation-contracts/data-sync";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { checkAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
-import { send, type OutsideTransport } from "./outside.ts";
+import { checkAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { send } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 
 /** Only the configured service may receive its key. No redirects, external chunks or provider-supplied URLs. */
 export async function sqlEndpoint(kind: SqlServiceKind, address: string, rules: AddressRules) {

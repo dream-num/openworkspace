@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import type { Desk, DeskWidget } from "../platform/core/src/desk";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { colors, expectContrast } from "./support/contrast";

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { translateSettings, type ConfigDefinition, type ServiceDisplay } from "@open-workspace/core/configuration";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition, ServiceDisplay } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import type { WorkspaceRole } from "@open-workspace/core/organization";

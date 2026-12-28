@@ -12,12 +12,10 @@ import {
   runbookStatColumns,
   runbookStatFromRow,
   runbookStatValues,
-  type EmergencyStopRow,
-  type IncidentRow,
-  type PatrolRunRow,
-  type RunbookStatRow,
 } from "../schema/aiops.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type { EmergencyStopRow, IncidentRow, PatrolRunRow, RunbookStatRow } from "../schema/aiops.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const incidentPlaceholders = incidentColumns.map((_, i) => `$${i + 1}`).join(", ");
 const upsertIncidentSql = `

@@ -14,18 +14,18 @@ import {
 import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import { chatPlatformCapabilities } from "@open-workspace/core/chat-platform-installations";
-import {
-  platformAgentRunTask,
-  platformTaskCapabilities as taskOps,
-  type PlatformTaskView,
-} from "@open-workspace/core/chat-platform-runs";
+import { platformAgentRunTask, platformTaskCapabilities as taskOps } from "@open-workspace/core/chat-platform-runs";
+import type { PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /**
  * DingTalk's HTTP mode, with the real Copilot and the model stand-in of

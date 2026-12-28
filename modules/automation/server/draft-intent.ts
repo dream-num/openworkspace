@@ -54,7 +54,7 @@ function concepts(text: string) {
   for (const [keyword, value] of Object.entries(draftKeywords)) {
     if (text.includes(keyword)) for (const word of words(value)) terms.add(canonical(word));
   }
-  for (const term of [...terms]) {
+  for (const term of Array.from(terms)) {
     if (Object.hasOwn(aliases, term)) terms.add(aliases[term]);
   }
   return terms;

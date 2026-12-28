@@ -7,17 +7,13 @@ import { fileURLToPath } from "node:url";
 import type { RestoreReport } from "@open-workspace/core/operations";
 import type { DatabaseKind } from "@open-workspace/database/open";
 import { backUp, clearPostgresDatabase, restore } from "@open-workspace/database/operations";
-import {
-  openSet,
-  readManifest,
-  readPart,
-  safeSubpath,
-  verifySet,
-  type BackupPart,
-} from "@open-workspace/server-core/operations/backup";
+import { openSet, readManifest, readPart, safeSubpath, verifySet } from "@open-workspace/server-core/operations/backup";
+import type { BackupPart } from "@open-workspace/server-core/operations/backup";
 import { createJournal, readJournalExport } from "@open-workspace/server-core/operations/journal";
-import { CliError, exitCodes, type Terminal } from "./cli.ts";
-import { checkUpgradeReadiness, type UpgradeCheckItem } from "./host.ts";
+import { CliError, exitCodes } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
+import { checkUpgradeReadiness } from "./host.ts";
+import type { UpgradeCheckItem } from "./host.ts";
 import { journalOf, objectAreas, readDeploymentSettings, readKeyFile } from "./operations.ts";
 import { verifyDatabaseHealth } from "./upgrade-health.ts";
 

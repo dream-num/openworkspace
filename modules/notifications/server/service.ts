@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { agentArtworkUrl } from "@open-workspace/core/agent-face";
-import {
-  safeAttentionHref,
-  type AttentionAction,
-  type AttentionKindOverride,
-  type NotificationAttentionInput,
+import { safeAttentionHref } from "@open-workspace/core/attention";
+import type {
+  AttentionAction,
+  AttentionKindOverride,
+  NotificationAttentionInput,
 } from "@open-workspace/core/attention";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import {
@@ -14,34 +15,40 @@ import {
   NOTIFICATION_INBOX,
   PUSH_PAYLOAD_VERSION,
   notificationAlert,
-  type CommentNotificationLevel,
-  type EditNotificationLevel,
-  type NotificationBucket,
-  type DeviceRegistration,
-  type DeviceView,
-  type NotificationPage,
-  type NotificationPreference,
-  type NotificationPreferences,
-  type NotificationRequest,
-  type NotificationView,
-  type PushPayload,
-  type PushService,
-  type PushTestDelivery,
-  type ResourceNotificationSubscription,
+} from "@open-workspace/core/notification";
+import type {
+  CommentNotificationLevel,
+  EditNotificationLevel,
+  NotificationBucket,
+  DeviceRegistration,
+  DeviceView,
+  NotificationPage,
+  NotificationPreference,
+  NotificationPreferences,
+  NotificationRequest,
+  NotificationView,
+  PushPayload,
+  PushService,
+  PushTestDelivery,
+  ResourceNotificationSubscription,
 } from "@open-workspace/core/notification";
 import { administers } from "@open-workspace/core/organization";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Identity } from "@open-workspace/server-core/identity";
-import { productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { HandoverCheck, Notifications } from "@open-workspace/server-core/notifications";
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import type { Requests } from "@open-workspace/server-core/requests";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
-import { attentionMessages, wordAttention, wordsToKeep, type KeptWords } from "./attention-words.ts";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { attentionMessages, wordAttention, wordsToKeep } from "./attention-words.ts";
+import type { KeptWords } from "./attention-words.ts";
 import { personalSenders } from "./personal-agent.ts";
 import { checkManufacturerGateway, sendManufacturerCall } from "./push/makers.ts";
 import type { PushMessage, PushProvider, PushSettings } from "./push/provider.ts";
@@ -334,18 +341,6 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
       secret: (key) => configuration.secret(key, at),
     };
   }
-
-  const names = async (workspace: string, ids: string[], kept: Map<string, string>) => {
-    const wanted = [...new Set(ids)];
-    if (wanted.length && options.memberships) {
-      try {
-        for (const member of await options.memberships.people(workspace, wanted)) kept.set(member.id, member.name);
-      } catch (error) {
-        log(error);
-      }
-    }
-    return kept;
-  };
 
   async function blockedTargets(workspace: string, stored: StoredNotification[]) {
     // History outlives access. Check each protected target once per page, including a page hydrated for the bell.

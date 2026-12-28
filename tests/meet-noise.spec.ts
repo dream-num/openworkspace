@@ -1,6 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
-import { made, watchCapture, type Recorded } from "./support/meet-capture";
+import { made, watchCapture } from "./support/meet-capture";
+import type { Recorded } from "./support/meet-capture";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
 

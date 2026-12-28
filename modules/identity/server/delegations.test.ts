@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { startingLists, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { startingLists } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
-import { hostActs, type NewDelegation } from "@open-workspace/server-core/agent-delegations";
+import { hostActs } from "@open-workspace/server-core/agent-delegations";
+import type { NewDelegation } from "@open-workspace/server-core/agent-delegations";
 import type { AgentAccount } from "@open-workspace/server-core/agents";
 import { delegationRepositoryContract, memoryDelegations } from "./delegations-testing.ts";
-import { agentDelegations, APPOINT_AHEAD_MS, type DelegationsOptions } from "./delegations.ts";
+import { agentDelegations, APPOINT_AHEAD_MS } from "./delegations.ts";
+import type { DelegationsOptions } from "./delegations.ts";
 
 /* The keeper of agent delegations (AX1), on a store kept in memory that passes the same contract as both databases. */
 

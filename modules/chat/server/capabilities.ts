@@ -4,12 +4,6 @@ import {
   previewForward,
   sendForward,
   setForwardDepartment,
-  type ForwardInput,
-  type ForwardSend,
-  type ReceiptListInput,
-  type ThreadListInput,
-} from "@open-workspace/chat-contracts";
-import {
   CHAT_EMOJI_BYTES,
   CHAT_EMOJI_NAME,
   CHAT_SECTION_MAX_COUNT,
@@ -37,21 +31,28 @@ import {
   voiceMediaTypes,
   WAVEFORM_BARS,
   WAVEFORM_MAX,
-  type CommonConversations,
-  type ConversationKind,
-  type EphemeralPolicy,
-  type HistoryGrant,
-  type MeetingCard,
-  type Mention,
-  type NotifyLevel,
-  type OutsideLinkPreview,
-  type SharedRole,
+} from "@open-workspace/chat-contracts";
+import type {
+  ForwardInput,
+  ForwardSend,
+  ReceiptListInput,
+  ThreadListInput,
+  CommonConversations,
+  ConversationKind,
+  EphemeralPolicy,
+  HistoryGrant,
+  MeetingCard,
+  Mention,
+  NotifyLevel,
+  OutsideLinkPreview,
+  SharedRole,
 } from "@open-workspace/chat-contracts";
 import { mentionSchema } from "@open-workspace/chat-contracts/text";
 import type { Role } from "@open-workspace/core/access";
 import { agentFaceSchema, agentOwnerBadgeSchema } from "@open-workspace/core/agent-face";
 import { callViewSchema } from "@open-workspace/core/call";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { departmentSettingIdSchema } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -59,18 +60,10 @@ import { SENDING_ROLES } from "@open-workspace/core/file-sending";
 import type { GroupSpacePlan } from "@open-workspace/core/groups";
 import { administers } from "@open-workspace/core/organization";
 import { directoryMemberStates } from "@open-workspace/core/people";
-import {
-  recipientCapabilities,
-  type RuleRecipient,
-  type RecipientSearchInput,
-  type RecipientSearchResult,
-} from "@open-workspace/core/recipient";
-import {
-  resolvedCardKinds,
-  resolvedCardSchema,
-  storedResourceLinkSchema,
-  type StoredResourceLink,
-} from "@open-workspace/core/resource-links";
+import { recipientCapabilities } from "@open-workspace/core/recipient";
+import type { RuleRecipient, RecipientSearchInput, RecipientSearchResult } from "@open-workspace/core/recipient";
+import { resolvedCardKinds, resolvedCardSchema, storedResourceLinkSchema } from "@open-workspace/core/resource-links";
+import type { StoredResourceLink } from "@open-workspace/core/resource-links";
 import { spaceAgentModes } from "@open-workspace/core/space-agent";
 import { chatPollViewSchema, chatSurveyViewSchema } from "@open-workspace/core/space-async";
 import { grantedAdminPrivilege } from "@open-workspace/server-core/admin-roles";
@@ -83,7 +76,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ChatCalls } from "./calls.ts";
 import type { chatForwardRules } from "./forward-rules.ts";
 import type { chatForwarding } from "./forward.ts";
-import { requirePreviewUrl, type LinkPreviewService } from "./link-preview.ts";
+import { requirePreviewUrl } from "./link-preview.ts";
+import type { LinkPreviewService } from "./link-preview.ts";
 import { spaceMeetingViewSchema } from "./meetings.ts";
 import type { ChatProvider } from "./provider.ts";
 import type { ChatRepository } from "./repository.ts";

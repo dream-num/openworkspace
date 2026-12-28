@@ -1,22 +1,18 @@
 import { createHash } from "node:crypto";
-import {
-  AUTONOMY_RULE,
-  dailyReportFrequencies,
-  dailyReportSources,
-  type DailyReportRule,
-  type DailyReportSelection,
-  type DailyReportView,
-} from "@open-workspace/copilot-contracts";
+import { AUTONOMY_RULE, dailyReportFrequencies, dailyReportSources } from "@open-workspace/copilot-contracts";
+import type { DailyReportRule, DailyReportSelection, DailyReportView } from "@open-workspace/copilot-contracts";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
 import { isWorkingDay } from "@open-workspace/intl/business";
 import { formatters } from "@open-workspace/intl/format";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { PersonalReportChat } from "@open-workspace/server-core/chat-posts";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { personalWork, requirePrivateChat, updatePersonalWork } from "./conversation.ts";

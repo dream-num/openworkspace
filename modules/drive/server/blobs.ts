@@ -1,4 +1,5 @@
-import { type Hash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import type { Hash } from "node:crypto";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { FilesRepository, StoredContent } from "./repository.ts";
 

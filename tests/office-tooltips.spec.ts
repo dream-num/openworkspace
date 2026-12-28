@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import type { LocalizationPreferencesView } from "../platform/core/src/localization-settings";
 import { menu, openProduct, saved } from "./support/workspace";
 

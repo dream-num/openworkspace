@@ -7,9 +7,11 @@ import {
   memberCsvImportCapability,
   memberCsvImportedEvent,
   parseCsvTable,
-  type MemberCsvImportInput,
-  type MemberCsvImportResult,
-  type MemberCsvImportRowResult,
+} from "@open-workspace/core/csv-import";
+import type {
+  MemberCsvImportInput,
+  MemberCsvImportResult,
+  MemberCsvImportRowResult,
 } from "@open-workspace/core/csv-import";
 import {
   ancestorIdsOf,
@@ -18,34 +20,23 @@ import {
   departmentSettingKeys,
   formatDepartmentPath,
   PROFILE_FIELD_MAX,
-  type Department,
 } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  orgRoleEvents,
-  type OrganizationRole,
-  type OrganizationRoleHolder,
-  type OrganizationRoleScope,
-} from "@open-workspace/core/org-roles";
-import {
-  administers,
-  workspaceRoles,
-  type Member,
-  type MembershipState,
-  type WorkspaceRole,
-} from "@open-workspace/core/organization";
+import { orgRoleEvents } from "@open-workspace/core/org-roles";
+import type { OrganizationRole, OrganizationRoleHolder, OrganizationRoleScope } from "@open-workspace/core/org-roles";
+import { administers, workspaceRoles } from "@open-workspace/core/organization";
+import type { Member, MembershipState, WorkspaceRole } from "@open-workspace/core/organization";
 import { scimSettingKeys } from "@open-workspace/core/scim";
-import {
-  isUnrestrictedOrgAdmin,
-  originalWorkspaceRole,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin, originalWorkspaceRole } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { isScimProvisioning, type AccountProvisioning } from "@open-workspace/server-core/scim";
+import { isScimProvisioning } from "@open-workspace/server-core/scim";
+import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import { assertCanModifyRoleAssignedGroup } from "./admin-scopes.ts";
 import { onDepartmentRoster, syncDepartmentGroups, syncLinkedChatSpaces } from "./department-sync.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
@@ -54,8 +45,10 @@ import { checkCandidateHolderSod } from "./org-roles.ts";
 import type { OrganizationRepository } from "./repository.ts";
 import { retireGroupRoles } from "./responsibilities.ts";
 import { checkManagerNoCycle, ensureDepartmentPath, normalizeDepartmentPathInput } from "./scim-directory.ts";
-import { consumesSeat, type SeatManagement } from "./seats.ts";
-import { texts, type Text } from "./texts.ts";
+import { consumesSeat } from "./seats.ts";
+import type { SeatManagement } from "./seats.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Bulk CSV user onboarding & updates (BP31):
@@ -112,7 +105,7 @@ function validateSafeField(t: Text, value: string, label: string, maxLength = PR
   if (isFormulaInjectionRisk(value)) {
     return t("organization.csv.formula", { label, character: value[0] });
   }
-  if (/[\u0000-\u001f\u007f]/.test(value)) {
+  if (/[^\x20-\x7e\u0080-\uffff]/.test(value)) {
     return t("organization.csv.control", { label });
   }
   if (value.length > maxLength) {

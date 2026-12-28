@@ -2,13 +2,15 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { VOICE_SESSIONS_ROUTE, VOICE_TRANSCRIPTIONS_ROUTE, voiceSessionEndRoute } from "@open-workspace/core/voice";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { wav } from "./testing-voice-recording.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Chat's voice input and voice messages through the server's ways in (V3; docs/requirements-voice-input.md), on both

@@ -1,4 +1,5 @@
-import { externalRecordLocator, type ExternalRecordReference } from "@open-workspace/core/resource";
+import { externalRecordLocator } from "@open-workspace/core/resource";
+import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 
 function object(value: unknown): Record<string, unknown> | undefined {

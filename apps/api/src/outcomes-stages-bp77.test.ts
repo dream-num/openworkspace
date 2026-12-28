@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { API, type Session } from "@open-workspace/core/api";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { API } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import {
   AUTOMATION_OUTCOME_CAPABILITIES,
   AUTOMATION_STAGE_CAPABILITIES,
@@ -13,16 +16,19 @@ import {
   MODELS_OUTCOME_LABEL_CAPABILITIES,
   OUTCOMES_STAGES_EVENTS,
   STAGE_TIME_CLASSES,
-  type AttributedBusinessOutcomeLabel,
-  type GradedOutcomeSummary,
-  type N6LabelWeightEntry,
-  type OutsideGradedOutcomeRecord,
-  type ProcessStageSummary,
-  type ProcessStageTimingRecord,
+} from "@open-workspace/core/outcomes-stages";
+import type {
+  AttributedBusinessOutcomeLabel,
+  GradedOutcomeSummary,
+  N6LabelWeightEntry,
+  OutsideGradedOutcomeRecord,
+  ProcessStageSummary,
+  ProcessStageTimingRecord,
 } from "@open-workspace/core/outcomes-stages";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP77 — Separated Stage Times & Failure Classes (Y.2), Graded Outcomes & Isolated Unknown (Y.3),

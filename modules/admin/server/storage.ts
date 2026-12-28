@@ -1,10 +1,8 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import {
-  adminStorageCapabilities as definitions,
-  type SetStorageLimitsInput,
-} from "@open-workspace/core/storage-quota";
+import { adminStorageCapabilities as definitions } from "@open-workspace/core/storage-quota";
+import type { SetStorageLimitsInput } from "@open-workspace/core/storage-quota";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { StorageQuotaPort } from "@open-workspace/server-core/storage-quota";
 

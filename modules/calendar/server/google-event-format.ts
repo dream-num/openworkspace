@@ -2,7 +2,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { exportICalendar, importICalendar } from "@open-workspace/intl/icalendar";
 import type { EventSeries, EventTime } from "@open-workspace/intl/recurrence";
-import { icalendarDstPolicy, instant, isPlainDate, type ITimeService } from "@open-workspace/intl/time";
+import { icalendarDstPolicy, instant, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { GoogleChange, GoogleDate } from "./providers/google-meetings.ts";
 import type { EventRecord } from "./repository.ts";
 

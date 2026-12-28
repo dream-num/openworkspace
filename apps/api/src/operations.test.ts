@@ -5,7 +5,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { after, test, type TestContext } from "node:test";
+import { after, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
@@ -19,7 +20,8 @@ import {
   JOURNAL_FILE,
   journalKey,
 } from "@open-workspace/server-core/operations/journal";
-import { accountsServer, suiteDirectories, type Headers } from "./testing.ts";
+import { accountsServer, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Operations the customer's IT runs alone (EN3), through the server as it is put together, on SQLite and PostgreSQL.

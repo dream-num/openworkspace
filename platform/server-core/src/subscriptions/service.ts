@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { Principal, User } from "@open-workspace/core/api";
-import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { eventForActor, type EventEnvelope } from "@open-workspace/core/event";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { eventForActor } from "@open-workspace/core/event";
+import type { EventEnvelope } from "@open-workspace/core/event";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { ConfirmedAct } from "@open-workspace/core/request";
 import {
   SUBSCRIPTION_RESOURCE,
@@ -13,11 +16,13 @@ import {
   taskEnded,
   takesType,
   TEST_EVENT,
-  type DeliveryView,
-  type EventPage,
-  type PauseReason,
-  type SubscriptionView,
-  type SubscriptionWithSecret,
+} from "@open-workspace/core/subscription";
+import type {
+  DeliveryView,
+  EventPage,
+  PauseReason,
+  SubscriptionView,
+  SubscriptionWithSecret,
 } from "@open-workspace/core/subscription";
 import type { TaskView } from "@open-workspace/core/task";
 import {
@@ -34,25 +39,14 @@ import subscriptionSettingsTranslations from "../config/settings.translations.ts
 import type { Events } from "../events/bus.ts";
 import type { OutboxRepository } from "../events/repository.ts";
 import { turnedOffReason } from "../module.ts";
-import { RetryLater, type Tasks, type TaskRun } from "../tasks/queue.ts";
-import { recordCrossSystemSpan, type CrossSystemTracesRepository } from "../trace-propagation.ts";
-import {
-  ownerKey,
-  type SubscriptionOwner,
-  type SubscriptionPatch,
-  type SubscriptionRecord,
-  type SubscriptionRepository,
-} from "./repository.ts";
-import {
-  addressForm,
-  checkAddress,
-  newSecret,
-  send,
-  signedHeaders,
-  type AddressRules,
-  type Answer,
-  type Transport,
-} from "./webhooks.ts";
+import { RetryLater } from "../tasks/queue.ts";
+import type { Tasks, TaskRun } from "../tasks/queue.ts";
+import { recordCrossSystemSpan } from "../trace-propagation.ts";
+import type { CrossSystemTracesRepository } from "../trace-propagation.ts";
+import { ownerKey } from "./repository.ts";
+import type { SubscriptionOwner, SubscriptionPatch, SubscriptionRecord, SubscriptionRepository } from "./repository.ts";
+import { addressForm, checkAddress, newSecret, send, signedHeaders } from "./webhooks.ts";
+import type { AddressRules, Answer, Transport } from "./webhooks.ts";
 
 /*
  * Outside subscriptions (X1; AGF-004, AGF-005, decision 0038). The bus hands each event to one subscriber of its own,

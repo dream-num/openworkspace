@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { manifestProblems } from "./manifest.ts";
-import { PLATFORM_API, token, type ModuleManifest } from "./module.ts";
+import { PLATFORM_API, token } from "./module.ts";
+import type { ModuleManifest } from "./module.ts";
 
 const event = (type: string, extra: Partial<EventDefinition> = {}): EventDefinition => ({
   type,

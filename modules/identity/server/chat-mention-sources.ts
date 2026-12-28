@@ -1,9 +1,6 @@
 import type { PlatformSpeaker } from "@open-workspace/core/chat-platform";
-import {
-  chatPlatformEvents,
-  ownMentionCapabilities,
-  type OwnMentionSource,
-} from "@open-workspace/core/chat-platform-installations";
+import { chatPlatformEvents, ownMentionCapabilities } from "@open-workspace/core/chat-platform-installations";
+import type { OwnMentionSource } from "@open-workspace/core/chat-platform-installations";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
 import { targetName } from "@open-workspace/core/recipient";

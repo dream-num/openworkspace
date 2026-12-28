@@ -7,18 +7,19 @@ import {
   departmentCapabilities,
   mapScimDepartmentPath,
   SCIM_ENTERPRISE_USER_SCHEMA,
-  type CsvDepartmentImportResult,
-  type Department,
-  type OrgChartView,
 } from "@open-workspace/core/departments";
+import type { CsvDepartmentImportResult, Department, OrgChartView } from "@open-workspace/core/departments";
 import type { Group } from "@open-workspace/core/organization";
 import type { DirectoryCard } from "@open-workspace/core/people";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { homeserver, MATRIX_KEY } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP51 Step C — Auto-synced department groups (DEP-022, DAT-10), optional department Chat spaces (DEP-023, DAT-11),
@@ -779,7 +780,7 @@ for (const engine of engines) {
 
       // Delegated admin CANNOT escalate privileges by moving a member from a dept with fewer privs to one with broader privs,
       // nor add a secondary department outside their scope!
-      const frank = await person("frank", "member");
+      await person("frank", "member");
       await ok(
         departmentCapabilities.setMemberDepartments.id,
         { userId: "frank", primaryDepartmentId: platformDept.id },

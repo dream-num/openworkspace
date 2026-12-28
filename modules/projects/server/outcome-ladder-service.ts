@@ -6,11 +6,13 @@ import {
   defaultOutcomeLadderForType,
   isGradedOutcomeState,
   OUTCOMES_STAGES_EVENTS,
-  type DecisionOutcomeLadderResult,
-  type DecisionOutcomeStepRecord,
-  type DecisionOutcomeStepView,
-  type GradedOutcomeState,
-  type OutcomeStepDefinition,
+} from "@open-workspace/core/outcomes-stages";
+import type {
+  DecisionOutcomeLadderResult,
+  DecisionOutcomeStepRecord,
+  DecisionOutcomeStepView,
+  GradedOutcomeState,
+  OutcomeStepDefinition,
 } from "@open-workspace/core/outcomes-stages";
 import type { OutcomeStepState } from "@open-workspace/core/project-records";
 import { DECISION_RESOURCE_TYPE as DECISION_RESOURCE } from "@open-workspace/core/project-records";
@@ -638,7 +640,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
             recordedAt,
             supersededAt: undefined,
             metadata: {
-              ...(prev.metadata ?? {}),
+              ...prev.metadata,
               closedByStepId: newRow.id,
               priorStepId: prev.id,
             },
@@ -744,7 +746,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
           summary: reason,
           ...(input.externalRecord ? { externalRecord: input.externalRecord } : {}),
           metadata: {
-            ...(input.metadata ?? {}),
+            ...input.metadata,
             withdrawal: true,
             priorStepId: preLatest.id,
             priorGradedOutcome: preLatest.gradedOutcome,
@@ -808,7 +810,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
         actorKind: actorKindOf(context),
         reason,
         metadata: {
-          ...(input.metadata ?? {}),
+          ...input.metadata,
           withdrawal: true,
           priorStepId: prev.id,
           priorGradedOutcome: prev.gradedOutcome,
@@ -834,7 +836,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
           recordedAt,
           supersededAt: undefined,
           metadata: {
-            ...(prev.metadata ?? {}),
+            ...prev.metadata,
             closedByWithdrawalId: wRow.id,
             priorStepId: prev.id,
           },

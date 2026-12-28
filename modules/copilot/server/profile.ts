@@ -1,4 +1,4 @@
-import type { ConfigContext } from "@open-workspace/server-core/config/service";
+import type { ConfigContext, ConfigurationService } from "@open-workspace/server-core/config/service";
 
 /** Resolve profile settings at places derived from the authenticated workspace and member. */
 export function agentProfilePlace(workspace: string, member?: string): ConfigContext {
@@ -13,17 +13,18 @@ import {
   profileItems,
   profileStyles,
   toAgentMd,
-  type AgentProfileDocument,
-  type ProfileInEffect,
-  type ProfileItem,
-  type ProfileSource,
-  type ProfileValues,
+} from "@open-workspace/copilot-contracts";
+import type {
+  AgentProfileDocument,
+  ProfileInEffect,
+  ProfileItem,
+  ProfileSource,
+  ProfileValues,
 } from "@open-workspace/copilot-contracts";
 import type { ConfigLayer } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 
 /*

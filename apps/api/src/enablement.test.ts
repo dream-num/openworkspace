@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
 import type { TaskView } from "@open-workspace/core/task";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What each organization has, and what an app may do there (W9): an organization's administrators turn the

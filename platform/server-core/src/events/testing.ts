@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { purgeExpiredEvents, type OutboxRepository } from "./repository.ts";
+import { purgeExpiredEvents } from "./repository.ts";
+import type { OutboxRepository } from "./repository.ts";
 
 /* What every outbox does, run against each (memory here, both databases in platform/database). */
 

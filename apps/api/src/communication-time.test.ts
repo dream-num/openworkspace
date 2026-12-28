@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NotificationPage } from "@open-workspace/core/notification";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Communication on the time types (G7; GLB-025, GLB-028, GLB-050), through the server as it is put together, on both

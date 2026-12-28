@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
 import { routes } from "../platform/core/src/api.ts";
 import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";

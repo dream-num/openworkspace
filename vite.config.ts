@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin, type ViteDevServer, type PreviewServer } from "vite";
+import { defineConfig } from "vite";
+import type { Plugin, ViteDevServer, PreviewServer } from "vite";
 
 // The workspace server (pnpm serve) converts Office and PDF files. Development and preview reach it under the
 // page's own origin, so the exchange clients need no cross-origin setup.

@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { publicNumber, type PhoneCodec } from "@open-workspace/core/phone";
+import { publicNumber } from "@open-workspace/core/phone";
+import type { PhoneCodec } from "@open-workspace/core/phone";
 import type { Config } from "@open-workspace/server-core/config";
 
 export type Installation = NonNullable<Config["phone"]>;

@@ -1,19 +1,19 @@
-import { administrationLeftOut, type Availability, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { Availability, CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { passageAnchorSchema, passageFields, type PassageField } from "@open-workspace/core/knowledge";
-import {
-  officeReviewCapabilities as ids,
-  worktreeStates,
-  type DocumentReviewUpdate,
-} from "@open-workspace/core/office-review";
+import { passageAnchorSchema, passageFields } from "@open-workspace/core/knowledge";
+import type { PassageField } from "@open-workspace/core/knowledge";
+import { officeReviewCapabilities as ids, worktreeStates } from "@open-workspace/core/office-review";
+import type { DocumentReviewUpdate } from "@open-workspace/core/office-review";
 import { worktreeStorageSummarySchema } from "@open-workspace/core/pending-changes";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { searchOfficePassages } from "../knowledge.ts";
 import { texts } from "../texts.ts";
 import { reviewLimits } from "./engine.ts";
-import { reviewEvents, reviewKinds, type DocumentReviews } from "./service.ts";
+import { reviewEvents, reviewKinds } from "./service.ts";
+import type { DocumentReviews } from "./service.ts";
 
 /*
  * "Agent changes need review" for the page and for programs (AP5; AGP-050 to AGP-053): one implementation, called by

@@ -10,10 +10,8 @@ import {
   MOST_PAGE_RECORDS,
   PAGE_RECORDS,
   sitesAddresses,
-  type BoundFilter,
-  type BoundSort,
-  type BoundValue,
 } from "@open-workspace/sites-contracts";
+import type { BoundFilter, BoundSort, BoundValue } from "@open-workspace/sites-contracts";
 import type { BindingInput, Bindings } from "./bindings.ts";
 
 /*

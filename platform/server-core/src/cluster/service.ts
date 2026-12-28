@@ -5,20 +5,25 @@ import {
   TOKEN_MINUTES,
   UNREACHABLE_MS,
   formatJoinToken,
-  type ClusterRole,
-  type ClusterView,
-  type JoinAnswer,
-  type JoinRefusal,
-  type JoinRequest,
-  type NodeConfiguration,
-  type NodeLoad,
-  type NodeView,
-  type TokenView,
 } from "@open-workspace/core/cluster";
-import { DEFAULT_WORKSPACE, SYSTEM_ACTOR, type Actor, type ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import type {
+  ClusterRole,
+  ClusterView,
+  JoinAnswer,
+  JoinRefusal,
+  JoinRequest,
+  NodeConfiguration,
+  NodeLoad,
+  NodeView,
+  TokenView,
+} from "@open-workspace/core/cluster";
+import { DEFAULT_WORKSPACE, SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { Actor, ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { AuditRecord, AuditRepository } from "../audit.ts";
-import { noticeTopics, type Notices } from "../bus/notices.ts";
+import { noticeTopics } from "../bus/notices.ts";
+import type { Notices } from "../bus/notices.ts";
 import type { Sealer } from "../config/secrets.ts";
 import type { Events } from "../events/bus.ts";
 import { texts } from "../texts.ts";
@@ -145,7 +150,7 @@ export function createClusterService(options: ClusterOptions) {
   const waiting = new Set<() => void>();
   options.notices?.on(noticeTopics.roster, () => {
     sequence += 1;
-    for (const wake of [...waiting]) wake();
+    for (const wake of Array.from(waiting)) wake();
   });
   const changed = (node: string) => options.notices?.notify(noticeTopics.roster, node);
   /** What each process of this one's serves, as last written, so that only a change is told. */

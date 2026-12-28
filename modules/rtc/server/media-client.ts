@@ -1,13 +1,10 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import {
-  MEDIA_RPC,
-  mediaRpcErrors,
-  mediaRpcSigningText,
-  mediaServiceRoutes,
-  type MediaRpc,
-  type MediaRpcErrorBody,
-  type MediaRpcErrorCode,
-  type MediaRpcMethod,
+import { MEDIA_RPC, mediaRpcErrors, mediaRpcSigningText, mediaServiceRoutes } from "@open-workspace/core/media-service";
+import type {
+  MediaRpc,
+  MediaRpcErrorBody,
+  MediaRpcErrorCode,
+  MediaRpcMethod,
 } from "@open-workspace/core/media-service";
 
 /*

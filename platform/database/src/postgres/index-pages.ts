@@ -3,7 +3,8 @@ import type { KnowledgeRepository, ResourceIndex } from "@open-workspace/knowled
 import { collectPage } from "@open-workspace/server-core/tasks";
 import { addInitialFacts } from "../knowledge-graph.ts";
 import { sourceTermCounts } from "../knowledge-terms.ts";
-import { resourceKey, tick, type Argument, type IndexSql } from "../knowledge.ts";
+import { resourceKey, tick } from "../knowledge.ts";
+import type { Argument, IndexSql } from "../knowledge.ts";
 
 type Reservation = { generation: number; checkpoint?: string };
 type Publication = { index: ResourceIndex; generation: number };

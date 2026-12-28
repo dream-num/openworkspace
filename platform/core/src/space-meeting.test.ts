@@ -5,8 +5,8 @@ import {
   draftAgendaFromMessages,
   findCommonSlots,
   parseMeetingRequest,
-  type PersonAvailability,
 } from "./space-meeting.ts";
+import type { PersonAvailability } from "./space-meeting.ts";
 
 const iso = (value: string) => Date.parse(value);
 

@@ -1,5 +1,6 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
-import { recipientRefSchema, type RecipientRef } from "@open-workspace/core/recipient";
+import { recipientRefSchema } from "@open-workspace/core/recipient";
+import type { RecipientRef } from "@open-workspace/core/recipient";
 
 export const forwardCopySettings = {
   targets: "chat.forward.copyTargets",

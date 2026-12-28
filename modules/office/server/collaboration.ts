@@ -5,7 +5,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef, portableSnapshot } from "@open-workspace/core/files";
-import { agentCall, type AgentAccounts } from "@open-workspace/server-core/agents";
+import { agentCall } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type {
@@ -13,13 +14,15 @@ import type {
   PresentationCollab,
   PresentationPageContent,
 } from "@open-workspace/server-core/call-presentations";
-import { reviewHeld, type DocumentReview } from "@open-workspace/server-core/document-review";
+import { reviewHeld } from "@open-workspace/server-core/document-review";
+import type { DocumentReview } from "@open-workspace/server-core/document-review";
 import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { EmojiCatalog } from "@open-workspace/server-core/emoji";
 import type { PassageSources } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { token } from "@open-workspace/server-core/module";
-import { mergeBaseRecordLocks, type BaseRecordLocks } from "@open-workspace/server-core/office-tables";
+import { mergeBaseRecordLocks } from "@open-workspace/server-core/office-tables";
+import type { BaseRecordLocks } from "@open-workspace/server-core/office-tables";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { getBoardsEmptySnapshot } from "@univerjs-pro/boards";
 import {
@@ -33,44 +36,31 @@ import {
 } from "@univerjs-pro/collaboration";
 import type { UniverCommentService } from "@univerjs-pro/collaboration-comment-service";
 import type { UniverCollabEndpoint } from "@univerjs-pro/collaboration-endpoint";
-import {
-  DefaultHistoryPolicy,
-  type HistoryRecord,
-  type IHistoryDatabaseAdapter,
-  type IHistoryPolicy,
-  type UniverHistoryService,
+import { DefaultHistoryPolicy } from "@univerjs-pro/collaboration-history-service";
+import type {
+  HistoryRecord,
+  IHistoryDatabaseAdapter,
+  IHistoryPolicy,
+  UniverHistoryService,
 } from "@univerjs-pro/collaboration-history-service";
-import {
-  CollabError,
-  isCommentOnlyChangeset,
-  UnitSnapshotMaterializer,
-  type CreateUnitFromDataInput,
-  type CustomData,
-  type UniverCollabService,
-} from "@univerjs-pro/collaboration-service";
-import { getPdfsEmptySnapshot, type IPdfUnitData } from "@univerjs-pro/pdfs";
-import {
-  getSlidesEmptySnapshot,
-  PageElementTypeEnum,
-  PlaceholderTypeEnum,
-  type ISlideData,
-} from "@univerjs-pro/slides";
-import {
-  DocumentFlavor,
-  getBasesEmptySnapshot,
-  getDocsEmptySnapshot,
-  LocaleType,
-  type IDocumentData,
-  type IMutationInfo,
-  type IWorkbookData,
-} from "@univerjs/core";
-import { ErrorCode, UnitAction, UniverType, type IChangeset } from "@univerjs/protocol";
+import { CollabError, isCommentOnlyChangeset, UnitSnapshotMaterializer } from "@univerjs-pro/collaboration-service";
+import type { CreateUnitFromDataInput, CustomData, UniverCollabService } from "@univerjs-pro/collaboration-service";
+import { getPdfsEmptySnapshot } from "@univerjs-pro/pdfs";
+import type { IPdfUnitData } from "@univerjs-pro/pdfs";
+import { getSlidesEmptySnapshot, PageElementTypeEnum, PlaceholderTypeEnum } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
+import { DocumentFlavor, getBasesEmptySnapshot, getDocsEmptySnapshot, LocaleType } from "@univerjs/core";
+import type { IDocumentData, IMutationInfo, IWorkbookData } from "@univerjs/core";
+import { ErrorCode, UnitAction, UniverType } from "@univerjs/protocol";
+import type { IChangeset } from "@univerjs/protocol";
 import { AddCommentMutation } from "@univerjs/thread-comment";
-import { collectJson1Leaves, type Json1Leaf } from "./base-operations.ts";
+import { collectJson1Leaves } from "./base-operations.ts";
+import type { Json1Leaf } from "./base-operations.ts";
 import { visibleSheets, visibleSlides } from "./knowledge-comments.ts";
 import { indexPdf } from "./knowledge-pdf.ts";
 import { formulaMentionProblem, partialTextProblem } from "./mentions.ts";
-import { officeParts, paramsOf, REVERT, type OfficeParts } from "./parts.ts";
+import { officeParts, paramsOf, REVERT } from "./parts.ts";
+import type { OfficeParts } from "./parts.ts";
 import { collaborationAuthorId, parseDelegatedAuthorId, peopleOf } from "./people.ts";
 import { presentationExportSource } from "./presentation-export.ts";
 import { slideElementText } from "./slide-text.ts";
@@ -1283,7 +1273,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
             ...deck,
             slides: Object.fromEntries(
               Object.entries(deck.slides).map(([key, page]) => {
-                const { speakerNotes, ...visible } = page;
+                const { speakerNotes: _speakerNotes, ...visible } = page;
                 return [key, visible];
               }),
             ),
@@ -1735,7 +1725,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
     async evictUnauthorized(workspace, unitID, userIDs) {
       const room = present.get(unitID);
       if (room) {
-        for (const [memberID, member] of [...room]) {
+        for (const [memberID, member] of Array.from(room)) {
           if (userIDs && !userIDs.includes(member.userID)) continue;
           const rights = await rightsIn(member.context, unitID).catch(() => undefined);
           if (!rights) {
@@ -2009,7 +1999,7 @@ function extractPresentationPages(
     const doc = snapshot as IDocumentData;
     const raw = (doc.body?.dataStream ?? "")
       .replace(/\r/g, "\n")
-      .replace(/[\u0000-\u0008\u000b-\u001f]/g, "")
+      .replace(/[^\t\n\x20-\uffff]/g, "")
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean)
@@ -2026,7 +2016,7 @@ function extractPresentationPages(
       byPage.set(anchor.page, list);
     });
     const rawPages = pdf.document?.pages ?? [];
-    const total = Math.max(rawPages.length, ...[0, ...byPage.keys()]);
+    const total = Math.max(rawPages.length, 0, ...byPage.keys());
     const pages: PresentationPageContent[] = [];
     for (let i = 0; i < total; i++) {
       const pageNum = i + 1;

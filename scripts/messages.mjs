@@ -1,9 +1,10 @@
-// Checks the page's messages (docs/design/globalization.md, section 5): every message id the code names is in its
-// module's English catalog or is one whose English stays beside it in code, every message in a catalog is used,
-// and no text is written into the page without an id. Check the paired catalogs on both sides before browser tests.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+// Checks the page's messages (docs/design/globalization.md, section 5): every message id the code names is in its
+// module's English catalog or is one whose English stays beside it in code, every message in a catalog is used,
+// and no text is written into the page without an id. Check the paired catalogs on both sides before browser tests.
+import { parse } from "@babel/parser";
 import { interfaceLanguages } from "../platform/core/src/localization.ts";
 import { platformSteps } from "../platform/core/src/setup.ts";
 import { loadFeatures } from "./features.mjs";
@@ -16,7 +17,7 @@ function files(directory, out = []) {
     if (name === "node_modules") continue;
     const path = join(directory, name);
     if (statSync(path).isDirectory()) files(path, out);
-    else if (/\.tsx?$/.test(name) && !/\.test\.ts$/.test(name)) out.push(path);
+    else if (/\.tsx?$/.test(name) && !name.endsWith(".test.ts")) out.push(path);
   }
   return out;
 }
@@ -37,18 +38,26 @@ const client = [
   })
   .flatMap((path) => files(path));
 
-// A catalog holds one message per line: `"id": "text",`.
+// Long messages can wrap onto the line after the id.
 // Paths come from node:path, which joins with a backslash on Windows, so a separator is either slash.
 const isCatalog = (path) =>
   /(^|[\\/])(messages|menus)(\.[a-z]{2}(-[A-Z]{2})?)?\.ts$/.test(path) ||
   /[\\/](?:i18n|locales)[\\/][a-z]{2}-[A-Z]{2}\.ts$/.test(path);
-const read = (path) =>
-  Object.fromEntries(
-    [...readFileSync(path, "utf8").matchAll(/^\s+("(?:[^"\\]|\\.)*"): ("(?:[^"\\]|\\.)*"),$/gm)].map(([, id, text]) => [
-      JSON.parse(id),
-      JSON.parse(text),
-    ]),
-  );
+const read = (path) => {
+  const source = parse(readFileSync(path, "utf8"), { sourceType: "module", plugins: ["typescript"] });
+  const entries = [];
+  for (const node of source.program.body) {
+    if (node.type !== "ExportDefaultDeclaration") continue;
+    let catalog = node.declaration;
+    while (catalog.type === "TSAsExpression" || catalog.type === "TSSatisfiesExpression") catalog = catalog.expression;
+    if (catalog.type !== "ObjectExpression") continue;
+    for (const entry of catalog.properties) {
+      if (entry.type === "ObjectProperty" && entry.key.type === "StringLiteral" && entry.value.type === "StringLiteral")
+        entries.push([entry.key.value, entry.value.value]);
+    }
+  }
+  return Object.fromEntries(entries);
+};
 const english = new Map();
 for (const path of client.filter((path) => /(^|[\\/])(i18n[\\/])?messages\.ts$/.test(path))) {
   for (const [id, text] of Object.entries(read(path))) english.set(id, { text, path });
@@ -129,7 +138,7 @@ for (const step of Object.values(platformSteps)) {
   for (const field of ["title", "description", "meanwhile"]) named.add(`${module}.setup.${name}.${field}`);
 }
 const prefixes = new Set();
-const id = new RegExp(`["\`]((?:${[...namespaces].join("|")})\\.[A-Za-z0-9_.]+)["\`]`, "g");
+const id = new RegExp(`["\`]((?:${[...namespaces].join("|")})\\.[A-Za-z0-9_.]*[A-Za-z0-9_])["\`]`, "g");
 const prefix = new RegExp(`\`((?:${[...namespaces].join("|")})\\.[A-Za-z0-9_.]*)\\$\\{`, "g");
 // Messages whose English is kept beside them in code, as `translateText` takes it: names of apps, kinds of file and
 // templates, template content, menus, samples. Their catalogs hold translations only.
@@ -150,8 +159,7 @@ for (const path of client) {
     continue;
   }
   for (const match of text.matchAll(/new Intl\.DateTimeFormat\([^,()\n]+,\s*\{([^{}]*)\}\s*\)/g)) {
-    if (/\btimeZone\b|\.\.\./.test(match[1]) || /\?\?\s*$/.test(text.slice(Math.max(0, match.index - 12), match.index)))
-      continue;
+    if (/\btimeZone\b|\.\.\./.test(match[1]) || /\?\?\s*$/.test(text.slice(0, match.index))) continue;
     problems.push(`${where(path, text, match.index)}: use displayDate or supply an explicit time zone`);
   }
   for (const match of text.matchAll(
@@ -183,7 +191,7 @@ for (const path of client.filter((path) => !isCatalog(path))) {
     )
     .replace(/\b(capability|type|kind)\s*(?:[!=]==\s*"[^"]*"|:\s*"\w+\.\w+")/g, "$1 ===")
     .replace(/"[^"]*"(?=:\s*\{\s*View:)/g, "id")
-    .replace(/\bid: "[^"]*"(?=, section: )/g, "id: ");
+    .replace(/\bid: "[^"]*"(?=,\s+section: )/g, "id: ");
   for (const match of messages.matchAll(id)) {
     named.add(match[1]);
     if (!english.has(match[1]) && !inline(match[1]))

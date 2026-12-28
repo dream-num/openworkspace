@@ -18,24 +18,22 @@ import {
   storedExternalRecordReferenceSchema,
   toExternalRecordReference,
   TRACE_REFS_DRIVERS_EVENTS,
-  type StoredExternalRecordReference,
 } from "@open-workspace/core/trace-propagation";
+import type { StoredExternalRecordReference } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
-import {
-  memoryCrossSystemTraces,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import { memoryCrossSystemTraces } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import {
   canAccessConnectionLive,
   createOutsideRecordAnchorResolver,
   isExternalReferenceReadableLive,
   OUTSIDE_RECORD_ANCHOR_RESOURCE,
-  type OutsideRecordPassageAnchor,
 } from "./knowledge-outside-record-anchor.ts";
+import type { OutsideRecordPassageAnchor } from "./knowledge-outside-record-anchor.ts";
 import type { AutomationRepository } from "./repository.ts";
 
 /*

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { flowDslVersion, flowEvents, type FlowDocument, type FlowTask } from "@open-workspace/automation-contracts";
+import { flowDslVersion, flowEvents } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowTask } from "@open-workspace/automation-contracts";
 import {
   connectionEvents,
   connectionOperations as ops,
   connectionSteps,
-  type ConnectionView,
-  type ConnectionWithSecret,
 } from "@open-workspace/automation-contracts/connections";
+import type { ConnectionView, ConnectionWithSecret } from "@open-workspace/automation-contracts/connections";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceError } from "@open-workspace/core/errors";
 import { memoryAudit } from "@open-workspace/server-core/audit";

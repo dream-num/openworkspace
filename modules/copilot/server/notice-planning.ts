@@ -1,4 +1,5 @@
-import { noticeSteps, type NoticeStep, type ProjectAlert } from "@open-workspace/copilot-contracts";
+import { noticeSteps } from "@open-workspace/copilot-contracts";
+import type { NoticeStep, ProjectAlert } from "@open-workspace/copilot-contracts";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { fingerprintOf } from "@open-workspace/server-core/capabilities";
 

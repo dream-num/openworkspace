@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { attentionEvents, type AttentionKindDeclaration } from "@open-workspace/core/attention";
+import { attentionEvents } from "@open-workspace/core/attention";
+import type { AttentionKindDeclaration } from "@open-workspace/core/attention";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { notificationEvents } from "@open-workspace/core/notification";

@@ -1,4 +1,5 @@
-import { MESSAGE_ID, PACK_LIMITS, type PackEntry, type PackFinding } from "@open-workspace/core/language-packs";
+import { MESSAGE_ID, PACK_LIMITS } from "@open-workspace/core/language-packs";
+import type { PackEntry, PackFinding } from "@open-workspace/core/language-packs";
 import type { LocaleTag } from "@open-workspace/core/localization";
 import { argumentDifference, argumentsOf } from "./messages.ts";
 

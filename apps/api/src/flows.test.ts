@@ -1,18 +1,12 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
-import {
-  checkIfTask,
-  exportAs,
-  flowDslVersion,
-  insertTask,
-  type FlowDocument,
-  type FlowFunction,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { checkIfTask, exportAs, flowDslVersion, insertTask } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowFunction, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import { readConfig } from "@open-workspace/server-core/config";
 import { compose } from "./server.ts";
-import { accountsServer, suiteDirectories, type Headers } from "./testing.ts";
+import { accountsServer, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Flows kept as files (F1): made, checked, tested, turned on, run, failed, resumed and paused, through HTTP and
@@ -433,6 +427,7 @@ test("an unfinished Check if can be saved over MCP but must be fixed before a te
   const block = missing.do[1].checkIf;
   assert.ok("do" in block);
   block.do[0] = {
+    // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
     checkIfCondition: { switch: [{ checkIfYes: { then: "checkIfYes" } }, { checkIfNo: { then: "checkIfNo" } }] },
   };
   const saved = await mcp("automation_flow_update", { id: made.id, expectedRevision: revision, definition: missing });

@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
-import { after, test, type TestContext } from "node:test";
-import { setTimeout as delay } from "node:timers/promises";
-import { type Session } from "@open-workspace/core/api";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { after, test } from "node:test";
+import type { TestContext } from "node:test";
+import type { Session } from "@open-workspace/core/api";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import {
   FEATURE_SUITE_CAPABILITIES,
   FEATURE_SUITE_IDS,
   featureSuitesUpdatedEvent,
-  type FeatureSuiteId,
-  type ResolvedFeatureSuitesState,
 } from "@open-workspace/core/feature-suites";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import type { FeatureSuiteId, ResolvedFeatureSuitesState } from "@open-workspace/core/feature-suites";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const BOT_TOKEN = "fixture-only-bp93-slack-bot-token";
 const ORIGIN = "https://workspace.example";
@@ -24,16 +27,6 @@ let pg: TestPostgres | undefined;
 after(async () => {
   await pg?.stop();
 });
-
-async function until<T>(probe: () => Promise<T | false | undefined>, label: string, timeoutMs = 15_000): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const value = await probe();
-    if (value) return value;
-    await delay(50);
-  }
-  throw new Error(`Timed out waiting for ${label}`);
-}
 
 async function setupHarness(
   t: TestContext,

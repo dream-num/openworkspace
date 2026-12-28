@@ -1,11 +1,5 @@
-import {
-  appPasswordRow,
-  appPasswordValues,
-  verifyAppPasswordHash,
-  type MailAppPasswordRow,
-  type MailRepository,
-  type MailSyncTarget,
-} from "@open-workspace/mail-server/repository";
+import { appPasswordRow, appPasswordValues, verifyAppPasswordHash } from "@open-workspace/mail-server/repository";
+import type { MailAppPasswordRow, MailRepository, MailSyncTarget } from "@open-workspace/mail-server/repository";
 import {
   aliasRow,
   aliasValues,
@@ -32,20 +26,23 @@ import {
   sharedValues,
   signInRow,
   signInValues,
-  type MailAliasRow,
-  type MailBindingRow,
-  type MailBlockedSenderRow,
-  type MailDeliveryRow,
-  type MailExternalSyncRow,
-  type MailImportItemRow,
-  type MailImportJobRow,
-  type MailOrgRuleRow,
-  type MailSendRow,
-  type MailSignInRow,
-  type SharedMailboxRow,
-  type SharedMemberRow,
 } from "../schema/mail.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  MailAliasRow,
+  MailBindingRow,
+  MailBlockedSenderRow,
+  MailDeliveryRow,
+  MailExternalSyncRow,
+  MailImportItemRow,
+  MailImportJobRow,
+  MailOrgRuleRow,
+  MailSendRow,
+  MailSignInRow,
+  SharedMailboxRow,
+  SharedMemberRow,
+} from "../schema/mail.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresMail(database: PostgresDatabase): MailRepository {
   return repositoryOf<MailRepository>(

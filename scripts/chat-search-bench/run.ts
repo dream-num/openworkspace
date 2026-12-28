@@ -1,20 +1,25 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
-import { request, type IncomingMessage } from "node:http";
+import { request } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { installed } from "../../apps/api/src/modules.ts";
-import { accountsServer, type Headers } from "../../apps/api/src/testing.ts";
+import { accountsServer } from "../../apps/api/src/testing.ts";
+import type { Headers } from "../../apps/api/src/testing.ts";
 import type { ChatMessage } from "../../modules/chat/contracts/index.ts";
-import { CHAT_REPOSITORY, type ChatRepository } from "../../modules/chat/server/repository.ts";
+import { CHAT_REPOSITORY } from "../../modules/chat/server/repository.ts";
+import type { ChatRepository } from "../../modules/chat/server/repository.ts";
 import { openPostgres } from "../../platform/database/src/postgres/database.ts";
 import { removeTestDirectory } from "../../platform/database/src/testing/directory.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
-import { PLATFORM_API, type ServerModule } from "../../platform/server-core/src/module.ts";
-import { SEARCH_REPLICAS, type SearchReplicas } from "../../platform/server-core/src/search-replicas.ts";
+import { PLATFORM_API } from "../../platform/server-core/src/module.ts";
+import type { ServerModule } from "../../platform/server-core/src/module.ts";
+import { SEARCH_REPLICAS } from "../../platform/server-core/src/search-replicas.ts";
+import type { SearchReplicas } from "../../platform/server-core/src/search-replicas.ts";
 import { createChatIndexStore } from "./chat-index.ts";
 import {
   expectedIds,
@@ -30,6 +35,7 @@ import {
   seedChatFixture,
 } from "./fixture.ts";
 import { collectMetrics, startMetrics, writeLoad } from "./metrics.ts";
+import type * as ReplicasModule from "./replicas.ts";
 import type { replicaBackends } from "./replicas.ts";
 import type { createTantivyCandidateStore } from "./tantivy.ts";
 
@@ -489,7 +495,7 @@ test("compare authenticated Chat search against one PostgreSQL corpus", async (t
     },
   };
   let data: string | undefined, fixture: Fixture | undefined;
-  let cluster: Awaited<ReturnType<typeof import("./replicas.ts").prepareCluster>> | undefined;
+  let cluster: Awaited<ReturnType<typeof ReplicasModule.prepareCluster>> | undefined;
   let api: Awaited<ReturnType<typeof accountsServer>>;
   try {
     if (restore) {

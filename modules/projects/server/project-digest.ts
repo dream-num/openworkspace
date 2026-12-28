@@ -2,13 +2,8 @@ import { anchorQuoteOf } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import {
-  PROJECT_CAPABILITIES,
-  projectCommunicationHref,
-  type ProjectDigest,
-  type ProjectActionSource,
-  type ProjectSignal,
-} from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, projectCommunicationHref } from "@open-workspace/core/projects";
+import type { ProjectDigest, ProjectActionSource, ProjectSignal } from "@open-workspace/core/projects";
 import { fingerprintOf, readForConfirmation } from "@open-workspace/server-core/capabilities";
 import type { GoalAdvisorServiceOptions } from "./project-advisor-service.ts";
 import { PROJECT_BRIEF_USE } from "./project-model.ts";

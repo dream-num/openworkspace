@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Role, Subject } from "@open-workspace/core/access";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -9,18 +10,17 @@ import type { Capability, CapabilityRegistry } from "@open-workspace/server-core
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { changedRefusal } from "@open-workspace/server-core/refusals";
-import {
-  COMPANY_HOME,
-  defaultTheme,
-  homeLogoTypes,
-  type CompanyHome,
-  type CompanyHomeEntry,
-  type CompanyHomeSettings,
-  type HomeSubject,
-  type HomeTheme,
-  type SiteNavigationItem,
+import { COMPANY_HOME, defaultTheme, homeLogoTypes } from "@open-workspace/sites-contracts";
+import type {
+  CompanyHome,
+  CompanyHomeEntry,
+  CompanyHomeSettings,
+  HomeSubject,
+  HomeTheme,
+  SiteNavigationItem,
 } from "@open-workspace/sites-contracts";
-import { siteRef, type SiteAccessService } from "./access.ts";
+import { siteRef } from "./access.ts";
+import type { SiteAccessService } from "./access.ts";
 import { checkedNavigation, personOf, releaseOf } from "./drafts.ts";
 import type { SitesRepository, StoredHome } from "./repository.ts";
 

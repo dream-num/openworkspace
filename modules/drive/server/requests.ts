@@ -1,12 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { atLeast, type Action } from "@open-workspace/core/access";
+import { atLeast } from "@open-workspace/core/access";
+import type { Action } from "@open-workspace/core/access";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef, FILE_RESOURCE_TYPE as FILE, isTrashed } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import { deciderKey, REQUEST_RESOURCE, requestSchema } from "@open-workspace/core/request";
-import { normalizeTeamDriveGovernance, teamDriveEvents, type TeamDriveRole } from "@open-workspace/core/team-drives";
+import { normalizeTeamDriveGovernance, teamDriveEvents } from "@open-workspace/core/team-drives";
+import type { TeamDriveRole } from "@open-workspace/core/team-drives";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
@@ -714,18 +716,24 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
           }
           const requestContext: ExecutionContext = { ...context, workspace: targetWorkspace, role: activeRole };
           crossOrgMeta.set(requestContext, { sourceWorkspace: context.workspace });
-          const request = await requests.askAccess(requestContext, { type: FILE, id: input.id }, actionOf[role], {
-            ...(message ? { message } : {}),
-          });
+          const request = await requests.askAccess(
+            requestContext,
+            { type: FILE, id: input.id },
+            actionOf[role],
+            message ? { message } : {},
+          );
           if (!request) throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
           return requests.get(requestContext, request.id);
         }
 
         if (await may(context, input.id, actionOf[role]))
           throw new WorkspaceError("conflict", "You have that access to it already.", { retryable: false });
-        const request = await requests.askAccess(context, { type: FILE, id: input.id }, actionOf[role], {
-          ...(message ? { message } : {}),
-        });
+        const request = await requests.askAccess(
+          context,
+          { type: FILE, id: input.id },
+          actionOf[role],
+          message ? { message } : {},
+        );
         // Nothing to ask for says no more than a file that is not there does.
         if (!request) throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
         return requests.get(context, request.id);

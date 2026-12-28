@@ -8,14 +8,15 @@ import type {
 } from "@open-workspace/calendar-contracts/coexistence";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
-import { createTimeService, epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import {
   addressForm,
   checkAddress,
   guardedLookup,
   refusedAddress,
-  type AddressRules,
 } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { GoogleMeetingTransport } from "./google-meetings.ts";
 
 /*

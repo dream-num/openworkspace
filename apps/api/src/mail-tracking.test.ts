@@ -3,7 +3,8 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
 import type { MentionTask } from "@open-workspace/core/mention-task";
@@ -15,7 +16,8 @@ import type { ServerModule } from "@open-workspace/server-core/module";
 import { MENTION_TASK_RECORD, TASK_BEARER } from "@open-workspace/server-core/task-credentials";
 import { installed } from "./modules.ts";
 import { withoutTaskProviders } from "./task-stand-in.testing.ts";
-import { accountsServer, almostNothing, kindGrant, bearer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing, kindGrant, bearer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /** A task's bearer for Ada and its recorded reach, standing in for Identity's and Automation's (AGP-084). */
 const credentials = new Map<string, { task: string; grant: string; reach: TaskReach }>();

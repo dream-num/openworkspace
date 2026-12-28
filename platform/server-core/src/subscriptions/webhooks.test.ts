@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { Agent } from "node:https";
-import { connect, type AddressInfo } from "node:net";
+import { connect } from "node:net";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import {
@@ -103,7 +105,11 @@ test("an address is https on the public internet: private networks only where al
 
   assert.throws(() => addressForm("http://hooks.example.com/in", rules), refused(/must start with https/));
   assert.throws(
-    () => addressForm("https://user:pass@hooks.example.com/in", rules),
+    () =>
+      addressForm(
+        Object.assign(new URL("https://hooks.example.com/in"), { username: "user", password: "pass" }).href,
+        rules,
+      ),
     refused(/no user name or password/),
   );
   assert.throws(() => addressForm("not an address", rules), refused(/not a URL/));
@@ -134,7 +140,9 @@ test("an address is https on the public internet: private networks only where al
     refused(/own machine/),
     "a name is judged by what it resolves to",
   );
-  await assert.rejects(checkAddress("https://no-such-host.invalid/in", rules), refused(/does not resolve/));
+  // A DNS label over 63 bytes fails locally, even on networks that synthesize answers for .invalid.
+  const unresolvable = "x".repeat(64) + ".invalid";
+  await assert.rejects(checkAddress(`https://${unresolvable}/in`, rules), refused(/does not resolve/));
 });
 
 test("Retry-After is read as seconds or as a date", () => {

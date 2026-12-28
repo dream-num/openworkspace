@@ -1,6 +1,8 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import { instantSchema, localeTagSchema, type Instant, type LocaleTag, type TranslationState } from "./localization.ts";
+import { instantSchema, localeTagSchema } from "./localization.ts";
+import type { Instant, LocaleTag, TranslationState } from "./localization.ts";
 
 /*
  * An organization's language packs (GLB-022 to GLB-024, G3.2). The workspace ships a catalog per module and language

@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readConfig } from "@open-workspace/server-core/config";
 import type { BlobFacts, BlobStorage } from "@open-workspace/server-core/storage";
-import { localBlobStores, objectAreas, openBlobStores, type OpenedStores } from "./index.ts";
+import { localBlobStores, objectAreas, openBlobStores } from "./index.ts";
+import type { OpenedStores } from "./index.ts";
 
 /** Copy the same object namespaces on both paths, including the SDK's separate prefix. */
 export async function* moveLocalAreas(directory: string, destination: OpenedStores) {

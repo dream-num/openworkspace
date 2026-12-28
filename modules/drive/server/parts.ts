@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import type { Readable } from "node:stream";
-import { routes, type Scope } from "@open-workspace/core/api";
+import { routes } from "@open-workspace/core/api";
+import type { Scope } from "@open-workspace/core/api";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import {
   FILE_PART_FILE_NAME_PARAMETER,
   FILE_PART_INLINE_BYTES,
@@ -18,24 +20,24 @@ import {
   filePartOperations,
   filePartSchema,
   fileSpaceOperations,
-  type FilePart,
-  type FilePartContent,
 } from "@open-workspace/core/file-parts";
+import type { FilePart, FilePartContent } from "@open-workspace/core/file-parts";
 import { CatalogError, isTrashed } from "@open-workspace/core/files";
 import type { ContentUse } from "@open-workspace/core/protection";
 import { recordedFirst } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import {
-  callerOf,
-  type Caller,
-  type FreedFilePart,
-  type NewFilePart,
-  type StoredFilePart as PortPart,
+import { callerOf } from "@open-workspace/server-core/documents";
+import type {
+  Caller,
+  FreedFilePart,
+  NewFilePart,
+  StoredFilePart as PortPart,
 } from "@open-workspace/server-core/documents";
 import type { ProgramRoute } from "@open-workspace/server-core/module";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { FastifyInstance, FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from "fastify";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { FileApprovalService } from "./approvals.ts";
 import { byteRange, capped, newBlobKey } from "./blobs.ts";
 import type { Announce } from "./documents.ts";
@@ -675,12 +677,10 @@ export function partRoutesOf(
         // Only bytes sent as bytes arrive here as a stream: anything else was read as what it said it was.
         const sent = request.headers["content-type"]?.split(";")[0].trim().toLowerCase();
         if (sent !== "application/octet-stream") {
-          return reply
-            .code(415)
-            .send({
-              code: "invalid_input",
-              message: `A part's bytes are sent as application/octet-stream, with their own media type in ?${FILE_PART_TYPE_PARAMETER}=.`,
-            });
+          return reply.code(415).send({
+            code: "invalid_input",
+            message: `A part's bytes are sent as application/octet-stream, with their own media type in ?${FILE_PART_TYPE_PARAMETER}=.`,
+          });
         }
         const length = request.headers["content-length"];
         if (length !== undefined && !/^\d{1,15}$/.test(length))

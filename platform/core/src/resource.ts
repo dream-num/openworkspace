@@ -36,7 +36,7 @@ export function externalRecordLocator(value: unknown, webOnly = false): string |
   if (typeof value === "number" && Number.isSafeInteger(value) && !webOnly) return String(value);
   if (typeof value !== "string") return;
   const raw = value.trim();
-  if (!raw || raw.length > 2048 || /[\u0000-\u001f\u007f]/.test(raw)) return;
+  if (!raw || raw.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(raw)) return;
   const scheme = /^[a-z][a-z0-9+.-]*:/i.test(raw);
   if (!scheme && webOnly) return;
   try {

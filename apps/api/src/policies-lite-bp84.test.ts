@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
-import { API, type Session } from "@open-workspace/core/api";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { API } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { PolicyAnswerResult, PolicyView } from "@open-workspace/projects-server/policy-service";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { PROJECT_RECORDS_PORT, type ProjectRecordsPort } from "@open-workspace/server-core/projects";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { PROJECT_RECORDS_PORT } from "@open-workspace/server-core/projects";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { installed } from "./modules.ts";
-import { accountsServerOn, type Headers } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP84-Lite — Policies in Force Lite (DEC-BP-080 to 083, DEC-BP-AT-26 to 29).
@@ -114,10 +121,7 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`BP84-Lite Policies in Force full suite (${engine}, HTTP + MCP, model-free P.3)`, async (t) => {
-    const { call, database, person, app, observedEvents, getProjectRecordsPort, okHttp, callMcp } = await setupServer(
-      t,
-      engine,
-    );
+    const { call, database, person, app, observedEvents, okHttp, callMcp } = await setupServer(t, engine);
 
     const admin = await person("ada", "owner", "default");
     await database.accounts.addAdministrator("ada@example.com", Date.now());
@@ -131,12 +135,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     };
     const salesSession = (await call("GET", `${API}/session`, undefined, salesMember)).body as Session;
     const engSession = (await call("GET", `${API}/session`, undefined, engMember)).body as Session;
-    const viewerSession = (await call("GET", `${API}/session`, undefined, viewerMember)).body as Session;
+    await call("GET", `${API}/session`, undefined, viewerMember);
 
     const adminId = adminSession.principal!.user.id;
     const salesId = salesSession.principal!.user.id;
     const engId = engSession.principal!.user.id;
-    const viewerId = viewerSession.principal!.user.id;
 
     // P.3 Model-free baseline verified.
     assert.equal(adminSession.modelsConfigured, false);
@@ -701,14 +704,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
         admin,
       )
     ).body as PolicyView;
-    const salesPolicyV1 = (
-      await call(
-        "POST",
-        `${API}/projects/policies/${salesPolicyDraft.id}/approve-lock`,
-        { effectiveFrom: "2026-01-01" },
-        admin,
-      )
-    ).body as PolicyView;
+    await call(
+      "POST",
+      `${API}/projects/policies/${salesPolicyDraft.id}/approve-lock`,
+      { effectiveFrom: "2026-01-01" },
+      admin,
+    );
 
     const engPolicyDraft = (
       await call(

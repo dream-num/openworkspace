@@ -13,8 +13,8 @@ import {
   missingInviteeIds,
   parseCalendarAgenda,
   raisedHandQueue,
-  type MeetingAgenda,
 } from "./call-agenda.ts";
+import type { MeetingAgenda } from "./call-agenda.ts";
 import type { ParticipantView } from "./call.ts";
 import { CAPABILITY_ID } from "./capability.ts";
 import { EVENT_TYPE } from "./event.ts";

@@ -13,14 +13,18 @@ import {
   platformLinkEvents,
 } from "@open-workspace/core/chat-platform-installations";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CHAT_PLATFORMS, type ChatPlatform } from "@open-workspace/server-core/chat-platforms";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
+import type { ChatPlatform } from "@open-workspace/server-core/chat-platforms";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { TIME } from "@open-workspace/server-core/time";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, almostNothing, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: AGP-060 links a speaker once and AGP-AT-03 resolves each participant in one conversation`, async (t) => {

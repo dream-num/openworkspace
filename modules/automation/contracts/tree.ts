@@ -1,7 +1,8 @@
 import { organizationGoalAddressed } from "@open-workspace/core/mention";
 import { declaredOutput } from "./ai.ts";
 import { announcementReviewStep } from "./durable.ts";
-import { evaluate, isExpression, expressionBody, parse, pathOf, type Node, type Reference } from "./expression.ts";
+import { evaluate, isExpression, expressionBody, parse, pathOf } from "./expression.ts";
+import type { Node, Reference } from "./expression.ts";
 import { startsOnIncomingWebhook } from "./incoming-webhooks.ts";
 import type { FlowDocument, FlowTask, FlowTasks } from "./index.ts";
 
@@ -394,7 +395,9 @@ export function checkIfTask(
     name,
     task: {
       do: [
+        // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
         { [condition]: { switch: [{ [yes]: { when, then: yes } }, { [no]: { then: no } }] } },
+        // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
         { [yes]: { do: [], then: "exit", metadata: { label: labels.yes } } as FlowTask },
         { [no]: { do: [], metadata: { label: labels.no } } as FlowTask },
       ],
@@ -416,7 +419,9 @@ export function addPath(
   const tasks = sequenceAt(next, `${blockPointer}/do`);
   const [, switchTask] = entryOf(tasks[0]);
   const cases = (switchTask as { switch: Record<string, { when?: string; then: string }>[] }).switch;
+  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
   cases.splice(cases.length - 1, 0, { [name]: { when, then: name } });
+  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
   tasks.splice(tasks.length - 1, 0, { [name]: { do: [], then: "exit", metadata: { label } } as FlowTask });
   return next;
 }
@@ -441,6 +446,7 @@ export function removePath(document: FlowDocument, blockPointer: string, path: s
     const [lastName, lastTask] = entryOf(inner[inner.length - 1]);
     delete (lastTask as { then?: string }).then;
     const [caseName] = caseOf(cases[cases.length - 1]);
+    // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
     cases[cases.length - 1] = { [caseName]: { then: lastName } };
   }
   return next;

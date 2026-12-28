@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { formatRecurrence, localOccurrences, parseRepeatInterval } from "@open-workspace/intl/recurrence";
-import { dateOf, epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
-import { dayOf, isWorking, nextWorking, type WorkingHours } from "./hours.ts";
+import { dateOf, epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
+import { dayOf, isWorking, nextWorking } from "./hours.ts";
+import type { WorkingHours } from "./hours.ts";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;

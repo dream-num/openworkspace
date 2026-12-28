@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
 import { call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
@@ -15,7 +16,7 @@ import { offerCapabilities, clearAttention } from "./support/workspace";
  * - Part K.7: Admin › Apps › Workspace Agent › Wake cadence tab previews monthly spend & queue load for 1-minute cadence.
  */
 
-async function clearNotifications(page: import("@playwright/test").Page) {
+async function clearNotifications(page: Page) {
   const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", {
     limit: 100,
   });

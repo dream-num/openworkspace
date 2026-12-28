@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigLayer } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -8,14 +9,17 @@ import {
   interfaceThemeModes,
   parseInterfaceLayoutPreferences,
   sanitizePackLayout,
-  type EffectiveInterface,
-  type InstalledInterfaceMeta,
-  type InterfaceLayoutPreferences,
-  type InterfacePackLayout,
-  type InterfaceThemeMode,
+} from "@open-workspace/core/interface";
+import type {
+  EffectiveInterface,
+  InstalledInterfaceMeta,
+  InterfaceLayoutPreferences,
+  InterfacePackLayout,
+  InterfaceThemeMode,
 } from "@open-workspace/core/interface";
 import { administers } from "@open-workspace/core/organization";
-import { platformSteps, type SetupStepDeclaration } from "@open-workspace/core/setup";
+import { platformSteps } from "@open-workspace/core/setup";
+import type { SetupStepDeclaration } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import {
   interfaceKeys,

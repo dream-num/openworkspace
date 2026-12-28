@@ -1,13 +1,13 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  mailImportReasons,
-  type ImportSourceServer,
-  type PrivateImportGrant,
-  type PrivateImportLogin,
-  type MailImportReason,
-  type MailImportState,
-  type MailImportView,
+import { mailImportReasons } from "@open-workspace/core/mail-import";
+import type {
+  ImportSourceServer,
+  PrivateImportGrant,
+  PrivateImportLogin,
+  MailImportReason,
+  MailImportState,
+  MailImportView,
 } from "@open-workspace/core/mail-import";
 import { RetryLater } from "@open-workspace/server-core/tasks";
 import type { MailAccounts, MailCredentials } from "./accounts.ts";
@@ -15,7 +15,8 @@ import type { SelfHostedMailboxClient } from "./providers/backend.ts";
 import { imapSession } from "./providers/imap-client.ts";
 import { nativeClient } from "./providers/native.ts";
 import type { MailImportRecord } from "./repository.ts";
-import { hostAllowed, isLoopback, type MailSettings } from "./settings.ts";
+import { hostAllowed, isLoopback } from "./settings.ts";
+import type { MailSettings } from "./settings.ts";
 
 export interface RemoteImport {
   revision: number;

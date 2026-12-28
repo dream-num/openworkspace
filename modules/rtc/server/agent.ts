@@ -1,14 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { delegationInForce, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import {
-  CALL_RESOURCE,
-  callOver,
-  mayMove,
-  type AgentParticipant,
-  type ParticipantView,
-} from "@open-workspace/core/call";
-import { agentTransitions, type AgentBlock, type AgentState } from "@open-workspace/core/call-agent";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { delegationInForce } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { CALL_RESOURCE, callOver, mayMove } from "@open-workspace/core/call";
+import type { AgentParticipant, ParticipantView } from "@open-workspace/core/call";
+import { agentTransitions } from "@open-workspace/core/call-agent";
+import type { AgentBlock, AgentState } from "@open-workspace/core/call-agent";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CallAgentEntry, CallAgentPlace, CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Events } from "@open-workspace/server-core/events";

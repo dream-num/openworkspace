@@ -5,14 +5,17 @@ import {
   flattenChainNodes,
   normalizeSpecialCases,
   validateAndComputeFormValues,
-  type ApprovalChainSpec,
-  type ApprovalFormSchema,
-  type ApprovalResolvedStepPreview,
-  type ApprovalRoutePreview,
-  type ApprovalSpecialCasesConfig,
-  type ApprovalStepSpec,
-  type ApprovalTargetSpec,
-  type DepartmentRouteOverride,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainSpec,
+  ApprovalFormSchema,
+  ApprovalResolvedStepPreview,
+  ApprovalRoutePreview,
+  ApprovalSpecialCasesConfig,
+  ApprovalStepSpec,
+  ApprovalTargetSpec,
+  DepartmentRouteOverride,
+  ApprovalChainStopRule,
 } from "@open-workspace/core/approvals";
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
@@ -824,7 +827,7 @@ export async function resolveApprovalChain(
 
   async function expandDoaRoleChain(
     spec: ApprovalStepSpec,
-    stop: Extract<import("@open-workspace/core/approvals").ApprovalChainStopRule, { kind: "until_approval_limit" }>,
+    stop: Extract<ApprovalChainStopRule, { kind: "until_approval_limit" }>,
   ) {
     const actualCurrency = currency;
     const evalCurrency = stop.currency ?? actualCurrency;

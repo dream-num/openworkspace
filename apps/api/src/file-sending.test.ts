@@ -2,25 +2,25 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
-import {
-  fileSendingOperations,
-  fileSentEvent,
-  type FileAccessCheck,
-  type FileSentRecord,
-} from "@open-workspace/core/file-sending";
+import { fileSendingOperations, fileSentEvent } from "@open-workspace/core/file-sending";
+import type { FileAccessCheck, FileSentRecord } from "@open-workspace/core/file-sending";
 import type { FileView } from "@open-workspace/core/files";
 import { openPostgres } from "@open-workspace/database/postgres/database";
 import { workspaceMigrations } from "@open-workspace/database/schema";
 import { openDatabase } from "@open-workspace/database/sqlite/database";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { MEET_REPOSITORY, type MeetRepository } from "@open-workspace/meet-server/repository";
-import { callerOf, DOCUMENTS, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import { MEET_REPOSITORY } from "@open-workspace/meet-server/repository";
+import type { MeetRepository } from "@open-workspace/meet-server/repository";
+import { callerOf, DOCUMENTS } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { PAGE, accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { PAGE, accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Sending files from any app (OD3, decision 0093) through the composed server, over HTTP and as MCP tools, on SQLite

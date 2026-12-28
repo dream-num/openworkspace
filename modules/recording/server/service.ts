@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { setImmediate as yieldToMedia } from "node:timers/promises";
-import { atLeast, type Role } from "@open-workspace/core/access";
+import { atLeast } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import { hosts, mayRecord } from "@open-workspace/core/call";
 import type {
   CallRecordingStatus,
@@ -11,22 +12,18 @@ import type {
   RecordingTrack,
   RecordingView,
 } from "@open-workspace/core/call-artifacts";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
-import {
-  exitAddressAllowed,
-  loopbackAddress,
-  type MediaRtpParameters,
-  type MediaSrtpParameters,
-} from "@open-workspace/core/media-service";
-import {
-  isMeetingMix,
-  RECORDER_RPC,
-  type RecordingOutputFormat,
-  type RecorderManifest,
-  type RecorderObject,
-  type RecorderTrackResult,
+import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
+import type { MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
+import { isMeetingMix, RECORDER_RPC } from "@open-workspace/core/recorder-service";
+import type {
+  RecordingOutputFormat,
+  RecorderManifest,
+  RecorderObject,
+  RecorderTrackResult,
 } from "@open-workspace/core/recorder-service";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
@@ -34,32 +31,35 @@ import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CallExits } from "@open-workspace/server-core/call-exits";
 import type { ArtifactPermissions, RecordingSpeechSource } from "@open-workspace/server-core/call-permissions";
 import type { Calls, OriginEvents, OriginSchedule } from "@open-workspace/server-core/calls";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { interrupted } from "./continuity.ts";
 import { driveFiling, stableId } from "./drive.ts";
 import { discardAbandonedWindows } from "./historical-speech.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
-import { RecorderError, recorderClient, type RecorderClient } from "./recorder-client.ts";
+import { RecorderError, recorderClient } from "./recorder-client.ts";
+import type { RecorderClient } from "./recorder-client.ts";
 import { publicObjects, replayTracks, selectReplay } from "./replay.ts";
-import {
-  inProgress,
-  type DriveFiling,
-  type RecordingCursor,
-  type RecordingRecord,
-  type RecordingRepository,
-  type StoredObject,
-  type TrackRecord,
+import { inProgress } from "./repository.ts";
+import type {
+  DriveFiling,
+  RecordingCursor,
+  RecordingRecord,
+  RecordingRepository,
+  StoredObject,
+  TrackRecord,
 } from "./repository.ts";
 import type { RecordingResidency } from "./residency.ts";
-import { transcriptionAfter } from "./settings.ts";
+import type { transcriptionAfter } from "./settings.ts";
 
 /*
  * Recordings (R5; docs/requirements-rtc-meet.md, RTC-027, RTC-035, RTC-037 to RTC-042, RTC-048, RTC-062).

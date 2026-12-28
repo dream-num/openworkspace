@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP66 Security Additions (dual-DB: SQLite + PostgreSQL):

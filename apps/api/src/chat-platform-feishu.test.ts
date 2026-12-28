@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { feishuConnector } from "@open-workspace/connector-feishu";
 import {
   appId,
@@ -19,15 +20,19 @@ import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import type { PlatformDelivery } from "@open-workspace/core/chat-platform";
 import { chatPlatformCapabilities as ops, chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { queuePlatformRequest } from "@open-workspace/identity-server";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const page = "https://workspace.example.test";
 const api = "https://open.feishu.cn/open-apis";

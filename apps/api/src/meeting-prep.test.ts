@@ -3,7 +3,8 @@ import { MODELS } from "@open-workspace/server-core/models";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { copilotScenario } from "./copilot-testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 copilotScenario("WAT-07 links a sourced private brief only from its attendee's own event view", async (t, db) => {
   const fixture: ServerModule = {

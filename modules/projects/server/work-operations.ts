@@ -219,7 +219,7 @@ export async function queryWork(
     workload: workload(rows),
     late: rows.filter((row) => row.overdue).length,
     blocked: rows.filter((row) => row.blockedBy.length).length,
-    items: rows.slice(offset, offset + (input.limit ?? 50)).map(({ start, end, ...item }) => item),
+    items: rows.slice(offset, offset + (input.limit ?? 50)).map(({ start: _start, end: _end, ...item }) => item),
   };
 }
 

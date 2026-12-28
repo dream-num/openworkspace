@@ -1,14 +1,14 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeGraphCapabilities as operations,
-  type EntityNeighbourhood,
-  type EntitySearchResult,
-  type GraphContext,
-  type GraphContextInput,
-  type KnowledgeEntity,
-  type KnowledgeRelation,
-  type OntologyDescription,
+import { knowledgeGraphCapabilities as operations } from "@open-workspace/core/knowledge";
+import type {
+  EntityNeighbourhood,
+  EntitySearchResult,
+  GraphContext,
+  GraphContextInput,
+  KnowledgeEntity,
+  KnowledgeRelation,
+  OntologyDescription,
 } from "@open-workspace/core/knowledge";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 

@@ -4,8 +4,10 @@ import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { parseChangesetToProtocol } from "@univerjs-pro/collaboration";
-import { UnitAction, UnitObject, type UniverType } from "@univerjs/protocol";
-import { accountsServer, type Headers } from "./testing.ts";
+import { UnitAction, UnitObject } from "@univerjs/protocol";
+import type { UniverType } from "@univerjs/protocol";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /** What the tests of protected parts share (PP1): a budget sheet that Ada owns, Bob edits, Cleo manages and Dan views. */
 

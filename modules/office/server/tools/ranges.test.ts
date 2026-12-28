@@ -5,7 +5,8 @@ import { UniverInstanceType } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { withUniver } from "./headless.ts";
 import { appendRecord, listRanges, nameRange, parsedReference, readRange, removeName, tryRecord } from "./ranges.ts";
-import { openWorkbook, readSheet, reshape, writeRows, type Workbook } from "./sheets.ts";
+import { openWorkbook, readSheet, reshape, writeRows } from "./sheets.ts";
+import type { Workbook } from "./sheets.ts";
 
 /*
  * Named ranges and tables as what stays when a sheet is edited (SITE-04's verification): they follow rows and columns

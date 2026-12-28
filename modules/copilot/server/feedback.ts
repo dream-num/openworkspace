@@ -7,12 +7,10 @@ import {
   FEEDBACK_RESOURCE,
   IMPLICIT_SIGNAL_DEFAULT_WEIGHTS,
   feedbackChannelSchema,
-  feedbackChannels,
   feedbackEvalCandidateSchema,
   feedbackEvalCandidateStates,
   feedbackLevels,
   feedbackOutputKindSchema,
-  feedbackOutputKinds,
   feedbackReasonSchema,
   feedbackReasons,
   feedbackRecordSchema,
@@ -30,33 +28,34 @@ import {
   isFeedbackReason,
   isFeedbackVerdict,
   isImplicitFeedbackSignal,
-  type ChatPlatformOutputLink,
-  type FeedbackChannel,
-  type FeedbackEvalCandidate,
-  type FeedbackEvalCandidateState,
-  type FeedbackLevel,
-  type FeedbackOutputKind,
-  type FeedbackOutputSnapshot,
-  type FeedbackPromptOffer,
-  type FeedbackReason,
-  type FeedbackReasonCount,
-  type FeedbackRecord,
-  type FeedbackRequest,
-  type FeedbackRequestPrompt,
-  type FeedbackRequestStatus,
-  type FeedbackRequestTargetKind,
-  type FeedbackStats,
-  type FeedbackStatsBucket,
-  type FeedbackUserPreferences,
-  type FeedbackVerdict,
-  type ImplicitFeedbackSignal,
-  type RegisteredAiOutput,
+} from "@open-workspace/core/ai-feedback";
+import type {
+  ChatPlatformOutputLink,
+  FeedbackChannel,
+  FeedbackEvalCandidate,
+  FeedbackEvalCandidateState,
+  FeedbackLevel,
+  FeedbackOutputKind,
+  FeedbackOutputSnapshot,
+  FeedbackPromptOffer,
+  FeedbackReason,
+  FeedbackReasonCount,
+  FeedbackRecord,
+  FeedbackRequest,
+  FeedbackRequestStatus,
+  FeedbackRequestTargetKind,
+  FeedbackStats,
+  FeedbackStatsBucket,
+  FeedbackUserPreferences,
+  ImplicitFeedbackSignal,
+  RegisteredAiOutput,
 } from "@open-workspace/core/ai-feedback";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { applyComplementarySuppression, smallGroupMessage, suppressSmallGroup } from "@open-workspace/core/privacy";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type {
   AcceptedEvalCasesFilter,
   AcceptedFeedbackEvalCase,
@@ -75,18 +74,17 @@ import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { ArtifactPermissions } from "@open-workspace/server-core/call-permissions";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
 import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  modelSetupReason,
-  isModelConfigured as checkModelConfigured,
-  type ModelService,
-} from "@open-workspace/server-core/models";
+import { modelSetupReason, isModelConfigured as checkModelConfigured } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { getMinimumGroupSize } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AiFeedbackRepository } from "./feedback-repository.ts";
 import type { CopilotRepository } from "./repository.ts";
@@ -166,7 +164,7 @@ export interface AiFeedbackService {
 function cleanText(raw: string | undefined, max: number): string | undefined {
   if (raw === undefined) return undefined;
   const trimmed = raw
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, " ")
+    .replace(/[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]/gu, " ")
     .trim()
     .slice(0, max);
   return trimmed.length > 0 ? trimmed : undefined;
@@ -2222,12 +2220,10 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
         const matchesCohort = (req: FeedbackRequest): boolean => {
           // Fail closed: a targeted Level 3 request without any target department or group never matches anyone.
           if (req.targetDepartments.length === 0 && req.targetGroups.length === 0) return false;
-          if (req.targetDepartments.length > 0) {
-            for (const targetDeptId of req.targetDepartments) {
-              const subtree = departmentSubtreeIds(allDepts, targetDeptId);
-              for (const uDept of userDeptSet) {
-                if (subtree.has(uDept)) return true;
-              }
+          for (const targetDeptId of req.targetDepartments) {
+            const subtree = departmentSubtreeIds(allDepts, targetDeptId);
+            for (const uDept of userDeptSet) {
+              if (subtree.has(uDept)) return true;
             }
           }
           if (req.targetGroups.some((g) => userGroupSet.has(g))) return true;

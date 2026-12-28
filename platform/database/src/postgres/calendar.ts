@@ -20,17 +20,20 @@ import {
   subscriptionValues,
   workLocationRow,
   workLocationValues,
-  type BuildingRow,
-  type BusinessCalendarRow,
-  type BusinessCalendarVersionRow,
-  type CalendarRow,
-  type EventRow,
-  type MailImportRow,
-  type ResourceRow,
-  type SubscriptionRow,
-  type WorkLocationRow,
 } from "../schema/calendar.ts";
-import { repositoryOf, withTransactionReads, type PostgresDatabase } from "./database.ts";
+import type {
+  BuildingRow,
+  BusinessCalendarRow,
+  BusinessCalendarVersionRow,
+  CalendarRow,
+  EventRow,
+  MailImportRow,
+  ResourceRow,
+  SubscriptionRow,
+  WorkLocationRow,
+} from "../schema/calendar.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresCalendar(database: PostgresDatabase): CalendarRepository {
   const store = calendar(database, []);
@@ -285,9 +288,10 @@ function calendar(database: PostgresDatabase, reads: string[]) {
           entry.id,
         ]);
         // Invited to all of it or to one occurrence (G7): either way their invitations are found by the person.
-        for (const person of [
-          ...new Set([...entry.attendees, ...(entry.occurrences ?? []).flatMap((one) => one.attendees)]),
-        ]) {
+        for (const person of new Set([
+          ...entry.attendees,
+          ...(entry.occurrences ?? []).flatMap((one) => one.attendees),
+        ])) {
           await on.query(
             "INSERT INTO calendar_event_attendees (workspace_id, event_id, person_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
             [entry.workspace, entry.id, person],

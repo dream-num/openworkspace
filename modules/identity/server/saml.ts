@@ -8,8 +8,8 @@ import {
   textContent,
   verifyEnvelopedSignature,
   XmlSecurityError,
-  type XmlElement,
 } from "./saml-xml.ts";
+import type { XmlElement } from "./saml-xml.ts";
 
 /*
  * Lightweight SAML 2.0 Service Provider (SP) built strictly on Node's `node:crypto` + `node:zlib` (BP18, ADP-060).
@@ -403,7 +403,7 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
   if (
     !email ||
     email.length > 320 ||
-    /[\s<>",;\\()[\]\u0000-\u001f\u007f]/.test(email) ||
+    /(?:[^\x20-\x7e\u0080-\uffff]|[\s<>",;\\()[\]])/.test(email) ||
     email.split("@").length !== 2
   ) {
     throw new SamlError("missing_email", "SAML Assertion did not provide a valid email address.");

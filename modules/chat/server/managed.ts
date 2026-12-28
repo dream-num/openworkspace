@@ -1,7 +1,8 @@
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { managedSkip, type ManagedMessage, type ManagedSkip } from "@open-workspace/core/space-agent";
+import { managedSkip } from "@open-workspace/core/space-agent";
+import type { ManagedMessage, ManagedSkip } from "@open-workspace/core/space-agent";
 import type { DelegationPolicy } from "@open-workspace/server-core/agent-delegations";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Notifications } from "@open-workspace/server-core/notifications";

@@ -9,7 +9,8 @@ import { workspaceMigrations } from "./schema/index.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { sqliteExportImports } from "./sqlite/export-import.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 
 const directories: string[] = [];
 const cleanups: (() => Promise<void> | void)[] = [];

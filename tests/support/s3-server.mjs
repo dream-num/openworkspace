@@ -79,7 +79,7 @@ async function payload(request) {
   const body = await read(request);
   const chunked =
     /aws-chunked/.test(request.headers["content-encoding"] ?? "") ||
-    /^STREAMING-/.test(request.headers["x-amz-content-sha256"] ?? "");
+    String(request.headers["x-amz-content-sha256"] ?? "").startsWith("STREAMING-");
   return chunked ? unchunked(body) : body;
 }
 

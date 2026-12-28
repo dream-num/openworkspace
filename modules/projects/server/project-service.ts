@@ -12,16 +12,6 @@ import {
   defaultProjectWork,
   projectScheduleId,
   scheduleProjectId,
-  type ProjectWork,
-  type ProjectPlan,
-  type HandoffCheck,
-  type WorkRow,
-  type ProjectPreferences,
-  type ProjectProgress,
-  type ProgressChange,
-  type TaskThread,
-} from "@open-workspace/core/projects";
-import {
   PROJECT_EVENTS,
   PROJECT_RESOURCE_TYPE,
   PROJECT_ROLES,
@@ -30,46 +20,63 @@ import {
   roleCanCollectEvidence,
   roleCanDecideGoal,
   roleCanManageGoal,
-  type ActiveGoalSummary,
-  type ProjectRecord,
-  type ProjectSuggestion,
-  type ProjectRole,
-  type ProjectState,
-  type ProjectIdentitySnapshot,
-  type GoalAdvisorFinding,
-  type GoalAdvisorFindingKind,
-  type GoalAdvisorSeverity,
-  type GoalAdvisorStatus,
-  type GoalBinding,
-  type ProjectTaskSchedule,
-  type GoalBindingRole,
-  type GoalInitiationMode,
-  type GoalShareGrantView,
+} from "@open-workspace/core/projects";
+import type {
+  ProjectWork,
+  ProjectPlan,
+  HandoffCheck,
+  WorkRow,
+  ProjectPreferences,
+  ProjectProgress,
+  ProgressChange,
+  TaskThread,
+  ActiveGoalSummary,
+  ProjectRecord,
+  ProjectSuggestion,
+  ProjectRole,
+  ProjectState,
+  ProjectIdentitySnapshot,
+  GoalAdvisorFinding,
+  GoalAdvisorFindingKind,
+  GoalAdvisorSeverity,
+  GoalAdvisorStatus,
+  GoalBinding,
+  ProjectTaskSchedule,
+  GoalBindingRole,
+  GoalInitiationMode,
+  GoalShareGrantView,
 } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
-import { readForConfirmation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { readForConfirmation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import type { ProjectSchedule, ProjectSchedules } from "@open-workspace/server-core/projects";
-import type { ProjectIdentityPort, ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
+import type {
+  ProjectSchedule,
+  ProjectSchedules,
+  ProjectIdentityPort,
+  ProjectInitiationPolicyPort,
+} from "@open-workspace/server-core/projects";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
-import { COMMUNICATION, type CommunicationSelection, type projectCommunication } from "./communication.ts";
+import { COMMUNICATION } from "./communication.ts";
+import type { CommunicationSelection, projectCommunication } from "./communication.ts";
 import type { ProjectGovernanceRepository } from "./governance-repository.ts";
 import { matchesProjectVersion, preparePlan, projectPlanFor, projectPlanWhere } from "./project-plan.ts";
-import { scheduleFields, type ScheduleFields } from "./project-projection.ts";
-import {
-  materializeGoalBinding,
-  materializeGoalFinding,
-  materializeGoalParticipant,
-  type ProjectsRepository,
-  type StoredProject,
-  type StoredGoalBinding,
-  type StoredGoalParticipant,
-  type SuggestionCursor,
+import { scheduleFields } from "./project-projection.ts";
+import type { ScheduleFields } from "./project-projection.ts";
+import { materializeGoalBinding, materializeGoalFinding, materializeGoalParticipant } from "./project-repository.ts";
+import type {
+  ProjectsRepository,
+  StoredProject,
+  StoredGoalBinding,
+  StoredGoalParticipant,
+  SuggestionCursor,
 } from "./project-repository.ts";
 import type { ProjectRecordsRepository } from "./repository.ts";
 
@@ -2164,7 +2171,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     projectId: string,
     entries: readonly CreateGoalParticipantInput[],
   ): Promise<ProjectRecord> {
-    const { goal, participants } = await requireGoalAccess(context, projectId, "manage");
+    const { goal } = await requireGoalAccess(context, projectId, "manage");
     const at = now();
     requireActive(goal);
     const next = deduplicateParticipants(context.workspace, goal.id, goal.ownerId, entries, context.actor.id, at);

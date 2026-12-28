@@ -1,8 +1,10 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ServiceDisplay } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { indexingTargetProperties, indexingStateSchema, type IndexingTarget } from "@open-workspace/core/knowledge";
+import { indexingTargetProperties, indexingStateSchema } from "@open-workspace/core/knowledge";
+import type { IndexingTarget } from "@open-workspace/core/knowledge";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { IndexingControls } from "@open-workspace/server-core/knowledge";
 

@@ -17,8 +17,8 @@ import {
   streamOpening,
   VOICE_FRAME_HEADER,
   voiceStreamSigned,
-  type VoiceFrame,
 } from "./call-voice-service.ts";
+import type { VoiceFrame } from "./call-voice-service.ts";
 import { mediaRpcMethods, mediaRpcSigningText } from "./media-service.ts";
 import { recorderRpcSigningText } from "./recorder-service.ts";
 

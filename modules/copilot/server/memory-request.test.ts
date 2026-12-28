@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ProfileInEffect, RunEvent } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { deriveContext } from "@open-workspace/intl/context";

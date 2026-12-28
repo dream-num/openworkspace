@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { saved, startEmpty, tool } from "./support/workspace";
 
@@ -9,7 +10,7 @@ import { saved, startEmpty, tool } from "./support/workspace";
  */
 test.beforeEach(startEmpty);
 
-async function openSettings(page: import("@playwright/test").Page) {
+async function openSettings(page: Page) {
   await page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   return page.getByRole("dialog", { name: "Settings for this spreadsheet" });

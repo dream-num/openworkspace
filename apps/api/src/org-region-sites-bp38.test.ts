@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
-import { memberCsvImportCapability, type MemberCsvImportResult } from "@open-workspace/core/csv-import";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { memberCsvImportCapability } from "@open-workspace/core/csv-import";
+import type { MemberCsvImportResult } from "@open-workspace/core/csv-import";
 import type {
   DirectoryAdminSettings,
   DirectoryAttributeDefinition,
@@ -9,7 +11,8 @@ import type {
 import type { Member } from "@open-workspace/core/organization";
 import type { DirectoryCard } from "@open-workspace/core/people";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP38 dual-database API & MCP verification suite (ORG-BP-001 to ORG-BP-004; ORG-BP-AT-01 to ORG-BP-AT-04):

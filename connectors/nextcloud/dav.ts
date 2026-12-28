@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { NodeFacts } from "./permissions.ts";
-import { child, children, parseXml, XmlError, type XmlElement } from "./xml.ts";
+import { child, children, parseXml, XmlError } from "./xml.ts";
+import type { XmlElement } from "./xml.ts";
 
 /*
  * Nextcloud's WebDAV, as far as the connector uses it (W11): PROPFIND on `remote.php/dav/files/<account>/<path>` for
@@ -45,7 +46,7 @@ export function segmentsOf(path: string): string[] {
   const segments = path.split("/").filter((segment) => segment !== "");
   for (const segment of segments) {
     // A name that climbs out of the person's own files, or hides one that does, is never sent.
-    if (segment === "." || segment === ".." || /[\u0000-\u001f\u007f\\]/.test(segment)) {
+    if (segment === "." || segment === ".." || /(?:[^\x20-\x7e\u0080-\uffff]|[\\])/.test(segment)) {
       throw new WorkspaceError(
         "invalid_input",
         "A path names files and folders from the top of your files in Nextcloud, without . or .. in it.",

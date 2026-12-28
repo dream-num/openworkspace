@@ -1,5 +1,6 @@
 import { everything } from "@open-workspace/core/grant";
-import { missingGrant, type GrantStore } from "@open-workspace/server-core/capabilities";
+import { missingGrant } from "@open-workspace/server-core/capabilities";
+import type { GrantStore } from "@open-workspace/server-core/capabilities";
 import type { AppsRepository } from "./apps-repository.ts";
 
 /** Identity owns both the grant and its consumption receipt. The registry decides resource coverage. */

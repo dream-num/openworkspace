@@ -1,24 +1,15 @@
-import { agentFaceSchema, type AgentFace } from "@open-workspace/core/agent-face";
-import {
-  CAPABILITY_ID,
-  type CapabilityDefinition,
-  type CatalogEntry,
-  type JsonSchema,
-} from "@open-workspace/core/capability";
-import { errorCodes, WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
+import { agentFaceSchema } from "@open-workspace/core/agent-face";
+import type { AgentFace } from "@open-workspace/core/agent-face";
+import { CAPABILITY_ID } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, CatalogEntry, JsonSchema } from "@open-workspace/core/capability";
+import { errorCodes, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  dstPolicySchema,
-  instantSchema,
-  localDateTimeSchema,
-  timeZoneSchema,
-  type DstPolicy,
-  type Instant,
-  type LocalDateTime,
-  type TimeZoneId,
-} from "@open-workspace/core/localization";
+import { dstPolicySchema, instantSchema, localDateTimeSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { DstPolicy, Instant, LocalDateTime, TimeZoneId } from "@open-workspace/core/localization";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { taskStates, type TaskHandle, type TaskState } from "@open-workspace/core/task";
+import { taskStates } from "@open-workspace/core/task";
+import type { TaskHandle, TaskState } from "@open-workspace/core/task";
 import type { NodeUpgradeNotice } from "./data-sync.ts";
 import type { FlowDuration, FlowStepAwait } from "./durable.ts";
 

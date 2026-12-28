@@ -3,7 +3,8 @@ import type {
   MeetingSummaryRepository,
   MeetingSummaryStore,
 } from "@open-workspace/minutes-server/repository";
-import { repositoryOf, withTransactionReads, type PostgresDatabase, type Queryable } from "./database.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 export function postgresMeetingSummaries(database: PostgresDatabase): MeetingSummaryRepository {
   const store = summaries(database, []),

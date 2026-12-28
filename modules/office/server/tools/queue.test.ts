@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contextFor, createRegistry, type ResourceUse } from "@open-workspace/server-core/capabilities";
+import { contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
+import type { ResourceUse } from "@open-workspace/server-core/capabilities";
 import { observeDocumentSave } from "@open-workspace/server-core/document-review";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
-import { createTasks, type TaskRun } from "@open-workspace/server-core/tasks";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
+import { createTasks } from "@open-workspace/server-core/tasks";
+import type { TaskRun } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import type { Collaboration } from "../collaboration.ts";
 import { memoryOffice } from "../locale/memory.ts";

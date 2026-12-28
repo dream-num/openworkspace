@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accountsServer, type Headers } from "../apps/api/src/testing.ts";
-import { openPostgres, type Queryable } from "../platform/database/src/postgres/database.ts";
+import { accountsServer } from "../apps/api/src/testing.ts";
+import type { Headers } from "../apps/api/src/testing.ts";
+import { openPostgres } from "../platform/database/src/postgres/database.ts";
+import type { Queryable } from "../platform/database/src/postgres/database.ts";
 import { startTestPostgres } from "../platform/database/src/testing/postgres.ts";
 
 // Bulk-load copies of one real Chat message into the disposable database. Writes are outside the timed interval.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { gunzipSync } from "node:zlib";
 import swagger from "@fastify/swagger";
 import { routes } from "@open-workspace/core/api";
@@ -8,7 +9,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileEntrySchema } from "@open-workspace/core/files";
 import { localizationPreferencesCapabilities } from "@open-workspace/core/localization-settings";
 import { subscriptionCapabilities } from "@open-workspace/core/subscription";
-import { createRegistry, Picture, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { createRegistry, Picture } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { memoryIdempotency } from "@open-workspace/server-core/idempotency";
 import { localIdentity } from "@open-workspace/server-core/identity";
 import { Ajv } from "ajv";

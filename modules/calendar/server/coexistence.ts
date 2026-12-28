@@ -5,21 +5,26 @@ import {
   calendarProviderKinds,
   externalAccountStatuses,
   externalCalendarProviderKinds,
-  type CalendarExternalAccountView,
-  type OccurrenceTimeChoice,
-  type CalendarProviderAbilities,
-  type CalendarProviderConnectionView,
-  type ExternalCalendarProviderKind,
-  type ExternalWriteOutcome,
 } from "@open-workspace/calendar-contracts/coexistence";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import type {
+  CalendarExternalAccountView,
+  OccurrenceTimeChoice,
+  CalendarProviderAbilities,
+  CalendarProviderConnectionView,
+  ExternalCalendarProviderKind,
+  ExternalWriteOutcome,
+} from "@open-workspace/calendar-contracts/coexistence";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { instantSchema, timeZoneSchema, type Instant, type TimeZoneId } from "@open-workspace/core/localization";
+import { instantSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { Instant, TimeZoneId } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
 import { expandSeries } from "@open-workspace/intl/recurrence";
-import { epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { MeetAttendeeSync } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -27,7 +32,8 @@ import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { hidesDetails, primaryId, type CalendarAccess } from "./access.ts";
+import { hidesDetails, primaryId } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import type {
   CalendarCoexistenceRepository,
   CalendarExternalAccountRecord,
@@ -35,14 +41,8 @@ import type {
   CalendarProviderConnectionRecord,
 } from "./coexistence-repository.ts";
 import { mirrorId, occurrenceConflict, resolveOccurrenceTime, syncGoogleMeetings } from "./google-meeting-sync.ts";
-import {
-  googleOAuth,
-  googleRedirect,
-  rejectedGoogleGrant,
-  supportsGoogleLogin,
-  type GoogleAuthorization,
-  type GoogleGrant,
-} from "./google-oauth.ts";
+import { googleOAuth, googleRedirect, rejectedGoogleGrant, supportsGoogleLogin } from "./google-oauth.ts";
+import type { GoogleAuthorization, GoogleGrant } from "./google-oauth.ts";
 import {
   calendarProviderCatalog,
   checkProviderEndpoint,
@@ -50,10 +50,8 @@ import {
   DEFAULT_ADDRESS_RULES,
   defaultCalendarProviderAbilities,
   normalizeProviderEndpoint,
-  type AddressRules,
-  type CalendarProviderCredential,
-  type CalendarWriteEventInput,
 } from "./providers/index.ts";
+import type { AddressRules, CalendarProviderCredential, CalendarWriteEventInput } from "./providers/index.ts";
 import { EXTERNAL_CALENDAR_FETCH_TIMEOUT_MS } from "./providers/types.ts";
 import type { CalendarRepository, EventRecord } from "./repository.ts";
 import { texts } from "./texts.ts";
@@ -1826,7 +1824,7 @@ export function createCalendarCoexistence(deps: CalendarCoexistenceDeps) {
         ...(endpointUrl ? { endpointUrl } : {}),
         ...(input.clientId?.trim() ? { clientId: input.clientId.trim() } : {}),
         ...(secretSealed ? { secretSealed } : {}),
-        abilities: { ...defaultCalendarProviderAbilities[input.kind], ...(input.abilities ?? {}) },
+        abilities: { ...defaultCalendarProviderAbilities[input.kind], ...input.abilities },
         orgWriteAllowed: input.orgWriteAllowed === true,
         enabled: input.enabled !== false,
         createdBy: context.actor.id,

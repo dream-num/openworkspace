@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
-import { createServer, request, type Server } from "node:http";
+import { createServer, request } from "node:http";
+import type { Server } from "node:http";
 import { connect } from "node:net";
 import { Duplex } from "node:stream";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { balancerConfig, haproxyConfig, nginxConfig } from "./balancers.ts";
 import { gatewayAdmission } from "./gateway-admission.ts";
-import { collaborationOf, hashRing, startGateway, stickyKey, type GatewayAnswer } from "./gateway.ts";
+import { collaborationOf, hashRing, startGateway, stickyKey } from "./gateway.ts";
+import type { GatewayAnswer } from "./gateway.ts";
 import { liveEgress } from "./live-egress.ts";
 import type { Endpoint, Routes } from "./service.ts";
 
@@ -26,16 +29,14 @@ async function backend(t: TestContext, name: string, window?: number) {
     if (window) response.setHeader("x-workspace-window", String(window));
     const chunks: Buffer[] = [];
     for await (const chunk of incoming) chunks.push(chunk as Buffer);
-    response
-      .writeHead(200, { "content-type": "application/json", "x-backend": name })
-      .end(
-        JSON.stringify({
-          name,
-          url: incoming.url,
-          body: Buffer.concat(chunks).toString(),
-          forwarded: incoming.headers["x-forwarded-for"],
-        }),
-      );
+    response.writeHead(200, { "content-type": "application/json", "x-backend": name }).end(
+      JSON.stringify({
+        name,
+        url: incoming.url,
+        body: Buffer.concat(chunks).toString(),
+        forwarded: incoming.headers["x-forwarded-for"],
+      }),
+    );
   });
   server.on("upgrade", (incoming, socket) => {
     seen.push(`upgrade ${incoming.url}`);

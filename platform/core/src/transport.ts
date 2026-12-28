@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 
 /*
  * Encrypted connections policy (BP18; ADP-030): an organization can require every sign-in and API call to arrive over

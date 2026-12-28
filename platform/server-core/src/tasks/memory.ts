@@ -1,5 +1,6 @@
 import type { TaskState } from "@open-workspace/core/task";
-import { positionFromCounts, type TaskPositionCounts, type TaskRecord, type TaskRepository } from "./repository.ts";
+import { positionFromCounts } from "./repository.ts";
+import type { TaskPositionCounts, TaskRecord, TaskRepository } from "./repository.ts";
 
 /* Tasks kept in memory: the repository's second implementation, for tests and for trying the server without a database. */
 export function memoryTasks(): TaskRepository {

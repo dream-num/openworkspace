@@ -1,6 +1,7 @@
 import type { KeptChatConnection, KeptChatEnd, KeptChatSession } from "@open-workspace/server-core/chat-platforms";
 import { gatewayHost, gatewayVersion, intentValue, messageContentIntent } from "./api.ts";
-import { guildsOf, sealDelivery, type DeliveryScope } from "./receive.ts";
+import { guildsOf, sealDelivery } from "./receive.ts";
+import type { DeliveryScope } from "./receive.ts";
 import { applicationRequest, gatewayAnswer, gatewayRequest, memberRequest, membership, publicBot } from "./requests.ts";
 
 /*

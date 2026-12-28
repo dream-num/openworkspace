@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { PlatformDelivery, PlatformRequest, PlatformResponse } from "@open-workspace/core/chat-platform";
 import type { KeptChatEnd } from "@open-workspace/server-core/chat-platforms";

@@ -4,7 +4,8 @@ import type {
   TranscriptRepository,
   TranscriptStore,
 } from "@open-workspace/transcription-server/repository";
-import { repositoryOf, withTransactionReads, type PostgresDatabase, type Queryable } from "./database.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 export function postgresTranscripts(database: PostgresDatabase): TranscriptRepository {
   const store = transcripts(database, []),

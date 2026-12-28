@@ -29,7 +29,7 @@ export type CloudEventsIntakeResult =
       structuredEnvelopeRaw?: Buffer;
     };
 
-const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]/;
+const CONTROL_CHARS_RE = /[^\x20-\x7e\u0080-\uffff]/;
 const RFC3339_RE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:[Zz]|[+-]\d{2}:\d{2})$/;
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const STANDARD_STRUCTURED_KEYS = new Set([

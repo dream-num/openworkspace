@@ -1,5 +1,6 @@
 import type { CapabilityDefinition } from "./capability.ts";
-import { taskStates, type TaskState } from "./task.ts";
+import { taskStates } from "./task.ts";
+import type { TaskState } from "./task.ts";
 
 /** One task per verified (installationId, deliveryId). Its principal carries the speaker's delegation to the bot. */
 export const platformAgentRunTask = "identity.platform.agent.run";

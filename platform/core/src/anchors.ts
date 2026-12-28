@@ -1,15 +1,10 @@
 import type { JsonSchema } from "./capability.ts";
 import { FILE_RESOURCE_TYPE } from "./files.ts";
-import {
-  isPassageAnchor,
-  normalizeAnchorQuote,
-  passageAnchorSchema,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type PassageAnchor,
-  type PassageAnchorQuote,
-} from "./knowledge.ts";
+import { isPassageAnchor, normalizeAnchorQuote, passageAnchorSchema, QUOTE_CONTEXT_MAX_CHARS } from "./knowledge.ts";
+import type { PassageAnchor, PassageAnchorQuote } from "./knowledge.ts";
 import { conversationRoute, documentRoute, isInternalRoute } from "./navigation.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Pinned anchors, W3C Web Annotation selector mapping (E.10), anchor resolution contracts (E.8),

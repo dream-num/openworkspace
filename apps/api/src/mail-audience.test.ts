@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { authorizationDetailType } from "@open-workspace/core/grant";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { defaultAgentPolicy } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Mail's "only inside the organization" (AGP-020, AGP-025; open since #470), through HTTP and MCP on both databases.

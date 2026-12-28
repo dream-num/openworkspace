@@ -7,10 +7,13 @@ import {
   defaultSpecialCases,
   evaluateCondition,
   validateAndComputeFormValues,
-  type ApprovalChainSpec,
-  type ApprovalFormSchema,
-  type ApprovalSpecialCasesConfig,
-  type DepartmentRouteOverride,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainSpec,
+  ApprovalFormSchema,
+  ApprovalSpecialCasesConfig,
+  DepartmentRouteOverride,
+  ApprovalConditionExpr,
 } from "@open-workspace/core/approvals";
 import type { CalendarOooPort } from "@open-workspace/server-core/approvals";
 import { createEvents } from "@open-workspace/server-core/events";
@@ -20,7 +23,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
-import { resolveApprovalChain, resolveEffectiveTemplateConfig, type EffectiveTemplateRules } from "./chain.ts";
+import { resolveApprovalChain, resolveEffectiveTemplateConfig } from "./chain.ts";
+import type { EffectiveTemplateRules } from "./chain.ts";
 import { memoryApprovals } from "./memory.ts";
 import { createApprovalsService } from "./service.ts";
 
@@ -1520,7 +1524,7 @@ test("security regressions: no allSkipped auto-approval, DoA FX fail-closed, neg
   assert.equal(evaluateCondition({ kind: "leaf", field: "amount", op: "lt", value: 100 }, { amount: "" }), false);
   assert.equal(evaluateCondition({ kind: "leaf", field: "amount", op: "lte", value: 0 }, { amount: null }), false);
   assert.equal(evaluateCondition({ kind: "leaf", field: "amount", op: "gt", value: -1 }, { amount: "   " }), false);
-  let deepExpr: import("@open-workspace/core/approvals").ApprovalConditionExpr = {
+  let deepExpr: ApprovalConditionExpr = {
     kind: "leaf",
     field: "x",
     op: "eq",
@@ -1810,7 +1814,7 @@ test("sweepRetention fails closed with not_configured when BP21 retention port i
 
 test("validateAndComputeFormValues strips undeclared condition-shadowing keys and unconditionally overwrites line_items totalFieldId", async () => {
   // 1. Attacker injects undeclared `amount: 1` and `currency: "JPY"` trying to shadow `contextData.amount` (> 3000) & bypass high-value branch!
-  const schemaWithItems: import("@open-workspace/core/approvals").ApprovalFormSchema = {
+  const schemaWithItems: ApprovalFormSchema = {
     amountFieldId: "items",
     defaultCurrency: "USD",
     fields: [
@@ -1838,7 +1842,7 @@ test("validateAndComputeFormValues strips undeclared condition-shadowing keys an
   assert.equal(computed.currency, "USD");
 
   // Also test omitted/empty line_items unconditionally zeroes tampered totalFieldId!
-  const emptySchema: import("@open-workspace/core/approvals").ApprovalFormSchema = {
+  const emptySchema: ApprovalFormSchema = {
     amountFieldId: "computedTotal",
     defaultCurrency: "USD",
     fields: [

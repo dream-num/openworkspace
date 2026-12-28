@@ -5,26 +5,25 @@ import type { Availability, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { textOfHtml } from "@open-workspace/core/html-text";
-import {
-  knowledgeAnswerUse,
-  knowledgeNotebookCapabilities,
-  type NotebookAskInput,
-  type NotebookAskResult,
-  type NotebookBriefInput,
-  type NotebookBriefKind,
-  type NotebookBriefResult,
-  type NotebookCitation,
-  type NotebookCreateInput,
-  type NotebookDeleteInput,
-  type NotebookDetail,
-  type NotebookGetInput,
-  type NotebookNote,
-  type NotebookSource,
-  type NotebookSourceAddInput,
-  type NotebookSourceRemoveInput,
-  type NotebookSummary,
-  type NotebookUpdateInput,
-  type PassageAnchor,
+import { knowledgeAnswerUse, knowledgeNotebookCapabilities } from "@open-workspace/core/knowledge";
+import type {
+  NotebookAskInput,
+  NotebookAskResult,
+  NotebookBriefInput,
+  NotebookBriefKind,
+  NotebookBriefResult,
+  NotebookCitation,
+  NotebookCreateInput,
+  NotebookDeleteInput,
+  NotebookDetail,
+  NotebookGetInput,
+  NotebookNote,
+  NotebookSource,
+  NotebookSourceAddInput,
+  NotebookSourceRemoveInput,
+  NotebookSummary,
+  NotebookUpdateInput,
+  PassageAnchor,
 } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { noteAudit } from "@open-workspace/server-core/audit";
@@ -35,7 +34,8 @@ import type { IndexedSource, NativeKnowledgeSource } from "@open-workspace/serve
 import { productRead } from "@open-workspace/server-core/knowledge-query";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { KnowledgeRepository, StoredNotebook, StoredNotebookNote, StoredNotebookSource } from "./repository.ts";
-import { indexWords, passageId, type knowledgeService } from "./service.ts";
+import { indexWords, passageId } from "./service.ts";
+import type { knowledgeService } from "./service.ts";
 import type { workspaceSearch } from "./workspace-search.ts";
 
 /*

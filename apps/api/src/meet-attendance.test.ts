@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AttendanceReport } from "@open-workspace/core/call-attendance";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, almostNothing, suiteDirectories, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const directory = suiteDirectories("meet-attendance-");
 

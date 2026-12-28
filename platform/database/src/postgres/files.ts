@@ -9,10 +9,8 @@ import {
   labelDefinitionValues,
   fileLabelRuleFromRow,
   fileLabelRulesQuery,
-  type FileLabelRow,
-  type FileLabelRuleRow,
-  type LabelDefinitionRow,
 } from "../schema/document-management.ts";
+import type { FileLabelRow, FileLabelRuleRow, LabelDefinitionRow } from "../schema/document-management.ts";
 import {
   fileApprovalColumns,
   fileApprovalFromRow,
@@ -29,11 +27,13 @@ import {
   fileVersionColumns,
   fileVersionFromRow,
   fileVersionValues,
-  type FileApprovalHistoryRow,
-  type FileApprovalRow,
-  type FileApprovalStepRow,
-  type FileLockRow,
-  type FileVersionRow,
+} from "../schema/drive-approvals.ts";
+import type {
+  FileApprovalHistoryRow,
+  FileApprovalRow,
+  FileApprovalStepRow,
+  FileLockRow,
+  FileVersionRow,
 } from "../schema/drive-approvals.ts";
 import {
   organizePlanFromRow,
@@ -42,11 +42,8 @@ import {
   publishSubmissionValues,
   teamDriveMember,
   teamDriveRow,
-  type OrganizePlanRow,
-  type PublishSubmissionRow,
-  type TeamDriveMemberRow,
-  type TeamDriveRow,
 } from "../schema/drive.ts";
+import type { OrganizePlanRow, PublishSubmissionRow, TeamDriveMemberRow, TeamDriveRow } from "../schema/drive.ts";
 import {
   catalogQuery,
   readerCatalogQuery,
@@ -73,17 +70,20 @@ import {
   storedUpload,
   uploadColumns,
   uploadValues,
-  type ContentRow,
-  type DraftRow,
-  type FileRow,
-  type FreedPartRow,
-  type MarkRow,
-  type PartRow,
-  type UploadRow,
   storedSentPlace,
-  type SentPlaceRow,
 } from "../schema/files.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  ContentRow,
+  DraftRow,
+  FileRow,
+  FreedPartRow,
+  MarkRow,
+  PartRow,
+  UploadRow,
+  SentPlaceRow,
+} from "../schema/files.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 import { unicodeSearch } from "./unicode-search.ts";
 
 // An entry is replaced only within its organization, and keeps its owner.

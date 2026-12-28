@@ -1,12 +1,7 @@
-import {
-  bookingLink,
-  descriptionText,
-  type AppointmentSettings,
-  type AppointmentSlot,
-  type BookingPeriod,
-} from "@open-workspace/calendar-contracts/booking";
+import { bookingLink, descriptionText } from "@open-workspace/calendar-contracts/booking";
+import type { AppointmentSettings, AppointmentSlot, BookingPeriod } from "@open-workspace/calendar-contracts/booking";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { Instant, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
+import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import {
   addDays,
   atTime,
@@ -17,9 +12,8 @@ import {
   isPlainDate,
   parseLocalDateTime,
   weekDayOf,
-  type ITimeService,
-  type LocalResolution,
 } from "@open-workspace/intl/time";
+import type { ITimeService, LocalResolution } from "@open-workspace/intl/time";
 
 const minute = 60_000;
 const invalid = (reason: string): never => {

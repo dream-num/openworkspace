@@ -3,9 +3,8 @@ import {
   proposeMinutesTodos,
   recordingNotesCommand,
   summarySchema,
-  type MinutesDocumentRequest,
-  type RecordingNotesRequest,
 } from "@open-workspace/core/call-artifacts";
+import type { MinutesDocumentRequest, RecordingNotesRequest } from "@open-workspace/core/call-artifacts";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -23,14 +22,16 @@ import {
   RECORDING_SPEECH_SOURCE,
 } from "@open-workspace/server-core/call-permissions";
 import { CALLS } from "@open-workspace/server-core/calls";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { callerOf, DOCUMENTS, MINUTES_DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { TASKS } from "@open-workspace/server-core/tasks";

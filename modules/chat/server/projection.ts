@@ -4,17 +4,19 @@ import {
   DEFAULT_HISTORY_OFF_EXPIRY_HOURS,
   MESSAGE_CREATED,
   hasLinks,
-  type MessageTakeBackMode,
-  type RemovalKind,
 } from "@open-workspace/chat-contracts";
+import type { MessageTakeBackMode, RemovalKind } from "@open-workspace/chat-contracts";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import { isAgentFace } from "@open-workspace/core/agent-face";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { mentionKey, organizationGoalAddressed } from "@open-workspace/core/mention";
 import type { Events } from "@open-workspace/server-core/events";
-import { classifyMessageContent, type FileClassificationMeta } from "./classification.ts";
+import { classifyMessageContent } from "./classification.ts";
+import type { FileClassificationMeta } from "./classification.ts";
 import { readableFloor } from "./lifecycle.ts";
-import { mentionedPeople, type ProviderEvent } from "./provider.ts";
+import { mentionedPeople } from "./provider.ts";
+import type { ProviderEvent } from "./provider.ts";
 import type {
   ChatRepository,
   PostSnapshot,

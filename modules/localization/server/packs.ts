@@ -1,18 +1,18 @@
 import { createHash } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  catalogCapabilities as definitions,
-  catalogPublished,
-  type CatalogMode,
-  type LanguagePackDraft,
-  type LanguagePackVersion,
-  type PackFinding,
-  type PackKind,
-  type PackPublished,
-  type PackValidation,
+import { catalogCapabilities as definitions, catalogPublished } from "@open-workspace/core/language-packs";
+import type {
+  CatalogMode,
+  LanguagePackDraft,
+  LanguagePackVersion,
+  PackFinding,
+  PackKind,
+  PackPublished,
+  PackValidation,
 } from "@open-workspace/core/language-packs";
-import { interfaceLanguages, type LocaleTag } from "@open-workspace/core/localization";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { LocaleTag } from "@open-workspace/core/localization";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import { canonicalEntries, checkEntries, glossaryFits } from "@open-workspace/intl/packs";
 import type { Capability } from "@open-workspace/server-core/capabilities";

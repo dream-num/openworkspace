@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import { platformDelegationSchema } from "./chat-platform-grants.ts";
 import {
   platformCredentialFieldSchema,
@@ -6,8 +7,8 @@ import {
   platformManifestSchema,
   platformSpeakerSchema,
   platformSupportSchema,
-  type PlatformCredentialField,
 } from "./chat-platform.ts";
+import type { PlatformCredentialField } from "./chat-platform.ts";
 import type { EventDefinition } from "./event.ts";
 
 export const chatEventsRoute = "/workspace-api/chat-platforms/:platform/:installation/events";

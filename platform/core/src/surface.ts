@@ -1,5 +1,7 @@
-import { CAPABILITY_ID, type JsonSchema } from "./capability.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { CAPABILITY_ID } from "./capability.ts";
+import type { JsonSchema } from "./capability.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * What a person has in front of them in an app, said in a form an assistant can be given: the context protocol of

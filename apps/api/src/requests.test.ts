@@ -1,15 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { authorizationDetailType, type AuthorizationDetail, type GrantItem } from "@open-workspace/core/grant";
-import { DAY_MS, type WorkspaceRequest } from "@open-workspace/core/request";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail, GrantItem } from "@open-workspace/core/grant";
+import { DAY_MS } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { TaskView } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { REQUESTS, type Requests } from "@open-workspace/server-core/requests";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Requests and confirmations (AP3), through HTTP and MCP on both databases:

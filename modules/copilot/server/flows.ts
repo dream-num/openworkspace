@@ -7,8 +7,8 @@ import {
   agentStepOperation,
   REPEATED_WORK_ROUTINE,
   REPEATS_FOR_A_FLOW,
-  type WorkSource,
 } from "@open-workspace/copilot-contracts";
+import type { WorkSource } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, CatalogEntry, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
@@ -16,14 +16,11 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { PersonalTodoAgent } from "@open-workspace/server-core/agent-runs";
-import {
-  agentLabel,
-  type FlowAgents,
-  type FlowJudgment,
-  type FlowJudgmentRequest,
-} from "@open-workspace/server-core/agents";
+import { agentLabel } from "@open-workspace/server-core/agents";
+import type { FlowAgents, FlowJudgment, FlowJudgmentRequest } from "@open-workspace/server-core/agents";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages } from "@open-workspace/server-core/localization";
@@ -243,10 +240,6 @@ export function createFlowAgents(options: FlowAgentsOptions) {
       causationId: context.requestId,
     };
   }
-  const titleOf = (capability: string) =>
-    (registry.definitions().find((entry) => entry.id === capability)?.description ?? capability)
-      .split(/(?<=[.!?])\s/)[0]
-      .slice(0, 200);
 
   /** Refuses with the reason when the person's agent cannot work now; the budget and a model are its own to say. */
   async function ready(context: ExecutionContext, needsProactive: boolean) {

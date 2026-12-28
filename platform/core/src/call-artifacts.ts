@@ -1,11 +1,7 @@
-import { parkedItemSchema, type ParkedItem } from "./call-agenda.ts";
-import {
-  callOpenQuestionSchema,
-  liveTranscriptSourceSchema,
-  transcriptSources,
-  type CallOpenQuestion,
-  type LiveTranscriptSource,
-} from "./call-agent.ts";
+import { parkedItemSchema } from "./call-agenda.ts";
+import type { ParkedItem } from "./call-agenda.ts";
+import { callOpenQuestionSchema, liveTranscriptSourceSchema, transcriptSources } from "./call-agent.ts";
+import type { CallOpenQuestion, LiveTranscriptSource } from "./call-agent.ts";
 import type { ArtifactRole, TrackSource, Transitions } from "./call.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { ResourceRef } from "./resource.ts";

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roomTimeline, type HistoryPage } from "./matrix-timeline.ts";
+import { roomTimeline } from "./matrix-timeline.ts";
+import type { HistoryPage } from "./matrix-timeline.ts";
 
 test("a limited incremental Matrix sync recovers offline events in room order across pages", async () => {
   const events = Array.from({ length: 425 }, (_, index) => ({

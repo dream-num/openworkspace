@@ -9,7 +9,8 @@ import type {
 } from "@open-workspace/chat-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
-import { SPACE_ROLE_ACTS, type SpaceAgentView } from "@open-workspace/core/space-agent";
+import { SPACE_ROLE_ACTS } from "@open-workspace/core/space-agent";
+import type { SpaceAgentView } from "@open-workspace/core/space-agent";
 import { matchRuleViolation } from "./management.ts";
 import { as, chatFor, people, startHomeserver } from "./testing-setup.ts";
 

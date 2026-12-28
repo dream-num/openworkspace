@@ -1,6 +1,7 @@
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { JsonSchema } from "@open-workspace/core/capability";
-import { mentionRefSchema, type MentionRef } from "@open-workspace/core/mention";
+import { mentionRefSchema } from "@open-workspace/core/mention";
+import type { MentionRef } from "@open-workspace/core/mention";
 
 /*
  * A message's text and how it is shown (CHAT-010, CHAT-015). The text is kept as people type it, with the marks of
@@ -65,7 +66,7 @@ const LINK = /\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]}]/g;
 
 /** The same Markdown destinations recognized by the link preview. Keep labels on a single line. */
 export function namedLinks(text: string) {
-  return text.matchAll(/\[([^\[\]\n]+)\]\((https?:\/\/[^\s()<>"`]+)\)/gi);
+  return text.matchAll(/\[([^[\]\n]+)\]\((https?:\/\/[^\s()<>"`]+)\)/gi);
 }
 
 /** The marks that wrap a span, and what each makes. */

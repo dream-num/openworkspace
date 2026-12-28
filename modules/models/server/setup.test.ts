@@ -8,7 +8,8 @@ import type { SpeechEngine } from "./engines/index.ts";
 import type { SynthesisEngine } from "./engines/speak.ts";
 import { memoryModels } from "./memory.ts";
 import { presetOf, presets } from "./presets.ts";
-import { ProviderFailure, type FoundModel, type Provider } from "./providers/index.ts";
+import { ProviderFailure } from "./providers/index.ts";
+import type { FoundModel, Provider } from "./providers/index.ts";
 import {
   connectionStep,
   featuresStep,

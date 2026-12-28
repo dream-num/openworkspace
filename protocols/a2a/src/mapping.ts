@@ -1,5 +1,6 @@
 import type { FlowRunView } from "@open-workspace/automation-contracts";
-import { A2A_VERSION, type FlowSkill } from "@open-workspace/automation-contracts/agents";
+import { A2A_VERSION } from "@open-workspace/automation-contracts/agents";
+import type { FlowSkill } from "@open-workspace/automation-contracts/agents";
 import type { ErrorCode } from "@open-workspace/core/errors";
 
 /*

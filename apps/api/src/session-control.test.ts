@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
-import { sessionCapabilities, sessionEvents, type MemberSession } from "@open-workspace/core/session-control";
+import { sessionCapabilities, sessionEvents } from "@open-workspace/core/session-control";
+import type { MemberSession } from "@open-workspace/core/session-control";
 import { ssoAppCapabilities } from "@open-workspace/core/sign-in-service";
-import { accountsServerOn, bearer, PAGE, type Headers } from "./testing.ts";
+import { accountsServerOn, bearer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Session control (BP18), through HTTP and MCP, on SQLite and on PostgreSQL.

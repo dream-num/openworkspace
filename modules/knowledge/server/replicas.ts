@@ -1,6 +1,7 @@
 import type { CallerSearchTokens } from "@open-workspace/server-core/authorization";
 import type { SearchReplicas } from "@open-workspace/server-core/search-replicas";
-import { hydrate, type RankingBackend } from "./ranker.ts";
+import { hydrate } from "./ranker.ts";
+import type { RankingBackend } from "./ranker.ts";
 import type { IndexQuery, KnowledgeRepository } from "./repository.ts";
 import type { tantivy } from "./tantivy.ts";
 

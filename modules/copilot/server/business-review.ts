@@ -1,5 +1,6 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { knowledgeGraphCapabilities, type GraphContext } from "@open-workspace/core/knowledge";
+import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
+import type { GraphContext } from "@open-workspace/core/knowledge";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { StoredInboxItem } from "./repository.ts";
 

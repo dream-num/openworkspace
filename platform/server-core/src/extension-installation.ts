@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { link, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parseExtension, type ExtensionManifest } from "@open-workspace/core/extensions";
-import { SettingError, type ServerModule } from "./module.ts";
+import { parseExtension } from "@open-workspace/core/extensions";
+import type { ExtensionManifest } from "@open-workspace/core/extensions";
+import { SettingError } from "./module.ts";
+import type { ServerModule } from "./module.ts";
 
 export type ExtensionState = "enabled" | "disabled" | "uninstalled";
 export interface ExtensionInstallation {

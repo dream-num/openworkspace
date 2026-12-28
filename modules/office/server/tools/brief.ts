@@ -4,10 +4,8 @@ import {
   PageElementTypeEnum,
   PlaceholderTypeEnum,
   SlideBackgroundTypeEnum,
-  type ISlideData,
-  type ISlidePageElement,
-  type ISlidePlaceholderElement,
 } from "@univerjs-pro/slides";
+import type { ISlideData, ISlidePageElement, ISlidePlaceholderElement } from "@univerjs-pro/slides";
 import {
   DashStyleType,
   DocumentFlavor,
@@ -15,10 +13,8 @@ import {
   HorizontalAlign,
   NamedStyleType,
   VerticalAlign,
-  type IDocumentData,
-  type IStyleData,
-  type IWorkbookData,
 } from "@univerjs/core";
+import type { IDocumentData, IStyleData, IWorkbookData } from "@univerjs/core";
 import type { NewSlide } from "./slides.ts";
 
 // Applied to new agent-authored content and opt-in briefs. Existing files and organization templates own their formatting.
@@ -65,7 +61,7 @@ export function formatBriefDocument(doc: IDocumentData) {
 
 /** Estimate the display width of a short label in units of Latin characters. */
 function textWidth(value: string) {
-  return value.replace(/[^\u0000-\u00ff]/gu, "xx").length;
+  return value.replace(/[\u0100-\u{10ffff}]/gu, "xx").length;
 }
 
 /** Style a rectangular table in place without shifting cell references or coercing the values. */

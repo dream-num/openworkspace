@@ -1,16 +1,18 @@
-import { auditFamilyPrefixes, type AuditFamily } from "@open-workspace/core/audit-families";
+import { auditFamilyPrefixes } from "@open-workspace/core/audit-families";
+import type { AuditFamily } from "@open-workspace/core/audit-families";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { TaskState } from "@open-workspace/core/task";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { OutboxRepository } from "@open-workspace/server-core/events/repository";
-import { resultQuota, temporaryResultKind, type IdempotencyRepository } from "@open-workspace/server-core/idempotency";
+import { resultQuota, temporaryResultKind } from "@open-workspace/server-core/idempotency";
+import type { IdempotencyRepository } from "@open-workspace/server-core/idempotency";
 import type { RequestRepository } from "@open-workspace/server-core/requests/repository";
-import {
-  positionFromCounts,
-  type TaskEnd,
-  type TaskPositionCounts,
-  type TaskRecord,
-  type TaskRepository,
+import { positionFromCounts } from "@open-workspace/server-core/tasks/repository";
+import type {
+  TaskEnd,
+  TaskPositionCounts,
+  TaskRecord,
+  TaskRepository,
 } from "@open-workspace/server-core/tasks/repository";
 import {
   auditColumnCount,
@@ -29,21 +31,11 @@ import {
   taskPositionCountsSql,
   taskRow,
   taskValues,
-  type AuditRow,
-  type IdempotencyRow,
-  type RequestRow,
-  type TaskRow,
 } from "../schema/work.ts";
+import type { AuditRow, IdempotencyRow, RequestRow, TaskRow } from "../schema/work.ts";
 import { credentialReads } from "./credential-reads.ts";
-import {
-  commitOutcome,
-  keyOf,
-  lockResource,
-  repositoryOf,
-  resourceSpace,
-  type PostgresDatabase,
-  type Queryable,
-} from "./database.ts";
+import { commitOutcome, keyOf, lockResource, repositoryOf, resourceSpace } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 /* The platform's own stores in PostgreSQL (schema/work.ts), with SQLite's rules. Each joins a transaction it is called in. */
 

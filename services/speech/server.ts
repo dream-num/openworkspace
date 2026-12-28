@@ -1,8 +1,11 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { once } from "node:events";
-import { createServer, type ServerResponse } from "node:http";
-import { model, type Recognize } from "./recognizer.ts";
-import { voiceModel, type Synthesize } from "./synthesis.ts";
+import { createServer } from "node:http";
+import type { ServerResponse } from "node:http";
+import { model } from "./recognizer.ts";
+import type { Recognize } from "./recognizer.ts";
+import { voiceModel } from "./synthesis.ts";
+import type { Synthesize } from "./synthesis.ts";
 
 // The qualified tiny encoder's all_language_codes metadata lists these 99 hint tokens.
 const languages = new Set(

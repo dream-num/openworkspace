@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -21,8 +22,8 @@ import {
   embedHtmlAiDisclosure,
   inspectHtmlAiDisclosure,
   resolveJurisdictionRegime,
-  type EffectiveAiDisclosurePolicy,
 } from "@open-workspace/core/ai-disclosure";
+import type { EffectiveAiDisclosurePolicy } from "@open-workspace/core/ai-disclosure";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { memoryAiDisclosure } from "@open-workspace/models-server/disclosure-repository";
 import {
@@ -32,7 +33,8 @@ import {
   stampVisibleLabelOnPng,
 } from "@open-workspace/server-core/ai-disclosure";
 import fastify from "fastify";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP65 — Supplementary Requirement W: Marking & Disclosing AI-Generated Content.

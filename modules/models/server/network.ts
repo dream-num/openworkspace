@@ -1,5 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { Agent, EnvHttpProxyAgent, ProxyAgent, type Dispatcher } from "undici";
+import { Agent, EnvHttpProxyAgent, ProxyAgent } from "undici";
+import type { Dispatcher } from "undici";
 import type { ModelConnection } from "./repository.ts";
 
 export interface ModelTransport {

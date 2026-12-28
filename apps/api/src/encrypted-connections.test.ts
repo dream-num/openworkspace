@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
-import { signInServiceRoutes, ssoAppCapabilities, type SsoAppIssue } from "@open-workspace/core/sign-in-service";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
+import { signInServiceRoutes, ssoAppCapabilities } from "@open-workspace/core/sign-in-service";
+import type { SsoAppIssue } from "@open-workspace/core/sign-in-service";
 import {
   ENCRYPTED_CONNECTION_REQUIRED,
   transportCapabilities,
   transportSettingKeys,
-  type TransportPosture,
 } from "@open-workspace/core/transport";
+import type { TransportPosture } from "@open-workspace/core/transport";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { nameFirstAdministrator } from "./first-administrator.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Encrypted connections policy (BP18; ADP-030), through HTTP and MCP, on SQLite and on PostgreSQL.

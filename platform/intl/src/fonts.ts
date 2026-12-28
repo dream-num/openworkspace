@@ -165,7 +165,7 @@ const CONTENT: [ScriptCode, RegExp][] = [
  * in is the reader's languages' to say (`scriptOrder`).
  */
 export function scriptsIn(text: string): ScriptCode[] {
-  if (/^[\u0000-\u024F]*$/.test(text)) return [];
+  if (!/[\u0250-\uffff]/.test(text)) return [];
   return CONTENT.filter(([, pattern]) => pattern.test(text)).map(([script]) => script);
 }
 

@@ -4,10 +4,8 @@ import {
   DEFAULT_DEIDENTIFICATION_RULES,
   openAiDpoToTrlPreference,
   trlPreferenceToOpenAiDpo,
-  type LearningRelease,
-  type LearningReleaseSample,
-  type TrlPreferenceSample,
 } from "@open-workspace/core/learning";
+import type { LearningRelease, LearningReleaseSample, TrlPreferenceSample } from "@open-workspace/core/learning";
 import { deidentifySamplePayload, deidentifyText } from "./learning-deidentify.ts";
 import { buildLearningExportPackage, validateLearningExportPackage } from "./learning-export-format.ts";
 

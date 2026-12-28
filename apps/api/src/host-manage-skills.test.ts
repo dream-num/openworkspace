@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { ActivityTask } from "@open-workspace/core/agent-activity";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import { toolName } from "@open-workspace/core/capability";
-import { BUILTIN_ROLE_SKILLS, type SkillView } from "@open-workspace/core/skills";
+import { BUILTIN_ROLE_SKILLS } from "@open-workspace/core/skills";
+import type { SkillView } from "@open-workspace/core/skills";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { homeserver, MATRIX_KEY } from "./chat-space-agent.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * AX4: Skills for hosting meetings and managing spaces (docs/requirements-agent-host.md: AGH-020, AGH-021, HAT-11,

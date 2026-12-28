@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { qualifyVacation } from "./testing-mail-vacation.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Mail through the server's ways in (E1; MAIL-003, MAIL-004, MAIL-010, MAIL-011; MAT-01), on both databases: with no

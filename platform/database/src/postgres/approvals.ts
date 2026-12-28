@@ -16,16 +16,19 @@ import {
   approvalTemplateValues,
   approvalTemplateVersionFromRow,
   approvalTemplateVersionValues,
-  type ApprovalAgentDelegationRow,
-  type ApprovalAwayDelegateRow,
-  type ApprovalChatCardRow,
-  type ApprovalCommentRow,
-  type ApprovalRequestRow,
-  type ApprovalStepRow,
-  type ApprovalTemplateRow,
-  type ApprovalTemplateVersionRow,
 } from "../schema/approvals.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  ApprovalAgentDelegationRow,
+  ApprovalAwayDelegateRow,
+  ApprovalChatCardRow,
+  ApprovalCommentRow,
+  ApprovalRequestRow,
+  ApprovalStepRow,
+  ApprovalTemplateRow,
+  ApprovalTemplateVersionRow,
+} from "../schema/approvals.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(", ");
 

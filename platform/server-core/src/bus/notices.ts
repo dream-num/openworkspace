@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { busChannels, type Bus } from "./bus.ts";
+import { busChannels } from "./bus.ts";
+import type { Bus } from "./bus.ts";
 
 /*
  * Notices that something cached changed (N3; docs/design/cluster.md, section 5, rule 5). A machine that keeps a copy
@@ -47,7 +48,7 @@ export function createNotices(bus: Bus, options: { node?: string; log?(error: un
   const node = options.node ?? randomUUID();
   const handlers = new Map<string, Set<NoticeHandler>>();
   const tell = (topic: string, key: string | undefined) => {
-    for (const handler of [...(handlers.get(topic) ?? [])]) {
+    for (const handler of Array.from(handlers.get(topic) ?? [])) {
       try {
         handler(key);
       } catch (error) {

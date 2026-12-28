@@ -1,4 +1,5 @@
-import { ownerKey, type SubscriptionRepository } from "@open-workspace/server-core/subscriptions/repository";
+import { ownerKey } from "@open-workspace/server-core/subscriptions/repository";
+import type { SubscriptionRepository } from "@open-workspace/server-core/subscriptions/repository";
 import {
   deliveryColumns,
   deliveryRow,
@@ -7,10 +8,10 @@ import {
   subscriptionColumns,
   subscriptionRow,
   subscriptionValues,
-  type DeliveryRow,
-  type SubscriptionRow,
 } from "../schema/subscriptions.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { DeliveryRow, SubscriptionRow } from "../schema/subscriptions.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 /* Outside subscriptions in SQLite (schema/subscriptions.ts). Joins a transaction it is called in, as the outbox does. */
 export function sqliteSubscriptions(database: SqliteDatabase): SubscriptionRepository {
@@ -95,7 +96,9 @@ export function sqliteSubscriptions(database: SqliteDatabase): SubscriptionRepos
           before === undefined ? "" : "AND seq < COALESCE((SELECT seq FROM subscription_deliveries WHERE id = ?), 0)";
         return (
           sql(`SELECT * FROM subscription_deliveries WHERE subscription_id = ? ${after} ORDER BY seq DESC LIMIT ?`).all(
-            ...[subscription, ...(before === undefined ? [] : [before]), limit],
+            subscription,
+            ...(before === undefined ? [] : [before]),
+            limit,
           ) as DeliveryRow[]
         ).map(deliveryRow);
       },

@@ -2,6 +2,7 @@ import type { AgentSupports, RunStep, StepOutcome } from "@open-workspace/copilo
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ContextSources } from "@open-workspace/server-core/agent-access";
+import type { Lookup } from "./lookup.ts";
 
 /*
  * What Copilot asks of an agent runtime (COP-08; docs/design/copilot.md, sections 3 and 9). A provider runs one turn of
@@ -110,7 +111,7 @@ export interface AgentTask {
   initialTools?: string[];
   /** The model may need to return an entire HTML page in one validated tool call. */
   siteDraft?: boolean;
-  lookup?: import("./lookup.ts").Lookup;
+  lookup?: Lookup;
   /** The caller asked to stop when the file does not allow edits. */
   stoppedEdit?: () => string | undefined;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */

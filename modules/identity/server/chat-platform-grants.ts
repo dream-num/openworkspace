@@ -1,15 +1,14 @@
-import {
-  platformAnswerLinksSchema,
-  type PlatformAnswer,
-  type PlatformMention,
-  type PlatformSpeaker,
-} from "@open-workspace/core/chat-platform";
-import { platformMentionReply, type PlatformLinkGrant } from "@open-workspace/core/chat-platform-grants";
+import { platformAnswerLinksSchema } from "@open-workspace/core/chat-platform";
+import type { PlatformAnswer, PlatformMention, PlatformSpeaker } from "@open-workspace/core/chat-platform";
+import { platformMentionReply } from "@open-workspace/core/chat-platform-grants";
+import type { PlatformLinkGrant } from "@open-workspace/core/chat-platform-grants";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import { workspacePage } from "@open-workspace/server-core/address";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Placement } from "@open-workspace/server-core/authorization";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
 import type { RunningModule, ServerContext, Services } from "@open-workspace/server-core/module";
 import { TASKS } from "@open-workspace/server-core/tasks";
@@ -19,11 +18,8 @@ import { grantTo } from "./apps.ts";
 import { holdsReply, replyDestination, replyItemParent, requireLiveReply } from "./chat-platform-deliveries.ts";
 import { PLATFORM_GRANT_REPOSITORY } from "./chat-platform-grants-repository.ts";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
-import {
-  CHAT_PLATFORM_REPOSITORY,
-  type ChatPlatformRepository,
-  type StoredInstallation,
-} from "./chat-platform-repository.ts";
+import { CHAT_PLATFORM_REPOSITORY } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, StoredInstallation } from "./chat-platform-repository.ts";
 import { platformAnswerRequest, queuePlatformRequest } from "./chat-platform-sender.ts";
 import { approvedItems, grantOffers, recordGrants, revokeAppGrant } from "./grants.ts";
 

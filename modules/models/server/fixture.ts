@@ -1,6 +1,7 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import featuresTranslations from "./features.translations.ts";
 
 /*

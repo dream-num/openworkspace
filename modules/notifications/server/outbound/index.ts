@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -10,14 +11,16 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { NOTIFICATIONS_REPOSITORY } from "../repository.ts";
 import settingsTranslations from "../settings.translations.ts";
 import { texts } from "../texts.ts";
-import { createSender, outboundEvents, type Sender } from "./sender.ts";
+import { createSender, outboundEvents } from "./sender.ts";
+import type { Sender } from "./sender.ts";
 import { outboundSettings } from "./settings.ts";
 
 /*

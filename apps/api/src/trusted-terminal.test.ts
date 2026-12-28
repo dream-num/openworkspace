@@ -6,10 +6,13 @@ import type { TaskView } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * A terminal its person trusts (K1; requirements-agent-permissions.md, section 11, item 23), through HTTP and MCP on

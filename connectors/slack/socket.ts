@@ -1,4 +1,5 @@
-import { holdChatSocket, type KeptChatConnection } from "@open-workspace/server-core/chat-platforms";
+import { holdChatSocket } from "@open-workspace/server-core/chat-platforms";
+import type { KeptChatConnection } from "@open-workspace/server-core/chat-platforms";
 import { responseData, slackOrigin } from "./requests.ts";
 
 /** Socket Mode authenticates the connection with the app-level token. Only Web API calls use the bot token. */

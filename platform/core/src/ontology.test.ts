@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { EventDefinition } from "./event.ts";
-import {
-  coreRelations,
-  coreTypes,
-  declarationProblems,
-  typeFits,
-  type KnowledgeDeclaration,
-  type OntologyType,
-} from "./ontology.ts";
+import { coreRelations, coreTypes, declarationProblems, typeFits } from "./ontology.ts";
+import type { KnowledgeDeclaration, OntologyType } from "./ontology.ts";
 
 const event = (type: string, properties: Record<string, unknown>): EventDefinition => ({
   type,

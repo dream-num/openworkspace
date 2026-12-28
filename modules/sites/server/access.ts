@@ -3,8 +3,10 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
-import { PUBLISHED_SITE, SITE_KIND, type SiteAccess, type SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
+import { PUBLISHED_SITE, SITE_KIND } from "@open-workspace/sites-contracts";
+import type { SiteAccess, SiteNavigationItem } from "@open-workspace/sites-contracts";
 import type { SitesRepository } from "./repository.ts";
 
 /*

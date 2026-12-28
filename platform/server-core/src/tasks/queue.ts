@@ -6,10 +6,13 @@ import { collectPage } from "./pages.ts";
 export { collectPage } from "./pages.ts";
 import type { Scope } from "@open-workspace/core/api";
 import type { ClusterRole } from "@open-workspace/core/cluster";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { finished, type TaskHandle, type TaskPriority, type TaskState, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskHandle, TaskPriority, TaskState, TaskView } from "@open-workspace/core/task";
 import {
   admittedReach,
   approval,
@@ -20,12 +23,12 @@ import {
   taskAuthorityLost,
   taskPrincipal,
   withinTask,
-  type GrantContext,
-  type TaskReach,
 } from "../agent-grants.ts";
+import type { GrantContext, TaskReach } from "../agent-grants.ts";
 import { agentCall } from "../agents.ts";
 import { Unrecorded } from "../audit.ts";
-import { productLocalization, subjectOf, type LocalizationResolver } from "../localization.ts";
+import { productLocalization, subjectOf } from "../localization.ts";
+import type { LocalizationResolver } from "../localization.ts";
 import { token, turnedOffReason } from "../module.ts";
 import type { TaskFilter, TaskRecord, TaskRepository } from "./repository.ts";
 
@@ -1327,7 +1330,7 @@ export function createTasks(options: TaskOptions): Tasks {
       if (timer) clearInterval(timer);
       timer = undefined;
       cancelDeferred();
-      await Promise.all([...inFlight]);
+      await Promise.all(inFlight);
     },
     async drain(graceMs) {
       draining ??= "waiting";
@@ -1337,7 +1340,7 @@ export function createTasks(options: TaskOptions): Tasks {
       await passing?.catch(() => undefined);
       let wait: NodeJS.Timeout | undefined;
       const finished = await Promise.race([
-        Promise.all([...inFlight]).then(() => true),
+        Promise.all(inFlight).then(() => true),
         new Promise<boolean>((resolve) => {
           wait = setTimeout(() => resolve(false), graceMs);
         }),
@@ -1348,7 +1351,7 @@ export function createTasks(options: TaskOptions): Tasks {
       draining = "releasing";
       const released = await repository.releaseHeld(worker, now());
       for (const stop of handBack) stop();
-      await Promise.all([...inFlight]);
+      await Promise.all(inFlight);
       return released;
     },
   };

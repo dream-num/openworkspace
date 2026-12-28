@@ -1,10 +1,5 @@
-import {
-  AGENT_NAME_MAX,
-  agentPersonaIds,
-  agentPersonas,
-  type AgentPersona,
-  type IdentityProposal,
-} from "@open-workspace/copilot-contracts";
+import { AGENT_NAME_MAX, agentPersonaIds, agentPersonas } from "@open-workspace/copilot-contracts";
+import type { AgentPersona, IdentityProposal } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigDefinition, EffectiveSetting } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";

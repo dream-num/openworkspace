@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { IDocumentBody } from "@univerjs/core";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { menu, saved } from "./support/workspace";
@@ -501,7 +502,7 @@ test("Sheets: a person picked with the mouse in a new thread is taken back by Un
     await route.continue();
   });
   try {
-    for (const key of "ada") await adaPage.keyboard.press("Backspace");
+    for (let index = 0; index < "ada".length; index++) await adaPage.keyboard.press("Backspace");
     await adaPage.keyboard.type("gra");
     await pending.promise;
     await adaPage.keyboard.press("Enter");

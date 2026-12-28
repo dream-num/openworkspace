@@ -1,17 +1,18 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  localizationPreferencesChanged,
-  type LocalizationPreferencesChanged,
-} from "@open-workspace/core/localization-settings";
-import { expandSeries, type EventOccurrence } from "@open-workspace/intl/recurrence";
-import { epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { localizationPreferencesChanged } from "@open-workspace/core/localization-settings";
+import type { LocalizationPreferencesChanged } from "@open-workspace/core/localization-settings";
+import { expandSeries } from "@open-workspace/intl/recurrence";
+import type { EventOccurrence } from "@open-workspace/intl/recurrence";
+import { epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { hidesDetails, type CalendarAccess } from "./access.ts";
+import { hidesDetails } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import { calendarEvents } from "./definitions.ts";
 import type { CalendarRepository, EventRecord, EventReminder } from "./repository.ts";
 

@@ -1,16 +1,17 @@
 import { randomBytes } from "node:crypto";
-import { agentPersonas, type AgentPersona } from "@open-workspace/core/agent-face";
+import { agentPersonas } from "@open-workspace/core/agent-face";
+import type { AgentPersona } from "@open-workspace/core/agent-face";
 import type { Availability, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE, fileRef } from "@open-workspace/core/files";
-import {
-  knowledgeAnswerUse,
-  type BitemporalFact,
-  type KnowledgeAnswer,
-  type KnowledgeAnswerInput,
-  type KnowledgePassage,
-  type KnowledgeSearchInput,
+import { knowledgeAnswerUse } from "@open-workspace/core/knowledge";
+import type {
+  BitemporalFact,
+  KnowledgeAnswer,
+  KnowledgeAnswerInput,
+  KnowledgePassage,
+  KnowledgeSearchInput,
 } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";
@@ -20,7 +21,8 @@ import type {
   SharedFileAnswers,
 } from "@open-workspace/server-core/knowledge";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { MISSING_HISTORICAL_VERSION_REASON, resolveBitemporalWindow, type BitemporalWindow } from "./bitemporal.ts";
+import { MISSING_HISTORICAL_VERSION_REASON, resolveBitemporalWindow } from "./bitemporal.ts";
+import type { BitemporalWindow } from "./bitemporal.ts";
 import type { workspaceSearch } from "./workspace-search.ts";
 
 /*

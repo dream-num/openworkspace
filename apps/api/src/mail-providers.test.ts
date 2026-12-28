@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { launchMailProviders as launch, providerFixtureSecret as APP_SECRET } from "./testing-mail-providers.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { launchMailProviders as launch, fixtureSecret as APP_SECRET } from "./testing-mail-providers.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The mailboxes people connect (E3; MAIL-007, MAIL-025; MAT-06 to MAT-08) through the server's ways in, on both

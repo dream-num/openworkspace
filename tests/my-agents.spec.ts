@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { api, call, closeAccounts, organizationName, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { openAdminPage } from "./support/admin";
 import { openAccountSettings } from "./support/workspace";
@@ -114,12 +115,10 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   await expect(recording).toContainText("Never");
   await expect(recording).toContainText("Free (if host or manager allows)");
   await expect(rules).not.toContainText("copilot.rules.");
-  await test
-    .info()
-    .attach("my-agents-permissions-1440.png", {
-      body: await grace.locator(".ca-page").screenshot(),
-      contentType: "image/png",
-    });
+  await test.info().attach("my-agents-permissions-1440.png", {
+    body: await grace.locator(".ca-page").screenshot(),
+    contentType: "image/png",
+  });
 
   // Activity says in a sentence what the agent did for her; opened, it says who, from where and under which grant.
   await grace.getByRole("link", { name: "Activity log", exact: true }).click();
@@ -141,12 +140,10 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
     "href",
     `/d/${folderId}`,
   );
-  await test
-    .info()
-    .attach("my-agents-activity-1440.png", {
-      body: await grace.locator(".ca-page").screenshot(),
-      contentType: "image/png",
-    });
+  await test.info().attach("my-agents-activity-1440.png", {
+    body: await grace.locator(".ca-page").screenshot(),
+    contentType: "image/png",
+  });
 
   // The task, the operation and the grant on her page are the ones the administrators' audit shows (AGP-044).
   const taskId = (await facts.locator("dd code").last().textContent())!;
@@ -190,22 +187,18 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   await expect(grace.getByRole("heading", { name: "Activity log", level: 1 })).toBeVisible();
   await expect(undone.locator(".ma-chip")).toHaveText("Undone");
   expect(await grace.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await test
-    .info()
-    .attach("my-agents-activity-390.png", {
-      body: await grace.locator(".ca-page").screenshot(),
-      contentType: "image/png",
-    });
+  await test.info().attach("my-agents-activity-390.png", {
+    body: await grace.locator(".ca-page").screenshot(),
+    contentType: "image/png",
+  });
   await grace.getByRole("button", { name: "Open account navigation" }).click();
   await grace.getByRole("link", { name: "Permissions & approvals", exact: true }).click();
   await expect(connected).toBeVisible();
   expect(await grace.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await test
-    .info()
-    .attach("my-agents-permissions-390.png", {
-      body: await grace.locator(".ca-page").screenshot(),
-      contentType: "image/png",
-    });
+  await test.info().attach("my-agents-permissions-390.png", {
+    body: await grace.locator(".ca-page").screenshot(),
+    contentType: "image/png",
+  });
 
   // Still on the phone, she narrows one permission, so that it asks her each time, and takes the other back.
   await connected

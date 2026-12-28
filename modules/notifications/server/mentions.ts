@@ -1,19 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   DEFAULT_MENTION_DELAY_SECONDS,
   MENTION_DELAY_SETTING,
   MOST_MENTION_DELAY_SECONDS,
   mentionHoldEventTypes,
-  type MentionAnchor,
-  type MentionDropReason,
-  type PendingMention,
-  type PendingMentions,
 } from "@open-workspace/core/mention";
+import type { MentionAnchor, MentionDropReason, PendingMention, PendingMentions } from "@open-workspace/core/mention";
 import type { NotificationRequest } from "@open-workspace/core/notification";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { MentionAlerts } from "@open-workspace/server-core/notifications";

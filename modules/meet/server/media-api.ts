@@ -1,6 +1,7 @@
 import { callOver } from "@open-workspace/core/call";
 import type { RecordingView, Transcript } from "@open-workspace/core/call-artifacts";
-import { meetMediaOverviewSchema, type MeetMediaOverview } from "@open-workspace/core/call-management";
+import { meetMediaOverviewSchema } from "@open-workspace/core/call-management";
+import type { MeetMediaOverview } from "@open-workspace/core/call-management";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { Calls } from "@open-workspace/server-core/calls";

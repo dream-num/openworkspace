@@ -1,18 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { after, before, test } from "node:test";
-import {
-  forwardDestinationKey,
-  forwardPolicySettings,
-  type ForwardRuleView,
-  type ChatMessage,
-  type ConversationView,
-  type ForwardPreview,
-} from "@open-workspace/chat-contracts";
+import { forwardDestinationKey, forwardPolicySettings } from "@open-workspace/chat-contracts";
+import type { ForwardRuleView, ChatMessage, ConversationView, ForwardPreview } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { peopleCapabilities, type PeopleSearchInput } from "@open-workspace/core/people";
-import { webhookAbilities, type ChatTarget, type RecipientSearchResult } from "@open-workspace/core/recipient";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { PeopleSearchInput } from "@open-workspace/core/people";
+import { webhookAbilities } from "@open-workspace/core/recipient";
+import type { ChatTarget, RecipientSearchResult } from "@open-workspace/core/recipient";
 import type { ChatTargets, ChatTargetUse } from "@open-workspace/server-core/chat-targets";
 import { flowMessages } from "./flow-messages.ts";
 import { forwardRuleDeliveries } from "./forward-rule-deliveries.ts";

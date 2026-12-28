@@ -1,5 +1,6 @@
 import type { ConversationView } from "@open-workspace/chat-contracts";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -94,7 +95,8 @@ test.describe("Video messages from Chat's composer (VM1: CHAT-166)", () => {
     }
   });
 
-  test("a 20-second video message is recorded, recorded again, sent, and plays with its length for the reader", async ({}, info) => {
+  test("a 20-second video message is recorded, recorded again, sent, and plays with its length for the reader", async () => {
+    const info = test.info();
     test.setTimeout(240_000);
     const [, ada, grace] = accounts;
     const stamp = Date.now();

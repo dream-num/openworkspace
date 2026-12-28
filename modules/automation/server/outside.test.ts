@@ -1,19 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import { verify } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
 import { normalizeSearchItems } from "./outside-connections-port.ts";
-import {
-  answerBody,
-  createOutside,
-  operationUrl,
-  refusalOf,
-  send,
-  Unreachable,
-  type OutsideAnswer,
-  type OutsideRequest,
-} from "./outside.ts";
+import { answerBody, createOutside, operationUrl, refusalOf, send, Unreachable } from "./outside.ts";
+import type { OutsideAnswer, OutsideRequest } from "./outside.ts";
 import type { Connection } from "./repository.ts";
 
 const connection = (change: Partial<Connection> = {}): Connection => ({

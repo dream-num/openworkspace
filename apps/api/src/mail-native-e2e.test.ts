@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
+import type { Socket } from "node:net";
 import { connect } from "node:net";
 import { test } from "node:test";
 import tls from "node:tls";
@@ -35,12 +36,12 @@ interface Summary {
 }
 
 class LineSocket {
-  private readonly socket: import("node:net").Socket | tls.TLSSocket;
+  private readonly socket: Socket | tls.TLSSocket;
   private buffer = "";
   private waiters: ((line: string | null) => void)[] = [];
   private closed = false;
 
-  constructor(socket: import("node:net").Socket | tls.TLSSocket) {
+  constructor(socket: Socket | tls.TLSSocket) {
     this.socket = socket;
     socket.on("data", (chunk: Buffer) => {
       this.buffer += chunk.toString("utf8");

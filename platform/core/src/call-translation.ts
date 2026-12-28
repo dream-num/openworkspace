@@ -1,11 +1,5 @@
-import {
-  CAPTION_LIMITS,
-  captionSchema,
-  spokenInterpretationSchema,
-  type Caption,
-  type CaptionTranslation,
-  type SpokenInterpretation,
-} from "./call-agent.ts";
+import { CAPTION_LIMITS, captionSchema, spokenInterpretationSchema } from "./call-agent.ts";
+import type { Caption, CaptionTranslation, SpokenInterpretation } from "./call-agent.ts";
 import type { Availability, CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 

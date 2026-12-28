@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { AsyncResource } from "node:async_hooks";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { MEETING_MINUTES_SOURCE, type MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { MEETING_MINUTES_SOURCE } from "@open-workspace/server-core/call-permissions";
+import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { copilotScenario } from "./copilot-testing.ts";
 import { configureMinutes } from "./minutes.testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 copilotScenario(
   "WAT-06 asks the meeting organizer to share exact highlights with actual attending employees only",

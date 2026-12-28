@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { qualifySharedMailbox } from "./testing-mail-shared.ts";
 import { qualifyWritingAuthority } from "./testing-mail-writing.ts";

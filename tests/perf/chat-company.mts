@@ -1,3 +1,18 @@
+import assert from "node:assert/strict";
+import { fork } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { after, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+import { accountsServer, PAGE } from "../../apps/api/src/testing.ts";
+import type { Headers } from "../../apps/api/src/testing.ts";
+import { CONVERSATION, defaultSpaceSettings } from "../../modules/chat/contracts/index.ts";
+import type { ChatMessage, ConversationView } from "../../modules/chat/contracts/index.ts";
+import { BUILTIN_ROOM_PREFIX } from "../../modules/chat/server/providers/builtin.ts";
+import { directKey } from "../../modules/chat/server/rules.ts";
+import type { EventEnvelope } from "../../platform/core/src/event.ts";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "../../platform/core/src/live.ts";
+import type { LiveServerMessage } from "../../platform/core/src/live.ts";
 /*
  * RT1. Run alone with node --test tests/perf/chat-company.mts. The small fixture uses
  * SQLite. CHAT_COMPANY_FULL=1 selects 10,000 accounts on a disposable PostgreSQL.
@@ -13,27 +28,12 @@
  * A push-only run injects synthetic envelopes into the test bus of a single
  * process. No HTTP endpoint or production bus accepts the synthetic input.
  */
-import assert from "node:assert/strict";
-import { fork } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { after, test } from "node:test";
-import { setTimeout as sleep } from "node:timers/promises";
-import { accountsServer, PAGE, type Headers } from "../../apps/api/src/testing.ts";
-import {
-  CONVERSATION,
-  defaultSpaceSettings,
-  type ChatMessage,
-  type ConversationView,
-} from "../../modules/chat/contracts/index.ts";
-import { BUILTIN_ROOM_PREFIX } from "../../modules/chat/server/providers/builtin.ts";
-import { directKey } from "../../modules/chat/server/rules.ts";
-import type { EventEnvelope } from "../../platform/core/src/event.ts";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "../../platform/core/src/live.ts";
+import type * as NativeClientModule from "../../platform/database/src/testing/native-client.mts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { busChannels, createBusNetwork } from "../../platform/server-core/src/bus/bus.ts";
 import { affinityOwners } from "../../platform/server-core/src/cluster/gateway.ts";
-import { countQueries, type QueryTiming } from "./chat-company-queries.mts";
+import { countQueries } from "./chat-company-queries.mts";
+import type { QueryTiming } from "./chat-company-queries.mts";
 import { focusedReader } from "./chat-reader.mts";
 import { plannedTraffic, traffic, trafficProfile } from "./chat-traffic.mts";
 
@@ -58,7 +58,7 @@ type Sample = {
   peakKiB: number;
   calls?: number;
   timing?: QueryTiming;
-  native?: typeof import("../../platform/database/src/testing/native-client.mts").transportCounts;
+  native?: typeof NativeClientModule.transportCounts;
 };
 const full = process.env.CHAT_COMPANY_FULL === "1";
 const hot = process.env.CHAT_COMPANY_HOT === "1";

@@ -1,5 +1,7 @@
-import { Ajv, type ValidateFunction } from "ajv";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -295,8 +297,8 @@ export interface DepartmentAudience {
   includeDescendants?: boolean;
 }
 
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
-const CODE_PATTERN = /^[^\s\u0000-\u001f\u007f/]+$/;
+const CONTROL_CHARS = /[^\x20-\x7e\u0080-\uffff]/;
+const CODE_PATTERN = /^(?:(?![\s/])[\x20-\x7e\u0080-\uffff])+$/;
 
 /** Returns true when `segment` is a valid single department name segment. */
 export function isValidDepartmentSegment(segment: string): boolean {

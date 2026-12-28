@@ -1,6 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { operationsCapabilities, type RestoreReport } from "@open-workspace/core/operations";
+import { operationsCapabilities } from "@open-workspace/core/operations";
+import type { RestoreReport } from "@open-workspace/core/operations";
 import type { Capability } from "../capabilities.ts";
 import type { Events } from "../events/bus.ts";
 import type { Identity } from "../identity.ts";

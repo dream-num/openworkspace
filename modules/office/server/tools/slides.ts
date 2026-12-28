@@ -5,15 +5,19 @@ import {
   PageElementTypeEnum,
   PlaceholderTypeEnum,
   SlidePageLayoutTypeEnum,
-  type ISlideData,
-  type ISlideImageElement,
-  type ISlidePage,
-  type ISlidePageElement,
-  type ISlidePlaceholderElement,
 } from "@univerjs-pro/slides";
-import { generateRandomId, ImageSourceType, LocaleType } from "@univerjs/core";
+import type {
+  ISlideData,
+  ISlideImageElement,
+  ISlidePage,
+  ISlidePageElement,
+  ISlidePlaceholderElement,
+} from "@univerjs-pro/slides";
+import type { ImageSourceType } from "@univerjs/core";
+import { generateRandomId, LocaleType } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
-import { fitSlideImageBox, type Box } from "../generate/illustration.ts";
+import { fitSlideImageBox } from "../generate/illustration.ts";
+import type { Box } from "../generate/illustration.ts";
 import { slideElementText } from "../slide-text.ts";
 import { ToolInputError } from "./define.ts";
 

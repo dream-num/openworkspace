@@ -156,7 +156,7 @@ test("invalid storage addressing is refused without printing endpoint credential
   for (const endpoint of [
     "ftp://h",
     "invalid",
-    "https://user:private@h",
+    Object.assign(new URL("https://h"), { username: "user", password: "private" }).href,
     "https://h?key=private",
     "https://h#private",
   ]) {

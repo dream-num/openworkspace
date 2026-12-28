@@ -2,19 +2,15 @@ import type { OfficeRepository } from "@open-workspace/office-server/repository"
 import {
   deploymentTemplates,
   hiddenStarter,
-  type HiddenStarterRow,
   templateTypeFromRow,
   templateTypeValues,
-  type LibraryTypeRow,
-} from "../schema/document-management.ts";
-import {
   orgTemplateColumns,
   orgTemplateEntryColumns,
   orgTemplateEntryFromRow,
   orgTemplateFromRow,
   orgTemplateValues,
-  type OrgTemplateRow,
 } from "../schema/document-management.ts";
+import type { HiddenStarterRow, LibraryTypeRow, OrgTemplateRow } from "../schema/document-management.ts";
 import {
   aiProvenanceRow,
   aiProvenanceValues,
@@ -29,14 +25,17 @@ import {
   worktreeChange,
   worktreeRow,
   worktreeValues,
-  type AiProvenanceRow,
-  type ExportRow,
-  type LocaleRow,
-  type ReviewRow,
-  type SpokenDocumentRow,
-  type WorktreeRow,
 } from "../schema/office.ts";
-import { repositoryOf, type PostgresDatabase, type Queryable } from "./database.ts";
+import type {
+  AiProvenanceRow,
+  ExportRow,
+  LocaleRow,
+  ReviewRow,
+  SpokenDocumentRow,
+  WorktreeRow,
+} from "../schema/office.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 export function postgresOffice(database: PostgresDatabase): OfficeRepository {
   const read = async (on: Queryable, workspace: string, file: string) => {

@@ -1,24 +1,23 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import {
-  audiencePlaces,
-  audienceVerdictSchema,
-  readableByAll,
-  type AudiencePrincipal,
-  type AudienceVerdict,
-} from "@open-workspace/core/audience";
+import { audiencePlaces, audienceVerdictSchema, readableByAll } from "@open-workspace/core/audience";
+import type { AudiencePrincipal, AudienceVerdict } from "@open-workspace/core/audience";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { KnowledgePassage, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
-import { resourceRefSchema, type ResourceRef } from "@open-workspace/core/resource";
+import { resourceRefSchema } from "@open-workspace/core/resource";
+import type { ResourceRef } from "@open-workspace/core/resource";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Audience safety on the port (AX2; requirements-agent-host, AGH-010 to AGH-012; HAT-05 to HAT-07), on both

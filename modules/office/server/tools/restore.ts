@@ -1,13 +1,17 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
-import { CellValueType, type CellValue, type IDocumentData } from "@univerjs/core";
+import { contentRevision } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
+import { CellValueType } from "@univerjs/core";
+import type { CellValue, IDocumentData } from "@univerjs/core";
 import type { Collaboration } from "../collaboration.ts";
 import { kinds } from "./define.ts";
 import { openDocument, previewOf as docPreview, replaceContent } from "./docs.ts";
-import { keepResources, withUniver, type HeadlessLicense } from "./headless.ts";
+import { keepResources, withUniver } from "./headless.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { ofUnit, recorded } from "./session.ts";
 import { openWorkbook, previewOf as sheetPreview } from "./sheets.ts";
 
@@ -90,7 +94,7 @@ export async function recordSnapshotApplyMutations(
           }
           // Remove extra sheets that do not exist in targetSnapshot (always keeping >= 1 sheet).
           const targetNames = new Set(targetSheets.map((s) => s.name || "Sheet1"));
-          for (const existing of [...workbook.getSheets()]) {
+          for (const existing of Array.from(workbook.getSheets())) {
             if (!targetNames.has(existing.getSheetName()) && workbook.getSheets().length > 1) {
               workbook.deleteSheet(existing);
             }

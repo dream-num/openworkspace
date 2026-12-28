@@ -1,18 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { Agent, type AgentMessage, type AgentTool as PiTool, type StreamFn } from "@earendil-works/pi-agent-core";
-import {
-  createAssistantMessageEventStream,
-  getCurrentSystemPrompt,
-  getCurrentTools,
-  type Api,
-  type AssistantMessage,
-  type JsonObject,
-  type Message as PiMessage,
-  type Model,
-  type TextContent,
-  type ToolCall as PiToolCall,
-  type Usage,
+import { Agent } from "@earendil-works/pi-agent-core";
+import type { AgentMessage, AgentTool as PiTool, StreamFn } from "@earendil-works/pi-agent-core";
+import { createAssistantMessageEventStream, getCurrentSystemPrompt, getCurrentTools } from "@earendil-works/pi-ai";
+import type {
+  Api,
+  AssistantMessage,
+  JsonObject,
+  Message as PiMessage,
+  Model,
+  TextContent,
+  ToolCall as PiToolCall,
+  Usage,
 } from "@earendil-works/pi-ai";
 import { answerBody, AUTONOMOUS_USE } from "@open-workspace/copilot-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -24,9 +23,8 @@ import {
   readPage,
   READ_CONTEXT,
   toolLimit,
-  type ContextPage,
-  type ToolSearch,
 } from "@open-workspace/server-core/agent-access";
+import type { ContextPage, ToolSearch } from "@open-workspace/server-core/agent-access";
 import { materialBudget, preservesFigures, requestCost, textCost } from "@open-workspace/server-core/models";
 import type {
   GenerateResult,
@@ -39,8 +37,7 @@ import type { AgentHooks, AgentProvider, AgentRun, AgentTask, AgentTool } from "
 import { boardGuide, continuesPresentation } from "../authoring.ts";
 import { fitConversation, pageResults } from "../context-pages.ts";
 import { copilotMessages } from "../run-messages.ts";
-import { skillLookup, verifiedLink } from "../search-evidence.ts";
-import { isSourceSearch, searchCalls, searchPlan } from "../search-evidence.ts";
+import { skillLookup, verifiedLink, isSourceSearch, searchCalls, searchPlan } from "../search-evidence.ts";
 import { claimsSheetSave, namedCell, namedCellResult, totalRowTarget } from "../sheet-selection.ts";
 import { CONVERSATION_TOOLS, FIND_TOOLS, matchingTools } from "../tool-discovery.ts";
 import { hasMaterial, prepareReview } from "./answer-review.ts";
@@ -267,7 +264,7 @@ function withOfficeLinks(text: string, { known, saved }: ReturnType<typeof offic
       return known.has(target) ? target : "";
     });
   const links = [...missing].map(([target, name]) => {
-    const label = name.replace(/\s+/gu, " ").replace(/[\\\[\]*_<>]/gu, "\\$&");
+    const label = name.replace(/\s+/gu, " ").replace(/[\\[\]*_<>]/gu, "\\$&");
     return "[" + label + "](" + target + ")";
   });
   return [answer, ...links].filter(Boolean).join("\n\n");
@@ -1531,7 +1528,7 @@ export function streamOver(
                   (text, col) =>
                     !text ||
                     (originalSlide![i][col].trim() && !text.trim()) ||
-                    /[\u0000-\u001f\u007f\u2028\u2029\uD800-\uDFFF]/u.test(text),
+                    /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029\uD800-\uDFFF])/u.test(text),
                 ),
             )
           ) {
@@ -1543,7 +1540,10 @@ export function streamOver(
         } else if (source && proposal === "inlineSummary") {
           const body = answer.output;
           requireReplyBody(body);
-          if (answer.toolCalls.length || /[\u0000-\u001f\u007f\u2028\u2029\ud800-\udfff]/u.test(body.text))
+          if (
+            answer.toolCalls.length ||
+            /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029\ud800-\udfff])/u.test(body.text)
+          )
             throw new Error("The model did not return one complete plain-text paragraph.");
           await source.authorize(reads);
           add(body.text);

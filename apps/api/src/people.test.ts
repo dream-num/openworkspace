@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
-import { peopleCapabilities, type DirectoryCard, type PeopleSearchResult } from "@open-workspace/core/people";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryCard, PeopleSearchResult } from "@open-workspace/core/people";
 import type { ServiceAccountIssue } from "@open-workspace/core/service-account";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, bearer, type Headers } from "./testing.ts";
+import { accountsServer, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The directory as capabilities (PE1; PEO-001, PEO-003, PEO-008), over HTTP and MCP, on SQLite and PostgreSQL: who may
@@ -49,7 +51,7 @@ for (const engine of engines)
       const found = (result: PeopleSearchResult) => result.results.map(({ kind, id }) => `${kind}:${id}`);
 
       const ada = await person("ada", "owner");
-      const grace = await person("grace", "member");
+      await person("grace", "member");
       const greta = await person("greta", "member");
       const bob = await person("bob", "member");
       const wang = await person("wang", "member");

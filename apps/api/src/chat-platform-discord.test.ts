@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { webhookAddresses } from "@open-workspace/connector-chat-webhooks/testing";
 import { discordConnector } from "@open-workspace/connector-discord";
@@ -24,18 +25,25 @@ import {
   ownMentionReceived,
 } from "@open-workspace/core/chat-platform-installations";
 import { chatTargetCapabilities } from "@open-workspace/core/chat-platform-targets";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { queuePlatformRequest } from "@open-workspace/identity-server";
-import { SECRETS, type SecretStore } from "@open-workspace/server-core/config/secrets";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { KEPT_CONNECTIONS, type KeptConnections } from "@open-workspace/server-core/kept-connections";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { SECRETS } from "@open-workspace/server-core/config/secrets";
+import type { SecretStore } from "@open-workspace/server-core/config/secrets";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { KEPT_CONNECTIONS } from "@open-workspace/server-core/kept-connections";
+import type { KeptConnections } from "@open-workspace/server-core/kept-connections";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * AGP-AT-09 and BAT-09 for Discord, and BAT-11: Discord delivers only over its Gateway, which the workers keep open

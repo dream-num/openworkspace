@@ -1,13 +1,8 @@
 import type { LanguagePackRepository } from "@open-workspace/server-core/language-packs";
-import {
-  packColumns,
-  packOf,
-  packValues,
-  versionColumns,
-  versionOf,
-  type LanguagePackRow,
-} from "../schema/language-packs.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { packColumns, packOf, packValues, versionColumns, versionOf } from "../schema/language-packs.ts";
+import type { LanguagePackRow } from "../schema/language-packs.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteLanguagePacks(database: SqliteDatabase): LanguagePackRepository {
   return repositoryOf<LanguagePackRepository>(database, {

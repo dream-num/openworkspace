@@ -2,9 +2,11 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { modelAllowances, type ModelAllowance } from "@open-workspace/server-core/models";
+import { modelAllowances } from "@open-workspace/server-core/models";
+import type { ModelAllowance } from "@open-workspace/server-core/models";
 import type { ModelAllowanceLimit, ModelsRepository } from "./repository.ts";
 
 /*

@@ -3,19 +3,23 @@ import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { chatTaskStates, type AnswerKept } from "@open-workspace/core/mention-task";
+import { chatTaskStates } from "@open-workspace/core/mention-task";
+import type { AnswerKept } from "@open-workspace/core/mention-task";
 import type { AgentRuns, AgentRunUpdate } from "@open-workspace/server-core/agent-runs";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { outsideAudience, type ChatPosts } from "@open-workspace/server-core/chat-posts";
+import { outsideAudience } from "@open-workspace/server-core/chat-posts";
+import type { ChatPosts } from "@open-workspace/server-core/chat-posts";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { MentionTaskStart } from "@open-workspace/server-core/mention-tasks";
 import type { Mentionable } from "@open-workspace/server-core/mentionable";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Requests } from "@open-workspace/server-core/requests";
-import { backoff, RetryLater, type Tasks, type TaskRun } from "@open-workspace/server-core/tasks";
-import { mentionReach, type startMentionDispatch } from "./mention-dispatch.ts";
+import { backoff, RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks, TaskRun } from "@open-workspace/server-core/tasks";
+import { mentionReach } from "./mention-dispatch.ts";
+import type { startMentionDispatch } from "./mention-dispatch.ts";
 import {
   endedMention,
   mentionMessage,
@@ -24,12 +28,8 @@ import {
   shareableFiles,
   taskReads,
 } from "./mention-view.ts";
-import {
-  hasRemoteConflict,
-  remoteMentionConflict,
-  type AutomationRepository,
-  type StoredMentionTask,
-} from "./repository.ts";
+import { hasRemoteConflict, remoteMentionConflict } from "./repository.ts";
+import type { AutomationRepository, StoredMentionTask } from "./repository.ts";
 
 const RUN = "automation.mentiontask.run";
 const unconfirmedCancellation = "The outside agent has not confirmed cancellation.";

@@ -1,19 +1,13 @@
 import { createHash } from "node:crypto";
 import type { ConfigLayer, EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
-import { BUNDLED_CATALOG, packRevision, type LanguagePackVersion } from "@open-workspace/core/language-packs";
+import { BUNDLED_CATALOG, packRevision } from "@open-workspace/core/language-packs";
+import type { LanguagePackVersion } from "@open-workspace/core/language-packs";
 import type { CurrencyDisplay, ResolutionTrace } from "@open-workspace/core/localization";
-import {
-  localizationSettingKeys as keys,
-  type LocalizationPreferencesView,
-  type LocalizationResolution,
-} from "@open-workspace/core/localization-settings";
+import { localizationSettingKeys as keys } from "@open-workspace/core/localization-settings";
+import type { LocalizationPreferencesView, LocalizationResolution } from "@open-workspace/core/localization-settings";
 import { deriveContext } from "@open-workspace/intl/context";
-import {
-  placesOf,
-  type ConfigContext,
-  type ConfigReader,
-  type ConfigurationService,
-} from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigContext, ConfigReader, ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { LocalizationSubject } from "@open-workspace/server-core/localization";
 import { availableLanguages, fallbackKey, timeZone } from "./settings.ts";
 

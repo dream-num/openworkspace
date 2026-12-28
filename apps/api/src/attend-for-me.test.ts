@@ -1,34 +1,37 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { CallSnapshot, JoinAnswer } from "@open-workspace/core/call";
-import {
-  attendeePassOnText,
-  type AttendeeNotesView,
-  type CallAgentFloor,
-  type CallAgentSummary,
-  type Caption,
-  type SignalingLive,
+import { attendeePassOnText } from "@open-workspace/core/call-agent";
+import type {
+  AttendeeNotesView,
+  CallAgentFloor,
+  CallAgentSummary,
+  Caption,
+  SignalingLive,
 } from "@open-workspace/core/call-agent";
 import { toolName } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { eventForActor, type EventEnvelope } from "@open-workspace/core/event";
+import { eventForActor } from "@open-workspace/core/event";
+import type { EventEnvelope } from "@open-workspace/core/event";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import {
-  AGENT_DELEGATIONS,
-  withAppointment,
-  type AgentDelegations,
-} from "@open-workspace/server-core/agent-delegations";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { AGENT_DELEGATIONS, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Attend for me (MA10; docs/requirements-agent-host.md: AGH-190 to AGH-193; HAT-65 to HAT-67), verified over both HTTP

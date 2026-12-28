@@ -14,9 +14,11 @@ import type {
   StoredDecisionTypeFilter,
   StoredRetentionHoldFilter,
 } from "@open-workspace/projects-server/governance-repository";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP76 — Decisions Governance: Decision Types, Post-Decision Reviews & Retention Legal Holds

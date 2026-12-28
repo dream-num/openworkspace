@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import type { FormCoverContent } from "@open-workspace/core/api";
 import { coverHeight, coverWidth, headerHeight, paintCover } from "@open-workspace/forms-contracts/cover";
-import { defaultPictureLimits, drawPicture, PictureRefused, type PictureOptions } from "./pictures.ts";
+import { defaultPictureLimits, drawPicture, PictureRefused } from "./pictures.ts";
+import type { PictureOptions } from "./pictures.ts";
 
 export const formCoverSchema = {
   type: "object",

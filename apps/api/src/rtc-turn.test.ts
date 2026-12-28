@@ -2,16 +2,20 @@ import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createSocket } from "node:dgram";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { turnStandIn } from "@open-workspace/rtc-server/testing/turn";
-import { CALLS, type Calls } from "@open-workspace/server-core/calls";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CALLS } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { mediaStandIn } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP43 — Meetings through company networks (TURN relay) (TRN-001 to TRN-003; TRN-AT-01).
@@ -237,7 +241,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(netHttp.iceTransportPolicy, "relay");
     assert.equal(netHttp.iceServers.length, 2);
     const relayEntry = netHttp.iceServers[1];
-    const [expiryText, deviceId] = relayEntry.username.split(":");
+    const [expiryText] = relayEntry.username.split(":");
     // Random hexadecimal digits can spell a short user id, so the whole shape is checked instead.
     assert.match(
       relayEntry.username,

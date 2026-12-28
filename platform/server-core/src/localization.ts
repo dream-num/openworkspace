@@ -1,14 +1,11 @@
 import type { EffectiveSetting } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  FALLBACK_LANGUAGE,
-  interfaceLanguages,
-  productDefaults,
-  type LocalizationContext,
-} from "@open-workspace/core/localization";
+import { FALLBACK_LANGUAGE, interfaceLanguages, productDefaults } from "@open-workspace/core/localization";
+import type { LocalizationContext } from "@open-workspace/core/localization";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatters } from "@open-workspace/intl/format";
-import { formatMessage, loadMessageRuntime, type MessageParams } from "@open-workspace/intl/messages";
+import { formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
+import type { MessageParams } from "@open-workspace/intl/messages";
 import { fallbackChain, negotiate } from "@open-workspace/intl/negotiate";
 import type { ConfigContext, ConfigReader } from "./config/service.ts";
 import { token } from "./module.ts";

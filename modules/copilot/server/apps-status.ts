@@ -1,7 +1,8 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { WorkspaceAppConnectionStatus, WorkspaceAppsStatusView } from "@open-workspace/core/outside-connections";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { OutsideConnectionsService } from "@open-workspace/server-core/outside-connections";
 import { copilotMessages } from "./run-messages.ts";

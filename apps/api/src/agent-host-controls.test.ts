@@ -3,18 +3,22 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type { ActivityTask } from "@open-workspace/core/agent-activity";
 import { startingLists } from "@open-workspace/core/agent-delegation";
-import { callActPolicySchema, type CallActPolicy } from "@open-workspace/core/call-agent";
+import { callActPolicySchema } from "@open-workspace/core/call-agent";
+import type { CallActPolicy } from "@open-workspace/core/call-agent";
 import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { AGENT_DELEGATIONS, HOST_ACTS, withAppointment } from "@open-workspace/server-core/agent-delegations";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { MODELS } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { Ajv } from "ajv";
 import { homeserver, MATRIX_KEY } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * AX6: Controls for hosting and managing agents (AGH-030 to AGH-034; HAT-16 to HAT-19) on BOTH SQLite and PostgreSQL,

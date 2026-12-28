@@ -1,14 +1,20 @@
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, randomBytes, sign, type JsonWebKey, type KeyObject } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
+import type { JsonWebKey, KeyObject } from "node:crypto";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
 import type { PersonAccessExplanation } from "@open-workspace/core/operations";
-import { browserRoutes, PROOF_HEADER, PROTECTED_REASON, type BrowserView } from "@open-workspace/core/protection";
-import { teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
+import { browserRoutes, PROOF_HEADER, PROTECTED_REASON } from "@open-workspace/core/protection";
+import type { BrowserView } from "@open-workspace/core/protection";
+import { teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { softwareAuthenticator, type SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import type { SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Protected files in approved browsers (EN2; ENT-020 to ENT-027, decision 0044), through HTTP and MCP, on SQLite and
@@ -72,7 +78,7 @@ async function on(context: TestContext, engine: Engine) {
     context,
     pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {},
   );
-  const { call, capability, mcp } = server;
+  const { call, mcp } = server;
   const tool = async (name: string, input: object, who: Headers) => {
     const result = (await mcp("tools/call", { name: name.replaceAll(".", "_"), arguments: input }, who)).body?.result;
     if (!result) return { refused: true, text: "" };

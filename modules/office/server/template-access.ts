@@ -1,18 +1,15 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  STARTER_KINDS,
-  type LibraryManagement,
-  type LibraryType,
-  type OrgTemplateSummary,
-  type StarterGallery,
-  type StarterKind,
+import { STARTER_KINDS } from "@open-workspace/core/document-management";
+import type {
+  LibraryManagement,
+  LibraryType,
+  OrgTemplateSummary,
+  StarterGallery,
+  StarterKind,
 } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  isUnrestrictedOrgAdmin,
-  originalWorkspaceRole,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin, originalWorkspaceRole } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { LibraryTypeRecord, OfficeRepository, OrgTemplateEntry, OrgTemplateRecord } from "./locale/repository.ts";

@@ -9,6 +9,7 @@ import type {
   SettingInEffect,
   Subject,
 } from "@open-workspace/core/access";
+import type { ReviewPublication } from "@open-workspace/core/access-review";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { GrantItem } from "@open-workspace/core/grant";
@@ -125,9 +126,7 @@ export interface ReviewCatalog {
 }
 
 /** Only internal, stable ids and display names. Never pass link credentials to an auditor. */
-export type ReviewPublications = (
-  workspace: string,
-) => Promise<import("@open-workspace/core/access-review").ReviewPublication[]>;
+export type ReviewPublications = (workspace: string) => Promise<ReviewPublication[]>;
 
 export interface ResourceResolver {
   /** Additional candidates such as owned lists and assigned requests. The normal resolver must still allow each one. */

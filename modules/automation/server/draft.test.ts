@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FlowDocument } from "@open-workspace/automation-contracts";
-import { aiSteps, aiUses, type FlowPlan } from "@open-workspace/automation-contracts/ai";
+import { aiSteps, aiUses } from "@open-workspace/automation-contracts/ai";
+import type { FlowPlan } from "@open-workspace/automation-contracts/ai";
 import { calendarOffsetOf } from "@open-workspace/automation-contracts/calendar";
 import { piecesOf, resolve } from "@open-workspace/automation-contracts/expression";
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
@@ -14,14 +15,8 @@ import { interfaceLanguages } from "@open-workspace/core/localization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import type { GenerateInput, ModelService } from "@open-workspace/server-core/models";
-import {
-  buildPlan,
-  flowTemplates,
-  isReportDelivery,
-  starterTemplates,
-  startDrafts,
-  type PlanCatalog,
-} from "./draft.ts";
+import { buildPlan, flowTemplates, isReportDelivery, starterTemplates, startDrafts } from "./draft.ts";
+import type { PlanCatalog } from "./draft.ts";
 import { workflowSchemaError } from "./schema.ts";
 import { starterWords } from "./starter-catalog.ts";
 

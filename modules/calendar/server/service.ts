@@ -1,66 +1,10 @@
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import { scheduleProjectId } from "@open-workspace/core/projects";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
-import { scheduleCalendar } from "./access.ts";
-import { syncAttachedMeetings } from "./attachments.ts";
-import { roughly, seriesBounds } from "./series-bounds.ts";
-import { texts } from "./texts.ts";
-export { seriesBounds } from "./series-bounds.ts";
-import { randomUUID } from "node:crypto";
-import { bookingLink, descriptionText, type DescriptionLine } from "@open-workspace/calendar-contracts/booking";
-import type { ExternalWriteOutcome } from "@open-workspace/calendar-contracts/coexistence";
-import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
-import type { CalendarEventAgenda } from "@open-workspace/core/call-agenda";
-import { CALL_ATTEND_DEFAULTS } from "@open-workspace/core/call-agent";
-import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError } from "@open-workspace/core/errors";
-import type { DstPolicy, Instant, TimeZoneId } from "@open-workspace/core/localization";
-import type { MentionCreated, MentionRef, MentionRemoved } from "@open-workspace/core/mention";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import {
-  exportICalendar,
-  importICalendar,
-  occurrenceIdOf,
-  readItip,
-  type CalendarEvent,
-  type CalendarProperty,
-} from "@open-workspace/intl/icalendar";
-import {
-  expandSeries,
-  overrideOccurrence,
-  parseRecurrence,
-  splitSeries,
-  type EventOccurrence,
-  type EventSeries,
-  type EventTime,
-} from "@open-workspace/intl/recurrence";
-import {
-  dateOf,
-  epochMilliseconds,
-  icalendarDstPolicy,
-  instant,
-  isInstant,
-  isLocalDateTime,
-  isPlainDate,
-  localDateTime,
-  localMilliseconds,
-  parseLocalDateTime,
-  parsePlainDate,
-  plainDate,
-  type ITimeService,
-} from "@open-workspace/intl/time";
-import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
-import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
-import type { AgentAccounts } from "@open-workspace/server-core/agents";
-import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
-import type { MeetAttendeeSync } from "@open-workspace/server-core/calls";
-import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { Events } from "@open-workspace/server-core/events";
-import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
-import type { Memberships } from "@open-workspace/server-core/memberships";
-import type { ModelService } from "@open-workspace/server-core/models";
-import {
+  scheduleCalendar,
   atLeast,
   CALENDAR,
   DEFAULT_COLOR,
@@ -72,33 +16,74 @@ import {
   primaryId,
   primaryOwner,
   roleOfLevel,
-  type CalendarAccess,
 } from "./access.ts";
-import { aiScheduleCapability } from "./ai-schedule.ts";
+import { syncAttachedMeetings } from "./attachments.ts";
+import { roughly, seriesBounds } from "./series-bounds.ts";
+import { texts } from "./texts.ts";
+export { seriesBounds } from "./series-bounds.ts";
+import { randomUUID } from "node:crypto";
+import { bookingLink, descriptionText } from "@open-workspace/calendar-contracts/booking";
+import type { DescriptionLine } from "@open-workspace/calendar-contracts/booking";
+import type { ExternalWriteOutcome } from "@open-workspace/calendar-contracts/coexistence";
+import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
+import type { CalendarEventAgenda } from "@open-workspace/core/call-agenda";
+import { CALL_ATTEND_DEFAULTS } from "@open-workspace/core/call-agent";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { DstPolicy, Instant, TimeZoneId } from "@open-workspace/core/localization";
+import type { MentionCreated, MentionRef, MentionRemoved } from "@open-workspace/core/mention";
+import { exportICalendar, importICalendar, occurrenceIdOf, readItip } from "@open-workspace/intl/icalendar";
+import type { CalendarEvent, CalendarProperty } from "@open-workspace/intl/icalendar";
+import { expandSeries, overrideOccurrence, parseRecurrence, splitSeries } from "@open-workspace/intl/recurrence";
+import type { EventOccurrence, EventSeries, EventTime } from "@open-workspace/intl/recurrence";
 import {
-  calendarEvents,
-  eventOperations,
-  type AccessLevel,
-  type CalendarView,
-  type EventView,
-  type OccurrenceView,
-} from "./definitions.ts";
-import { externalAddresses, type externalInvitations } from "./external-invitations.ts";
+  dateOf,
+  epochMilliseconds,
+  icalendarDstPolicy,
+  instant,
+  isInstant,
+  isLocalDateTime,
+  isPlainDate,
+  localDateTime,
+  parseLocalDateTime,
+  parsePlainDate,
+  plainDate,
+} from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
+import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
+import type { MeetAttendeeSync } from "@open-workspace/server-core/calls";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Events } from "@open-workspace/server-core/events";
+import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
+import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { ModelService } from "@open-workspace/server-core/models";
+import type { CalendarAccess } from "./access.ts";
+import { aiScheduleCapability } from "./ai-schedule.ts";
+import { calendarEvents, eventOperations } from "./definitions.ts";
+import type { AccessLevel, CalendarView, EventView, OccurrenceView } from "./definitions.ts";
+import { externalAddresses } from "./external-invitations.ts";
+import type { externalInvitations } from "./external-invitations.ts";
 import type { InvitationKind, Invitations, Telling } from "./invitations.ts";
 import { personalOpenings, personalScheduling } from "./personal-scheduling.ts";
 import type { eventReminders } from "./reminders.ts";
-import {
-  inviteesOf,
-  type CalendarKind,
-  type CalendarRecord,
-  type CalendarRepository,
-  type EventKind,
-  type EventRecord,
-  type EventResponse,
-  type OrganizationAccess,
+import { inviteesOf } from "./repository.ts";
+import type {
+  CalendarKind,
+  CalendarRecord,
+  CalendarRepository,
+  EventKind,
+  EventRecord,
+  EventResponse,
+  OrganizationAccess,
 } from "./repository.ts";
-import { eventResourceViews, resolveResourceBookings, type EventResourceView } from "./resources.ts";
-import { schedulingCapability, type AvailabilityForScheduling } from "./scheduling.ts";
+import { eventResourceViews, resolveResourceBookings } from "./resources.ts";
+import type { EventResourceView } from "./resources.ts";
+import { schedulingCapability } from "./scheduling.ts";
+import type { AvailabilityForScheduling } from "./scheduling.ts";
 import {
   applyAutoDeclinesForAttendees,
   dateList,
@@ -394,7 +379,7 @@ export function eventCapabilities(options: {
     const seen = new Set(found.map((entry) => entry.calendar.id));
     const subscribedIds = new Set(subscriptions.map((s) => s.calendar));
     const shared: { calendar: CalendarRecord; level: AccessLevel; subscribed?: boolean }[] = [];
-    for (const id of [...new Set([...sharedIds, ...subscribedIds])]) {
+    for (const id of new Set([...sharedIds, ...subscribedIds])) {
       if (seen.has(id)) continue;
       const calendar = await access.calendar(context.workspace, id);
       const level = calendar && (await access.level(context, calendar));
@@ -438,7 +423,7 @@ export function eventCapabilities(options: {
     if (end < start) invalid("An event ends when or after it starts.");
     if (input.kind === "floating") return { time: { kind: "floating", start, end }, defaults: [] };
     const timeZone = zoneOf(input.timeZone, context);
-    const defaults = [...(input.timeZone ? [] : ["timeZone"])];
+    const defaults = input.timeZone ? [] : ["timeZone"];
     let dst = input.dst;
     if (!dst) {
       defaults.push("dst");
@@ -914,8 +899,7 @@ export function eventCapabilities(options: {
 
   /* ---- iCalendar. ---- */
   const DETAILS = new Set(["DESCRIPTION", "LOCATION", "TRANSP", "CLASS"]);
-  const sourceValue = (record: EventRecord, name: string) =>
-    record.source?.kept?.find((property) => property.name === name)?.value;
+
   const visibilityOf = (value: string | undefined): Visibility =>
     value === undefined
       ? "default"
@@ -1526,9 +1510,7 @@ export function eventCapabilities(options: {
         visible.map((v) => v.calendar.owner),
       );
       const calendars = await Promise.all(
-        visible.map((v) =>
-          calendarView(context, v.calendar, v.level, known, { ...(v.subscribed ? { subscribed: true } : {}) }),
-        ),
+        visible.map((v) => calendarView(context, v.calendar, v.level, known, v.subscribed ? { subscribed: true } : {})),
       );
       return { calendars };
     }),

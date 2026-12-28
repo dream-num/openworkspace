@@ -1,18 +1,15 @@
-import {
-  normalizeAnchorQuote,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type PassageAnchor,
-  type PassageAnchorQuote,
-  type PassageField,
-  type SourcePassage,
-} from "@open-workspace/core/knowledge";
-import { getBoardConnectorLabelText, type IBoardData, type IBoardPageElement } from "@univerjs-pro/boards";
+import { normalizeAnchorQuote, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import type { PassageAnchor, PassageAnchorQuote, PassageField, SourcePassage } from "@open-workspace/core/knowledge";
+import { getBoardConnectorLabelText } from "@univerjs-pro/boards";
+import type { IBoardData, IBoardPageElement } from "@univerjs-pro/boards";
 import type { IPdfUnitData } from "@univerjs-pro/pdfs";
 import type { ISlideData } from "@univerjs-pro/slides";
-import { BaseFieldType, type IBaseSnapshot, type IDocumentData, type IWorkbookData } from "@univerjs/core";
+import { BaseFieldType } from "@univerjs/core";
+import type { IBaseSnapshot, IDocumentData, IWorkbookData } from "@univerjs/core";
 import { commentLocations, visibleBoardPages, visibleSlides } from "./knowledge-comments.ts";
 import { indexPdf } from "./knowledge-pdf.ts";
-import { indexWorkbook, type SheetDependencies } from "./knowledge-sheet.ts";
+import { indexWorkbook } from "./knowledge-sheet.ts";
+import type { SheetDependencies } from "./knowledge-sheet.ts";
 import { slideElementText } from "./slide-text.ts";
 
 export type AddPassage = (
@@ -30,7 +27,7 @@ export function sourceLanguage(tag: unknown) {
     return "und";
   }
 }
-const plain = (s: string) => s.replace(/[\u0000-\u0008\u000b-\u001f]/gu, " ").trim();
+const plain = (s: string) => s.replace(/[^\t\n\x20-\u{10ffff}]/gu, " ").trim();
 
 // Bounded local UTF-16 window: 2 code units per astral code point plus 2 extra units for surrogate-pair clamping.
 const QUOTE_CONTEXT_WINDOW_UNITS = QUOTE_CONTEXT_MAX_CHARS * 2 + 2;
@@ -55,7 +52,7 @@ function cleanContext(text: string | undefined, side: "prefix" | "suffix"): stri
         ? sliceBoundedWindow(text, text.length - QUOTE_CONTEXT_WINDOW_UNITS, text.length)
         : sliceBoundedWindow(text, 0, QUOTE_CONTEXT_WINDOW_UNITS)
       : text;
-  const normalized = bounded.replace(/\r\n|\r/gu, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/gu, " ");
+  const normalized = bounded.replace(/\r\n|\r/gu, "\n").replace(/[^\t\n\x20-\u{10ffff}]/gu, " ");
   const trimmed = side === "prefix" ? normalized.trimStart() : normalized.trimEnd();
   return trimmed.trim().length > 0 ? trimmed : undefined;
 }

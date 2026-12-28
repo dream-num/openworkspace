@@ -1,7 +1,8 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResolvedCard, ResolvedCardReader, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
-import { hidesDetails, type CalendarAccess } from "./access.ts";
+import { hidesDetails } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import type { CalendarRepository } from "./repository.ts";
 
 /*

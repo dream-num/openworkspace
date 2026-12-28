@@ -47,6 +47,7 @@ import type {
   StoredStarredMessage,
   StoredChatSection,
   StoredChatSectionItem,
+  StoredSpaceGroups,
 } from "./repository.ts";
 
 /*
@@ -58,7 +59,7 @@ interface Tables {
   rules: Map<string, StoredForwardRule>;
   forwardBindings: Map<string, string>;
   forwards: Map<string, ForwardDelivery>;
-  spaceGroups: Map<string, import("./repository.ts").StoredSpaceGroups>;
+  spaceGroups: Map<string, StoredSpaceGroups>;
   conversations: Map<string, StoredConversation>;
   members: Map<string, StoredMember>;
   messages: Map<string, StoredMessage>;

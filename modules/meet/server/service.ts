@@ -6,30 +6,38 @@ import type { MeetingConversationLink, MeetingPostMinutesSettings } from "@open-
 import type { AttendeeAgentView } from "@open-workspace/core/call-agent";
 import type { AttendanceChange, AttendanceReport, AttendanceSelection } from "@open-workspace/core/call-attendance";
 import type { JoinCall } from "@open-workspace/core/call-invitations";
-import {
-  DEFAULT_MEET_USER_PREFERENCES,
-  type GuestLink,
-  type GuestLinkMode,
-  type GuestLinkPolicy,
-  type HostDelegateRole,
-  type MeetExternalInvite,
-  type MeetUserPreferences,
-  type MeetingAutoCapture,
+import { DEFAULT_MEET_USER_PREFERENCES } from "@open-workspace/core/call-management";
+import type {
+  GuestLink,
+  GuestLinkMode,
+  GuestLinkPolicy,
+  HostDelegateRole,
+  MeetExternalInvite,
+  MeetUserPreferences,
+  MeetingAutoCapture,
 } from "@open-workspace/core/call-management";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { Instant, LocalDateTime, LocaleTag, TimeZoneId } from "@open-workspace/core/localization";
 import { meetingCodeOf } from "@open-workspace/core/meeting-code";
 import { expandSeries } from "@open-workspace/intl/recurrence";
-import { addLocal, createTimeService, epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
-import { meetingGuestPrefix, type CallAttendance } from "@open-workspace/server-core/calls";
-import type { AppointmentMeetings, CallOriginRules, Calls, OriginSchedule } from "@open-workspace/server-core/calls";
+import { addLocal, createTimeService, epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
+import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
+import type {
+  CallAttendance,
+  AppointmentMeetings,
+  CallOriginRules,
+  Calls,
+  OriginSchedule,
+} from "@open-workspace/server-core/calls";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ResourceLinks } from "@open-workspace/server-core/resource-links";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
-import { passExpiry, type guestAccess } from "./guest-access.ts";
+import { passExpiry } from "./guest-access.ts";
+import type { guestAccess } from "./guest-access.ts";
 import type {
   ExternalInviteRecord,
   MeetingAccess,

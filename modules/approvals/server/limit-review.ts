@@ -6,15 +6,18 @@ import {
   normalizeFieldOptions,
   normalizeSpecialCases,
   startCurrency,
-  type ApprovalChainNode,
-  type ApprovalDesign,
-  type ApprovalDesignReview,
-  type ApprovalLimitProposal,
-  type ApprovalStepSpec,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalDesign,
+  ApprovalDesignReview,
+  ApprovalLimitProposal,
+  ApprovalStepSpec,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
-import { resolveEffectiveTemplateConfig, type EffectiveTemplateRules } from "./chain.ts";
+import { resolveEffectiveTemplateConfig } from "./chain.ts";
+import type { EffectiveTemplateRules } from "./chain.ts";
 import type english from "./messages.ts";
 import type { ApprovalsServiceOptions } from "./service.ts";
 

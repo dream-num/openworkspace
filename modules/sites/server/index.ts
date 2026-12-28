@@ -1,5 +1,4 @@
-import { createHmac } from "node:crypto";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -16,7 +15,8 @@ import { DOCUMENTS, IMAGE_RESULT, SITE_COVER_PAGES, SITE_TEMPLATES } from "@open
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, SettingError, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API, SettingError } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";

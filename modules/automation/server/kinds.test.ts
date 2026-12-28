@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowDslVersion, type FlowDocument } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import { dataKinds, notAllowed } from "./kinds.ts";
 
 const head = { dsl: flowDslVersion, namespace: "default", name: "kinds", version: "1.0.0" } as const;

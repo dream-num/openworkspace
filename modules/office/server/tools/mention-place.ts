@@ -1,18 +1,7 @@
-import {
-  OFFICE_MENTION_STYLE,
-  officeMentionProperties,
-  type OfficeMentionWriting,
-} from "@open-workspace/core/office-mention";
-import {
-  CustomRangeType,
-  generateRandomId,
-  JSONX,
-  TextX,
-  TextXActionType,
-  type IDocumentBody,
-  type IDocumentData,
-  type ITextStyle,
-} from "@univerjs/core";
+import { OFFICE_MENTION_STYLE, officeMentionProperties } from "@open-workspace/core/office-mention";
+import type { OfficeMentionWriting } from "@open-workspace/core/office-mention";
+import { CustomRangeType, generateRandomId, JSONX, TextX, TextXActionType } from "@univerjs/core";
+import type { IDocumentBody, IDocumentData, ITextStyle } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { ToolInputError } from "./define.ts";
 import type { openDocument } from "./docs.ts";
@@ -60,8 +49,9 @@ export function mentionEdit(body: IDocumentBody, { person, writing, replace, tex
   const before =
     replace !== undefined || !text
       ? ""
-      : `${/[^\s\u0000-\u001f]$/.test(stream.slice(0, start)) && !/^\s/.test(text) ? " " : ""}${text}${/\s$/.test(text) ? "" : " "}`;
-  const lead = replace === undefined && !before && /[^\s\u0000-\u001f]$/.test(stream.slice(0, start)) ? " " : before;
+      : `${/(?:(?![\s])[\x20-\uffff])$/.test(stream.slice(0, start)) && !/^\s/.test(text) ? " " : ""}${text}${/\s$/.test(text) ? "" : " "}`;
+  const lead =
+    replace === undefined && !before && /(?:(?![\s])[\x20-\uffff])$/.test(stream.slice(0, start)) ? " " : before;
   // The letters keep the font and size the text has there; only the color says it is a mention.
   const here = body.textRuns?.find(
     (run) => run.st <= Math.max(0, start - (cut ? 0 : 1)) && run.ed > Math.max(0, start - (cut ? 0 : 1)),

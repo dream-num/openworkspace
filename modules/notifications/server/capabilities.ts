@@ -1,15 +1,18 @@
 import { agentFaceSchema, agentOwnerBadgeSchema } from "@open-workspace/core/agent-face";
 import { attentionLevels, attentionStates } from "@open-workspace/core/attention";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { mentionHoldCapabilities, pendingMentionSchema } from "@open-workspace/core/mention";
 import {
   PUSH_PAYLOAD_VERSION,
   commentNotificationLevels,
   editNotificationLevels,
   pushServices,
-  type CommentNotificationLevel,
-  type DeviceRegistration,
-  type EditNotificationLevel,
+} from "@open-workspace/core/notification";
+import type {
+  CommentNotificationLevel,
+  DeviceRegistration,
+  EditNotificationLevel,
 } from "@open-workspace/core/notification";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { MentionHolds } from "./mentions.ts";

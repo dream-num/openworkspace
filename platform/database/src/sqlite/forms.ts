@@ -8,14 +8,17 @@ import {
   responseStoredToValues,
   sheetSyncRowToStored,
   uploadRowToStored,
-  type FormChallengeRow,
-  type FormDedupKeyRow,
-  type FormDefinitionRow,
-  type FormResponseRow,
-  type FormSheetSyncRow,
-  type FormUploadRow,
 } from "../schema/forms.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  FormChallengeRow,
+  FormDedupKeyRow,
+  FormDefinitionRow,
+  FormResponseRow,
+  FormSheetSyncRow,
+  FormUploadRow,
+} from "../schema/forms.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteForms(database: SqliteDatabase): FormsRepository {
   const sql = (text: string) => database.prepare(text);

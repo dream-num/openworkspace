@@ -9,9 +9,11 @@ import {
   JUDGMENTS_KEPT,
   startsOnAgent,
   watchedFilters,
-  type FlowAgentStarter,
-  type FlowJudgmentView,
-  type JudgmentDecision,
+} from "@open-workspace/automation-contracts/judgment";
+import type {
+  FlowAgentStarter,
+  FlowJudgmentView,
+  JudgmentDecision,
 } from "@open-workspace/automation-contracts/judgment";
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
@@ -22,7 +24,8 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import type { FlowAgents, FlowChange, FlowJudgment } from "@open-workspace/server-core/agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { AgentWatch, AutomationRepository, DocumentFlow, DocumentRun, RunActor } from "./repository.ts";
 import { matchesFilter } from "./runner.ts";
 import { parseFunction } from "./verify.ts";

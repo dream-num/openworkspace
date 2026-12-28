@@ -2,23 +2,22 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  DRIVE_SOURCES,
-  type DriveProvider,
-  type SourceActions,
-  type SourceEntry,
-} from "@open-workspace/drive-contracts";
+import { DRIVE_SOURCES } from "@open-workspace/drive-contracts";
+import type { DriveProvider, SourceActions, SourceEntry } from "@open-workspace/drive-contracts";
 import { contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
 import { readConfig } from "@open-workspace/server-core/config";
 import { memoryConfiguration } from "@open-workspace/server-core/config/memory";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
-import { callerOf, DOCUMENTS, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf, DOCUMENTS } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import { Bindings, startModules } from "@open-workspace/server-core/host";
 import { localIdentity } from "@open-workspace/server-core/identity";
-import { createContext, type ServerModule } from "@open-workspace/server-core/module";
+import { createContext } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
 import fastify from "fastify";

@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  approvalStarterTemplates,
-  type ApprovalRequestDetail,
-  type ApprovalTemplateView,
-} from "@open-workspace/core/approvals";
+import { approvalStarterTemplates } from "@open-workspace/core/approvals";
+import type { ApprovalRequestDetail, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { AttentionItemView } from "@open-workspace/core/attention";
 import type { NotificationPage } from "@open-workspace/core/notification";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { PENDING_CHANGES_PORT, type PendingChangesPort } from "@open-workspace/server-core/pending-changes";
+import { PENDING_CHANGES_PORT } from "@open-workspace/server-core/pending-changes";
+import type { PendingChangesPort } from "@open-workspace/server-core/pending-changes";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /* What the server writes for one person is in that person's language and number format (GLB-021, GLB-025). */
 

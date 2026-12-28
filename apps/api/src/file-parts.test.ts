@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { openBlobStores } from "@open-workspace/connector-storage";
 import { routes } from "@open-workspace/core/api";
-import {
-  filePartAddedEvent,
-  filePartOperations,
-  type FilePart,
-  type FilePartContent,
-} from "@open-workspace/core/file-parts";
+import { filePartAddedEvent, filePartOperations } from "@open-workspace/core/file-parts";
+import type { FilePart, FilePartContent } from "@open-workspace/core/file-parts";
 import type { FileView } from "@open-workspace/core/files";
 import type { PersonalStorageSummary } from "@open-workspace/core/storage-quota";
-import { teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
+import { teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { DOCUMENTS, type Documents } from "@open-workspace/server-core/documents";
+import { DOCUMENTS } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The parts of a file (OD1, decision 0093) through the composed server, over HTTP and as MCP tools, on SQLite and

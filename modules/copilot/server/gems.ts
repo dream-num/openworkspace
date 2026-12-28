@@ -10,15 +10,18 @@ import {
   MAX_GEM_INSTRUCTIONS,
   MAX_GEM_NAME,
   MAX_GEM_SOURCES,
-  type CodeContextResult,
-  type CopilotGemView,
-  type CrmContextResult,
-  type OutsideSearchItem,
+} from "@open-workspace/core/outside-connections";
+import type {
+  CodeContextResult,
+  CopilotGemView,
+  CrmContextResult,
+  OutsideSearchItem,
 } from "@open-workspace/core/outside-connections";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { excerpts } from "@open-workspace/server-core/models";
 import type { ModelService } from "@open-workspace/server-core/models";
@@ -136,7 +139,7 @@ function canManageGem(gem: StoredGem, context: ExecutionContext): boolean {
 
 function cleanText(value: string | undefined, max: number): string {
   return (value ?? "")
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, " ")
+    .replace(/[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]/gu, " ")
     .trim()
     .slice(0, max);
 }

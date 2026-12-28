@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { OFFICE_MENTION_FIELD } from "@open-workspace/core/office-mention";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { parseProtocolChangeset } from "@univerjs-pro/collaboration";
 import type {
   ChangesetRecord,
@@ -29,9 +31,8 @@ import {
   officeMentionEvents,
   publishMentionChanges,
   writesMention,
-  type MentioningKind,
-  type MentionTelling,
 } from "./mentions.ts";
+import type { MentioningKind, MentionTelling } from "./mentions.ts";
 import { officeEvents } from "./tools/events.ts";
 import { quietMentions } from "./tools/mention-preferences.ts";
 

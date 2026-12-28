@@ -10,12 +10,8 @@ import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import {
-  RECORDER_RPC,
-  recorderRpcSigningText,
-  type RecorderRpc,
-  type RecorderRpcMethod,
-} from "@open-workspace/core/recorder-service";
+import { RECORDER_RPC, recorderRpcSigningText } from "@open-workspace/core/recorder-service";
+import type { RecorderRpc, RecorderRpcMethod } from "@open-workspace/core/recorder-service";
 import { recorderObjects } from "./objects.ts";
 import { createRecorder } from "./recorder.ts";
 import { serveRecorder } from "./server.ts";

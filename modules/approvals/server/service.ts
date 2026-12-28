@@ -16,58 +16,61 @@ import {
   approvalFormFieldsOf,
   approvalsEvents,
   approvalStarterTemplates,
-  defaultSpecialCases,
   defaultTimeoutConfig,
   formInCurrency,
   limitCurrency,
   startCurrency,
   normalizeSpecialCases,
   validateApprovalFormStructure,
-  type ApprovalDesign,
-  type ApprovalDesignInput,
-  type ApprovalDesignReview,
-  type ApprovalLimitSample,
-  type ApprovalAgentDelegationView,
-  type ApprovalAttachment,
-  type ApprovalChainSpec,
-  type ApprovalCommentView,
-  type ApprovalCover,
-  type ApprovalDelegateView,
-  type ApprovalFormSchema,
-  type ApprovalHubItem,
-  type ApprovalHubView,
-  type ApprovalRequestDetail,
-  type ApprovalRequestStatus,
-  type ApprovalRoutePreview,
-  type ApprovalSpecialCasesConfig,
-  type ApprovalStepDecision,
-  type ApprovalStepView,
-  type ApprovalSubjectKind,
-  type ApprovalSubmitterAudience,
-  type ApprovalTemplateStatus,
-  type ApprovalTemplateVersionView,
-  type ApprovalTemplateView,
-  type ApprovalTimeoutConfig,
-  type DepartmentRouteOverride,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalDesign,
+  ApprovalDesignInput,
+  ApprovalDesignReview,
+  ApprovalLimitSample,
+  ApprovalAgentDelegationView,
+  ApprovalAttachment,
+  ApprovalChainSpec,
+  ApprovalCommentView,
+  ApprovalCover,
+  ApprovalDelegateView,
+  ApprovalFormSchema,
+  ApprovalHubItem,
+  ApprovalHubView,
+  ApprovalRequestDetail,
+  ApprovalRequestStatus,
+  ApprovalRoutePreview,
+  ApprovalSpecialCasesConfig,
+  ApprovalStepDecision,
+  ApprovalStepView,
+  ApprovalSubjectKind,
+  ApprovalSubmitterAudience,
+  ApprovalTemplateStatus,
+  ApprovalTemplateVersionView,
+  ApprovalTemplateView,
+  ApprovalTimeoutConfig,
+  DepartmentRouteOverride,
+  ApprovalClassification,
 } from "@open-workspace/core/approvals";
 import type { AttentionFigure } from "@open-workspace/core/attention";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { AdminScopeTarget } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
 import { definitionSubmission } from "@open-workspace/core/knowledge";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
-import { peopleCapabilities, type PeopleSearchResult } from "@open-workspace/core/people";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { PeopleSearchResult } from "@open-workspace/core/people";
 import { appliesOnApproval, requestPage } from "@open-workspace/core/request";
-import { formatMoney, formatters, type Formatters } from "@open-workspace/intl/format";
+import { formatMoney, formatters } from "@open-workspace/intl/format";
+import type { Formatters } from "@open-workspace/intl/format";
 import { createTextService } from "@open-workspace/intl/text";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
-import {
-  grantedAdminPrivilege,
-  isUnrestrictedOrgAdmin,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
-import { agentCall, type AgentAccounts } from "@open-workspace/server-core/agents";
+import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { agentCall } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type {
   ApprovalLimitsPort,
   ApprovalCardActionsPort,
@@ -87,23 +90,16 @@ import { fingerprintOf } from "@open-workspace/server-core/capabilities";
 import type { DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
-import {
-  moduleMessages,
-  productLocalization,
-  type LocalizationService,
-} from "@open-workspace/server-core/localization";
+import { moduleMessages, productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
-import {
-  coverApplies,
-  resolveApprovalChain,
-  resolveEffectiveTemplateConfig,
-  type EffectiveTemplateRules,
-} from "./chain.ts";
+import { coverApplies, resolveApprovalChain, resolveEffectiveTemplateConfig } from "./chain.ts";
+import type { EffectiveTemplateRules } from "./chain.ts";
 import { classificationOf, categoryMatches } from "./classification.ts";
 import { inspectDesign } from "./design.ts";
 import { checkLimitCoverage } from "./limit-review.ts";
@@ -111,7 +107,8 @@ import { approvalLimitService } from "./limits.ts";
 import { approvalManagement } from "./management.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
-import { applyEdits, generateEdits, type DesignEdit } from "./proposals.ts";
+import { applyEdits, generateEdits } from "./proposals.ts";
+import type { DesignEdit } from "./proposals.ts";
 import { requestsWithSteps, requestWithSteps, sameVersion } from "./reading.ts";
 import type {
   ApprovalsRepository,
@@ -1674,9 +1671,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     filter: { status?: ApprovalTemplateStatus; category?: string; includeAll?: boolean } = {},
   ): Promise<ApprovalTemplateView[]> {
     const manageScope = await resolveTemplateManageScope(context);
-    const all = await repository.listTemplates(context.workspace, {
-      ...(filter.status ? { status: filter.status } : {}),
-    });
+    const all = await repository.listTemplates(context.workspace, filter.status ? { status: filter.status } : {});
     const out: ApprovalTemplateView[] = [];
     for (const tmpl of all) {
       // Record visibility (including a named template administrator) does not authorize publishing.
@@ -3811,7 +3806,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           ...step,
           status: "skipped",
           ap3RequestId: null,
-          assignedMeta: step.assignedMeta.map(({ ap3RequestId, ...member }) => member),
+          assignedMeta: step.assignedMeta.map(({ ap3RequestId: _ap3RequestId, ...member }) => member),
         });
       }
       await saveRequest(store, updated);
@@ -4236,10 +4231,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const items: ApprovalHubItem[] = [];
     const classified = filter.records || filter.categoryId !== undefined || filter.departmentId !== undefined;
     const categories = filter.categoryId !== undefined ? (await management.catalog(context, false)).categories : [];
-    const matches = (
-      classification?: import("@open-workspace/core/approvals").ApprovalClassification,
-      department?: string | null,
-    ) =>
+    const matches = (classification?: ApprovalClassification, department?: string | null) =>
       (filter.departmentId === undefined || filter.departmentId === (department ?? "")) &&
       categoryMatches(categories, { categoryId: filter.categoryId, original: filter.original }, classification);
 

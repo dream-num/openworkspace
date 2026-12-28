@@ -5,12 +5,15 @@ import type { ActivityStep, ActivityTask, AgentList } from "@open-workspace/core
 import { toolName } from "@open-workspace/core/capability";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { INSIDE_AGENT_FEED, type AgentWorkNote } from "@open-workspace/server-core/agent-feed";
+import { INSIDE_AGENT_FEED } from "@open-workspace/server-core/agent-feed";
+import type { AgentWorkNote } from "@open-workspace/server-core/agent-feed";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
-import { accountsServer, bearer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, bearer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * My agents (AP4; AGP-003, AGP-040 to AGP-044), through HTTP and MCP, on SQLite and PostgreSQL, with Copilot left out

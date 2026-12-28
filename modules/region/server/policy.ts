@@ -14,7 +14,8 @@ import type {
   ResidencyTarget,
 } from "@open-workspace/server-core/region";
 import { regionMessages } from "./localization.ts";
-import { migrationFreezes, type MigrationRecord, type RegionRepository } from "./repository.ts";
+import { migrationFreezes } from "./repository.ts";
+import type { MigrationRecord, RegionRepository } from "./repository.ts";
 
 /*
  * The residency check (GLB-056, GLB-057). An organization belongs to one region. Its own region is always allowed

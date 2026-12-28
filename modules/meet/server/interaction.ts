@@ -1,35 +1,30 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { namesAgent, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import {
-  callOver,
-  hosts,
-  type AdmissionDecision,
-  type CallOrigin,
-  type CallView,
-  type ParticipantView,
-} from "@open-workspace/core/call";
-import {
-  interactionCapabilities,
-  INTERACTION_LIMITS,
-  isReactionEmoji,
-  type BreakoutBroadcastView,
-  type BreakoutRoomView,
-  type BreakoutSessionView,
-  type CallReaction,
-  type PollKind,
-  type PollOptionView,
-  type PollView,
-  type QuestionSort,
-  type QuestionState,
-  type QuestionView,
-  type QuizSummary,
-  type ReactionEmoji,
-  type ReactionSummary,
+import { namesAgent } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { callOver, hosts } from "@open-workspace/core/call";
+import type { AdmissionDecision, CallOrigin, CallView, ParticipantView } from "@open-workspace/core/call";
+import { interactionCapabilities, INTERACTION_LIMITS, isReactionEmoji } from "@open-workspace/core/call-interaction";
+import type {
+  BreakoutBroadcastView,
+  BreakoutRoomView,
+  BreakoutSessionView,
+  CallReaction,
+  PollKind,
+  PollOptionView,
+  PollView,
+  QuestionSort,
+  QuestionState,
+  QuestionView,
+  QuizSummary,
+  ReactionEmoji,
+  ReactionSummary,
 } from "@open-workspace/core/call-interaction";
 import type { Availability } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { appointmentMark, type HostAct, type HostActs } from "@open-workspace/server-core/agent-delegations";
+import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
+import type { HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { CallOriginRules, Calls } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -1482,7 +1477,7 @@ export function createInteractionService(options: InteractionServiceOptions) {
     if (!callId) return;
     // Clear ephemeral reaction state for ended call and close any open breakout rooms cleanly.
     reactionBuffers.delete(keyOf(event.workspace, callId));
-    for (const key of [...reactionBuckets.keys()]) {
+    for (const key of Array.from(reactionBuckets.keys())) {
       if (key.startsWith(`${event.workspace}\u0000${callId}\u0000`)) reactionBuckets.delete(key);
     }
     void finalizeBreakoutClose(systemContext(event.workspace), event.workspace, callId, SYSTEM_ACTOR.id).catch(

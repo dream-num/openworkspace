@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import { teamDriveOperations } from "@open-workspace/core/team-drives";
 import { Picture } from "@open-workspace/server-core/capabilities";
-import { annotationsOf, BadCursor, contentOf, pageOf, toolsOf, type OfferedTool } from "./tools.ts";
+import { annotationsOf, BadCursor, contentOf, pageOf, toolsOf } from "./tools.ts";
+import type { OfferedTool } from "./tools.ts";
 
 const entry = (id: string, overrides: Partial<CatalogEntry> = {}): CatalogEntry => ({
   acts: [{ act: "read", resource: "test.fixture" }],

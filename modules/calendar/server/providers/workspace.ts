@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
 import type { CalendarProviderAbilities, ExternalBusyKind } from "@open-workspace/calendar-contracts/coexistence";
 import type { TimeZoneId } from "@open-workspace/core/localization";
-import { expandSeries, type EventSeries } from "@open-workspace/intl/recurrence";
-import { createTimeService, epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { expandSeries } from "@open-workspace/intl/recurrence";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
+import { createTimeService, epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { DEFAULT_COLOR, primaryId } from "../access.ts";
 import type { CalendarRepository, EventRecord } from "../repository.ts";
-import {
-  normalizeBusySpans,
-  type CalendarBusySpan,
-  type CalendarProvider,
-  type CalendarProviderContext,
-  type CalendarWriteEventInput,
-  type CalendarWriteEventResult,
+import { normalizeBusySpans } from "./types.ts";
+import type {
+  CalendarBusySpan,
+  CalendarProvider,
+  CalendarProviderContext,
+  CalendarWriteEventInput,
+  CalendarWriteEventResult,
 } from "./types.ts";
 
 /*

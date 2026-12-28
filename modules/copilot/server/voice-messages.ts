@@ -1,15 +1,18 @@
 import { createHash, randomUUID } from "node:crypto";
 import { buffer } from "node:stream/consumers";
-import { COPILOT_VOICE_USE, type RunSourceSelection } from "@open-workspace/copilot-contracts";
+import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
+import type { RunSourceSelection } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { VOICE_AUDIO, VOICE_LIMITS, type VoiceState } from "@open-workspace/core/voice";
+import { VOICE_AUDIO, VOICE_LIMITS } from "@open-workspace/core/voice";
+import type { VoiceState } from "@open-workspace/core/voice";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { personalAgentSession, personalWork, requirePrivateChat, updatePersonalWork } from "./conversation.ts";
 import type { CopilotRepository } from "./repository.ts";
-import { mayChooseSources, type Runs } from "./runs.ts";
+import { mayChooseSources } from "./runs.ts";
+import type { Runs } from "./runs.ts";
 import { newSelection, requireSelected, sameSelection, selectedAccount, selectedSources } from "./selected-sources.ts";
 
 export interface RecordedMessage {

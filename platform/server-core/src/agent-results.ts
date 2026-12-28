@@ -1,8 +1,10 @@
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { Picture, type CapabilityRegistry } from "./capabilities.ts";
-import { memoryIdempotency, type IdempotencyRepository } from "./idempotency.ts";
+import { Picture } from "./capabilities.ts";
+import type { CapabilityRegistry } from "./capabilities.ts";
+import { memoryIdempotency } from "./idempotency.ts";
+import type { IdempotencyRepository } from "./idempotency.ts";
 
 export const RESULT_LIMIT = 100_000;
 const lifetime = 5 * 60_000;

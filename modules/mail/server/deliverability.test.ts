@@ -11,9 +11,8 @@ import {
   normalizeSelector,
   SPF_MAX_LOOKUPS,
   verifyDeliverability,
-  type DnsResolver,
-  type FakeDnsFixture,
 } from "./deliverability.ts";
+import type { DnsResolver, FakeDnsFixture } from "./deliverability.ts";
 
 // Valid 256-byte base64 blob standing for a 2048-bit RSA DER public key, plus a 32-byte Ed25519 public key.
 const RSA_2048_PUB = Buffer.alloc(270, 0x31).toString("base64");

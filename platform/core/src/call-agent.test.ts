@@ -32,8 +32,8 @@ import {
   isAttendeeSpeechAllowed,
   liveTranscriptSourceSchema,
   ownShareMs,
-  type Caption,
 } from "./call-agent.ts";
+import type { Caption } from "./call-agent.ts";
 import { isEnd, mayMove } from "./call.ts";
 import { CAPABILITY_ID } from "./capability.ts";
 import { EVENT_TYPE } from "./event.ts";

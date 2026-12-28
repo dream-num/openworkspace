@@ -1,6 +1,8 @@
 import type { SetupRepository } from "@open-workspace/server-core/setup";
-import { putSetupStep, setupStepOf, setupValues, type SetupRow } from "../schema/setup.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { putSetupStep, setupStepOf, setupValues } from "../schema/setup.ts";
+import type { SetupRow } from "../schema/setup.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteSetup(database: SqliteDatabase): SetupRepository {
   return repositoryOf<SetupRepository>(

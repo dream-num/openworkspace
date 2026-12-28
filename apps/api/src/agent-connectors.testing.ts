@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import dns from "node:dns";
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { automationModule } from "@open-workspace/automation-server";
 import { sendOutside } from "@open-workspace/automation-server/testing";
 import { toolName } from "@open-workspace/core/capability";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const address = "https://agent.test/a2a";
 const skill = { id: "translate", name: "Translate", description: "Translates a document." };

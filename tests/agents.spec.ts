@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import {
   api,
   call,
@@ -89,12 +90,10 @@ test.describe("a workspace of one's own", () => {
       await test
         .info()
         .attach(`connect-client-examples-${width}.png`, { body: await card.screenshot(), contentType: "image/png" });
-      await test
-        .info()
-        .attach(`settings-comparison-${width}.json`, {
-          body: JSON.stringify({ reference, connection }),
-          contentType: "application/json",
-        });
+      await test.info().attach(`settings-comparison-${width}.json`, {
+        body: JSON.stringify({ reference, connection }),
+        contentType: "application/json",
+      });
     }
   });
 

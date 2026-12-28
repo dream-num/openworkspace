@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { botUserId, mention, signed, testSecret } from "@open-workspace/connector-slack/testing";
 import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import { chatPlatformCapabilities as ops, chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
 import { compose } from "./server.ts";
-import { accountsServer, almostNothing, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const publicOrigin = "https://workspace.example.test";
 const fakeToken = "test-only-bot-credential";

@@ -1,22 +1,23 @@
 import type { RunSourceCitation, RunSourceSelection } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeCapabilities,
-  knowledgeGraphCapabilities,
-  passageFields,
-  type KnowledgeAnswer,
-  type KnowledgePassage,
-  type KnowledgeSearchPage,
-  type PassageField,
+import { knowledgeCapabilities, knowledgeGraphCapabilities, passageFields } from "@open-workspace/core/knowledge";
+import type {
+  KnowledgeAnswer,
+  KnowledgePassage,
+  KnowledgeSearchPage,
+  PassageField,
 } from "@open-workspace/core/knowledge";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
-import { fingerprintOf, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { OPERATIONS, type UsableOperation } from "./connections.ts";
+import { fingerprintOf } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { OPERATIONS } from "./connections.ts";
+import type { UsableOperation } from "./connections.ts";
 import { projectEvidence } from "./project-evidence.ts";
 import type { StoredRun } from "./repository.ts";
 import type { ReviewReferenceReader } from "./review-references.ts";
-import { captureSourceRead, verifySourceRead, type SelectedReadProof } from "./source-evidence.ts";
+import { captureSourceRead, verifySourceRead } from "./source-evidence.ts";
+import type { SelectedReadProof } from "./source-evidence.ts";
 
 export type SelectedConnection = Extract<RunSourceSelection, { kind: "connection" }>;
 export interface SelectedRunSources {

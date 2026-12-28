@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { JOIN_GRANT_AUDIENCE, callActions, type JoinGrantClaims } from "@open-workspace/core/call";
+import { JOIN_GRANT_AUDIENCE, callActions } from "@open-workspace/core/call";
+import type { JoinGrantClaims } from "@open-workspace/core/call";
 import { WorkspaceError } from "@open-workspace/core/errors";
 
 const mac = (key: string, body: string) => createHmac("sha256", key).update(body).digest();

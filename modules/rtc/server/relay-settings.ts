@@ -1,5 +1,6 @@
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
-import { administrationLeftOut, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Capability } from "@open-workspace/server-core/capabilities";

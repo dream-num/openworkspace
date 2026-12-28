@@ -1,9 +1,12 @@
 import { resolve } from "node:path";
-import { storeRoles, type ClusterRole } from "@open-workspace/core/cluster";
+import { storeRoles } from "@open-workspace/core/cluster";
+import type { ClusterRole } from "@open-workspace/core/cluster";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import { UNIVER_LICENSE as BROWSER_LICENSE } from "@open-workspace/core/license";
-import { resolveAddress, type WorkspaceAddress } from "./address.ts";
-import { readNodeFile, withNodeEnvironment, type NodeFile } from "./cluster/node-file.ts";
+import { resolveAddress } from "./address.ts";
+import type { WorkspaceAddress } from "./address.ts";
+import { readNodeFile, withNodeEnvironment } from "./cluster/node-file.ts";
+import type { NodeFile } from "./cluster/node-file.ts";
 import { readDeploymentFile } from "./config/loader.ts";
 import {
   chatBatchReadsSetting,
@@ -334,7 +337,7 @@ export function logOf(format: string | undefined, level: string | undefined): Lo
 export function metricsOf(value: string | undefined, token: string | undefined): MetricsSettings | undefined {
   const given = value?.trim();
   if (!given || given === "off") return undefined;
-  const found = /^(?:(\[[^\]]+\]|[^\s:\[\]]+):)?(\d{1,5})$/.exec(given);
+  const found = /^(?:(\[[^\]]+\]|[^\s:[\]]+):)?(\d{1,5})$/.exec(given);
   const port = Number(found?.[2]);
   if (!found || port > 65535)
     throw new Error(`WORKSPACE_METRICS=${given} is not host:port, such as 127.0.0.1:9464, nor off.`);

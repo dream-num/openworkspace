@@ -16,7 +16,8 @@ import type { ModelUseDeclaration } from "@open-workspace/server-core/models";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import { acceptWebSocket } from "@open-workspace/server-core/websocket";
-import { createCalls, type CallsOptions, type DeclaredUse } from "./calls.ts";
+import { createCalls } from "./calls.ts";
+import type { CallsOptions, DeclaredUse } from "./calls.ts";
 import { entryOf } from "./catalog.ts";
 import { synthesisEngineFor } from "./engines/speak.ts";
 import { memoryModels } from "./memory.ts";
@@ -834,9 +835,15 @@ test("a buffered speech session holds the connection slot, settles without a tex
   const sourceFailure = await service.streamTranscribe(
     {
       ...input,
-      audio: (async function* () {
-        throw new Error("Microphone disconnected.");
-      })(),
+      audio: {
+        [Symbol.asyncIterator]() {
+          return {
+            async next(): Promise<never> {
+              throw new Error("Microphone disconnected.");
+            },
+          };
+        },
+      },
     },
     context,
   );
@@ -2400,7 +2407,7 @@ test(
     const reply = await start();
     const audio: Uint8Array[] = [];
     for await (const piece of reply.audio) audio.push(piece);
-    assert.deepEqual([...Buffer.concat(audio)], [1, 0]);
+    assert.deepEqual(Buffer.concat(audio), [1, 0]);
     assert.deepEqual(await reply.done, { characters: text.length, complete: true });
     assert.deepEqual(requests, [text, text]);
   },

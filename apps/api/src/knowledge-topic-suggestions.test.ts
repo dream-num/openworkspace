@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { KnowledgeEntity, TopicSuggestions } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { KNOWLEDGE_REPOSITORY, type KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { KNOWLEDGE_REPOSITORY } from "@open-workspace/knowledge-server/repository";
+import type { KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 

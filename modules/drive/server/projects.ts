@@ -1,5 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { CatalogError, type WorkspaceFile } from "@open-workspace/core/files";
+import { CatalogError } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { Caller } from "@open-workspace/server-core/documents";
 import { token } from "@open-workspace/server-core/module";
 import type { FilesRepository } from "./repository.ts";

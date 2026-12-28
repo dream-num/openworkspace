@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { SetBasePermissionRulesMutation, getBaseRecordPermissionObjectId } from "@univerjs-pro/bases";
-import { BaseFieldType, getBasesEmptySnapshot, type BaseCellValue, type IBaseSnapshot } from "@univerjs/core";
+import { BaseFieldType, getBasesEmptySnapshot } from "@univerjs/core";
+import type { BaseCellValue, IBaseSnapshot } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { UnitObject } from "@univerjs/protocol";
 import { BASE_PERMISSION_RESOURCE, REPORTING_LOCK_PREFIX, reportingRecordRule } from "../reporting-lock.ts";

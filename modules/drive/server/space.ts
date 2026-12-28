@@ -1,26 +1,26 @@
 import { randomUUID } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   filePartSchema,
   fileSpaceFreedEvent,
   fileSpaceOperations,
   partNamesInText,
-  type FilePartsTotal,
-  type FileSpace,
-  type FileSpaceFreed,
 } from "@open-workspace/core/file-parts";
+import type { FilePartsTotal, FileSpace, FileSpaceFreed } from "@open-workspace/core/file-parts";
 import { isTrashed } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import {
-  callerOf,
-  type Caller,
-  type PartNamesReader,
-  type PartsInUseReader,
-  type PartsInUseReaders,
+import { callerOf } from "@open-workspace/server-core/documents";
+import type {
+  Caller,
+  PartNamesReader,
+  PartsInUseReader,
+  PartsInUseReaders,
 } from "@open-workspace/server-core/documents";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { FileApprovalService } from "./approvals.ts";
 import type { Announce } from "./documents.ts";
 import { partOf } from "./parts.ts";

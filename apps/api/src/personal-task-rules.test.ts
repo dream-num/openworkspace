@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { createTimeService, fixedClock } from "@open-workspace/automation-server/flows";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { PERSONAL_TASK_RULES, PERSONAL_TODO_AGENT } from "@open-workspace/server-core/agent-runs";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MODELS } from "@open-workspace/server-core/models";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { copilotScenario } from "./copilot-testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 import { finishedRecording } from "./transcription.testing.ts";
 
 copilotScenario(

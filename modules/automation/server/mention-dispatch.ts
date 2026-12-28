@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { A2A_VERSION, agentStates, type AgentState } from "@open-workspace/automation-contracts/agents";
+import { A2A_VERSION, agentStates } from "@open-workspace/automation-contracts/agents";
+import type { AgentState } from "@open-workspace/automation-contracts/agents";
 import { routes } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -8,19 +9,14 @@ import type { GrantItem } from "@open-workspace/core/grant";
 import type { MentionTask } from "@open-workspace/core/mention-task";
 import type { TaskReach } from "@open-workspace/core/task";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { itemCovers, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { itemCovers } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { Mentionable } from "@open-workspace/server-core/mentionable";
-import {
-  mentionGrantDetails,
-  type TaskBinding,
-  type TaskCredentials,
-} from "@open-workspace/server-core/task-credentials";
-import {
-  recordCrossSystemSpan,
-  resolveOutboundTrace,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import { mentionGrantDetails } from "@open-workspace/server-core/task-credentials";
+import type { TaskBinding, TaskCredentials } from "@open-workspace/server-core/task-credentials";
+import { recordCrossSystemSpan, resolveOutboundTrace } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import {
   A2A_HEADER,
   cancelTask,
@@ -34,7 +30,8 @@ import {
 } from "./a2a.ts";
 import { agentCardRules } from "./agent-card.ts";
 import type { Connectors } from "./connectors.ts";
-import { answerBody, send, type OutsideTransport } from "./outside.ts";
+import { answerBody, send } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 import type { AutomationRepository, Connector, StoredMentionTask } from "./repository.ts";
 
 const dispatchId = "automation.mentiontask.dispatch";

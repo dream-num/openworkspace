@@ -1,4 +1,5 @@
-import { createHash, createPublicKey, timingSafeEqual, verify, type KeyObject } from "node:crypto";
+import { createHash, createPublicKey, timingSafeEqual, verify } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import type { PasskeyAssertion, PasskeyAttestation } from "@open-workspace/core/accounts";
 
 /*

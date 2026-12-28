@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Request } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Request } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import {
   cell,
@@ -229,13 +230,11 @@ test("previews an exported PowerPoint original and keeps its bytes when opening 
   const bytes = await readFile((await file.path())!);
   const name = "Review.pptx";
   await page.goto("/#/files");
-  await page
-    .getByLabel("File upload")
-    .setInputFiles({
-      name,
-      buffer: bytes,
-      mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    });
+  await page.getByLabel("File upload").setInputFiles({
+    name,
+    buffer: bytes,
+    mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  });
   const renderErrors: string[] = [];
   page.on("pageerror", (error) => renderErrors.push(error.message));
   await cell(page, name).dblclick();

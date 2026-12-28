@@ -1,8 +1,10 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { chooseAdminGroup, chooseAdminMember, openAdminPage } from "./support/admin";
-import { securityKey, useSecurityKey, type Device } from "./support/authenticator";
+import { securityKey, attachSecurityKey } from "./support/authenticator";
+import type { Device } from "./support/authenticator";
 
 /*
  * What an organization requires of how its members sign in, as an administrator sets it in Admin › Security ›
@@ -41,7 +43,7 @@ async function member(browser: Browser, hedy: Page, name: string, device?: Devic
   });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
-  if (device) await useSecurityKey(context, device);
+  if (device) await attachSecurityKey(context, device);
   const page = await context.newPage();
   const made = await page.request.post(api("account/create"), {
     data: { token, name, password },

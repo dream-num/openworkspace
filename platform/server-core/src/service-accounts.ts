@@ -14,9 +14,7 @@ export interface ServiceAccounts {
    * The service account with this id, whichever organization it belongs to: the caller compares `workspace` with
    * the organization it decides for. `active` is false while its administrators have it disabled.
    */
-  of(
-    id: string,
-  ): Promise<
+  of(id: string): Promise<
     | {
         id: string;
         workspace: string;

@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Video messages (VM1; CHAT-166), through the server's ways in and on both databases: a conversation says the composer

@@ -6,10 +6,8 @@ import {
   CHAT_CONVERSATION_AVATARS,
   collageMaxForSize,
   collageRowPattern,
-  type ChatMessage,
-  type CommonConversations,
-  type ConversationView,
 } from "@open-workspace/chat-contracts";
+import type { ChatMessage, CommonConversations, ConversationView } from "@open-workspace/chat-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { RecipientSearchResult } from "@open-workspace/core/recipient";
 import { createConversationAvatarStore, sanitizeConversationAvatar } from "./avatar.ts";

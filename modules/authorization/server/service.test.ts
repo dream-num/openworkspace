@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { outputSettings, type Role } from "@open-workspace/core/access";
+import { outputSettings } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { Placement } from "@open-workspace/server-core/authorization";
 import { memoryAccess } from "./memory.ts";
-import { createAuthorization, type AccessPolicy, type AuthorizationOptions } from "./service.ts";
+import { createAuthorization } from "./service.ts";
+import type { AccessPolicy, AuthorizationOptions } from "./service.ts";
 
 /* The decisions (docs/design/permissions.md, sections 3 to 6): AT-05, AT-07, and the rules of giving access. */
 

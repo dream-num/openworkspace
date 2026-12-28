@@ -21,9 +21,8 @@ import {
   toWebAnnotationTarget,
   W3C_MEDIA_FRAGS_CONFORMS_TO,
   webAnnotationTargetSchema,
-  type PinnedAnchor,
-  type WebAnnotationSpecificResource,
 } from "./anchors.ts";
+import type { PinnedAnchor, WebAnnotationSpecificResource } from "./anchors.ts";
 import {
   isPassageAnchor,
   isPassageAnchorQuote,
@@ -34,9 +33,8 @@ import {
   passageAnchorSchema,
   QUOTE_CONTEXT_MAX_CHARS,
   TEXT_BEARING_ANCHOR_KINDS,
-  type PassageAnchor,
-  type PassageAnchorQuote,
 } from "./knowledge.ts";
+import type { PassageAnchor, PassageAnchorQuote } from "./knowledge.ts";
 import type { ResourceRef } from "./resource.ts";
 
 const ajv = new Ajv();
@@ -102,7 +100,7 @@ const ALL_19_ANCHORS: readonly PassageAnchor[] = [
 test("PassageAnchor defines all 19 kinds and 7 text-bearing kinds matching both JSON Schema and runtime validator (E.8)", () => {
   assert.equal(PASSAGE_ANCHOR_KINDS.length, 19);
   assert.equal(TEXT_BEARING_ANCHOR_KINDS.length, 7);
-  assert.deepEqual([...ALL_19_ANCHORS.map((a) => a.kind)].sort(), [...PASSAGE_ANCHOR_KINDS].sort());
+  assert.deepEqual(ALL_19_ANCHORS.map((a) => a.kind).sort(), [...PASSAGE_ANCHOR_KINDS].sort());
 
   for (const anchor of ALL_19_ANCHORS) {
     assert.equal(validateAnchor(anchor), true, `JSON Schema rejected ${anchor.kind}`);

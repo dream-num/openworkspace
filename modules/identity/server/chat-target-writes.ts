@@ -8,7 +8,8 @@ import type {
 } from "@open-workspace/core/chat-platform-targets";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import { inAppWorkspace, type StoredInstallation } from "./chat-platform-repository.ts";
+import { inAppWorkspace } from "./chat-platform-repository.ts";
+import type { StoredInstallation } from "./chat-platform-repository.ts";
 import type { StoredTarget, StoredWriteBinding } from "./chat-targets-repository.ts";
 import type { ChatTargetServices } from "./chat-targets.ts";
 

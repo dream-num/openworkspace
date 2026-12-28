@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { PAGE as ACCOUNTS_PAGE, closeAccounts, prepareAccounts } from "./support/accounts";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, startEmpty } from "./support/workspace";

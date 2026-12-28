@@ -4,20 +4,17 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { DecisionPolicyPin } from "@open-workspace/core/project-records";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort, IndexedSource } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import {
-  POLICY_RESOURCE,
-  POLICY_UPDATED_ATTENTION_KIND,
-  type ProjectPoliciesRepository,
-  type PolicyStatus,
-  type StoredWorkspacePolicy,
-} from "./policy-repository.ts";
+import { POLICY_RESOURCE, POLICY_UPDATED_ATTENTION_KIND } from "./policy-repository.ts";
+import type { ProjectPoliciesRepository, PolicyStatus, StoredWorkspacePolicy } from "./policy-repository.ts";
 
 /*
  * BP84-Lite — Policies in Force Service (DEC-BP-080 to 083, DEC-BP-AT-26 to 29).

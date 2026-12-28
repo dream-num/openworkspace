@@ -15,19 +15,20 @@ import {
   drivePublishOperations,
   normalizeTeamDriveGovernance,
   teamDriveGovernanceEvents,
-  type DrivePublishStatus,
-  type DrivePublishSubmission,
 } from "@open-workspace/core/team-drives";
+import type { DrivePublishStatus, DrivePublishSubmission } from "@open-workspace/core/team-drives";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { RequestRecord } from "@open-workspace/server-core/requests/repository";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import { blobOf, newBlobKey } from "./blobs.ts";
 import type { Announce } from "./documents.ts";
-import { stageParts, type StagedParts } from "./parts.ts";
+import { stageParts } from "./parts.ts";
+import type { StagedParts } from "./parts.ts";
 import type { FilesRepository, StoredContent } from "./repository.ts";
 import { DRIVE_GOVERNANCE, resolveDriveApproverPool } from "./requests.ts";
 

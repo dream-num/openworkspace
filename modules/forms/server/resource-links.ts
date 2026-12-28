@@ -1,7 +1,8 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResolvedCard, ResolvedCardReader, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { FORM_RESOURCE_TYPE } from "@open-workspace/forms-contracts";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
 import type { FormsRepository } from "./repository.ts";

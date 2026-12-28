@@ -5,7 +5,8 @@ import { deflateSync } from "node:zlib";
 import { routes } from "@open-workspace/core/api";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import fastify from "fastify";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /* What the tests of image files share: pictures, a stand-in for the picture renderer, and a workspace with Drive and media. */
 

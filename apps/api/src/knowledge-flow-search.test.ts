@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { FlowFunction } from "@open-workspace/automation-server/flows";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, bearer, type Headers } from "./testing.ts";
+import { accountsServer, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(

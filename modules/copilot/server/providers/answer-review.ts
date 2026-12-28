@@ -1,5 +1,6 @@
 import { answerBlock, answerBody, draftFence } from "@open-workspace/copilot-contracts";
-import { materialBudget, requestCost, type GenerateResult, type Message } from "@open-workspace/server-core/models";
+import { materialBudget, requestCost } from "@open-workspace/server-core/models";
+import type { GenerateResult, Message } from "@open-workspace/server-core/models";
 import type { AgentTask } from "../agent.ts";
 
 const rules = [
@@ -18,7 +19,7 @@ export function hasMaterial(question: string) {
 }
 
 const fence = /^ {0,3}(```|~~~)[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*(?=\r?$)/gm;
-const markup = /[{}\[\]@]|<[a-z!\/]|```|~~~|[a-z]+:\/\/|www\.|#attachment-|^ {4}/im;
+const markup = /[{}[\]@]|<[a-z!/]|```|~~~|[a-z]+:\/\/|www\.|#attachment-|^ {4}/im;
 
 type Passage = { kind: "prose" | "draft" | "caption"; text: string; label?: string };
 
@@ -144,7 +145,7 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
       const data = raw.slice(raw.indexOf("\n") + 1, raw.lastIndexOf("\n")).replace(/\s/g, "");
       if (review.question.replace(/\s/g, "").includes(data)) quotedData = raw;
     }
-    if (block?.kind === "draft" && !/^\s*[{\[]/.test(block.text)) {
+    if (block?.kind === "draft" && !/^\s*[{[]/.test(block.text)) {
       const body = passage({ kind: "draft", text: block.text });
       parts.push((texts) => ["```" + draftFence, body(texts), "```"].join("\n"));
     } else if (

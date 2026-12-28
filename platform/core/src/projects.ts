@@ -1,16 +1,11 @@
-import {
-  progressSchema,
-  taskThreadSchema,
-  projectWorkSchema,
-  type ProjectProgress,
-  type TaskThread,
-  type ProjectActionSource,
-  type ProjectWork,
-} from "./project-work.ts";
+import { progressSchema, taskThreadSchema, projectWorkSchema } from "./project-work.ts";
+import type { ProjectProgress, TaskThread, ProjectActionSource, ProjectWork } from "./project-work.ts";
 export * from "./project-work.ts";
-import { passageAnchorHref, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
+import { passageAnchorHref, pinnedAnchorSchema } from "./anchors.ts";
+import type { PinnedAnchor } from "./anchors.ts";
 import type { JsonSchema } from "./capability.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Shared Project, Project access, Asynchronous Advisor, Reminders,

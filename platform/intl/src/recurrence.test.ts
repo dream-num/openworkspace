@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { automationDstPolicy, type DstPolicy } from "@open-workspace/core/localization";
+import { automationDstPolicy } from "@open-workspace/core/localization";
+import type { DstPolicy } from "@open-workspace/core/localization";
 import {
   cronOccurrences,
   expandSeries,
@@ -14,9 +15,8 @@ import {
   planOccurrence,
   splitSeries,
   zonedOccurrences,
-  type EventSeries,
-  type LocalSeries,
 } from "./recurrence.ts";
+import type { EventSeries, LocalSeries } from "./recurrence.ts";
 import { createTimeService, fixedClock, intlZoneRules, withZoneChange } from "./time.ts";
 
 /* What repeats, by its local intent: RRULE, cron, exceptions and series (GLB-031, GLB-032; GAT-14 to GAT-16, GAT-18). */

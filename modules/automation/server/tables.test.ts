@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowDslVersion, flowEvents, type FlowDocument } from "@open-workspace/automation-contracts";
+import { flowDslVersion, flowEvents } from "@open-workspace/automation-contracts";
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import { meets, TABLE_RECORD_ADDED, tableEvents, tableStarterOf } from "@open-workspace/automation-contracts/tables";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type {
   CalendarExternalAccountView,
   CalendarProviderCatalogEntry,
@@ -13,8 +15,10 @@ import type {
 import { verifyGoogleRecovery } from "@open-workspace/calendar-server/testing";
 import type { AttentionItemView, AttentionNextCardResponse } from "@open-workspace/core/attention";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP81: Part CL — Calendar Coexistence (Workspace, Google Calendar, Microsoft 365, CalDAV; CL.1, CL.2, AC 17).
@@ -220,7 +224,7 @@ dualDb(
     const graph = await startMicrosoftGraphStandIn(context);
     const SECRET_TITLE = "CONFIDENTIAL_M365_MERGER_CALL_XYZ";
     const SECRET_BODY = "TOP_SECRET_DEAL_TERMS_999";
-    const CLIENT_SECRET = "m365-org-client-secret-never-exposed";
+    const clientSecretMarker = "m365-org-client-secret-never-exposed";
     const USER_TOKEN = "bob-m365-bearer-token-never-exposed";
     graph.setExpectedBearer(USER_TOKEN);
 
@@ -284,7 +288,7 @@ dualDb(
         displayName: "Contoso Microsoft 365",
         endpointUrl: graph.baseUrl,
         clientId: "contoso-cal-app",
-        clientSecret: CLIENT_SECRET,
+        clientSecret: clientSecretMarker,
         orgWriteAllowed: true,
         enabled: true,
       },
@@ -293,7 +297,11 @@ dualDb(
     assert.equal(connection.kind, "microsoft");
     assert.equal(connection.hasSecret, true);
     assert.equal(connection.orgWriteAllowed, true);
-    assert.equal(JSON.stringify(connection).includes(CLIENT_SECRET), false, "client secret must never be returned");
+    assert.equal(
+      JSON.stringify(connection).includes(clientSecretMarker),
+      false,
+      "client secret must never be returned",
+    );
 
     // Verify calendar.provider.list via MCP exposes all 4 providers & safe member view (no secrets).
     const mcpProviders = await mcpTool("calendar.provider.list", {}, bob);
@@ -308,7 +316,7 @@ dualDb(
     );
     assert.equal(listedProviders.connections.length, 1);
     assert.equal(listedProviders.connections[0].id, connection.id);
-    assert.equal(JSON.stringify(listedProviders).includes(CLIENT_SECRET), false);
+    assert.equal(JSON.stringify(listedProviders).includes(clientSecretMarker), false);
 
     // Put an active outside Microsoft 365 meeting covering nowMs with private title & body.
     graph.setEvents([
@@ -890,14 +898,12 @@ dualDb(
           .writeHead(200, { "content-type": "application/json" })
           .end(JSON.stringify({ items: [{ id: "selected", summary: "Private test calendar" }] }));
       } else if (url.pathname === "/calendar/v3/calendars/selected/events" && request.method === "GET") {
-        reply
-          .writeHead(200, { "content-type": "application/json" })
-          .end(
-            JSON.stringify({
-              items: url.searchParams.has("syncToken") ? items.filter((item) => item !== event) : items,
-              nextSyncToken: "cursor",
-            }),
-          );
+        reply.writeHead(200, { "content-type": "application/json" }).end(
+          JSON.stringify({
+            items: url.searchParams.has("syncToken") ? items.filter((item) => item !== event) : items,
+            nextSyncToken: "cursor",
+          }),
+        );
       } else if (url.pathname.endsWith("/weekly/instances")) {
         reply.writeHead(200).end(JSON.stringify({ items: [instance] }));
       } else if (url.pathname.endsWith("/weekly") || url.pathname.endsWith("/exception")) {

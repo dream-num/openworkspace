@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 import { openAdminPage } from "./support/admin";
@@ -18,7 +19,7 @@ const SCIM_ENTERPRISE_SCHEMA = "urn:ietf:params:scim:schemas:extension:enterpris
  *  4. Verify zero horizontal overflow on both desktop (1440x900) and mobile (390x844) viewports.
  */
 
-async function assertNoOverflow(page: import("@playwright/test").Page) {
+async function assertNoOverflow(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

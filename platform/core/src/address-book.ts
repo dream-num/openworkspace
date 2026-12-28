@@ -1,12 +1,8 @@
-import { agentFaceSchema, type AgentFace } from "./agent-face.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace } from "./agent-face.ts";
 import type { JsonSchema } from "./capability.ts";
-import {
-  directoryMemberStates,
-  type DirectoryCard,
-  type DirectoryEntry,
-  type DirectoryKind,
-  type DirectoryMemberState,
-} from "./people.ts";
+import { directoryMemberStates } from "./people.ts";
+import type { DirectoryCard, DirectoryEntry, DirectoryKind, DirectoryMemberState } from "./people.ts";
 
 /*
  * Unified address-book contract across the workspace (BP50; CNT-001 to CNT-012):

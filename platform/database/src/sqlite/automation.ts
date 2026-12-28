@@ -2,7 +2,6 @@ import type { AutomationRepository } from "@open-workspace/automation-server/rep
 import {
   mentionTaskValues,
   mentionTaskRow,
-  type MentionTaskRow,
   approvalColumns,
   approvalRow,
   approvalValues,
@@ -41,21 +40,24 @@ import {
   connectorLinkRow,
   connectorLinkValues,
   connectionUsageRow,
-  type ConnectorRow,
-  type ConnectorLinkRow,
-  type ConnectionUsageDbRow,
-  type ApprovalRow,
-  type CallbackRow,
-  type ConnectionRow,
-  type DocumentFlowRow,
-  type DocumentRunRow,
-  type FlowRow,
-  type RevisionRow,
-  type RunRow,
-  type StepRow,
-  type WaitRow,
-  type WatchRow,
-  type AgentWatchRow,
+} from "../schema/automation.ts";
+import type {
+  MentionTaskRow,
+  ConnectorRow,
+  ConnectorLinkRow,
+  ConnectionUsageDbRow,
+  ApprovalRow,
+  CallbackRow,
+  ConnectionRow,
+  DocumentFlowRow,
+  DocumentRunRow,
+  FlowRow,
+  RevisionRow,
+  RunRow,
+  StepRow,
+  WaitRow,
+  WatchRow,
+  AgentWatchRow,
 } from "../schema/automation.ts";
 import {
   dataConnectionColumns,
@@ -76,21 +78,20 @@ import {
   fileSyncFreshnessColumns,
   fileSyncFreshnessFromRow,
   fileSyncFreshnessValues,
-  type DataConnectionRow,
-  type DataNodeGrantRow,
-  type DataNodeRow,
-  type DataNodeVersionRow,
-  type DataSyncSchemaRow,
-  type FileSyncFreshnessRow,
 } from "../schema/data-sync.ts";
-import {
-  incomingWebhookColumns,
-  incomingWebhookFromRow,
-  incomingWebhookValues,
-  type IncomingWebhookRow,
-} from "../schema/incoming-webhooks.ts";
+import type {
+  DataConnectionRow,
+  DataNodeGrantRow,
+  DataNodeRow,
+  DataNodeVersionRow,
+  DataSyncSchemaRow,
+  FileSyncFreshnessRow,
+} from "../schema/data-sync.ts";
+import { incomingWebhookColumns, incomingWebhookFromRow, incomingWebhookValues } from "../schema/incoming-webhooks.ts";
+import type { IncomingWebhookRow } from "../schema/incoming-webhooks.ts";
 import { w7DocumentInserts } from "../schema/upgrade-flows.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteAutomation(database: SqliteDatabase): AutomationRepository {
   const sql = (text: string) => database.prepare(text);

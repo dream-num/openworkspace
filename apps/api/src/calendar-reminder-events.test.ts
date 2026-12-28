@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { flowDslVersion } from "@open-workspace/automation-server/flows";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/authorization";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { copilotScenario } from "./copilot-testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 async function until<T>(what: () => T | Promise<T>, done: (value: T) => boolean, timeout = 10_000): Promise<T> {
   const end = Date.now() + timeout;

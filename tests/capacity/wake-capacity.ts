@@ -16,8 +16,7 @@
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
-import { cpus, platform, arch, totalmem } from "node:os";
-import { tmpdir } from "node:os";
+import { cpus, platform, arch, totalmem, tmpdir } from "node:os";
 import { join } from "node:path";
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -33,19 +32,18 @@ import type { CatalogEntry } from "../../platform/core/src/capability.ts";
 import type { ExecutionContext } from "../../platform/core/src/context.ts";
 import type { LocalizationContext } from "../../platform/core/src/localization.ts";
 import type { TaskView } from "../../platform/core/src/task.ts";
-import { openWorkspaceDatabase, type DatabaseKind } from "../../platform/database/src/open.ts";
+import { openWorkspaceDatabase } from "../../platform/database/src/open.ts";
+import type { DatabaseKind } from "../../platform/database/src/open.ts";
 import { removeTestDirectory } from "../../platform/database/src/testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "../../platform/database/src/testing/postgres.ts";
+import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
+import type { TestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { sealedSecrets } from "../../platform/server-core/src/config/secrets.ts";
-import { createConfiguration, type ConfigurationService } from "../../platform/server-core/src/config/service.ts";
+import { createConfiguration } from "../../platform/server-core/src/config/service.ts";
+import type { ConfigurationService } from "../../platform/server-core/src/config/service.ts";
 import type { Events } from "../../platform/server-core/src/events/bus.ts";
 import type { GenerateInput, ModelService } from "../../platform/server-core/src/models.ts";
-import {
-  createTasks,
-  type QueueDefinition,
-  type TaskKind,
-  type Tasks,
-} from "../../platform/server-core/src/tasks/queue.ts";
+import { createTasks } from "../../platform/server-core/src/tasks/queue.ts";
+import type { QueueDefinition, TaskKind, Tasks } from "../../platform/server-core/src/tasks/queue.ts";
 
 const WORKSPACE = "default";
 const WAKE_RULE = "FREQ=MINUTELY;INTERVAL=1";

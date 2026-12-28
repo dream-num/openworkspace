@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowDslVersion, flowEvents, type FlowDocument, type FlowTasks } from "@open-workspace/automation-contracts";
-import { durableEvents, durationParts, type FlowDecision } from "@open-workspace/automation-contracts/durable";
-import { sheetRectangle, matchesSheet, type SheetChange } from "@open-workspace/automation-contracts/sheet-ranges";
+import { flowDslVersion, flowEvents } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowTasks } from "@open-workspace/automation-contracts";
+import { durableEvents, durationParts } from "@open-workspace/automation-contracts/durable";
+import type { FlowDecision } from "@open-workspace/automation-contracts/durable";
+import { sheetRectangle, matchesSheet } from "@open-workspace/automation-contracts/sheet-ranges";
+import type { SheetChange } from "@open-workspace/automation-contracts/sheet-ranges";
 import {
   exportAs,
   namesOf,
@@ -27,7 +30,8 @@ import { startDurable } from "./durable.ts";
 import { addDuration } from "./durations.ts";
 import { memoryAutomation } from "./memory.ts";
 import type { AutomationRepository, RunActor } from "./repository.ts";
-import { startRunner, type EngineStep } from "./runner.ts";
+import { startRunner } from "./runner.ts";
+import type { EngineStep } from "./runner.ts";
 import { sheetSubscriptions } from "./sheet-ranges.ts";
 import { verifyFlow } from "./verify.ts";
 

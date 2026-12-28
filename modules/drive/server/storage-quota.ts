@@ -7,9 +7,8 @@ import {
   emptyAppBreakdown,
   storageAlertLevel,
   storagePercent,
-  type PersonalStorageSummary,
-  type StorageCleanupItem,
 } from "@open-workspace/core/storage-quota";
+import type { PersonalStorageSummary, StorageCleanupItem } from "@open-workspace/core/storage-quota";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Caller } from "@open-workspace/server-core/documents";
 import type {

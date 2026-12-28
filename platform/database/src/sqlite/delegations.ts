@@ -1,12 +1,8 @@
 import type { DelegationRepository } from "@open-workspace/identity-server/delegations-repository";
-import {
-  addParameters,
-  changeParameters,
-  delegationOf,
-  delegationStatements,
-  type DelegationRow,
-} from "../delegations.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { addParameters, changeParameters, delegationOf, delegationStatements } from "../delegations.ts";
+import type { DelegationRow } from "../delegations.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteDelegations(database: SqliteDatabase): DelegationRepository {
   const sql = delegationStatements((index) => "?" + index);

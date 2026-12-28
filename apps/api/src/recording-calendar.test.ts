@@ -2,13 +2,15 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { RecordingView } from "@open-workspace/core/call-artifacts";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * A finished recording attached to its meeting's Calendar event, with Drive and Calendar installed (R5): Google Meet

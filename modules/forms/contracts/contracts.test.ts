@@ -25,9 +25,8 @@ import {
   validateAllReachableAnswers,
   validateFormStructure,
   validateQuestionAnswer,
-  type FormDefinition,
-  type FormQuestion,
 } from "./index.ts";
+import type { FormDefinition, FormQuestion } from "./index.ts";
 
 test("covers keep localized questions and visible choices, excluding quiz keys and remote URLs", async () => {
   const starter = async (id: string, locale: string) => {

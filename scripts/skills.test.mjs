@@ -15,9 +15,9 @@ import {
 // and every setting and administrative capability is named by a runbook for administrators, or exempted with a reason.
 
 const runbook = (body) =>
-  [
-    ...RUNBOOK_SECTIONS.map((section) => `## ${section}\n\n${section === "Rules" ? RUNBOOK_RULES.join("\n") : body}\n`),
-  ].join("\n");
+  RUNBOOK_SECTIONS.map((section) => `## ${section}\n\n${section === "Rules" ? RUNBOOK_RULES.join("\n") : body}\n`).join(
+    "\n",
+  );
 const skill = (overrides = {}) => ({
   name: "admin-slack",
   part: "slack",

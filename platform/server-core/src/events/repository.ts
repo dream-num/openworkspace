@@ -1,10 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import {
-  EVENT_STORAGE_DAYS,
-  eventForActor,
-  type EventEnvelope,
-  type EventStorageDays,
-} from "@open-workspace/core/event";
+import { EVENT_STORAGE_DAYS, eventForActor } from "@open-workspace/core/event";
+import type { EventEnvelope, EventStorageDays } from "@open-workspace/core/event";
 
 /*
  * The outbox (W7, decision 0021): events are written in the transaction of the change they report, so an event is

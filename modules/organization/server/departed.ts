@@ -1,34 +1,28 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  administers,
-  isStarterTeamMember,
-  membershipStates,
-  workspaceRoles,
-  type WorkspaceRole,
-} from "@open-workspace/core/organization";
-import {
-  isUnrestrictedOrgAdmin,
-  originalWorkspaceRole,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { administers, isStarterTeamMember, membershipStates, workspaceRoles } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
+import { isUnrestrictedOrgAdmin, originalWorkspaceRole } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import type { MemberDisplayInfo } from "@open-workspace/server-core/memberships";
+import type { MemberDisplayInfo, MemberDuties } from "@open-workspace/server-core/memberships";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import { syncDepartmentGroups, syncLinkedChatSpaces } from "./departments.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberDepartureSnapshot, OrganizationRepository } from "./repository.ts";
 import { requireGroupHandover } from "./responsibilities.ts";
-import { consumesSeat, type SeatManagement } from "./seats.ts";
+import { consumesSeat } from "./seats.ts";
+import type { SeatManagement } from "./seats.ts";
 
 /*
  * Departed member archive, offboarding, rehire, permanent erasure, and departed-avatar privacy policy (OFF1;
@@ -151,7 +145,7 @@ const formerMemberSchema: JsonSchema = {
 };
 
 export interface DepartedMembersOptions {
-  duties?: import("@open-workspace/server-core/memberships").MemberDuties[];
+  duties?: MemberDuties[];
   repository: OrganizationRepository;
   configuration?: ConfigurationService;
   events?: Events;

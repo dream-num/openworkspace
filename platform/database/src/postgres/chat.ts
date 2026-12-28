@@ -14,13 +14,14 @@ import {
   messageRow,
   providerEventRow,
   writeRead,
-  type Steps,
 } from "../schema/chat.ts";
+import type { Steps } from "../schema/chat.ts";
 import { activityReader, providerReader, timelineReader } from "./chat-activity.ts";
 import { appendWithNotifications, orderedPosts, orderedProviderMessages } from "./chat-posts.ts";
 import { orderedReads } from "./chat-reads.ts";
 import { credentialReads, primaryBatch } from "./credential-reads.ts";
-import { repositoryOf, type PostgresDatabase, type Queryable } from "./database.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 import { roleInputs } from "./role-inputs.ts";
 
 /** PostgreSQL numbers its placeholders; the statements are written with `?`, never inside a literal. */

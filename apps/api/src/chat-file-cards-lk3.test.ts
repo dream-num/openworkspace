@@ -7,7 +7,8 @@ import { toolName } from "@open-workspace/core/capability";
 import type { ResolvedCard, ResolvedCardKind } from "@open-workspace/core/resource-links";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./server.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * LK3 API integration tests (CHAT-130, CHAT-134 to CHAT-138; acceptance scenarios 4–11) on SQLite and PostgreSQL

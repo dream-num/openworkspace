@@ -7,12 +7,8 @@ import {
   isFormulaInjectionRisk,
   parseCsvTable,
 } from "@open-workspace/core/csv-import";
-import {
-  ancestorIdsOf,
-  formatDepartmentPath,
-  isDescendantPath,
-  type Department,
-} from "@open-workspace/core/departments";
+import { ancestorIdsOf, formatDepartmentPath, isDescendantPath } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   CURRENCY_CODE_PATTERN,
@@ -23,18 +19,21 @@ import {
   orgRoleCapabilities,
   orgRoleEvents,
   organizationRoleScopes,
-  type ApprovalLimit,
-  type OrgRoleCsvImportResult,
-  type OrgRoleCsvImportRowResult,
-  type OrganizationRole,
-  type OrganizationRoleAttributes,
-  type OrganizationRoleConflict,
-  type OrganizationRoleHolder,
-  type OrganizationRoleScope,
-  type ResolvedRoleHolder,
-  type ResolvedRoleHolders,
 } from "@open-workspace/core/org-roles";
-import { administers, type Member } from "@open-workspace/core/organization";
+import type {
+  ApprovalLimit,
+  OrgRoleCsvImportResult,
+  OrgRoleCsvImportRowResult,
+  OrganizationRole,
+  OrganizationRoleAttributes,
+  OrganizationRoleConflict,
+  OrganizationRoleHolder,
+  OrganizationRoleScope,
+  ResolvedRoleHolder,
+  ResolvedRoleHolders,
+} from "@open-workspace/core/org-roles";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -42,7 +41,8 @@ import type { OrganizationRolesPort } from "@open-workspace/server-core/org-role
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { OrganizationRepository } from "./repository.ts";
 import { normalizeDepartmentPathInput } from "./scim-directory.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Functional organization roles, department holders with Workday-style nearest-ancestor inheritance
@@ -567,7 +567,7 @@ export function createOrganizationRoles(options: {
         );
       }
       const approvalLimit = validateApprovalLimit(input.approvalLimit);
-      const attributes: OrganizationRoleAttributes = { ...(input.attributes ?? {}) };
+      const attributes: OrganizationRoleAttributes = { ...input.attributes };
       if (approvalLimit) attributes.approvalLimit = approvalLimit;
       else delete attributes.approvalLimit;
 
@@ -647,7 +647,7 @@ export function createOrganizationRoles(options: {
         const nextLimit =
           input.approvalLimit === undefined ? existing.approvalLimit : validateApprovalLimit(input.approvalLimit);
         const nextAttrs: OrganizationRoleAttributes =
-          input.attributes !== undefined ? { ...input.attributes } : { ...(existing.attributes ?? {}) };
+          input.attributes !== undefined ? { ...input.attributes } : { ...existing.attributes };
         if (nextLimit) nextAttrs.approvalLimit = nextLimit;
         else delete nextAttrs.approvalLimit;
 

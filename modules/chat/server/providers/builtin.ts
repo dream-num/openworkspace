@@ -3,7 +3,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { SearchReplicas } from "@open-workspace/server-core/search-replicas";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { ChatProvider, ProviderEvent, ProviderMessage, ProviderState, RedactionDecision } from "../provider.ts";
-import { scopedWrite, type ChatRepository, type StoredProviderEvent } from "../repository.ts";
+import { scopedWrite } from "../repository.ts";
+import type { ChatRepository, StoredProviderEvent } from "../repository.ts";
 import { replicaCandidates } from "../search-replica.ts";
 
 /*

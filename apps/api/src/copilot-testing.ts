@@ -1,4 +1,5 @@
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 
 /** Each acceptance test gets fresh Workspace data. Close its API and pools before dropping its database. */

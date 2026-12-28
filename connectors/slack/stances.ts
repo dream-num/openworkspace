@@ -3,10 +3,12 @@ import {
   encodePlatformStanceValue,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformReplyTarget,
-  type PlatformRequest,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
+} from "@open-workspace/core/chat-platform";
+import type {
+  PlatformReplyTarget,
+  PlatformRequest,
+  PlatformStanceAction,
+  PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
 import { slackOrigin } from "./requests.ts";
 

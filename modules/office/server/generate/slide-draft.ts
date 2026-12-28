@@ -1,7 +1,9 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
 import type { Message } from "@open-workspace/server-core/models";
-import { layouts, type Layout, type NewSlide, type PresentationView } from "../tools/slides.ts";
-import { sourceBlocks, type SourceText } from "./sources.ts";
+import { layouts } from "../tools/slides.ts";
+import type { Layout, NewSlide, PresentationView } from "../tools/slides.ts";
+import { sourceBlocks } from "./sources.ts";
+import type { SourceText } from "./sources.ts";
 
 /*
  * One slide drafted from instructions, new or in place of the selected one (BP19; GEN-003), as Gemini in Slides

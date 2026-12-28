@@ -5,9 +5,10 @@ import {
   glossaryOf,
   glossaryValues,
   updateGlossary,
-  type GlossaryRow,
 } from "../schema/glossaries.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { GlossaryRow } from "../schema/glossaries.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteGlossaries(database: SqliteDatabase): GlossaryRepository {
   return repositoryOf<GlossaryRepository>(database, {

@@ -6,9 +6,8 @@ import {
   retentionRuleColumns,
   retentionRuleOf,
   retentionRuleValues,
-  type LegalHoldRow,
-  type RetentionRuleRow,
 } from "../schema/retention.ts";
+import type { LegalHoldRow, RetentionRuleRow } from "../schema/retention.ts";
 import type { PostgresDatabase } from "./database.ts";
 
 const ruleColumnCount = retentionRuleColumns.split(",").length;

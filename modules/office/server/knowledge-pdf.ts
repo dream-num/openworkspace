@@ -4,9 +4,8 @@ import {
   createPdfNativeTextHitTargets,
   createPdfNativeImageHitTargets,
   PdfObjectType,
-  type IPdfUnitData,
-  type IPdfTextRun,
 } from "@univerjs-pro/pdfs";
+import type { IPdfUnitData, IPdfTextRun } from "@univerjs-pro/pdfs";
 import type { AddPassage } from "./knowledge.ts";
 
 /** Use the same edited document and selectable native text targets as the editor. Images carry no text here. */

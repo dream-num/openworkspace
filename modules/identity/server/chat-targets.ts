@@ -7,51 +7,42 @@ import {
   targetFailureOf,
   targetFailureReasons,
   WEBHOOK_ADDRESS,
-  type AdministeredTarget,
-  type ChatConversations,
-  type ChatWebhook,
-  type PlatformConversation,
-  type TargetAudience,
-  type TargetFailure,
-  type TargetSent,
+} from "@open-workspace/core/chat-platform-targets";
+import type {
+  AdministeredTarget,
+  ChatConversations,
+  ChatWebhook,
+  PlatformConversation,
+  TargetAudience,
+  TargetFailure,
+  TargetSent,
 } from "@open-workspace/core/chat-platform-targets";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import {
-  recipientPurposes,
-  targetName,
-  webhookAbilities,
-  type ChatTarget,
-  type TargetAbilities,
-  type TargetDisplay,
-} from "@open-workspace/core/recipient";
+import { recipientPurposes, targetName, webhookAbilities } from "@open-workspace/core/recipient";
+import type { ChatTarget, TargetAbilities, TargetDisplay } from "@open-workspace/core/recipient";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import {
-  ruleActorId,
-  type ChatForwardDispatch,
-  type ChatForwardFile,
-  type ChatForwardReview,
-  type ChatTargetQuery,
-  type ChatTargets,
-  type ChatTargetUse,
-  type PrivateChannelAddress,
-  type QueuedSend,
+import { ruleActorId } from "@open-workspace/server-core/chat-targets";
+import type {
+  ChatForwardDispatch,
+  ChatForwardFile,
+  ChatTargetQuery,
+  ChatTargets,
+  ChatTargetUse,
+  PrivateChannelAddress,
+  QueuedSend,
 } from "@open-workspace/server-core/chat-targets";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { ATTEMPT_TIMEOUT, OUTSIDE_QUEUE } from "@open-workspace/server-core/subscriptions";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { mentionSourceCapabilities } from "./chat-mention-sources.ts";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
-import {
-  knownInstallation,
-  inAppWorkspace,
-  publicPlatformSettings,
-  type StoredInstallation,
-  type PlatformMessagePair,
-} from "./chat-platform-repository.ts";
+import { inAppWorkspace, publicPlatformSettings } from "./chat-platform-repository.ts";
+import type { StoredInstallation, PlatformMessagePair } from "./chat-platform-repository.ts";
 import type { ChatPlatformSender } from "./chat-platform-sender.ts";
 import { recordPrivatePair } from "./chat-private-pairs.ts";
 import { readTargetMembers } from "./chat-target-members.ts";
@@ -787,14 +778,12 @@ export function chatTargets(chat: ChatTargetServices) {
 
   const capabilities: Capability[] = [
     admin(ops.webhooks, () =>
-      platforms
-        .webhooks()
-        .map((webhook) => ({
-          platform: webhook.platform,
-          name: webhook.name,
-          secrets: [...webhook.secrets],
-          can: { ...webhookAbilities },
-        })),
+      platforms.webhooks().map((webhook) => ({
+        platform: webhook.platform,
+        name: webhook.name,
+        secrets: [...webhook.secrets],
+        can: { ...webhookAbilities },
+      })),
     ),
     admin<{ installation: string; query?: string }>(ops.conversations, async (input, as) => {
       const { row, conversations } = await installationOf(as, input.installation);

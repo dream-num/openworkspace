@@ -1,11 +1,15 @@
 import type { Action } from "@open-workspace/core/access";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { CatalogError, planUpdate, type FilePatch, type WorkspaceFile } from "@open-workspace/core/files";
+import { CatalogError, planUpdate } from "@open-workspace/core/files";
+import type { FilePatch, WorkspaceFile } from "@open-workspace/core/files";
 import type { Caller } from "@open-workspace/server-core/documents";
-import { driveIdOf, type FilesAccess } from "./access.ts";
-import { assertSharedDrivePlacementLimits, subtreeStats, type SharedDriveLimits } from "./limits.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
+import { assertSharedDrivePlacementLimits, subtreeStats } from "./limits.ts";
+import type { SharedDriveLimits } from "./limits.ts";
 import type { FilesRepository, OwnedFile, StoredTeamDrive } from "./repository.ts";
-import { countedBytes, type DriveQuotaCheck } from "./storage-quota.ts";
+import { countedBytes } from "./storage-quota.ts";
+import type { DriveQuotaCheck } from "./storage-quota.ts";
 
 export interface MovePolicyOptions {
   /** Enforces destination shared-drive or personal storage quota when moving across quota boundaries (BP26). */

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { passageVectors } from "./embeddings.ts";
 
 test("persist only complete and finite vectors in a common space", async () => {
@@ -24,7 +25,8 @@ test("persist only complete and finite vectors in a common space", async () => {
       { ...source, values: [0, 2] },
     ],
   );
-  const sparse = new Array<number>(2);
+  const sparse: number[] = [];
+  sparse.length = 2;
   sparse[0] = 1;
   for (const rows of [[[1]], [[1], [1, 2]], [[0], [1]], [[NaN], [1]], [[1], [Infinity]], [sparse, [1, 2]]]) {
     assert.deepEqual(await from(rows), []);

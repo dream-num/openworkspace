@@ -1,10 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import {
-  searchMessageTypes,
-  type ChatMessage,
-  type SearchMessageType,
-  type ThreadFilters,
-} from "@open-workspace/chat-contracts";
+import { searchMessageTypes } from "@open-workspace/chat-contracts";
+import type { ChatMessage, SearchMessageType, ThreadFilters } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { storedMatchesType, viewMatchesType } from "./classification.ts";

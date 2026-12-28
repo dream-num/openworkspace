@@ -1,4 +1,5 @@
-import { CONVERSATION, type CallEnd, type CallNotice } from "@open-workspace/chat-contracts";
+import { CONVERSATION } from "@open-workspace/chat-contracts";
+import type { CallEnd, CallNotice } from "@open-workspace/chat-contracts";
 import type { CallOrigin, CallView } from "@open-workspace/core/call";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";

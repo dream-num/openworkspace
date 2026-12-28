@@ -2,9 +2,11 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chatTargetRepositoryContract } from "@open-workspace/identity-server/chat-targets-testing";
-import { openWorkspaceDatabase, databaseKinds, type WorkspaceDatabase } from "./open.ts";
+import { openWorkspaceDatabase, databaseKinds } from "./open.ts";
+import type { WorkspaceDatabase } from "./open.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 
 for (const engine of databaseKinds) {
   chatTargetRepositoryContract(engine, async (t) => {

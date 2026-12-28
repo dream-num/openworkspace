@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { installed } from "../../apps/api/src/modules.ts";
 import { compose } from "../../apps/api/src/server.ts";
 import { PAGE } from "../../apps/api/src/testing.ts";
-import { CHAT_REPOSITORY, type ChatRepository } from "../../modules/chat/server/repository.ts";
+import { CHAT_REPOSITORY } from "../../modules/chat/server/repository.ts";
+import type { ChatRepository } from "../../modules/chat/server/repository.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
-import { PLATFORM_API, type ServerModule } from "../../platform/server-core/src/module.ts";
-import { SEARCH_REPLICAS, type SearchReplicas } from "../../platform/server-core/src/search-replicas.ts";
+import { PLATFORM_API } from "../../platform/server-core/src/module.ts";
+import type { ServerModule } from "../../platform/server-core/src/module.ts";
+import { SEARCH_REPLICAS } from "../../platform/server-core/src/search-replicas.ts";
+import type { SearchReplicas } from "../../platform/server-core/src/search-replicas.ts";
 import { observeApi } from "./metrics.ts";
 
 // Each serving process joins the cluster and opens its own pool. IPC carries timings only

@@ -1,4 +1,5 @@
-import { hasLinks, type ChatMessage, type Mention, type SearchMessageType } from "@open-workspace/chat-contracts";
+import { hasLinks } from "@open-workspace/chat-contracts";
+import type { ChatMessage, Mention, SearchMessageType } from "@open-workspace/chat-contracts";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { StoredMessage } from "./repository.ts";
 

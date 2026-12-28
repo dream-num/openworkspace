@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { platformSendFailures, type PlatformRequest } from "@open-workspace/core/chat-platform";
+import { platformSendFailures } from "@open-workspace/core/chat-platform";
+import type { PlatformRequest } from "@open-workspace/core/chat-platform";
 import { shownLabel, tenantToken, testCredentials } from "./fixtures.ts";
 import { cardLabel, feishuAuthorized, feishuIdentified, feishuRequests, feishuSent } from "./requests.ts";
 

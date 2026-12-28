@@ -11,8 +11,8 @@ import {
   nameWordsOf,
   parseFileQuery,
   splitSearchWords,
-  type FileFacts,
 } from "./file-query.ts";
+import type { FileFacts } from "./file-query.ts";
 
 // Days begin at UTC midnight in these tests; the page and the server pass the reader's own zone.
 const startOfDay = (date: string) => Date.parse(`${date}T00:00:00Z`);

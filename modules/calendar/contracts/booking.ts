@@ -1,13 +1,6 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
-import {
-  instantSchema,
-  plainDateSchema,
-  timeZoneSchema,
-  type Instant,
-  type PlainDate,
-  type TimeZoneId,
-  type WeekDay,
-} from "@open-workspace/core/localization";
+import { instantSchema, plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { Instant, PlainDate, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
 
 /** Resource type shared by the appointment event writer and its attachment renderer. */
 export const appointmentMeetingType = "meet.meeting";

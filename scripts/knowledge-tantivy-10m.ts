@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { test } from "node:test";
 import { accountsServer } from "../apps/api/src/testing.ts";
-import { createSearchEngine, type SearchDocument } from "../engines/search/index.ts";
+import { createSearchEngine } from "../engines/search/index.ts";
+import type { SearchDocument } from "../engines/search/index.ts";
 import { filesAccess } from "../modules/drive/server/access.ts";
 import { drivePassages } from "../modules/drive/server/knowledge.ts";
 import { indexWords, passageId } from "../modules/knowledge/server/service.ts";
@@ -89,7 +90,7 @@ test("KNO-050: selective access to a frequent keyword with live Drive checks", a
     await knowledge.saveSearchCheckpoint(workspace, "local:tantivy:v1", initial, checkpoint);
     const visible = documents.length;
     let total = visible;
-    for (const count of [...new Set([Math.min(target, 300_000), target])]) {
+    for (const count of new Set([Math.min(target, 300_000), target])) {
       while (total < count) {
         const batch = Array.from({ length: Math.min(20_000, count - total) }, (_, i) => {
           const ordinal = total + i;

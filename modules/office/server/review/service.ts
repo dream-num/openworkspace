@@ -1,17 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { NotificationText } from "@open-workspace/core/notification";
-import {
-  agentPage,
-  type DocumentReviewSetting,
-  type DocumentReviewUpdate,
-  type DocumentWorktree,
-  type ReviewLimit,
-  type WorktreeParty,
-  type WorktreePreview,
+import { agentPage } from "@open-workspace/core/office-review";
+import type {
+  DocumentReviewSetting,
+  DocumentReviewUpdate,
+  DocumentWorktree,
+  ReviewLimit,
+  WorktreeParty,
+  WorktreePreview,
 } from "@open-workspace/core/office-review";
 import {
   computeDocumentFacts,
@@ -20,18 +21,16 @@ import {
   snapshotByteLength,
   WORKTREE_STALE_DISCARD_DAYS_SETTING,
   WORKTREE_STALE_RESYNC_DAYS_SETTING,
-  type PendingChangeProvenance,
-  type WorktreeStorageSummary,
 } from "@open-workspace/core/pending-changes";
+import type { PendingChangeProvenance, WorktreeStorageSummary } from "@open-workspace/core/pending-changes";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import {
-  checkDocumentScope,
-  recordDocumentSave,
-  type DocumentReview,
-} from "@open-workspace/server-core/document-review";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { checkDocumentScope, recordDocumentSave } from "@open-workspace/server-core/document-review";
+import type { DocumentReview } from "@open-workspace/server-core/document-review";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { token } from "@open-workspace/server-core/module";
 import type { Notifications } from "@open-workspace/server-core/notifications";
@@ -41,7 +40,8 @@ import { texts } from "../texts.ts";
 import { officeEvents } from "../tools/events.ts";
 import type { HeadlessLicense } from "../tools/headless.ts";
 import { recordSnapshotApplyMutations, restoreSnapshotToMain } from "../tools/restore.ts";
-import { reviewLimits, type WorktreeEngine } from "./engine.ts";
+import { reviewLimits } from "./engine.ts";
+import type { WorktreeEngine } from "./engine.ts";
 import { isAutonomousOrAgentCall, isNotOffered } from "./holds.ts";
 import type { DocumentReviewRecord, ReviewRepository, WorktreeRecord } from "./records.ts";
 

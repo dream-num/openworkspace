@@ -2,19 +2,16 @@ import assert from "node:assert/strict";
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { crc32, deflateSync } from "node:zlib";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { PICTURE_ORDER, PICTURE_SOURCE_SIZE, type PictureOrder } from "@open-workspace/media-contracts/pictures";
+import { PICTURE_ORDER, PICTURE_SOURCE_SIZE } from "@open-workspace/media-contracts/pictures";
+import type { PictureOrder } from "@open-workspace/media-contracts/pictures";
 import { HEIC_DECODER, heicDecoderFrom } from "./heic.ts";
-import {
-  defaultPictureLimits,
-  drawPicture,
-  pictureLimitsFrom,
-  PictureRefused,
-  type PictureOptions,
-} from "./pictures.ts";
+import { defaultPictureLimits, drawPicture, pictureLimitsFrom, PictureRefused } from "./pictures.ts";
+import type { PictureOptions } from "./pictures.ts";
 import { serveCovers } from "./server.ts";
 
 const COLORS = { red: [255, 0, 0, 255], green: [0, 255, 0, 255], blue: [0, 0, 255, 255], yellow: [255, 255, 0, 255] };

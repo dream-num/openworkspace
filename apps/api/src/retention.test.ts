@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
-import {
-  retentionCapabilities,
-  type LegalHold,
-  type RetentionDecision,
-  type RetentionRule,
-} from "@open-workspace/core/retention";
+import { retentionCapabilities } from "@open-workspace/core/retention";
+import type { LegalHold, RetentionDecision, RetentionRule } from "@open-workspace/core/retention";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import { RETENTION_PORT, type RetentionPort } from "@open-workspace/server-core/retention";
+import { RETENTION_PORT } from "@open-workspace/server-core/retention";
+import type { RetentionPort } from "@open-workspace/server-core/retention";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Retention rules, legal holds and RETENTION_PORT (BP21; RET-001 to RET-005), through HTTP and MCP,

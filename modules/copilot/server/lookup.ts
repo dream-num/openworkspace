@@ -1,11 +1,13 @@
 import type { ResolvedContext, RunTime } from "@open-workspace/copilot-contracts";
 import { toolName } from "@open-workspace/core/capability";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { isInstant, type ITimeService } from "@open-workspace/intl/time";
+import { isInstant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
-import { bindings, joins, operations, recordDates, startDifference, type Source } from "./lookup-bindings.ts";
+import { bindings, joins, operations, recordDates, startDifference } from "./lookup-bindings.ts";
+import type { Source } from "./lookup-bindings.ts";
 import { historicalDifference, reviewCalculation, supportedClaims, tableFacts } from "./lookup-claims.ts";
 import type { copilotMessages } from "./run-messages.ts";
 import { evidenceLinks, incompleteEvidence } from "./search-evidence.ts";

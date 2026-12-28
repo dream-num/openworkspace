@@ -1,16 +1,15 @@
-import { DEFAULT_WORKSPACE, type ExecutionContext } from "@open-workspace/core/context";
+import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
-import {
-  platformSteps,
-  setupCapabilities,
-  setupRoutes,
-  setupStepChanged,
-  type SetupState,
-  type SetupStepDeclaration,
-  type SetupStepState,
-  type SetupStepView,
-  type SetupView,
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
+import { platformSteps, setupCapabilities, setupRoutes, setupStepChanged } from "@open-workspace/core/setup";
+import type {
+  SetupState,
+  SetupStepDeclaration,
+  SetupStepState,
+  SetupStepView,
+  SetupView,
 } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";

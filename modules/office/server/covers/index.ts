@@ -1,34 +1,31 @@
-import {
-  COVER_CROP,
-  COVER_REVISION,
-  coverTargetFor,
-  coverUnits,
-  routes,
-  type CoverUnit,
-  type ModuleStatus,
-} from "@open-workspace/core/api";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { COVER_CROP, COVER_REVISION, coverTargetFor, coverUnits, routes } from "@open-workspace/core/api";
+import type { CoverUnit, ModuleStatus } from "@open-workspace/core/api";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contextFor, Picture, type Capability } from "@open-workspace/server-core/capabilities";
+import { contextFor, Picture } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import {
   callerOf,
   DOCUMENTS,
   EDITOR_SNAPSHOTS,
   FORM_COVER_PAGES,
   SITE_COVER_PAGES,
-  type Caller,
-  type CoverSource,
 } from "@open-workspace/server-core/documents";
+import type { Caller, CoverSource } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { WHOLE_FILE, type ServerModule } from "@open-workspace/server-core/module";
+import { WHOLE_FILE } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { RetryLater, TASKS } from "@open-workspace/server-core/tasks";
 import { WORKTREE_COVERS } from "../review/service.ts";
-import { texts, type Text } from "../texts.ts";
+import { texts } from "../texts.ts";
+import type { Text } from "../texts.ts";
 import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
 import { renderCoverFromSource } from "./source.ts";
-import { createCoverStore, type StoredCover } from "./store.ts";
+import { createCoverStore } from "./store.ts";
+import type { StoredCover } from "./store.ts";
 
 /** OWS worker queue name for distributed background cover rendering (N5, DS2). */
 export const COVERS_QUEUE = "covers";

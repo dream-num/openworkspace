@@ -1,7 +1,8 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
+import { openWorkspaceDatabase } from "@open-workspace/database/open";
+import type { DatabaseKind } from "@open-workspace/database/open";
 
 async function checkDatabase(
   databaseKind: DatabaseKind,

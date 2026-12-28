@@ -25,21 +25,25 @@ import {
   speakingCapabilities,
   speakRuleKey,
   agentRuleKeys,
-  type ActDecision,
-  type AgentRule,
-  type Autonomy,
-  type DelegationPolicyRuling,
-  type PolicyExplanation,
-  type RuleLevel,
+} from "@open-workspace/copilot-contracts";
+import type {
+  ActDecision,
+  AgentRule,
+  Autonomy,
+  DelegationPolicyRuling,
+  PolicyExplanation,
+  RuleLevel,
 } from "@open-workspace/copilot-contracts";
 import type { DelegationRole, ListedRuling } from "@open-workspace/core/agent-delegation";
 import type { ConfigLayer, ConfigValue, EffectiveSetting } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { AgentLimit, AgentPolicy } from "@open-workspace/server-core/agents";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { productLocalization, type LocalizationResolver } from "@open-workspace/server-core/localization";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import { copilotMessages } from "./run-messages.ts";
 
 /*

@@ -1,40 +1,42 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigValue } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigValue } from "@open-workspace/core/configuration";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { instantSchema, type Instant } from "@open-workspace/core/localization";
+import { instantSchema } from "@open-workspace/core/localization";
+import type { Instant } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { CONFIGURATION, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { REGION_POLICY, residencyActions, type ResidencyAction } from "@open-workspace/server-core/region";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { REGION_POLICY, residencyActions } from "@open-workspace/server-core/region";
+import type { ResidencyAction } from "@open-workspace/server-core/region";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
-import {
-  createComplianceReporter,
-  resolveDepartmentRegionViews,
-  type ComplianceReport,
-  type DepartmentRegionView,
-} from "./compliance.ts";
-import { findingMessage, regionMessages, type RegionTranslator } from "./localization.ts";
-import { assignmentChanged, createMoves, migrationChanged, oldCopiesKey, type Moves } from "./moves.ts";
+import { createComplianceReporter, resolveDepartmentRegionViews } from "./compliance.ts";
+import type { ComplianceReport, DepartmentRegionView } from "./compliance.ts";
+import { findingMessage, regionMessages } from "./localization.ts";
+import type { RegionTranslator } from "./localization.ts";
+import { assignmentChanged, createMoves, migrationChanged, oldCopiesKey } from "./moves.ts";
+import type { Moves } from "./moves.ts";
 import { createOperations } from "./operations.ts";
-import { createResidency, HOST_ENTRY, policyKeys, REGION_ID, RESIDENCY_CHECK, type Residency } from "./policy.ts";
-import {
-  migrationEnded,
-  migrationStates,
-  REGION_REPOSITORY,
-  type MigrationRecord,
-  type RegionRecord,
-  type RegionRepository,
-} from "./repository.ts";
+import { createResidency, HOST_ENTRY, policyKeys, REGION_ID, RESIDENCY_CHECK } from "./policy.ts";
+import type { Residency } from "./policy.ts";
+import { migrationEnded, migrationStates, REGION_REPOSITORY } from "./repository.ts";
+import type { MigrationRecord, RegionRecord, RegionRepository } from "./repository.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { REGION_TRANSPORT } from "./transport.ts";
 

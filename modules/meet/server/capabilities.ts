@@ -11,25 +11,18 @@ import {
 } from "@open-workspace/core/call-after-meeting";
 import { attendeeAgentViewSchema } from "@open-workspace/core/call-agent";
 import { recordingQualities } from "@open-workspace/core/call-artifacts";
-import {
-  attendanceChange,
-  attendanceReport,
-  attendanceSelection,
-  type AttendanceChange,
-  type AttendanceSelection,
-} from "@open-workspace/core/call-attendance";
+import { attendanceChange, attendanceReport, attendanceSelection } from "@open-workspace/core/call-attendance";
+import type { AttendanceChange, AttendanceSelection } from "@open-workspace/core/call-attendance";
 import type { JoinCall } from "@open-workspace/core/call-invitations";
 import {
   appearanceTouchUpLevels,
   guestLinkModes,
   hostDelegateRoles,
-  type GuestLinkMode,
   meetExternalInviteSchema,
   meetUserPreferencesSchema,
   meetingAutoCaptureSchema,
-  type HostDelegateRole,
-  type MeetUserPreferences,
 } from "@open-workspace/core/call-management";
+import type { GuestLinkMode, HostDelegateRole, MeetUserPreferences } from "@open-workspace/core/call-management";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

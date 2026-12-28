@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, setAccountLanguage, visit } from "./support/accounts";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { openAccountSettings } from "./support/workspace";

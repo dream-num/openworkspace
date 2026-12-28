@@ -31,12 +31,14 @@ import {
   voiceUtteranceRow,
   voiceUtteranceUpdate,
   voiceUtteranceValues,
-  type CaptionPreferenceRow,
-  type CaptionReaderRow,
-  type CaptionRow,
-  type CaptionTranslationRow,
-  type ListeningRow,
-  type VoiceUtteranceRow,
+} from "../schema/rtc-hearing.ts";
+import type {
+  CaptionPreferenceRow,
+  CaptionReaderRow,
+  CaptionRow,
+  CaptionTranslationRow,
+  ListeningRow,
+  VoiceUtteranceRow,
 } from "../schema/rtc-hearing.ts";
 import {
   callColumns,
@@ -65,12 +67,6 @@ import {
   mediaObjectRow,
   mediaObjectUpdate,
   mediaObjectValues,
-  type BindingRow,
-  type CallRow,
-  type EndpointRow,
-  type InvitationRow,
-  type MediaObjectRow,
-  type ParticipantRow,
   callAgentColumns,
   callAgentRow,
   callAgentUpdate,
@@ -79,10 +75,19 @@ import {
   voiceSessionRow,
   voiceSessionUpdate,
   voiceSessionValues,
-  type CallAgentRow,
-  type VoiceSessionRow,
 } from "../schema/rtc.ts";
-import { repositoryOf, withTransactionReads, type PostgresDatabase, type Queryable } from "./database.ts";
+import type {
+  BindingRow,
+  CallRow,
+  EndpointRow,
+  InvitationRow,
+  MediaObjectRow,
+  ParticipantRow,
+  CallAgentRow,
+  VoiceSessionRow,
+} from "../schema/rtc.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 const marks = (count: number, from = 1) => Array.from({ length: count }, (_, index) => `$${index + from}`).join(", ");
 

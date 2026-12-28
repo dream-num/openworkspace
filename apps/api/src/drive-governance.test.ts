@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { after, before, test, type TestContext } from "node:test";
-import {
-  accountProfileSettings,
-  accountRoutes,
-  type AvatarView,
-  type ProfileView,
-} from "@open-workspace/core/accounts";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountProfileSettings, accountRoutes } from "@open-workspace/core/accounts";
+import type { AvatarView, ProfileView } from "@open-workspace/core/accounts";
 import type { FileLabelSummary, LabelDefinition } from "@open-workspace/core/document-management";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { DirectoryCard } from "@open-workspace/core/people";
@@ -17,13 +14,13 @@ import {
   teamDriveGovernanceEvents,
   teamDriveGovernanceOperations,
   teamDriveOperations,
-  type DrivePublishSubmission,
-  type TeamDrive,
-  type TeamDriveGovernance,
 } from "@open-workspace/core/team-drives";
+import type { DrivePublishSubmission, TeamDrive, TeamDriveGovernance } from "@open-workspace/core/team-drives";
 import { trustedDomainCapabilities, trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, PAGE, suiteDirectories, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer, PAGE, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Full-stack server integration suite for Shared Drive Governance, N-Approver Quorums, Cross-Organization Access,

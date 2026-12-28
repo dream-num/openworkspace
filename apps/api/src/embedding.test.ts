@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { embedRoutes, type EmbedRequest } from "@open-workspace/core/embedding";
+import { embedRoutes } from "@open-workspace/core/embedding";
+import type { EmbedRequest } from "@open-workspace/core/embedding";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { moveToPostgres } from "@open-workspace/database/tools/move";
 import { fingerprintOf } from "@open-workspace/server-core/idempotency";
 import { compose, installed } from "./server.ts";
-import { accountsServer, bearer, type Headers } from "./testing.ts";
+import { accountsServer, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const audience = "https://portal.example";
 for (const kind of ["sqlite", "postgres"] as const) {

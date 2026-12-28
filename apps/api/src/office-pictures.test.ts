@@ -7,26 +7,32 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
-import { after, test, type TestContext } from "node:test";
+import { after, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { routes } from "@open-workspace/core/api";
-import { filePartOperations, type FilePart } from "@open-workspace/core/file-parts";
+import { filePartOperations } from "@open-workspace/core/file-parts";
+import type { FilePart } from "@open-workspace/core/file-parts";
 import type { FileView } from "@open-workspace/core/files";
 import type { DocumentWorktree } from "@open-workspace/core/office-review";
 import type { PersonalStorageSummary } from "@open-workspace/core/storage-quota";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { PARTS_IN_USE, type PartsInUseReaders } from "@open-workspace/server-core/documents";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { PARTS_IN_USE } from "@open-workspace/server-core/documents";
+import type { PartsInUseReaders } from "@open-workspace/server-core/documents";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { LocalFileBlobStore } from "@univerjs-pro/collaboration-file-blob-local";
 import { FileSource, UniverFileService } from "@univerjs-pro/collaboration-file-service";
 import { importBuffer, importBufferToSnapshot } from "@univerjs-pro/exchange-node";
-import { UniverInstanceType, type IDocumentData } from "@univerjs/core";
+import { UniverInstanceType } from "@univerjs/core";
+import type { IDocumentData } from "@univerjs/core";
 import { UniverType } from "@univerjs/protocol";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Office's pictures as parts of their document's Drive file (OD2, step 3; decision 0093), through the composed server
@@ -316,7 +322,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const saved = await content<IDocumentData>(doc.id, ada, (snapshot) =>
       Boolean(snapshot.drawings?.[tooled.drawingId]),
     );
-    assert.equal((saved.drawings?.[tooled.drawingId] as unknown as { source: string }).source, sha256(RED));
+    assert.equal((saved.drawings?.[tooled.drawingId] as unknown as { source: string })?.source, sha256(RED));
 
     // OD2-AT-12. A copy owns copies of the parts, under the same names, read under the copy's own access.
     const copy = (await ok("drive.file.copy", { id: doc.id }, ada)) as FileView;
@@ -345,7 +351,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
   test(`OD2-AT-14 on ${where}: an imported file's pictures become parts of the new document, and a conversion's files are no parts`, async (context) => {
     const server = await on(context, engine, await stores(engine));
-    const { ok, upload, picture, parts, person, content, exported, address } = server;
+    const { upload, picture, parts, person, content, exported, address } = server;
     const ada = await person("ada", "member");
 
     // The page converts a Word file through the SDK's exchange: the file and the result are the SDK's, swept after two hours.

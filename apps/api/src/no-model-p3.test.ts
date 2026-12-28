@@ -4,16 +4,21 @@ import { setTimeout as wait } from "node:timers/promises";
 import { deflateSync } from "node:zlib";
 import { flowDslVersion } from "@open-workspace/automation-server/flows";
 import { crc32 } from "@open-workspace/core/ai-disclosure";
-import { aiopsCapabilities, type IncidentDiagnosisResult, type PatrolRun } from "@open-workspace/core/aiops";
-import { routes, type Session } from "@open-workspace/core/api";
+import { aiopsCapabilities } from "@open-workspace/core/aiops";
+import type { IncidentDiagnosisResult, PatrolRun } from "@open-workspace/core/aiops";
+import { routes } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
 import type { AttentionItemView } from "@open-workspace/core/attention";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { BitemporalFact, FactsListResult } from "@open-workspace/core/knowledge";
-import { pendingChangeCapabilities as pcIds, type PendingChangeView } from "@open-workspace/core/pending-changes";
+import { pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
 import { MINIMUM_GROUP_SIZE_SETTING_KEY } from "@open-workspace/core/privacy";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { embedAiProvenance } from "@open-workspace/server-core/ai-disclosure";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP70 — Addition to Second Supplement, Part P: P.3 Without a model (dual-DB SQLite + PostgreSQL, HTTP & MCP).

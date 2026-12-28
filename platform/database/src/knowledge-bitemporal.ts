@@ -9,19 +9,11 @@ import type {
   StoredKnowledgeConflict,
   StoredPassageVersion,
 } from "@open-workspace/knowledge-server/repository";
-import { entityFilters, type Engine } from "./knowledge-graph.ts";
+import { entityFilters } from "./knowledge-graph.ts";
+import type { Engine } from "./knowledge-graph.ts";
 import { documentHead, historicalPassages, purgedWindows } from "./knowledge-versions.ts";
-import {
-  currentPassage,
-  personKey,
-  postgresWordsQuery,
-  resourceJoin,
-  resourceKey,
-  tick,
-  type Argument,
-  type IndexSql,
-  type Row,
-} from "./knowledge.ts";
+import { currentPassage, personKey, postgresWordsQuery, resourceJoin, resourceKey, tick } from "./knowledge.ts";
+import type { Argument, IndexSql, Row } from "./knowledge.ts";
 
 /*
  * Bitemporal knowledge persistence shared by SQLite and PostgreSQL (BP68; U.1, U.3, U.5, U.6, U.7).

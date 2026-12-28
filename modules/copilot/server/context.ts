@@ -3,15 +3,11 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import {
-  CONTEXT_MAX_BYTES,
-  CONTEXT_PROTOCOL,
-  FILE_RESOURCE,
-  GENERAL_CONTEXT,
-  type ContextEnvelope,
-} from "@open-workspace/core/surface";
+import { CONTEXT_MAX_BYTES, CONTEXT_PROTOCOL, FILE_RESOURCE, GENERAL_CONTEXT } from "@open-workspace/core/surface";
+import type { ContextEnvelope } from "@open-workspace/core/surface";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 
 /*
  * The page's description of what a person has open, checked (COP-02, COP-04). Who is asking comes from the session;

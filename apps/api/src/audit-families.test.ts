@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type {
@@ -16,7 +17,8 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP0 Business Plus parity qualification: verifies that every qualified audit event family

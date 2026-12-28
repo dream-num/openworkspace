@@ -2,25 +2,25 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  importAddressPattern,
-  importImapProvider,
-  importOwnerPattern,
-  type MailImportView,
-  type ImportImapProvider,
-  type ImportSourceServer,
-  type PersonalMailImport,
-  type PrivateImportGrant,
-  type PrivateImportLogin,
+import { importAddressPattern, importImapProvider, importOwnerPattern } from "@open-workspace/core/mail-import";
+import type {
+  MailImportView,
+  ImportImapProvider,
+  ImportSourceServer,
+  PersonalMailImport,
+  PrivateImportGrant,
+  PrivateImportLogin,
 } from "@open-workspace/core/mail-import";
 import { administers } from "@open-workspace/core/organization";
 import { isSelfHostedProvider } from "@open-workspace/mail-contracts";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { MailAccounts } from "./accounts.ts";
-import { ImportGrantRefused, type MailImportWorker } from "./import-worker.ts";
+import { ImportGrantRefused } from "./import-worker.ts";
+import type { MailImportWorker } from "./import-worker.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type { MailImportRecord, MailRepository } from "./repository.ts";

@@ -10,11 +10,10 @@ import {
   promptInjectionFlagFromRow,
   promptInjectionFlagValues,
   reviewReferenceColumns,
-  type DirectSecretaryEditRow,
-  type PendingChangeRow,
-  type PromptInjectionFlagRow,
 } from "../schema/pending-changes.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { DirectSecretaryEditRow, PendingChangeRow, PromptInjectionFlagRow } from "../schema/pending-changes.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRepository {
   const sql = (text: string) => database.prepare(text);

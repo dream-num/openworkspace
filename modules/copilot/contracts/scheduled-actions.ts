@@ -1,15 +1,7 @@
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  dstPolicySchema,
-  instantSchema,
-  localDateTimeSchema,
-  timeZoneSchema,
-  type DstPolicy,
-  type Instant,
-  type LocalDateTime,
-  type TimeZoneId,
-} from "@open-workspace/core/localization";
+import { dstPolicySchema, instantSchema, localDateTimeSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { DstPolicy, Instant, LocalDateTime, TimeZoneId } from "@open-workspace/core/localization";
 
 /** Metadata key inside a FlowDocument marking a personal scheduled assistant action (FLW-BP-002). */
 export const SCHEDULED_ACTION_METADATA = "scheduledAction";

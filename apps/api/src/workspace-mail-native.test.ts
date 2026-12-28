@@ -3,13 +3,15 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { MailSenderView } from "@open-workspace/core/notification";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { nativeClient } from "@open-workspace/mail-server";
 import { recipientInbox } from "./testing-mail-inbox.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The workspace's own mail through the organization's native mail server (E1 offering its instance to K3's OUTBOUND_MAIL),

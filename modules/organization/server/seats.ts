@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
@@ -14,9 +15,8 @@ import {
   seatSettingKeys,
   seatStatusOf,
   seatStatuses,
-  type SeatEnforcement,
-  type SeatOverview,
 } from "@open-workspace/core/directory-admin";
+import type { SeatEnforcement, SeatOverview } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers, consumesSeat } from "@open-workspace/core/organization";
 import type { Capability } from "@open-workspace/server-core/capabilities";

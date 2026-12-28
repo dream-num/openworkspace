@@ -4,25 +4,24 @@ import {
   FLOW_SCHEDULE_METADATA,
   flowDslVersion,
   flowFunctionName,
-  type FlowDocument,
-  type FlowFinding,
-  type FlowTask,
-  type FlowTasks,
 } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowFinding, FlowTask, FlowTasks } from "@open-workspace/automation-contracts";
 import {
   aiSteps,
   aiUses,
   draftOperations,
   flowPlanSchema,
   suggestionResult,
-  type StepSuggestion,
-  type StepSuggestionRequest,
-  type FlowDiscover,
-  type FlowDraft,
-  type FlowPlan,
-  type FlowPlanPath,
-  type FlowPlanStep,
-  type FlowTemplate,
+} from "@open-workspace/automation-contracts/ai";
+import type {
+  StepSuggestion,
+  StepSuggestionRequest,
+  FlowDiscover,
+  FlowDraft,
+  FlowPlan,
+  FlowPlanPath,
+  FlowPlanStep,
+  FlowTemplate,
 } from "@open-workspace/automation-contracts/ai";
 import { withCalendarOffset } from "@open-workspace/automation-contracts/calendar";
 import { DATA_SYNC_STEP } from "@open-workspace/automation-contracts/data-sync";
@@ -30,16 +29,13 @@ import { isExpression, valueOf } from "@open-workspace/automation-contracts/expr
 import { isSheetRangeEvent, withSheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
 import { exportAs, uniqueName } from "@open-workspace/automation-contracts/tree";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
-import {
-  selectCapabilityActs,
-  type Availability,
-  type CapabilityDefinition,
-  type CatalogEntry,
-} from "@open-workspace/core/capability";
+import { selectCapabilityActs } from "@open-workspace/core/capability";
+import type { Availability, CapabilityDefinition, CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { knowledgeGraphCapabilities, type GraphContext } from "@open-workspace/core/knowledge";
+import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
+import type { GraphContext } from "@open-workspace/core/knowledge";
 import { chatFlowSend } from "@open-workspace/core/recipient";
 import { TRACE_REFS_DRIVERS_EVENTS } from "@open-workspace/core/trace-propagation";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -49,7 +45,8 @@ import { addressedGoalPlan } from "./addressed-goals.ts";
 import { businessIntent, compileBusinessScope } from "./business-constraints.ts";
 import { bindDraft, conditionText, dayInputs } from "./draft-bindings.ts";
 import { clarify } from "./draft-clarification.ts";
-import { rankGraph, rankBusinessContext, type Proactive } from "./draft-context.ts";
+import { rankGraph, rankBusinessContext } from "./draft-context.ts";
+import type { Proactive } from "./draft-context.ts";
 import { compileReferences, expressionInstructions } from "./draft-expressions.ts";
 import { historicalRead } from "./draft-history.ts";
 import { allowedByIntent, draftFunctionLimit, draftIntent } from "./draft-intent.ts";
@@ -201,7 +198,9 @@ export function buildPlan(
         tasks.push({
           [name]: {
             do: [
+              // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
               { [condition]: { switch: [{ [yes]: { when: wrap(step.when), then: yes } }, { [no]: { then: no } }] } },
+              // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
               { [yes]: { do: taken1.steps, then: "exit", metadata: { label: taken1.label } } as FlowTask },
               { [no]: { do: taken2.steps, metadata: { label: taken2.label } } as FlowTask },
             ],

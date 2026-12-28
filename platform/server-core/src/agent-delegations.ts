@@ -6,15 +6,17 @@ import {
   delegationRules,
   offerProblems,
   roleActRuling,
-  type AgentDelegation,
-  type AppointmentBinding,
-  type DelegatedAct,
-  type DelegationEnd,
-  type DelegationLists,
-  type DelegationPlace,
-  type DelegationPlaceType,
-  type DelegationRole,
-  type ListedRuling,
+} from "@open-workspace/core/agent-delegation";
+import type {
+  AgentDelegation,
+  AppointmentBinding,
+  DelegatedAct,
+  DelegationEnd,
+  DelegationLists,
+  DelegationPlace,
+  DelegationPlaceType,
+  DelegationRole,
+  ListedRuling,
 } from "@open-workspace/core/agent-delegation";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";

@@ -2,7 +2,8 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import { taskStates, type TaskView } from "@open-workspace/core/task";
+import { taskStates } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import { agentCall } from "../agents.ts";
 import type { Placement, ResourceResolver } from "../authorization.ts";
 import type { Capability } from "../capabilities.ts";

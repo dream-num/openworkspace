@@ -7,10 +7,12 @@ import {
   GOAL_ADVISOR_FINDING_KINDS,
   GOAL_ADVISOR_SEVERITIES,
   GOAL_ADVISOR_STATUSES,
-  type GoalAdvisorFinding,
-  type GoalAdvisorFindingKind,
-  type GoalAdvisorSeverity,
-  type GoalAdvisorStatus,
+} from "@open-workspace/core/projects";
+import type {
+  GoalAdvisorFinding,
+  GoalAdvisorFindingKind,
+  GoalAdvisorSeverity,
+  GoalAdvisorStatus,
 } from "@open-workspace/core/projects";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -22,11 +24,8 @@ import type { PoliciesService } from "./policy-service.ts";
 import { createActionSuggestions, createProgressDraft } from "./project-actions.ts";
 import { createDiscussionDigest } from "./project-digest.ts";
 import { PROJECT_BRIEF_USE } from "./project-model.ts";
-import {
-  materializeGoalFinding,
-  type ProjectsRepository,
-  type StoredGoalAdvisorFinding,
-} from "./project-repository.ts";
+import { materializeGoalFinding } from "./project-repository.ts";
+import type { ProjectsRepository, StoredGoalAdvisorFinding } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
 
 const messages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));

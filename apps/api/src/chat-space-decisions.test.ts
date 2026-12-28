@@ -8,7 +8,8 @@ import { WORKTREES_OFFERED } from "@open-workspace/core/office-review";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * A space's decision log through the server's ways in (CA5; requirements-agent-host, AGH-243, AGH-227; HAT-91), over
@@ -139,12 +140,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
             channel: "http",
             requestId: "set-free",
           };
-          await fixture
-            .delegations()
-            .update(appointer, delegation.id, delegation.revision, {
-              free: [...delegation.free, "chat.agent.decision"],
-              ask: delegation.ask.filter((each) => each !== "chat.agent.decision"),
-            });
+          await fixture.delegations().update(appointer, delegation.id, delegation.revision, {
+            free: [...delegation.free, "chat.agent.decision"],
+            ask: delegation.ask.filter((each) => each !== "chat.agent.decision"),
+          });
           const decide = async (question: string, decision: string, who: Headers) => {
             const root = await ok<Message>("chat.message.send", { conversation, text: question }, grace);
             await ok("chat.message.send", { conversation, thread: root.id, text: decision }, who);

@@ -1,5 +1,6 @@
 import type { ChatPolicyView, ConversationView } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
 
 const DEFAULT_EPHEMERAL_POLICY = {

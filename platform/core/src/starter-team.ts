@@ -1,6 +1,7 @@
 import { memberPicture, memberPortraitIds } from "./member-portraits.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
-import { starterLanguage, type StarterPackLanguage } from "./starter-pack-text.ts";
+import { starterLanguage } from "./starter-pack-text.ts";
+import type { StarterPackLanguage } from "./starter-pack-text.ts";
 import type { StarterPackDefinition, StarterPackId } from "./starter-packs.ts";
 import { starterTeams, teamMessages } from "./starter-team-catalog.ts";
 

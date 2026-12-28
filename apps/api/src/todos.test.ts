@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * To-dos (L2; CAL-001 to CAL-007, CAL-020 to CAL-032), through HTTP and MCP against the composed server on both
@@ -654,7 +656,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
   });
 
   test(`${engine}: starring and unstarring personal tasks works over HTTP and MCP with filters, events, and owner isolation`, async (t) => {
-    const { app, grace, ada, hedy, http, mcp, items, published } = await start(t);
+    const { app, ada, hedy, http, mcp, items, published } = await start(t);
     const secondList = await http<{ id: string }>("todos.list.create", { title: "Projects" });
     const plain = await http("todos.item.create", { title: "Review Q4 numbers" });
     const initiallyStarred = await mcp("todos.item.create", {

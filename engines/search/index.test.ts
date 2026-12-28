@@ -4,8 +4,10 @@ import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test as nodeTest, type TestContext } from "node:test";
-import { createChatSearchIndex, createSearchEngine, isSearchCorruption, type SearchDocument } from "./index.ts";
+import { test as nodeTest } from "node:test";
+import type { TestContext } from "node:test";
+import { createChatSearchIndex, createSearchEngine, isSearchCorruption } from "./index.ts";
+import type { SearchDocument } from "./index.ts";
 
 // A cached or installed binding must never hide a broken build in the native matrix.
 const required = process.env.WORKSPACE_TEST_REQUIRE_SEARCH === "1";

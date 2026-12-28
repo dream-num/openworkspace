@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
-import { CALL_AGENT_BOUNDS, type CallAgentStage } from "@open-workspace/core/call-agent";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
+import type { CallAgentStage } from "@open-workspace/core/call-agent";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type {
@@ -13,11 +15,11 @@ import type {
   CallVoiceSessions,
 } from "@open-workspace/server-core/call-agents";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  keptConnectionAborts,
-  type KeptConnectionEnd,
-  type KeptConnections,
-  type KeptConnectionSource,
+import { keptConnectionAborts } from "@open-workspace/server-core/kept-connections";
+import type {
+  KeptConnectionEnd,
+  KeptConnections,
+  KeptConnectionSource,
 } from "@open-workspace/server-core/kept-connections";
 import type { RtcCallAgents } from "./agent.ts";
 import { putTimedEndpoint } from "./attendance.ts";
@@ -117,7 +119,7 @@ export function createVoiceSessions({
     (event: { call: string; utterance: string; stage: CallAgentStage; ms: number }) => void
   >();
   const emitStage = (event: { call: string; utterance: string; stage: CallAgentStage; ms: number }) => {
-    for (const listener of [...stageListeners]) listener(event);
+    for (const listener of Array.from(stageListeners)) listener(event);
   };
   const open = async (store: RtcRepository, workspace: string, call: string) =>
     (await store.callAgents(workspace, call)).filter((agent) => agent.leftAt === undefined);

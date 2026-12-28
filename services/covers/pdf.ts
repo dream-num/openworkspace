@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 // First-page PDF cover renderer (DS2): renders page 1 of a PDF onto a canvas inside the resolved headless browser
 // (`chrome-headless-shell`, Chromium, Chrome or Edge) using pdfjs-dist, offline with full CMap and standard font
 // support. Works identically in `chrome-headless-shell`, which lacks Chrome's built-in PDF viewer extension.
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
 import { dirname, extname, resolve, sep } from "node:path";
@@ -140,7 +141,7 @@ export function createPdfCoverRenderer(getBrowser: () => Promise<Browser>) {
       ?.then(async ({ server, page }) => {
         await page.close().catch(() => {});
         server.closeAllConnections?.();
-        await new Promise<void>((done) => server.close(() => done()));
+        await new Promise<void>((closed) => server.close(() => closed()));
       })
       .catch(() => {});
   }

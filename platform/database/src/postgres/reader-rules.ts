@@ -1,5 +1,6 @@
 import type { AccessRepository } from "@open-workspace/authorization-server/repository";
-import { grantRow, settingRow, type GrantDbRow, type SettingDbRow } from "../schema/access.ts";
+import { grantRow, settingRow } from "../schema/access.ts";
+import type { GrantDbRow, SettingDbRow } from "../schema/access.ts";
 import { authorizationRevisions } from "./authorization-revisions.ts";
 import { primaryBatch } from "./credential-reads.ts";
 import type { Queryable } from "./database.ts";

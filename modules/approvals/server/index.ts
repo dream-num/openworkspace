@@ -1,10 +1,5 @@
 import {
-  type ApprovalCover,
   approvalCategoryIcons,
-  type ApprovalCategoryEdit,
-  type ApprovalLimitChange,
-  type ApprovalLimitSample,
-  type ApprovalReportFilter,
   APPROVAL_DELEGATE_RESOURCE,
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
@@ -14,12 +9,15 @@ import {
   approvalsEvents,
   approvalTemplateStatuses,
 } from "@open-workspace/core/approvals";
-import {
-  administrationLeftOut,
-  type Availability,
-  type CapabilityDefinition,
-  type JsonSchema,
-} from "@open-workspace/core/capability";
+import type {
+  ApprovalCover,
+  ApprovalCategoryEdit,
+  ApprovalLimitChange,
+  ApprovalLimitSample,
+  ApprovalReportFilter,
+} from "@open-workspace/core/approvals";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { ORGANIZATION_ROLE_RESOURCE, approvalLimitSchema } from "@open-workspace/core/org-roles";
@@ -37,14 +35,16 @@ import {
   CALENDAR_OOO_PORT,
 } from "@open-workspace/server-core/approvals";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { LEARNING_CAPTURE } from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { APPROVAL_BASE_RECORD_LOCKS } from "@open-workspace/server-core/office-tables";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
@@ -53,6 +53,7 @@ import { RETENTION_PORT } from "@open-workspace/server-core/retention";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { chainContract, designRules, planExample } from "./design.ts";
 import featuresTranslations from "./features.translations.ts";
+import type { ReportChange } from "./management.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { editSchema } from "./proposals.ts";
@@ -690,7 +691,7 @@ export const approvals: ServerModule = {
         },
         (input, context) => service.management.report(context, input),
       ),
-      cap<import("./management.ts").ReportChange>(
+      cap<ReportChange>(
         {
           ...base,
           id: "approvals.report.save",

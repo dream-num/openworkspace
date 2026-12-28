@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { offerCapabilities, offerMailbox, saved, tool } from "./support/workspace";
 
 async function box(control: Locator) {

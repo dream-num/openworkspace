@@ -1,4 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
 import { shareTestTab } from "./support/meet-capture";
 import { offerCapabilities } from "./support/workspace";

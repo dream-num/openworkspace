@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
 import { copilotScenario } from "./copilot-testing.ts";
-import { accountsServer, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Where files uploaded to Copilot go (decision 0093, point 6): `Copilot/<conversation>` in the

@@ -6,39 +6,42 @@ import {
   callAllows,
   callOver,
   kindOfSource,
-  type CallAction,
-  type JoinAnswer,
-  type ListeningState,
-  type MediaObjectBinding,
-  type ProducerView,
-  type TrackSource,
 } from "@open-workspace/core/call";
-import { CALL_AGENT_BOUNDS, type AgentBlock, type AgentState } from "@open-workspace/core/call-agent";
-import {
-  CALL_CODECS,
-  SIGNALING_ROUTE,
-  supportedCodecs,
-  type ConsumerDescription,
-  type OwnMedia,
-  type SignalingChange,
-  type SignalingError,
-  type SignalingRefusal,
-  type SignalingSnapshot,
-  type TransportDescription,
+import type {
+  CallAction,
+  JoinAnswer,
+  ListeningState,
+  MediaObjectBinding,
+  ProducerView,
+  TrackSource,
+} from "@open-workspace/core/call";
+import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
+import type { AgentBlock, AgentState } from "@open-workspace/core/call-agent";
+import { CALL_CODECS, SIGNALING_ROUTE, supportedCodecs } from "@open-workspace/core/call-signaling";
+import type {
+  ConsumerDescription,
+  OwnMedia,
+  SignalingChange,
+  SignalingError,
+  SignalingRefusal,
+  SignalingSnapshot,
+  TransportDescription,
 } from "@open-workspace/core/call-signaling";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
-import {
-  MEDIA_RPC,
-  type MediaConsumer,
-  type MediaExitTarget,
-  type MediaLease,
-  type MediaDtlsParameters,
-  type MediaEvent,
-  type MediaRtpCapabilities,
-  type MediaRtpParameters,
-  type MediaSrtpParameters,
-  type MediaTransport,
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import { MEDIA_RPC } from "@open-workspace/core/media-service";
+import type {
+  MediaConsumer,
+  MediaExitTarget,
+  MediaLease,
+  MediaDtlsParameters,
+  MediaEvent,
+  MediaRtpCapabilities,
+  MediaRtpParameters,
+  MediaSrtpParameters,
+  MediaTransport,
 } from "@open-workspace/core/media-service";
 import type { CallExits } from "@open-workspace/server-core/call-exits";
 import type { CallMembership, RtcPermissions } from "@open-workspace/server-core/call-permissions";
@@ -47,8 +50,10 @@ import type { Events } from "@open-workspace/server-core/events";
 import { putTimedEndpoint } from "./attendance.ts";
 import { callView, listeningViews } from "./call-service.ts";
 import { eventForOwner, pairOf } from "./media-cascade.ts";
-import { MediaServiceError, mediaServiceClient, type MediaServiceClient } from "./media-client.ts";
-import { boundClient, chooseMediaNode, unavailable, type MediaNodes } from "./media-cluster.ts";
+import { MediaServiceError, mediaServiceClient } from "./media-client.ts";
+import type { MediaServiceClient } from "./media-client.ts";
+import { boundClient, chooseMediaNode, unavailable } from "./media-cluster.ts";
+import type { MediaNodes } from "./media-cluster.ts";
 import { currentRelays } from "./relay-settings.ts";
 import type { EndpointRecord, MediaObjectRecord, RoomBindingRecord, RtcRepository } from "./repository.ts";
 import { iceServersFor } from "./turn.ts";
@@ -282,7 +287,7 @@ export function createCallMedia({
 }: CallMediaOptions) {
   const listeners = new Set<(workspace: string, call: string) => void>();
   const poke = (workspace: string, call: string) => {
-    for (const listener of [...listeners]) listener(workspace, call);
+    for (const listener of Array.from(listeners)) listener(workspace, call);
   };
   const placing = new Map<string, Promise<RoomBindingRecord | undefined>>();
   let cached: { key: string; client: MediaServiceClient } | undefined;
@@ -649,7 +654,7 @@ export function createCallMedia({
       // What hung on an object that could not be closed waits with it.
       for (let again = true; again;) {
         again = false;
-        for (const object of [...settled]) {
+        for (const object of Array.from(settled)) {
           const waits = closing.some(
             (other) => (other.id === object.transport || other.id === object.producer) && !settled.includes(other),
           );

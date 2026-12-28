@@ -5,10 +5,12 @@ import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 

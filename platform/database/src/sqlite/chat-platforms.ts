@@ -1,12 +1,6 @@
 import type { ChatPlatformRepository } from "@open-workspace/identity-server/chat-platform-repository";
-import {
-  addressRow,
-  linkRow,
-  linkStatements,
-  speakerKey,
-  type AddressRow,
-  type LinkRow,
-} from "../chat-platform-links.ts";
+import { addressRow, linkRow, linkStatements, speakerKey } from "../chat-platform-links.ts";
+import type { AddressRow, LinkRow } from "../chat-platform-links.ts";
 import {
   messagePairStatements,
   connectionRow,
@@ -20,11 +14,10 @@ import {
   setConnectionValues,
   signatureStatements,
   updateValues,
-  type ConnectionRow,
-  type DeliveryRow,
-  type InstallationRow,
 } from "../chat-platforms.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { ConnectionRow, DeliveryRow, InstallationRow } from "../chat-platforms.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteChatPlatforms(database: SqliteDatabase): ChatPlatformRepository {
   const list = database.prepare(

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { ActionFollowupView, MeetingMinutesPostView } from "@open-workspace/core/call-after-meeting";
 import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
-import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Instant } from "@open-workspace/core/localization";
 
@@ -28,15 +28,19 @@ interface AgentConversation {
 }
 import { createTimeService } from "@open-workspace/automation-server/flows";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * After the meeting (MA9; docs/requirements-agent-host.md: AGH-180 to AGH-183, HAT-61 to HAT-64,

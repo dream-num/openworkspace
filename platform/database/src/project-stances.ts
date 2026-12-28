@@ -7,9 +7,11 @@ import type {
   StoredDecisionStance,
   StoredDecisionStanceProposal,
 } from "@open-workspace/projects-server/stance-repository";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP90: Stances in One Action (Z.17 E.15, DEC-BP-115, DEC-BP-114; reserved migrations 730–731).

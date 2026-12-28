@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { fileRef, type WorkspaceFile } from "@open-workspace/core/files";
+import { fileRef } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { SourcePassage } from "@open-workspace/core/knowledge";
 import type { Authorization, SearchTokenResolver } from "@open-workspace/server-core/authorization";
 import type { CanonicalPassages } from "@open-workspace/server-core/knowledge";

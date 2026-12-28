@@ -1,14 +1,11 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import {
-  startingLists,
-  type AgentDelegation,
-  type DelegationLists,
-  type ListedRuling,
-} from "@open-workspace/core/agent-delegation";
+import { startingLists } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation, DelegationLists, ListedRuling } from "@open-workspace/core/agent-delegation";
 import { toolName } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import {
@@ -16,15 +13,18 @@ import {
   DELEGATION_POLICY,
   HOST_ACTS,
   withAppointment,
-  type DelegationPolicy,
 } from "@open-workspace/server-core/agent-delegations";
+import type { DelegationPolicy } from "@open-workspace/server-core/agent-delegations";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { REQUESTS } from "@open-workspace/server-core/requests";
 import { installed } from "./server.ts";
-import { accountsServer, almostNothing, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Delegation (AX1; AGH-001 to AGH-005; HAT-01 to HAT-03), on the port, with a stand-in place, through HTTP and MCP on

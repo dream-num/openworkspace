@@ -2,13 +2,12 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  definitionSubmission,
-  knowledgeMappingCapabilities,
-  type BusinessDefinition,
-  type DefinitionReview,
-  type DefinitionSubmission,
-  type OntologyMapping,
+import { definitionSubmission, knowledgeMappingCapabilities } from "@open-workspace/core/knowledge";
+import type {
+  BusinessDefinition,
+  DefinitionReview,
+  DefinitionSubmission,
+  OntologyMapping,
 } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
 import { APPLY_ON_APPROVAL } from "@open-workspace/core/request";

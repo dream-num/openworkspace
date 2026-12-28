@@ -2,24 +2,29 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import {
   INCOMING_WEBHOOK_ROUTE,
   INCOMING_WEBHOOK_STARTER_KEY,
   INCOMING_WEBHOOKS_ENABLED_SETTING,
   flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-  type IncomingWebhookListView,
-  type IncomingWebhookView,
-  type IncomingWebhookWithSecret,
+} from "@open-workspace/automation-server/flows";
+import type {
+  FlowDocument,
+  FlowRunView,
+  FlowView,
+  IncomingWebhookListView,
+  IncomingWebhookView,
+  IncomingWebhookWithSecret,
 } from "@open-workspace/automation-server/flows";
 import { SECRET_PREFIX } from "@open-workspace/core/subscription";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP52 Step C — Incoming-Webhook Flow Starter (2026-12-06 supplement section C.5, Issue #1201):

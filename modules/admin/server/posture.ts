@@ -3,13 +3,12 @@ import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import {
-  gradeForPostureScore,
-  securityPostureCapability,
-  type PostureCategory,
-  type PostureSeverity,
-  type SecurityPostureCheck,
-  type SecurityPostureReport,
+import { gradeForPostureScore, securityPostureCapability } from "@open-workspace/core/security-posture";
+import type {
+  PostureCategory,
+  PostureSeverity,
+  SecurityPostureCheck,
+  SecurityPostureReport,
 } from "@open-workspace/core/security-posture";
 import { sessionSettingKeys } from "@open-workspace/core/session-control";
 import { transportSettingKeys } from "@open-workspace/core/transport";

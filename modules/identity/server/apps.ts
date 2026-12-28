@@ -1,18 +1,13 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { isDeepStrictEqual } from "node:util";
-import {
-  routes,
-  TASK_REFERENCE_TOKEN_TYPE,
-  TASK_TOKEN_EXCHANGE,
-  type OAuthClientPolicyRules,
-  type Principal,
-  type Scope,
-  type User,
-} from "@open-workspace/core/api";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { routes, TASK_REFERENCE_TOKEN_TYPE, TASK_TOKEN_EXCHANGE } from "@open-workspace/core/api";
+import type { OAuthClientPolicyRules, Principal, Scope, User } from "@open-workspace/core/api";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { appAccessSettingKey, developerCapabilities, organizationGrantRevoked } from "@open-workspace/core/developer";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import {
@@ -20,9 +15,10 @@ import {
   isScopeWide,
   scopeWideDetail,
   validAuthorizationDetails,
-  type AuthorizationDetail,
 } from "@open-workspace/core/grant";
-import { administers, type WorkspaceRole, type WorkspaceSummary } from "@open-workspace/core/organization";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole, WorkspaceSummary } from "@open-workspace/core/organization";
 import type { ConsentRequestView } from "@open-workspace/core/service-account";
 import { OPENID_SCOPE, ssoClaims } from "@open-workspace/core/sign-in-service";
 import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
@@ -32,16 +28,13 @@ import { taskCredentialLifetime } from "@open-workspace/server-core/config";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { chosen, type Memberships } from "@open-workspace/server-core/memberships";
+import { chosen } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Mentionable } from "@open-workspace/server-core/mentionable";
 import type { AuthenticateTaskBearer, ReadMentionTask } from "@open-workspace/server-core/task-credentials";
 import { mentionGrantDetails } from "@open-workspace/server-core/task-credentials";
-import {
-  BoundedRateLimiter,
-  clientIpAddress,
-  parseTrustedProxies,
-  type TransportRequest,
-} from "@open-workspace/server-core/transport";
+import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-workspace/server-core/transport";
+import type { TransportRequest } from "@open-workspace/server-core/transport";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type {
   AppClient,
@@ -51,8 +44,8 @@ import type {
   AppsRepository,
   TerminalTrust,
   TokenHolder,
+  SsoAppEntry,
 } from "./apps-repository.ts";
-import type { SsoAppEntry } from "./apps-repository.ts";
 import { approvedItems, grantOffers, grantRevoked, recordGrants, revokeAppGrant } from "./grants.ts";
 import {
   signedInAfter,
@@ -61,11 +54,12 @@ import {
   signInScopes,
   signInService,
   SigningUnavailable,
-  type SignInParameters,
 } from "./openid.ts";
+import type { SignInParameters } from "./openid.ts";
 import type { AccountsRepository, SessionHolder } from "./repository.ts";
 import { basicCredentials, CredentialsError, serviceAccounts } from "./service-accounts.ts";
-import { sessionLifetimes, type AppFacts } from "./session-control.ts";
+import { sessionLifetimes } from "./session-control.ts";
+import type { AppFacts } from "./session-control.ts";
 import { taskConsent, taskConsentDigest } from "./task-consent.ts";
 import { taskTokens } from "./task-tokens.ts";
 import { answerTrust, chosenTrust, heldUntil, mayBeTrusted, trustLongest, trustOffer } from "./trust.ts";
@@ -831,6 +825,7 @@ export function appsServer(options: AppsOptions) {
     clientId: string;
     detail: Record<string, unknown>;
   }) {
+    const details = { clientId: entry.clientId, ...entry.detail };
     await options.audit
       ?.add({
         id: randomUUID(),
@@ -843,8 +838,12 @@ export function appsServer(options: AppsOptions) {
         requestId: entry.requestId,
         operation: {
           service: "identity",
-          resource: { workspace: entry.workspace, type: "identity.app", id: entry.clientId },
-          ...{ clientId: entry.clientId, ...entry.detail },
+          resource: {
+            workspace: entry.workspace,
+            type: "identity.app",
+            id: entry.clientId,
+          },
+          ...details,
         },
       })
       .catch(() => undefined);
@@ -1538,13 +1537,10 @@ export function appsServer(options: AppsOptions) {
             }
             if (error instanceof SigningUnavailable) {
               console.warn(`Signing an ID token is not possible: ${error.message}`);
-              return reply
-                .code(503)
-                .header("Cache-Control", "no-store")
-                .send({
-                  error: "temporarily_unavailable",
-                  error_description: "This workspace cannot sign ID tokens now.",
-                });
+              return reply.code(503).header("Cache-Control", "no-store").send({
+                error: "temporarily_unavailable",
+                error_description: "This workspace cannot sign ID tokens now.",
+              });
             }
             return send(reply, error);
           }

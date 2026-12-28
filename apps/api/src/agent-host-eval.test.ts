@@ -10,10 +10,8 @@ import {
   formatMarkdownReport,
   scoreMeeting,
   scoreSpace,
-  type EvalReport,
-  type MeetingRawMetrics,
-  type SpaceRawMetrics,
 } from "./agent-host-eval/scoring.ts";
+import type { EvalReport, MeetingRawMetrics, SpaceRawMetrics } from "./agent-host-eval/scoring.ts";
 
 /*
  * AX7: Evaluation of hosting and managing (docs/requirements-agent-host.md: AGH-040 to AGH-042,

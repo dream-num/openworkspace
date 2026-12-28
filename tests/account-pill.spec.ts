@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
 import { expectContrast } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";

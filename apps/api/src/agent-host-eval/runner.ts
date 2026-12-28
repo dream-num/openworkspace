@@ -2,17 +2,12 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
-import { runMeetingEval, type MeetingEvalFaults, type RealModelConfig } from "./meeting.ts";
-import {
-  EVAL_THRESHOLDS,
-  evaluateThresholds,
-  formatMarkdownReport,
-  type EvalDatabase,
-  type EvalMode,
-  type EvalReport,
-  type EvalThresholds,
-} from "./scoring.ts";
-import { runSpaceEval, type SpaceEvalFaults } from "./space.ts";
+import { runMeetingEval } from "./meeting.ts";
+import type { MeetingEvalFaults, RealModelConfig } from "./meeting.ts";
+import { EVAL_THRESHOLDS, evaluateThresholds, formatMarkdownReport } from "./scoring.ts";
+import type { EvalDatabase, EvalMode, EvalReport, EvalThresholds } from "./scoring.ts";
+import { runSpaceEval } from "./space.ts";
+import type { SpaceEvalFaults } from "./space.ts";
 
 /*
  * AX7 Unified Evaluation Runner (AGH-040 to AGH-042; HAT-20 to HAT-22).

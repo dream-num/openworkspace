@@ -1,11 +1,7 @@
-import { pageBudget, READ_CONTEXT, type ContextSources } from "@open-workspace/server-core/agent-access";
-import {
-  materialBudget,
-  requestCost,
-  textCost,
-  type Message,
-  type ToolDefinition,
-} from "@open-workspace/server-core/models";
+import { pageBudget, READ_CONTEXT } from "@open-workspace/server-core/agent-access";
+import type { ContextSources } from "@open-workspace/server-core/agent-access";
+import { materialBudget, requestCost, textCost } from "@open-workspace/server-core/models";
+import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 
 /** A single note or text edit can return a whole presentation. Keep only the native readback of that edit. */
 export function savedSlideChange(result: unknown, input: { change: string; slide: unknown; element?: string }) {

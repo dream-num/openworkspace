@@ -8,7 +8,8 @@ import { openPostgres } from "@open-workspace/database/postgres/database";
 import { workspaceMigrations } from "@open-workspace/database/schema";
 import { openDatabase } from "@open-workspace/database/sqlite/database";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { loadPostgresBaselineSql, openDrillServer, readBaselineSnapshot } from "./upgrade-drill-helpers.ts";
 
 /*

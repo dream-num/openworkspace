@@ -1,11 +1,10 @@
-import {
-  COVER_CROP,
-  coverServiceRoutes,
-  type FormCoverContent,
-  type CoverUnit,
-  type PrintableUnit,
-  type RenderedLayoutReview,
-  type ModuleStatus,
+import { COVER_CROP, coverServiceRoutes } from "@open-workspace/core/api";
+import type {
+  FormCoverContent,
+  CoverUnit,
+  PrintableUnit,
+  RenderedLayoutReview,
+  ModuleStatus,
 } from "@open-workspace/core/api";
 import { WorkspaceError } from "@open-workspace/core/errors";
 

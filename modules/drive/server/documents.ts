@@ -1,27 +1,22 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Action, FileCapabilities } from "@open-workspace/core/access";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  CatalogError,
-  contentRevision,
-  isTrashed,
-  planCreate,
-  planSave,
-  planUpdate,
-  type WorkspaceFile,
-} from "@open-workspace/core/files";
+import { CatalogError, contentRevision, isTrashed, planCreate, planSave, planUpdate } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { ContentUse } from "@open-workspace/core/protection";
 import type { AttachmentMetadata, Caller, Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { FileApprovalService } from "./approvals.ts";
-import { newBlobKey } from "./blobs.ts";
-import { blobOf } from "./blobs.ts";
-import { assertSharedDrivePlacementLimits, type SharedDriveLimits } from "./limits.ts";
+import { newBlobKey, blobOf } from "./blobs.ts";
+import { assertSharedDrivePlacementLimits } from "./limits.ts";
+import type { SharedDriveLimits } from "./limits.ts";
 import { stageParts } from "./parts.ts";
 import type { PutNewFile } from "./projects.ts";
 import type { FilesRepository, OwnedFile } from "./repository.ts";
-import { grantableOn, sendingOf, type CreateInTransaction } from "./sending.ts";
+import { grantableOn, sendingOf } from "./sending.ts";
+import type { CreateInTransaction } from "./sending.ts";
 
 /** Publishes what a change did, in its transaction (index.ts). */
 export type Announce = (

@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  platformIgnoreReasons,
-  platformSendFailures,
-  type ChatPlatformConnector,
-  type PlatformAnswer,
-  type PlatformCredentials,
-  type PlatformDelivery,
-  type PlatformKeyStep,
-  type PlatformRequest,
-  type PlatformResponse,
-  type PlatformSupport,
+import { platformIgnoreReasons, platformSendFailures } from "@open-workspace/core/chat-platform";
+import type {
+  ChatPlatformConnector,
+  PlatformAnswer,
+  PlatformCredentials,
+  PlatformDelivery,
+  PlatformKeyStep,
+  PlatformRequest,
+  PlatformResponse,
+  PlatformSupport,
 } from "@open-workspace/core/chat-platform";
 import { captureOutput } from "./output.ts";
 

@@ -1,6 +1,8 @@
 import type { ChatRepository } from "@open-workspace/chat-server/repository";
-import { chatStatements, type Steps } from "../schema/chat.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { chatStatements } from "../schema/chat.ts";
+import type { Steps } from "../schema/chat.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 /** Chat's repository on SQLite: the statements of schema/chat.ts, each query answered at once. */
 export function sqliteChat(database: SqliteDatabase): ChatRepository {

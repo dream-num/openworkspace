@@ -1,21 +1,12 @@
-import {
-  schedulingInput,
-  schedulingOutput,
-  type SchedulingAnswer,
-  type SchedulingInput,
-} from "@open-workspace/calendar-contracts/scheduling";
+import { schedulingInput, schedulingOutput } from "@open-workspace/calendar-contracts/scheduling";
+import type { SchedulingAnswer, SchedulingInput } from "@open-workspace/calendar-contracts/scheduling";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { PlainDate } from "@open-workspace/core/localization";
-import { dayStatus, type BusinessCalendarRules, type WorkingHours } from "@open-workspace/intl/business";
-import {
-  dateOf,
-  epochMilliseconds,
-  instant,
-  isInstant,
-  isPlainDate,
-  type ITimeService,
-} from "@open-workspace/intl/time";
+import { dayStatus } from "@open-workspace/intl/business";
+import type { BusinessCalendarRules, WorkingHours } from "@open-workspace/intl/business";
+import { dateOf, epochMilliseconds, instant, isInstant, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { CALENDAR, primaryId } from "./access.ts";

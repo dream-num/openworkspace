@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { test, expect, type Route } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Route } from "@playwright/test";
 import { configureSpeech, finishedRecording } from "../apps/api/src/transcription.testing.ts";
 import { passageAnchorHref } from "../platform/core/src/anchors.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";

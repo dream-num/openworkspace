@@ -13,8 +13,10 @@ import { announceEndings } from "../tasks/events.ts";
 import { memoryTasks } from "../tasks/memory.ts";
 import { createTasks } from "../tasks/queue.ts";
 import { memorySubscriptions } from "./repository.ts";
-import { createSubscriptions, retrySchedule, type SubscriptionOptions } from "./service.ts";
-import { verify, type Answer, type Outgoing } from "./webhooks.ts";
+import { createSubscriptions, retrySchedule } from "./service.ts";
+import type { SubscriptionOptions } from "./service.ts";
+import { verify } from "./webhooks.ts";
+import type { Answer, Outgoing } from "./webhooks.ts";
 
 /*
  * Outside subscriptions on the workspace's queues (X1): what is delivered to whom, signed how, tried again when, and

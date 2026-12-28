@@ -7,9 +7,12 @@ import {
 } from "@open-workspace/core/chat-platform-installations";
 import { chatTargetCapabilities as targets } from "@open-workspace/core/chat-platform-targets";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { installed } from "./modules.ts";
 import { graphMessage, rsc, rscLink, teamsGraphFixture } from "./testing-teams-channel.ts";

@@ -5,9 +5,10 @@ import {
   glossaryOf,
   glossaryValues,
   updateGlossary,
-  type GlossaryRow,
 } from "../schema/glossaries.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type { GlossaryRow } from "../schema/glossaries.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresGlossaries(database: PostgresDatabase): GlossaryRepository {
   return repositoryOf<GlossaryRepository>(

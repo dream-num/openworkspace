@@ -7,13 +7,14 @@ import {
   CHAT_LINK_PREVIEW_IMAGE_KEY,
   CHAT_LINK_PREVIEW_IMAGES,
   chatLinkPreviewImageUrl,
-  type OutsideLinkPreview,
 } from "@open-workspace/chat-contracts";
+import type { OutsideLinkPreview } from "@open-workspace/chat-contracts";
 export { CHAT_LINK_PREVIEW_IMAGE_KEY, CHAT_LINK_PREVIEW_IMAGES, chatLinkPreviewImageUrl, type OutsideLinkPreview };
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { token, type ServerContext } from "@open-workspace/server-core/module";
+import { token } from "@open-workspace/server-core/module";
+import type { ServerContext } from "@open-workspace/server-core/module";
 import { scanOutsideContent } from "@open-workspace/server-core/prompt-injection";
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
@@ -128,7 +129,7 @@ function isDisallowedHostname(host: string): boolean {
 /** Parses and validates a candidate outside URL: strictly `https:`, no credentials, public host, not this workspace's own origin. */
 export function parseOutsideHttpsUrl(rawUrl: string, publicUrl?: string): URL | undefined {
   const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed.length > 2048 || /[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (!trimmed || trimmed.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) return undefined;
   let parsed: URL;
   try {
     parsed = new URL(trimmed);

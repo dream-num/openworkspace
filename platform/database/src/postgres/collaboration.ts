@@ -10,8 +10,10 @@ import { PostgresHistoryDatabaseAdapter } from "@univerjs-pro/collaboration-hist
 import { PostgresWorktreeDatabaseAdapter } from "@univerjs-pro/collaboration-worktree-database-postgres";
 import pg from "pg";
 import { commentLayout } from "../comment-schema.ts";
-import { univerFileBlobs, univerPrefix, type CollaborationObjects } from "../objects.ts";
-import { checklistPool, type PostgresDatabase } from "./database.ts";
+import { univerFileBlobs, univerPrefix } from "../objects.ts";
+import type { CollaborationObjects } from "../objects.ts";
+import { checklistPool } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 /**
  * The Univer Server SDK's storage in the workspace's PostgreSQL: the SDK's adapters on the same pool, with their

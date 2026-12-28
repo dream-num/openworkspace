@@ -2,25 +2,26 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import { lstatSync, realpathSync, statSync } from "node:fs";
 import { connect, isIP } from "node:net";
 import { dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import {
-  DEFAULT_ROW_LIMIT,
-  MAX_ROW_LIMIT,
-  isSqlService,
-  type SqlServiceKind,
-  type AllowedRunWindow,
-  type DataNodeHttpSpec,
-  type DataNodeQuerySpec,
-  type DataSyncColumnSchema,
-  type SchemaDriftDiff,
-  type SchemaDriftTypeChange,
+import { DatabaseSync } from "node:sqlite";
+import type { SQLInputValue } from "node:sqlite";
+import { DEFAULT_ROW_LIMIT, MAX_ROW_LIMIT, isSqlService } from "@open-workspace/automation-contracts/data-sync";
+import type {
+  SqlServiceKind,
+  AllowedRunWindow,
+  DataNodeHttpSpec,
+  DataNodeQuerySpec,
+  DataSyncColumnSchema,
+  SchemaDriftDiff,
+  SchemaDriftTypeChange,
 } from "@open-workspace/automation-contracts/data-sync";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { outboundAgentHeaders } from "@open-workspace/server-core/agents";
-import { addressForm, refusedAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { addressForm, refusedAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import pg from "pg";
-import { answerBody, failedResponse, send as outsideSend, type OutsideTransport } from "./outside.ts";
+import { answerBody, failedResponse, send as outsideSend } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 import type { StoredDataConnection } from "./repository.ts";
 import { placeholder, runSqlService } from "./sql-services.ts";
 

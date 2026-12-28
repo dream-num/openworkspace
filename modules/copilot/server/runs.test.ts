@@ -1,20 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  pinnedContext,
-  samePinnedContent,
-  type ProfileInEffect,
-  type RunEvent,
-} from "@open-workspace/copilot-contracts";
+import { pinnedContext, samePinnedContent } from "@open-workspace/copilot-contracts";
+import type { ProfileInEffect, RunEvent } from "@open-workspace/copilot-contracts";
 import { copilotRunStarted, copilotSessionRemoved } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeCapabilities,
-  knowledgeGraphCapabilities,
-  type KnowledgePassage,
-} from "@open-workspace/core/knowledge";
+import { knowledgeCapabilities, knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
 import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT } from "@open-workspace/core/surface";
 import type { TaskView } from "@open-workspace/core/task";
@@ -22,7 +15,8 @@ import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { defaultAgentPolicy } from "@open-workspace/server-core/agents";
 import { busDown } from "@open-workspace/server-core/bus";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
-import { createRegistry, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { createRegistry } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
@@ -38,7 +32,8 @@ import { adminHandoffs } from "./admin-handoffs.ts";
 import { adminReview, requiresAdminPage, reviewExplanation } from "./admin-review.ts";
 import type { AgentProvider, AgentRun, AgentTool } from "./agent.ts";
 import { copilotCapabilities } from "./capabilities.ts";
-import { createContexts, type Contexts } from "./context.ts";
+import { createContexts } from "./context.ts";
+import type { Contexts } from "./context.ts";
 import { personalAgentSession } from "./conversation.ts";
 import { addressReview, cancelMailPreview } from "./mail-review.ts";
 import { memoryCopilot } from "./memory.ts";

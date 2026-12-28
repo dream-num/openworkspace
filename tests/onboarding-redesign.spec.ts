@@ -1,8 +1,11 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { deflateSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { LocalizationPreferencesView } from "../platform/core/src/localization-settings";
-import { STARTER_PACKS, starterTeamScenario, type AppliedStarterPack } from "../platform/core/src/starter-packs";
+import { STARTER_PACKS, starterTeamScenario } from "../platform/core/src/starter-packs";
+import type { AppliedStarterPack } from "../platform/core/src/starter-packs";
 import {
   chooseInitialLayout,
   CORE,

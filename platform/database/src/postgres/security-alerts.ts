@@ -4,8 +4,8 @@ import {
   securityAlertOf,
   securityAlertSummary,
   securityAlertValues,
-  type SecurityAlertRow,
 } from "../schema/security-alerts.ts";
+import type { SecurityAlertRow } from "../schema/security-alerts.ts";
 import type { PostgresDatabase } from "./database.ts";
 
 const count = securityAlertColumns.split(",").length;

@@ -1,6 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { glossaryCapabilities, glossaryChanged, type GlossaryUpdate } from "@open-workspace/core/glossaries";
+import { glossaryCapabilities, glossaryChanged } from "@open-workspace/core/glossaries";
+import type { GlossaryUpdate } from "@open-workspace/core/glossaries";
 import { administers } from "@open-workspace/core/organization";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import type { Capability } from "@open-workspace/server-core/capabilities";

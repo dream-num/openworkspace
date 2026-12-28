@@ -1,3 +1,4 @@
+import type { DepartmentAssignment } from "@open-workspace/core/access-review";
 import type { User } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { AdminScope, DelegatableAdminPrivilege, ScimEnterpriseUserInput } from "@open-workspace/core/departments";
@@ -9,6 +10,7 @@ import type {
   PendingInvitation,
   WorkspaceRole,
   WorkspaceSummary,
+  MemberResponsibility,
 } from "@open-workspace/core/organization";
 import type { StarterPackId } from "@open-workspace/core/starter-packs";
 import { token } from "./module.ts";
@@ -33,10 +35,7 @@ export interface MemberDisplayInfo {
 
 /** Modules contribute their own duties to the same preview and membership transaction. */
 export interface MemberDuties {
-  preview(
-    workspace: string,
-    userId: string,
-  ): Promise<import("@open-workspace/core/organization").MemberResponsibility[]>;
+  preview(workspace: string, userId: string): Promise<MemberResponsibility[]>;
   release(context: ExecutionContext, userId: string, reason: "suspended" | "leaving"): Promise<void>;
 }
 
@@ -140,7 +139,7 @@ export interface Memberships {
   previewDepartments?(
     workspace: string,
     userId: string,
-    assignment: import("@open-workspace/core/access-review").DepartmentAssignment,
+    assignment: DepartmentAssignment,
   ): Promise<{ departments: string[]; groups: string[]; direct: string[]; audiences: string[] }>;
   /** Direct memberships for audience checks, without loading everyone in each department. */
   memberDepartments?(

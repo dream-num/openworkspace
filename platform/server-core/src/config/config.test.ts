@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import { envName } from "@open-workspace/core/configuration";
 import { DeploymentError, loadDeployment, readDeploymentFile } from "./loader.ts";
@@ -11,7 +12,8 @@ import { platformSettings } from "./platform.ts";
 import { sealedSecrets, secretKey } from "./secrets.ts";
 import { createConfiguration } from "./service.ts";
 import { configRepositoryContract } from "./testing.ts";
-import { fromText, type ServerConfigDefinition } from "./values.ts";
+import { fromText } from "./values.ts";
+import type { ServerConfigDefinition } from "./values.ts";
 
 /* The configuration service (service.ts) and what it is built on: the scenarios AT-41 to AT-46 of the requirements. */
 

@@ -2,13 +2,8 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  FAILURE_CLASSES,
-  processStageTimingSchema,
-  STAGE_TIME_CLASSES,
-  type ProcessStageTimingRecord,
-  type StageTimeClass,
-} from "@open-workspace/core/outcomes-stages";
+import { FAILURE_CLASSES, processStageTimingSchema, STAGE_TIME_CLASSES } from "@open-workspace/core/outcomes-stages";
+import type { ProcessStageTimingRecord, StageTimeClass } from "@open-workspace/core/outcomes-stages";
 import {
   AUTOMATION_TRACE_CAPABILITIES,
   crossSystemTraceSpanSchema,
@@ -23,23 +18,23 @@ import {
   TRACE_SPAN_CHANNELS,
   TRACE_SPAN_DIRECTIONS,
   TRACE_SPAN_STATUSES,
-  type CrossSystemTraceSpan,
-  type DeclaredProcessDriver,
-  type TraceSpanChannel,
-  type TraceSpanStatus,
-  type TraceStageBucket,
-  type TraceSummaryEntry,
-  type UnifiedTraceTimeline,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  CrossSystemTraceSpan,
+  DeclaredProcessDriver,
+  TraceSpanChannel,
+  TraceSpanStatus,
+  TraceStageBucket,
+  TraceSummaryEntry,
+  UnifiedTraceTimeline,
 } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
 import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
-import {
-  memoryCrossSystemTraces,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import { memoryCrossSystemTraces } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { buildExternalReferenceView } from "./external-references.ts";
 import {
   canAccessConnectionLive,
@@ -434,8 +429,8 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     await evaluateSpans(initialSpansMap.values());
 
     // Expand strictly across ALREADY-AUTHORIZED traceIds so all readable hops of an authorized trace stitch together.
-    const authorizedTraceIds = new Set<string>([...(rawTraceId ? [rawTraceId] : [])]);
-    const authorizedCorrelations = new Set<string>([...(effectiveCorrelation ? [effectiveCorrelation] : [])]);
+    const authorizedTraceIds = new Set<string>(rawTraceId ? [rawTraceId] : []);
+    const authorizedCorrelations = new Set<string>(effectiveCorrelation ? [effectiveCorrelation] : []);
     for (const s of readableSpansMap.values()) {
       authorizedTraceIds.add(s.traceId);
       authorizedCorrelations.add(s.correlationId);
@@ -500,8 +495,8 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     }
 
     // Stitch Y.5 Declared Process Drivers — re-checking caller's live read access on every flow & decision (Fix 6)!
-    const flowIds = new Set<string>([...(runFlowId ? [runFlowId] : [])]);
-    const decisionIds = new Set<string>([...(decisionId ? [decisionId] : [])]);
+    const flowIds = new Set<string>(runFlowId ? [runFlowId] : []);
+    const decisionIds = new Set<string>(decisionId ? [decisionId] : []);
     for (const s of readableSpans) {
       if (s.decisionId) decisionIds.add(s.decisionId);
       if (s.sourceResourceType === "automation.flow" && s.sourceResourceId) flowIds.add(s.sourceResourceId);

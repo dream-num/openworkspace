@@ -1,42 +1,35 @@
 import { createHash, createSign, randomBytes, randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  importImapProviders,
-  type ImportImapProvider,
-  type PrivateImportGrant,
-} from "@open-workspace/core/mail-import";
+import { importImapProviders } from "@open-workspace/core/mail-import";
+import type { ImportImapProvider, PrivateImportGrant } from "@open-workspace/core/mail-import";
 import { administers } from "@open-workspace/core/organization";
-import {
-  isSelfHostedProvider,
-  mailConnectKinds,
-  type MailAccount,
-  type MailboxAccess,
-  type MailConnectKind,
-  type MailConnectOption,
-  type MailExternalSync,
-  type MailServerAddress,
-  type MailSharedCandidate,
-  type MailService,
-  type MailServiceDirectory,
-  type MailServerPreset,
+import { isSelfHostedProvider, mailConnectKinds } from "@open-workspace/mail-contracts";
+import type {
+  MailAccount,
+  MailboxAccess,
+  MailConnectKind,
+  MailConnectOption,
+  MailExternalSync,
+  MailServerAddress,
+  MailSharedCandidate,
+  MailService,
+  MailServiceDirectory,
+  MailServerPreset,
 } from "@open-workspace/mail-contracts";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ImapSecret } from "./providers/imap-client.ts";
-import { recentMail, type RecentMailbox } from "./recent.ts";
+import { recentMail } from "./recent.ts";
+import type { RecentMailbox } from "./recent.ts";
 import type { ImapFeatures, MailBindingRecord, MailExternalSyncRecord, MailRepository } from "./repository.ts";
 import type { MailRegions } from "./residency.ts";
-import {
-  hostAllowed,
-  isLoopback,
-  mailServerPreset,
-  type MailApplication,
-  type MailSettings,
-  type ServiceAccountKey,
-} from "./settings.ts";
-import { texts, type Text } from "./texts.ts";
+import { hostAllowed, isLoopback, mailServerPreset } from "./settings.ts";
+import type { MailApplication, MailSettings, ServiceAccountKey } from "./settings.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * The mailboxes people connect themselves (E3; MAIL-007, MAIL-025, MAT-06 to MAT-08): at Gmail and Microsoft 365 by
@@ -1458,7 +1451,7 @@ export function createAccounts(deps: AccountsDeps) {
           .map((entry) => entry.address),
       );
       const asked = named.slice(0, SHARED_CANDIDATES);
-      const found: (MailSharedCandidate | undefined)[] = new Array(asked.length);
+      const found: (MailSharedCandidate | undefined)[] = Array.from({ length: asked.length });
       let next = 0;
       // A few at a time, so that a long list neither waits on each in turn nor meets Graph's throttling at once.
       const worker = async () => {

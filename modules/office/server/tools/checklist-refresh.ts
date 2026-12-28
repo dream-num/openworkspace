@@ -1,17 +1,21 @@
 import { isDeepStrictEqual } from "node:util";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { CHANGED_ELSEWHERE } from "@open-workspace/core/files";
 import { setupStepChanged } from "@open-workspace/core/setup";
-import { callerOf, type Documents, type FirstDayFiles } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, FirstDayFiles } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { unitTypes, type Collaboration } from "../collaboration.ts";
+import { unitTypes } from "../collaboration.ts";
+import type { Collaboration } from "../collaboration.ts";
 import { checklistRows } from "./checklist-rows.ts";
 import { updateChecklist } from "./checklist-sheet.ts";
-import { keepResources, withUniver, type HeadlessLicense } from "./headless.ts";
+import { keepResources, withUniver } from "./headless.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { ofUnit, recorded } from "./session.ts";
 import { openWorkbook, previewOf } from "./sheets.ts";
 

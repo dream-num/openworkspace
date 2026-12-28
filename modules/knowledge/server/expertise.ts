@@ -2,13 +2,11 @@ import { createHash } from "node:crypto";
 import { redactSearchQuery } from "@open-workspace/core/audit-families";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  confirmedSpeechType,
-  knowledgeExpertiseCapabilities,
-  speakerRelation,
-  type EntityNeighbourhood,
-  type KnowledgeContribution,
-  type KnowledgeContributions,
+import { confirmedSpeechType, knowledgeExpertiseCapabilities, speakerRelation } from "@open-workspace/core/knowledge";
+import type {
+  EntityNeighbourhood,
+  KnowledgeContribution,
+  KnowledgeContributions,
 } from "@open-workspace/core/knowledge";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -17,7 +15,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { knowledgeGraph } from "./graph.ts";
 import { entityOf } from "./ontology.ts";
 import type { KnowledgeRepository } from "./repository.ts";
-import { indexWords, type knowledgeService } from "./service.ts";
+import { indexWords } from "./service.ts";
+import type { knowledgeService } from "./service.ts";
 
 export const knowledgeProfile = "knowledge.profile";
 const roles: KnowledgeContribution["role"][] = ["authorOf", "owns", "assignedTo", "memberOf", speakerRelation];

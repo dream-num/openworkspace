@@ -1,5 +1,6 @@
 // One local diagnostic sender only. Never retain media, addresses or session identifiers.
-import { createSocket, type RemoteInfo } from "node:dgram";
+import { createSocket } from "node:dgram";
+import type { RemoteInfo } from "node:dgram";
 import { networkInterfaces } from "node:os";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { parentPort, workerData } from "node:worker_threads";

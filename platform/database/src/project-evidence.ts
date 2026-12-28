@@ -2,16 +2,17 @@ import type {
   DecisionEvidenceRepository,
   StoredEvidenceFilter,
 } from "@open-workspace/projects-server/evidence-repository";
-import { repositoryOf as postgresRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as postgresRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import {
   decisionEvidenceFromRow,
   decisionEvidenceValues,
   recommendationLabelFromRow,
   recommendationLabelValues,
-  type DecisionEvidenceRow,
-  type DecisionRecommendationLabelRow,
 } from "./schema/project-evidence.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import type { DecisionEvidenceRow, DecisionRecommendationLabelRow } from "./schema/project-evidence.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * Paired SQLite & PostgreSQL implementations of `DecisionEvidenceRepository`

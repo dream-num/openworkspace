@@ -9,8 +9,8 @@ import {
   faceStates,
   firstFace,
   randomFace,
-  type AgentFace,
 } from "@open-workspace/copilot-contracts";
+import type { AgentFace } from "@open-workspace/copilot-contracts";
 import { checkDefinition, shapeDefinition } from "@open-workspace/copilot-contracts/shapes";
 import { examples, validateAvatar } from "open-bot-avatar";
 import { checkedDefinition, stillSvg } from "./face.ts";

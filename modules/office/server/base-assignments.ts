@@ -1,18 +1,17 @@
 import { createHash } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  mentionCreatedEvent,
-  mentionRemovedEvent,
-  type MentionCreated,
-  type MentionRef,
-  type MentionRemoved,
-} from "@open-workspace/core/mention";
+import { mentionCreatedEvent, mentionRemovedEvent } from "@open-workspace/core/mention";
+import type { MentionCreated, MentionRef, MentionRemoved } from "@open-workspace/core/mention";
 import { isOfficeMentionId } from "@open-workspace/core/office-mention";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { ApplyBaseJson1Mutation, getBaseCellValue, type IApplyBaseJson1MutationParams } from "@univerjs-pro/bases";
-import { BaseFieldType, type IBaseSnapshot, type IMutationInfo } from "@univerjs/core";
-import { collectJson1Leaves, type Json1Leaf } from "./base-operations.ts";
-import { authorOf, findable, type MentionTelling } from "./mentions.ts";
+import { ApplyBaseJson1Mutation, getBaseCellValue } from "@univerjs-pro/bases";
+import type { IApplyBaseJson1MutationParams } from "@univerjs-pro/bases";
+import { BaseFieldType } from "@univerjs/core";
+import type { IBaseSnapshot, IMutationInfo } from "@univerjs/core";
+import { collectJson1Leaves } from "./base-operations.ts";
+import type { Json1Leaf } from "./base-operations.ts";
+import { authorOf, findable } from "./mentions.ts";
+import type { MentionTelling } from "./mentions.ts";
 import { mayReadMention } from "./tools/mentionable.ts";
 
 // Expanded group membership and each recipient's read access are private to the assigning user.

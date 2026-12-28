@@ -11,9 +11,11 @@ import type {
 } from "@open-workspace/core/outcomes-stages";
 import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP77: Separated Stage Times & Failure Classes, Graded Outcomes, and Bitemporal Decision Outcome Ladder

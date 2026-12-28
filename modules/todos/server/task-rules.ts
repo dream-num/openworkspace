@@ -2,20 +2,15 @@ import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { instantSchema } from "@open-workspace/core/localization";
-import {
-  addDays,
-  epochMilliseconds,
-  icalendarDstPolicy,
-  instant,
-  weekDayOf,
-  type ITimeService,
-} from "@open-workspace/intl/time";
+import { addDays, epochMilliseconds, icalendarDstPolicy, instant, weekDayOf } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { PersonalTaskRules, PersonalTodoAgent } from "@open-workspace/server-core/agent-runs";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { BusyTime } from "@open-workspace/server-core/busy";
 import type { MeetingActionProposal } from "@open-workspace/server-core/call-permissions";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { todoEvents, todoOperations } from "./definitions.ts";
 import type { TaskRule, TaskRuleChange, TodoRecord, TodoRepository } from "./repository.ts";

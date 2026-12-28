@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { NotificationPage } from "@open-workspace/core/notification";
-import {
-  officeMentionAnchorOf,
-  officeMentionInstruction,
-  type OfficeMentions,
-} from "@open-workspace/core/office-mention";
+import { officeMentionAnchorOf, officeMentionInstruction } from "@open-workspace/core/office-mention";
+import type { OfficeMentions } from "@open-workspace/core/office-mention";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
+import { COLLABORATION } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Mentions in the text of Office documents (MN2, decision 0094, points 4 and 6), through the server as it is put

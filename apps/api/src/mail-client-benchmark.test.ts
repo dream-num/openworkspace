@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ImapFlow } from "imapflow";
 import { mailClients } from "./testing-mail-clients.ts";
 import { nativeMailServer } from "./testing-mail-native.ts";

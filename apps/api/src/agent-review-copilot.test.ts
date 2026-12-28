@@ -5,11 +5,13 @@ import { createInterface } from "node:readline";
 import { after, before, beforeEach } from "node:test";
 import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
-import { WORKTREES_OFFERED, type DocumentWorktree, type WorktreePreview } from "@open-workspace/core/office-review";
+import { WORKTREES_OFFERED } from "@open-workspace/core/office-review";
+import type { DocumentWorktree, WorktreePreview } from "@open-workspace/core/office-review";
 import fastify from "fastify";
 import { copilotScenario } from "./copilot-testing.ts";
 import { png } from "./media-testing.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * "Agent changes need review" with the workspace's own agent (AP5, AGP-051 to AGP-053, AGP-AT-04): a Copilot run is the

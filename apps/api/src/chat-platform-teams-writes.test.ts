@@ -5,14 +5,18 @@ import { toolName } from "@open-workspace/core/capability";
 import { chatPlatformCapabilities as installs } from "@open-workspace/core/chat-platform-installations";
 import { chatTargetCapabilities as targets } from "@open-workspace/core/chat-platform-targets";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { installed } from "./modules.ts";
 import { rsc, rscLink } from "./testing-teams-channel.ts";
 import { teamsWriteFixture } from "./testing-teams-writes.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(

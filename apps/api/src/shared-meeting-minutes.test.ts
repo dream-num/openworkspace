@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { copilotScenario } from "./copilot-testing.ts";
 import { configureMinutes } from "./minutes.testing.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 copilotScenario(
   "WAT-17 delivers one shared summary to thirty personal agents with current private tasks and evidence",

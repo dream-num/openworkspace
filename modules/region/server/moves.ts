@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { finished } from "@open-workspace/core/task";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
@@ -9,15 +11,14 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
 import { findingMessage, regionMessages } from "./localization.ts";
 import type { Residency } from "./policy.ts";
-import {
-  migrationEnded,
-  migrationFreezes,
-  type MigrationFinding,
-  type MigrationRecord,
-  type MigrationState,
-  type Person,
-  type RegionRecord,
-  type RegionRepository,
+import { migrationEnded, migrationFreezes } from "./repository.ts";
+import type {
+  MigrationFinding,
+  MigrationRecord,
+  MigrationState,
+  Person,
+  RegionRecord,
+  RegionRepository,
 } from "./repository.ts";
 import type { RegionMove, RegionTransport } from "./transport.ts";
 

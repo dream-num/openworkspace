@@ -7,7 +7,8 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { spaceAgentId } from "@open-workspace/server-core/space-agents";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, almostNothing, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * A space's agent through the server's ways in (CA1; requirements-agent-host, AGH-200 to AGH-204), over HTTP and MCP

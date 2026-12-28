@@ -1,14 +1,10 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import {
-  MEDIA_RPC,
-  mediaRpcSigningText,
-  mediaRpcStatus,
-  mediaServiceRoutes,
-  type MediaRpcErrorBody,
-  type MediaRpcErrorCode,
-} from "@open-workspace/core/media-service";
-import { MediaRpcError, type MediaService } from "./registry.ts";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { MEDIA_RPC, mediaRpcSigningText, mediaRpcStatus, mediaServiceRoutes } from "@open-workspace/core/media-service";
+import type { MediaRpcErrorBody, MediaRpcErrorCode } from "@open-workspace/core/media-service";
+import { MediaRpcError } from "./registry.ts";
+import type { MediaService } from "./registry.ts";
 
 /*
  * The service's one way in (RTC-021, RTC-023): the workspace's signed requests, and a readiness check that tells

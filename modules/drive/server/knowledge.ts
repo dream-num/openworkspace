@@ -7,8 +7,8 @@ import {
   fileRef,
   isContainer,
   isTrashed,
-  type WorkspaceFile,
 } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
@@ -16,7 +16,8 @@ import type { CanonicalPassages, IndexedSource, PassageSources } from "@open-wor
 import { needsProductGrant } from "@open-workspace/server-core/knowledge-query";
 import type { FilesAccess } from "./access.ts";
 import type { FilesRepository } from "./repository.ts";
-import { uploadPassages, uploadType, type UploadReader } from "./upload-knowledge.ts";
+import { uploadPassages, uploadType } from "./upload-knowledge.ts";
+import type { UploadReader } from "./upload-knowledge.ts";
 
 // Older projections may contain content the current editor hides. Withdraw them until this generation is rebuilt.
 const projectionVersion = "drive-passages-v3";

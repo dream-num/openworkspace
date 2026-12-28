@@ -18,7 +18,8 @@ import {
   PLACE_MEMORY_PROMPT_BYTES_MAX,
 } from "./place-memory.ts";
 import type { Profiles } from "./profile.ts";
-import { createRuns, type RunsOptions } from "./runs.ts";
+import { createRuns } from "./runs.ts";
+import type { RunsOptions } from "./runs.ts";
 
 /*
  * Unit tests for place-scoped memory (AX3; AGH-012, AGH-015, AGH-016; HAT-09, HAT-10):

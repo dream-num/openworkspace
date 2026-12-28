@@ -1,7 +1,9 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { expandSeries, type EventOccurrence } from "@open-workspace/intl/recurrence";
-import { epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { expandSeries } from "@open-workspace/intl/recurrence";
+import type { EventOccurrence } from "@open-workspace/intl/recurrence";
+import { epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { MeetAttendeeSync, OriginEvent, OriginEvents } from "@open-workspace/server-core/calls";
 import type { Events } from "@open-workspace/server-core/events";
 import { calendarEvents } from "./definitions.ts";

@@ -1,23 +1,15 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
-import {
-  mentionTaskAnswerSchema,
-  mentionTaskViewSchema,
-  type MentionTaskAnswer,
-  type MentionTaskView,
-} from "@open-workspace/core/mention-task";
+import { mentionTaskAnswerSchema, mentionTaskViewSchema } from "@open-workspace/core/mention-task";
+import type { MentionTaskAnswer, MentionTaskView } from "@open-workspace/core/mention-task";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { mentionGrantDetails } from "@open-workspace/server-core/task-credentials";
-import {
-  hasRemoteConflict,
-  remoteMentionConflict,
-  type AutomationRepository,
-  type StoredMentionTask,
-} from "./repository.ts";
+import { hasRemoteConflict, remoteMentionConflict } from "./repository.ts";
+import type { AutomationRepository, StoredMentionTask } from "./repository.ts";
 
 type Source = Pick<StoredMentionTask, "conversation" | "message" | "thread">;
 

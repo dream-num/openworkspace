@@ -14,15 +14,18 @@ import {
   decisionSourceLinkFromRow,
   decisionSourceLinkValues,
   decisionValues,
-  type DecisionActionRow,
-  type DecisionMaterialRow,
-  type DecisionOptionRow,
-  type DecisionOptionVersionRow,
-  type DecisionProposalRow,
-  type DecisionRow,
-  type DecisionSourceLinkRow,
 } from "../schema/project-records.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  DecisionActionRow,
+  DecisionMaterialRow,
+  DecisionOptionRow,
+  DecisionOptionVersionRow,
+  DecisionProposalRow,
+  DecisionRow,
+  DecisionSourceLinkRow,
+} from "../schema/project-records.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(", ");
 

@@ -3,26 +3,31 @@ import {
   ADMIN_ALERT_RESOURCE,
   securityAlertCapabilities,
   securityAlertEvents,
-  type AlertEvaluationResult,
-  type SecurityAlert,
-  type SecurityAlertKind,
-  type SecurityAlertSeverity,
-  type SecurityAlertStatus,
+} from "@open-workspace/core/admin-reports";
+import type {
+  AlertEvaluationResult,
+  SecurityAlert,
+  SecurityAlertKind,
+  SecurityAlertSeverity,
+  SecurityAlertStatus,
 } from "@open-workspace/core/admin-reports";
 import { personInPerson } from "@open-workspace/core/agent-delegation";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
 import { SAML_SIGN_IN_FAILED_AUDIT } from "@open-workspace/core/sso";
-import { noteAudit, type AuditRecord, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { SecurityAlertRepository, StoredSecurityAlert } from "@open-workspace/server-core/security-alerts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Security Alerts & Alert Center (BP16):

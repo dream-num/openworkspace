@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SERVER, startEmpty } from "./support/workspace";
@@ -182,12 +183,10 @@ test("Copilot offers the person's own agent; they rename it Mochi, change its fa
   await chat.emulateMedia({ reducedMotion: "reduce" });
   await expect(privateChat.locator(".cp-agent-heading .cp-face-still svg")).toBeVisible();
   await expect(privateChat.locator(".cp-agent-heading canvas")).toHaveCount(0);
-  await test
-    .info()
-    .attach("personal-agent-private-chat", {
-      body: await privateChat.locator("header").first().screenshot(),
-      contentType: "image/png",
-    });
+  await test.info().attach("personal-agent-private-chat", {
+    body: await privateChat.locator("header").first().screenshot(),
+    contentType: "image/png",
+  });
   await chat.goto("/#/agents");
   const taskFace = chat.getByRole("link", { name: "Agent profile", exact: true }).locator(".cp-face img");
   await expect(taskFace).toHaveJSProperty("src", savedPicture);

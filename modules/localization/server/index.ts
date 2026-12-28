@@ -2,15 +2,18 @@ import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { glossaryChanged } from "@open-workspace/core/glossaries";
-import { catalogPublished, type CatalogMode } from "@open-workspace/core/language-packs";
+import { catalogPublished } from "@open-workspace/core/language-packs";
+import type { CatalogMode } from "@open-workspace/core/language-packs";
 import {
   localizationPreferencesCapabilities as definitions,
   localizationPreferencesChanged as changed,
   localizationSettingKeys as keys,
-  type LocalizationPreferencesChanged,
-  type LocalizationPreferencesInput,
-  type LocalizationPreferencesReset,
-  type LocalizationPreferencesUpdate,
+} from "@open-workspace/core/localization-settings";
+import type {
+  LocalizationPreferencesChanged,
+  LocalizationPreferencesInput,
+  LocalizationPreferencesReset,
+  LocalizationPreferencesUpdate,
 } from "@open-workspace/core/localization-settings";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
@@ -18,7 +21,8 @@ import { EVENTS } from "@open-workspace/server-core/events";
 import { GLOSSARIES, GLOSSARY_REPOSITORY } from "@open-workspace/server-core/glossaries";
 import { LANGUAGE_PACK_REPOSITORY } from "@open-workspace/server-core/language-packs";
 import { LOCALIZATION, subjectOf } from "@open-workspace/server-core/localization";
-import { PLATFORM_API, SettingError, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API, SettingError } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { manageGlossaries } from "./glossaries.ts";
 import { currentPacks, manageCatalogs } from "./packs.ts";

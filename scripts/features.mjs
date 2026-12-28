@@ -307,6 +307,7 @@ export function choose(features, selected, { stdin, stdout } = process, locale =
     };
     // One read may hold several keys, as when they are typed fast or pasted.
     const onKey = (chunk) => {
+      // oxlint-disable-next-line no-control-regex -- Arrow keys arrive as ANSI escape sequences.
       for (const pressed of chunk.toString().match(/\u001b\[[A-D]|[\s\S]/g) ?? []) {
         if (pressed === "\u0003" || pressed === "\u001b" || pressed === "q") return finish(undefined);
         if (pressed === "\r" || pressed === "\n") return finish(chosen);

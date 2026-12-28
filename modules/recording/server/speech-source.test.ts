@@ -4,7 +4,8 @@ import { Readable } from "node:stream";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { memoryRecordings, type RecordingRecord, type TrackRecord } from "./repository.ts";
+import { memoryRecordings } from "./repository.ts";
+import type { RecordingRecord, TrackRecord } from "./repository.ts";
 import { recordingSpeechSource } from "./speech-source.ts";
 
 const context: ExecutionContext = {

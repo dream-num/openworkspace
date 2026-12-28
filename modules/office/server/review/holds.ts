@@ -4,11 +4,12 @@ import { WORKTREES_OFFERED } from "@open-workspace/core/office-review";
 import {
   PENDING_CHANGES_AUTONOMOUS_SETTING,
   PENDING_CHANGES_OWN_REQUESTS_SETTING,
-  type PendingChangeMode,
 } from "@open-workspace/core/pending-changes";
+import type { PendingChangeMode } from "@open-workspace/core/pending-changes";
 import { agentCall } from "@open-workspace/server-core/agents";
 import { isInOwnConversation, isInQueuedOwnConversation } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { DocumentReview } from "@open-workspace/server-core/document-review";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Tasks } from "@open-workspace/server-core/tasks";

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
-import { teamDriveEvents, teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
+import { teamDriveEvents, teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { FILES_REPOSITORY, type FilesRepository } from "@open-workspace/drive-server/repository";
+import { FILES_REPOSITORY } from "@open-workspace/drive-server/repository";
+import type { FilesRepository } from "@open-workspace/drive-server/repository";
 import { ORGANIZATION_REPOSITORY } from "@open-workspace/organization-server/repository";
 import { Bindings } from "@open-workspace/server-core/host";
 import type { ServerModule, Token } from "@open-workspace/server-core/module";

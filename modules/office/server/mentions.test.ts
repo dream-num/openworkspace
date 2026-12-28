@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { MentionCreated } from "@open-workspace/core/mention";
 import { officeMentionInstruction } from "@open-workspace/core/office-mention";
 import type { ISlideData } from "@univerjs-pro/slides";
-import { TextX, type IDocumentBody, type IDocumentData, type IWorkbookData } from "@univerjs/core";
+import { TextX } from "@univerjs/core";
+import type { IDocumentBody, IDocumentData, IWorkbookData } from "@univerjs/core";
 import {
   bringsVersionBack,
   cellAddress,
@@ -22,9 +23,8 @@ import {
   withCurrentNames,
   workbookMentions,
   writesMention,
-  type MentionTelling,
-  type PastChange,
 } from "./mentions.ts";
+import type { MentionTelling, PastChange } from "./mentions.ts";
 import { mentionEdit } from "./tools/mention-place.ts";
 
 /** A text with one mention of `person` after `before`, as the page writes it (the owner's integration note). */

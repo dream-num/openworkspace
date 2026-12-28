@@ -8,9 +8,9 @@ import { EXPORT_IMPORT_MAX_CONTACTS_PER_FILE } from "@open-workspace/core/export
  */
 
 export const MAX_CONTACTS_CSV_BYTES = 10 * 1024 * 1024;
-const FORMULA_TRIGGER = /^[ \t\r\n\u0000-\u001F]*[=+\-@]|^[\t\r]/;
+const FORMULA_TRIGGER = /^(?:[^\x20-\uffff]|[ \t\r\n])*[=+\-@]|^[\t\r]/;
 const SAFE_INTERNATIONAL_PHONE = /^\+[0-9][0-9\s().-]{2,30}$/;
-const EMAIL_RE = /^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@=+-][^\s@]*@[^\s@]+\.[^\s@]+$/;
 
 export interface ParsedTableContact {
   source: string;

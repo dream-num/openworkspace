@@ -1,7 +1,9 @@
 import { API } from "./api.ts";
 import type { JsonSchema } from "./capability.ts";
-import { errorCodes, type ErrorCode } from "./errors.ts";
-import { EVENT_TYPE, type EventEnvelope } from "./event.ts";
+import { errorCodes } from "./errors.ts";
+import type { ErrorCode } from "./errors.ts";
+import { EVENT_TYPE } from "./event.ts";
+import type { EventEnvelope } from "./event.ts";
 
 /*
  * The live channel (K2; architecture.md, sections 16 and 24; docs/design/clients.md, section 2): one WebSocket per

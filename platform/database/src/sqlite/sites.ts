@@ -10,13 +10,10 @@ import {
   releaseValues,
   versionRow,
   versionValues,
-  type HomeRow,
-  type ProjectRow,
-  type ProposalRow,
-  type ReleaseRow,
-  type VersionRow,
 } from "../schema/sites.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { HomeRow, ProjectRow, ProposalRow, ReleaseRow, VersionRow } from "../schema/sites.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteSites(database: SqliteDatabase): SitesRepository {
   const sql = (text: string) => database.prepare(text);

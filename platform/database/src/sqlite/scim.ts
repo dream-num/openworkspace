@@ -5,8 +5,10 @@ import type {
   StoredScimMapping,
   StoredScimToken,
 } from "@open-workspace/identity-server/scim-repository";
-import { scimMappingRow, scimTokenRow, type ScimMappingDbRow, type ScimTokenDbRow } from "../schema/accounts.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { scimMappingRow, scimTokenRow } from "../schema/accounts.ts";
+import type { ScimMappingDbRow, ScimTokenDbRow } from "../schema/accounts.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 interface UserRow {
   id: string;

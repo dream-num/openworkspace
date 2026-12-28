@@ -4,11 +4,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import type { MentionTask } from "@open-workspace/core/mention-task";
 import { itemCovers } from "@open-workspace/server-core/capabilities";
-import {
-  mentionGrantDetails,
-  type TaskBinding,
-  type TaskCredentials,
-} from "@open-workspace/server-core/task-credentials";
+import { mentionGrantDetails } from "@open-workspace/server-core/task-credentials";
+import type { TaskBinding, TaskCredentials } from "@open-workspace/server-core/task-credentials";
 import type { AppsOptions } from "./apps.ts";
 
 /** Bind the compact consent continuation to exactly the details the task requested. */

@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import type { AttachLive } from "./live.ts";
 import { nativeCommands, nativeLive } from "./testing-native-live.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The live channel through the server as it is put together (K2): a change one person makes reaches another's

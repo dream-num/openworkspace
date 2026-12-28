@@ -9,9 +9,8 @@ import {
   insertExportImportItemValues,
   insertExportImportJob,
   insertExportImportJobValues,
-  type ExportImportItemRow,
-  type ExportImportJobRow,
 } from "../schema/export-import.ts";
+import type { ExportImportItemRow, ExportImportJobRow } from "../schema/export-import.ts";
 import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteExportImports(database: SqliteDatabase): ExportImportRepository {

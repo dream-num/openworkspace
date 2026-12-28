@@ -2,18 +2,11 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { installerMessages, recorderPrompt } from "./installer-messages.ts";
-import {
-  DEPLOYMENT_FILE,
-  INSTALLATION_FILE,
-  InstallerError,
-  modulesOf,
-  prepareStart,
-  type Feature,
-  type InstallerIo,
-  type ServerEntry,
-} from "./installer.ts";
+import { DEPLOYMENT_FILE, INSTALLATION_FILE, InstallerError, modulesOf, prepareStart } from "./installer.ts";
+import type { Feature, InstallerIo, ServerEntry } from "./installer.ts";
 
 /*
  * The installer's choices (FR1, SET-001): asked in the terminal the first time, or given as flags or a file, kept beside

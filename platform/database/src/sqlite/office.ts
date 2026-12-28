@@ -2,19 +2,15 @@ import type { DocumentLocaleRecord, OfficeRepository } from "@open-workspace/off
 import {
   deploymentTemplates,
   hiddenStarter,
-  type HiddenStarterRow,
   templateTypeFromRow,
   templateTypeValues,
-  type LibraryTypeRow,
-} from "../schema/document-management.ts";
-import {
   orgTemplateColumns,
   orgTemplateEntryColumns,
   orgTemplateEntryFromRow,
   orgTemplateFromRow,
   orgTemplateValues,
-  type OrgTemplateRow,
 } from "../schema/document-management.ts";
+import type { HiddenStarterRow, LibraryTypeRow, OrgTemplateRow } from "../schema/document-management.ts";
 import {
   aiProvenanceRow,
   aiProvenanceValues,
@@ -29,14 +25,17 @@ import {
   worktreeChange,
   worktreeRow,
   worktreeValues,
-  type AiProvenanceRow,
-  type ExportRow,
-  type LocaleRow,
-  type ReviewRow,
-  type SpokenDocumentRow,
-  type WorktreeRow,
 } from "../schema/office.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  AiProvenanceRow,
+  ExportRow,
+  LocaleRow,
+  ReviewRow,
+  SpokenDocumentRow,
+  WorktreeRow,
+} from "../schema/office.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteOffice(database: SqliteDatabase): OfficeRepository {
   const sql = (text: string) => database.prepare(text);

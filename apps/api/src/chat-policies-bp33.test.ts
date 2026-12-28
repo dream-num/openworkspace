@@ -10,11 +10,13 @@ import { EVENTS } from "@open-workspace/server-core/events";
 import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
 import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
 import { MODELS } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { homeserver, MATRIX_KEY } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP33: Chat policies (CHT-BP-001 to CHT-BP-012; CHT-BP-AT-01 to CHT-BP-AT-12), over HTTP and MCP,

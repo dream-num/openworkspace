@@ -5,65 +5,54 @@ import {
   personInPerson,
   RULING_ORDER,
   startingLists,
-  type AgentDelegation,
-  type DelegationLists,
-  type ListedRuling,
 } from "@open-workspace/core/agent-delegation";
-import {
-  CALL_RESOURCE,
-  callOver,
-  hosts,
-  type CallAgentRole,
-  type CallView,
-  type ListeningState,
-  type ParticipantView,
-} from "@open-workspace/core/call";
+import type { AgentDelegation, DelegationLists, ListedRuling } from "@open-workspace/core/agent-delegation";
+import { CALL_RESOURCE, callOver, hosts } from "@open-workspace/core/call";
+import type { CallAgentRole, CallView, ListeningState, ParticipantView } from "@open-workspace/core/call";
 import {
   CALL_AGENT_DEFAULTS,
   CALL_ATTEND_DEFAULTS,
   CALL_ROLE_ACTS,
   callAgentCapabilities,
-  type AgentState,
-  type AppointRefusal,
-  type AttendeeAgentView,
-  type AttendeeLeaveReason,
-  type AttendeeNoteItem,
-  type AttendeeNoteKind,
-  type AttendeeNotesView,
-  type CallActPolicy,
-  type CallAgentAdmitRule,
-  type CallAgentFloor,
-  type CallAgentSettings,
-  type CallAgentSummary,
-  type CallHostActNotice,
-  type CallPendingConfirmation,
-  type HostActKind,
-  type MayAppoint,
+} from "@open-workspace/core/call-agent";
+import type {
+  AgentState,
+  AppointRefusal,
+  AttendeeAgentView,
+  AttendeeLeaveReason,
+  AttendeeNoteItem,
+  AttendeeNoteKind,
+  AttendeeNotesView,
+  CallActPolicy,
+  CallAgentAdmitRule,
+  CallAgentFloor,
+  CallAgentSettings,
+  CallAgentSummary,
+  CallHostActNotice,
+  CallPendingConfirmation,
+  HostActKind,
+  MayAppoint,
 } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { BUILTIN_ROLE_SKILLS, type ActivitySkillRef, type RoleSkillSummary } from "@open-workspace/core/skills";
-import {
-  appointmentMark,
-  withAppointment,
-  type AgentDelegations,
-  type DelegationPolicy,
-  type HostAct,
-  type HostActs,
+import { BUILTIN_ROLE_SKILLS } from "@open-workspace/core/skills";
+import type { ActivitySkillRef, RoleSkillSummary } from "@open-workspace/core/skills";
+import { appointmentMark, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type {
+  AgentDelegations,
+  DelegationPolicy,
+  HostAct,
+  HostActs,
 } from "@open-workspace/server-core/agent-delegations";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccount, AgentAccounts } from "@open-workspace/server-core/agents";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { AttendeeNotesDelivery, CallAgents, CallAttendeeNotes } from "@open-workspace/server-core/call-agents";
-import {
-  meetingGuestPrefix,
-  type CallRestrictionNotice,
-  type Calls,
-  type MeetAttendeeSync,
-  type OriginEvents,
-} from "@open-workspace/server-core/calls";
+import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
+import type { CallRestrictionNotice, Calls, MeetAttendeeSync, OriginEvents } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
@@ -162,9 +151,7 @@ export interface MeetAgentOptions {
   /** Whether the organization allows guests in meetings (RTC-022). */
   guestsAllowed?(workspace: string): Promise<boolean>;
   /** Whether the organization lets agents host, attend and hear meetings, and for how long at the most. */
-  policy(
-    workspace: string,
-  ): Promise<{
+  policy(workspace: string): Promise<{
     hosting: boolean;
     attending?: boolean;
     minutes: number;
@@ -1750,9 +1737,7 @@ export function meetAgent(options: MeetAgentOptions) {
     inPerson(context);
     const { meeting, call } = await place(context, input);
     if (input.role === "attending")
-      return appointAttending(context, meeting, call, {
-        ...(input.update !== undefined ? { update: input.update } : {}),
-      });
+      return appointAttending(context, meeting, call, input.update !== undefined ? { update: input.update } : {});
     if (!meeting) throw refused("not_meeting");
     if (meeting.host !== context.actor.id) throw refused("not_host");
     // Enforce at most one hosting agent per call and no dual role for the same agent account (AGH-025).
@@ -2259,7 +2244,7 @@ export function meetAgent(options: MeetAgentOptions) {
         : {}),
       by: context.actor.id,
     });
-    return { ...(nextFloor ? { floor: nextFloor } : {}) };
+    return nextFloor ? { floor: nextFloor } : {};
   }
 
   /** A meeting's call started: waiting hosting appointment and planned attending agents join automatically (MA1, MA10). */

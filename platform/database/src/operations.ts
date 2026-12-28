@@ -1,7 +1,9 @@
+import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import type { Dirent } from "node:fs";
 import { createReadStream, existsSync } from "node:fs";
-import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile, mkdir } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import type { Readable } from "node:stream";
@@ -19,12 +21,13 @@ import {
   readManifest,
   readPart,
   safeSubpath,
-  type BackupManifest,
 } from "@open-workspace/server-core/operations/backup";
+import type { BackupManifest } from "@open-workspace/server-core/operations/backup";
 import { checkJournal, journalKey } from "@open-workspace/server-core/operations/journal";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import Database from "libsql";
-import { openWorkspaceDatabase, type DatabaseKind, type WorkspaceDatabase } from "./open.ts";
+import { openWorkspaceDatabase } from "./open.ts";
+import type { DatabaseKind, WorkspaceDatabase } from "./open.ts";
 
 /*
  * Backing up and restoring the workspace (EN3; ENT-041, ENT-043, ENT-044, decision 0045). The command line puts these
@@ -97,7 +100,7 @@ function runTool(tool: string, args: string[], url: string): Promise<void> {
  * as PostgreSQL 17's `transaction_timeout`, which are dropped, since they only tune the restore's own session.
  */
 function restoreDump(dump: string, url: string): Promise<void> {
-  return new Promise((done, fail) => {
+  return new Promise((complete, fail) => {
     const environment = postgresEnvironment(url);
     const writer = spawn("pg_restore", ["--no-owner", "--no-privileges", "--file=-", dump], {
       env: environment,
@@ -137,20 +140,19 @@ function restoreDump(dump: string, url: string): Promise<void> {
     writer.stdout!.on("data", (chunk: string) => {
       const lines = (rest + chunk).split("\n");
       rest = lines.pop() ?? "";
-      const kept = lines.filter((line) => !/^SET transaction_timeout = /.test(line));
+      const kept = lines.filter((line) => !line.startsWith("SET transaction_timeout = "));
       if (kept.length && !runner.stdin!.destroyed) runner.stdin!.write(kept.join("\n") + "\n");
     });
     writer.stdout!.on("end", () => {
       if (rest && !runner.stdin!.destroyed) runner.stdin!.write(rest);
       runner.stdin!.end();
     });
-    const closed = (child: import("node:child_process").ChildProcess) =>
-      new Promise<number | null>((ended) => child.on("close", ended));
+    const closed = (child: ChildProcess) => new Promise<number | null>((ended) => child.on("close", ended));
     void Promise.all([closed(writer), closed(runner)]).then(([written, ran]) => {
       if (settled) return;
       if (written === 0 && ran === 0 && !stdinError) {
         settled = true;
-        done();
+        complete();
       } else {
         rejectOnce(new Error(`pg_restore failed: ${said.trim() || stdinError?.message || `exit ${written}, ${ran}`}`));
       }
@@ -196,7 +198,7 @@ export async function copyDatabase(
 
 /** Every file of a directory under it, by its path from it with forward slashes. */
 async function* filesUnder(root: string, at = root): AsyncGenerator<string> {
-  let names: import("node:fs").Dirent[];
+  let names: Dirent[];
   try {
     names = await readdir(at, { withFileTypes: true });
   } catch {
@@ -250,7 +252,7 @@ export async function backUp(options: BackupOptions): Promise<BackupManifest> {
       mailArchiveRoot = resolvedMail;
     }
   }
-  const set = await createSet(options.to, { ...(options.passphrase ? { passphrase: options.passphrase } : {}) });
+  const set = await createSet(options.to, options.passphrase ? { passphrase: options.passphrase } : {});
   const notes: string[] = [];
   const last = await options.journal?.last();
   const takenAt = now();

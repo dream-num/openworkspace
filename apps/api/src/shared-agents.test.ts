@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
 import type { SharedAgents, SharedAgentUpdate } from "@open-workspace/core/service-account";
-import { accountsServerOn, type Headers } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: shared agents use scoped administrators, revocable direct grants and member handover`, async (t) => {

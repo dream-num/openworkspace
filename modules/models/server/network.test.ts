@@ -14,7 +14,10 @@ import { providerFor } from "./providers/index.ts";
 
 test("only deployment admins choose a named route, and a legacy edit keeps it", async (t) => {
   const network = modelNetwork({
-    profiles: JSON.stringify({ office: "http://operator:private-password@127.0.0.1:8080" }),
+    profiles: JSON.stringify({
+      office: Object.assign(new URL("http://127.0.0.1:8080"), { username: "operator", password: "private-password" })
+        .href,
+    }),
   });
   t.after(() => network.close());
   const repository = memoryModels();

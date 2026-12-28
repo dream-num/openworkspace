@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { installed } from "../../../apps/api/src/server.ts";
 import { accountsServer } from "../../../apps/api/src/testing.ts";
-import { COLLABORATION, type Collaboration } from "../../../modules/office/server/collaboration.ts";
+import { COLLABORATION } from "../../../modules/office/server/collaboration.ts";
+import type { Collaboration } from "../../../modules/office/server/collaboration.ts";
 import type { KnowledgePassage } from "../../../platform/core/src/knowledge.ts";
 import { startTestPostgres } from "../../../platform/database/src/testing/postgres.ts";
 import type { Caller } from "../../../platform/server-core/src/documents.ts";
@@ -66,16 +67,14 @@ for (const engine of ["sqlite", "postgres"] as const)
         const hit = (await search(query)).find((hit) => hit.resource.id === id && hit.anchor.kind === kind);
         if (hit) return hit;
         if (performance.now() > deadline) {
-          const tail = (await jobs())
-            .slice(0, 5)
-            .map(({ state, input, error, attempts, createdAt, startedAt }) => ({
-              state,
-              input,
-              error,
-              attempts,
-              createdAt,
-              startedAt,
-            }));
+          const tail = (await jobs()).slice(0, 5).map(({ state, input, error, attempts, createdAt, startedAt }) => ({
+            state,
+            input,
+            error,
+            attempts,
+            createdAt,
+            startedAt,
+          }));
           const checkpoint = await site.database.knowledge.checkpoint({ workspace: "default", type: "drive.file", id });
           assert.fail("Missing " + query + " " + JSON.stringify({ checkpoint, tail }));
         }

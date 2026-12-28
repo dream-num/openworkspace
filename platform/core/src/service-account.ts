@@ -1,5 +1,7 @@
-import { organizationAgentProfileSchema, type OrganizationAgentProfile } from "./agent-face.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { organizationAgentProfileSchema } from "./agent-face.ts";
+import type { OrganizationAgentProfile } from "./agent-face.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 import type { AuthorizationDetail, GrantDuration, TrustDuration } from "./grant.ts";
 

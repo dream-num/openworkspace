@@ -91,17 +91,17 @@ export function transportClient(binding: Transport, prepared: boolean) {
     isConnected() {
       return this._queryable;
     }
-    connect(done: (error?: Error) => void) {
+    connect(complete: (error?: Error) => void) {
       this.tail = this.lease.open(this.options.connectionString).then(
         () => {
           transportCounts.opened++;
           this._queryable = true;
-          done();
+          complete();
         },
-        (error) => done(failure(error)),
+        (error) => complete(failure(error)),
       );
     }
-    query(sql: string, values?: unknown[], done?: (error?: Error, result?: unknown) => void) {
+    query(sql: string, values?: unknown[], complete?: (error?: Error, result?: unknown) => void) {
       // A transaction can issue concurrent promises. A mutex alone cannot
       // preserve submission order when libuv runs tasks on different threads.
       const result = this.tail
@@ -122,7 +122,7 @@ export function transportClient(binding: Transport, prepared: boolean) {
         () => {},
         () => {},
       );
-      if (done) void result.then((rows) => done(undefined, rows), done);
+      if (complete) void result.then((rows) => complete(undefined, rows), complete);
       return result;
     }
     async nativeBatch(locks: string, text: string, values: unknown[]) {

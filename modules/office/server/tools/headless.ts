@@ -1,5 +1,6 @@
 import type { HeadlessUniverFactory } from "@univer-cli/headless-univer";
-import { IPermissionService, type UniverInstanceType } from "@univerjs/core";
+import { IPermissionService } from "@univerjs/core";
+import type { UniverInstanceType } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 
 /*

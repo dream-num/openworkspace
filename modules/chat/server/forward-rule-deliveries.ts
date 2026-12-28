@@ -1,15 +1,12 @@
 import { createHash } from "node:crypto";
-import { forwardRuleChanged, forwardRuleMessage, type BridgeRecallWarning } from "@open-workspace/chat-contracts";
+import { forwardRuleChanged, forwardRuleMessage } from "@open-workspace/chat-contracts";
+import type { BridgeRecallWarning } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { RuleStopReason } from "@open-workspace/core/recipient";
-import {
-  ruleActor,
-  ruleActorId,
-  type ChatForwardReview,
-  type ChatTargets,
-} from "@open-workspace/server-core/chat-targets";
+import { ruleActor, ruleActorId } from "@open-workspace/server-core/chat-targets";
+import type { ChatForwardReview, ChatTargets } from "@open-workspace/server-core/chat-targets";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ForwardRuleFlows } from "@open-workspace/server-core/forward-rule-flows";
 import type { Memberships } from "@open-workspace/server-core/memberships";

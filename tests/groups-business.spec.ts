@@ -1,5 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import type { AccessExplanation } from "@open-workspace/core/access";
+import type { AccessReviewByPersonResult } from "@open-workspace/core/access-review";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
 
 /*
@@ -724,11 +727,10 @@ test("Publish an approval template and route a request to a group member", async
 
     const requests = async (userId: string) =>
       (
-        await call<import("@open-workspace/core/access-review").AccessReviewByPersonResult>(
-          page,
-          "authorization.review.byPerson",
-          { userId, resourceType: "approvals.request" },
-        )
+        await call<AccessReviewByPersonResult>(page, "authorization.review.byPerson", {
+          userId,
+          resourceType: "approvals.request",
+        })
       ).entries;
     const request = (await requests(requester.id)).find((entry) => entry.name === name);
     expect(request?.actions?.read?.allowed).toBe(true);
@@ -792,14 +794,11 @@ test("Effective access matches each reader, inherited changes and public form av
         await visit(admin, "#/admin/p/organization.accessReview/person/" + encodeURIComponent(userId));
         await expect(admin.getByRole("heading", { name: "Reachable resources across apps" })).toBeVisible();
       };
-      const actual = (page: Page) =>
-        call<import("@open-workspace/core/access").AccessExplanation>(page, "drive.access.explain", { id: file.id });
+      const actual = (page: Page) => call<AccessExplanation>(page, "drive.access.explain", { id: file.id });
       const compare = async (page: Page) => {
-        const review = await call<import("@open-workspace/core/access-review").AccessReviewByPersonResult>(
-          admin,
-          "authorization.review.byPerson",
-          { userId: await sessionUserId(page) },
-        );
+        const review = await call<AccessReviewByPersonResult>(admin, "authorization.review.byPerson", {
+          userId: await sessionUserId(page),
+        });
         const entry = review.entries.find((row) => row.resource.id === file.id)!;
         const live = await actual(page);
         expect(entry.role).toBe(live.role);
@@ -945,11 +944,7 @@ test("Access review follows list membership, protected ranges, space membership 
     const owner = await sessionUserId(admin);
     const create = (id: string, input: object) => call<{ id: string }>(admin, id, input);
     const contents = (userId: string, resourceType?: string) =>
-      call<import("@open-workspace/core/access-review").AccessReviewByPersonResult>(
-        admin,
-        "authorization.review.byPerson",
-        { userId, resourceType },
-      );
+      call<AccessReviewByPersonResult>(admin, "authorization.review.byPerson", { userId, resourceType });
     const entry = async (userId: string, type: string, id: string) =>
       (await contents(userId, type)).entries.find((item) => item.resource.id === id);
     const denied = async (page: Page, capability: string, data: object) => {

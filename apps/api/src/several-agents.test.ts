@@ -1,32 +1,34 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { CallSnapshot, JoinAnswer } from "@open-workspace/core/call";
-import {
-  attendeePassOnText,
-  type CallAgentFloor,
-  type CallAgentSummary,
-  type Caption,
-  type SignalingLive,
-} from "@open-workspace/core/call-agent";
+import { attendeePassOnText } from "@open-workspace/core/call-agent";
+import type { CallAgentFloor, CallAgentSummary, Caption, SignalingLive } from "@open-workspace/core/call-agent";
 import { toolName } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
-import { CALL_AGENTS, type CallAgents } from "@open-workspace/server-core/call-agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { CHAT_POSTS, type ChatPosts } from "@open-workspace/server-core/chat-posts";
-import { MENTION_TASKS, type MentionTaskStart } from "@open-workspace/server-core/mention-tasks";
+import { CALL_AGENTS } from "@open-workspace/server-core/call-agents";
+import type { CallAgents } from "@open-workspace/server-core/call-agents";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { CHAT_POSTS } from "@open-workspace/server-core/chat-posts";
+import type { ChatPosts } from "@open-workspace/server-core/chat-posts";
+import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
+import type { MentionTaskStart } from "@open-workspace/server-core/mention-tasks";
 import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Several agents in one place (AX5; docs/requirements-agent-host.md: AGH-025, AGH-026, AGH-027; HAT-13 to HAT-15;
@@ -806,7 +808,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const { database } = server;
       const ada = await server.person("ada", "owner", "default", 3_600_000);
       const grace = await server.person("grace", "member", "default", 3_600_000);
-      const bob = await server.person("bob", "member", "default", 3_600_000);
+      await server.person("bob", "member", "default", 3_600_000);
       for (const [person, name] of [
         ["ada", "Mochi"],
         ["grace", "Pico"],

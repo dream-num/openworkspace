@@ -1,5 +1,6 @@
 import { inflateSync } from "node:zlib";
-import { MAX_PDF_BYTES, MAX_PDF_CHARS, MAX_PDF_PAGES, type PdfPageText } from "@open-workspace/core/drive-ai";
+import { MAX_PDF_BYTES, MAX_PDF_CHARS, MAX_PDF_PAGES } from "@open-workspace/core/drive-ai";
+import type { PdfPageText } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { SourcePassage } from "@open-workspace/core/knowledge";
 

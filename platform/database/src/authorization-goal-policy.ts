@@ -3,9 +3,11 @@ import type {
   StoredProjectInitiationPolicy,
 } from "@open-workspace/authorization-server/goal-policy-repository";
 import type { GoalInitiationMode } from "@open-workspace/core/projects";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * ADR 0117: Project initiation policy table inside unified authorization (migration 853).

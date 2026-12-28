@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateAndComputeFormValues } from "./approvals.ts";
 import { validationMessages } from "./form-validation.ts";
-import { validateQuestionAnswer, type FormQuestion } from "./forms.ts";
+import { validateQuestionAnswer } from "./forms.ts";
+import type { FormQuestion } from "./forms.ts";
 import { interfaceLanguages } from "./localization.ts";
 
 test("Forms and Approvals validate in the reader's language without translating user labels, errors or data", () => {

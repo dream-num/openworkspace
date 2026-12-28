@@ -303,6 +303,7 @@ export const invitationAnswerSchema = {
     destination: invitationDestinationSchema,
   },
   if: { properties: { workspace: { type: "null" } } },
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { properties: { destination: false } },
 } as const;
 

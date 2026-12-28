@@ -9,10 +9,12 @@ import type { Calls } from "@open-workspace/server-core/calls";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
-import { RecorderError, type RecorderClient } from "./recorder-client.ts";
+import { RecorderError } from "./recorder-client.ts";
+import type { RecorderClient } from "./recorder-client.ts";
 import { memoryRecordings } from "./repository.ts";
 import type { RecordingResidency } from "./residency.ts";
-import { createRecordings, FINALIZE_KIND, gapsOf, RECORDING_QUEUE, type RecordingServiceOptions } from "./service.ts";
+import { createRecordings, FINALIZE_KIND, gapsOf, RECORDING_QUEUE } from "./service.ts";
+import type { RecordingServiceOptions } from "./service.ts";
 
 /*
  * The recording service alone, with stand-ins for what it reaches through ports: what a test of the whole server

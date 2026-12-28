@@ -6,9 +6,11 @@ import { fileURLToPath } from "node:url";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { RESOURCE_LINKS, type ResourceLinks } from "@open-workspace/server-core/resource-links";
+import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
+import type { ResourceLinks } from "@open-workspace/server-core/resource-links";
 import { installed } from "./server.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * LK1 end-to-end API integration tests (CHAT-129, CHAT-135) on SQLite and PostgreSQL:
@@ -101,8 +103,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const ada = await person("ada", "owner");
       await database.accounts.claimAdministrator("ada@example.com", "ada");
       const bob = await person("bob", "member");
-      const carol = await person("carol", "member");
-      const dave = await person("dave", "member");
+      await person("carol", "member");
+      await person("dave", "member");
       await organization("other-org", "Other Organization");
       await person("eve", "owner", "other-org");
 

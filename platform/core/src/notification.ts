@@ -2,7 +2,8 @@ import type { AgentFace, AgentOwnerBadge } from "./agent-face.ts";
 import type { AttentionLevel, AttentionState, NotificationAttentionInput } from "./attention.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import { instantSchema, timeZoneSchema, type Instant, type TimeZoneId } from "./localization.ts";
+import { instantSchema, timeZoneSchema } from "./localization.ts";
+import type { Instant, TimeZoneId } from "./localization.ts";
 
 /*
  * Notifications (K3; design/clients.md, section 2; GLB-025; PEO-006; RTC-056). A module does not write a sentence for

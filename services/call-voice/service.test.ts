@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   CALL_VOICE_RPC,
@@ -8,10 +9,11 @@ import {
   OPUS_SILENCE,
   callVoiceRoutes,
   voiceStreamSigned,
-  type VoiceFrame,
 } from "@open-workspace/core/call-voice-service";
+import type { VoiceFrame } from "@open-workspace/core/call-voice-service";
 import type { VoiceCodec } from "./codec.ts";
-import { createCallVoice, type CallVoiceOptions } from "./registry.ts";
+import { createCallVoice } from "./registry.ts";
+import type { CallVoiceOptions } from "./registry.ts";
 import { pcmLevel } from "./rtp.ts";
 import { serveCallVoice } from "./server.ts";
 import {
@@ -889,7 +891,7 @@ test("a service that binds an address others reach is not reached at a loopback 
 
 test("voice output paces Opus RTP packets to the media entry and stops at once on clear or voice.clear with hold (MA3, AGH-120, AGH-122, AGH-175)", async (context) => {
   const { createSocket } = await import("node:dgram");
-  const { encodeVoiceFrame, OPUS_SILENCE } = await import("@open-workspace/core/call-voice-service");
+  const { OPUS_SILENCE } = await import("@open-workspace/core/call-voice-service");
   const { readRtp } = await import("./rtp.ts");
   const { workspace, open } = await running(context);
   await open("s1");

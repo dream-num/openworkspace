@@ -2,7 +2,8 @@ import { delegationInForce, namesAgent, personInPerson } from "@open-workspace/c
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { administers } from "@open-workspace/core/organization";
-import { appointmentMark, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { PlaceMemoryAccess, PlaceMemoryPolicy } from "@open-workspace/server-core/place-memory";

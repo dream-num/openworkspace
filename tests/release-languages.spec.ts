@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { named, prepareStart, type Feature } from "../apps/cli/src/installer";
+import { named, prepareStart } from "../apps/cli/src/installer";
+import type { Feature } from "../apps/cli/src/installer";
 import { installerLanguage, installerMessages } from "../apps/cli/src/installer-messages";
 import { interfaceLanguages } from "../platform/core/src/localization";
 import { featureMenuMessages } from "../scripts/feature-menu-messages";
 import { choose, loadFeatures } from "../scripts/features.mjs";
 import { firstTen, releaseLanguageReport } from "./support/release-languages";
 
-test("GAT-03: shipped interface languages distinguish module fallback and bundled editor packs", async ({}, info) => {
+test("GAT-03: shipped interface languages distinguish module fallback and bundled editor packs", async () => {
+  const info = test.info();
   const report = await releaseLanguageReport();
   await info.attach("release-language-coverage", {
     body: JSON.stringify(report, null, 2),
@@ -39,7 +41,8 @@ test("GAT-03: shipped interface languages distinguish module fallback and bundle
     expect(report.languages.find((row) => row.locale === locale)?.direction).toBe("rtl");
 });
 
-test("GAT-03: all interface languages display every offered first-run installer choice", async ({}, info) => {
+test("GAT-03: all interface languages display every offered first-run installer choice", async () => {
+  const info = test.info();
   const catalog: Feature[] = loadFeatures(process.cwd());
   const offered = catalog.filter((feature) => !feature.planned);
   const core = offered.filter((feature) => feature.core);

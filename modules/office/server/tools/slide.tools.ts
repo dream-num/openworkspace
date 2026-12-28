@@ -1,5 +1,6 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { inspectAiProvenance, type AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
+import { inspectAiProvenance } from "@open-workspace/server-core/ai-disclosure";
+import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { ImageSourceType } from "@univerjs/core";
 import type { EmbeddedImageStore } from "../embedded-files.ts";
@@ -9,13 +10,15 @@ import {
   MAX_IMAGE_ALT,
   safeImageFilename,
   sanitizeAlt,
-  type AllowedImageType,
 } from "../generate/illustration.ts";
+import type { AllowedImageType } from "../generate/illustration.ts";
 import { presentationMentions } from "../mentions.ts";
 import { command, forFiles, id, kinds, query } from "./define.ts";
-import { layoutReview, type ToolKit } from "./kit.ts";
+import { layoutReview } from "./kit.ts";
+import type { ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
-import { compileSlide, type SvgPage } from "./slide-svg.ts";
+import { compileSlide } from "./slide-svg.ts";
+import type { SvgPage } from "./slide-svg.ts";
 import { reviewSlideWording } from "./slide-wording.ts";
 import {
   addSlides,
@@ -29,10 +32,8 @@ import {
   reviewSlideTitle,
   SlideError,
   slideChanges,
-  type NewSlide,
-  type Presentation,
-  type SlideChange,
 } from "./slides.ts";
+import type { NewSlide, Presentation, SlideChange } from "./slides.ts";
 
 /* The tools for presentations (T1): what a person does in Slides' filmstrip and on a slide's placeholders. */
 

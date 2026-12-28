@@ -25,7 +25,8 @@ import {
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODEL_ROLES_PORT, MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { ATTENTION_METRICS_PORT, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import {
   CROSS_SYSTEM_OUTCOMES_REPOSITORY,
@@ -49,7 +50,8 @@ import { TASKS } from "@open-workspace/server-core/tasks";
 import { CROSS_SYSTEM_TRACES_REPOSITORY } from "@open-workspace/server-core/trace-propagation";
 import { modelCapabilitiesOf, modelEvents } from "./admin.ts";
 import { allowanceCapabilitiesOf, allowanceLimitFor } from "./allowances.ts";
-import { createCalls, type DeclaredUse } from "./calls.ts";
+import { createCalls } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
 import { AI_DISCLOSURE_REPOSITORY, memoryAiDisclosure } from "./disclosure-repository.ts";
 import { createAiDisclosureService, DISCLOSURE_PRIVILEGE_ID } from "./disclosure.ts";
 import featuresTranslations from "./features.translations.ts";

@@ -1,20 +1,19 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import type {
   OutsideAgentTelemetryRecord,
   OutsideAgentTelemetrySummary,
   OutsideConnectionHealthView,
 } from "@open-workspace/core/outside-health-telemetry";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP79 (Part Y.6 & Y.7; XSY-BP-006, XSY-BP-007, XSY-BP-AT-04):
@@ -704,7 +703,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
   });
 
   test(`${engine}: XSY-BP-007 outside agent telemetry with OTel GenAI _meta/headers vs "no internal telemetry", strict outcome/feedback evaluation, and P.3 model-free`, async (context) => {
-    const { server, ok, tool, hedy, bob, charlie, adminApp, memberApp } = await setupWorkspace(context, engine);
+    const { server, ok, tool, hedy, charlie, adminApp, memberApp } = await setupWorkspace(context, engine);
 
     // P.3 verification: ZERO workspace models configured!
     const modelConnections = await ok<unknown[]>("models.connection.list", {}, hedy);

@@ -1,6 +1,7 @@
 import { Agent } from "node:https";
 import { HEARTBEAT_MS } from "@open-workspace/core/cluster";
-import { callNode, type NodeIdentity } from "./cluster/control.ts";
+import { callNode } from "./cluster/control.ts";
+import type { NodeIdentity } from "./cluster/control.ts";
 import type { Cluster } from "./cluster/service.ts";
 import { token } from "./module.ts";
 

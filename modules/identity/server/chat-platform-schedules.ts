@@ -5,13 +5,15 @@ import {
   platformScheduleCapabilities as ops,
   platformScheduleEvents,
   platformScheduleRunTask,
-  type PlatformSchedule,
-  type PlatformScheduleRunTask,
 } from "@open-workspace/core/chat-platform-schedules";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
+import type { PlatformSchedule, PlatformScheduleRunTask } from "@open-workspace/core/chat-platform-schedules";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
-import { automationDstPolicy, type Instant } from "@open-workspace/core/localization";
+import { automationDstPolicy } from "@open-workspace/core/localization";
+import type { Instant } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
 import {
   addDays,
@@ -21,11 +23,12 @@ import {
   daysBetween,
   epochMilliseconds,
   timeOf,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { workspacePage } from "@open-workspace/server-core/address";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
-import { CAPABILITIES, contextFor, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
 import { callerOf, DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
@@ -40,7 +43,8 @@ import { APPS_REPOSITORY } from "./apps-repository.ts";
 import { CHAT_PLATFORM_REPOSITORY } from "./chat-platform-repository.ts";
 import { PLATFORM_SCHEDULE_REPOSITORY } from "./chat-platform-schedules-repository.ts";
 import { platformAnswerRequest, queuePlatformRequest } from "./chat-platform-sender.ts";
-import { reportFiles, reportWeek, weeklyReport, type ListedFile } from "./chat-platform-weekly-report.ts";
+import { reportFiles, reportWeek, weeklyReport } from "./chat-platform-weekly-report.ts";
+import type { ListedFile } from "./chat-platform-weekly-report.ts";
 import { texts } from "./texts.ts";
 
 export const platformScheduleServices = [

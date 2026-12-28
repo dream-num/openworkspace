@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { SetBasePermissionRulesMutation } from "@univerjs-pro/bases";
 import { UniverType } from "@univerjs/protocol";
-import { guardParts, type GuardedChange, type GuardPorts } from "./parts-guard.ts";
+import { guardParts } from "./parts-guard.ts";
+import type { GuardedChange, GuardPorts } from "./parts-guard.ts";
 import { BASE_PERMISSION_RESOURCE, reportingRecordRule } from "./reporting-lock.ts";
 
 test("only an admitted reporting lock for the specified Base record can precede its PP1 part", async () => {

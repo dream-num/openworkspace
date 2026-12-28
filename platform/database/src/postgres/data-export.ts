@@ -5,8 +5,8 @@ import {
   expectedStatusesOf,
   insertDataExport,
   insertDataExportValues,
-  type DataExportRow,
 } from "../schema/data-export.ts";
+import type { DataExportRow } from "../schema/data-export.ts";
 import type { PostgresDatabase } from "./database.ts";
 
 const numbered = (text: string) => {

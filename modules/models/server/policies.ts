@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { dataKinds } from "@open-workspace/server-core/data-policy";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Calls, DeclaredUse } from "./calls.ts";
@@ -18,10 +21,11 @@ import {
   policyKeys,
   refKey,
   refOfKey,
-  type ModelPolicy,
 } from "./policy.ts";
+import type { ModelPolicy } from "./policy.ts";
 import { refusalMessages } from "./refusals.ts";
-import { modelMeters, type ModelRef, type ModelsRepository } from "./repository.ts";
+import { modelMeters } from "./repository.ts";
+import type { ModelRef, ModelsRepository } from "./repository.ts";
 
 /*
  * Policies and budgets as capabilities (A2; docs/design/models.md, sections 3 and 6). An organization's

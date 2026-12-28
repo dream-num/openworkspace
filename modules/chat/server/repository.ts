@@ -22,6 +22,7 @@ import type {
 } from "@open-workspace/chat-contracts";
 import type { DelegatedAgent, DelegationEnd } from "@open-workspace/core/agent-delegation";
 import type { AgentFace } from "@open-workspace/core/agent-face";
+import type { GroupSpaceSettings } from "@open-workspace/core/groups";
 import type { StoredResourceLink } from "@open-workspace/core/resource-links";
 import type {
   SpaceAgentContact,
@@ -62,7 +63,7 @@ export interface StoredSpaceGroups {
   workspace: string;
   conversation: string;
   revision: number;
-  links: (import("@open-workspace/core/groups").GroupSpaceSettings & { groupId: string; users: string[] })[];
+  links: (GroupSpaceSettings & { groupId: string; users: string[] })[];
   managed: string[];
   removing: string[];
 }

@@ -3,21 +3,17 @@ import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import {
-  departmentCapabilities,
-  departmentEvents,
-  departmentSettingKeys,
-  type Department,
-  type DepartmentMember,
-  type MemberDepartments,
-} from "@open-workspace/core/departments";
+import { departmentCapabilities, departmentEvents, departmentSettingKeys } from "@open-workspace/core/departments";
+import type { Department, DepartmentMember, MemberDepartments } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP51 Step A — Departments contracts, tree, membership and profile fields (DEP-001 to DEP-012, DEP-025, DEP-028, DEP-029).
@@ -32,9 +28,10 @@ async function on(context: TestContext, engine: Engine) {
   const pg = engine === "postgres" ? await startTestPostgres() : undefined;
   if (pg) context.after(() => pg.stop());
 
-  const server = await accountsServer(context, {
-    ...(pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {}),
-  });
+  const server = await accountsServer(
+    context,
+    pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {},
+  );
 
   const ada = await server.person("ada", "owner");
   const bob = await server.person("bob", "member");
@@ -121,7 +118,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
   const where = engine === "sqlite" ? "SQLite" : "PostgreSQL";
 
   test(`DAT-01, DAT-02 & DAT-03 on ${where}: department tree, primary/secondary membership, move, cycle/depth/archive refusals and profile over HTTP, MCP and CLI`, async (context) => {
-    const { server, ada, bob, carol, guest, adminApp, tool, cli } = await on(context, engine);
+    const { server, ada, bob, guest, adminApp, tool, cli } = await on(context, engine);
     const { capability } = server;
 
     // 0. Before any active departments exist, inviting a member without primaryDepartmentId succeeds (root default).

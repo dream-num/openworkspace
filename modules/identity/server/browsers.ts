@@ -1,12 +1,5 @@
-import {
-  createHash,
-  createPublicKey,
-  randomBytes,
-  randomUUID,
-  timingSafeEqual,
-  verify,
-  type KeyObject,
-} from "node:crypto";
+import { createHash, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type {
   PasskeyAssertion,
@@ -30,11 +23,8 @@ import {
   PROOF_TYPE,
   protectionCapabilities,
   thumbprintInput,
-  type BrowserApproval,
-  type BrowserProof,
-  type BrowserView,
-  type JsonWebKeyLike,
 } from "@open-workspace/core/protection";
+import type { BrowserApproval, BrowserProof, BrowserView, JsonWebKeyLike } from "@open-workspace/core/protection";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { BrowserKeys, BrowserStanding, PlaceRef } from "@open-workspace/server-core/browsers";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -46,14 +36,8 @@ import type { TransportRequest } from "@open-workspace/server-core/transport";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { BrowsersRepository, StoredApproval, StoredBrowserKey } from "./browsers-repository.ts";
 import type { AccountsRepository, SessionHolder } from "./repository.ts";
-import {
-  ALGORITHMS,
-  challengeOf,
-  PasskeyError,
-  verifyAssertion,
-  verifyRegistration,
-  type Expected,
-} from "./webauthn.ts";
+import { ALGORITHMS, challengeOf, PasskeyError, verifyAssertion, verifyRegistration } from "./webauthn.ts";
+import type { Expected } from "./webauthn.ts";
 
 /*
  * Approved browsers (EN2, decision 0044), the identity module's part: a browser's key, the WebAuthn check that ties
@@ -830,13 +814,11 @@ export function browsersServer(options: BrowsersOptions) {
               )
               .catch(() => undefined)) ?? 10;
           if (holder.signedInAt === undefined || at - holder.signedInAt > minutes * MINUTE) {
-            return reply
-              .code(403)
-              .send({
-                code: "forbidden",
-                message: `Sign in again first: revoking a browser needs a sign-in in the last ${minutes} minutes.`,
-                detail: { signInAgain: true },
-              });
+            return reply.code(403).send({
+              code: "forbidden",
+              message: `Sign in again first: revoking a browser needs a sign-in in the last ${minutes} minutes.`,
+              detail: { signInAgain: true },
+            });
           }
           await webauthn(expectedFor(request.raw), holder.user, key, { assertion: request.body?.assertion }, at);
           if (stored.revokedAt === undefined) {

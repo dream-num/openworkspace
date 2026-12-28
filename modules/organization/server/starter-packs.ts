@@ -9,7 +9,8 @@ import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
 import { orgRoleCapabilities } from "@open-workspace/core/org-roles";
 import { administers, memberWelcomeSettings } from "@open-workspace/core/organization";
-import { platformSteps, type SetupStepDeclaration } from "@open-workspace/core/setup";
+import { platformSteps } from "@open-workspace/core/setup";
+import type { SetupStepDeclaration } from "@open-workspace/core/setup";
 import { skillCapabilities } from "@open-workspace/core/skills";
 import {
   DEFAULT_STARTER_PACK_LOCALE,
@@ -22,15 +23,17 @@ import {
   starterPackComponents,
   starterPackEvents,
   starterPackTag,
-  type AppliedStarterPack,
-  type DemoShareInput,
-  type DemoShareStatus,
-  type StarterPackAppliedResources,
-  type StarterPackComponent,
-  type StarterPackDefinition,
-  type StarterPackId,
-  type StarterPackLanguage,
-  type StarterPackPreview,
+} from "@open-workspace/core/starter-packs";
+import type {
+  AppliedStarterPack,
+  DemoShareInput,
+  DemoShareStatus,
+  StarterPackAppliedResources,
+  StarterPackComponent,
+  StarterPackDefinition,
+  StarterPackId,
+  StarterPackLanguage,
+  StarterPackPreview,
 } from "@open-workspace/core/starter-packs";
 import { teamDriveGovernanceOperations, teamDriveOperations } from "@open-workspace/core/team-drives";
 import { isTimeZone } from "@open-workspace/intl/context";
@@ -41,7 +44,8 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import type { Events } from "@open-workspace/server-core/events";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { OrganizationSkillSnapshot, Skills } from "@open-workspace/server-core/skills";
-import { activeStarterMembers, preserveSharing, shareStatus, type demoSharing } from "./demo-sharing.ts";
+import { activeStarterMembers, preserveSharing, shareStatus } from "./demo-sharing.ts";
+import type { demoSharing } from "./demo-sharing.ts";
 import type { OrganizationRepository } from "./repository.ts";
 import type { starterTeams } from "./starter-team.ts";
 

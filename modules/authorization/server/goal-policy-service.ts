@@ -9,18 +9,16 @@ import {
   GOAL_INITIATION_MODES,
   GOAL_INITIATION_POLICY_RESOURCE_TYPE,
   projectInitiationPolicySchema,
-  type GoalInitiationMode,
-  type ProjectInitiationPolicy,
 } from "@open-workspace/core/projects";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type { GoalInitiationMode, ProjectInitiationPolicy } from "@open-workspace/core/projects";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
-import {
-  materializeProjectInitiationPolicy,
-  type ProjectInitiationPolicyRepository,
-} from "./goal-policy-repository.ts";
+import { materializeProjectInitiationPolicy } from "./goal-policy-repository.ts";
+import type { ProjectInitiationPolicyRepository } from "./goal-policy-repository.ts";
 
 /*
  * Project Initiation Policy Service (ADR 0117, ADR 0076).

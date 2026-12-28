@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const ALICE = "alice@openworkspace.test",
   BOB = "bob@openworkspace.test",

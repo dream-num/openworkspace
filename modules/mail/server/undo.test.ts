@@ -8,7 +8,8 @@ import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import { memoryMail } from "./memory.ts";
 import type { MailSendRecord } from "./repository.ts";
-import { reserveSmtpData, sendVersion, undoableMail, type HeldInput } from "./undo.ts";
+import { reserveSmtpData, sendVersion, undoableMail } from "./undo.ts";
+import type { HeldInput } from "./undo.ts";
 
 const caller: ExecutionContext = {
   workspace: "home",

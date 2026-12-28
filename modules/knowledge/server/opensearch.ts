@@ -204,6 +204,7 @@ export function openSearch(
         JSON.stringify({ pid: probe, words: probe }),
       );
       if (!wrote.ok) throw unavailable();
+      let removed: boolean;
       try {
         const found = await request(
           b,
@@ -215,8 +216,9 @@ export function openSearch(
         if (!found.ok || ((await found.json()) as { hits: { hits: { _id: string }[] } }).hits.hits[0]?._id !== probe)
           throw unavailable();
       } finally {
-        if (!(await request(b, ctx, "DELETE", path + "?refresh=wait_for")).ok) throw unavailable();
+        removed = (await request(b, ctx, "DELETE", path + "?refresh=wait_for")).ok;
       }
+      if (!removed) throw unavailable();
       return { ok: true, state: "ready" };
     } catch {
       return { ok: false, state: "unavailable" };

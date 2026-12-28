@@ -12,36 +12,36 @@ import {
   FILE_LOCK_REASONS,
   fileLockRefusalMessage,
   formatApprovalSummary,
-  type DriveApprovalPolicy,
-  type FileApprovalHistoryEntry,
-  type FileApprovalHistoryKind,
-  type FileApprovalMode,
-  type FileApprovalStatus,
-  type FileApprovalStepView,
-  type FileApprovalTarget,
-  type FileApprovalView,
-  type FileLockReason,
-  type FileLockState,
-  type FileLockSummary,
-  type FileVersionApprovalStamp,
-  type FileVersionEntry,
-  type FileVersionsAndApprovals,
+} from "@open-workspace/core/drive-approvals";
+import type {
+  DriveApprovalPolicy,
+  FileApprovalHistoryEntry,
+  FileApprovalMode,
+  FileApprovalStatus,
+  FileApprovalStepView,
+  FileApprovalTarget,
+  FileApprovalView,
+  FileLockState,
+  FileLockSummary,
+  FileVersionApprovalStamp,
+  FileVersionEntry,
+  FileVersionsAndApprovals,
 } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, fileRef, isContainer, isTrashed, type FileView } from "@open-workspace/core/files";
+import { contentRevision, fileRef, isContainer, isTrashed } from "@open-workspace/core/files";
+import type { FileView } from "@open-workspace/core/files";
 import { requestPage } from "@open-workspace/core/request";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AwayDelegatePort } from "@open-workspace/server-core/approvals";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import {
-  isInOwnConversation,
-  isInQueuedOwnConversation,
-  type Capability,
-} from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { isInOwnConversation, isInQueuedOwnConversation } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { ApprovalRoleResolver, DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -58,7 +58,6 @@ import type {
   StoredFileApproval,
   StoredFileApprovalHistory,
   StoredFileApprovalStep,
-  StoredFileLock,
   StoredFileVersion,
 } from "./repository.ts";
 import { namedFiles } from "./repository.ts";

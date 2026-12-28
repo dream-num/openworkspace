@@ -14,6 +14,9 @@ import type {
   ApprovalTemplateStatus,
   ApprovalTimeoutConfig,
   DepartmentRouteOverride,
+  ApprovalLimitProposal,
+  ApprovalCategory,
+  ApprovalReportPreset,
 } from "@open-workspace/core/approvals";
 import { token } from "@open-workspace/server-core/module";
 
@@ -193,10 +196,10 @@ export interface ApprovalSettings {
   workspaceId: string;
   /** Empty for the organization catalog, a person id for reports, or a template key for draft proposals. */
   ownerId: string;
-  limitChanges?: import("@open-workspace/core/approvals").ApprovalLimitProposal[];
+  limitChanges?: ApprovalLimitProposal[];
   revision: number;
-  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
-  reports?: import("@open-workspace/core/approvals").ApprovalReportPreset[];
+  categories?: ApprovalCategory[];
+  reports?: ApprovalReportPreset[];
   dueAt?: number;
 }
 

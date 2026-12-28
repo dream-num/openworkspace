@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
-import { feedbackReasons, type FeedbackReason } from "@open-workspace/core/ai-feedback";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { feedbackReasons } from "@open-workspace/core/ai-feedback";
+import type { FeedbackReason } from "@open-workspace/core/ai-feedback";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  DEFAULT_DEIDENTIFICATION_RULES,
-  type LearningAudience,
-  type LearningSensitivityTag,
-} from "@open-workspace/core/learning";
+import { DEFAULT_DEIDENTIFICATION_RULES } from "@open-workspace/core/learning";
+import type { LearningAudience, LearningSensitivityTag } from "@open-workspace/core/learning";
 import type { NotificationText } from "@open-workspace/core/notification";
 import {
   AI_RELEASE_STATUSES,
@@ -16,44 +16,50 @@ import {
   PROCESS_OUTCOMES,
   PROCESS_SOURCE_KINDS,
   RELEASE_ROLLOUT_MODES,
-  RELEASE_ROLLOUT_STATUSES,
   computeAbMinSampleSizePerArm,
   diffReleaseConfigs,
   evaluateAbExperiment,
-  type AiReleaseConfigSnapshot,
-  type AiReleaseRecord,
-  type AiReleaseStatus,
-  type ModelCallTraceRecord,
-  type ModelRefContract,
-  type ModelTaskCard,
-  type ProcessCatalogEntry,
-  type ProcessInstanceRecord,
-  type ProcessOutcome,
-  type ProcessOutcomeMetrics,
-  type ProcessSlo,
-  type ProcessSourceKind,
-  type ProcessStepDefinition,
-  type ReleaseAbConfig,
-  type ReleaseReplayRecord,
-  type ReleaseReplayScores,
-  type ReleaseRolloutMode,
-  type ReleaseRolloutRecord,
-  type ReplayFailingCase,
-  type ReplayProcessScores,
-  type ReplayTolerance,
-  type RolloutGuardrails,
-  type TaskBindingConstraints,
 } from "@open-workspace/core/process-ops";
-import { SIMULATED_COMPANY, type SimulatedReplayCase } from "@open-workspace/core/simulated-company";
+import type {
+  AiReleaseConfigSnapshot,
+  AiReleaseRecord,
+  AiReleaseStatus,
+  ModelCallTraceRecord,
+  ModelRefContract,
+  ModelTaskCard,
+  ProcessCatalogEntry,
+  ProcessInstanceRecord,
+  ProcessOutcome,
+  ProcessOutcomeMetrics,
+  ProcessSlo,
+  ProcessSourceKind,
+  ProcessStepDefinition,
+  ReleaseAbConfig,
+  ReleaseReplayRecord,
+  ReleaseReplayScores,
+  ReleaseRolloutMode,
+  ReleaseRolloutRecord,
+  ReplayFailingCase,
+  ReplayProcessScores,
+  ReplayTolerance,
+  RolloutGuardrails,
+  TaskBindingConstraints,
+} from "@open-workspace/core/process-ops";
+import { SIMULATED_COMPANY } from "@open-workspace/core/simulated-company";
+import type { SimulatedReplayCase } from "@open-workspace/core/simulated-company";
 import { skillProblem } from "@open-workspace/core/skills";
 import { formatInputNumber, formatters } from "@open-workspace/intl/format";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
-import { recordedFirst, Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
+import { recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { check as checkConfigValue, type ServerConfigDefinition } from "@open-workspace/server-core/config/values";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+import { check as checkConfigValue } from "@open-workspace/server-core/config/values";
+import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
 import type {
@@ -63,17 +69,16 @@ import type {
 } from "@open-workspace/server-core/learning";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  modelSetupReason,
-  modelKinds,
-  type GenerateInput,
-  type GenerateResult,
-  type ModelKind,
-  type ModelNeed,
-  type ModelRolesPort,
-  type ReleaseModelOverride,
-  type ReleaseModelResolver,
-  type ResolvedModelBinding,
+import { modelSetupReason, modelKinds } from "@open-workspace/server-core/models";
+import type {
+  GenerateInput,
+  GenerateResult,
+  ModelKind,
+  ModelNeed,
+  ModelRolesPort,
+  ReleaseModelOverride,
+  ReleaseModelResolver,
+  ResolvedModelBinding,
 } from "@open-workspace/server-core/models";
 import type { AttentionMetricsPort, Notifications } from "@open-workspace/server-core/notifications";
 import type { StageMetricsPort } from "@open-workspace/server-core/outcomes-stages";
@@ -82,14 +87,16 @@ import {
   getMinimumGroupSize,
   smallGroupMessage,
   suppressSmallGroup,
-  type MinimumGroupSizeService,
 } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { OrganizationSkillSnapshot, Skills as SkillsPort } from "@open-workspace/server-core/skills";
-import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
+import { hasConfiguredModel } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
 import { serves } from "./catalog.ts";
-import { deidentifyText, type DeidentificationContext } from "./learning-deidentify.ts";
+import { deidentifyText } from "./learning-deidentify.ts";
+import type { DeidentificationContext } from "./learning-deidentify.ts";
 import {
   bindingDepartmentChain,
   departmentAncestorChain,
@@ -2207,7 +2214,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
     );
 
     const constraints: TaskBindingConstraints = {
-      ...(task?.constraints ?? {}),
+      ...task?.constraints,
       ...(releaseTaskOverrideActive && releaseTaskOverride?.constraints ? releaseTaskOverride.constraints : {}),
     };
     const constraintsApplied: string[] = [];
@@ -3047,9 +3054,11 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
             : undefined;
         if (!proc) throw notFound("Process catalog entry was not found.");
 
-        const gated = await computeGatedProcessMetrics(context.workspace, proc, {
-          ...(input.departmentId ? { departmentId: input.departmentId } : {}),
-        });
+        const gated = await computeGatedProcessMetrics(
+          context.workspace,
+          proc,
+          input.departmentId ? { departmentId: input.departmentId } : {},
+        );
         if (gated.suppressed) {
           return {
             process: { id: proc.id, slug: proc.slug, name: proc.name, sourceKind: proc.sourceKind, slo: proc.slo },
@@ -3361,14 +3370,14 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         const baseConfig = active ? structuredClone(active.config) : await captureCurrentConfig(context.workspace);
         const patch = input.changes ?? {};
         const merged: AiReleaseConfigSnapshot = {
-          roles: { ...baseConfig.roles, ...(patch.roles ?? {}) },
-          useOverrides: { ...baseConfig.useOverrides, ...(patch.useOverrides ?? {}) },
-          taskOverrides: { ...baseConfig.taskOverrides, ...(patch.taskOverrides ?? {}) },
-          skills: { ...baseConfig.skills, ...(patch.skills ?? {}) },
-          prompts: { ...baseConfig.prompts, ...(patch.prompts ?? {}) },
-          secretaryRules: { ...baseConfig.secretaryRules, ...(patch.secretaryRules ?? {}) },
-          pendingChangePolicy: { ...baseConfig.pendingChangePolicy, ...(patch.pendingChangePolicy ?? {}) },
-          attentionPolicy: { ...baseConfig.attentionPolicy, ...(patch.attentionPolicy ?? {}) },
+          roles: { ...baseConfig.roles, ...patch.roles },
+          useOverrides: { ...baseConfig.useOverrides, ...patch.useOverrides },
+          taskOverrides: { ...baseConfig.taskOverrides, ...patch.taskOverrides },
+          skills: { ...baseConfig.skills, ...patch.skills },
+          prompts: { ...baseConfig.prompts, ...patch.prompts },
+          secretaryRules: { ...baseConfig.secretaryRules, ...patch.secretaryRules },
+          pendingChangePolicy: { ...baseConfig.pendingChangePolicy, ...patch.pendingChangePolicy },
+          attentionPolicy: { ...baseConfig.attentionPolicy, ...patch.attentionPolicy },
           softwareVersion: patch.softwareVersion ?? baseConfig.softwareVersion,
         };
         // Validate every role, use override, and task override before persisting draft release (Finding #3).

@@ -309,7 +309,7 @@ export async function startModelStub({ port = 0, key = STUB_KEY, onTranscription
             : {}),
         });
         // As OpenAI's GPT image models answer, which always give base64.
-        if (form.has("response_format") && /^gpt-image/.test(model))
+        if (form.has("response_format") && model.startsWith("gpt-image"))
           return json(response, 400, {
             error: { message: "Unknown parameter: 'response_format'.", type: "invalid_request_error" },
           });

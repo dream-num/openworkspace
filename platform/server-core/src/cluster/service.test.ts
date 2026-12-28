@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { parseJoinToken, type ClusterRole, type JoinRequest } from "@open-workspace/core/cluster";
+import { parseJoinToken } from "@open-workspace/core/cluster";
+import type { ClusterRole, JoinRequest } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { memoryAudit } from "../audit.ts";

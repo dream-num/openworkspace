@@ -1,10 +1,12 @@
 import { after, before } from "node:test";
 import { mailRepositoryContract } from "@open-workspace/mail-server/testing";
-import { openPostgres, type PostgresDatabase } from "./postgres/database.ts";
+import { openPostgres } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import { postgresMail } from "./postgres/mail.ts";
 import { workspaceMigrations } from "./schema/index.ts";
 import { sqliteMail } from "./sqlite/mail.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 import { openTestDatabase } from "./testing/sqlite.ts";
 
 /* Mail's records on both databases keep the contract its memory store keeps (modules/mail/server/testing.ts). */

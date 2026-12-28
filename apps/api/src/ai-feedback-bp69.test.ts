@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -23,11 +25,14 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import type { AiReleaseRecord, ReleaseReplayRecord, ReleaseRolloutRecord } from "@open-workspace/core/process-ops";
 import { SIMULATED_COMPANY } from "@open-workspace/core/simulated-company";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP69 — Supplementary Requirement X: Feedback on Every AI Output (X.1–X.7, ADR 0082).
@@ -434,7 +439,7 @@ for (const engine of engines) {
       const dave = await ws.person("dave", "member", "default", longSessionMs);
       const e2 = await ws.person("e2", "member", "default", longSessionMs);
       const e3 = await ws.person("e3", "member", "default", longSessionMs);
-      const e4 = await ws.person("e4", "member", "default", longSessionMs);
+      await ws.person("e4", "member", "default", longSessionMs);
       const e5 = await ws.person("e5", "member", "default", longSessionMs);
       const e6 = await ws.person("e6", "member", "default", longSessionMs);
       const engExtra = ["e3", "e4", "e5", "e6"];

@@ -18,8 +18,10 @@ import type {
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { resolveBitemporalWindow, type BitemporalWindow } from "./bitemporal.ts";
-import { entityOf, type Ontology } from "./ontology.ts";
+import { resolveBitemporalWindow } from "./bitemporal.ts";
+import type { BitemporalWindow } from "./bitemporal.ts";
+import { entityOf } from "./ontology.ts";
+import type { Ontology } from "./ontology.ts";
 import type { GraphEntity, GraphRelation, GraphSource, KnowledgeRepository } from "./repository.ts";
 import { indexWords } from "./service.ts";
 
@@ -376,7 +378,7 @@ export function knowledgeGraph({
       const batch = await store.search({
         workspace: context.workspace,
         words,
-        entities: { ...(input.type ? { type: input.type } : {}) },
+        entities: input.type ? { type: input.type } : {},
         after,
         limit: 100,
       });

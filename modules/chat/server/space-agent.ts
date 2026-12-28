@@ -1,32 +1,34 @@
 import { randomUUID } from "node:crypto";
-import {
-  CONVERSATION,
-  type AgentNotice,
-  type ChatPerson,
-  type ConversationAgent,
-} from "@open-workspace/chat-contracts";
+import { CONVERSATION } from "@open-workspace/chat-contracts";
+import type { AgentNotice, ChatPerson, ConversationAgent } from "@open-workspace/chat-contracts";
 import {
   delegationListProblems,
   namesAgent,
   personInPerson,
   RULING_ORDER,
   startingLists,
-  type AgentDelegation,
-  type DelegatedAgent,
-  type DelegationEnd,
-  type DelegationLists,
-  type ListedRuling,
 } from "@open-workspace/core/agent-delegation";
-import { AGENT_NAME_MAX, isAgentFace, type AgentFace, type AgentOwnerBadge } from "@open-workspace/core/agent-face";
+import type {
+  AgentDelegation,
+  DelegatedAgent,
+  DelegationEnd,
+  DelegationLists,
+  ListedRuling,
+} from "@open-workspace/core/agent-delegation";
+import { AGENT_NAME_MAX, isAgentFace } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { MentionCreated } from "@open-workspace/core/mention";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
-import { BUILTIN_ROLE_SKILLS, type ActivitySkillRef } from "@open-workspace/core/skills";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
+import { BUILTIN_ROLE_SKILLS } from "@open-workspace/core/skills";
+import type { ActivitySkillRef } from "@open-workspace/core/skills";
 import {
   MANAGED_DEFAULTS,
   SPACE_ROLE_ACTS,
@@ -34,33 +36,34 @@ import {
   spaceAgentDuties,
   spaceAgentEvents,
   spaceSourceTypes,
-  type SpaceAgentActRule,
-  type SpaceAgentActView,
-  type SpaceAgentDuty,
-  type SpaceAgentMode,
-  type SpaceAgentRoute,
-  type SpaceAgentSource,
-  type SpaceAgentView,
-  type SpaceAgentWelcome,
 } from "@open-workspace/core/space-agent";
-import {
-  withAppointment,
-  type AgentDelegations,
-  type DelegationPolicy,
-  type HostActs,
-} from "@open-workspace/server-core/agent-delegations";
+import type {
+  SpaceAgentActRule,
+  SpaceAgentActView,
+  SpaceAgentDuty,
+  SpaceAgentMode,
+  SpaceAgentRoute,
+  SpaceAgentSource,
+  SpaceAgentView,
+  SpaceAgentWelcome,
+} from "@open-workspace/core/space-agent";
+import { withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations, DelegationPolicy, HostActs } from "@open-workspace/server-core/agent-delegations";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
-import { agentLabel, type AgentAccounts } from "@open-workspace/server-core/agents";
+import { agentLabel } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { changedRefusal } from "@open-workspace/server-core/refusals";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import type { Skills } from "@open-workspace/server-core/skills";
-import { spaceAgentId, type SpaceAgentRuns, type SpaceAgentWake } from "@open-workspace/server-core/space-agents";
+import { spaceAgentId } from "@open-workspace/server-core/space-agents";
+import type { SpaceAgentRuns, SpaceAgentWake } from "@open-workspace/server-core/space-agents";
 import { systemContext } from "./projection.ts";
 import type { ChatRepository, StoredConversation, StoredMember, StoredSpaceAgent } from "./repository.ts";
 import { appointPermission } from "./rules.ts";
@@ -320,7 +323,7 @@ export function spaceAgents(deps: SpaceAgentDeps) {
       input.displayName !== undefined &&
       (typeof input.displayName !== "string" ||
         [...input.displayName].length > AGENT_NAME_MAX ||
-        /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(input.displayName))
+        /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u202a-\u202e\u2066-\u2069])/u.test(input.displayName))
     ) {
       throw new WorkspaceError("invalid_input", "Choose a short, single-line assistant name.");
     }
@@ -1417,7 +1420,7 @@ export function spaceAgents(deps: SpaceAgentDeps) {
         throw forbidden("A space agent has no personal Drive for a decision log.");
       const expiresAt = input.duration !== undefined ? await endOf(context, input.duration, now()) : undefined;
       delegation = await keeper().update(context, delegation.id, delegation.revision, {
-        ...(nextLists ?? {}),
+        ...nextLists,
         ...(input.duration !== undefined ? { expiresAt: expiresAt ?? null } : {}),
       });
     }
@@ -1589,7 +1592,7 @@ export function spaceAgents(deps: SpaceAgentDeps) {
     extra?: Record<string, unknown>,
   ) {
     if (!namesAgent(context)) return undefined;
-    const answer = await delegations()?.rule(context, { id: capability }, { conversation, ...(extra ?? {}) });
+    const answer = await delegations()?.rule(context, { id: capability }, { conversation, ...extra });
     if (!answer) return undefined;
     const refuse = () =>
       forbidden(

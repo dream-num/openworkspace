@@ -6,12 +6,14 @@ import {
   ACTIVATION_CODE_LENGTH,
   activationStatuses,
   sampleUserId,
-  type ActivationEmailDelivery,
-  type ActivationStatus,
-  type ActivationSummary,
-  type IssueActivationBatchInput,
-  type IssueActivationBatchOutput,
-  type IssuedActivationCode,
+} from "@open-workspace/core/accounts";
+import type {
+  ActivationEmailDelivery,
+  ActivationStatus,
+  ActivationSummary,
+  IssueActivationBatchInput,
+  IssueActivationBatchOutput,
+  IssuedActivationCode,
 } from "@open-workspace/core/accounts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

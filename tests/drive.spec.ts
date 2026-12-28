@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { navigation, side, cell, row, actions, menuItem, SERVER, menu, startEmpty } from "./support/workspace";
+import { side, cell, row, actions, menuItem, SERVER, startEmpty } from "./support/workspace";
 
 const isGooglePack = (process.env.WORKSPACE_E2E_PACK ?? "google") === "google";
 

@@ -1,18 +1,69 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
-import { isIP, type LookupFunction } from "node:net";
-import {
-  defaultExplicitLabel,
-  hasExplicitAiDisclosureText,
-  type FileAiDisclosureSummary,
-} from "@open-workspace/core/ai-disclosure";
+import { isIP } from "node:net";
+import type { LookupFunction } from "node:net";
+import { defaultExplicitLabel, hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
+import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
 import type { AuditMailOperation, AuditRuleExecutionOperation } from "@open-workspace/core/audit-families";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import type { ConfirmedAct } from "@open-workspace/core/request";
-import type { HeldSend } from "@open-workspace/mail-contracts";
+import type {
+  HeldSend,
+  DeliverabilityRecordsAnswer,
+  DeliverabilityReport,
+  DeliverabilityTestSendOutcome,
+  DeliveryRecord,
+  MailAbility,
+  MailAbilityState,
+  MailAccessPolicy,
+  MailAlias,
+  MailAppPassword,
+  MailAppPasswordCreated,
+  MailAttachment,
+  MailBlockedAction,
+  MailBlockedSender,
+  MailBulkRecipient,
+  MailBulkResultItem,
+  MailBulkSendOutcome,
+  MailboxAccess,
+  MailCard,
+  MailCardCheck,
+  MailCheck,
+  MailConnectKind,
+  MailConnectionTest,
+  MailDelivery,
+  MailDraft,
+  MailExternalPolicy,
+  MailExternalPolicyUpdate,
+  MailExternalSync,
+  MailExternalSyncResult,
+  MailFolderList,
+  MailGatewayConfig,
+  MailLabel,
+  MailMessage,
+  MailMove,
+  MailOrgRule,
+  MailOrgRuleAction,
+  MailOrgRuleConditions,
+  MailOverview,
+  MailPreview,
+  MailProvider,
+  MailProviderKind,
+  MailRuleDirection,
+  MailSearch,
+  MailSecurityPolicy,
+  MailStatus,
+  MailWritingInput,
+  Mailbox,
+  OutgoingMessage,
+  ReportedDelivery,
+  SelfHostedProviderKind,
+  SendOutcome,
+  SharedMailbox,
+} from "@open-workspace/mail-contracts";
 import {
   appendLegalSignatureHtml,
   appendLegalSignatureText,
@@ -31,85 +82,28 @@ import {
   mailConnectKinds,
   renderMailMergeTemplate,
   validMailDomain,
-  type DeliverabilityRecordsAnswer,
-  type DeliverabilityReport,
-  type DeliverabilityTestSendOutcome,
-  type DeliveryRecord,
-  type MailAbility,
-  type MailAbilityState,
-  type MailAccessPolicy,
-  type MailAlias,
-  type MailAppPassword,
-  type MailAppPasswordCreated,
-  type MailAttachment,
-  type MailBlockedAction,
-  type MailBlockedSender,
-  type MailBulkRecipient,
-  type MailBulkResultItem,
-  type MailBulkSendOutcome,
-  type MailboxAccess,
-  type MailCard,
-  type MailCardCheck,
-  type MailCheck,
-  type MailConnectKind,
-  type MailConnectionTest,
-  type MailDelivery,
-  type MailDraft,
-  type MailExternalPolicy,
-  type MailExternalPolicyUpdate,
-  type MailExternalSync,
-  type MailExternalSyncResult,
-  type MailFolderList,
-  type MailGatewayConfig,
-  type MailLabel,
-  type MailMessage,
-  type MailMove,
-  type MailOrgRule,
-  type MailOrgRuleAction,
-  type MailOrgRuleConditions,
-  type MailOverview,
-  type MailPreview,
-  type MailProvider,
-  type MailProviderKind,
-  type MailRuleDirection,
-  type MailSearch,
-  type MailSecurityPolicy,
-  type MailSpamAction,
-  type MailStatus,
-  type MailWritingInput,
-  type Mailbox,
-  type OutgoingMessage,
-  type ReportedDelivery,
-  type SelfHostedProviderKind,
-  type SendOutcome,
-  type SharedMailbox,
 } from "@open-workspace/mail-contracts";
-import { signatureChanged, type SignatureUpdate } from "@open-workspace/mail-contracts/signature";
-import { vacationChanged, type VacationUpdate } from "@open-workspace/mail-contracts/vacation";
+import { signatureChanged } from "@open-workspace/mail-contracts/signature";
+import type { SignatureUpdate } from "@open-workspace/mail-contracts/signature";
+import { vacationChanged } from "@open-workspace/mail-contracts/vacation";
+import type { VacationUpdate } from "@open-workspace/mail-contracts/vacation";
 import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
-import {
-  grantedAdminPrivilege,
-  stripAdminPrivilege,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
-import { agentCall } from "@open-workspace/server-core/agents";
+import { grantedAdminPrivilege, stripAdminPrivilege } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
-import { confirmedActOf, holdToConfirmed, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import { confirmedActOf, holdToConfirmed } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Sealer } from "@open-workspace/server-core/config/sealer";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  materialBudget,
-  preservesFigures,
-  textCost,
-  textParts,
-  type GenerateInput,
-  type ModelService,
-} from "@open-workspace/server-core/models";
+import { materialBudget, preservesFigures, textCost, textParts } from "@open-workspace/server-core/models";
+import type { GenerateInput, ModelService } from "@open-workspace/server-core/models";
 import type {
   FlowTaskReviewers,
   OrganizationTaskReview,
@@ -118,7 +112,8 @@ import type {
 import type { StorageQuotaPort } from "@open-workspace/server-core/storage-quota";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
-import { reconnectError, type MailAccounts } from "./accounts.ts";
+import { reconnectError } from "./accounts.ts";
+import type { MailAccounts } from "./accounts.ts";
 import { parseCalendarInvite } from "./calendar-invite.ts";
 import {
   buildExpectedDnsRecords,
@@ -130,9 +125,8 @@ import {
   normalizeIp,
   normalizeSelector,
   verifyDeliverability,
-  type DnsResolver,
-  type ExpectedDkimKey,
 } from "./deliverability.ts";
+import type { DnsResolver, ExpectedDkimKey } from "./deliverability.ts";
 import { mailPolicy, normalizedId } from "./external.ts";
 import { cleanHtml, fillPictures } from "./html.ts";
 import { fileLinkHeader } from "./list-files.ts";
@@ -145,22 +139,26 @@ import { SignInRefused } from "./providers/imap-client.ts";
 import { imapReasons } from "./providers/imap.ts";
 import { microsoftReasons } from "./providers/microsoft.ts";
 import { smtpGatewayCheck, smtpGatewaySend } from "./providers/smtp-client.ts";
-import { privateAddress, remoteFetcher, type RemoteFetch } from "./remote.ts";
-import {
-  hashAppPassword,
-  type ImapFeatures,
-  type MailBindingRecord,
-  type MailDeliverySearch,
-  type MailRepository,
-  type MailSendRecord,
+import { privateAddress, remoteFetcher } from "./remote.ts";
+import type { RemoteFetch } from "./remote.ts";
+import { hashAppPassword } from "./repository.ts";
+import type {
+  ImapFeatures,
+  MailBindingRecord,
+  MailDeliverySearch,
+  MailRepository,
+  MailSendRecord,
 } from "./repository.ts";
 import type { MailRegions } from "./residency.ts";
 import { evaluateOrgRules, evaluateSpam, matchesBlockedSender, scanForMalware } from "./security.ts";
-import { isLoopback, mailServerPreset, mailWriteContext, readDirectory, type MailSettings } from "./settings.ts";
+import { isLoopback, mailServerPreset, mailWriteContext, readDirectory } from "./settings.ts";
+import type { MailSettings } from "./settings.ts";
 import { messageStars } from "./stars.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 import { undoPreferences } from "./undo-preferences.ts";
-import { reserveSmtpData, sendVersion, undoableMail, type SendCapability } from "./undo.ts";
+import { reserveSmtpData, sendVersion, undoableMail } from "./undo.ts";
+import type { SendCapability } from "./undo.ts";
 
 /*
  * What Mail does in E1 (MAIL-001 to MAIL-004, MAIL-010, MAIL-011): says how the organization's mail stands, shows its
@@ -206,7 +204,7 @@ function gatewayEnvelope(
   const hasReplyTo = Boolean(headers && Object.keys(headers).some((k) => k.toLowerCase() === "reply-to"));
   const nextHeaders =
     !hasReplyTo && mailboxFrom.toLowerCase() !== override && !NON_ROUTABLE_DOMAIN.test(domainOf(mailboxFrom))
-      ? { ...(headers ?? {}), "Reply-To": mailboxFrom }
+      ? { ...headers, "Reply-To": mailboxFrom }
       : headers;
   return {
     envelopeFrom: override,
@@ -402,7 +400,7 @@ export function confirmedSend(
 export const emlName = (subject: string) =>
   `${
     subject
-      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_")
+      .replace(/(?:[^\x20-\uffff]|[\\/:*?"<>|])+/g, "_")
       .trim()
       .slice(0, 100) || "message"
   }.eml`;
@@ -862,7 +860,7 @@ export function createMail(deps: {
    * Whether the caller may use a mailbox for what they ask, checked on the server for each call (MAIL-004), and how
    * the provider reaches it. A mailbox they may not use is refused the same way whether it exists or not.
    */
-  async function use(
+  async function openMailbox(
     context: ExecutionContext,
     address: string,
     need: "read" | "sendAs" | "modify" = "read",
@@ -1484,7 +1482,7 @@ export function createMail(deps: {
     const attribution = auditActorAttribution(context);
     const outboundHeaders =
       attribution.actedBy === "agent"
-        ? { ...(message.headers ?? {}), ...agentHeaders, "Auto-Submitted": "auto-generated" }
+        ? { ...message.headers, ...agentHeaders, "Auto-Submitted": "auto-generated" }
         : message.headers;
     const links = fileLinkHeader(effectiveText, deps.origin?.());
     const effectiveMessage: Omit<OutgoingMessage, "send" | "messageId" | "from"> = {
@@ -2052,7 +2050,7 @@ export function createMail(deps: {
   type Composed = Omit<OutgoingMessage, "send" | "messageId" | "from">;
   type Target = { mailbox: Mailbox; access: MailboxAccess; senderGrant?: SenderAuthority };
   async function newSender(context: ExecutionContext, input: SendInput): Promise<Target> {
-    if (context.actor.kind !== "service") return use(context, input.mailbox, "sendAs");
+    if (context.actor.kind !== "service") return openMailbox(context, input.mailbox, "sendAs");
     const run = context.flowStep?.organizationReviewRun;
     const address = input.mailbox.trim().toLowerCase();
     const review =
@@ -2101,7 +2099,9 @@ export function createMail(deps: {
     };
   }
   async function composedReply(context: ExecutionContext, target: Target, input: ReplyInput): Promise<Composed> {
-    const reading = target.mailbox.rights.read ? target.access : (await use(context, input.mailbox, "read")).access;
+    const reading = target.mailbox.rights.read
+      ? target.access
+      : (await openMailbox(context, input.mailbox, "read")).access;
     const message = await original(
       context,
       target.mailbox,
@@ -2135,7 +2135,9 @@ export function createMail(deps: {
     };
   }
   async function composedForward(context: ExecutionContext, target: Target, input: ForwardInput): Promise<Composed> {
-    const reading = target.mailbox.rights.read ? target.access : (await use(context, input.mailbox, "read")).access;
+    const reading = target.mailbox.rights.read
+      ? target.access
+      : (await openMailbox(context, input.mailbox, "read")).access;
     const message = await original(context, target.mailbox, reading, input.message);
     const header = [
       "---------- Forwarded message ---------",
@@ -2223,7 +2225,7 @@ export function createMail(deps: {
     if (now() > watch.until) return unwatch(key);
     watch.busy = true;
     try {
-      const { mailbox, access } = await use(watch.context, watch.address);
+      const { mailbox, access } = await openMailbox(watch.context, watch.address);
       const incoming = providerFor(mailbox.provider);
       if (
         !watch.push &&
@@ -2268,7 +2270,7 @@ export function createMail(deps: {
       if (watch.known) {
         const fresh = messages.filter((message) => !watch.known!.has(message.id) && message.receivedAt >= watch.newest);
         if (fresh.length) {
-          await use(watch.context, watch.address);
+          await openMailbox(watch.context, watch.address);
           if (watches.get(key) !== watch) return;
           await deps.events?.publish(
             watch.context,
@@ -2576,14 +2578,14 @@ export function createMail(deps: {
   /** Messages of a mailbox attached whole while writing (MAIL-040). */
   async function attachedMessages(context: ExecutionContext, address: string, ids: string[] | undefined) {
     if (!ids?.length) return [];
-    const { mailbox, access } = await use(context, address, "read");
+    const { mailbox, access } = await openMailbox(context, address, "read");
     const found = [];
     for (const id of [...new Set(ids)].slice(0, 20)) found.push(await emlOf(context, mailbox, access, id));
     return found;
   }
   /** A file of a message with its bytes, checked against the message each time (MAIL-061). */
   async function fileOf(context: ExecutionContext, input: { mailbox: string; message: string; attachment: string }) {
-    const { mailbox, access } = await use(context, input.mailbox);
+    const { mailbox, access } = await openMailbox(context, input.mailbox);
     const found = (await original(context, mailbox, access, input.message)).attachments.find(
       (file) => file.blobId === input.attachment,
     );
@@ -2749,7 +2751,7 @@ export function createMail(deps: {
     const target: Target =
       capability === "mail.message.send"
         ? await newSender(context, input as unknown as SendInput)
-        : await use(context, String(input.mailbox), "sendAs");
+        : await openMailbox(context, String(input.mailbox), "sendAs");
     const message =
       capability === "mail.message.send"
         ? await composedNew(context, target, input as unknown as SendInput)
@@ -2784,7 +2786,7 @@ export function createMail(deps: {
       const again = await sentAlready(context, String(call.input.send));
       if (again) {
         if (typeof call.input.draft === "string" && again.state !== "refused") {
-          const target = await use(context, String(call.input.mailbox), "sendAs");
+          const target = await openMailbox(context, String(call.input.mailbox), "sendAs");
           await providerFor(target.mailbox.provider)
             .discardDraft?.(context.workspace, target.access, call.input.draft)
             .catch((error) => {
@@ -2823,7 +2825,7 @@ export function createMail(deps: {
         const admission = await deps.registry?.check(capability, input, context);
         if (!admission || admission.refusal)
           throw new WorkspaceError("forbidden", "The permission to request writing for this mailbox changed.");
-        await use(context, input.mailbox, "sendAs");
+        await openMailbox(context, input.mailbox, "sendAs");
       };
       await authorize();
       const content = proofread ? input.body : input.prompt.trim();
@@ -3098,11 +3100,11 @@ export function createMail(deps: {
     },
 
     mailboxes,
-    use,
+    use: openMailbox,
 
     /** Finds mail in a folder or the whole mailbox, by any conditions together, on the provider's server (MAIL-027). */
     async search(context: ExecutionContext, input: Omit<MailSearch, "limit"> & { mailbox: string; limit?: number }) {
-      const { mailbox, access } = await use(context, input.mailbox);
+      const { mailbox, access } = await openMailbox(context, input.mailbox);
       const unavailable = (mailbox.conditions ?? []).filter(
         (state) => !state.available && input[state.condition] !== undefined && input[state.condition] !== "",
       );
@@ -3199,13 +3201,13 @@ export function createMail(deps: {
 
     /** A live projection of the fields Knowledge uses. Keep the HTML identical to a thread read. */
     async searchDetails(context: ExecutionContext, address: string, ids: string[]) {
-      const { mailbox, access } = await use(context, address);
+      const { mailbox, access } = await openMailbox(context, address);
       if (!isSelfHostedProvider(mailbox.provider)) return;
       const client = await provider.client(context.workspace);
       const messages = await client.searchDetails?.(access, ids);
       if (!messages) return;
       // Drop the response if the binding or shared mailbox access changed during the read.
-      const current = await use(context, address);
+      const current = await openMailbox(context, address);
       if (
         current.mailbox.provider !== mailbox.provider ||
         current.mailbox.kind !== mailbox.kind ||
@@ -3220,7 +3222,7 @@ export function createMail(deps: {
 
     /** A conversation of a mailbox, oldest first. */
     async thread(context: ExecutionContext, input: { mailbox: string; message: string }) {
-      const { mailbox, access } = await use(context, input.mailbox);
+      const { mailbox, access } = await openMailbox(context, input.mailbox);
       const thread = await providerFor(mailbox.provider).thread(context.workspace, access, input.message);
       if (!thread)
         throw new WorkspaceError("not_found", `The mailbox ${mailbox.address} has no message ${input.message}.`);
@@ -3267,7 +3269,7 @@ export function createMail(deps: {
     },
 
     async mark(context: ExecutionContext, input: { mailbox: string; messages: string[]; seen: boolean }) {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const messages = [...new Set(input.messages)];
       await providerFor(mailbox.provider).mark(context.workspace, access, messages, input.seen);
       await deps.events?.publish(
@@ -3280,7 +3282,7 @@ export function createMail(deps: {
     },
 
     async star(context: ExecutionContext, input: { mailbox: string; message: string; starred: boolean }) {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const scope: string[] = [mailbox.provider];
       if (mailbox.provider === "imap") {
         const binding = (await repository.bindings(context.workspace, access.owner)).find(
@@ -3292,7 +3294,7 @@ export function createMail(deps: {
       }
       const star = able(mailbox, "stars", "star");
       return setMessageStar(context, scope, { ...input, mailbox: mailbox.address }, async (change) => {
-        const checked = await use(context, input.mailbox, "modify");
+        const checked = await openMailbox(context, input.mailbox, "modify");
         if (checked.mailbox.provider !== mailbox.provider)
           throw new WorkspaceError("conflict", "The mailbox provider changed. Reload this mailbox.");
         await star(context.workspace, checked.access, input.message, change);
@@ -3323,7 +3325,7 @@ export function createMail(deps: {
 
     /** E4: a message as it is, an .eml file (MAIL-040), read with the caller's right to read its mailbox. */
     async original(context: ExecutionContext, input: { mailbox: string; message: string }) {
-      const { mailbox, access } = await use(context, input.mailbox);
+      const { mailbox, access } = await openMailbox(context, input.mailbox);
       const eml = await emlOf(context, mailbox, access, input.message);
       return {
         mailbox: mailbox.address,
@@ -3381,7 +3383,7 @@ export function createMail(deps: {
         raw = (await readAttached(file, bytes)).html;
         address = mailbox.address;
       } else {
-        const { mailbox, access } = await use(context, input.mailbox);
+        const { mailbox, access } = await openMailbox(context, input.mailbox);
         raw = (await original(context, mailbox, access, input.message)).html;
         address = mailbox.address;
       }
@@ -3394,7 +3396,7 @@ export function createMail(deps: {
      * shared one's sent mail. Where the provider says nothing, or the workspace kept no record, it says so and why.
      */
     async delivery(context: ExecutionContext, input: { mailbox: string; message: string }) {
-      const { mailbox, access } = await use(context, input.mailbox);
+      const { mailbox, access } = await openMailbox(context, input.mailbox);
       const message = await original(context, mailbox, access, input.message);
       const unavailable = (reason: string) => ({
         mailbox: mailbox.address,
@@ -3452,7 +3454,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string; file: string; recipients: string[] },
     ): Promise<MailCardCheck & { mailbox: string }> {
-      const { mailbox } = await use(context, input.mailbox, "sendAs");
+      const { mailbox } = await openMailbox(context, input.mailbox, "sendAs");
       if (!deps.documents)
         throw new WorkspaceError("not_configured", "This server has no Drive to check sharing with.");
       const documents = deps.documents;
@@ -3526,7 +3528,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string },
     ): Promise<{ mailbox: string; folder: string }> {
-      const { mailbox } = await use(context, input.mailbox, "sendAs");
+      const { mailbox } = await openMailbox(context, input.mailbox, "sendAs");
       if (!deps.documents?.uploadFolder)
         throw new WorkspaceError("not_configured", "This server has no Drive to keep uploads in.");
       const made = await deps.documents.uploadFolder(callerOf(context), {
@@ -3553,7 +3555,7 @@ export function createMail(deps: {
       const request = sendVersion([capability, input]);
       const prior = await queue.replay(context, mailbox, send, request);
       if (prior) {
-        await use(context, mailbox, "sendAs");
+        await openMailbox(context, mailbox, "sendAs");
         return prior;
       }
       const { target, message, kind } = await prepared(context, capability, input);
@@ -3576,15 +3578,15 @@ export function createMail(deps: {
       });
     },
     async undoSend(context: ExecutionContext, mailbox: string, send: string) {
-      const target = await use(context, mailbox, "sendAs");
+      const target = await openMailbox(context, mailbox, "sendAs");
       return sendingQueue().undo(context, target.mailbox.address, send);
     },
     async retryHeld(context: ExecutionContext, mailbox: string, send: string) {
-      const target = await use(context, mailbox, "sendAs");
+      const target = await openMailbox(context, mailbox, "sendAs");
       return sendingQueue().retry(context, target.mailbox.address, send);
     },
     async heldStatus(context: ExecutionContext, mailbox: string, send: string) {
-      const target = await use(context, mailbox, "sendAs");
+      const target = await openMailbox(context, mailbox, "sendAs");
       return sendingQueue().status(context, target.mailbox.address, send);
     },
 
@@ -3600,7 +3602,7 @@ export function createMail(deps: {
 
     /** Answers a message: its sender, or with `all` everyone on it but the mailbox itself, quoting it. */
     async reply(context: ExecutionContext, input: ReplyInput): Promise<SendOutcome> {
-      const target = await use(context, input.mailbox, "sendAs");
+      const target = await openMailbox(context, input.mailbox, "sendAs");
       // A message written in a draft that went already answers its first outcome: its draft is gone by now.
       const again = input.draft ? await sentAlready(context, input.send) : undefined;
       if (again) return again;
@@ -3616,7 +3618,7 @@ export function createMail(deps: {
 
     /** Forwards a message with its files to others, under what the caller writes. */
     async forward(context: ExecutionContext, input: ForwardInput): Promise<SendOutcome> {
-      const target = await use(context, input.mailbox, "sendAs");
+      const target = await openMailbox(context, input.mailbox, "sendAs");
       // A message written in a draft that went already answers its first outcome: its draft is gone by now.
       const again = input.draft ? await sentAlready(context, input.send) : undefined;
       if (again) return again;
@@ -3644,7 +3646,7 @@ export function createMail(deps: {
      * it names none). `reply` names the message a new draft answers, whose conversation it then keeps.
      */
     async draftSave(context: ExecutionContext, input: DraftInput): Promise<{ mailbox: string; draft: MailDraft }> {
-      const { mailbox, access } = await use(context, input.mailbox, "sendAs");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "sendAs");
       const save = able(mailbox, "drafts", "saveDraft");
       if (input.draft) await assertDraftAvailable(context, mailbox.address, input.draft);
       const before = input.draft ? await draftOf(context, mailbox, access, input.draft) : undefined;
@@ -3656,7 +3658,7 @@ export function createMail(deps: {
         const answered = await original(
           context,
           mailbox,
-          mailbox.rights.read ? access : (await use(context, input.mailbox, "read")).access,
+          mailbox.rights.read ? access : (await openMailbox(context, input.mailbox, "read")).access,
           input.reply,
         );
         if (input.to === undefined) to = valid(replyRecipients(answered, mailbox.address));
@@ -3748,7 +3750,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string; draft: string },
     ): Promise<{ mailbox: string; draft: MailDraft }> {
-      const { mailbox, access } = await use(context, input.mailbox, "sendAs");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "sendAs");
       able(mailbox, "drafts", "saveDraft");
       await assertDraftAvailable(context, mailbox.address, input.draft);
       return { mailbox: mailbox.address, draft: await draftOf(context, mailbox, access, input.draft) };
@@ -3759,7 +3761,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string; draft: string; send?: string; groupFrom?: string },
     ): Promise<SendOutcome> {
-      const target = await use(context, input.mailbox, "sendAs");
+      const target = await openMailbox(context, input.mailbox, "sendAs");
       able(target.mailbox, "drafts", "discardDraft");
       const again = await sentAlready(context, input.send);
       if (again) return again;
@@ -3775,7 +3777,7 @@ export function createMail(deps: {
     },
 
     async draftDiscard(context: ExecutionContext, input: { mailbox: string; draft: string }) {
-      const { mailbox, access } = await use(context, input.mailbox, "sendAs");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "sendAs");
       await assertDraftAvailable(context, mailbox.address, input.draft);
       await able(mailbox, "drafts", "discardDraft")(context.workspace, access, input.draft);
       await deps.events?.publish(
@@ -3836,7 +3838,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string },
     ): Promise<MailFolderList & { mailbox: string }> {
-      const { mailbox, access } = await use(context, input.mailbox);
+      const { mailbox, access } = await openMailbox(context, input.mailbox);
       const found = providerFor(mailbox.provider);
       if (!found.folders || (!found.abilities.counts && !found.abilities.labels))
         throw new WorkspaceError("unsupported", `${mailbox.address}: ${reasonOf(mailbox.provider, "counts")}`);
@@ -3847,7 +3849,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string; name: string },
     ): Promise<{ mailbox: string; label: MailLabel }> {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const name = labelName(input.name);
       const label = await able(mailbox, "labels", "createLabel")(context.workspace, access, name);
       await deps.events?.publish(
@@ -3863,7 +3865,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string; label: string; name: string },
     ): Promise<{ mailbox: string; label: MailLabel }> {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const label = await able(mailbox, "labels", "renameLabel")(
         context.workspace,
         access,
@@ -3880,7 +3882,7 @@ export function createMail(deps: {
     },
 
     async labelDelete(context: ExecutionContext, input: { mailbox: string; label: string }) {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       await able(mailbox, "labels", "deleteLabel")(context.workspace, access, input.label);
       await deps.events?.publish(
         context,
@@ -3896,7 +3898,7 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox: string; messages: string[]; add?: string[]; remove?: string[] },
     ) {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const add = [...new Set(input.add ?? [])];
       const remove = [...new Set(input.remove ?? [])].filter((id) => !add.includes(id));
       if (!add.length && !remove.length)
@@ -3914,7 +3916,7 @@ export function createMail(deps: {
 
     /** Archives messages, moves them to the Trash, or back to the inbox (Gmail's Archive, Delete and Move to Inbox). */
     async move(context: ExecutionContext, input: { mailbox: string; messages: string[]; to: MailMove }) {
-      const { mailbox, access } = await use(context, input.mailbox, "modify");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const messages = [...new Set(input.messages)];
       const ability =
         input.to === "inbox"
@@ -3939,7 +3941,7 @@ export function createMail(deps: {
      * mail is published as mail.message.arrived, which the live channel brings to an open Web Mail.
      */
     async watch(context: ExecutionContext, input: { mailbox: string }) {
-      const { mailbox } = await use(context, input.mailbox);
+      const { mailbox } = await openMailbox(context, input.mailbox);
       const key = `${context.workspace}\n${mailbox.address}${mailbox.provider === "imap" ? "\n" + context.actor.id : ""}`;
       const until = now() + WATCH_MS;
       const watch = watches.get(key);
@@ -3967,7 +3969,7 @@ export function createMail(deps: {
     },
     /** Stops every watch, as the server goes away. */
     stopWatching() {
-      for (const key of [...watches.keys()]) unwatch(key);
+      for (const key of Array.from(watches.keys())) unwatch(key);
     },
 
     /** The shared mailboxes the caller manages: every one for administrators. */
@@ -4463,7 +4465,7 @@ export function createMail(deps: {
     async aliasList(context: ExecutionContext, input: { mailbox?: string } = {}): Promise<{ aliases: MailAlias[] }> {
       if (input.mailbox) {
         const target = input.mailbox.trim().toLowerCase();
-        if (!isAdministrator(context)) await use(context, target, "read");
+        if (!isAdministrator(context)) await openMailbox(context, target, "read");
         const rows = await repository.aliases(context.workspace, target);
         return {
           aliases: rows.map(({ alias, mailbox, createdBy, createdAt }) => ({ alias, mailbox, createdBy, createdAt })),
@@ -4565,7 +4567,7 @@ export function createMail(deps: {
       }
       let username: string | undefined;
       if (input.mailbox) {
-        const { mailbox } = await use(context, input.mailbox, "read");
+        const { mailbox } = await openMailbox(context, input.mailbox, "read");
         username = mailbox.address;
       } else {
         const mine = await mailboxes(context);
@@ -4763,7 +4765,7 @@ export function createMail(deps: {
      * and timestamps in `mail_external_sync` and publishing `mail.external.synced`.
      */
     async externalSync(context: ExecutionContext, input: { mailbox: string }): Promise<MailExternalSyncResult> {
-      const { mailbox, access } = await use(context, input.mailbox, "read");
+      const { mailbox, access } = await openMailbox(context, input.mailbox, "read");
       if (isSelfHostedProvider(mailbox.provider)) {
         throw new WorkspaceError(
           "invalid_input",
@@ -5146,7 +5148,7 @@ export function createMail(deps: {
             ? ""
             : undefined),
         from: nextFrom,
-        fromName: input.fromName?.replace(/[\r\n\u0000]/g, " ").trim(),
+        fromName: input.fromName?.replace(/[\r\n\0]/g, " ").trim(),
       };
       for (const [name, value] of Object.entries(fields)) {
         if (value === undefined) continue;
@@ -5230,7 +5232,7 @@ export function createMail(deps: {
       await repository.putBlockedSender(record);
       let moved = 0;
       if (input.mailbox) {
-        const { mailbox, access } = await use(context, input.mailbox, "modify");
+        const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
         // Only sweep the caller's own personal mailbox; never mutate shared or delegated mailboxes.
         if (mailbox.kind === "personal") {
           const page = await providerFor(mailbox.provider).search(context.workspace, access, {
@@ -5273,7 +5275,7 @@ export function createMail(deps: {
         recipients: MailBulkRecipient[];
       } & Pick<SendInput, "attachments" | "draft" | "keep" | "messages">,
     ): Promise<MailBulkSendOutcome> {
-      const target = await use(context, input.mailbox, "sendAs");
+      const target = await openMailbox(context, input.mailbox, "sendAs");
       if (!input.recipients.length)
         throw new WorkspaceError("invalid_input", "Provide at least one recipient for mail merge.");
       if (input.recipients.length > 100)
@@ -5771,7 +5773,7 @@ export function createMail(deps: {
     ): Promise<DeliverabilityTestSendOutcome> {
       administrator(context, "send a diagnostic deliverability test email");
       const to = input.to.trim().toLowerCase();
-      if (!ADDRESS.test(to) || /[\x00-\x1f\x7f]/.test(to)) {
+      if (!ADDRESS.test(to) || /[^\x20-\x7e\u0080-\uffff]/.test(to)) {
         throw new WorkspaceError("invalid_input", "Enter a valid recipient email address for the test send.");
       }
 
@@ -5779,7 +5781,7 @@ export function createMail(deps: {
       let targetDomain: string | undefined;
       if (input.from?.trim()) {
         from = input.from.trim().toLowerCase();
-        if (!ADDRESS.test(from) || /[\x00-\x1f\x7f]/.test(from)) {
+        if (!ADDRESS.test(from) || /[^\x20-\x7e\u0080-\uffff]/.test(from)) {
           throw new WorkspaceError("invalid_input", "Enter a valid sender email address.");
         }
         targetDomain = normalizeDomain(from.slice(from.lastIndexOf("@") + 1));
@@ -5807,7 +5809,7 @@ export function createMail(deps: {
 
       const messageId = `<deliverability-${randomUUID()}@${domain}>`;
       const subject = (input.subject?.trim() || `Open Workspace mail deliverability test (${domain})`)
-        .replace(/[\x00-\x1f\x7f]+/g, " ")
+        .replace(/[^\x20-\x7e\u0080-\uffff]+/g, " ")
         .slice(0, 200);
       const text = [
         `Open Workspace mail deliverability diagnostic test for ${domain}.`,

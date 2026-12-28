@@ -1,12 +1,8 @@
 import type { DelegationRepository } from "@open-workspace/identity-server/delegations-repository";
-import {
-  addParameters,
-  changeParameters,
-  delegationOf,
-  delegationStatements,
-  type DelegationRow,
-} from "../delegations.ts";
-import { repositoryOf, type PostgresDatabase, type Queryable } from "./database.ts";
+import { addParameters, changeParameters, delegationOf, delegationStatements } from "../delegations.ts";
+import type { DelegationRow } from "../delegations.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 export function postgresDelegations(database: PostgresDatabase): DelegationRepository {
   const sql = delegationStatements((index) => "$" + index);

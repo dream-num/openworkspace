@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromAgentMd, INSTRUCTIONS_MAX, toAgentMd, type AgentProfileDocument } from "./profile.ts";
+import { fromAgentMd, INSTRUCTIONS_MAX, toAgentMd } from "./profile.ts";
+import type { AgentProfileDocument } from "./profile.ts";
 
 const profile: AgentProfileDocument = {
   protocol: 1,

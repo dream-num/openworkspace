@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MEDIA_RPC, type MediaLease } from "@open-workspace/core/media-service";
+import { MEDIA_RPC } from "@open-workspace/core/media-service";
+import type { MediaLease } from "@open-workspace/core/media-service";
 import { deviceLeaseBatches } from "./media.ts";
 
 function check(rooms: MediaLease[]) {

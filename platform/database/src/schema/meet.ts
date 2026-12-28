@@ -578,7 +578,7 @@ export const agentActRow = (row: AgentActRow): AgentActRecord => ({
   agent: JSON.parse(row.agent_json) as AgentActRecord["agent"],
   ...(row.target_json ? { target: JSON.parse(row.target_json) as AgentActRecord["target"] } : {}),
   ...(row.reason !== null ? { reason: row.reason } : {}),
-  ...(Boolean(row.is_private) ? { private: true } : {}),
+  ...(row.is_private ? { private: true } : {}),
   ...(row.recipient !== null ? { recipient: row.recipient } : {}),
   at: Number(row.at),
 });

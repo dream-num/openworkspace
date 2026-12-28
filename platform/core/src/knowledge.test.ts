@@ -14,11 +14,8 @@ import {
   knowledgeRelationSchema,
   passageAnchorQuoteSchema,
   passageAnchorSchema,
-  type KnowledgeEntity,
-  type KnowledgePassage,
-  type KnowledgeRelation,
-  type PassageAnchor,
 } from "./knowledge.ts";
+import type { KnowledgeEntity, KnowledgePassage, KnowledgeRelation, PassageAnchor } from "./knowledge.ts";
 
 const ajv = new Ajv();
 const accepts = ajv.compile(knowledgePassageSchema);

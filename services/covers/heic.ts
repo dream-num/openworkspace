@@ -3,7 +3,8 @@ import { accessSync, constants, statSync } from "node:fs";
 import { mkdtemp, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
-import { animated, pictureHeader, sniffed, type PictureRefusal } from "@open-workspace/media-contracts/pictures";
+import { animated, pictureHeader, sniffed } from "@open-workspace/media-contracts/pictures";
+import type { PictureRefusal } from "@open-workspace/media-contracts/pictures";
 import { heldBy, limited } from "./limited.ts";
 
 /*

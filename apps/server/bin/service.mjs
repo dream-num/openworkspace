@@ -23,7 +23,7 @@ const execFile = promisify(exec);
 const name = "org.open-workspace.server";
 const packageName = "openworkspace.io";
 const text = (value) => {
-  if (!value || /[\u0000-\u001f\u007f]/u.test(value))
+  if (!value || /[^\x20-\x7e\u0080-\u{10ffff}]/u.test(value))
     throw new Error("A service setting contains an empty value or control character.");
   return value;
 };

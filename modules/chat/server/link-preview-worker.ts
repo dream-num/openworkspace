@@ -75,7 +75,7 @@ function decodeEntities(raw: string): string {
 function cleanText(raw: string | undefined, maxLen: number): string | undefined {
   if (!raw) return undefined;
   const decoded = decodeEntities(raw)
-    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/[^\x20-\x7e\u0080-\uffff]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (!decoded) return undefined;
@@ -85,7 +85,7 @@ function cleanText(raw: string | undefined, maxLen: number): string | undefined 
 function resolveHttpsUrl(raw: string | undefined, baseUrl: string): string | undefined {
   if (!raw) return undefined;
   const cleaned = decodeEntities(raw).trim();
-  if (!cleaned || cleaned.length > MAX_URL_LEN || /[\u0000-\u001f\u007f]/.test(cleaned)) return undefined;
+  if (!cleaned || cleaned.length > MAX_URL_LEN || /[^\x20-\x7e\u0080-\uffff]/.test(cleaned)) return undefined;
   try {
     const resolved = new URL(cleaned, baseUrl);
     if (resolved.protocol !== "https:" || resolved.username || resolved.password) return undefined;

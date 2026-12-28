@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Readable } from "node:stream";
+import type { ReadableStream } from "node:stream/web";
 import {
   RECORDER_OBJECT_METHOD,
   RECORDER_RPC,
@@ -8,11 +9,13 @@ import {
   recorderRpcErrors,
   recorderRpcSigningText,
   recorderServiceRoutes,
-  type RecorderRpc,
-  type RecorderRpcErrorCode,
-  type RecorderRpcMethod,
-  type RecorderSpeechInput,
-  type RecorderSpeechWindows,
+} from "@open-workspace/core/recorder-service";
+import type {
+  RecorderRpc,
+  RecorderRpcErrorCode,
+  RecorderRpcMethod,
+  RecorderSpeechInput,
+  RecorderSpeechWindows,
 } from "@open-workspace/core/recorder-service";
 
 /*
@@ -243,7 +246,7 @@ export function recorderClient(settings: RecorderSettings, send: typeof fetch = 
       }
       if (response.status === 404) throw new RecorderError("not_found", "The recorder has no such object.");
       if (response.status !== 200 || !response.body) throw unreachable();
-      return Readable.fromWeb(response.body as import("node:stream/web").ReadableStream<Uint8Array>);
+      return Readable.fromWeb(response.body as ReadableStream<Uint8Array>);
     },
   };
 }

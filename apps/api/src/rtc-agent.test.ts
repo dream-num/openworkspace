@@ -1,33 +1,34 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import type { CallSnapshot, JoinAnswer, ParticipantView } from "@open-workspace/core/call";
-import { CALL_AGENT_BOUNDS, type SignalingLive } from "@open-workspace/core/call-agent";
+import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
+import type { SignalingLive } from "@open-workspace/core/call-agent";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import {
-  AGENT_DELEGATIONS,
-  withAppointment,
-  type AgentDelegations,
-} from "@open-workspace/server-core/agent-delegations";
-import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
-import {
-  CALL_AGENTS,
-  CALL_VOICE_SESSIONS,
-  type CallAgents,
-  type CallVoiceSessions,
-} from "@open-workspace/server-core/call-agents";
-import { CALL_ATTENDANCE, CALLS, type CallAttendance, type Calls } from "@open-workspace/server-core/calls";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { KEPT_CONNECTIONS, type KeptConnections } from "@open-workspace/server-core/kept-connections";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { AGENT_DELEGATIONS, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import { CALL_AGENTS, CALL_VOICE_SESSIONS } from "@open-workspace/server-core/call-agents";
+import type { CallAgents, CallVoiceSessions } from "@open-workspace/server-core/call-agents";
+import { CALL_ATTENDANCE, CALLS } from "@open-workspace/server-core/calls";
+import type { CallAttendance, Calls } from "@open-workspace/server-core/calls";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { KEPT_CONNECTIONS } from "@open-workspace/server-core/kept-connections";
+import type { KeptConnections } from "@open-workspace/server-core/kept-connections";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { mediaStandIn, signalingClient } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The agent joins (MA1; docs/requirements-agent-host.md: HAT-25 to HAT-28 as far as calls go; AGH-100, AGH-103 to

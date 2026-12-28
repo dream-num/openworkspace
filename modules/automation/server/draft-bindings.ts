@@ -1,4 +1,5 @@
-import { aiSteps, type FlowPlan, type FlowPlanStep } from "@open-workspace/automation-contracts/ai";
+import { aiSteps } from "@open-workspace/automation-contracts/ai";
+import type { FlowPlan, FlowPlanStep } from "@open-workspace/automation-contracts/ai";
 import {
   expressionBody,
   isExpression,

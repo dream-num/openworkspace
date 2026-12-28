@@ -7,9 +7,8 @@ import {
   localDateTimeSchema,
   plainDateSchema,
   plainTimeSchema,
-  type DstPolicy,
-  type LocalizationContext,
 } from "@open-workspace/core/localization";
+import type { DstPolicy, LocalizationContext } from "@open-workspace/core/localization";
 import { deriveContext } from "./context.ts";
 import { formatters } from "./format.ts";
 import {
@@ -45,8 +44,8 @@ import {
   timeRuntime,
   weekDayOf,
   withZoneChange,
-  type ZoneRules,
 } from "./time.ts";
+import type { ZoneRules } from "./time.ts";
 
 /*
  * The five kinds of time, the clock and the hours daylight saving time skips or repeats (GLB-027 to GLB-030,

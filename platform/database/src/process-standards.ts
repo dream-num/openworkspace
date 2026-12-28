@@ -7,9 +7,11 @@ import type {
   ProcessStandardsImportRecord,
 } from "@open-workspace/core/process-standards";
 import type { ProcessStandardsRepository } from "@open-workspace/server-core/process-standards";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP80 — Process Standards at the Edges (Part Y.8, Y.10, Z.17 E.13):

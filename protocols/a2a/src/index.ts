@@ -1,9 +1,12 @@
-import { flowOperations, type FlowRunView } from "@open-workspace/automation-contracts";
-import { agentOperations, type FlowSkill } from "@open-workspace/automation-contracts/agents";
+import { flowOperations } from "@open-workspace/automation-contracts";
+import type { FlowRunView } from "@open-workspace/automation-contracts";
+import { agentOperations } from "@open-workspace/automation-contracts/agents";
+import type { FlowSkill } from "@open-workspace/automation-contracts/agents";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import {
   A2A_ROUTE,
   CARD_PATH,
@@ -16,8 +19,8 @@ import {
   settled,
   taskOf,
   versionTaken,
-  type RpcId,
 } from "./mapping.ts";
+import type { RpcId } from "./mapping.ts";
 
 /*
  * The A2A adapter (F4; protocols/a2a/DESIGN.md): flows people offered to agents, as the skills of one agent over the

@@ -240,7 +240,7 @@ export function filePartFileName(given: string | undefined | null): string | und
   const name = (given ?? "")
     .split(/[\\/]/)
     .pop()!
-    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/[^\x20-\x7e\u0080-\uffff]/g, "")
     .trim()
     .slice(0, FILE_PART_FILE_NAME_LENGTH)
     .trim();

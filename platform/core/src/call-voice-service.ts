@@ -1,11 +1,10 @@
-import {
-  loopbackAddress,
-  mediaEntryMethods,
-  type MediaEntry,
-  type MediaEntryRpc,
-  type MediaExitTarget,
-  type MediaRtpParameters,
-  type MediaSrtpParameters,
+import { loopbackAddress, mediaEntryMethods } from "./media-service.ts";
+import type {
+  MediaEntry,
+  MediaEntryRpc,
+  MediaExitTarget,
+  MediaRtpParameters,
+  MediaSrtpParameters,
 } from "./media-service.ts";
 
 /*

@@ -1,5 +1,6 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigValue } from "@open-workspace/core/configuration";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
@@ -11,7 +12,8 @@ import type { ServerConfigDefinition } from "@open-workspace/server-core/config/
 import { EVENTS } from "@open-workspace/server-core/events";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
-import { checkAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { checkAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { sealedAccounts } from "./accounts.ts";
 import { nextcloudDrive } from "./drive.ts";
 import settingsTranslations from "./settings.translations.ts";

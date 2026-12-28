@@ -1,22 +1,29 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, test, type TestContext } from "node:test";
+import { after, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { routes, type Session } from "@open-workspace/core/api";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { routes } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import {
   PRODUCT_FEEDBACK_CAPABILITIES,
   PRODUCT_FEEDBACK_MAX_SCREENSHOT_BYTES,
   productFeedbackSubmittedEvent,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import type { ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP82 RD.3 — Product Feedback Capabilities (`admin.feedback.{submit,list,get}`)

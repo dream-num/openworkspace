@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  emptyExportImportCounts,
-  type ExportImportItem,
-  type ExportImportJob,
-  type ExportImportStatus,
-} from "@open-workspace/core/export-import";
+import { emptyExportImportCounts } from "@open-workspace/core/export-import";
+import type { ExportImportItem, ExportImportJob, ExportImportStatus } from "@open-workspace/core/export-import";
 import { token } from "../module.ts";
 import type { BlobStorage } from "../storage.ts";
 

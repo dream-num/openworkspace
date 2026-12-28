@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Events } from "@open-workspace/server-core/events";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { UniverCommentService } from "@univerjs-pro/collaboration-comment-service";
 import type { CustomData } from "@univerjs-pro/collaboration-service";
 import type { officeCanonicalPassages } from "./knowledge-canonical.ts";

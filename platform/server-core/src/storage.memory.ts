@@ -1,14 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  BLOB_KEY,
-  type BlobFacts,
-  type BlobStorage,
-  type BlobStores,
-  type PendingBlob,
-  type PendingState,
-} from "./storage.ts";
+import { BLOB_KEY } from "./storage.ts";
+import type { BlobFacts, BlobStorage, BlobStores, PendingBlob, PendingState } from "./storage.ts";
 
 /*
  * A store of bytes held in memory, for tests of the modules that keep bytes: it passes the same contract as the

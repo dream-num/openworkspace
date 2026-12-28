@@ -5,13 +5,8 @@ import { connect } from "node:net";
 import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import {
-  isRevocation,
-  JOURNAL_VERSION,
-  type JournalCheck,
-  type JournalEntry,
-  type JournalProblem,
-} from "@open-workspace/core/operations";
+import { isRevocation, JOURNAL_VERSION } from "@open-workspace/core/operations";
+import type { JournalCheck, JournalEntry, JournalProblem } from "@open-workspace/core/operations";
 import type { AuditRecord } from "../audit.ts";
 import type { JournalSettings } from "../config.ts";
 import type { BlobStorage } from "../storage.ts";

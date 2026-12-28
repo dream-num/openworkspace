@@ -14,20 +14,17 @@ import {
   PASSWORD_HISTORY,
   sessionColumns,
   sessionRow,
-  type AgentAccountRow,
-  type SessionDbRow,
 } from "../schema/accounts.ts";
-import {
-  activationCodeRow,
-  personalOnboardingRow,
-  userAvatarRow,
-  userProfileRow,
-  type ActivationCodeDbRow,
-  type PersonalOnboardingDbRow,
-  type UserAvatarDbRow,
-  type UserProfileDbRow,
+import type { AgentAccountRow, SessionDbRow } from "../schema/accounts.ts";
+import { activationCodeRow, personalOnboardingRow, userAvatarRow, userProfileRow } from "../schema/onboarding.ts";
+import type {
+  ActivationCodeDbRow,
+  PersonalOnboardingDbRow,
+  UserAvatarDbRow,
+  UserProfileDbRow,
 } from "../schema/onboarding.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 interface UserRow {
   id: string;

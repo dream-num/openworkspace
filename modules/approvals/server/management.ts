@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
-import {
-  approvalsEvents,
-  defaultApprovalCategories,
-  type ApprovalCategory,
-  type ApprovalCategoryEdit,
-  type ApprovalClassification,
-  type ApprovalReportFilter,
-  type ApprovalReportPreset,
+import { approvalsEvents, defaultApprovalCategories } from "@open-workspace/core/approvals";
+import type {
+  ApprovalCategory,
+  ApprovalCategoryEdit,
+  ApprovalClassification,
+  ApprovalReportFilter,
+  ApprovalReportPreset,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

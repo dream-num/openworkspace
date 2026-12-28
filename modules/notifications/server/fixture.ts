@@ -1,7 +1,8 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { instantSchema, timeZoneSchema } from "@open-workspace/core/localization";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { testEndpoints } from "./push/endpoints.ts";

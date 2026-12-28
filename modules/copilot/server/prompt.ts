@@ -1,17 +1,14 @@
 import { randomBytes } from "node:crypto";
-import {
-  agentPersonas,
-  choicesFence,
-  draftFence,
-  maxReplyLength,
-  type AgentNote,
-  type AgentPersona,
-  type ProfileInEffect,
-  type ProfileStyle,
-  type ResolvedContext,
-  type RunAttachment,
-  type RunTarget,
-  type RunTime,
+import { agentPersonas, choicesFence, draftFence, maxReplyLength } from "@open-workspace/copilot-contracts";
+import type {
+  AgentNote,
+  AgentPersona,
+  ProfileInEffect,
+  ProfileStyle,
+  ResolvedContext,
+  RunAttachment,
+  RunTarget,
+  RunTime,
 } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";

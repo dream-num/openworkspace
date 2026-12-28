@@ -6,10 +6,13 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { actTargetProblems, selectCapabilityActs, type CatalogEntry } from "@open-workspace/core/capability";
+import { actTargetProblems, selectCapabilityActs } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import { isFixtureGrantResourceKind, isGrantAct, isGrantResourceKind } from "@open-workspace/core/grant";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
 import { accountsServer } from "./testing.ts";
 

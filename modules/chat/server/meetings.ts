@@ -1,16 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
-import { CONVERSATION, MESSAGE, sharedRoles, type ChatMessage, type SharedRole } from "@open-workspace/chat-contracts";
+import { CONVERSATION, MESSAGE, sharedRoles } from "@open-workspace/chat-contracts";
+import type { ChatMessage, SharedRole } from "@open-workspace/chat-contracts";
 import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event";
-import {
-  instantSchema,
-  type Instant,
-  type LocalizationContext,
-  type TimeZoneId,
-} from "@open-workspace/core/localization";
+import { instantSchema } from "@open-workspace/core/localization";
+import type { Instant, LocalizationContext, TimeZoneId } from "@open-workspace/core/localization";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import {
   DEFAULT_MEETING_DURATION_MINUTES,
@@ -19,25 +16,26 @@ import {
   findCommonSlots,
   parseMeetingRequest,
   spaceMeetingStates,
-  type PersonAvailability,
-  type SpaceMeetingActionItem,
-  type SpaceMeetingView,
 } from "@open-workspace/core/space-meeting";
+import type { PersonAvailability, SpaceMeetingActionItem, SpaceMeetingView } from "@open-workspace/core/space-meeting";
 import { formatters } from "@open-workspace/intl/format";
-import { epochMilliseconds, instant, isPlainDate, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds, instant, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { carryAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { SpaceMeetingPlanner } from "@open-workspace/server-core/space-meetings";
 import { audienceReading } from "./everyone.ts";
 import type { ChatRepository, StoredConversation, StoredSpaceAgent, StoredSpaceMeeting } from "./repository.ts";
 import type { Chat } from "./service.ts";
 import type { SpaceAgents } from "./space-agent.ts";
-import { chatMessages, roomLocalization, type ChatText } from "./summary-messages.ts";
+import { chatMessages, roomLocalization } from "./summary-messages.ts";
+import type { ChatText } from "./summary-messages.ts";
 
 /*
  * Arranging meetings from a Chat space (CA6; requirements-agent-host, AGH-250 to AGH-253; HAT-92 to HAT-95).

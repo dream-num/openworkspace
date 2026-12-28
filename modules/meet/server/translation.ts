@@ -1,28 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
-import {
-  CAPTION_LIMITS,
-  type Caption,
-  type CaptionTranslation,
-  type SpokenInterpretation,
-} from "@open-workspace/core/call-agent";
+import { CAPTION_LIMITS } from "@open-workspace/core/call-agent";
+import type { Caption, CaptionTranslation, SpokenInterpretation } from "@open-workspace/core/call-agent";
 import {
   callTranslationCapabilities,
   LIVE_TRANSLATION_BOUNDS,
   withCaptionTranslation,
-  type CallTranslationState,
-  type TranslatedCaptionsResult,
 } from "@open-workspace/core/call-translation";
+import type { CallTranslationState, TranslatedCaptionsResult } from "@open-workspace/core/call-translation";
 import type { Availability } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { canonicalize } from "@open-workspace/intl/negotiate";
-import {
-  LIVE_INTERPRETATION_USE,
-  type LiveQuestion,
-  type CallAgents,
-  type CallCaptionTranslator,
-} from "@open-workspace/server-core/call-agents";
+import { LIVE_INTERPRETATION_USE } from "@open-workspace/server-core/call-agents";
+import type { LiveQuestion, CallAgents, CallCaptionTranslator } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -70,16 +62,15 @@ function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(signal.reason ?? new Error("Aborted"));
     signal.addEventListener("abort", onAbort, { once: true });
-    promise.then(
-      (value) => {
+    promise
+      .then((value) => {
         signal.removeEventListener("abort", onAbort);
         resolve(value);
-      },
-      (error) => {
+      })
+      .catch((error) => {
         signal.removeEventListener("abort", onAbort);
         reject(error);
-      },
-    );
+      });
   });
 }
 
@@ -144,7 +135,7 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
   function forgetCall(workspace: string, call: string) {
     recent.delete(JSON.stringify([workspace, call]));
     const prefix = `${workspace}\0${call}\0`;
-    for (const [key, entry] of [...audioCache.entries()]) {
+    for (const [key, entry] of Array.from(audioCache.entries())) {
       if (key.startsWith(prefix)) {
         audioCache.delete(key);
         audioCacheBytes = Math.max(0, audioCacheBytes - entry.bytes);

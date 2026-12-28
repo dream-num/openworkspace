@@ -1,6 +1,8 @@
 import type { PlatformScheduleRepository } from "@open-workspace/identity-server/chat-platform-schedules-repository";
-import { scheduleOf, scheduleParameters, scheduleStatements, type ScheduleRow } from "../chat-platform-schedules.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { scheduleOf, scheduleParameters, scheduleStatements } from "../chat-platform-schedules.ts";
+import type { ScheduleRow } from "../chat-platform-schedules.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqlitePlatformSchedules(database: SqliteDatabase): PlatformScheduleRepository {
   const sql = scheduleStatements(() => "?");

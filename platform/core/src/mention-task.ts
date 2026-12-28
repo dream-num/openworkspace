@@ -1,6 +1,9 @@
-import { authorizationDetailsSchema, type AuthorizationDetail } from "./grant.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
-import { taskReachSchema, type TaskReach } from "./task.ts";
+import { authorizationDetailsSchema } from "./grant.ts";
+import type { AuthorizationDetail } from "./grant.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
+import { taskReachSchema } from "./task.ts";
+import type { TaskReach } from "./task.ts";
 
 export const chatTaskStates = ["queued", "running", "waiting_for_input", "completed", "failed", "cancelled"] as const;
 export type ChatTaskState = (typeof chatTaskStates)[number];
@@ -52,6 +55,7 @@ export const mentionTaskSchema = {
     waitReason: { enum: waitReasons },
   },
   if: { properties: { state: { const: "waiting_for_input" } } },
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { required: ["waitReason"] },
   else: { properties: { waitReason: false } },
 } as const;

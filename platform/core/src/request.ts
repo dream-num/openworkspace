@@ -1,4 +1,5 @@
-import { agentFaceSchema, type AgentFace } from "./agent-face.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace } from "./agent-face.ts";
 import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 

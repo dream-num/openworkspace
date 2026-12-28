@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type {
   ApprovalAgentDelegationView,
   ApprovalFormSchema,
@@ -11,7 +12,8 @@ import type {
 import type { FormQuestion } from "@open-workspace/core/forms";
 import { localizationSettingKeys as keys } from "@open-workspace/core/localization-settings";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The organization's own currency (localization.defaultCurrency, GLB-039): what it is until somebody sets it, who may

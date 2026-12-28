@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Desk } from "@open-workspace/core/desk";
-import { accountsServerOn, type Headers } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The Workbench desk through the server's two ways in (HP4): what a person arranges

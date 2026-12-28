@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -9,7 +10,7 @@ import { saved } from "./support/workspace";
  * GEN-AT-09). Uses the deterministic model/speech stand-in of tests/support/model-stub.mjs.
  */
 
-async function setUp(page: import("@playwright/test").Page, features: string[]) {
+async function setUp(page: Page, features: string[]) {
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -36,7 +37,7 @@ async function setUp(page: import("@playwright/test").Page, features: string[]) 
   return { site, model, call, control };
 }
 
-const openPanelForDoc = async (page: import("@playwright/test").Page) => {
+const openPanelForDoc = async (page: Page) => {
   const ready = page.waitForResponse(
     async (response) =>
       response.url().endsWith("/capabilities/copilot.context.resolve") &&
@@ -48,7 +49,7 @@ const openPanelForDoc = async (page: import("@playwright/test").Page) => {
   return page.getByRole("complementary", { name: /^Ask / });
 };
 
-const openPanelForSlides = async (page: import("@playwright/test").Page) => {
+const openPanelForSlides = async (page: Page) => {
   const ready = page.waitForResponse(
     async (response) =>
       response.url().endsWith("/capabilities/copilot.context.resolve") &&

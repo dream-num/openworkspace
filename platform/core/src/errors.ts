@@ -1,4 +1,5 @@
-import { toolName, type JsonSchema } from "./capability.ts";
+import { toolName } from "./capability.ts";
+import type { JsonSchema } from "./capability.ts";
 
 /*
  * The refusals every part of the workspace answers with. A code says what kind of refusal it is, so that a
@@ -85,6 +86,7 @@ export const errorBodySchema = {
             },
           },
           if: { required: ["resolution"], properties: { resolution: { const: "forbidden_by_policy" } } },
+          // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
           then: { required: ["rule", "level"], properties: { rule: { type: "string" }, level: { type: "string" } } },
         },
         { type: "string" },

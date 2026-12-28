@@ -1,17 +1,17 @@
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { expect, test, type Page } from "@playwright/test";
-import {
-  EMBED_APP_BRIDGE,
-  EMBED_PROTOCOL,
-  embedRoutes,
-  type AppEmbedSession,
-  type EmbedContent,
-  type EmbedEntry,
-  type EmbedFrameMessage,
-  type EmbedGrant,
-  type EmbedHostMessage,
-  type EmbedWrite,
+import { expect, test } from "@playwright/test";
+import type { Page, BrowserContext } from "@playwright/test";
+import { EMBED_APP_BRIDGE, EMBED_PROTOCOL, embedRoutes } from "../platform/core/src/embedding";
+import type {
+  AppEmbedSession,
+  EmbedContent,
+  EmbedEntry,
+  EmbedFrameMessage,
+  EmbedGrant,
+  EmbedHostMessage,
+  EmbedWrite,
 } from "../platform/core/src/embedding";
 import { api, call, closeAccounts, PAGE, prepareAccounts, remove, visit } from "./support/accounts";
 
@@ -250,7 +250,7 @@ test("an app opens, edits and saves a document in its WebView without a browser 
   });
   const appName = `Workspace for Android ${Date.now()}`;
   let fileId: string | undefined;
-  const contexts: import("@playwright/test").BrowserContext[] = [];
+  const contexts: BrowserContext[] = [];
   try {
     // The app signs in for its person with a device code she confirms on the page (K1).
     const { client_id: client } = (await (

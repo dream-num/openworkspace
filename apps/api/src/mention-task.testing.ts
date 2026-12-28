@@ -2,30 +2,30 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createServer as createNetServer, type AddressInfo } from "node:net";
+import { createServer as createNetServer } from "node:net";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { automationModule } from "@open-workspace/automation-server";
 import { sendOutside } from "@open-workspace/automation-server/testing";
 import { routes, TASK_REFERENCE_TOKEN_TYPE, TASK_TOKEN_EXCHANGE } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
-import { IDENTITY, type Identity } from "@open-workspace/server-core/identity";
-import { MENTION_TASKS, type MentionTasks } from "@open-workspace/server-core/mention-tasks";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import {
-  mentionGrantDetails,
-  TASK_BEARER,
-  MENTION_TASK_RECORD,
-  type AuthenticateTaskBearer,
-  type ReadMentionTask,
-} from "@open-workspace/server-core/task-credentials";
+import { IDENTITY } from "@open-workspace/server-core/identity";
+import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
+import type { MentionTasks } from "@open-workspace/server-core/mention-tasks";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { mentionGrantDetails, TASK_BEARER, MENTION_TASK_RECORD } from "@open-workspace/server-core/task-credentials";
+import type { AuthenticateTaskBearer, ReadMentionTask } from "@open-workspace/server-core/task-credentials";
 import { createLogger } from "./logs.ts";
 import { approveMentionConsent } from "./mention-task-fixture.ts";
 import { installed } from "./server.ts";
-import { accountsServer, bearer, type Headers } from "./testing.ts";
+import { accountsServer, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 type ResultPart = {
   text?: string;
@@ -176,7 +176,7 @@ test(engine + ": Chat mentions become A2A tasks without a configured model", asy
   let taskProvider: () => MentionTasks | undefined;
   let authenticate: AuthenticateTaskBearer;
   let readTask: ReadMentionTask;
-  let identity: Identity;
+
   const fixture: ServerModule = {
     manifest: {
       id: "mentionfixture",
@@ -186,7 +186,7 @@ test(engine + ": Chat mentions become A2A tasks without a configured model", asy
       requires: [IDENTITY, TASK_BEARER, MENTION_TASK_RECORD, MENTION_TASKS],
     },
     start(_context, services) {
-      identity = services.get(IDENTITY);
+      services.get(IDENTITY);
       authenticate = services.get(TASK_BEARER);
       readTask = services.get(MENTION_TASK_RECORD);
       taskProvider = () => services.get(MENTION_TASKS);

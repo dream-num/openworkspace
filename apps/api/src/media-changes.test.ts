@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
 import { decodePngRgba } from "@open-workspace/server-core/ai-disclosure";
 import { png, renderer, workspace } from "./media-testing.ts";
-import { turnOnWithDefaults, type Headers } from "./testing.ts";
+import { turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What a model does to an image file (modules/media, P1.4), over HTTP and MCP on both databases. The model is the

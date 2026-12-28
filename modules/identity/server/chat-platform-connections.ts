@@ -3,10 +3,10 @@ import {
   chatPlatformEvents,
   keptConnectionNotes,
   keptConnectionReasons,
-  type InstallationConnection,
-  type KeptConnectionReason,
 } from "@open-workspace/core/chat-platform-installations";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import type { InstallationConnection, KeptConnectionReason } from "@open-workspace/core/chat-platform-installations";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { KeptChatEnd } from "@open-workspace/server-core/chat-platforms";
 import type {
   KeptConnections,
@@ -17,14 +17,10 @@ import type {
 import { keptKey, readCredentials, sendable } from "./chat-platform-credentials.ts";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
 import type { SendPrivate } from "./chat-platform-links.ts";
-import { sendReceiptPrivately, type chatPlatformReceiver } from "./chat-platform-receiver.ts";
-import {
-  knownInstallation,
-  usesSocket,
-  type ChatPlatformRepository,
-  type StoredConnection,
-  type StoredInstallation,
-} from "./chat-platform-repository.ts";
+import { sendReceiptPrivately } from "./chat-platform-receiver.ts";
+import type { chatPlatformReceiver } from "./chat-platform-receiver.ts";
+import { knownInstallation, usesSocket } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, StoredConnection, StoredInstallation } from "./chat-platform-repository.ts";
 import type { ChatPlatformSender } from "./chat-platform-sender.ts";
 
 /*

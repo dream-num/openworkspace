@@ -2,16 +2,16 @@ import { createHash } from "node:crypto";
 import {
   conversationChanged,
   COPILOT_SPEECH_USE,
-  type AgentCallInvitation,
-  type AgentCallingSettings,
-  type AgentConversation,
-  type AgentNotice,
-} from "@open-workspace/copilot-contracts";
-import {
   highlightFormats,
   highlightSources,
-  type HighlightFormat,
-  type HighlightPreferences,
+} from "@open-workspace/copilot-contracts";
+import type {
+  AgentCallInvitation,
+  AgentCallingSettings,
+  AgentConversation,
+  AgentNotice,
+  HighlightFormat,
+  HighlightPreferences,
 } from "@open-workspace/copilot-contracts";
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
@@ -23,11 +23,13 @@ import { agentCall } from "@open-workspace/server-core/agents";
 import type { BusyTime } from "@open-workspace/server-core/busy";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import {
   currentHighlight,
   highlightDraft,
@@ -39,7 +41,8 @@ import { currentDueTodo } from "./due-reminders.ts";
 import { dayOf, effectiveWorkingHours, nextWorking } from "./hours.ts";
 import { currentFollowup } from "./mail-followups.ts";
 import { plannedOverlaps, projectAgenda, projectHours } from "./project-agenda.ts";
-import { currentProjects, projectSubject, type projectPreferences } from "./project-followups.ts";
+import { currentProjects, projectSubject } from "./project-followups.ts";
+import type { projectPreferences } from "./project-followups.ts";
 import type { CopilotRepository, StoredNotice, StoredWork } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
 

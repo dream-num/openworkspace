@@ -67,26 +67,29 @@ import {
   userPreferencesRow,
   userPreferencesUpdate,
   userPreferencesValues,
-  type ActionFollowupRow,
-  type AgendaRow,
-  type AgentActRow,
-  type AgentAppointmentRow,
-  type AttendeeAgentRow,
-  type AttendeeNotesRow,
-  type BreakoutRow,
-  type CallAnswerRow,
-  type CallInteractionSettingsRow,
-  type CallOpenQuestionRow,
-  type ExternalInviteRow,
-  type MeetingRow,
-  type MessageRow,
-  type MinutesPostRow,
-  type PollRow,
-  type PollVoteRow,
-  type QuestionRow,
-  type UserPreferencesRow,
 } from "../schema/meet.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  ActionFollowupRow,
+  AgendaRow,
+  AgentActRow,
+  AgentAppointmentRow,
+  AttendeeAgentRow,
+  AttendeeNotesRow,
+  BreakoutRow,
+  CallAnswerRow,
+  CallInteractionSettingsRow,
+  CallOpenQuestionRow,
+  ExternalInviteRow,
+  MeetingRow,
+  MessageRow,
+  MinutesPostRow,
+  PollRow,
+  PollVoteRow,
+  QuestionRow,
+  UserPreferencesRow,
+} from "../schema/meet.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const insert = `INSERT INTO meet_meetings (${meetingColumns}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`;
 

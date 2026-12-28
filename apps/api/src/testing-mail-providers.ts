@@ -4,11 +4,11 @@ import { createInterface } from "node:readline";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
-export const providerFixtureSecret = "org-app-secret";
+export const fixtureSecret = "org-app-secret";
 export async function launchMailProviders(context: TestContext) {
   const file = fileURLToPath(new URL("../../../tests/support/mail-providers.mjs", import.meta.url));
   const child = spawn(process.execPath, [file], {
-    env: { ...process.env, PORT: "0", CLIENT_ID: "org-app", CLIENT_SECRET: providerFixtureSecret },
+    env: { ...process.env, PORT: "0", CLIENT_ID: "org-app", CLIENT_SECRET: fixtureSecret },
     stdio: ["ignore", "pipe", "inherit"],
   });
   context.after(async () => {

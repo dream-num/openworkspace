@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { nativeMailServer, until } from "../../apps/api/src/testing-mail-native.ts";
-import { turnOnWithDefaults, type Headers } from "../../apps/api/src/testing.ts";
-import { modelMeter, type ModelCall } from "./mail-admin-model.ts";
+import { turnOnWithDefaults } from "../../apps/api/src/testing.ts";
+import type { Headers } from "../../apps/api/src/testing.ts";
+import { modelMeter } from "./mail-admin-model.ts";
+import type { ModelCall } from "./mail-admin-model.ts";
 
 // Opt-in live regression. Use an empty EVAL_REPORT directory, EVAL_MODEL_URL (HTTPS base with /v1),
 // EVAL_MODEL_KEY_FILE and EVAL_MODEL_NAME (one model or a comma-separated pair).
@@ -94,7 +97,7 @@ async function exercise(t: TestContext, report: Report, save: () => void) {
   const en = scenario === "english";
   const fixture = await nativeMailServer(t, "sqlite", { assistant: true });
   assert.ok(fixture, "Native mail is required");
-  const { srv, ok, hedy, ada, grace, nativeAdmin, peer } = fixture;
+  const { srv, ok, hedy, grace, nativeAdmin, peer } = fixture;
   const tess = await srv.person("tess", "owner");
   const create = async (email: string) =>
     (
@@ -121,7 +124,7 @@ async function exercise(t: TestContext, report: Report, save: () => void) {
   await nativeAdmin.createUserMailbox("owner@openworkspace.test", "Hedy");
   await ok("mail.admin.binding.set", { user: "hedy", address: "owner@openworkspace.test", bound: true });
   async function get(scope: string, target?: string) {
-    const { targets, ...view } = await ok<View>("mail.external.get", { scope, id: target });
+    const { targets: _targets, ...view } = await ok<View>("mail.external.get", { scope, id: target });
     return view;
   }
   const snapshot = async () => ({
@@ -337,8 +340,8 @@ async function exercise(t: TestContext, report: Report, save: () => void) {
   assert.deepEqual(after.address.sources.outbound, baseline.address.sources.outbound);
   assert.deepEqual(after.address.effective, { ...own, outbound: baseline.address.effective.outbound });
   for (const field of ["organization", "group", "other", "hedy", "ada", "grace"] as const) {
-    const { identities: old, ...before } = baseline[field] ?? {};
-    const { identities: current, ...now } = after[field] ?? {};
+    const { identities: _old, ...before } = baseline[field] ?? {};
+    const { identities: _current, ...now } = after[field] ?? {};
     assert.deepEqual(now, before);
   }
   mark("configuration");

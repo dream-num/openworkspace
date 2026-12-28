@@ -1,5 +1,6 @@
 import type { ClusterView } from "@open-workspace/core/cluster";
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
 import { preferences, resetPreferences } from "./support/localization";
 import { SERVER } from "./support/workspace";

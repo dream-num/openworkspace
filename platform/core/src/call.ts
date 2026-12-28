@@ -13,8 +13,10 @@
  *   kind of media, subscribing, and each act on a recording, a transcript or the minutes.
  */
 
-import { agentFaceSchema, type AgentFace, type AgentOwnerState } from "./agent-face.ts";
-import { callPresentationSchema, type CallPresentation } from "./call-presentation.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace, AgentOwnerState } from "./agent-face.ts";
+import { callPresentationSchema } from "./call-presentation.ts";
+import type { CallPresentation } from "./call-presentation.ts";
 
 /** The resource type of a call, as authorization and the live channel know it. */
 export const CALL_RESOURCE = "rtc.call";

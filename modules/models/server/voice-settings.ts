@@ -2,14 +2,10 @@ import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { OGG_OPUS_MAX_DURATION_MS } from "@open-workspace/core/ogg-opus";
-import {
-  DEFAULT_VOICE_SHORTCUT,
-  normalizeVoiceShortcut,
-  voiceEngines,
-  type VoiceEnding,
-  type VoiceEngine,
-} from "@open-workspace/core/voice";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { DEFAULT_VOICE_SHORTCUT, normalizeVoiceShortcut, voiceEngines } from "@open-workspace/core/voice";
+import type { VoiceEnding, VoiceEngine } from "@open-workspace/core/voice";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { MODEL_USE_ID } from "@open-workspace/server-core/models";
 import type { ModelPolicy } from "./policy.ts";

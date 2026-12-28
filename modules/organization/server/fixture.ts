@@ -1,6 +1,8 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { DIRECTORY, type DirectoryAgent } from "@open-workspace/server-core/directory";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { DIRECTORY } from "@open-workspace/server-core/directory";
+import type { DirectoryAgent } from "@open-workspace/server-core/directory";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 
 /*
  * A module made for the tests alone (`testing: true`): the server has it only when it runs for them. It does what Chat,

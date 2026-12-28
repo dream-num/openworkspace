@@ -9,18 +9,14 @@ import {
   AVATAR_MAX_BYTES,
   avatarUrl,
   PROFILE_BIO_MAX,
-  type AvatarView,
-  type ProfileView,
 } from "@open-workspace/core/accounts";
+import type { AvatarView, ProfileView } from "@open-workspace/core/accounts";
 import type { Principal } from "@open-workspace/core/api";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  personalOnboardingCapabilities,
-  personalOnboardingChanged,
-  type PersonalOnboardingView,
-} from "@open-workspace/core/setup";
+import { personalOnboardingCapabilities, personalOnboardingChanged } from "@open-workspace/core/setup";
+import type { PersonalOnboardingView } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";

@@ -1,13 +1,6 @@
 import type { CandidateCursor, IndexCandidate, IndexQuery } from "@open-workspace/knowledge-server/repository";
-import {
-  currentPassage,
-  passageFilters,
-  postgresWordsQuery,
-  resourceJoin,
-  resourceRevision,
-  type Argument,
-  type IndexSql,
-} from "../knowledge.ts";
+import { currentPassage, passageFilters, postgresWordsQuery, resourceJoin, resourceRevision } from "../knowledge.ts";
+import type { Argument, IndexSql } from "../knowledge.ts";
 
 const words = postgresWordsQuery("$2");
 interface Group {

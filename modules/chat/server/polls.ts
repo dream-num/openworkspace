@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { CONVERSATION, MESSAGE, type ChatMessage } from "@open-workspace/chat-contracts";
+import { CONVERSATION, MESSAGE } from "@open-workspace/chat-contracts";
+import type { ChatMessage } from "@open-workspace/chat-contracts";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -14,8 +15,8 @@ import {
   parsePollRequest,
   POLL_OPTION_MAX,
   POLL_OPTION_MIN,
-  type ChatPollView,
 } from "@open-workspace/core/space-async";
+import type { ChatPollView } from "@open-workspace/core/space-async";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -147,7 +148,7 @@ export function spacePolls(deps: PollsDeps) {
     viewerHasAnonReceipt: boolean,
   ): ChatPollView {
     if (poll.anonymous) {
-      const counts = new Array<number>(poll.options.length).fill(0);
+      const counts = Array.from({ length: poll.options.length }, () => 0);
       for (const vote of anonVotes) {
         if (vote.optionIndex >= 0 && vote.optionIndex < counts.length) counts[vote.optionIndex]++;
       }

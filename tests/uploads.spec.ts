@@ -61,13 +61,11 @@ test("a small upload still goes in one request", async ({ page }) => {
     if (sent.url().includes("/workspace-api/uploads")) sessions.push(sent.url());
   });
   await page.goto("/#/files");
-  await page
-    .getByLabel("File upload")
-    .setInputFiles({
-      name: "notes.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Measurements of the north field."),
-    });
+  await page.getByLabel("File upload").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Measurements of the north field."),
+  });
   await expect(cell(page, "notes.txt")).toBeVisible();
   expect(sessions).toEqual([]);
 });

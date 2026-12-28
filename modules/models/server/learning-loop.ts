@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
@@ -8,18 +9,22 @@ import {
   LEARNING_PROPOSAL_STATUSES,
   TRAINED_ASSET_STATUSES,
   validateBaseModelLicense,
-  type LearningProposalKind,
-  type LearningProposalRecord,
-  type LearningProposalScope,
-  type LearningProposalStatus,
-  type TaskReadinessCard,
-  type TrainedAssetRecord,
-  type TrainedAssetStatus,
-  type TrainedAssetSummary,
 } from "@open-workspace/core/process-ops";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type {
+  LearningProposalKind,
+  LearningProposalRecord,
+  LearningProposalScope,
+  LearningProposalStatus,
+  TaskReadinessCard,
+  TrainedAssetRecord,
+  TrainedAssetStatus,
+  TrainedAssetSummary,
+} from "@open-workspace/core/process-ops";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
-import { recordedFirst, Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
+import { recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
@@ -27,11 +32,8 @@ import type { LocalizationService } from "@open-workspace/server-core/localizati
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { modelSetupReason } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import {
-  getMinimumGroupSize,
-  smallGroupMessage,
-  type MinimumGroupSizeService,
-} from "@open-workspace/server-core/privacy";
+import { getMinimumGroupSize, smallGroupMessage } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { hasConfiguredModel } from "./calls.ts";
 import { resolveEffectiveMemberCaptureSwitches } from "./learning-policy.ts";

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import { inflateRawSync } from "node:zlib";
 import { parseXml, signEnvelopedXml, XmlSecurityError } from "./saml-xml.ts";

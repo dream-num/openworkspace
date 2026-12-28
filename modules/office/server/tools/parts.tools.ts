@@ -6,7 +6,8 @@ import type { Part, PartLine } from "@open-workspace/core/parts";
 import { REQUEST_RESOURCE } from "@open-workspace/core/request";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Requests } from "@open-workspace/server-core/requests";
 import {
   getBaseDashboardPermissionObjectId,
@@ -32,7 +33,8 @@ import {
 import { UnitObject } from "@univerjs/protocol";
 import type { Collaboration } from "../collaboration.ts";
 import { heldIn } from "../parts-content.ts";
-import { bindingsOf, objectTypeOf, PART_TYPE, permissionPrefix, rebinding, type Binding } from "../parts.ts";
+import { bindingsOf, objectTypeOf, PART_TYPE, permissionPrefix, rebinding } from "../parts.ts";
+import type { Binding } from "../parts.ts";
 import { capability, command, query } from "./define.ts";
 import { parsedReference } from "./ranges.ts";
 
@@ -708,9 +710,12 @@ export function partTools(options: PartToolsOptions): Capability[] {
         const requests = options.requests();
         if (!requests) throw new WorkspaceError("not_configured", "Requests for access need the requests service.");
         const part = await partOf(context, input.file, input.part);
-        const request = await requests.askAccess(context, { type: PART_TYPE, id: part.id }, "edit", {
-          ...(input.message ? { message: input.message } : {}),
-        });
+        const request = await requests.askAccess(
+          context,
+          { type: PART_TYPE, id: part.id },
+          "edit",
+          input.message ? { message: input.message } : {},
+        );
         return { request: request ?? null };
       },
     ),

@@ -2,18 +2,21 @@ import type { CalendarCoexistenceRepository } from "@open-workspace/calendar-ser
 import {
   googleEventLinkFromRow,
   googleEventLinkValues,
-  type GoogleEventLinkRow,
   calendarExternalAccountFromRow,
   calendarExternalAccountValues,
   calendarExternalBusyFromRow,
   calendarExternalBusyValues,
   calendarProviderConnectionFromRow,
   calendarProviderConnectionValues,
-  type CalendarExternalAccountRow,
-  type CalendarExternalBusyRow,
-  type CalendarProviderConnectionRow,
 } from "../schema/calendar-coexistence.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  GoogleEventLinkRow,
+  CalendarExternalAccountRow,
+  CalendarExternalBusyRow,
+  CalendarProviderConnectionRow,
+} from "../schema/calendar-coexistence.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const marks = (n: number) => Array(n).fill("?").join(", ");
 

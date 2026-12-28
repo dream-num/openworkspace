@@ -10,22 +10,26 @@ import {
   mcpProviderFor,
   SIGNED_IN_ROUTE,
   VERIFIED_SEARCH_PRESETS,
-  type ConnectorConnectionView,
-  type ConnectorKind,
-  type ConnectorOperation,
-  type ConnectorSignIn,
-  type ConnectorView,
-  type DescriptionDiffLine,
-  type OfferedConnector,
-  type OrganizationUsers,
-  type PreviousApprovedOperation,
-  type SchemaFieldChange,
-  type ToolInjectionScan,
-  type UsableOperation,
 } from "@open-workspace/automation-contracts/connectors";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import type {
+  ConnectorConnectionView,
+  ConnectorKind,
+  ConnectorOperation,
+  ConnectorSignIn,
+  ConnectorView,
+  DescriptionDiffLine,
+  OfferedConnector,
+  OrganizationUsers,
+  PreviousApprovedOperation,
+  SchemaFieldChange,
+  ToolInjectionScan,
+  UsableOperation,
+} from "@open-workspace/automation-contracts/connectors";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import {
   isValidGithubRepository,
@@ -33,16 +37,19 @@ import {
   MAX_CODE_FILES,
   MAX_CODE_TOTAL_BYTES,
   normalizeCodePath,
-  type CodeConnectorConfig,
-  type ConnectionUsageSummary,
-  type CrmConnectorConfig,
-  type OutboundWorkspaceContentMode,
-  type OutsideConnectionCategory,
-  type SearchPresetView,
+} from "@open-workspace/core/outside-connections";
+import type {
+  CodeConnectorConfig,
+  ConnectionUsageSummary,
+  CrmConnectorConfig,
+  OutboundWorkspaceContentMode,
+  OutsideConnectionCategory,
+  SearchPresetView,
 } from "@open-workspace/core/outside-connections";
 import { formatters } from "@open-workspace/intl/format";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
-import { noteAudit, Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SharedCooldowns } from "@open-workspace/server-core/cluster/repository";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
@@ -53,27 +60,28 @@ import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import { readOutsideDlp, type OutsideDlpContext } from "@open-workspace/server-core/outside-connections";
+import { readOutsideDlp } from "@open-workspace/server-core/outside-connections";
+import type { OutsideDlpContext } from "@open-workspace/server-core/outside-connections";
 import { scanOutsideContent, scanToolDescription } from "@open-workspace/server-core/prompt-injection";
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
-import { checkAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { checkAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import {
-  recordCrossSystemSpan,
-  resolveOutboundTrace,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import { recordCrossSystemSpan, resolveOutboundTrace } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { agentCardRules, fetchAgentCard } from "./agent-card.ts";
 import type { Connections } from "./connections.ts";
 import { workspaceReturn } from "./connector-return.ts";
 import { dataKinds, notAllowed } from "./kinds.ts";
-import { createMcpClient, fingerprint, oauthSdk, SignInNeeded, type ListedTool, type Presented } from "./mcp-client.ts";
+import { createMcpClient, fingerprint, oauthSdk, SignInNeeded } from "./mcp-client.ts";
+import type { ListedTool, Presented } from "./mcp-client.ts";
 import { connectorAudience } from "./mentionable.ts";
 import { enforceOutboundDlp } from "./outbound-dlp.ts";
 import { createOutsideConnectionsPort } from "./outside-connections-port.ts";
 import type { OutsideHealthService } from "./outside-health.ts";
 import { outsideRecords } from "./outside-records.ts";
-import { failedResponse, type OutsideTransport } from "./outside.ts";
+import { failedResponse } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 import type { AutomationRepository, Connector, ConnectorLink, DocumentRun } from "./repository.ts";
 import type { EngineStep, EngineStepInput, EngineStepResult } from "./runner.ts";
 import { createSearchGuard, searchLimit } from "./search-guard.ts";
@@ -145,7 +153,7 @@ export function computeDescriptionDiff(before: string | undefined, after: string
   if (midA.length <= MAX_DIFF_LINES && midB.length <= MAX_DIFF_LINES) {
     const m = midA.length;
     const n = midB.length;
-    const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+    const dp: number[][] = Array.from({ length: m + 1 }, () => Array.from({ length: n + 1 }, () => 0));
     for (let i = m - 1; i >= 0; i -= 1) {
       for (let j = n - 1; j >= 0; j -= 1) {
         dp[i][j] = midA[i] === midB[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
@@ -1475,7 +1483,7 @@ export function startConnectors(options: ConnectorsOptions) {
         const readRes = await outsideConnectionsPort.read(
           context,
           {
-            ...(dlp ?? {}),
+            ...dlp,
             connectionId: connector.id,
             operation: input.operation,
             arguments: input.arguments ?? {},
@@ -1971,7 +1979,7 @@ export function startConnectors(options: ConnectorsOptions) {
   }
   function checkedSecretValue(raw: string | undefined | null, label: string): string | undefined {
     if (raw == null) return undefined;
-    if (/[\r\n\u0000]/.test(raw)) {
+    if (/[\r\n\0]/.test(raw)) {
       throw new WorkspaceError("invalid_input", `${label} cannot contain CR, LF, or NUL control characters.`);
     }
     const trimmed = raw.trim();
@@ -2815,7 +2823,7 @@ export function startConnectors(options: ConnectorsOptions) {
         resource: new URL(connector.address),
         fetchFn: mcp.fetch(),
       });
-    } catch (error) {
+    } catch {
       const failed = await changeLink(
         link,
         link.secretRef ? {} : { state: "refused", reason: `${connector.name} did not give a token for the code.` },

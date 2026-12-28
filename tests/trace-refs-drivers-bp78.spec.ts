@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { outsideRecordAnchorHref } from "../modules/automation/client/knowledge-navigation";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 

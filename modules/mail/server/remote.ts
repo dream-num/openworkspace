@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
-import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -63,7 +64,7 @@ export function parseIpv6Groups(raw: string): number[] | undefined {
   if (!right) return undefined;
   const missing = 8 - left.length - right.length;
   if (missing < 1) return undefined;
-  return [...left, ...new Array<number>(missing).fill(0), ...right];
+  return [...left, ...Array.from({ length: missing }, () => 0), ...right];
 }
 
 function isPrivateIpv4Octets(a: number, b: number, c: number, d: number): boolean {

@@ -7,7 +7,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { ClusterView, NodeView } from "@open-workspace/core/cluster";
@@ -17,7 +17,8 @@ import { FileSource } from "@univerjs-pro/collaboration-file-service";
 import { UniverType } from "@univerjs/protocol";
 import { joinCluster, runCluster } from "./cluster-cli.ts";
 import { startGatewayProcess } from "./gateway.ts";
-import { accountsServer, clusterBus, PAGE, suitePostgres, type Headers } from "./testing.ts";
+import { accountsServer, clusterBus, PAGE, suitePostgres } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Roles as processes (N5; docs/design/cluster.md, sections 3, 9 and 10), through the composed server:

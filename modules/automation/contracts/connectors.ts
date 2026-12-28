@@ -6,11 +6,13 @@ import {
   MAX_CODE_FILES,
   outboundWorkspaceContentModes,
   outsideConnectionCategories,
-  type CodeConnectorConfig,
-  type CrmConnectorConfig,
-  type OutboundWorkspaceContentMode,
-  type OutsideConnectionCategory,
-  type SearchPresetDefinition,
+} from "@open-workspace/core/outside-connections";
+import type {
+  CodeConnectorConfig,
+  CrmConnectorConfig,
+  OutboundWorkspaceContentMode,
+  OutsideConnectionCategory,
+  SearchPresetDefinition,
 } from "@open-workspace/core/outside-connections";
 import { externalRecordSchema } from "@open-workspace/core/resource";
 
@@ -727,6 +729,7 @@ const connectorView = {
     ],
   ),
   if: agentKind,
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { required: ["card", "review"] },
 };
 const connectionState = { enum: [...connectionStates] };
@@ -785,6 +788,7 @@ const offered = {
     ["id", "kind", "places", "name", "signIn", "own", "enabled", "operations", "organization"],
   ),
   if: agentKind,
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { required: ["card"] },
 };
 const usable = shape(

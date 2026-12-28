@@ -186,7 +186,7 @@ const SENSITIVE_QUERY_PATTERNS: readonly RegExp[] = [
  */
 export function redactSearchQuery(raw: string): { queryPreview: string; redacted: boolean } {
   let cleaned = raw
-    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/[^\x20-\x7e\u0080-\uffff]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   let redacted = false;

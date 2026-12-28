@@ -1,4 +1,5 @@
-import { agentOfferOf, agentOperations, type FlowSkill } from "@open-workspace/automation-contracts/agents";
+import { agentOfferOf, agentOperations } from "@open-workspace/automation-contracts/agents";
+import type { FlowSkill } from "@open-workspace/automation-contracts/agents";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { administers } from "@open-workspace/core/organization";

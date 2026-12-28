@@ -14,23 +14,23 @@ import {
   clusterRoutes,
   holdsStores,
   parseJoinToken,
-  type ClusterRole,
-  type EnableCheck,
-  type JoinAnswer,
-  type JoinRequest,
 } from "@open-workspace/core/cluster";
+import type { ClusterRole, EnableCheck, JoinAnswer, JoinRequest } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
+import { openWorkspaceDatabase } from "@open-workspace/database/open";
+import type { DatabaseKind } from "@open-workspace/database/open";
 import { createNotices } from "@open-workspace/server-core/bus/notices";
 import { createRedisBus } from "@open-workspace/server-core/bus/redis";
 import { createClusterService } from "@open-workspace/server-core/cluster";
-import { balancerConfig, balancers, type Balancer } from "@open-workspace/server-core/cluster/balancers";
+import { balancerConfig, balancers } from "@open-workspace/server-core/cluster/balancers";
+import type { Balancer } from "@open-workspace/server-core/cluster/balancers";
 import { callNode } from "@open-workspace/server-core/cluster/control";
 import { makeJoinRequest, openJoinAnswer, JoinAnswerRefused } from "@open-workspace/server-core/cluster/join";
 import { nodeFilePath, readNodeFile, writeNodeFile } from "@open-workspace/server-core/cluster/node-file";
 import { makeNodeKeys } from "@open-workspace/server-core/cluster/x509";
-import { readConfig, storeLocations, type Config } from "@open-workspace/server-core/config";
+import { readConfig, storeLocations } from "@open-workspace/server-core/config";
+import type { Config } from "@open-workspace/server-core/config";
 import { sealer, secretKey } from "@open-workspace/server-core/config/secrets";
 import { createEvents } from "@open-workspace/server-core/events";
 import { createTasks } from "@open-workspace/server-core/tasks";
@@ -851,9 +851,11 @@ async function runClusterInner(
           })()
         : undefined;
       const once = async () => {
-        const text = balancerConfig(kind, await opened.cluster.routes(), {
-          ...(values.listen ? { listen: values.listen } : {}),
-        });
+        const text = balancerConfig(
+          kind,
+          await opened.cluster.routes(),
+          values.listen ? { listen: values.listen } : {},
+        );
         if (!values.out) {
           terminal.out(text.trimEnd());
           return false;

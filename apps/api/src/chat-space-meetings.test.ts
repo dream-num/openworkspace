@@ -7,7 +7,8 @@ import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Arranging meetings from a Chat space end-to-end (CA6; requirements-agent-host, AGH-250 to AGH-253; HAT-92 to HAT-95),

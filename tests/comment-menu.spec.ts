@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit, workIn } from "./support/accounts";
 import { menu, saved } from "./support/workspace";
 

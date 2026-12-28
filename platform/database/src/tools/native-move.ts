@@ -8,7 +8,8 @@ import * as postgresSDK from "@univerjs-pro/collaboration-database-postgres";
 import { LocalFileBlobStore } from "@univerjs-pro/collaboration-file-blob-local";
 import { SQLiteWorktreeDatabaseAdapter } from "@univerjs-pro/collaboration-worktree-database-sqlite";
 import type { PoolClient } from "pg";
-import { univerPrefix, type CollaborationObjects } from "../objects.ts";
+import { univerPrefix } from "../objects.ts";
+import type { CollaborationObjects } from "../objects.ts";
 import { postgresCollaboration } from "../postgres/collaboration.ts";
 import type { PostgresDatabase } from "../postgres/database.ts";
 

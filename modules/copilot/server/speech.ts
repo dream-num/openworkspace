@@ -1,12 +1,9 @@
-import {
-  COPILOT_SPEECH_USE,
-  spokenText,
-  type ReadAloudChoice,
-  type SpokenAnswer,
-} from "@open-workspace/copilot-contracts";
+import { COPILOT_SPEECH_USE, spokenText } from "@open-workspace/copilot-contracts";
+import type { ReadAloudChoice, SpokenAnswer } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Runs } from "./runs.ts";

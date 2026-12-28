@@ -2,12 +2,8 @@ import type { FlowDocument } from "@open-workspace/automation-contracts";
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  knowledgeGraphCapabilities as graph,
-  type DescribedType,
-  type GraphContext,
-  type OntologyDescription,
-} from "@open-workspace/core/knowledge";
+import { knowledgeGraphCapabilities as graph } from "@open-workspace/core/knowledge";
+import type { DescribedType, GraphContext, OntologyDescription } from "@open-workspace/core/knowledge";
 import { TRACE_REFS_DRIVERS_EVENTS } from "@open-workspace/core/trace-propagation";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { clarify } from "./draft-clarification.ts";

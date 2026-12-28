@@ -4,7 +4,8 @@ import type { ChatMessage, ConversationView } from "@open-workspace/chat-contrac
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { SPACE_ROLE_ACTS, type SpaceAgentOffers, type SpaceAgentView } from "@open-workspace/core/space-agent";
+import { SPACE_ROLE_ACTS } from "@open-workspace/core/space-agent";
+import type { SpaceAgentOffers, SpaceAgentView } from "@open-workspace/core/space-agent";
 import { deriveContext } from "@open-workspace/intl/context";
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";

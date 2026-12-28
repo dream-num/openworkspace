@@ -1,8 +1,5 @@
-import {
-  appointmentIdSchema,
-  appointmentSchemas,
-  type GuestBookingInput,
-} from "@open-workspace/calendar-contracts/booking";
+import { appointmentIdSchema, appointmentSchemas } from "@open-workspace/calendar-contracts/booking";
+import type { GuestBookingInput } from "@open-workspace/calendar-contracts/booking";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
 import type { Capability } from "@open-workspace/server-core/capabilities";

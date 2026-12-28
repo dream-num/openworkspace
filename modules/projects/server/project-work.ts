@@ -1,11 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  isWorkNumber,
-  workColumns,
-  type ProjectWork,
-  type WorkField,
-  type WorkRow,
-} from "@open-workspace/core/projects";
+import { isWorkNumber, workColumns } from "@open-workspace/core/projects";
+import type { ProjectWork, WorkField, WorkRow } from "@open-workspace/core/projects";
 import { isPlainDate } from "@open-workspace/intl/time";
 
 function check(ok: unknown): asserts ok {

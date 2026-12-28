@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, sign, type KeyObject } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import { test, type TestContext } from "node:test";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import type { KeyObject } from "node:crypto";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { inflateRawSync } from "node:zlib";
-import { ssoAppCapabilities as appOps, type SsoAppIssue } from "@open-workspace/core/sign-in-service";
+import { ssoAppCapabilities as appOps } from "@open-workspace/core/sign-in-service";
+import type { SsoAppIssue } from "@open-workspace/core/sign-in-service";
 import {
   OIDC_SIGN_IN_FAILED_AUDIT,
   OIDC_SIGN_IN_SUCCEEDED_AUDIT,
@@ -11,11 +15,10 @@ import {
   SAML_SIGN_IN_SUCCEEDED_AUDIT,
   ssoProviderCapabilities as ops,
   ssoRoutes,
-  type PublicSsoProvider,
-  type SsoProvider,
 } from "@open-workspace/core/sso";
+import type { PublicSsoProvider, SsoProvider } from "@open-workspace/core/sso";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
 
 /*
  * Single sign-on both ways (BP18 Step F, ADP-060):

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, visit } from "./support/accounts";
 import { expectContrast, expectReadableHover } from "./support/contrast";
 import { clickOnceWhilePending } from "./support/pending-action";
@@ -299,15 +300,13 @@ test("OD3-AT-02: the limit holds, for uploads too, and the picker says what stay
   const picker = ada.getByRole("dialog", { name: "Add from Drive" });
   // Chat takes at most 20 files with a message: of 21 from the device, the last stays out, and the picker says so.
   await picker.getByRole("tab", { name: "Upload" }).click();
-  await picker
-    .locator('input[type="file"]')
-    .setInputFiles(
-      Array.from({ length: 21 }, (_, at) => ({
-        name: `part-${stamp}-${String(at).padStart(2, "0")}.txt`,
-        mimeType: "text/plain",
-        buffer: Buffer.from(`part ${at}`),
-      })),
-    );
+  await picker.locator('input[type="file"]').setInputFiles(
+    Array.from({ length: 21 }, (_, at) => ({
+      name: `part-${stamp}-${String(at).padStart(2, "0")}.txt`,
+      mimeType: "text/plain",
+      buffer: Buffer.from(`part ${at}`),
+    })),
+  );
   await expect(picker.getByText("You can add up to 20 files. 1 file wasn't uploaded.")).toBeVisible();
   await expect(picker.getByText("20 selected")).toBeVisible({ timeout: 60_000 });
   await picker.getByRole("searchbox", { name: "Search in Drive" }).fill(`part-${stamp}-20`);
@@ -498,13 +497,11 @@ test("OD3 at a phone's width: the picker takes the window, and the dialog of who
     const uploadTab = inChinese.getByRole("tab", { name: "上传", exact: true });
     await uploadTab.click();
     await expect(uploadTab).toBeInViewport({ ratio: 1 });
-    await inChinese
-      .locator('input[type="file"]')
-      .setInputFiles({
-        name: `手机里的一份名字很长的会议记录文件以便看看它在窄屏上如何显示-${stamp}.txt`,
-        mimeType: "text/plain",
-        buffer: Buffer.from("notes"),
-      });
+    await inChinese.locator('input[type="file"]').setInputFiles({
+      name: `手机里的一份名字很长的会议记录文件以便看看它在窄屏上如何显示-${stamp}.txt`,
+      mimeType: "text/plain",
+      buffer: Buffer.from("notes"),
+    });
     await expect(inChinese.getByRole("list", { name: "上传" })).toContainText("已上传");
     expect(await inside(inChinese.locator(".fp-body"))).toBe(true);
     await test.info().attach("od3-upload-phone-zh", { body: await ada.screenshot(), contentType: "image/png" });
@@ -516,7 +513,8 @@ test("OD3 at a phone's width: the picker takes the window, and the dialog of who
 });
 
 for (const pack of ["google", "slack"]) {
-  test(`OD3, CHAT-151: ${pack} filters Drive previews and sends only confirmed files, keeping the draft`, async ({}, info) => {
+  test(`OD3, CHAT-151: ${pack} filters Drive previews and sends only confirmed files, keeping the draft`, async () => {
+    const info = test.info();
     test.setTimeout(120_000);
     const [, ada, grace] = accounts;
     const stamp = Date.now();

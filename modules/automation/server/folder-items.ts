@@ -2,7 +2,8 @@ import type { FlowDocument, FlowFinding } from "@open-workspace/automation-contr
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { isContainer, isFolderItemEvent } from "@open-workspace/core/files";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 
 export function watchedFolder(definition: FlowDocument) {
   const filter = definition.schedule?.on?.one?.with;

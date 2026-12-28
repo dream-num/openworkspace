@@ -1,4 +1,5 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 /** Sample every paint. The notification must keep its node, while successive pages can draw their own navigation. */
 export async function trackPosition(locator: Locator, mode: "same-node" | "navigation" = "same-node") {

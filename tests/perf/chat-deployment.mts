@@ -30,7 +30,8 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import { chromium } from "@playwright/test";
-import { accountsServer, PAGE, type Headers } from "../../apps/api/src/testing.ts";
+import { accountsServer, PAGE } from "../../apps/api/src/testing.ts";
+import type { Headers } from "../../apps/api/src/testing.ts";
 import { prepareDeviceProbe } from "./chat-load-devices.mts";
 
 type Sample = {

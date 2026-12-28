@@ -20,28 +20,29 @@ import {
   incomingWebhookOperations,
   payloadSchemaProblem,
   startsOnIncomingWebhook,
-  type IncomingWebhookHmacMode,
-  type IncomingWebhookListView,
-  type IncomingWebhookRunAsKind,
-  type IncomingWebhookValidationIssue,
-  type IncomingWebhookView,
-  type IncomingWebhookWithSecret,
-  type ProviderHmacConfig,
+} from "@open-workspace/automation-contracts/incoming-webhooks";
+import type {
+  IncomingWebhookHmacMode,
+  IncomingWebhookListView,
+  IncomingWebhookRunAsKind,
+  IncomingWebhookValidationIssue,
+  IncomingWebhookView,
+  IncomingWebhookWithSecret,
+  ProviderHmacConfig,
 } from "@open-workspace/automation-contracts/incoming-webhooks";
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { SECRET_PREFIX, webhookHeaders } from "@open-workspace/core/subscription";
 import {
   captureInboundTraceHeaders,
   createChildTraceparent,
   sanitizeCorrelationId,
 } from "@open-workspace/core/trace-propagation";
-import {
-  grantedAdminPrivilege,
-  isUnrestrictedOrgAdmin,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
@@ -50,7 +51,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { newSecret } from "@open-workspace/server-core/subscriptions/webhooks";
-import { recordCrossSystemSpan, type CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
+import { recordCrossSystemSpan } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import type { ValidateFunction } from "ajv";
 import { attachCloudEventsToFlowInput, parseCloudEventsIntake } from "./cloudevents-intake.ts";
 import type { AutomationRepository, DocumentFlow, DocumentRun, RunActor, StoredIncomingWebhook } from "./repository.ts";
@@ -1051,7 +1053,7 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
       }
     };
     const closeHeaders = (extra?: Record<string, string>): Record<string, string> | undefined => {
-      if (!bodyConsumed) return { ...(extra ?? {}), connection: "close" };
+      if (!bodyConsumed) return { ...extra, connection: "close" };
       return extra;
     };
 

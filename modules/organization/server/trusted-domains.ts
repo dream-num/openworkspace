@@ -8,9 +8,8 @@ import {
   trustedDomainCapabilities,
   trustedDomainEvents,
   trustedDomainSettingKeys,
-  type TrustedDomain,
-  type TrustedDomainsView,
 } from "@open-workspace/core/trusted-domains";
+import type { TrustedDomain, TrustedDomainsView } from "@open-workspace/core/trusted-domains";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";

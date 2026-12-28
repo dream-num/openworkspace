@@ -1,11 +1,8 @@
 import { API } from "./api.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
-import {
-  departmentSettingIdSchema,
-  groupSettingIdSchema,
-  type ConfigLayer,
-  type ConfigValue,
-} from "./configuration.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
+import { departmentSettingIdSchema, groupSettingIdSchema } from "./configuration.ts";
+import type { ConfigLayer, ConfigValue } from "./configuration.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*

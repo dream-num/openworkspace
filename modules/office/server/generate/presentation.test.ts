@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import { checkedOutline, deckMessages, outlineMessages, outlineSchema, slidesOf } from "./presentation.ts";
-import { readSources, sourceBlocks, type SourceReader } from "./sources.ts";
+import { readSources, sourceBlocks } from "./sources.ts";
+import type { SourceReader } from "./sources.ts";
 
 const SOURCE_TEXT = 16_000;
 

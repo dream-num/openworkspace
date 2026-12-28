@@ -2,7 +2,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { SharedCooldowns } from "@open-workspace/server-core/cluster/repository";
 import { retryAfter } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import { Unreachable, OutsideTimeout, type OutsideTransport } from "./outside.ts";
+import { Unreachable, OutsideTimeout } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 
 export function quotaError(data: unknown, text = "") {
   function field(value: unknown, key: string) {

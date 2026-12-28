@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  contentLanguage,
-  indexText,
-  searchQuery,
-  searchRules,
-  type AliasProvider,
-  type IndexedText,
-} from "./search.ts";
+import { contentLanguage, indexText, searchQuery, searchRules } from "./search.ts";
+import type { AliasProvider, IndexedText } from "./search.ts";
 
 /*
  * Search per content language (G5; GLB-048; GAT-26): the original text is kept, each language cuts and folds by

@@ -1,4 +1,5 @@
-import { modelsWithBudgets, type ModelsRepository, type ModelStore } from "@open-workspace/models-server/repository";
+import { modelsWithBudgets } from "@open-workspace/models-server/repository";
+import type { ModelsRepository, ModelStore } from "@open-workspace/models-server/repository";
 import {
   allowanceUsedArguments,
   allowanceUsedSql,
@@ -9,8 +10,6 @@ import {
   budgetValues,
   totalsArguments,
   totalsOfRow,
-  type BudgetRow,
-  type TotalsRow,
   arrivalRow,
   arrivalValues,
   connectionRow,
@@ -26,19 +25,24 @@ import {
   usageRow,
   usageSummaryOfRows,
   usageValues,
-  useRow,
-  useValues,
-  type ArrivalRow,
-  type ConnectionRow,
-  type DefaultRow,
-  type FeatureRow,
-  type ModelRow,
-  type RoleBindingRow,
-  type UsageRow,
-  type UseRow,
-  type UseUsageSummaryRow,
+  modelUseRow,
+  modelUseValues,
 } from "../schema/models.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  BudgetRow,
+  TotalsRow,
+  ArrivalRow,
+  ConnectionRow,
+  DefaultRow,
+  FeatureRow,
+  ModelRow,
+  RoleBindingRow,
+  UsageRow,
+  UseRow,
+  UseUsageSummaryRow,
+} from "../schema/models.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteModels(database: SqliteDatabase): ModelsRepository {
   const sql = (text: string) => database.prepare(text);
@@ -193,12 +197,12 @@ export function sqliteModels(database: SqliteDatabase): ModelsRepository {
       removeRole: (workspace, kind) => void removeRole.run(workspace, kind),
       pendingRoleMoves: () => (pendingRoleMoves.all() as { workspace_id: string }[]).map((row) => row.workspace_id),
       roleMoved: (workspace) => void roleMoved.run(workspace),
-      uses: (workspace) => (uses.all(workspace) as UseRow[]).map(useRow),
+      uses: (workspace) => (uses.all(workspace) as UseRow[]).map(modelUseRow),
       use: (workspace, id) => {
         const row = use.get(workspace, id) as UseRow | undefined;
-        return row && useRow(row);
+        return row && modelUseRow(row);
       },
-      putUse: (entry) => void putUse.run(...useValues(entry)),
+      putUse: (entry) => void putUse.run(...modelUseValues(entry)),
       audioSeconds: (workspace, since) => Number((audioSeconds.get(workspace, since) as { seconds: number }).seconds),
       spent: (workspace, since, actor, meter, place) => {
         const predicates = ["workspace_id = ?", "at >= ?"];

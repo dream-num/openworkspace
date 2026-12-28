@@ -30,18 +30,8 @@ import {
   writeMessage,
 } from "../mime.ts";
 import type { ImapFeatures, MailBindingRecord } from "../repository.ts";
-import {
-  astring,
-  imapSession,
-  OAuthUnsupported,
-  ServerUnreachable,
-  SignInRefused,
-  searchDate,
-  type ImapFolder,
-  type ImapSecret,
-  type ImapSession,
-  type ImapValue,
-} from "./imap-client.ts";
+import { astring, imapSession, OAuthUnsupported, ServerUnreachable, SignInRefused, searchDate } from "./imap-client.ts";
+import type { ImapFolder, ImapSecret, ImapSession, ImapValue } from "./imap-client.ts";
 import { smtpCheck, smtpSend } from "./smtp-client.ts";
 
 /*

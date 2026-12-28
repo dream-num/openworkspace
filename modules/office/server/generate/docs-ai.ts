@@ -7,9 +7,10 @@ import {
   proofreadingSample,
   textCost,
   textParts,
-  type Message,
 } from "@open-workspace/server-core/models";
-import { docBlockSchema, docBlocksText, MAX_BLOCK_TEXT, MAX_BLOCKS, type DocBlock } from "./doc-draft.ts";
+import type { Message } from "@open-workspace/server-core/models";
+import { docBlockSchema, docBlocksText, MAX_BLOCK_TEXT, MAX_BLOCKS } from "./doc-draft.ts";
+import type { DocBlock } from "./doc-draft.ts";
 
 /*
  * Document proofreading and condensing (BP28; SAI-005, SAI-006): pure helpers for structured grammar/spelling/clarity
@@ -38,7 +39,7 @@ export interface ProofreadSuggestion {
 const clean = (value: unknown, limit: number) =>
   (typeof value === "string"
     ? value
-        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/gu, " ")
+        .replace(/(?:[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
         .replace(/\s+/g, " ")
         .trim()
     : ""

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { LearningPolicyScope } from "@open-workspace/core/learning";
@@ -10,20 +11,16 @@ import {
   MODELS_OUTCOME_LABEL_CAPABILITIES,
   N6_LABEL_WEIGHT_TABLE,
   n6LabelWeightEntrySchema,
-  type AttributedBusinessOutcomeLabel,
-  type OutsideGradedOutcomeRecord,
 } from "@open-workspace/core/outcomes-stages";
+import type { AttributedBusinessOutcomeLabel, OutsideGradedOutcomeRecord } from "@open-workspace/core/outcomes-stages";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { modelSetupReason } from "@open-workspace/server-core/models";
-import {
-  memoryCrossSystemOutcomes,
-  type CrossSystemOutcomesRepository,
-  type OutcomeLabelsPort,
-} from "@open-workspace/server-core/outcomes-stages";
+import { memoryCrossSystemOutcomes } from "@open-workspace/server-core/outcomes-stages";
+import type { CrossSystemOutcomesRepository, OutcomeLabelsPort } from "@open-workspace/server-core/outcomes-stages";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { hasConfiguredModel } from "./calls.ts";
 import type { LearningRepository } from "./learning-repository.ts";

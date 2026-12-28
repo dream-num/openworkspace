@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
 import { loadAdminConversation } from "./support/admin";
 
@@ -159,7 +160,8 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`BRG-011: Chat search opens people by name or email and spaces by keyboard (${viewport.width}px)`, async ({}, info) => {
+  test(`BRG-011: Chat search opens people by name or email and spaces by keyboard (${viewport.width}px)`, async () => {
+    const info = test.info();
     const [, ada] = accounts;
     await ada.setViewportSize(viewport);
     const name = `Projectgarden${Date.now()}`;
@@ -410,7 +412,8 @@ test("BRG-010 and BRG-015: forward one private message with a note, preview it a
   }
 });
 
-test("BRG-035: an administrator saves forward size and target policy independently on a phone", async ({}, info) => {
+test("BRG-035: an administrator saves forward size and target policy independently on a phone", async () => {
+  const info = test.info();
   const [hedy] = accounts;
   await hedy.setViewportSize({ width: 390, height: 844 });
   await visit(hedy, "#/admin/p/chat.settings/connections");
@@ -448,7 +451,8 @@ test("BRG-035: an administrator saves forward size and target policy independent
   }
 });
 
-test("BAT-05: space managers set a standing destination, members see it and an administrator pauses it", async ({}, info) => {
+test("BAT-05: space managers set a standing destination, members see it and an administrator pauses it", async () => {
+  const info = test.info();
   const [admin, manager, member] = accounts;
   const name = `Sales ${Date.now()}`;
   const colleague = (

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { interfaceLanguages } from "@open-workspace/core/localization";
-import { dashboards, HOME_PAGE, type SiteFile } from "@open-workspace/sites-contracts";
+import { dashboards, HOME_PAGE } from "@open-workspace/sites-contracts";
+import type { SiteFile } from "@open-workspace/sites-contracts";
 import { dashboardHome } from "./dashboard-starter.ts";
 import { starterWords } from "./starter-catalog.ts";
 import { templateFiles, templateIds } from "./templates.ts";

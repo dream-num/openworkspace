@@ -1,5 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { catalog, catalogEntry } from "./catalog.ts";
 import { InvalidInput, record } from "./chat.ts";
 import type { LocalModels } from "./runtime.ts";

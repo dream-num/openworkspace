@@ -363,7 +363,7 @@ export function normalizeCodePath(raw: string): string | undefined {
   const trimmed = raw.trim().replaceAll("\\", "/");
   if (!trimmed || trimmed.length > MAX_CODE_PATH) return undefined;
   if (trimmed.startsWith("/") || /^[A-Za-z]:/.test(trimmed)) return undefined;
-  if (/[\u0000-\u001f\u007f]/u.test(trimmed)) return undefined;
+  if (/[^\x20-\x7e\u0080-\u{10ffff}]/u.test(trimmed)) return undefined;
   const parts = trimmed.split("/").filter((part) => part !== "" && part !== ".");
   if (!parts.length) return undefined;
   if (parts.some((part) => part === "..")) return undefined;

@@ -1,14 +1,8 @@
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  instantSchema,
-  plainDateSchema,
-  timeZoneSchema,
-  type Instant,
-  type PlainDate,
-  type TimeZoneId,
-} from "@open-workspace/core/localization";
+import { instantSchema, plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { Instant, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import {
   addDays,
   dateOf,
@@ -18,15 +12,17 @@ import {
   isPlainDate,
   parsePlainDate,
   plainDate,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { CALENDAR, primaryId, type CalendarAccess } from "./access.ts";
+import { CALENDAR, primaryId } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import type { CalendarRepository } from "./repository.ts";
 import { readableExcludeEventId, resourceBusyMap } from "./resources.ts";
-import { openings, schedulingUse, type AvailabilityForScheduling } from "./scheduling.ts";
+import { openings, schedulingUse } from "./scheduling.ts";
+import type { AvailabilityForScheduling } from "./scheduling.ts";
 import { dateList, resolvePersonWorkLocations } from "./work-locations.ts";
 
 /*

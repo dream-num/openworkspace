@@ -9,9 +9,10 @@ import {
   privacyCapabilities,
   privacyEvents,
   validateMinimumGroupSize,
-  type OrganizationPrivacySettings,
 } from "@open-workspace/core/privacy";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type { OrganizationPrivacySettings } from "@open-workspace/core/privacy";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";

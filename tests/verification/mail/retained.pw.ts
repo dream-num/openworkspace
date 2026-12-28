@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { nativeClient } from "../../../modules/mail/server/providers/native.ts";
 import { firstDayInbox } from "../../support/first-day-inbox.ts";
 import { freshServer, makeAdministrator, WITH_AI } from "../../support/first-run.ts";

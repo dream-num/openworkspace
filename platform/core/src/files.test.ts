@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ancestry, isTrashed, type WorkspaceFile } from "./files.ts";
+import { ancestry, isTrashed } from "./files.ts";
+import type { WorkspaceFile } from "./files.ts";
 
 const folder = (id: string, parentId: string | null): WorkspaceFile => ({
   id,

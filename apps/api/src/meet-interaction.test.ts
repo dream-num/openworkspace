@@ -4,24 +4,25 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { SignalingLive } from "@open-workspace/core/call-agent";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { MEET_REPOSITORY, type MeetRepository } from "@open-workspace/meet-server/repository";
-import {
-  AGENT_DELEGATIONS,
-  HOST_ACTS,
-  withAppointment,
-  type AgentDelegations,
-  type HostActs,
-} from "@open-workspace/server-core/agent-delegations";
-import { CALLS, type Calls } from "@open-workspace/server-core/calls";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { MEET_REPOSITORY } from "@open-workspace/meet-server/repository";
+import type { MeetRepository } from "@open-workspace/meet-server/repository";
+import { AGENT_DELEGATIONS, HOST_ACTS, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations, HostActs } from "@open-workspace/server-core/agent-delegations";
+import { CALLS } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { mediaStandIn, signalingClient } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Meet interaction (MA7; AGH-160 to AGH-165; HAT-51 to HAT-55; issue #1020):

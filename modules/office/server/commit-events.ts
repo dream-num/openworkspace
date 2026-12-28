@@ -1,5 +1,6 @@
 import { AddSlidePageMutation, RemoveSlidePageMutation } from "@univerjs-pro/slides";
-import { CellValueType, type ICellData, type IMutationInfo, type IRange, type IWorkbookData } from "@univerjs/core";
+import { CellValueType } from "@univerjs/core";
+import type { ICellData, IMutationInfo, IRange, IWorkbookData } from "@univerjs/core";
 import { RichTextEditingMutation } from "@univerjs/docs";
 import {
   adjustRangeOnMutation,
@@ -12,9 +13,8 @@ import {
   RemoveRowMutation,
   RemoveSheetMutation,
   SetRangeValuesMutation,
-  type IMoveRangeMutationParams,
-  type MutationsAffectRange,
 } from "@univerjs/sheets";
+import type { IMoveRangeMutationParams, MutationsAffectRange } from "@univerjs/sheets";
 import { officeEvents } from "./tools/events.ts";
 import { parsedReference, savedDefinedNames } from "./tools/ranges.ts";
 

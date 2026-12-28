@@ -7,7 +7,8 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
-import { createBusNetwork, type Bus } from "@open-workspace/server-core/bus";
+import { createBusNetwork } from "@open-workspace/server-core/bus";
+import type { Bus } from "@open-workspace/server-core/bus";
 import type { PresentationCollab } from "@open-workspace/server-core/call-presentations";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Documents } from "@open-workspace/server-core/documents";
@@ -219,7 +220,7 @@ function harness(
       subject: call.id,
       data,
     } as unknown as EventEnvelope;
-    for (const l of [...listeners]) l(env);
+    for (const l of Array.from(listeners)) l(env);
   };
 
   const service = createPresentationService({

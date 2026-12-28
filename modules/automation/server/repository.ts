@@ -4,8 +4,8 @@ import type {
   FlowRunState,
   FlowRunStep,
   FlowSchedule,
+  FlowStepWait,
 } from "@open-workspace/automation-contracts";
-import type { FlowStepWait } from "@open-workspace/automation-contracts";
 import type {
   ApprovalState,
   ConnectionApproval,
@@ -32,20 +32,22 @@ import type {
 import {
   DEFAULT_RUN_DETAILS_RETENTION_DAYS,
   RUN_DETAILS_RETENTION_DAYS,
-  type AllowedRunWindow,
-  type CallerBindingTarget,
-  type DataConnectionAccessMode,
-  type DataConnectionConfig,
-  type DataConnectionKind,
-  type DataConnectionLayer,
-  type DataNodeAccessMode,
-  type DataNodeGrantSubjectKind,
-  type DataNodeKind,
-  type DataNodeParameterField,
-  type DataNodeSpec,
-  type DataSyncColumnSchema,
-  type FileSyncFreshnessStatus,
-  type SchemaDriftDiff,
+} from "@open-workspace/automation-contracts/data-sync";
+import type {
+  AllowedRunWindow,
+  CallerBindingTarget,
+  DataConnectionAccessMode,
+  DataConnectionConfig,
+  DataConnectionKind,
+  DataConnectionLayer,
+  DataNodeAccessMode,
+  DataNodeGrantSubjectKind,
+  DataNodeKind,
+  DataNodeParameterField,
+  DataNodeSpec,
+  DataSyncColumnSchema,
+  FileSyncFreshnessStatus,
+  SchemaDriftDiff,
 } from "@open-workspace/automation-contracts/data-sync";
 import type { FlowStepAwait } from "@open-workspace/automation-contracts/durable";
 import type {

@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, closeAccounts, PAGE, prepareAccounts, signInAs, workIn } from "./support/accounts";
 import { filterUsers, openAdminPage } from "./support/admin";
 import { openAccountSettings } from "./support/workspace";

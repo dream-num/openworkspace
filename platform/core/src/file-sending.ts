@@ -7,7 +7,8 @@
  */
 import type { Role } from "./access.ts";
 import type { EventDefinition } from "./event.ts";
-import { FILE_RESOURCE_TYPE, type Kind } from "./files.ts";
+import { FILE_RESOURCE_TYPE } from "./files.ts";
+import type { Kind } from "./files.ts";
 
 /** An app as an upload folder and a record of sending name it: its module's id, as `chat` or `mail`. */
 export const SENDING_APP = /^[a-z][a-z0-9-]{0,39}$/;
@@ -17,7 +18,7 @@ export const SENDING_APP = /^[a-z][a-z0-9-]{0,39}$/;
  * address, which may hold an apostrophe, a slash or letters of any script, so only spaces and control characters are
  * kept out; 320 characters hold the longest address (RFC 3696).
  */
-export const SENDING_PLACE = /^[^\s\u0000-\u001f\u007f]{1,320}$/u;
+export const SENDING_PLACE = /^(?:(?![\s])[\x20-\x7e\u0080-\u{10ffff}]){1,320}$/u;
 /** The longest name a place is given, which is also the longest a folder's name is cut to. */
 export const SENDING_PLACE_NAME_MAX = 200;
 

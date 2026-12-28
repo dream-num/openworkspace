@@ -1,34 +1,37 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { request as httpRequest, type IncomingMessage } from "node:http";
-import { WorkspaceError, errorCodes, type ErrorCode } from "@open-workspace/core/errors";
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
+import { WorkspaceError, errorCodes } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { isInstant } from "@open-workspace/intl/time";
-import {
-  sanitizeFolderName,
-  type DeliveryStatus,
-  type MailAbilities,
-  type MailAttachment,
-  type MailboxAccess,
-  type MailFolder,
-  type MailFolderList,
-  type MailLabel,
-  type MailMessage,
-  type MailMove,
-  type MailPage,
-  type MailProviderState,
-  type MailSearch,
-  type MailStarChange,
-  type MailSummary,
-  type MailThread,
-  type OutgoingDraft,
-  type OutgoingMessage,
-  type ReportedDelivery,
-  type RetainedMailAccess,
-  type SendOutcome,
+import { sanitizeFolderName } from "@open-workspace/mail-contracts";
+import type {
+  DeliveryStatus,
+  MailAbilities,
+  MailAttachment,
+  MailboxAccess,
+  MailFolder,
+  MailFolderList,
+  MailLabel,
+  MailMessage,
+  MailMove,
+  MailPage,
+  MailProviderState,
+  MailSearch,
+  MailStarChange,
+  MailSummary,
+  MailThread,
+  OutgoingDraft,
+  OutgoingMessage,
+  ReportedDelivery,
+  RetainedMailAccess,
+  SendOutcome,
 } from "@open-workspace/mail-contracts";
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import type { VacationReply, VacationUpdate } from "@open-workspace/mail-contracts/vacation";
 import { writeMessage } from "../mime.ts";
-import { hashAppPassword, type MailRepository } from "../repository.ts";
+import { hashAppPassword } from "../repository.ts";
+import type { MailRepository } from "../repository.ts";
 import type { NativeMailConnection } from "../settings.ts";
 import type {
   OwnMessage,
@@ -270,7 +273,7 @@ function buildArchiveOrInboundRfc5322(input: {
     if (["from", "to", "cc", "bcc", "subject", "date", "message-id", "mime-version", "content-type"].includes(lower))
       continue;
     const clean = String(v)
-      .replace(/[\r\n\u0000]/g, " ")
+      .replace(/[\r\n\0]/g, " ")
       .trim();
     if (clean) extra.push(`${k}: ${clean}`);
   }
@@ -278,7 +281,7 @@ function buildArchiveOrInboundRfc5322(input: {
     `From: ${baseDraft.from}`,
     `To: ${baseDraft.to.join(", ")}`,
     ...(baseDraft.cc?.length ? [`Cc: ${baseDraft.cc.join(", ")}`] : []),
-    `Subject: ${input.subject.replace(/[\r\n\u0000]/g, " ")}`,
+    `Subject: ${input.subject.replace(/[\r\n\0]/g, " ")}`,
     `Date: ${date.toUTCString().replace("GMT", "+0000")}`,
     `Message-ID: <${bareId(input.messageId)}>`,
     ...(baseDraft.inReplyTo ? [`In-Reply-To: <${bareId(baseDraft.inReplyTo)}>`] : []),

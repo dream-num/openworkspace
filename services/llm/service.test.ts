@@ -7,7 +7,8 @@ import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { promisify } from "node:util";
 import {
   ALLOWED_MODEL_LICENSES,
@@ -19,8 +20,8 @@ import {
   PROVENANCE_FILE,
   readProvenance,
   recordProvenance,
-  type CatalogEntry,
 } from "./catalog.ts";
+import type { CatalogEntry } from "./catalog.ts";
 import { functions, history, schema } from "./chat.ts";
 import type { LocalModels } from "./runtime.ts";
 import { serveModels } from "./server.ts";

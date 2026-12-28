@@ -13,10 +13,12 @@ import {
   encodeVoiceFrame,
   readVoiceStreamMessage,
   voiceStreamSigned,
-  type CallVoiceRpc,
-  type CallVoiceRpcMethod,
-  type VoiceFrame,
-  type VoiceStreamMessage,
+} from "@open-workspace/core/call-voice-service";
+import type {
+  CallVoiceRpc,
+  CallVoiceRpcMethod,
+  VoiceFrame,
+  VoiceStreamMessage,
 } from "@open-workspace/core/call-voice-service";
 import type { MediaExitTarget, MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
 import type { VoiceCodec } from "./codec.ts";
@@ -351,7 +353,7 @@ function clientStream(socket: Duplex, head: Buffer): StandInStream {
           code: payload.length >= 2 ? payload.readUInt16BE(0) : 1005,
           reason: payload.subarray(2).toString("utf8"),
         };
-      for (const check of [...waiting]) check();
+      for (const check of Array.from(waiting)) check();
     }
   };
   socket.on("data", read);

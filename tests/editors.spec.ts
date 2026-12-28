@@ -2,8 +2,6 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { resetPreferences } from "./support/localization";
 import {
-  navigation,
-  row,
   saved,
   openProduct,
   importAndOpen,

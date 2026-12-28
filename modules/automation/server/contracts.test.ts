@@ -8,8 +8,8 @@ import {
   flowEvents,
   flowFunctionName,
   flowOperations,
-  type FlowView,
 } from "@open-workspace/automation-contracts";
+import type { FlowView } from "@open-workspace/automation-contracts";
 import { contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
 import { inputValidators } from "./schema.ts";
 

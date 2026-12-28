@@ -1,36 +1,38 @@
 import { randomUUID } from "node:crypto";
-import { CALL_RESOURCE, hosts, type ParticipantView } from "@open-workspace/core/call";
-import { isUtteranceOffTopic, type MeetingAgendaView } from "@open-workspace/core/call-agenda";
-import {
-  CALL_AGENT_DEFAULTS,
-  attendeePassOnText,
-  type AttendeeNoteKind,
-  type CallAgentSettings,
-  type CallAnswerStatus,
-  type CallPendingConfirmation,
-  type CallSourceCitation,
-  type Caption,
+import { CALL_RESOURCE, hosts } from "@open-workspace/core/call";
+import type { ParticipantView } from "@open-workspace/core/call";
+import { isUtteranceOffTopic } from "@open-workspace/core/call-agenda";
+import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
+import { CALL_AGENT_DEFAULTS, attendeePassOnText } from "@open-workspace/core/call-agent";
+import type {
+  AttendeeNoteKind,
+  CallAgentSettings,
+  CallAnswerStatus,
+  CallPendingConfirmation,
+  CallSourceCitation,
+  Caption,
 } from "@open-workspace/core/call-agent";
-import { activePresentationPageId, type CallPresentation } from "@open-workspace/core/call-presentation";
+import { activePresentationPageId } from "@open-workspace/core/call-presentation";
+import type { CallPresentation } from "@open-workspace/core/call-presentation";
 import { lectureFileTitle } from "@open-workspace/core/call-presentation";
 import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { addressedTask } from "@open-workspace/core/wake-name";
-import { carryAppointment, type HostActs } from "@open-workspace/server-core/agent-delegations";
-import {
-  LIVE_VOICE_FALLBACK,
-  withLiveQuestion,
-  withSpokenPrefix,
-  type CallAgentLoop,
-  type CallAgentSession,
-  type CallAttendeeNotes,
-  type CallVoiceSessions,
+import { carryAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { HostActs } from "@open-workspace/server-core/agent-delegations";
+import { LIVE_VOICE_FALLBACK, withLiveQuestion, withSpokenPrefix } from "@open-workspace/server-core/call-agents";
+import type {
+  CallAgentLoop,
+  CallAgentSession,
+  CallAttendeeNotes,
+  CallVoiceSessions,
 } from "@open-workspace/server-core/call-agents";
 import type { CallPresentations } from "@open-workspace/server-core/call-presentations";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Documents } from "@open-workspace/server-core/documents";
 import { messageLocalization } from "@open-workspace/server-core/localization";
@@ -299,7 +301,7 @@ export function callAgentLoop(options: CallLoopOptions): CallAgentLoop {
             )
             .catch((error) => log(error, "Recording attending agent caption note failed"));
           if (kind === "question") {
-            pendingPassOn = { ...(caption.language ? { language: caption.language } : {}) };
+            pendingPassOn = caption.language ? { language: caption.language } : {};
             void maybeSpeakOnFloor();
           }
         }

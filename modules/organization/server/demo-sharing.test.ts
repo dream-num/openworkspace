@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STARTER_PACKS, starterTeamScenario, type AppliedStarterPack } from "@open-workspace/core/starter-packs";
+import { STARTER_PACKS, starterTeamScenario } from "@open-workspace/core/starter-packs";
+import type { AppliedStarterPack } from "@open-workspace/core/starter-packs";
 import { activeStarterMembers, demoSharing, preserveSharing, shareStatus } from "./demo-sharing.ts";
 import { memoryOrganization } from "./memory.ts";
 

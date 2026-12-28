@@ -3,7 +3,8 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { EXPORT_IMPORT_MAX_ICS_BYTES } from "@open-workspace/core/export-import";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AddressBookDirectoryPort } from "@open-workspace/server-core/address-book";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -13,7 +14,8 @@ import type {
   CalendarIcsImportResult,
   CalendarImportPort,
 } from "@open-workspace/server-core/export-import/ports";
-import { primaryId, type CalendarAccess } from "./access.ts";
+import { primaryId } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import { calendarEvents } from "./definitions.ts";
 import type { CalendarRecord, CalendarRepository, EventRecord } from "./repository.ts";
 import { seriesBounds } from "./service.ts";

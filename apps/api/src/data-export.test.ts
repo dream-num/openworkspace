@@ -3,25 +3,21 @@ import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
-import {
-  dataExportCapabilities,
-  dataExportRoutes,
-  type DataExportJob,
-  type DataExportSource,
-} from "@open-workspace/core/data-export";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
+import { dataExportCapabilities, dataExportRoutes } from "@open-workspace/core/data-export";
+import type { DataExportJob, DataExportSource } from "@open-workspace/core/data-export";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import {
-  DATA_EXPORT_REPOSITORY,
-  readZipArchive,
-  type DataExportRepository,
-} from "@open-workspace/server-core/data-export";
+import { DATA_EXPORT_REPOSITORY, readZipArchive } from "@open-workspace/server-core/data-export";
+import type { DataExportRepository } from "@open-workspace/server-core/data-export";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Organization data export (Takeout; BP18, ADP-050), through HTTP and MCP, on SQLite and on PostgreSQL.

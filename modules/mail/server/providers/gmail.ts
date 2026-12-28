@@ -77,7 +77,7 @@ const LABEL: Record<Exclude<MailFolder, "all">, string> = {
 };
 type Fetch = typeof fetch;
 /** A label of the person's own: Gmail names them Label_<n>, its system labels in capitals (developers.google.com/gmail/api/guides/labels). */
-const isUserLabel = (id: string) => /^Label_/.test(id);
+const isUserLabel = (id: string) => id.startsWith("Label_");
 interface GmailLabel {
   id: string;
   name: string;

@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { createServer, type AddressInfo } from "node:net";
+import { createServer } from "node:net";
+import type { AddressInfo } from "node:net";
 import { compose, installed } from "../../apps/api/src/server.ts";
 import { ACCOUNTS_REPOSITORY } from "../../modules/identity/server/repository.ts";
 import { ORGANIZATION_REPOSITORY } from "../../modules/organization/server/repository.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
-import { PLATFORM_API, type ServerModule } from "../../platform/server-core/src/module.ts";
+import { PLATFORM_API } from "../../platform/server-core/src/module.ts";
+import type { ServerModule } from "../../platform/server-core/src/module.ts";
 import { turnOnWithDefaults } from "./features.ts";
 import { createHomeserver } from "./matrix-homeserver.mjs";
 import { STUB_KEY, startModelStub } from "./model-stub.mjs";

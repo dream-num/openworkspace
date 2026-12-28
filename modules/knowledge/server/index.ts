@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { redactSearchQuery } from "@open-workspace/core/audit-families";
 import { translateSettings } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import {
   indexingTargetProperties,
@@ -16,12 +17,14 @@ import {
   knowledgeGraphCapabilities,
   ontologySuggestionSetting,
   searchBackendSettings as backendKeys,
-  type EntityReference,
-  type EntityRelatedInput,
-  type EntitySearchInput,
-  type GraphContextInput,
-  type KnowledgeAnswerInput,
-  type KnowledgeSearchInput,
+} from "@open-workspace/core/knowledge";
+import type {
+  EntityReference,
+  EntityRelatedInput,
+  EntitySearchInput,
+  GraphContextInput,
+  KnowledgeAnswerInput,
+  KnowledgeSearchInput,
 } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
@@ -30,7 +33,8 @@ import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { secretKey } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { PRIVATE_DATA_SETTING } from "@open-workspace/server-core/data-policy";
@@ -49,10 +53,12 @@ import {
   SHARED_FILE_ANSWERS,
   UPLOAD_PASSAGES,
 } from "@open-workspace/server-core/knowledge";
-import { LEARNING_GOVERNANCE, ONTOLOGY_INFO, type CitedQaCandidate } from "@open-workspace/server-core/learning";
+import { LEARNING_GOVERNANCE, ONTOLOGY_INFO } from "@open-workspace/server-core/learning";
+import type { CitedQaCandidate } from "@open-workspace/server-core/learning";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, MODEL_ROLES_PORT, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, SERVICE_LABELS, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API, SERVICE_LABELS } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { REQUESTS } from "@open-workspace/server-core/requests";
@@ -66,7 +72,8 @@ import { businessContext } from "./business-context.ts";
 import { indexingControls, recentIndexing } from "./controls.ts";
 import { definitionReview } from "./definition-review.ts";
 import { expertiseCapabilities, knowledgeProfile } from "./expertise.ts";
-import { knowledgeExtraction, type ExtractionJob } from "./extraction.ts";
+import { knowledgeExtraction } from "./extraction.ts";
+import type { ExtractionJob } from "./extraction.ts";
 import featuresTranslations from "./features.translations.ts";
 import { knowledgeGraph } from "./graph.ts";
 import english from "./messages.ts";
@@ -77,7 +84,8 @@ import { openSearch } from "./opensearch.ts";
 import { organizationOntology } from "./organization-ontology.ts";
 import { searchRankers } from "./ranker.ts";
 import { replicaRanking } from "./replicas.ts";
-import { KNOWLEDGE_REPOSITORY, type GraphFact } from "./repository.ts";
+import { KNOWLEDGE_REPOSITORY } from "./repository.ts";
+import type { GraphFact } from "./repository.ts";
 import { knowledgeService } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { passageSources } from "./sources.ts";

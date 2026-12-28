@@ -1,5 +1,6 @@
 import type { KnowledgePassage, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // Product writes commit before the indexing worker publishes their passages.
 export async function indexedPassage(page: Page, origin: string, module: string, query: string) {

@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { isRevocation, type JournalEntry } from "@open-workspace/core/operations";
+import { isRevocation } from "@open-workspace/core/operations";
+import type { JournalEntry } from "@open-workspace/core/operations";
 import type { AuditRecord } from "../audit.ts";
 import { memoryBlobStores } from "../storage.memory.ts";
 import {

@@ -1,7 +1,9 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { expectReadableHover } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { test, type TestProjects } from "./support/project-work";
+import { test } from "./support/project-work";
+import type { TestProjects } from "./support/project-work";
 import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);

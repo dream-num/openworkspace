@@ -3,55 +3,55 @@ import { setTimeout as delay } from "node:timers/promises";
 import {
   delivery,
   minimumItems,
-  type DeliveryFile,
-  type ExpectedFile,
   AUTONOMOUS_USE,
   IDENTITY_CONTEXT,
   SETUP_CONTEXT,
   setupContext,
   endedStates,
-  type RunTime,
-  type TimeFrame,
-  type CopilotRuns,
-  type CurrentWork,
-  type WorkSource,
-  type PromptInput,
-  type RunAttachment,
-  type ResolvedContext,
-  type RunAsk,
-  type RunEvent,
-  type RunState,
-  type RunTarget,
-  type RunView,
   documentPassage,
   pendingTime,
   pinnedContext,
-  type SessionSummary,
-  type SessionView,
-  type StartRun,
   copilotRunStarted,
   copilotSessionRemoved,
-  type SkillFlow,
 } from "@open-workspace/copilot-contracts";
-import {
-  toolName,
-  type Availability,
-  type CatalogEntry,
-  type Channel,
-  type JsonSchema,
-} from "@open-workspace/core/capability";
+import type {
+  DeliveryFile,
+  ExpectedFile,
+  RunTime,
+  TimeFrame,
+  CopilotRuns,
+  CurrentWork,
+  WorkSource,
+  PromptInput,
+  RunAttachment,
+  ResolvedContext,
+  RunAsk,
+  RunEvent,
+  RunState,
+  RunTarget,
+  RunView,
+  SessionSummary,
+  SessionView,
+  StartRun,
+  SkillFlow,
+} from "@open-workspace/copilot-contracts";
+import { toolName } from "@open-workspace/core/capability";
+import type { Availability, CatalogEntry, Channel, JsonSchema } from "@open-workspace/core/capability";
 import type { AgentActor, ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import { passageFields, type KnowledgePassage } from "@open-workspace/core/knowledge";
+import { passageFields } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
 import type { MentionTaskView } from "@open-workspace/core/mention-task";
 import { administers } from "@open-workspace/core/organization";
-import { PLAN_ACTS_MAX, requestPage, type RequestRef, type RequestState } from "@open-workspace/core/request";
+import { PLAN_ACTS_MAX, requestPage } from "@open-workspace/core/request";
+import type { RequestRef, RequestState } from "@open-workspace/core/request";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { ActivitySkillRef } from "@open-workspace/core/skills";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { finished, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import type { BusinessCalendarRules } from "@open-workspace/intl/business";
 import { text as displayText } from "@open-workspace/intl/text";
 import type { ITimeService } from "@open-workspace/intl/time";
@@ -62,13 +62,15 @@ import {
   readPage,
   READ_CONTEXT,
   skillRecords,
-  type ContextSources,
 } from "@open-workspace/server-core/agent-access";
+import type { ContextSources } from "@open-workspace/server-core/agent-access";
 import { appointmentMark, carryAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { AgentRunRequest, AgentRunUpdate } from "@open-workspace/server-core/agent-runs";
-import { agentCall, type AgentDecision } from "@open-workspace/server-core/agents";
+import { agentCall } from "@open-workspace/server-core/agents";
+import type { AgentDecision } from "@open-workspace/server-core/agents";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import {
   administratorsOwnAgent,
@@ -77,29 +79,27 @@ import {
   inOwnConversation,
   isInOwnConversation,
   withinPlan,
-  type CapabilityRegistry,
 } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { DataNodesPort, FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { observeDocumentSave, type DocumentSave } from "@open-workspace/server-core/document-review";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { observeDocumentSave } from "@open-workspace/server-core/document-review";
+import type { DocumentSave } from "@open-workspace/server-core/document-review";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { AudienceAnswers } from "@open-workspace/server-core/knowledge";
 import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  type ModelService,
-  compactEvidence,
-  excerpts,
-  materialBudget,
-  textCost,
-} from "@open-workspace/server-core/models";
+import { compactEvidence, excerpts, materialBudget, textCost } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import { attachOutsideDlp } from "@open-workspace/server-core/outside-connections";
 import type { PlaceMemoryService } from "@open-workspace/server-core/place-memory";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { ServerSkills } from "@open-workspace/server-core/server-skills";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import type * as AdminHandoffsModule from "./admin-handoffs.ts";
 import {
   adminDiscussion,
   adminReview,
@@ -120,8 +120,8 @@ import {
   selectedAttachment,
   titleUploads,
   uploadFolderOf,
-  type AttachmentDocuments,
 } from "./attachments.ts";
+import type { AttachmentDocuments } from "./attachments.ts";
 import {
   asksOwnWork,
   authoringGuide,
@@ -162,8 +162,8 @@ import {
   requestedPages,
   requireMentionConnector,
   webSearch,
-  type OutsideTool,
 } from "./connections.ts";
+import type { OutsideTool } from "./connections.ts";
 import { savedSlideChange, slideOverview, wholeResult } from "./context-pages.ts";
 import type { Contexts } from "./context.ts";
 import { personalAgentSession, privateChatPrefix, requirePrivateChat } from "./conversation.ts";
@@ -203,8 +203,8 @@ import {
   memoryGuide,
   memoryRequest,
   ownWords,
-  type MemoryRequest,
 } from "./memory-request.ts";
+import type { MemoryRequest } from "./memory-request.ts";
 import { correctionTarget, createOfficeReceipts, reserveOfficeOutput } from "./office-output.ts";
 import { pageStarter } from "./page-starters.ts";
 import { personalReads, personalResult } from "./personal-context.ts";
@@ -242,8 +242,8 @@ import {
   sourceSearch,
   sourceUnavailable,
   workspaceTypes,
-  type SelectedRunSources,
 } from "./selected-sources.ts";
+import type { SelectedRunSources } from "./selected-sources.ts";
 import {
   identityAnswerSchema,
   identityProposal,
@@ -253,8 +253,8 @@ import {
   setupEnvelope,
   setupSettings,
   setupTool,
-  type SetupSettings,
 } from "./setup-conversation.ts";
+import type { SetupSettings } from "./setup-conversation.ts";
 import {
   offeredInTurn,
   SHARED_PROMPT,
@@ -263,9 +263,8 @@ import {
   sharedRules,
   sharedSources,
   spokenQuestion,
-  type SharedOutcome,
-  type SharedRun,
 } from "./shared-place.ts";
+import type { SharedOutcome, SharedRun } from "./shared-place.ts";
 import {
   claimsSheetSave,
   selectedSheet,
@@ -274,7 +273,8 @@ import {
   sheetLookup,
   sheetReadback,
 } from "./sheet-selection.ts";
-import { serverSkillsForRun, type Skills } from "./skills.ts";
+import { serverSkillsForRun } from "./skills.ts";
+import type { Skills } from "./skills.ts";
 import { selectedSlide } from "./slide-selection.ts";
 import { carriesTime, clarify, frameOf, readTimes, waitingFor } from "./time.ts";
 import {
@@ -866,7 +866,7 @@ export interface RunsOptions {
   skills?: Pick<Skills, "forRun">;
   /** The server's skills (X9), offered by what the caller may do: the runbooks for administrators to those who administer. */
   serverSkills?: Pick<ServerSkills, "for">;
-  handoffs?: ReturnType<typeof import("./admin-handoffs.ts").adminHandoffs>;
+  handoffs?: ReturnType<typeof AdminHandoffsModule.adminHandoffs>;
   adminPrivileges?: Pick<AdminPrivilegeService, "myStanding">;
   /** The clock and the time zones a run reads its prompt's times by (G8). */
   time?: ITimeService;
@@ -3545,7 +3545,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       modelCall() {
         live.modelCalls = (live.modelCalls ?? 0) + 1;
       },
-      async before({ id, tool, input }, signal) {
+      async before({ id, tool, input }, _signal) {
         if (
           !allowedEffect(live, tool.effect, tool.capability) ||
           (live.proposal && tool.effect === "write" && !matchesProposal(input, live.proposal))
@@ -3738,7 +3738,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
   function stop(live: Live) {
     if (live.ended || live.stopping) return;
     live.stopping = true;
-    for (const { settle } of [...live.asks.values()]) settle(false);
+    for (const { settle } of Array.from(live.asks.values())) settle(false);
     live.agent?.abort();
   }
 
@@ -6721,7 +6721,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       unlisten?.();
       resumed?.();
       for (const live of lives.values()) stop(live);
-      if (pendingCaptures.size) await Promise.allSettled([...pendingCaptures]);
+      if (pendingCaptures.size) await Promise.allSettled(pendingCaptures);
     },
   };
   return runs;

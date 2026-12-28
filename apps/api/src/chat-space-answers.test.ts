@@ -10,7 +10,8 @@ import {
   spaceAgentFixture,
 } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Public answers of a space's agent through the server's ways in (CA2; requirements-agent-host, AGH-210 to AGH-215),

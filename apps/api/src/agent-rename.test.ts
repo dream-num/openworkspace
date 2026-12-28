@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { copilotScenario } from "./copilot-testing.ts";
 import { installed } from "./server.ts";
 import { accountsServer } from "./testing.ts";

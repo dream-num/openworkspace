@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { createSocket } from "node:dgram";
-import { createServer, type AddressInfo, type Socket } from "node:net";
+import { createServer } from "node:net";
+import type { AddressInfo, Socket } from "node:net";
 import { createServer as createTlsServer } from "node:tls";
 import {
   decodeStun,

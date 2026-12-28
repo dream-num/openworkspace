@@ -10,16 +10,17 @@ import {
   mailImportOAuthStart,
   mailPersonalImportPrivateSourceRoute,
   mailImportPrivateSourceRoute,
-  type MailImportView,
 } from "@open-workspace/core/mail-import";
+import type { MailImportView } from "@open-workspace/core/mail-import";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { mail as mailModule } from "@open-workspace/mail-server";
 import { withImportIdentities } from "@open-workspace/mail-server/import-identities";
 import { MAIL_REPOSITORY } from "@open-workspace/mail-server/repository";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { installed } from "./modules.ts";
-import { launchMailProviders, providerFixtureSecret } from "./testing-mail-providers.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { launchMailProviders, fixtureSecret } from "./testing-mail-providers.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 function latch() {
   let resolve!: () => void;
@@ -460,7 +461,7 @@ export async function qualifyMigration(
     await ok("admin.setting.change", { key: prefix + ".clientId", value: "org-app", expectedVersion: 0 });
     await ok("admin.setting.change", {
       key: prefix + ".clientSecret",
-      value: providerFixtureSecret,
+      value: fixtureSecret,
       expectedVersion: 0,
     });
     const enter = await call("POST", mailImportOAuthStart, intent, admin);

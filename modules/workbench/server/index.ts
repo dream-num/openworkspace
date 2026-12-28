@@ -5,7 +5,8 @@ import { eventStorageDays } from "@open-workspace/server-core/config/platform";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { DESK, deskCapabilities, deskChanged, deskSetting } from "./desk.ts";
 import { personalHistory } from "./history.ts";
 

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { TodoReminderCard, BridgeRecallWarning, ChatApprovalCard } from "@open-workspace/chat-contracts";
 import {
   CHAT_CATCH_UP_USE,
   CHAT_SPACE_ASYNC_USE,
@@ -15,15 +16,11 @@ import {
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { EventEnvelope } from "@open-workspace/core/event";
-import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  mentionCreatedEvent,
-  mentionHoldEventTypes,
-  mentionRemovedEvent,
-  type MentionCreated,
-} from "@open-workspace/core/mention";
-import { spaceAgentEvents, type SpaceAgentDuty } from "@open-workspace/core/space-agent";
+import type { EventEnvelope, EventDefinition } from "@open-workspace/core/event";
+import { mentionCreatedEvent, mentionHoldEventTypes, mentionRemovedEvent } from "@open-workspace/core/mention";
+import type { MentionCreated } from "@open-workspace/core/mention";
+import { spaceAgentEvents } from "@open-workspace/core/space-agent";
+import type { SpaceAgentDuty } from "@open-workspace/core/space-agent";
 import { DEFAULT_MEETING_REMINDER_MINUTES } from "@open-workspace/core/space-meeting";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
 import { workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
@@ -32,11 +29,8 @@ import { AGENT_DELEGATIONS, DELEGATION_POLICY, HOST_ACTS } from "@open-workspace
 import { INSIDE_AGENT_FEED } from "@open-workspace/server-core/agent-feed";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
-import {
-  APPROVAL_CARD_ACTIONS,
-  APPROVAL_CHAT_CARDS,
-  type ApprovalChatCardDelivery,
-} from "@open-workspace/server-core/approvals";
+import { APPROVAL_CARD_ACTIONS, APPROVAL_CHAT_CARDS } from "@open-workspace/server-core/approvals";
+import type { ApprovalChatCardDelivery } from "@open-workspace/server-core/approvals";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
@@ -52,11 +46,10 @@ import {
   MEETING_CONVERSATION_POSTS,
   PERSONAL_REPORT_CHAT,
   ORGANIZATION_GOALS,
-  type ChatPostTarget,
 } from "@open-workspace/server-core/chat-posts";
+import type { ChatPostTarget } from "@open-workspace/server-core/chat-posts";
 import { CHAT_PRIVATE_INBOX, CHAT_FORWARD_DISPATCH, CHAT_TARGETS } from "@open-workspace/server-core/chat-targets";
-import { placesOf } from "@open-workspace/server-core/config/service";
-import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import { placesOf, CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
 import { DOCUMENT_REVIEW } from "@open-workspace/server-core/document-review";
 import { DOCUMENTS, EDITOR_SNAPSHOTS } from "@open-workspace/server-core/documents";
@@ -69,11 +62,10 @@ import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
 import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
-import { translateFeatures } from "@open-workspace/server-core/models";
-import { MODELS } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { MENTION_ALERTS, MENTION_DELAY } from "@open-workspace/server-core/notifications";
-import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { translateFeatures, MODELS } from "@open-workspace/server-core/models";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { MENTION_ALERTS, MENTION_DELAY, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { PLACE_MEMORY, SPACE_MEMORY_POLICY } from "@open-workspace/server-core/place-memory";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { REQUESTS } from "@open-workspace/server-core/requests";
@@ -101,7 +93,8 @@ import { chatCalls } from "./calls.ts";
 import { chatAvailability, chatCapabilities } from "./capabilities.ts";
 import { catchUp } from "./catch-up.ts";
 import { startConsumer } from "./consumer.ts";
-import { DECISION_TASK, decisionEvents, decisionLog, type DecisionTask } from "./decision-log.ts";
+import { DECISION_TASK, decisionEvents, decisionLog } from "./decision-log.ts";
+import type { DecisionTask } from "./decision-log.ts";
 import { registerEmojiRoute } from "./emoji.ts";
 import featuresTranslations from "./features.translations.ts";
 import { flowMessages } from "./flow-messages.ts";
@@ -109,16 +102,13 @@ import { forwardRuleDeliveries } from "./forward-rule-deliveries.ts";
 import { chatForwardRules } from "./forward-rules.ts";
 import { chatForwarding } from "./forward.ts";
 import { chatPassages } from "./knowledge.ts";
-import { isMessageExpired } from "./lifecycle.ts";
-import { readableFloor } from "./lifecycle.ts";
-import {
-  createLinkPreviewService,
-  LINK_PREVIEW_FETCHER,
-  registerLinkPreviewRoute,
-  type LinkPreviewService,
-} from "./link-preview.ts";
-import { MANAGED_TASK, managedWake, type ManagedTask } from "./managed.ts";
-import { managementEvents, spaceManagement, WELCOME_TASK, type WelcomeTask } from "./management.ts";
+import { isMessageExpired, readableFloor } from "./lifecycle.ts";
+import { createLinkPreviewService, LINK_PREVIEW_FETCHER, registerLinkPreviewRoute } from "./link-preview.ts";
+import type { LinkPreviewService } from "./link-preview.ts";
+import { MANAGED_TASK, managedWake } from "./managed.ts";
+import type { ManagedTask } from "./managed.ts";
+import { managementEvents, spaceManagement, WELCOME_TASK } from "./management.ts";
+import type { WelcomeTask } from "./management.ts";
 import { meetingConversationPosts } from "./meeting-posts.ts";
 import {
   MEETING_MINUTES_TASK,
@@ -126,16 +116,15 @@ import {
   MEETING_START_TASK,
   meetingEvents,
   spaceMeetings,
-  type MeetingMinutesTask,
-  type MeetingTask,
 } from "./meetings.ts";
+import type { MeetingMinutesTask, MeetingTask } from "./meetings.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { spacePlaceMemoryPolicy } from "./place-memory.ts";
-import { POLL_CLOSE_TASK, pollEvents, spacePolls, type PollCloseTask } from "./polls.ts";
+import { POLL_CLOSE_TASK, pollEvents, spacePolls } from "./polls.ts";
+import type { PollCloseTask } from "./polls.ts";
 import { privateChannelInbox } from "./private-channel-inbox.ts";
-import { alertTells, liveMembers, MENTION_ALERT_REQUESTED, raiseMentionAlert } from "./projection.ts";
-import { systemContext } from "./projection.ts";
+import { alertTells, liveMembers, MENTION_ALERT_REQUESTED, raiseMentionAlert, systemContext } from "./projection.ts";
 import { builtinChatProvider } from "./providers/builtin.ts";
 import { matrixProvider } from "./providers/matrix.ts";
 import { routingChatProvider } from "./providers/routing.ts";
@@ -145,11 +134,14 @@ import { normalizeMessageLinks } from "./resource-cards.ts";
 import { chatResourceLinkResolver, chatResourceLinks } from "./resource-links.ts";
 import { serveChatSearch } from "./search-replica.ts";
 import { chatSearch } from "./search.ts";
-import { personalSecretaries, type SecretaryTask } from "./secretary.ts";
-import { createChat, type ChatDeps } from "./service.ts";
+import { personalSecretaries } from "./secretary.ts";
+import type { SecretaryTask } from "./secretary.ts";
+import { createChat } from "./service.ts";
+import type { ChatDeps } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { chatSettings, chatSettingsOf } from "./settings.ts";
-import { spaceAgents, type SpaceAgents } from "./space-agent.ts";
+import { spaceAgents } from "./space-agent.ts";
+import type { SpaceAgents } from "./space-agent.ts";
 import { spaceAgentHome, spaceQuestions } from "./space-questions.ts";
 import {
   COMMITMENT_TASK,
@@ -157,31 +149,22 @@ import {
   WEEKLY_TODOS_TASK,
   spaceTodoEvents,
   spaceTodosService,
-  type CommitmentTask,
-  type ReminderTask,
-  type SpaceTodosDeps,
-  type WeeklyTodosTask,
 } from "./space-todos.ts";
+import type { CommitmentTask, ReminderTask, SpaceTodosDeps, WeeklyTodosTask } from "./space-todos.ts";
 import {
   STANDUP_COMPILE_TASK,
   STANDUP_REMIND_TASK,
   STANDUP_START_TASK,
   spaceStandups,
   standupEvents,
-  type StandupRoundTask,
-  type StandupStartTask,
 } from "./standups.ts";
-import {
-  DIGEST_TASK,
-  QUIET_TASK,
-  spaceSummaries,
-  summaryEvents,
-  type DigestTask,
-  type QuietTask,
-} from "./summaries.ts";
+import type { StandupRoundTask, StandupStartTask } from "./standups.ts";
+import { DIGEST_TASK, QUIET_TASK, spaceSummaries, summaryEvents } from "./summaries.ts";
+import type { DigestTask, QuietTask } from "./summaries.ts";
 import { chatMessages } from "./summary-messages.ts";
 import { conversationSummary } from "./summary.ts";
-import { SURVEY_CLOSE_TASK, surveyEvents, spaceSurveys, type SurveyCloseTask } from "./surveys.ts";
+import { SURVEY_CLOSE_TASK, surveyEvents, spaceSurveys } from "./surveys.ts";
+import type { SurveyCloseTask } from "./surveys.ts";
 
 /*
  * People writing to people: direct messages, group conversations and spaces (M1; modules/chat/README.md). The
@@ -607,19 +590,12 @@ export const chat: ServerModule = {
     let agents: SpaceAgents | undefined;
     let secretary: ChatDeps["secretary"];
     let todosCardReader:
-      | ((
-          context: ExecutionContext,
-          messages: readonly string[],
-        ) => Promise<Map<string, import("@open-workspace/chat-contracts").TodoReminderCard>>)
+      | ((context: ExecutionContext, messages: readonly string[]) => Promise<Map<string, TodoReminderCard>>)
       | undefined;
     let pollCardReader: ChatDeps["pollCards"];
     let surveyCardReader: ChatDeps["surveyCards"];
     let onRecallBridged:
-      | ((
-          workspace: string,
-          conversation: string,
-          message: string,
-        ) => Promise<import("@open-workspace/chat-contracts").BridgeRecallWarning[]>)
+      | ((workspace: string, conversation: string, message: string) => Promise<BridgeRecallWarning[]>)
       | undefined;
     let linkPreviewService: LinkPreviewService | undefined;
     const conversationAvatars = createConversationAvatarStore(services.find(BLOB_STORAGE)?.area(CHAT_AVATARS_AREA));
@@ -645,7 +621,7 @@ export const chat: ServerModule = {
       surveyCards: async (context, surveys) => (await surveyCardReader?.(context, surveys)) ?? new Map(),
       approvalCards: async (context, conversationId, messages) => {
         const cardActions = services.find(APPROVAL_CARD_ACTIONS);
-        const cards = new Map<string, import("@open-workspace/chat-contracts").ChatApprovalCard>();
+        const cards = new Map<string, ChatApprovalCard>();
         if (!cardActions) return cards;
         for (const msgId of messages) {
           if (!msgId.startsWith("approval-card:")) continue;

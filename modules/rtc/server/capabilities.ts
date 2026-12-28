@@ -1,10 +1,6 @@
 import { callViewSchema, invitationViewSchema, participantViewSchema } from "@open-workspace/core/call";
-import {
-  callInvitationCapabilities as contracts,
-  lowerHandsCapability,
-  type JoinCall,
-  type RaisedHand,
-} from "@open-workspace/core/call-invitations";
+import { callInvitationCapabilities as contracts, lowerHandsCapability } from "@open-workspace/core/call-invitations";
+import type { JoinCall, RaisedHand } from "@open-workspace/core/call-invitations";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { RtcCallService } from "./call-service.ts";
 

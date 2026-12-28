@@ -251,7 +251,7 @@ export function applyPresentationOperation(
   operation: PresentationViewOperation,
   at: number,
 ): PresentationViewState {
-  const operations: Record<string, PresentationViewOperation> = { ...(current?.operations ?? {}) };
+  const operations: Record<string, PresentationViewOperation> = { ...current?.operations };
   operations[operation.id] = operation;
 
   // Switching the active slide invalidates any pointer left on another slide, and keeps active-slide / go-to-slide aligned.

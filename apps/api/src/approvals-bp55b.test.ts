@@ -1,38 +1,43 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import { APPROVALS_REPOSITORY, type ApprovalsRepository } from "@open-workspace/approvals-server/repository";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
-import {
-  approvalStarterTemplates,
-  approvalsEvents,
-  type ApprovalCatalog,
-  type ApprovalLimitCatalog,
-  type ApprovalDesignReview,
-  type ApprovalReport,
-  type ApprovalHubItem,
-  type ApprovalRequestDetail,
-  type ApprovalRoutePreview,
-  type ApprovalTemplateView,
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { APPROVALS_REPOSITORY } from "@open-workspace/approvals-server/repository";
+import type { ApprovalsRepository } from "@open-workspace/approvals-server/repository";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
+import { approvalStarterTemplates, approvalsEvents } from "@open-workspace/core/approvals";
+import type {
+  ApprovalCatalog,
+  ApprovalLimitCatalog,
+  ApprovalDesignReview,
+  ApprovalReport,
+  ApprovalHubItem,
+  ApprovalRequestDetail,
+  ApprovalRoutePreview,
+  ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { orgRoleCapabilities, type OrganizationRole, type ResolvedRoleHolders } from "@open-workspace/core/org-roles";
+import { orgRoleCapabilities } from "@open-workspace/core/org-roles";
+import type { OrganizationRole, ResolvedRoleHolders } from "@open-workspace/core/org-roles";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
-import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
-import {
-  APPROVAL_CARD_ACTIONS,
-  APPROVAL_FLOW_PORT,
-  BASE_REPORTING_PORT,
-  type ApprovalCardActionsPort,
-  type ApprovalFlowPort,
-  type BaseReportingPort,
+import { COLLABORATION } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
+import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import { APPROVAL_CARD_ACTIONS, APPROVAL_FLOW_PORT, BASE_REPORTING_PORT } from "@open-workspace/server-core/approvals";
+import type {
+  ApprovalCardActionsPort,
+  ApprovalFlowPort,
+  BaseReportingPort,
 } from "@open-workspace/server-core/approvals";
-import { CAPABILITIES, inOwnConversation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, inOwnConversation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
-import { accountsServerOn, PAGE, type Headers } from "./testing.ts";
+import { accountsServerOn, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP55 Step 2 — Approvals Hub, Templates, Conditional & DoA Chains, Record-Level READ Visibility,
@@ -1380,7 +1385,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
       database,
       registry,
       cardActions,
-      agentAccounts,
       outboxTypes,
       orgId,
       ada,

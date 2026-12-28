@@ -1,4 +1,5 @@
-import { cardLinksOf, mailCardLink, type MailAttachment } from "@open-workspace/mail-contracts";
+import { cardLinksOf, mailCardLink } from "@open-workspace/mail-contracts";
+import type { MailAttachment } from "@open-workspace/mail-contracts";
 
 /** A list can find Drive cards beyond a provider's truncated snippet without fetching mail bodies. */
 export const fileLinksHeader = "X-Open-Workspace-File-Links";

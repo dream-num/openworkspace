@@ -6,7 +6,8 @@ import { fileRef } from "@open-workspace/core/files";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 
 /*

@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { requestPage, type WorkspaceRequest } from "@open-workspace/core/request";
+import { requestPage } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { FILES_REPOSITORY } from "@open-workspace/drive-server/repository";
-import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/authorization";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { REQUESTS, type Requests } from "@open-workspace/server-core/requests";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization } from "@open-workspace/server-core/authorization";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 

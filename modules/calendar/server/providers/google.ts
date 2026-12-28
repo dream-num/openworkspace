@@ -10,13 +10,15 @@ import {
   normalizeProviderEndpoint,
   parseExternalDateTime,
   readBoundedResponseJson,
-  type AddressRules,
-  type CalendarBusySpan,
-  type CalendarProvider,
-  type CalendarProviderContext,
-  type CalendarProviderTestResult,
-  type CalendarWriteEventInput,
-  type CalendarWriteEventResult,
+} from "./types.ts";
+import type {
+  AddressRules,
+  CalendarBusySpan,
+  CalendarProvider,
+  CalendarProviderContext,
+  CalendarProviderTestResult,
+  CalendarWriteEventInput,
+  CalendarWriteEventResult,
 } from "./types.ts";
 
 /*

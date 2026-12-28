@@ -2,10 +2,13 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { REGION_POLICY, residencyActions, type ResidencyAction } from "@open-workspace/server-core/region";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { REGION_POLICY, residencyActions } from "@open-workspace/server-core/region";
+import type { ResidencyAction } from "@open-workspace/server-core/region";
 import { REGION_REPOSITORY } from "./repository.ts";
-import { REGION_TRANSPORT, type RegionMove, type RegionTransport } from "./transport.ts";
+import { REGION_TRANSPORT } from "./transport.ts";
+import type { RegionMove, RegionTransport } from "./transport.ts";
 
 /*
  * Two modules made for the tests alone (`testing: true`): the server has them only when it runs for them.

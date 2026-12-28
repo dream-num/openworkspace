@@ -1,4 +1,5 @@
-import { ownerKey, type SubscriptionRepository } from "@open-workspace/server-core/subscriptions/repository";
+import { ownerKey } from "@open-workspace/server-core/subscriptions/repository";
+import type { SubscriptionRepository } from "@open-workspace/server-core/subscriptions/repository";
 import {
   deliveryColumns,
   deliveryRow,
@@ -7,10 +8,10 @@ import {
   subscriptionColumns,
   subscriptionRow,
   subscriptionValues,
-  type DeliveryRow,
-  type SubscriptionRow,
 } from "../schema/subscriptions.ts";
-import { repositoryOf, type PostgresDatabase, type Queryable } from "./database.ts";
+import type { DeliveryRow, SubscriptionRow } from "../schema/subscriptions.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 /* Outside subscriptions in PostgreSQL (schema/subscriptions.ts), with SQLite's rules. Joins a transaction it is called in. */
 

@@ -1,4 +1,5 @@
-import { isOrgTemplateKind, type OrgTemplateKind } from "@open-workspace/core/document-management";
+import { isOrgTemplateKind } from "@open-workspace/core/document-management";
+import type { OrgTemplateKind } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { UNIVER_RELEASE } from "@open-workspace/core/files";
 import { WHOLE_FILE } from "@open-workspace/server-core/module";

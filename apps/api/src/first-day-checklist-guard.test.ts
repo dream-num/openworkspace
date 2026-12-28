@@ -3,8 +3,10 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { platformSteps, setupCapabilities } from "@open-workspace/core/setup";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { callerOf, FIRST_DAY_FILES, type FirstDayFiles } from "@open-workspace/server-core/documents";
-import { SETUP, type Setup } from "@open-workspace/server-core/setup";
+import { callerOf, FIRST_DAY_FILES } from "@open-workspace/server-core/documents";
+import type { FirstDayFiles } from "@open-workspace/server-core/documents";
+import { SETUP } from "@open-workspace/server-core/setup";
+import type { Setup } from "@open-workspace/server-core/setup";
 import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 

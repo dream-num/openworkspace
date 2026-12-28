@@ -1,20 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { selectCapabilityActs, type Availability } from "@open-workspace/core/capability";
+import { selectCapabilityActs } from "@open-workspace/core/capability";
+import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileEntrySchema } from "@open-workspace/core/files";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  imageShapes,
-  preservesFigures,
-  textParts,
-  type ImageShape,
-  type ModelService,
-} from "@open-workspace/server-core/models";
+import { imageShapes, preservesFigures, textParts } from "@open-workspace/server-core/models";
+import type { ImageShape, ModelService } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { OfficeRepository } from "../locale/repository.ts";
 import { capability, command, generationTargets, id, kinds, present, query } from "../tools/define.ts";
@@ -31,25 +29,21 @@ import {
   revisePassage,
   selectedText,
   textOf,
-  type DocumentRange,
 } from "../tools/docs.ts";
+import type { DocumentRange } from "../tools/docs.ts";
 import { officeEvents } from "../tools/events.ts";
 import type { HeadlessLicense } from "../tools/headless.ts";
 import { initialContent } from "../tools/initial-content.ts";
 import type { ToolKit } from "../tools/kit.ts";
 import { savedResult } from "../tools/recovery.ts";
-import { protectedEdit, type UnitKind } from "../tools/session.ts";
-import {
-  openWorkbook,
-  previewOf as sheetPreview,
-  readSheet,
-  writeRows,
-  type Cell,
-  type Workbook,
-} from "../tools/sheets.ts";
+import { protectedEdit } from "../tools/session.ts";
+import type { UnitKind } from "../tools/session.ts";
+import { openWorkbook, previewOf as sheetPreview, readSheet, writeRows } from "../tools/sheets.ts";
+import type { Cell, Workbook } from "../tools/sheets.ts";
 import { presentations } from "../tools/slide.tools.ts";
 import { readPresentation, changeSlide } from "../tools/slides.ts";
-import { checkedDocBlocks, docBlocksText, docBlockSchema, MAX_BLOCKS, type DocBlock } from "./doc-draft.ts";
+import { checkedDocBlocks, docBlocksText, docBlockSchema, MAX_BLOCKS } from "./doc-draft.ts";
+import type { DocBlock } from "./doc-draft.ts";
 import {
   applyProofreadEdits,
   checkedAcceptedEdits,
@@ -66,17 +60,16 @@ import {
   proofreadModelSchema,
   proofreadSuggestionSchema,
   wordCount,
-  type CondenseStyle,
-  type ProofreadSuggestion,
 } from "./docs-ai.ts";
+import type { CondenseStyle, ProofreadSuggestion } from "./docs-ai.ts";
 import {
   allowedImageTypes,
   decodeImageInput,
   MAX_IMAGE_ALT,
   MAX_IMAGE_BYTES,
   validateImageBytes,
-  type AllowedImageType,
 } from "./illustration.ts";
+import type { AllowedImageType } from "./illustration.ts";
 import {
   buildIsolatePrompt,
   IMAGE_ISOLATE_USE,
@@ -121,11 +114,8 @@ import {
   sheetPlanSchema,
   sheetReviseMessages,
   sheetReviseSchema,
-  type AiCellTask,
-  type SheetCanvas,
-  type SheetEditBlock,
-  type SheetPlan,
 } from "./sheets-ai.ts";
+import type { AiCellTask, SheetCanvas, SheetEditBlock, SheetPlan } from "./sheets-ai.ts";
 import {
   CHARACTERS_CEILING,
   CHARACTERS_FLOOR,
@@ -135,9 +125,8 @@ import {
   readSources,
   SOURCES_CEILING,
   SOURCES_SETTING,
-  type SourceLimits,
-  type SourceReader,
 } from "./sources.ts";
+import type { SourceLimits, SourceReader } from "./sources.ts";
 
 /*
  * BP28 capabilities (SAI-001 to SAI-007): AI in Sheets (`=AI()` cells, generate/revise spreadsheets, spreadsheet

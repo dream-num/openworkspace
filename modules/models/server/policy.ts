@@ -1,7 +1,8 @@
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { dataKinds, PRIVATE_DATA_SETTING, privateDataRefuses } from "@open-workspace/server-core/data-policy";
 import type { ModelUseDeclaration } from "@open-workspace/server-core/models";

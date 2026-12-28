@@ -1,6 +1,9 @@
-import { Ajv, type ValidateFunction } from "ajv";
-import { administrationLeftOut, type CapabilityAct, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
-import { adminScopeTargetSchema, departmentAdminPrivileges, type AdminScopeTarget } from "./departments.ts";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityAct, CapabilityDefinition, JsonSchema } from "./capability.ts";
+import { adminScopeTargetSchema, departmentAdminPrivileges } from "./departments.ts";
+import type { AdminScopeTarget } from "./departments.ts";
 import type { EventDefinition } from "./event.ts";
 
 export { adminPrivilegeIds, SUPER_ADMIN_ROLE_ID, type AdminPrivilegeId } from "./admin-privileges.ts";

@@ -2,16 +2,12 @@ import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
-import {
-  DISCUSSION_EVENT,
-  PROJECT_CAPABILITIES,
-  projectForSchedule,
-  type ProjectIdentitySnapshot,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT, PROJECT_CAPABILITIES, projectForSchedule } from "@open-workspace/core/projects";
+import type { ProjectIdentitySnapshot, ProjectRecord } from "@open-workspace/core/projects";
 import { formatters } from "@open-workspace/intl/format";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { dayOf } from "./hours.ts";
@@ -35,7 +31,7 @@ const plain = (value: string) =>
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 600)
-    .replace(/[\\`*_{}\[\]()<>#!|~:]/g, "\\$&");
+    .replace(/[\\`*_{}[\]()<>#!|~:]/g, "\\$&");
 const segment = (id: string) => encodeURIComponent(id).replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29"));
 type Source = { text: string; route: string };
 

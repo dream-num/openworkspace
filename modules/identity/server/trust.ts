@@ -1,16 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  trustDurationMs,
-  trustDurations,
-  trustMaximums,
-  type TrustDuration,
-  type TrustMaximum,
-} from "@open-workspace/core/grant";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { trustDurationMs, trustDurations, trustMaximums } from "@open-workspace/core/grant";
+import type { TrustDuration, TrustMaximum } from "@open-workspace/core/grant";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigReader, ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";

@@ -2,7 +2,8 @@ import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installat
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Events } from "@open-workspace/server-core/events";
-import { privateParentKey, type ChatPlatformRepository, type PlatformMessagePair } from "./chat-platform-repository.ts";
+import { privateParentKey } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, PlatformMessagePair } from "./chat-platform-repository.ts";
 
 /** Wake retained replies and revisions waiting on this message in this installation and rule. */
 export async function recordPrivatePair(

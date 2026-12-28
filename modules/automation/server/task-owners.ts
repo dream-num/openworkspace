@@ -1,10 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  grantedAdminPrivilege,
-  isUnrestrictedOrgAdmin,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ManagersProvider } from "@open-workspace/server-core/requests";

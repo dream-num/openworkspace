@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
@@ -12,17 +13,18 @@ import type { CallRecordingStatus } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import {
-  AGENT_DELEGATIONS,
-  withAppointment,
-  type AgentDelegations,
-} from "@open-workspace/server-core/agent-delegations";
-import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { AGENT_DELEGATIONS, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { mediaStandIn } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Host controls by the appointed agent (MA8; docs/requirements-agent-host.md: AGH-170 to AGH-176, AGH-302,
@@ -645,7 +647,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
     await ws.http("meet.agent.appoint", { meeting: weekly.id, series: true }, "ada");
     const call = (await ws.join(weekly.code, "ada")).call.id;
-    const bobJoin = await ws.join(weekly.code, "bob");
+    await ws.join(weekly.code, "bob");
     const choJoin = await ws.join(weekly.code, "cho");
     const appointed = await ws.eventually(
       () => ws.http<AppointmentView>("meet.agent.get", { call }, "ada"),

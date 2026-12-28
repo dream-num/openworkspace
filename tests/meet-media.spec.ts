@@ -1,6 +1,8 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
-import { made, shareTestTab, watchCapture, type Recorded, type Signaled } from "./support/meet-capture";
+import { made, shareTestTab, watchCapture } from "./support/meet-capture";
+import type { Recorded, Signaled } from "./support/meet-capture";
 
 /*
  * Calls with real media (R3): two browser contexts, Chrome's stand-in camera and microphone, and the media service

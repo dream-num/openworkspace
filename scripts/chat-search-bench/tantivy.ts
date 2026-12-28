@@ -1,4 +1,5 @@
-import { createSearchEngine, type SearchDocument } from "../../engines/search/index.ts";
+import { createSearchEngine } from "../../engines/search/index.ts";
+import type { SearchDocument } from "../../engines/search/index.ts";
 
 export interface CandidateEvent {
   workspace: string;

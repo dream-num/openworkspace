@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
 import { chooseAdminMember, openAdminPage } from "./support/admin";
 

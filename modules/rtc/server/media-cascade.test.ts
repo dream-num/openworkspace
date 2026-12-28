@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MEDIA_RPC, type MediaCascade, type MediaEvent, type MediaNode } from "@open-workspace/core/media-service";
+import { MEDIA_RPC } from "@open-workspace/core/media-service";
+import type { MediaCascade, MediaEvent, MediaNode } from "@open-workspace/core/media-service";
 import { eventForOwner, pairId, pairOf } from "./media-cascade.ts";
 import type { MediaServiceClient } from "./media-client.ts";
-import { boundClient, chooseMediaNode, type MediaNodes } from "./media-cluster.ts";
+import { boundClient, chooseMediaNode } from "./media-cluster.ts";
+import type { MediaNodes } from "./media-cluster.ts";
 
 function target(
   id: string,

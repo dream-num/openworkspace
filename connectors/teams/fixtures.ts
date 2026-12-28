@@ -1,4 +1,5 @@
-import { createSign, generateKeyPairSync, type KeyObject } from "node:crypto";
+import { createSign, generateKeyPairSync } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import type { PlatformDelivery, PlatformResponse } from "@open-workspace/core/chat-platform";
 import { botFrameworkIssuer, botFrameworkMetadata } from "./hosts.ts";
 

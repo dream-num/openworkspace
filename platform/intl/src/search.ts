@@ -1,6 +1,7 @@
 import type { LocaleTag } from "@open-workspace/core/localization";
 import { canonicalize } from "./negotiate.ts";
-import { intlTextProvider, type TextProvider } from "./text.ts";
+import { intlTextProvider } from "./text.ts";
+import type { TextProvider } from "./text.ts";
 
 /*
  * Finding text in many languages (GLB-048; docs/design/globalization.md, section 8). What is searched is never

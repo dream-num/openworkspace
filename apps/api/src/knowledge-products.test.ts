@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import type { KnowledgePassage, KnowledgeSearchInput, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(

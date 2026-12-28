@@ -1,7 +1,8 @@
 import type { Availability, CapabilityDefinition } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 import { FILE_RESOURCE_TYPE, fileEntrySchema } from "./files.ts";
-import { mentionRefSchema, type MentionRef } from "./mention.ts";
+import { mentionRefSchema } from "./mention.ts";
+import type { MentionRef } from "./mention.ts";
 
 /** Language tags are BCP 47. Omit from to let the selected translator detect the source language. */
 export interface TranslationLanguages {

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer as createHttpServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import { dynamicSelfHostedOutbound, nativeClient, nativeOutbound, nativeProvider } from "@open-workspace/mail-server";
 import { memoryMail } from "@open-workspace/mail-server/memory";
 import { mailSettingsOf } from "@open-workspace/mail-server/settings";

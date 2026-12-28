@@ -9,7 +9,7 @@ function timestamp(ms: number): string {
 function literal(value: string) {
   // An empty line ends a cue. Speech and microphone labels must remain content in a WebVTT player.
   return value
-    .replace(/[\u0000-\u001f\u007f]+/gu, " ")
+    .replace(/[^\x20-\x7e\u0080-\u{10ffff}]+/gu, " ")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");

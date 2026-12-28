@@ -1,13 +1,15 @@
-// Synthetic inputs only. A local admission cookie protects the rehearsal feed, which never leaves loopback.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { createLiveEdge } from "../../services/recorder/live-edge.ts";
 import { createLiveWindow } from "../../services/recorder/live-window.ts";
+// Synthetic inputs only. A local admission cookie protects the rehearsal feed, which never leaves loopback.
+import type * as MeetRoomDeviceModule from "./meet-room-device.ts";
 
-declare const meetingFixture: Pick<typeof import("./meet-room-device.ts"), "startProgram" | "stopProgram">;
+declare const meetingFixture: Pick<typeof MeetRoomDeviceModule, "startProgram" | "stopProgram">;
 
 export async function broadcast(program: Page, browser: Browser, requests: number, players = 1) {
   assert.ok(Number.isInteger(requests) && requests >= 1 && requests <= 100000);

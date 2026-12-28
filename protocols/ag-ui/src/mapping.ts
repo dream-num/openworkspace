@@ -1,7 +1,9 @@
-import { EventType, PROTOCOL_VERSION, type BaseEvent, type RunAgentInput } from "@ag-ui/core";
+import { EventType, PROTOCOL_VERSION } from "@ag-ui/core";
+import type { BaseEvent, RunAgentInput } from "@ag-ui/core";
 import type { RunEvent } from "@open-workspace/copilot-contracts";
 import { toolName } from "@open-workspace/core/capability";
-import { CONTEXT_PROTOCOL, type ContextEnvelope } from "@open-workspace/core/surface";
+import { CONTEXT_PROTOCOL } from "@open-workspace/core/surface";
+import type { ContextEnvelope } from "@open-workspace/core/surface";
 
 /*
  * The mapping between Copilot's run events and AG-UI's (COP-11; protocols/ag-ui/DESIGN.md). It carries no rule of its

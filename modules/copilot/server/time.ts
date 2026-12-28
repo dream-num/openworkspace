@@ -1,16 +1,18 @@
-import {
-  pendingTime,
-  type TimeAnswer,
-  type TimeAsk,
-  type TimeFrame,
-  type TimeMention,
-  type TimeReading,
-  type TimeValue,
+import { pendingTime } from "@open-workspace/copilot-contracts";
+import type {
+  TimeAnswer,
+  TimeAsk,
+  TimeFrame,
+  TimeMention,
+  TimeReading,
+  TimeValue,
 } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { FALLBACK_LANGUAGE, productDefaults, type PlainDate, type WeekDay } from "@open-workspace/core/localization";
-import { isWorkingDay, addWorkingDays, type BusinessCalendarRules } from "@open-workspace/intl/business";
+import { FALLBACK_LANGUAGE, productDefaults } from "@open-workspace/core/localization";
+import type { PlainDate, WeekDay } from "@open-workspace/core/localization";
+import { isWorkingDay, addWorkingDays } from "@open-workspace/intl/business";
+import type { BusinessCalendarRules } from "@open-workspace/intl/business";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import {
   addDays,
@@ -20,8 +22,8 @@ import {
   parsePlainDate,
   plainDate,
   weekDayOf,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 
 /*
  * Time in natural language (G8; GLB-051). An expression such as "next Monday", or its Chinese form, is worked out into a typed

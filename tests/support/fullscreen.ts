@@ -1,4 +1,5 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 // A square SVG can still contain a wide fit-to-screen symbol. Measure the painted corners too.
 export async function fullscreenIcon(button: Locator) {

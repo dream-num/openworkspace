@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
@@ -13,11 +15,13 @@ import {
   OUTSIDE_HEALTH_EVENTS,
   outsideConnectionHealthViewSchema,
   outsideContactSchema,
-  type BreakerState,
-  type CredentialIssueKind,
-  type OutsideConnectionHealth,
-  type OutsideConnectionHealthView,
-  type OutsideContact,
+} from "@open-workspace/core/outside-health-telemetry";
+import type {
+  BreakerState,
+  CredentialIssueKind,
+  OutsideConnectionHealth,
+  OutsideConnectionHealthView,
+  OutsideContact,
 } from "@open-workspace/core/outside-health-telemetry";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AiopsSignalIngestionPort } from "@open-workspace/server-core/aiops";
@@ -28,8 +32,8 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import {
   defaultOutsideConnectionHealth,
   memoryOutsideHealthTelemetry,
-  type OutsideHealthTelemetryRepository,
 } from "@open-workspace/server-core/outside-health-telemetry";
+import type { OutsideHealthTelemetryRepository } from "@open-workspace/server-core/outside-health-telemetry";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AutomationRepository } from "./repository.ts";
 import type { EngineWait } from "./runner.ts";

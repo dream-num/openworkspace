@@ -4,7 +4,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { readConfig } from "@open-workspace/server-core/config";
@@ -342,7 +343,7 @@ copilotScenario(
     const part = (await capability("copilot.run.speak", { id: second.id })).body;
     const sent = (await voiced()).at(-1)!;
     assert.deepEqual(
-      [part.complete, part.characters, sent.voice, long.startsWith(sent.input!), /ends here\.$/.test(sent.input!)],
+      [part.complete, part.characters, sent.voice, long.startsWith(sent.input!), sent.input!.endsWith("ends here.")],
       [false, sent.input!.length, "verse", true, true],
     );
     assert.ok(sent.input!.length <= 200 && sent.input!.length >= 160, String(sent.input!.length));

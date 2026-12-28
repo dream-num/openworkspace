@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { MentionTask } from "@open-workspace/core/mention-task";
-import { serviceAccountCapabilities, type ServiceAccountIssue } from "@open-workspace/core/service-account";
+import { serviceAccountCapabilities } from "@open-workspace/core/service-account";
+import type { ServiceAccountIssue } from "@open-workspace/core/service-account";
 import type { TaskReach } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
@@ -11,10 +12,12 @@ import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { IDENTITY } from "@open-workspace/server-core/identity";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { MENTION_TASK_RECORD, TASK_BEARER } from "@open-workspace/server-core/task-credentials";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
 import { withoutTaskProviders } from "./task-stand-in.testing.ts";
-import { accountsServer, almostNothing, bearer, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(engine + ": agent admission", async (t) => {

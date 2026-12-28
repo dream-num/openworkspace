@@ -2,29 +2,24 @@ import { createHash, randomBytes } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ConfirmedAct } from "@open-workspace/core/request";
-import { platformSteps, setupCapabilities, type SetupStepDeclaration } from "@open-workspace/core/setup";
-import { holdToConfirmed, type Capability } from "@open-workspace/server-core/capabilities";
+import { platformSteps, setupCapabilities } from "@open-workspace/core/setup";
+import type { SetupStepDeclaration } from "@open-workspace/core/setup";
+import { holdToConfirmed } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  isReasoningEffort,
-  type ModelKind,
-  type ReasoningEffort,
-  type TranscriptResult,
-} from "@open-workspace/server-core/models";
+import { isReasoningEffort } from "@open-workspace/server-core/models";
+import type { ModelKind, ReasoningEffort, TranscriptResult } from "@open-workspace/server-core/models";
 import type { SetupProbes } from "@open-workspace/server-core/setup";
 import type { Calls } from "./calls.ts";
 import { entryOf, proposalOf, qwenAsr, serves } from "./catalog.ts";
-import { speechEngineFor as sdkSpeech, type SpeechEngine } from "./engines/index.ts";
-import { synthesisEngineFor as sdkSynthesis, type SynthesisEngine } from "./engines/speak.ts";
+import { speechEngineFor as sdkSpeech } from "./engines/index.ts";
+import type { SpeechEngine } from "./engines/index.ts";
+import { synthesisEngineFor as sdkSynthesis } from "./engines/speak.ts";
+import type { SynthesisEngine } from "./engines/speak.ts";
 import { presetOf, presets } from "./presets.ts";
-import {
-  failureOf,
-  providerFor as sdkProvider,
-  type Endpoint,
-  type FoundModel,
-  type Provider,
-} from "./providers/index.ts";
+import { failureOf, providerFor as sdkProvider } from "./providers/index.ts";
+import type { Endpoint, FoundModel, Provider } from "./providers/index.ts";
 import { refusalMessages } from "./refusals.ts";
 import type { ModelConnection, ModelEntry, ModelRef, ModelsRepository } from "./repository.ts";
 
@@ -90,7 +85,7 @@ export function deriveSteps(probes: SetupProbes | undefined, repository: ModelsR
 }
 
 const ADDRESS = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
-const MODEL_ID = /^[^\s\x00-\x1f\x7f?#\\]+$/;
+const MODEL_ID = /^(?:(?![\s?#\\])[\x20-\x7e\u0080-\uffff])+$/;
 /** How long listing the models and the first answer may take each: a minute, as a person waits on the page. */
 const FIRST_ANSWER_MS = 60_000;
 /** 0.5 seconds of silent 16 kHz mono 16-bit PCM (8,000 samples × 2 bytes) used for live transcription probing. */

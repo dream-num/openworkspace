@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { API } from "@open-workspace/core/api";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
-import { buildPrefillQuery, type FormAnswers, type PublicChallengeSubmission } from "@open-workspace/forms-contracts";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import { buildPrefillQuery } from "@open-workspace/forms-contracts";
+import type { FormAnswers, PublicChallengeSubmission } from "@open-workspace/forms-contracts";
 import { contextFor } from "@open-workspace/server-core/capabilities";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import { parseTrustedProxies } from "@open-workspace/server-core/transport";

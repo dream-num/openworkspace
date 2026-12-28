@@ -10,7 +10,8 @@ import type {
   OriginScheduleSource,
   OriginSchedules,
 } from "@open-workspace/server-core/calls";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { DriveFiling, RecordingRecord } from "./repository.ts";
 

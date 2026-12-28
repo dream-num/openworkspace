@@ -1,11 +1,13 @@
 import { routes } from "@open-workspace/core/api";
 import type { PlatformAnswer } from "@open-workspace/core/chat-platform";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { isContainer, type WorkspaceFile } from "@open-workspace/core/files";
+import { isContainer } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { Instant, LocalizationContext } from "@open-workspace/core/localization";
 import { formatters } from "@open-workspace/intl/format";
 import { byCodeUnit } from "@open-workspace/intl/text";
-import { addDays, dateOf, epochMilliseconds, weekDayOf, type ITimeService } from "@open-workspace/intl/time";
+import { addDays, dateOf, epochMilliseconds, weekDayOf } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import { texts } from "./texts.ts";
 

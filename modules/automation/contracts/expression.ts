@@ -404,10 +404,16 @@ function parseTokens(tokens: Token[]): Node {
       if (token.value === "true" || token.value === "false") return { type: "literal", value: token.value === "true" };
       if (token.value === "null") return { type: "literal", value: null };
       if (token.value === "if") {
-        const branches = [{ when: pipe(), then: (expect("then", "ident"), pipe()) }];
+        const readBranch = () => {
+          const when = pipe();
+          expect("then", "ident");
+          // oxlint-disable-next-line unicorn/no-thenable -- The exported jq syntax tree pairs a condition with a non-callable then node.
+          return { when, then: pipe() };
+        };
+        const branches = [readBranch()];
         while (is("elif", "ident")) {
           next();
-          branches.push({ when: pipe(), then: (expect("then", "ident"), pipe()) });
+          branches.push(readBranch());
         }
         let otherwise: Node | undefined;
         if (is("else", "ident")) {
@@ -852,7 +858,7 @@ export function pathOf(node: Node): Reference | undefined {
 /** Every variable path an expression reads, for checking that each is there on every path to the step. */
 export function references(node: Node): Reference[] {
   const found: Reference[] = [];
-  const visit = (current: Node, inPipe: boolean): void => {
+  const visit = (current: Node): void => {
     const path = pathOf(current);
     if (path) {
       found.push(path);
@@ -861,48 +867,48 @@ export function references(node: Node): Reference[] {
     switch (current.type) {
       case "field":
       case "index":
-        visit(current.of, inPipe);
-        if (current.type === "index") visit(current.index, inPipe);
+        visit(current.of);
+        if (current.type === "index") visit(current.index);
         return;
       case "iterate":
       case "negate":
-        visit(current.of, inPipe);
+        visit(current.of);
         return;
       case "string":
-        for (const part of current.parts) if (typeof part !== "string") visit(part, inPipe);
+        for (const part of current.parts) if (typeof part !== "string") visit(part);
         return;
       case "array":
-        for (const item of current.items) visit(item, inPipe);
+        for (const item of current.items) visit(item);
         return;
       case "object":
         for (const entry of current.entries) {
-          visit(entry.key, inPipe);
-          visit(entry.value, inPipe);
+          visit(entry.key);
+          visit(entry.value);
         }
         return;
       case "pipe":
-        visit(current.left, inPipe);
-        visit(current.right, true);
+        visit(current.left);
+        visit(current.right);
         return;
       case "binary":
-        visit(current.left, inPipe);
-        visit(current.right, inPipe);
+        visit(current.left);
+        visit(current.right);
         return;
       case "if":
         for (const branch of current.branches) {
-          visit(branch.when, inPipe);
-          visit(branch.then, inPipe);
+          visit(branch.when);
+          visit(branch.then);
         }
-        if (current.otherwise) visit(current.otherwise, inPipe);
+        if (current.otherwise) visit(current.otherwise);
         return;
       case "call":
-        for (const arg of current.args) visit(arg, true);
+        for (const arg of current.args) visit(arg);
         return;
       default:
         return;
     }
   };
-  visit(node, false);
+  visit(node);
   return found;
 }
 

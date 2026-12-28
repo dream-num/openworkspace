@@ -1,12 +1,11 @@
 import type { LabelDefinition } from "@open-workspace/core/document-management";
 import type { WorkspaceFile } from "@open-workspace/core/files";
-import {
-  defaultTeamDriveSettings,
-  normalizeTeamDriveGovernance,
-  type DrivePublishSubmission,
-  type TeamDrive,
-  type TeamDriveGovernance,
-  type TeamDriveMember,
+import { defaultTeamDriveSettings, normalizeTeamDriveGovernance } from "@open-workspace/core/team-drives";
+import type {
+  DrivePublishSubmission,
+  TeamDrive,
+  TeamDriveGovernance,
+  TeamDriveMember,
 } from "@open-workspace/core/team-drives";
 import type {
   FileMark,

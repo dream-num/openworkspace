@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import type {
   AiReleaseRecord,
   LearningProposalRecord,
@@ -14,8 +16,10 @@ import type {
   TrainedAssetRecord,
 } from "@open-workspace/core/process-ops";
 import { SIMULATED_COMPANY } from "@open-workspace/core/simulated-company";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP59: Part M (Process Operations / LLMOps) + Part L (Learning Loop & Specialist Models).
@@ -3503,7 +3507,7 @@ for (const engine of engines) {
     { skip: needsPostgres(engine), timeout: 90_000 },
     async (context) => {
       const ws = await setupWorkspace(context, engine);
-      const { ada, bob, carol, ok, database, sales, eng } = ws;
+      const { ada, bob, ok, database, sales, eng } = ws;
 
       // 1. Timezone-aware rhythm detection: configure Bob's timezone as Asia/Tokyo (UTC+9), then record 4 runs at
       //    Sunday 23:00 UTC (which is Monday 08:00 JST!) -> must detect Monday rhythm, NOT Sunday!

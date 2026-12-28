@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { createHash, createPublicKey, randomBytes, verify } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { ConsentRequestView } from "@open-workspace/core/service-account";
 import {
   signInServiceRoutes,
   signingKeyCapabilities as keyOps,
   ssoAppCapabilities as ops,
-  type SigningKey,
-  type SsoApp,
-  type SsoAppIssue,
 } from "@open-workspace/core/sign-in-service";
+import type { SigningKey, SsoApp, SsoAppIssue } from "@open-workspace/core/sign-in-service";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, bearer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, bearer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The workspace as a sign-in service for other tools (K8, decision 0059; ACC-009): the acceptance scenario ACT-06 of

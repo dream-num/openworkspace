@@ -1,4 +1,5 @@
-import { ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import type { SpeechEvent, SpeechRequest, SpeechStream } from "./index.ts";
 import { liveSocket } from "./live-socket.ts";
 

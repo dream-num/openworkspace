@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { currentMail, extractFollowup, latestMailText, mailCandidates, type MailSource } from "./mail-followups.ts";
+import { currentMail, extractFollowup, latestMailText, mailCandidates } from "./mail-followups.ts";
+import type { MailSource } from "./mail-followups.ts";
 
 test("a resolved reply never revives a request from quoted history, even when the sorter repeats it", async () => {
   const context: ExecutionContext = {

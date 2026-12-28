@@ -1,5 +1,6 @@
 import type { SummaryItem, TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import { addDays, dateOf, instant, isPlainDate, type ITimeService } from "@open-workspace/intl/time";
+import { addDays, dateOf, instant, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { RecordingClock } from "@open-workspace/server-core/call-permissions";
 
 export function meetingDay(clock: RecordingClock | undefined, time: ITimeService) {

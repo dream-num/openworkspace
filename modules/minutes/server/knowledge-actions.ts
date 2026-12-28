@@ -4,7 +4,8 @@ import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { KnowledgeFollowThrough } from "@open-workspace/core/knowledge";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { IndexedSource, LinkedSourceAllowed } from "@open-workspace/server-core/knowledge";
 import { productRead } from "@open-workspace/server-core/knowledge-query";
 

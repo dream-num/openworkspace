@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   api,
   call,
@@ -175,7 +176,8 @@ test("personal custom sidebar sections mix DMs and spaces, persist across reload
   expect(dm.id).toBeTruthy();
 });
 
-test("a compact drawer keeps shortcuts, hidden unread counts and the open conversation reachable", async ({}, info) => {
+test("a compact drawer keeps shortcuts, hidden unread counts and the open conversation reachable", async () => {
+  const info = test.info();
   test.setTimeout(90_000);
   const [hedy, ada] = accounts;
   const groups: string[] = [];
@@ -262,7 +264,8 @@ async function emptyAppMentions(page: Page) {
   );
 }
 
-test("CHAT-011: an empty Mentions list explains where mentions appear", async ({}, info) => {
+test("CHAT-011: an empty Mentions list explains where mentions appear", async () => {
+  const info = test.info();
   const [, ada] = accounts;
   const size = ada.viewportSize()!;
   const mentions = api("capabilities/chat.mention.list");
@@ -289,7 +292,8 @@ test("CHAT-011: an empty Mentions list explains where mentions appear", async ({
   }
 });
 
-test("CHAT-010, CHAT-020, CHAT-031: Home keeps its list while reading and replying in the right pane", async ({}, info) => {
+test("CHAT-010, CHAT-020, CHAT-031: Home keeps its list while reading and replying in the right pane", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const size = ada.viewportSize()!;
   const name = "Design review " + Date.now();
@@ -387,7 +391,8 @@ test("CHAT-010, CHAT-020, CHAT-031: Home keeps its list while reading and replyi
   }
 });
 
-test("CHAT-020, CHAT-031, CHAT-070: search follows the conversation pane through filters, results and Back", async ({}, info) => {
+test("CHAT-020, CHAT-031, CHAT-070: search follows the conversation pane through filters, results and Back", async () => {
+  const info = test.info();
   const [, ada] = accounts;
   const size = ada.viewportSize()!;
   const word = `panesearch${Date.now()}`;
@@ -444,7 +449,8 @@ test("CHAT-020, CHAT-031, CHAT-070: search follows the conversation pane through
   }
 });
 
-test("CHAT-014: following a quote keeps the Home list beside the original message or reply", async ({}, info) => {
+test("CHAT-014: following a quote keeps the Home list beside the original message or reply", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const space = await call<Conversation>(ada, "chat.conversation.create", {
     kind: "space",
@@ -584,7 +590,8 @@ test("CHAT-043, CHAT-134: message cards and Drive return links keep the originat
   }
 });
 
-test("CHAT-020, CHAT-031: Home groups topics by latest reply and keeps both filters while returning to chat", async ({}, info) => {
+test("CHAT-020, CHAT-031: Home groups topics by latest reply and keeps both filters while returning to chat", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const size = ada.viewportSize()!;
   const space = await call<Conversation>(ada, "chat.conversation.create", {
@@ -697,7 +704,8 @@ test("CHAT-162: Home hides expired main messages and thread previews without a c
   }
 });
 
-test("CHAT-020, CHAT-031: Home resizes beside a thread in both interface packs", async ({}, info) => {
+test("CHAT-020, CHAT-031: Home resizes beside a thread in both interface packs", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const size = ada.viewportSize()!;
   const space = await call<Conversation>(ada, "chat.conversation.create", {
@@ -863,7 +871,8 @@ test("Chat Home and Mentions explain the empty views in Simplified Chinese", asy
   }
 });
 
-test("CHAT-010, CHAT-014, CHAT-070: one draft across surfaces, shared pins and scoped search", async ({}, info) => {
+test("CHAT-010, CHAT-014, CHAT-070: one draft across surfaces, shared pins and scoped search", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const space = await call<Conversation>(ada, "chat.conversation.create", {
     kind: "space",
@@ -1160,12 +1169,10 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
     const before = await messages();
     for (const pack of ["google", "slack"]) {
       const capture = async (name: string) =>
-        test
-          .info()
-          .attach(name + "-" + pack, {
-            body: await ada.screenshot({ animations: "disabled" }),
-            contentType: "image/png",
-          });
+        test.info().attach(name + "-" + pack, {
+          body: await ada.screenshot({ animations: "disabled" }),
+          contentType: "image/png",
+        });
       const open = (room: Conversation) => visit(ada, "?pack=" + pack + "#/chat/c/" + room.id);
       const preview = async (room: Conversation) => {
         await visit(ada, "?pack=" + pack + "#/chat");

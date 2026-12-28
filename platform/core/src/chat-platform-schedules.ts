@@ -1,13 +1,8 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import {
-  dstPolicySchema,
-  instantSchema,
-  localDateTimeSchema,
-  timeZoneSchema,
-  type Instant,
-  type ZonedSchedule,
-} from "./localization.ts";
+import { dstPolicySchema, instantSchema, localDateTimeSchema, timeZoneSchema } from "./localization.ts";
+import type { Instant, ZonedSchedule } from "./localization.ts";
 
 export interface PlatformSchedule {
   id: string;

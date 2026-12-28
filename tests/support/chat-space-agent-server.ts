@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { createServer, type AddressInfo } from "node:net";
+import { createServer } from "node:net";
+import type { AddressInfo } from "node:net";
 import { knowledgeStandIn, spaceAgentFixture } from "../../apps/api/src/chat-space-agent.testing.ts";
 import { compose, installed } from "../../apps/api/src/server.ts";
 import { CHAT_REPOSITORY } from "../../modules/chat/server/repository.ts";
@@ -9,7 +10,8 @@ import { ACCOUNTS_REPOSITORY } from "../../modules/identity/server/repository.ts
 import { ORGANIZATION_REPOSITORY } from "../../modules/organization/server/repository.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
-import { PLATFORM_API, type ServerModule } from "../../platform/server-core/src/module.ts";
+import { PLATFORM_API } from "../../platform/server-core/src/module.ts";
+import type { ServerModule } from "../../platform/server-core/src/module.ts";
 import { createHomeserver } from "./matrix-homeserver.mjs";
 
 /*
@@ -187,12 +189,10 @@ process.on(
           channel: "http" as const,
           requestId: "allow",
         };
-        await fixture
-          .delegations()
-          .update(appointer, delegation.id, delegation.revision, {
-            free: [...delegation.free, command.allow],
-            ask: delegation.ask.filter((each) => each !== command.allow),
-          });
+        await fixture.delegations().update(appointer, delegation.id, delegation.revision, {
+          free: [...delegation.free, command.allow],
+          ask: delegation.ask.filter((each) => each !== command.allow),
+        });
         process.send!({ ok: true });
       } else if ("until" in command) {
         // Moves the clock to just past a time, as if it had come.

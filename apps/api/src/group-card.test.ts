@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
 import type { Organization } from "@open-workspace/core/organization";
-import { peopleCapabilities, type DirectoryCard } from "@open-workspace/core/people";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryCard } from "@open-workspace/core/people";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The group card as a capability (PE2; PEO-009, PAT-11), over HTTP and MCP, on SQLite and PostgreSQL: a group's card

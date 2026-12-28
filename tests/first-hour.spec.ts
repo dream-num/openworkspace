@@ -54,13 +54,11 @@ for (const upload of [true, false])
 
         if (upload) {
           await page.goto(server.origin + "/#/drive");
-          await page
-            .getByLabel("File upload")
-            .setInputFiles({
-              name: "Weekly report.txt",
-              mimeType: "text/plain",
-              buffer: Buffer.from("A real upload."),
-            });
+          await page.getByLabel("File upload").setInputFiles({
+            name: "Weekly report.txt",
+            mimeType: "text/plain",
+            buffer: Buffer.from("A real upload."),
+          });
           const report = page.getByRole("main").getByTitle("Weekly report.txt", { exact: true });
           await expect(report).toBeVisible();
           await expect(report).toHaveText("Weekly report");

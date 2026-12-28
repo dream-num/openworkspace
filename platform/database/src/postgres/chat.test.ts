@@ -1,9 +1,11 @@
 import { after, before } from "node:test";
 import { chatRepositoryContract } from "@open-workspace/chat-server/testing";
 import { workspaceMigrations } from "../schema/index.ts";
-import { startTestPostgres, type TestPostgres } from "../testing/postgres.ts";
+import { startTestPostgres } from "../testing/postgres.ts";
+import type { TestPostgres } from "../testing/postgres.ts";
 import { postgresChat } from "./chat.ts";
-import { openPostgres, type PostgresDatabase } from "./database.ts";
+import { openPostgres } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 /* Chat's repository on PostgreSQL, held to the same contract as SQLite's, each case in an empty database of its own. */
 

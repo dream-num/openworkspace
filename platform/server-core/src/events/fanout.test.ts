@@ -8,7 +8,8 @@ import { memoryTasks } from "../tasks/memory.ts";
 import { createTasks } from "../tasks/queue.ts";
 import { createEvents } from "./bus.ts";
 import { createLiveHub } from "./live.ts";
-import { memoryOutbox, type OutboxRepository } from "./repository.ts";
+import { memoryOutbox } from "./repository.ts";
+import type { OutboxRepository } from "./repository.ts";
 
 /*
  * The live channel across machines (N3): an event committed on one machine reaches the connections another holds,

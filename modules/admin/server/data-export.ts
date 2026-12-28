@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { AuditTakeoutOperation } from "@open-workspace/core/audit-families";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   DATA_EXPORT_DEFAULT_RETENTION_DAYS,
   DATA_EXPORT_ID,
@@ -11,35 +12,35 @@ import {
   dataExportEvents,
   dataExportRoutes,
   dataExportSettingKeys,
-  type DataExportJob,
-  type DataExportManifest,
-  type DataExportManifestEntry,
-  type DataExportScope,
-  type DataExportSource,
-  type DataExportStatus,
+} from "@open-workspace/core/data-export";
+import type {
+  DataExportJob,
+  DataExportManifest,
+  DataExportManifestEntry,
+  DataExportScope,
+  DataExportSource,
+  DataExportStatus,
 } from "@open-workspace/core/data-export";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import { agentCall } from "@open-workspace/server-core/agents";
-import {
-  AUDIT_LOG,
-  noteAudit,
-  recordedFirst,
-  Unrecorded,
-  type AuditRepository,
-} from "@open-workspace/server-core/audit";
-import { contextFor, type Capability } from "@open-workspace/server-core/capabilities";
+import { AUDIT_LOG, noteAudit, recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import { contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import {
   assertNoSensitiveFields,
   createZipArchive,
   normalizeArchivePath,
-  type DataExporter,
-  type DataExporters,
-  type DataExportRepository,
-  type DataExportWriter,
-  type StoredDataExport,
-  type ZipEntryInput,
+} from "@open-workspace/server-core/data-export";
+import type {
+  DataExporter,
+  DataExporters,
+  DataExportRepository,
+  DataExportWriter,
+  StoredDataExport,
+  ZipEntryInput,
 } from "@open-workspace/server-core/data-export";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -581,7 +582,7 @@ export function dataExportService(options: DataExportServiceOptions) {
         let chosenApps: string[];
         if (requestedApps && requestedApps.length > 0) {
           chosenApps = [];
-          for (const appId of [...new Set(requestedApps)]) {
+          for (const appId of new Set(requestedApps)) {
             const exporter = ready.exporters.get(appId);
             if (!exporter) {
               throw new WorkspaceError("invalid_input", `The app "${appId}" has nothing to export here.`, {
@@ -832,7 +833,7 @@ export function dataExportService(options: DataExportServiceOptions) {
         let chosenApps: string[];
         if (requestedApps && requestedApps.length > 0) {
           chosenApps = [];
-          for (const appId of [...new Set(requestedApps)]) {
+          for (const appId of new Set(requestedApps)) {
             if (appId === "admin") {
               throw new WorkspaceError(
                 "forbidden",
@@ -1036,39 +1037,29 @@ export function dataExportService(options: DataExportServiceOptions) {
             .send({ code: "unauthenticated", message: "Sign in to download an organization data export." });
         }
         if (principal.kind !== "person" || principal.via) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message:
-                "Organization data export archives can only be downloaded by a signed-in administrator in person.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Organization data export archives can only be downloaded by a signed-in administrator in person.",
+          });
         }
         if (!administers(principal.workspace?.role) && !principal.scopes.includes("admin")) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message: "Only the organization's owners and administrators can download organization data exports.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Only the organization's owners and administrators can download organization data exports.",
+          });
         }
         const execContext = contextFor(principal, "http", request.id);
         if (agentCall(execContext)) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message:
-                "Organization data export archives can only be downloaded by a signed-in administrator in person.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Organization data export archives can only be downloaded by a signed-in administrator in person.",
+          });
         }
         if (!repository || !blobs) {
-          return reply
-            .code(503)
-            .send({
-              code: "not_configured",
-              message: "Organization data export storage is not configured on this server.",
-            });
+          return reply.code(503).send({
+            code: "not_configured",
+            message: "Organization data export storage is not configured on this server.",
+          });
         }
         const { id } = request.params;
         if (!DATA_EXPORT_ID.test(id)) {
@@ -1083,12 +1074,10 @@ export function dataExportService(options: DataExportServiceOptions) {
         }
         const settled = await settleExpiry(found, execContext);
         if (settled.status === "expired") {
-          return reply
-            .code(410)
-            .send({
-              code: "not_found",
-              message: "This data export has expired and is no longer available for download.",
-            });
+          return reply.code(410).send({
+            code: "not_found",
+            message: "This data export has expired and is no longer available for download.",
+          });
         }
         if (settled.status !== "ready" || !settled.archiveKey) {
           return reply
@@ -1189,33 +1178,27 @@ export function dataExportService(options: DataExportServiceOptions) {
             .send({ code: "unauthenticated", message: "Sign in to download your personal Takeout archive." });
         }
         if (principal.kind !== "person" || principal.via || principal.workspace?.role === "guest") {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message: "Personal Takeout archives can only be downloaded by a signed-in organization member in person.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Personal Takeout archives can only be downloaded by a signed-in organization member in person.",
+          });
         }
         const execContext = contextFor(principal, "http", request.id);
         if (agentCall(execContext)) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message: "Personal Takeout archives can only be downloaded by a signed-in organization member in person.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Personal Takeout archives can only be downloaded by a signed-in organization member in person.",
+          });
         }
         if (configuration) {
           const allowed = await configuration.value<boolean>(dataExportSettingKeys.memberTakeoutAllowed, {
             organization: workspace,
           });
           if (allowed === false) {
-            return reply
-              .code(403)
-              .send({
-                code: "forbidden",
-                message: "Personal data exports (Takeout) are disabled by your organization administrator.",
-              });
+            return reply.code(403).send({
+              code: "forbidden",
+              message: "Personal data exports (Takeout) are disabled by your organization administrator.",
+            });
           }
         }
         if (!repository || !blobs) {
@@ -1233,12 +1216,10 @@ export function dataExportService(options: DataExportServiceOptions) {
         }
         const settled = await settleExpiry(found, execContext);
         if (settled.status === "expired") {
-          return reply
-            .code(410)
-            .send({
-              code: "not_found",
-              message: "This personal data export has expired and is no longer available for download.",
-            });
+          return reply.code(410).send({
+            code: "not_found",
+            message: "This personal data export has expired and is no longer available for download.",
+          });
         }
         if (settled.status !== "ready" || !settled.archiveKey) {
           return reply

@@ -1,24 +1,21 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import {
-  answerKeptReasons,
-  chatTaskStates,
-  WAVEFORM_BARS,
-  WAVEFORM_MAX,
-  type SharedRole,
-} from "@open-workspace/chat-contracts";
+import { answerKeptReasons, chatTaskStates, WAVEFORM_BARS, WAVEFORM_MAX } from "@open-workspace/chat-contracts";
+import type { SharedRole } from "@open-workspace/chat-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isMentionRef } from "@open-workspace/core/mention";
-import {
-  mentionedPeople,
-  type ChatProvider,
-  type ProviderEvent,
-  type ProviderMember,
-  type ProviderMessage,
-  type ProviderState,
-  type ProviderVoice,
-  type RedactionDecision,
+import type * as MatrixJsSdkModule from "matrix-js-sdk";
+import { mentionedPeople } from "../provider.ts";
+import type {
+  ChatProvider,
+  ProviderEvent,
+  ProviderMember,
+  ProviderMessage,
+  ProviderState,
+  ProviderVoice,
+  RedactionDecision,
 } from "../provider.ts";
-import { roomTimeline, type RoomTimeline, type HistoryPage } from "./matrix-timeline.ts";
+import { roomTimeline } from "./matrix-timeline.ts";
+import type { RoomTimeline, HistoryPage } from "./matrix-timeline.ts";
 
 /*
  * The Matrix provider (decisions 0006 and 0039): an organization's conversations carried by a homeserver of its own,
@@ -49,7 +46,7 @@ export interface MatrixSettings {
   audience: string;
 }
 
-type Sdk = typeof import("matrix-js-sdk");
+type Sdk = typeof MatrixJsSdkModule;
 let loaded: Promise<Sdk> | undefined;
 /** The SDK loads with the first organization that has a homeserver, not with the server. */
 const sdk = () => (loaded ??= import("matrix-js-sdk"));

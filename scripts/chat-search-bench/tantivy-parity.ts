@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { createChatIndexStore } from "./chat-index.ts";
-import { createTantivyCandidateStore, type CandidateEvent } from "./tantivy.ts";
+import { createTantivyCandidateStore } from "./tantivy.ts";
+import type { CandidateEvent } from "./tantivy.ts";
 
 const createStore = process.env.CHAT_BENCH_BACKEND === "chat" ? createChatIndexStore : createTantivyCandidateStore;
 

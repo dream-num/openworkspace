@@ -7,10 +7,12 @@ import {
   accountRoutes,
   ACTIVATION_CODE_LENGTH,
   passwordPolicyKeys,
-  type AccountStep,
-  type ActivationSummary,
-  type IssueActivationBatchOutput,
-  type PasskeyCreation,
+} from "@open-workspace/core/accounts";
+import type {
+  AccountStep,
+  ActivationSummary,
+  IssueActivationBatchOutput,
+  PasskeyCreation,
 } from "@open-workspace/core/accounts";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";

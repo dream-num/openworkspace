@@ -30,18 +30,20 @@ import {
   mergeC2paManifestInto,
   mergeGb45438Into,
   mergeInspections,
-  type AiContentKind,
-  type AiDisclosurePolicy,
-  type AiDisclosureRecord,
-  type AiDisclosureUserPreferences,
-  type AiExplicitPlacement,
-  type AiProvenanceInspection,
-  type AiProvenanceMetadataInput,
-  type AiProvenanceStandard,
-  type AiSourceOrigin,
-  type AiTextMark,
-  type EffectiveAiDisclosurePolicy,
-  type FileAiDisclosureSummary,
+} from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosurePolicy,
+  AiDisclosureRecord,
+  AiDisclosureUserPreferences,
+  AiExplicitPlacement,
+  AiProvenanceInspection,
+  AiProvenanceMetadataInput,
+  AiProvenanceStandard,
+  AiSourceOrigin,
+  AiTextMark,
+  EffectiveAiDisclosurePolicy,
+  FileAiDisclosureSummary,
 } from "@open-workspace/core/ai-disclosure";
 import { token } from "./module.ts";
 
@@ -949,9 +951,7 @@ export interface AiDisclosurePort {
   /** Reads a person's own-view badge preference (`hideBadgesOwnView`); NEVER applies to content addressed to others. */
   userPreferences(workspace: string, userId: string): Promise<AiDisclosureUserPreferences>;
   /** Stamps implicit provenance (C2PA + GB 45438) and optional visible label onto generated/exported bytes per policy. */
-  stampMedia(
-    input: StampMediaInput,
-  ): Promise<{
+  stampMedia(input: StampMediaInput): Promise<{
     bytes: Uint8Array;
     standards: AiProvenanceStandard[];
     explicitApplied: boolean;

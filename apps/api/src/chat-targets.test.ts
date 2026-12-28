@@ -12,26 +12,31 @@ import {
   ownMentionCapabilities,
   ownMentionReceived,
 } from "@open-workspace/core/chat-platform-installations";
-import {
-  chatTargetCapabilities as ops,
-  chatTargetEvents,
-  type AdministeredTarget,
-  type TargetSent,
-} from "@open-workspace/core/chat-platform-targets";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
-import { webhookAbilities, type Recipient } from "@open-workspace/core/recipient";
+import { chatTargetCapabilities as ops, chatTargetEvents } from "@open-workspace/core/chat-platform-targets";
+import type { AdministeredTarget, TargetSent } from "@open-workspace/core/chat-platform-targets";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
+import { webhookAbilities } from "@open-workspace/core/recipient";
+import type { Recipient } from "@open-workspace/core/recipient";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CHAT_PLATFORMS, type ChatPlatform } from "@open-workspace/server-core/chat-platforms";
-import { CHAT_TARGETS, ruleActor, type ChatTargets } from "@open-workspace/server-core/chat-targets";
-import { SECRETS, type SecretStore } from "@open-workspace/server-core/config/secrets";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
+import type { ChatPlatform } from "@open-workspace/server-core/chat-platforms";
+import { CHAT_TARGETS, ruleActor } from "@open-workspace/server-core/chat-targets";
+import type { ChatTargets } from "@open-workspace/server-core/chat-targets";
+import { SECRETS } from "@open-workspace/server-core/config/secrets";
+import type { SecretStore } from "@open-workspace/server-core/config/secrets";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 interface RuleReceipt {
   rule: { id: string; paused?: { by: string }; stopped?: { why: string } };
@@ -2568,7 +2573,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         assert.equal((await bind(null, "sales")).status, 200);
       }, departmentAddress);
       assert.equal(
-        ((await tasks.get(pendingManual.deliveries[0].task!))?.output as { why: string }).why,
+        ((await tasks.get(pendingManual.deliveries[0].task!))?.output as { why: string })?.why,
         "not_allowed",
       );
       assert.equal(
@@ -2866,7 +2871,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       });
       await flush();
       assert.equal(
-        ((await tasks.get(rerouted.deliveries[0].task!))?.output as { why: string }).why,
+        ((await tasks.get(rerouted.deliveries[0].task!))?.output as { why: string })?.why,
         "not_allowed",
         "replacing a webhook with the same displayed target cannot redirect an already approved send",
       );
@@ -2881,7 +2886,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       );
       await ok("chat.message.remove", { conversation: graceRoom.id, message: message.id }, grace);
       await flush();
-      assert.equal(((await tasks.get(waiting.deliveries[0].task!))?.output as { why: string }).why, "not_allowed");
+      assert.equal(((await tasks.get(waiting.deliveries[0].task!))?.output as { why: string })?.why, "not_allowed");
       assert.equal(stand.slackTexts.filter((text) => text.includes("For this quarter")).length, 1);
       // BAT-02: only explicitly allowed byte copies leave. Every other selected recipient keeps a protected link.
       const bytes = Buffer.from([0, 255, 1, 254, 4, 0]);
@@ -2985,7 +2990,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         assert.equal((await bind(null, "sales")).status, 200);
       });
       await flush();
-      assert.equal(((await tasks.get(postFile.deliveries[0].task!))?.output as { why: string }).why, "not_allowed");
+      assert.equal(((await tasks.get(postFile.deliveries[0].task!))?.output as { why: string })?.why, "not_allowed");
       assert.equal(stand.uploads.length, 0, "a slot returned after revocation receives no attachment bytes");
       assert.equal(stand.sharedFiles.length, 0);
       await ok("admin.setting.change", { key: "chat.forward.outsideScope", value: "all", expectedVersion: 3 });
@@ -3008,7 +3013,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         await ok("admin.setting.change", { key: "chat.forward.copyTargets", value: [], expectedVersion: 1 });
       });
       await flush();
-      assert.equal(((await tasks.get(heldCopy.deliveries[0].task!))?.output as { why: string }).why, "not_allowed");
+      assert.equal(((await tasks.get(heldCopy.deliveries[0].task!))?.output as { why: string })?.why, "not_allowed");
       assert.equal(
         stand.sharedFiles.length,
         1,
@@ -3089,7 +3094,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       );
       const beforeWithdrawal = stand.uploads.length;
       await flush();
-      assert.equal(((await tasks.get(viewer.deliveries[0].task!))?.output as { why: string }).why, "not_allowed");
+      assert.equal(((await tasks.get(viewer.deliveries[0].task!))?.output as { why: string })?.why, "not_allowed");
       assert.equal(
         stand.uploads.length,
         beforeWithdrawal,

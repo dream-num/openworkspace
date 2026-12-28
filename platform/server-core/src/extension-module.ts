@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { extensionText, type ExtensionManifest } from "@open-workspace/core/extensions";
+import { extensionText } from "@open-workspace/core/extensions";
+import type { ExtensionManifest } from "@open-workspace/core/extensions";
 import { fileEntrySchema } from "@open-workspace/core/files";
 import { FALLBACK_LANGUAGE, interfaceLanguages } from "@open-workspace/core/localization";
 import { fallbackChain } from "@open-workspace/intl/negotiate";
-import { CAPABILITIES, type Capability } from "./capabilities.ts";
+import { CAPABILITIES } from "./capabilities.ts";
+import type { Capability } from "./capabilities.ts";
 import { callerOf, DOCUMENTS } from "./documents.ts";
-import { PLATFORM_API, type ServerModule } from "./module.ts";
+import { PLATFORM_API } from "./module.ts";
+import type { ServerModule } from "./module.ts";
 
 const languages = interfaceLanguages.map((language) => language.tag);
 

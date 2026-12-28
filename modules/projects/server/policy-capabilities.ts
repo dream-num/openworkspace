@@ -3,15 +3,15 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { POLICY_RESOURCE, POLICY_STATUSES } from "./policy-repository.ts";
-import {
-  POLICY_EVENTS,
-  type AnswerPolicyForDateInput,
-  type ApproveAndLockPolicyInput,
-  type CreatePolicyDraftInput,
-  type MyPoliciesInput,
-  type PoliciesInForceInput,
-  type PoliciesService,
-  type UpdatePolicyDraftInput,
+import { POLICY_EVENTS } from "./policy-service.ts";
+import type {
+  AnswerPolicyForDateInput,
+  ApproveAndLockPolicyInput,
+  CreatePolicyDraftInput,
+  MyPoliciesInput,
+  PoliciesInForceInput,
+  PoliciesService,
+  UpdatePolicyDraftInput,
 } from "./policy-service.ts";
 
 /*

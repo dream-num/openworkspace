@@ -1,9 +1,12 @@
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { SHARED_DRIVE_DEFAULT_MAX_MEMBERS } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { planUpdate, type FilePatch, type WorkspaceFile } from "@open-workspace/core/files";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { planUpdate } from "@open-workspace/core/files";
+import type { FilePatch, WorkspaceFile } from "@open-workspace/core/files";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import {
   normalizeTeamDriveGovernance,
   teamDriveEvents,
@@ -13,17 +16,20 @@ import {
   teamDriveRoles,
   teamDriveSchema,
   teamDriveSettingKeys,
-  type TeamDrive,
-  type TeamDriveGovernance,
-  type TeamDriveGovernancePatch,
-  type TeamDriveMember,
-  type TeamDriveMemberChange,
-  type TeamDrivePatch,
-  type TeamDriveRole,
-  type TeamDriveSetting,
+} from "@open-workspace/core/team-drives";
+import type {
+  TeamDrive,
+  TeamDriveGovernance,
+  TeamDriveGovernancePatch,
+  TeamDriveMember,
+  TeamDriveMemberChange,
+  TeamDrivePatch,
+  TeamDriveRole,
+  TeamDriveSetting,
 } from "@open-workspace/core/team-drives";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
@@ -417,11 +423,11 @@ export function teamDriveCapabilities({
       defaultDepartmentIds: patch?.defaultDepartmentIds ?? existingGov.defaultDepartmentIds,
       accessApproval: {
         ...existingGov.accessApproval,
-        ...(patch?.accessApproval ?? {}),
+        ...patch?.accessApproval,
       },
       publishApproval: {
         ...existingGov.publishApproval,
-        ...(patch?.publishApproval ?? {}),
+        ...patch?.publishApproval,
       },
     };
     const normalized = normalizeTeamDriveGovernance(mergedRaw);

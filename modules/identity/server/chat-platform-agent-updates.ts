@@ -12,15 +12,12 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { finished } from "@open-workspace/core/task";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
-import {
-  startOwnRun,
-  type AgentRuns,
-  type AgentRunStartReason,
-  type AgentRunUpdate,
-} from "@open-workspace/server-core/agent-runs";
+import { startOwnRun } from "@open-workspace/server-core/agent-runs";
+import type { AgentRuns, AgentRunStartReason, AgentRunUpdate } from "@open-workspace/server-core/agent-runs";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
-import { RetryLater, type TaskRun, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
 import { requireLiveReply } from "./chat-platform-deliveries.ts";
 import type { PlatformGrantRepository } from "./chat-platform-grants-repository.ts";
 import type { ChatPlatformRepository } from "./chat-platform-repository.ts";

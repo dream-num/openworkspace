@@ -16,10 +16,10 @@ import {
   allowanceKeys,
   allowanceLimitFor,
   allowanceRefused,
-  allowanceSettings,
   allowanceWindow,
 } from "./allowances.ts";
-import { createCalls, type DeclaredUse } from "./calls.ts";
+import { createCalls } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
 import { memoryModels } from "./memory.ts";
 import { organizationPolicy, policySettings } from "./policy.ts";
 import type { Provider } from "./providers/index.ts";

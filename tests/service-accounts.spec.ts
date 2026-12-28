@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   organizationDetails,
   api,

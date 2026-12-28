@@ -8,12 +8,10 @@ import {
   migrationValues,
   regionRow,
   regionValues,
-  type AssignmentRow,
-  type DepartmentRegionRow,
-  type MigrationRow,
-  type RegionRow,
 } from "../schema/region.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type { AssignmentRow, DepartmentRegionRow, MigrationRow, RegionRow } from "../schema/region.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresRegions(database: PostgresDatabase): RegionRepository {
   return repositoryOf<RegionRepository>(

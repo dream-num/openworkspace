@@ -1,29 +1,30 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { GradedOutcomeState } from "@open-workspace/core/outcomes-stages";
-import {
-  DEFAULT_FAILURE_THRESHOLD,
-  DEFAULT_OPEN_DURATION_MS,
-  type BreakerState,
-  type CredentialIssueKind,
-  type OutsideAgentChannel,
-  type OutsideAgentFeedbackVerdict,
-  type OutsideAgentStatus,
-  type OutsideAgentTelemetryLabel,
-  type OutsideAgentTelemetryRecord,
-  type OutsideBreakerHeldRun,
-  type OutsideConnectionHealth,
-  type OutsideContact,
+import { DEFAULT_FAILURE_THRESHOLD, DEFAULT_OPEN_DURATION_MS } from "@open-workspace/core/outside-health-telemetry";
+import type {
+  BreakerState,
+  CredentialIssueKind,
+  OutsideAgentChannel,
+  OutsideAgentFeedbackVerdict,
+  OutsideAgentStatus,
+  OutsideAgentTelemetryLabel,
+  OutsideAgentTelemetryRecord,
+  OutsideBreakerHeldRun,
+  OutsideConnectionHealth,
+  OutsideContact,
 } from "@open-workspace/core/outside-health-telemetry";
-import {
-  defaultOutsideConnectionHealth,
-  type ConfigureStewardInput,
-  type OutsideHealthTelemetryRepository,
-  type RecordObservationAtomicInput,
-  type RecordObservationAtomicResult,
+import { defaultOutsideConnectionHealth } from "@open-workspace/server-core/outside-health-telemetry";
+import type {
+  ConfigureStewardInput,
+  OutsideHealthTelemetryRepository,
+  RecordObservationAtomicInput,
+  RecordObservationAtomicResult,
 } from "@open-workspace/server-core/outside-health-telemetry";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP79 (Part Y.6 & Y.7): Outside Connection Health, Per-Connection Circuit Breakers,

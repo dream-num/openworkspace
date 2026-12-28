@@ -9,14 +9,8 @@ import {
   placed,
   THUMBNAIL_QUALITY,
 } from "@open-workspace/media-contracts/draw";
-import {
-  animated,
-  pictureHeader,
-  sniffed,
-  upright,
-  type PictureOrder,
-  type PictureRefusal,
-} from "@open-workspace/media-contracts/pictures";
+import { animated, pictureHeader, sniffed, upright } from "@open-workspace/media-contracts/pictures";
+import type { PictureOrder, PictureRefusal } from "@open-workspace/media-contracts/pictures";
 
 /*
  * One picture drawn, in a process of its own (pictures.ts starts it and ends it): the bytes arrive on standard input

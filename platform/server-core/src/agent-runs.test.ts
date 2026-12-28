@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { taskPrincipal } from "./agent-grants.ts";
-import { startOwnRun, type AgentRuns } from "./agent-runs.ts";
+import { startOwnRun } from "./agent-runs.ts";
+import type { AgentRuns } from "./agent-runs.ts";
 
 const person: ExecutionContext = {
   workspace: "default",

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { CALL_AGENT_BOUNDS, ownShareMs } from "../../platform/core/src/call-agent.ts";
 import { callAgentRoom, percentile } from "./call-agent-room.ts";
 

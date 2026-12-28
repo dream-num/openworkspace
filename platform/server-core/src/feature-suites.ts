@@ -5,12 +5,12 @@ import {
   isFeatureSuiteId,
   planFeatureSuiteToggle,
   resolveFeatureSuites,
-  suiteDisabledReason,
-  suiteForCapability,
-  type FeatureSuiteId,
-  type FeatureSuiteOverride,
-  type ResolvedFeatureSuite,
-  type ResolvedFeatureSuitesState,
+} from "@open-workspace/core/feature-suites";
+import type {
+  FeatureSuiteId,
+  FeatureSuiteOverride,
+  ResolvedFeatureSuite,
+  ResolvedFeatureSuitesState,
 } from "@open-workspace/core/feature-suites";
 import { token } from "./module.ts";
 

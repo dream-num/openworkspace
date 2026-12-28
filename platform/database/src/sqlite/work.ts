@@ -1,16 +1,15 @@
-import { auditFamilyPrefixes, type AuditFamily } from "@open-workspace/core/audit-families";
+import { auditFamilyPrefixes } from "@open-workspace/core/audit-families";
+import type { AuditFamily } from "@open-workspace/core/audit-families";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { RequestApprovalVote } from "@open-workspace/core/request";
 import type { TaskState } from "@open-workspace/core/task";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { OutboxRepository } from "@open-workspace/server-core/events/repository";
-import { resultQuota, temporaryResultKind, type IdempotencyRepository } from "@open-workspace/server-core/idempotency";
+import { resultQuota, temporaryResultKind } from "@open-workspace/server-core/idempotency";
+import type { IdempotencyRepository } from "@open-workspace/server-core/idempotency";
 import type { RequestRecord, RequestRepository } from "@open-workspace/server-core/requests/repository";
-import {
-  positionFromCounts,
-  type TaskPositionCounts,
-  type TaskRepository,
-} from "@open-workspace/server-core/tasks/repository";
+import { positionFromCounts } from "@open-workspace/server-core/tasks/repository";
+import type { TaskPositionCounts, TaskRepository } from "@open-workspace/server-core/tasks/repository";
 import {
   auditColumnCount,
   auditColumns,
@@ -28,12 +27,10 @@ import {
   taskPositionCountsSql,
   taskRow,
   taskValues,
-  type AuditRow,
-  type IdempotencyRow,
-  type RequestRow,
-  type TaskRow,
 } from "../schema/work.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { AuditRow, IdempotencyRow, RequestRow, TaskRow } from "../schema/work.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 /* The platform's own stores in SQLite (schema/work.ts). Each joins a transaction it is called in. */
 
@@ -297,7 +294,7 @@ export function sqliteOutbox(database: SqliteDatabase): OutboxRepository {
         return (
           sql(
             `SELECT envelope FROM outbox WHERE workspace_id = ? AND created_at >= ? ${from} ORDER BY seq LIMIT ?`,
-          ).all(...[workspace, since, ...(after === undefined ? [] : [after]), limit]) as { envelope: string }[]
+          ).all(workspace, since, ...(after === undefined ? [] : [after]), limit) as { envelope: string }[]
         ).map(envelopeOf);
       },
     },

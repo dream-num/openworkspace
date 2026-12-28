@@ -1,7 +1,8 @@
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { type PinnedAnchor } from "@open-workspace/core/anchors";
+import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type { Availability } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigScope } from "@open-workspace/core/configuration";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, PROGRESS_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import { workspacePage } from "@open-workspace/server-core/address";
@@ -17,7 +18,8 @@ import { BITEMPORAL_KNOWLEDGE_PORT, PASSAGE_SOURCES } from "@open-workspace/serv
 import { LOCALIZATION, moduleMessages } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { PROJECT_IDENTITY_PORT, PROJECT_INITIATION_POLICY_PORT } from "@open-workspace/server-core/projects";
 import { RETENTION_PORT } from "@open-workspace/server-core/retention";

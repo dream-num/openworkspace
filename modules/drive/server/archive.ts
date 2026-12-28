@@ -5,7 +5,8 @@ import {
   readArchiveSafely,
   sanitizeRelativeImportPath,
 } from "@open-workspace/server-core/export-import/zip";
-import { extractPdfPagesFromBytes, type PdfPassagesReader } from "./pdf.ts";
+import { extractPdfPagesFromBytes } from "./pdf.ts";
+import type { PdfPassagesReader } from "./pdf.ts";
 
 /** Keep room for paths and JSON framing in a single assistant tool answer. Never unpack to disk or follow nested archives. */
 export async function readArchive(bytes: Uint8Array, pdf: PdfPassagesReader | undefined, path?: string) {

@@ -3,10 +3,8 @@ import { test } from "node:test";
 import { Ajv } from "ajv";
 import { CAPABILITY_ID } from "./capability.ts";
 import { EVENT_TYPE } from "./event.ts";
-import {
-  externalRecordSchema as outsideExternalRecordSchema,
-  type ExternalRecordReference as OutsideExternalRecordReference,
-} from "./outside-connections.ts";
+import { externalRecordSchema as outsideExternalRecordSchema } from "./outside-connections.ts";
+import type { ExternalRecordReference as OutsideExternalRecordReference } from "./outside-connections.ts";
 import {
   AGENT_DECISION_MODES,
   AUTHORIZATION_DECISION_RIGHTS_CAPABILITIES,
@@ -57,20 +55,23 @@ import {
   STANCE_KINDS,
   WORK_FAILURE_CLASSES,
   WORK_TIME_CLASSES,
-  type DecisionBrief,
-  type DecisionOption,
-  type DecisionPrecedent,
-  type DecisionRecord,
-  type DecisionReview,
-  type DecisionRightsRule,
-  type DecisionType,
-  type EvidenceExplanation,
-  type EvidenceItem,
-  type OptionVersion,
-  type OutcomeStepDefinition,
-  type OutcomeStepState,
 } from "./project-records.ts";
-import { externalRecordSchema, type ExternalRecordReference } from "./resource.ts";
+import type {
+  DecisionBrief,
+  DecisionOption,
+  DecisionPrecedent,
+  DecisionRecord,
+  DecisionReview,
+  DecisionRightsRule,
+  DecisionType,
+  EvidenceExplanation,
+  EvidenceItem,
+  OptionVersion,
+  OutcomeStepDefinition,
+  OutcomeStepState,
+} from "./project-records.ts";
+import { externalRecordSchema } from "./resource.ts";
+import type { ExternalRecordReference } from "./resource.ts";
 
 const ajv = new Ajv();
 

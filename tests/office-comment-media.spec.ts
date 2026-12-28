@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { CommentUpdateEventType, type ICollaMsg } from "@univerjs/protocol";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { CommentUpdateEventType } from "@univerjs/protocol";
+import type { ICollaMsg } from "@univerjs/protocol";
 import {
   PAGE,
   api,

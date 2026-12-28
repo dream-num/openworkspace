@@ -9,10 +9,11 @@ import {
   resolveSlideElementTextDocument,
   slideDocumentDataToPlainText,
   SlidePageLayoutTypeEnum,
-  type ISlideData,
 } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
 import { LocaleType, UniverInstanceType } from "@univerjs/core";
-import { UniverType, type ISnapshot } from "@univerjs/protocol";
+import { UniverType } from "@univerjs/protocol";
+import type { ISnapshot } from "@univerjs/protocol";
 import { presentationExportSource } from "./presentation-export.ts";
 
 test("PowerPoint reopens each slide's ordered placeholders, paragraphs and other shapes after export", async () => {

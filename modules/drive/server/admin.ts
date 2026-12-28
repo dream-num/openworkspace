@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { accessSettingKeys, roles, type AccessSetting, type Role, type Subject } from "@open-workspace/core/access";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { accessSettingKeys, roles } from "@open-workspace/core/access";
+import type { AccessSetting, Role, Subject } from "@open-workspace/core/access";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { ancestry } from "@open-workspace/core/files";

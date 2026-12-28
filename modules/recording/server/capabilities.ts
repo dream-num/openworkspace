@@ -1,13 +1,15 @@
-import { minutesActions, recordingActions, transcriptActions, type ArtifactAction } from "@open-workspace/core/call";
+import { minutesActions, recordingActions, transcriptActions } from "@open-workspace/core/call";
+import type { ArtifactAction } from "@open-workspace/core/call";
 import {
   callRecordingStatusSchema,
   recordingQualities,
   recordingViewSchema,
-  type RecordingQuality,
 } from "@open-workspace/core/call-artifacts";
+import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { artifactTypes, type ArtifactPermissions } from "@open-workspace/server-core/call-permissions";
+import { artifactTypes } from "@open-workspace/server-core/call-permissions";
+import type { ArtifactPermissions } from "@open-workspace/server-core/call-permissions";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Recordings } from "./service.ts";
 

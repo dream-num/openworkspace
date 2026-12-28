@@ -1,12 +1,5 @@
-import {
-  callViewSchema,
-  clientKinds,
-  endpointModes,
-  invitationViewSchema,
-  joinAnswerSchema,
-  type ClientKind,
-  type EndpointMode,
-} from "./call.ts";
+import { callViewSchema, clientKinds, endpointModes, invitationViewSchema, joinAnswerSchema } from "./call.ts";
+import type { ClientKind, EndpointMode } from "./call.ts";
 import type { CapabilityDefinition } from "./capability.ts";
 
 /** Joining on a new device creates a new endpoint for the existing participant. */

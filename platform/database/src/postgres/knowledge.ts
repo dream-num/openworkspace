@@ -1,16 +1,10 @@
 import { createHash } from "node:crypto";
 import type { CandidateCursor, IndexQuery } from "@open-workspace/knowledge-server/repository";
 import { searchStore } from "../knowledge-search.ts";
-import {
-  currentPassage,
-  knowledgeRepository,
-  rankedPassages,
-  resourceKey,
-  usableVector,
-  type Argument,
-  type IndexSql,
-} from "../knowledge.ts";
-import { repositoryOf, withTransactionReads, type PostgresDatabase, type Queryable } from "./database.ts";
+import { currentPassage, knowledgeRepository, rankedPassages, resourceKey, usableVector } from "../knowledge.ts";
+import type { Argument, IndexSql } from "../knowledge.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 import { installIndexPages } from "./index-pages.ts";
 import { lexicalRank, lexicalResourceKeys } from "./knowledge-lexical.ts";
 

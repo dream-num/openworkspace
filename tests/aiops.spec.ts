@@ -221,12 +221,10 @@ test("Admin settings explain their effective layer & lock and open the secretary
     const ask = settingSection.getByRole("button", { name: "Ask the secretary" });
     await expect(ask.locator("img")).toHaveAttribute("src", star!);
     await expect(ask.locator("img")).toHaveCSS("width", "16px");
-    await test
-      .info()
-      .attach("admin-secretary-setting", {
-        body: await page.locator(".ad-setting").first().screenshot(),
-        contentType: "image/png",
-      });
+    await test.info().attach("admin-secretary-setting", {
+      body: await page.locator(".ad-setting").first().screenshot(),
+      contentType: "image/png",
+    });
 
     // Inline "Why?" explanation returns exact source layer & lock reason.
     await settingSection.locator('[data-explain-setting="files.maxUploadMegabytes"]').click();

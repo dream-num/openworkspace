@@ -2,14 +2,12 @@ import { fileRef } from "@open-workspace/core/files";
 import type { PassageSources } from "@open-workspace/server-core/knowledge";
 import { parseProtocolChangeset, transformSnapshotToWorkbookData } from "@univerjs-pro/collaboration";
 import type { IDatabaseAdapter, UnitLoadDataWithBlocks } from "@univerjs-pro/collaboration-service";
-import { ObjectMatrix, Styles, type ICellData, type IRange, type IWorkbookData, type Nullable } from "@univerjs/core";
+import { ObjectMatrix, Styles } from "@univerjs/core";
+import type { ICellData, IRange, IWorkbookData, Nullable } from "@univerjs/core";
 import { deserializeRangeWithSheet } from "@univerjs/engine-formula";
 import { UniverType } from "@univerjs/protocol";
-import {
-  prepareSetRangeValuesMutation,
-  SetRangeValuesMutation,
-  type ISetRangeValuesMutationParams,
-} from "@univerjs/sheets";
+import { prepareSetRangeValuesMutation, SetRangeValuesMutation } from "@univerjs/sheets";
+import type { ISetRangeValuesMutationParams } from "@univerjs/sheets";
 import { threadMutation } from "./knowledge-sheet-blocks.ts";
 import { formulaCell } from "./knowledge-sheet.ts";
 

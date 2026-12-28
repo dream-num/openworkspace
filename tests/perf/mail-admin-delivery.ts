@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { ALICE, BOB, inbound, type nativeMailServer, until } from "../../apps/api/src/testing-mail-native.ts";
+import { ALICE, BOB, inbound, until } from "../../apps/api/src/testing-mail-native.ts";
+import type { nativeMailServer } from "../../apps/api/src/testing-mail-native.ts";
 
 type Fixture = NonNullable<Awaited<ReturnType<typeof nativeMailServer>>>;
 

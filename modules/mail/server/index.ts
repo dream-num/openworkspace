@@ -8,8 +8,8 @@ import {
   mailImportPrivateSourceRoute,
   mailImportPrivateSourceSchema,
   mailImportViewSchema,
-  type PrivateImportLogin,
 } from "@open-workspace/core/mail-import";
+import type { PrivateImportLogin } from "@open-workspace/core/mail-import";
 import {
   isSelfHostedProvider,
   MAILBOX_RESOURCE,
@@ -24,7 +24,8 @@ import { ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY } from "@open-workspace/server-cor
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Placement } from "@open-workspace/server-core/authorization";
 import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
 import { SECRETS, sealer, secretKey } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
@@ -37,7 +38,8 @@ import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { ACCOUNT_ADDRESSES, MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { LOCAL_MAILBOXES, OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { OUTSIDE_CONNECTIONS_PORT } from "@open-workspace/server-core/outside-connections";
@@ -67,7 +69,7 @@ import type { SelfHostedMailBackend } from "./providers/backend.ts";
 import { gmailProvider } from "./providers/gmail.ts";
 import { imapProvider } from "./providers/imap.ts";
 import { microsoftProvider } from "./providers/microsoft.ts";
-import { nativeAbilities, nativeClient, nativeProvider } from "./providers/native.ts";
+import { nativeProvider } from "./providers/native.ts";
 import { MAIL_REPOSITORY } from "./repository.ts";
 import { mailRegions } from "./residency.ts";
 import { activeOrganizationSender, createMail } from "./service.ts";

@@ -1,6 +1,8 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { createFakeDnsResolver, setTestDeliverabilityResolver, type FakeDnsFixture } from "./deliverability.ts";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { createFakeDnsResolver, setTestDeliverabilityResolver } from "./deliverability.ts";
+import type { FakeDnsFixture } from "./deliverability.ts";
 import { testRemoteHosts } from "./remote.ts";
 import { testEndpoints } from "./settings.ts";
 

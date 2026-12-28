@@ -1,9 +1,12 @@
 import { RunAgentInputSchema } from "@ag-ui/core/schemas";
 import { COPILOT_RUNS } from "@open-workspace/copilot-contracts";
-import { isWorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { contextFor } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { AG_UI_PROTOCOL, ends, fromAgUi, toAgUi, type MappingState } from "./mapping.ts";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { AG_UI_PROTOCOL, ends, fromAgUi, toAgUi } from "./mapping.ts";
+import type { MappingState } from "./mapping.ts";
 
 /*
  * The AG-UI adapter (COP-11, SAT-05; protocols/ag-ui/DESIGN.md): POST /workspace-api/ag-ui takes AG-UI 1.0's
@@ -48,12 +51,10 @@ export const agui: ServerModule = {
       async (request, reply) => {
         const parsed = RunAgentInputSchema.safeParse(request.body);
         if (!parsed.success) {
-          return reply
-            .code(400)
-            .send({
-              code: "invalid_input",
-              message: `This is not an AG-UI ${AG_UI_PROTOCOL} RunAgentInput: ${parsed.error.issues.map((issue) => `${issue.path.join(".") || "the input"} ${issue.message}`).join("; ")}`,
-            });
+          return reply.code(400).send({
+            code: "invalid_input",
+            message: `This is not an AG-UI ${AG_UI_PROTOCOL} RunAgentInput: ${parsed.error.issues.map((issue) => `${issue.path.join(".") || "the input"} ${issue.message}`).join("; ")}`,
+          });
         }
         const input = parsed.data;
         const asked = fromAgUi(input);

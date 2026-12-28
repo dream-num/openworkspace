@@ -4,7 +4,8 @@ import english from "./messages.ts";
 import type { SelfHostedMailBackend } from "./providers/backend.ts";
 import { nativeClient } from "./providers/native.ts";
 import type { MailSettings, NativeMailConnection } from "./settings.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * The organization's native mail server (`open-workspace-mail`, decision 0105) as the way the workspace's own mail

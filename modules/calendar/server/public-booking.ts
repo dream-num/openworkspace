@@ -4,17 +4,20 @@ import {
   appointmentIdSchema,
   appointmentMeetingType,
   appointmentSchemas,
-  type AppointmentSlot,
-  type BookingChallengePayload,
-  type BookingChallengeSubmission,
-  type GuestBookingInput,
-  type GuestBookingReceipt,
-  type ManagedBooking,
-  type PrivateBooking,
-  type PublicAppointmentPage,
+} from "@open-workspace/calendar-contracts/booking";
+import type {
+  AppointmentSlot,
+  BookingChallengePayload,
+  BookingChallengeSubmission,
+  GuestBookingInput,
+  GuestBookingReceipt,
+  ManagedBooking,
+  PrivateBooking,
+  PublicAppointmentPage,
 } from "@open-workspace/calendar-contracts/booking";
 import { API } from "@open-workspace/core/api";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { Instant, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { writeItip } from "@open-workspace/intl/icalendar";
@@ -27,8 +30,8 @@ import {
   instant,
   isInstant,
   isPlainDate,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { BusySource } from "@open-workspace/server-core/busy";
 import type { AppointmentMeetings, MeetAttendeeSync } from "@open-workspace/server-core/calls";
 import { secretKey } from "@open-workspace/server-core/config/secrets";
@@ -42,7 +45,8 @@ import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-
 import type { FastifyReply } from "fastify";
 import { primaryOwner } from "./access.ts";
 import { syncAttachedMeetings } from "./attachments.ts";
-import { appointmentBlocks, appointmentSlots, type BusyAppointment } from "./booking-slots.ts";
+import { appointmentBlocks, appointmentSlots } from "./booking-slots.ts";
+import type { BusyAppointment } from "./booking-slots.ts";
 import { withdrawGuests } from "./external-invitations.ts";
 import type {
   AppointmentScheduleRecord,
@@ -50,7 +54,8 @@ import type {
   EventRecord,
   GuestAppointmentRecord,
 } from "./repository.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 const day = 86_400_000;
 const missing = () => new WorkspaceError("not_found", "This booking page is unavailable.");

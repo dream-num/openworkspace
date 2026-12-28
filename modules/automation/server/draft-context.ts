@@ -1,10 +1,7 @@
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  knowledgeGraphCapabilities,
-  type GraphContext,
-  type OntologyDescription,
-} from "@open-workspace/core/knowledge";
+import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
+import type { GraphContext, OntologyDescription } from "@open-workspace/core/knowledge";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 
 export type Proactive = (context: ExecutionContext) => Promise<boolean>;

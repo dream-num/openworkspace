@@ -5,7 +5,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { officeBrandingEvents, officeTemplateEvents } from "@open-workspace/core/document-management";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, fileEntrySchema, type WorkspaceFile } from "@open-workspace/core/files";
+import { contentRevision, fileEntrySchema } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import {
   DEFAULT_WORKTREE_STALE_DISCARD_DAYS,
   DEFAULT_WORKTREE_STALE_RESYNC_DAYS,
@@ -20,7 +21,8 @@ import { BASE_REPORTING_PORT } from "@open-workspace/server-core/approvals";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { MEETING_MINUTES_SOURCE } from "@open-workspace/server-core/call-permissions";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { FILE_LABELS } from "@open-workspace/server-core/data-sync";
 import { recordDocumentSave, savedDocument } from "@open-workspace/server-core/document-review";
@@ -46,14 +48,10 @@ import {
   mergeBaseRecordLocks,
   OFFICE_FORMS_PORT,
 } from "@open-workspace/server-core/office-tables";
-import {
-  PENDING_CHANGES_PORT,
-  PENDING_CHANGE_WORKTREE_PORT,
-  type PendingChangeWorktreePort,
-} from "@open-workspace/server-core/pending-changes";
+import { PENDING_CHANGES_PORT, PENDING_CHANGE_WORKTREE_PORT } from "@open-workspace/server-core/pending-changes";
+import type { PendingChangeWorktreePort } from "@open-workspace/server-core/pending-changes";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
-import { contentDigest } from "@open-workspace/server-core/requests";
-import { REQUESTS } from "@open-workspace/server-core/requests";
+import { contentDigest, REQUESTS } from "@open-workspace/server-core/requests";
 import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
 import { SETUP } from "@open-workspace/server-core/setup";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
@@ -61,7 +59,8 @@ import { STORAGE_QUOTA_PORT } from "@open-workspace/server-core/storage-quota";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { TEXT_TRANSLATOR } from "@open-workspace/server-core/translation";
 import type { ISlideData } from "@univerjs-pro/slides";
-import { ImageSourceType, type IDocumentData, type IWorkbookData } from "@univerjs/core";
+import { ImageSourceType } from "@univerjs/core";
+import type { IDocumentData, IWorkbookData } from "@univerjs/core";
 import {
   applyBrandingToDocSnapshot,
   applyBrandingToSlideSnapshot,
@@ -79,15 +78,16 @@ import { createCoverStore } from "../covers/store.ts";
 import { templateCovers } from "../covers/templates.ts";
 import { EMBEDDED_FILES } from "../embedded-files.ts";
 import featuresTranslations from "../features.translations.ts";
-import { checkedDocBlocks, docBlockSchema, MAX_BLOCKS, type DocBlock } from "../generate/doc-draft.ts";
+import { checkedDocBlocks, docBlockSchema, MAX_BLOCKS } from "../generate/doc-draft.ts";
+import type { DocBlock } from "../generate/doc-draft.ts";
 import {
   allowedImageTypes,
   decodeImageInput,
   MAX_IMAGE_ALT,
   safeImageFilename,
   sanitizeAlt,
-  type AllowedImageType,
 } from "../generate/illustration.ts";
+import type { AllowedImageType } from "../generate/illustration.ts";
 import { generationFeatures, generationSettings, generationTools, generationUses } from "../generate/tools.ts";
 import { OFFICE_REPOSITORY } from "../locale/repository.ts";
 import { documentLocales } from "../locale/settings.ts";
@@ -105,15 +105,8 @@ import settingsTranslations from "../settings.translations.ts";
 import { starterLibraries } from "../template-access.ts";
 import { orgTemplateCapabilities, templateSettings } from "../templates.ts";
 import { baseTools } from "./base.tools.ts";
-import {
-  fieldTypes,
-  MOST,
-  openBase,
-  previewOf as basePreview,
-  syncReportingRecords,
-  type Base,
-  type InitialBase,
-} from "./bases.ts";
+import { fieldTypes, MOST, openBase, previewOf as basePreview, syncReportingRecords } from "./bases.ts";
+import type { Base, InitialBase } from "./bases.ts";
 import { boardTools } from "./board.tools.ts";
 import { liveChecklists } from "./checklist-refresh.ts";
 import { cliGuide } from "./cli-guides.ts";
@@ -131,8 +124,8 @@ import {
   present,
   query,
   ToolInputError,
-  type OfficeKind,
 } from "./define.ts";
+import type { OfficeKind } from "./define.ts";
 import { summarySource, writeSummary } from "./doc-summary.ts";
 import {
   appendText,
@@ -150,8 +143,8 @@ import {
   revisePassage,
   selectedText,
   textOf,
-  type DocumentRange,
 } from "./docs.ts";
+import type { DocumentRange } from "./docs.ts";
 import { officeEvents } from "./events.ts";
 import { exportTools } from "./export.tools.ts";
 import { firstDayTools } from "./first-day.ts";
@@ -168,7 +161,8 @@ import { queuedTools } from "./queue.ts";
 import { rangeTools } from "./range.tools.ts";
 import { savedResult, submitToolChange } from "./recovery.ts";
 import { restoreSnapshotToMain } from "./restore.ts";
-import { ofUnit, onLatest, recorded, unitSessions, type UnitKind } from "./session.ts";
+import { ofUnit, onLatest, recorded, unitSessions } from "./session.ts";
+import type { UnitKind } from "./session.ts";
 import {
   changes,
   openWorkbook,
@@ -178,10 +172,8 @@ import {
   reshape,
   setInputCell,
   writeRows,
-  type Cell,
-  type Change,
-  type Workbook,
 } from "./sheets.ts";
+import type { Cell, Change, Workbook } from "./sheets.ts";
 import { newSlides, slideTools } from "./slide.tools.ts";
 import type { NewSlide } from "./slides.ts";
 import { versionSnapshotTools } from "./version-snapshot.ts";

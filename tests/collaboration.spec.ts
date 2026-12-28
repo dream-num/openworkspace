@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { downloadSnapshot, firstSheet, madeSheet, menu, resource, saved, startEmpty, tool } from "./support/workspace";
@@ -9,7 +10,7 @@ import { downloadSnapshot, firstSheet, madeSheet, menu, resource, saved, startEm
  * keeps the versions, and what someone may do there is the workspace's answer, asked again on every change.
  */
 
-const typeInto = async (page: import("@playwright/test").Page, position: { x: number; y: number }, text: string) => {
+const typeInto = async (page: Page, position: { x: number; y: number }, text: string) => {
   await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position });
   await page.keyboard.type(text);
   await page.keyboard.press("Enter");

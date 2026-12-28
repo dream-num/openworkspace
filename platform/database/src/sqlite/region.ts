@@ -8,12 +8,10 @@ import {
   migrationValues,
   regionRow,
   regionValues,
-  type AssignmentRow,
-  type DepartmentRegionRow,
-  type MigrationRow,
-  type RegionRow,
 } from "../schema/region.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { AssignmentRow, DepartmentRegionRow, MigrationRow, RegionRow } from "../schema/region.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteRegions(database: SqliteDatabase): RegionRepository {
   const sql = (text: string) => database.prepare(text);

@@ -543,7 +543,7 @@ const clash = Object.keys(map).find(
 if (clash) throw new Error(`Two icons are named ${clash} apart from their case.`);
 
 const entries = Object.entries(map);
-const results = new Array(entries.length);
+const results = [];
 const CONCURRENCY = 20;
 let cursor = 0;
 

@@ -10,18 +10,10 @@ import type {
   ReasoningEffort,
   ToolDefinition,
 } from "@open-workspace/server-core/models";
-import {
-  APICallError,
-  embedMany,
-  generateText,
-  jsonSchema,
-  Output,
-  streamText,
-  type JSONValue,
-  type ModelMessage,
-  type ToolSet,
-} from "ai";
+import { APICallError, embedMany, generateText, jsonSchema, Output, streamText } from "ai";
+import type { JSONValue, ModelMessage, ToolSet } from "ai";
 import { scribeRealtime, supportsReasoningEffort } from "../catalog.ts";
+import type { ModelTransport } from "../network.ts";
 import type { ModelCapability } from "../repository.ts";
 import { ProviderFailure, failureOf } from "./failures.ts";
 import { deepLRequest } from "./translation.ts";
@@ -39,7 +31,7 @@ export type Family = "openai" | "anthropic" | "google" | "openai-compatible" | "
 
 /** How a connection is reached: its protocol, its address and its key, unsealed only for the call. */
 export interface Endpoint {
-  transport?: import("../network.ts").ModelTransport;
+  transport?: ModelTransport;
   family: Family;
   address: string;
   key?: string;

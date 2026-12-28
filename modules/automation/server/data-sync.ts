@@ -36,33 +36,36 @@ import {
   fileSyncFreshnessSchema,
   schemaDriftDiffSchema,
   usableDataNodeSchema,
-  type AllowedRunWindow,
-  type CallerBindingTarget,
-  type DataConnectionAccessMode,
-  type DataConnectionConfig,
-  type DataConnectionKind,
-  type DataConnectionLayer,
-  type DataConnectionView,
-  type DataNodeAccessMode,
-  type DataNodeAdminView,
-  type DataNodeGrantSubjectKind,
-  type DataNodeGrantView,
-  type DataNodeHttpSpec,
-  type DataNodeKind,
-  type DataNodeParameterField,
-  type DataNodeQuerySpec,
-  type DataNodeSpec,
-  type DataNodeVersionView,
-  type DataSyncSchemaView,
-  type DataSyncStepSummary,
-  type NodeUpgradeNotice,
-  type PersonalConnectionPolicy,
-  type PersonalOutboundWritePolicy,
-  type UsableDataNode,
+} from "@open-workspace/automation-contracts/data-sync";
+import type {
+  AllowedRunWindow,
+  CallerBindingTarget,
+  DataConnectionAccessMode,
+  DataConnectionConfig,
+  DataConnectionKind,
+  DataConnectionLayer,
+  DataConnectionView,
+  DataNodeAccessMode,
+  DataNodeAdminView,
+  DataNodeGrantSubjectKind,
+  DataNodeGrantView,
+  DataNodeHttpSpec,
+  DataNodeKind,
+  DataNodeParameterField,
+  DataNodeQuerySpec,
+  DataNodeSpec,
+  DataNodeVersionView,
+  DataSyncSchemaView,
+  DataSyncStepSummary,
+  NodeUpgradeNotice,
+  PersonalConnectionPolicy,
+  PersonalOutboundWritePolicy,
+  UsableDataNode,
 } from "@open-workspace/automation-contracts/data-sync";
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
 import { ORGANIZATION_ROLE_SUBJECT } from "@open-workspace/core/access";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { CopilotDataNode, CopilotDataNodeResult, FileSyncFreshness } from "@open-workspace/core/data-sync";
 import type { AdminScope } from "@open-workspace/core/departments";
@@ -70,12 +73,14 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import { requestPage } from "@open-workspace/core/request";
 import { auditActorAttribution } from "@open-workspace/server-core/agents";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { DataNodesPort, FileFreshnessPort, FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
@@ -83,8 +88,10 @@ import type { OrganizationRolesPort } from "@open-workspace/server-core/org-role
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
-import { checkAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
-import { rowSelection, selectRows, type RowSelection } from "./data-node-page.ts";
+import { checkAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { rowSelection, selectRows } from "./data-node-page.ts";
+import type { RowSelection } from "./data-node-page.ts";
 import {
   assertWithinRunWindow,
   checkPostgresHost,

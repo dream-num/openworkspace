@@ -1,8 +1,10 @@
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { approvalsEvents, type ApprovalLimitChange, type TemplateApprovalLimit } from "@open-workspace/core/approvals";
+import { approvalsEvents } from "@open-workspace/core/approvals";
+import type { ApprovalLimitChange, TemplateApprovalLimit } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { CURRENCY_CODE_PATTERN } from "@open-workspace/core/org-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
 import type { ApprovalLimitsPort, ResolvedApprovalLimit } from "@open-workspace/server-core/approvals";
 import type { Events } from "@open-workspace/server-core/events";
@@ -17,7 +19,7 @@ export function approvalLimits(deps: {
   repository: DecisionRightsRepository;
   reads?: <T>(work: () => Promise<T>) => Promise<T>;
   roles: () => OrganizationRolesPort | undefined;
-  adminPrivileges: () => import("@open-workspace/server-core/admin-roles").AdminPrivilegeService | undefined;
+  adminPrivileges: () => AdminPrivilegeService | undefined;
   events?: Events;
   now: () => number;
 }): ApprovalLimitsPort {

@@ -5,15 +5,15 @@ import {
   SHARED_DRIVE_DEFAULT_MAX_MEMBERS,
   sharedDrivePolicySchema,
   sharedDriveStorageStatusSchema,
-  type SharedDrivePolicy,
-  type SharedDriveStorageStatus,
 } from "@open-workspace/core/drive-ai";
+import type { SharedDrivePolicy, SharedDriveStorageStatus } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isTrashed } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import { formatStorageBytes, storageAlertLevel, storagePercent } from "@open-workspace/core/storage-quota";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Caller } from "@open-workspace/server-core/documents";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { StorageQuotaPort } from "@open-workspace/server-core/storage-quota";

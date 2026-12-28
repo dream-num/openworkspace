@@ -17,8 +17,8 @@ import {
   entityFilters,
   forgetExtractions,
   graphRepository,
-  type Engine,
 } from "./knowledge-graph.ts";
+import type { Engine } from "./knowledge-graph.ts";
 import { currentPassage, resourceJoin } from "./knowledge-passage.ts";
 import { searchStore } from "./knowledge-search.ts";
 import { sourceTermCounts } from "./knowledge-terms.ts";

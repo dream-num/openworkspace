@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { cell, row, SERVER, startEmpty } from "./support/workspace";
 
@@ -192,13 +193,11 @@ test("DS1: the search box suggests files, Enter opens results whose chips and ad
   const deck = await make(page, "slide", "Quarterly deck");
   await make(page, "doc", "Annual summary");
   await page.goto("/#/files");
-  await page
-    .getByLabel("File upload")
-    .setInputFiles({
-      name: "Quarterly prices.xlsx",
-      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      buffer: await readFile("tests/fixtures/prices.xlsx"),
-    });
+  await page.getByLabel("File upload").setInputFiles({
+    name: "Quarterly prices.xlsx",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: await readFile("tests/fixtures/prices.xlsx"),
+  });
   await expect(cell(page, "Quarterly prices.xlsx").or(row(page, "Quarterly prices.xlsx"))).toBeVisible();
   expect(
     (await page.request.patch(`${SERVER}/workspace-api/files/${deck}`, { data: { trashedAt: Date.now() } })).status(),
@@ -339,13 +338,11 @@ test("DS1: Drive hides suffixes identified by a mark or badge and searches the f
     await route.fulfill({ response, json: status });
   });
   await page.goto("/#/files");
-  await page
-    .getByLabel("File upload")
-    .setInputFiles({
-      name: "Quarterly prices.xlsx",
-      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      buffer: await readFile("tests/fixtures/prices.xlsx"),
-    });
+  await page.getByLabel("File upload").setInputFiles({
+    name: "Quarterly prices.xlsx",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: await readFile("tests/fixtures/prices.xlsx"),
+  });
   await page.getByRole("radio", { name: "Grid layout" }).click();
   const original = cell(page, "Quarterly prices.xlsx");
   await expect(original).toBeVisible();

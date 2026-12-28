@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { projectProgressFacts, type GoalBinding, type ProjectTaskSchedule } from "./projects.ts";
+import { projectProgressFacts } from "./projects.ts";
+import type { GoalBinding, ProjectTaskSchedule } from "./projects.ts";
 
 test("progress counts visible tasks once and separates total completions from completions since sharing", () => {
   const at = "2026-12-27T09:00:00Z";

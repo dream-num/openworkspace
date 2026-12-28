@@ -1,13 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { errorCodes, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  VOICE_LIMITS,
-  voiceEngines,
-  voiceOutcomes,
-  type VoiceEngine,
-  type VoiceOutcome,
-} from "@open-workspace/core/voice";
+import { VOICE_LIMITS, voiceEngines, voiceOutcomes } from "@open-workspace/core/voice";
+import type { VoiceEngine, VoiceOutcome } from "@open-workspace/core/voice";
 import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
 
 export const VOICE_AUDIT = "models.voice.session";

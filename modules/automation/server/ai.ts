@@ -8,9 +8,8 @@ import {
   aiUses,
   declaredFields,
   declaredOutput,
-  type AiFields,
-  type AskAnswer,
 } from "@open-workspace/automation-contracts/ai";
+import type { AiFields, AskAnswer } from "@open-workspace/automation-contracts/ai";
 import { isExpression } from "@open-workspace/automation-contracts/expression";
 import { agentPersonas } from "@open-workspace/core/agent-face";
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";

@@ -5,9 +5,12 @@ import type { FlowRunView } from "@open-workspace/automation-server/flows";
 import { requestPage } from "@open-workspace/core/request";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { defaultAgentPolicy } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
 import { accountsServer, bearer } from "./testing.ts";
 

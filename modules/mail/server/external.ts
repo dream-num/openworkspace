@@ -5,14 +5,16 @@ import {
   mailPolicyFields as fields,
   mailPolicySettingKeys as keys,
   validMailDomain,
-  type GroupMailReview,
   isSelfHostedProvider,
-  type GroupMailIdentity,
-  type MailPolicyQuery,
-  type MailPolicyUpdate,
-  type MailPolicyValues,
-  type MailPolicyView,
-  type ExternalMailMode,
+} from "@open-workspace/mail-contracts";
+import type {
+  GroupMailReview,
+  GroupMailIdentity,
+  MailPolicyQuery,
+  MailPolicyUpdate,
+  MailPolicyValues,
+  MailPolicyView,
+  ExternalMailMode,
 } from "@open-workspace/mail-contracts";
 import { isInOwnConversation } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService, ConfigContext } from "@open-workspace/server-core/config/service";

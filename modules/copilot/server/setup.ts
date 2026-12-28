@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import { platformSteps, setupCapabilities, type SetupStepDeclaration } from "@open-workspace/core/setup";
+import { platformSteps, setupCapabilities } from "@open-workspace/core/setup";
+import type { SetupStepDeclaration } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Setup } from "@open-workspace/server-core/setup";
 

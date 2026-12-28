@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { busDown, type Bus, type BusState, type PresenceEntry } from "./bus.ts";
+import { busDown } from "./bus.ts";
+import type { Bus, BusState, PresenceEntry } from "./bus.ts";
 
 /*
  * The bus on the Redis protocol (N3; docs/design/cluster.md, sections 4, 5 and 14; decision 0017): what every machine
@@ -247,7 +248,7 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
       const since = down;
       down = undefined;
       lastTrouble = undefined;
-      for (const listener of [...resumes]) {
+      for (const listener of Array.from(resumes)) {
         try {
           listener(since);
         } catch (error) {
@@ -343,7 +344,7 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
       if (!entry) {
         const handlers = new Set<(message: string) => void>();
         const listener: Listener = (text) => {
-          for (const each of [...handlers]) {
+          for (const each of Array.from(handlers)) {
             try {
               each(text);
             } catch (error) {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { constants, generateKeyPairSync, randomUUID, sign, type JsonWebKey, type KeyObject } from "node:crypto";
+import { constants, generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import type { JsonWebKey, KeyObject } from "node:crypto";
 import { test } from "node:test";
 import { checkLogoutToken, LOGOUT_EVENT, seenTokens } from "./back-channel.ts";
 

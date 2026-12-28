@@ -1,4 +1,5 @@
-import { involved, type TodoListRecord, type TodoRecord } from "@open-workspace/todos-server/repository";
+import { involved } from "@open-workspace/todos-server/repository";
+import type { TodoListRecord, TodoRecord } from "@open-workspace/todos-server/repository";
 import type { Migration } from "./migration.ts";
 
 /*

@@ -1,7 +1,8 @@
 import { A2A_VERSION } from "@open-workspace/automation-contracts/agents";
 import type { AgentCard } from "@open-workspace/automation-contracts/connectors";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { send, Unreachable, type OutsideTransport } from "./outside.ts";
+import { send, Unreachable } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 
 /** Public discovery takes no credentials and may only reach the public internet, even on a test deployment. */
 export const agentCardRules = { privateNetworks: false, loopback: false } as const;

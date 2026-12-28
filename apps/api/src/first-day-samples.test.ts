@@ -4,11 +4,14 @@ import { routes } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { FILES_REPOSITORY, type FilesRepository } from "@open-workspace/drive-server/repository";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { FILES_REPOSITORY } from "@open-workspace/drive-server/repository";
+import type { FilesRepository } from "@open-workspace/drive-server/repository";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Token } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(

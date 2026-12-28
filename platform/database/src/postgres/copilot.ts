@@ -1,5 +1,5 @@
-import type { CopilotRepository } from "@open-workspace/copilot-server/repository";
 import type {
+  CopilotRepository,
   StoredActivity,
   StoredDailyBriefing,
   StoredFailure,
@@ -34,15 +34,18 @@ import {
   skillStateRow,
   skillValues,
   workValues,
-  type AgentRow,
-  type BodyRow,
-  type NoteRow,
-  type PlaceMemoryRow,
-  type RunRow,
-  type SessionRow,
-  type SkillStateRow,
 } from "../schema/copilot.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  AgentRow,
+  BodyRow,
+  NoteRow,
+  PlaceMemoryRow,
+  RunRow,
+  SessionRow,
+  SkillStateRow,
+} from "../schema/copilot.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresCopilot(database: PostgresDatabase): CopilotRepository {
   const all = <T>(rows: BodyRow[]) => rows.map((row) => bodyOf<T>(row));

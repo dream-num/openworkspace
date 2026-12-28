@@ -8,11 +8,8 @@ import type {
 } from "@open-workspace/server-core/call-permissions";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { interrupted } from "./continuity.ts";
-import {
-  prepareHistoricalMicrophone,
-  type HistoricalMicrophone,
-  type HistoricalPreparation,
-} from "./historical-speech.ts";
+import { prepareHistoricalMicrophone } from "./historical-speech.ts";
+import type { HistoricalMicrophone, HistoricalPreparation } from "./historical-speech.ts";
 import { expectsSpeech } from "./replay.ts";
 import type { RecordingRecord, RecordingRepository } from "./repository.ts";
 import { FILE_LIMIT, JOIN_LIMIT_MS, verifiedWindows } from "./speech-windows.ts";

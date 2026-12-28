@@ -4,12 +4,14 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { readConfig } from "@open-workspace/server-core/config";
 import { compose } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The models module through the server's ways in (A1): Admin › Apps › AI models as capabilities over HTTP, and to MCP

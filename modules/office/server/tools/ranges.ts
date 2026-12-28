@@ -1,6 +1,8 @@
-import { CellValueType, type CellValue, type IWorkbookData } from "@univerjs/core";
+import { CellValueType } from "@univerjs/core";
+import type { CellValue, IWorkbookData } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
-import { columnName, SheetError, type Cell, type Workbook } from "./sheets.ts";
+import { columnName, SheetError } from "./sheets.ts";
+import type { Cell, Workbook } from "./sheets.ts";
 
 /*
  * The parts of a spreadsheet that keep their place through edits, for whatever binds to a sheet's data (SITE-04; the

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planFeatureSuiteToggle, resolveFeatureSuites, type FeatureSuiteId } from "./feature-suites.ts";
+import { planFeatureSuiteToggle, resolveFeatureSuites } from "./feature-suites.ts";
+import type { FeatureSuiteId } from "./feature-suites.ts";
 
 test("Feature suite previews follow the reviewed dependency graph in both directions", () => {
   // The default catalog currently has no edges. Model two paths to a common prerequisite.

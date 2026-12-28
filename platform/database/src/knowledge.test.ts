@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type {
@@ -1474,7 +1475,7 @@ test("postgres: grouped rankings and cursors agree with native rank across uniqu
       )
     ).rows;
     const result: { id: string; score: number }[] = [];
-    do {
+    for (;;) {
       const page = await repository.search({
         workspace: "default",
         words: [...words],
@@ -1485,7 +1486,7 @@ test("postgres: grouped rankings and cursors agree with native rank across uniqu
       result.push(...page.map((hit) => hit.cursor));
       if (page.length < 23) break;
       assert.ok(result.length <= expected.length);
-    } while (true);
+    }
     assert.deepEqual(result, expected);
   }
 });

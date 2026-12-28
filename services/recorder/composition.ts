@@ -4,12 +4,8 @@ import { constants, setPriority } from "node:os";
 import { join } from "node:path";
 import type { TrackSource } from "@open-workspace/core/call";
 import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
-import {
-  meetingMixes,
-  type RecordingOutputFormat,
-  type RecorderObject,
-  type RecorderTrackResult,
-} from "@open-workspace/core/recorder-service";
+import { meetingMixes } from "@open-workspace/core/recorder-service";
+import type { RecordingOutputFormat, RecorderObject, RecorderTrackResult } from "@open-workspace/core/recorder-service";
 import type { recorderObjects } from "./objects.ts";
 
 type Input = RecorderTrackResult & { source?: TrackSource };

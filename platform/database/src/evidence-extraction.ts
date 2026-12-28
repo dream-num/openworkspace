@@ -5,9 +5,11 @@ import type {
   StoredEvidenceExtractionPlace,
   StoredEvidenceExtractionRun,
 } from "@open-workspace/server-core/evidence-extraction";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP92: Forward-Only Evidence Extraction Across Sources (Z.17 E.7, E.16; DEC-BP-107, DEC-BP-116;

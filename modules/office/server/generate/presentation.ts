@@ -2,7 +2,8 @@ import type { JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Message } from "@open-workspace/server-core/models";
 import type { NewSlide } from "../tools/slides.ts";
-import { sourceBlocks, type SourceText } from "./sources.ts";
+import { sourceBlocks } from "./sources.ts";
+import type { SourceText } from "./sources.ts";
 
 /*
  * A presentation from instructions (BP19; GEN-001, GEN-002), in the two steps Gemini in Slides has

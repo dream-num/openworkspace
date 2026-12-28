@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import {
   DEFAULT_DIRECTORY_EDITABLE_FIELDS,
   DEFAULT_DIRECTORY_VISIBLE_FIELDS,

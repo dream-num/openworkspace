@@ -1,8 +1,11 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { MESSAGE, type BridgeRecallWarning, type ChatApprovalCard } from "@open-workspace/chat-contracts";
+import { MESSAGE } from "@open-workspace/chat-contracts";
+import type { BridgeRecallWarning, ChatApprovalCard } from "@open-workspace/chat-contracts";
 import type { FileCapabilities } from "@open-workspace/core/access";
-import { AUDIENCE_DEFAULTS, type AudienceVerdict } from "@open-workspace/core/audience";
+import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
+import type { AudienceVerdict } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { WorkspaceFile } from "@open-workspace/core/files";
@@ -17,6 +20,7 @@ import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Bus } from "@open-workspace/server-core/bus";
 import { createRegistry } from "@open-workspace/server-core/capabilities";
 import type { ChatTargets } from "@open-workspace/server-core/chat-targets";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { DocumentReview } from "@open-workspace/server-core/document-review";
 import type { Documents } from "@open-workspace/server-core/documents";
 import { callerOf } from "@open-workspace/server-core/documents";
@@ -30,16 +34,20 @@ import { memoryRequests } from "@open-workspace/server-core/requests/memory";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { spaceAnswers } from "./answers.ts";
 import { chatAudience } from "./audience.ts";
+import type { ConversationAvatarStore } from "./avatar.ts";
 import type { ChatCalls } from "./calls.ts";
 import { chatAvailability, chatCapabilities } from "./capabilities.ts";
 import { catchUp } from "./catch-up.ts";
 import { startConsumer } from "./consumer.ts";
-import { DECISION_TASK, decisionLog, type DecisionTask } from "./decision-log.ts";
+import { DECISION_TASK, decisionLog } from "./decision-log.ts";
+import type { DecisionTask } from "./decision-log.ts";
 import { forwardRuleDeliveries } from "./forward-rule-deliveries.ts";
 import { chatForwardRules } from "./forward-rules.ts";
 import { chatForwarding } from "./forward.ts";
-import { managedWake, type ManagedTask } from "./managed.ts";
-import { WELCOME_TASK, spaceManagement, type WelcomeTask } from "./management.ts";
+import { managedWake } from "./managed.ts";
+import type { ManagedTask } from "./managed.ts";
+import { WELCOME_TASK, spaceManagement } from "./management.ts";
+import type { WelcomeTask } from "./management.ts";
 import { insideTransaction, memoryChat } from "./memory.ts";
 import type { ChatProvider } from "./provider.ts";
 import { matrixProvider } from "./providers/matrix.ts";
@@ -49,7 +57,8 @@ import { createChat } from "./service.ts";
 import { chatSettingsOf } from "./settings.ts";
 import { standInAccounts, standInDelegations, standInRuns } from "./space-agent.testing.ts";
 import { spaceAgents } from "./space-agent.ts";
-import { DIGEST_TASK, spaceSummaries, type DigestTask, type QuietTask } from "./summaries.ts";
+import { DIGEST_TASK, spaceSummaries } from "./summaries.ts";
+import type { DigestTask, QuietTask } from "./summaries.ts";
 
 /*
  * What the module's own tests share: the Matrix stand-in of tests/support started as a program of its own, and Chat put
@@ -332,9 +341,9 @@ export function chatFor(
       messages: readonly string[],
     ) => Promise<Map<string, ChatApprovalCard>>;
     /** Optional configuration service for testing chat.policy.update. */
-    configuration?: import("@open-workspace/server-core/config/service").ConfigurationService;
+    configuration?: ConfigurationService;
     /** Optional custom cover avatar store for tests. */
-    avatars?: () => import("./avatar.ts").ConversationAvatarStore;
+    avatars?: () => ConversationAvatarStore;
   } = {},
 ) {
   const repository = memoryChat();

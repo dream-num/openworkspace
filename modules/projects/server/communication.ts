@@ -1,15 +1,13 @@
 import { createHash } from "node:crypto";
-import {
-  anchorQuoteOf,
-  isPinnedAnchor,
-  type AnchorResolutionResult,
-  type PinnedAnchor,
-} from "@open-workspace/core/anchors";
+import { anchorQuoteOf, isPinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { GoalBinding } from "@open-workspace/core/projects";
-import { readForConfirmation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { readForConfirmation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { PreservedMaterial, ProjectMaterials } from "./material-repository.ts";
 
 // The public binding and event contain a digest only. The selected text and its locator live together
@@ -149,7 +147,7 @@ export function projectCommunication(options: {
         throw missing();
       const text = comment.text
         .replace(/\r\n?/gu, "\n")
-        .replace(/[\u0000-\u0008\u000b-\u000c\u000e-\u001f]/gu, " ")
+        .replace(/[^\t\n\r\x20-\u{10ffff}]/gu, " ")
         .trim();
       if (linking && text !== exact) throw missing();
       return {

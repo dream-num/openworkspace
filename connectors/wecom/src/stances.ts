@@ -3,9 +3,8 @@ import {
   encodeCompactStanceKey,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
+import type { PlatformStanceAction, PlatformStanceProposalPrompt } from "@open-workspace/core/chat-platform";
 
 /*
  * BP90 — WeCom (Enterprise WeChat) `template_card` (`button_interaction`) 4-stance builder

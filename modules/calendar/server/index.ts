@@ -1,5 +1,7 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigScope } from "@open-workspace/core/configuration";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
@@ -9,12 +11,8 @@ import {
   localDateTimeSchema,
   plainDateSchema,
   timeZoneSchema,
-  type DstPolicy,
-  type Instant,
-  type LocalDateTime,
-  type PlainDate,
-  type TimeZoneId,
 } from "@open-workspace/core/localization";
+import type { DstPolicy, Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { MEETING_CODE } from "@open-workspace/core/meeting-code";
 import { administers } from "@open-workspace/core/organization";
 import { DEFAULT_MEETING_REMINDER_MINUTES } from "@open-workspace/core/space-meeting";
@@ -25,8 +23,8 @@ import {
   calendarChanges,
   checkedRules,
   dayStatus,
-  type BusinessCalendarRules,
 } from "@open-workspace/intl/business";
+import type { BusinessCalendarRules } from "@open-workspace/intl/business";
 import { expandSeries } from "@open-workspace/intl/recurrence";
 import {
   addDays,
@@ -39,8 +37,8 @@ import {
   parseLocalDateTime,
   parsePlainDate,
   plainDate,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY } from "@open-workspace/server-core/address-book";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
@@ -48,22 +46,26 @@ import { AGENT_DELEGATIONS } from "@open-workspace/server-core/agent-delegations
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { CALENDAR_OOO_PORT } from "@open-workspace/server-core/approvals";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { BUSY_TIME, type BusySource, type BusyTime } from "@open-workspace/server-core/busy";
+import { BUSY_TIME } from "@open-workspace/server-core/busy";
+import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
 import { APPOINTMENT_MEETINGS, CALL_EVENTS, MEET_ATTENDEE_SYNC } from "@open-workspace/server-core/calls";
-import { CAPABILITIES, contextFor, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { CALENDAR_IMPORT_PORT } from "@open-workspace/server-core/export-import/ports";
 import { IDENTITY, LOCAL_USER } from "@open-workspace/server-core/identity";
 import { BITEMPORAL_KNOWLEDGE_PORT, PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { ACCOUNT_ADDRESSES, MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
@@ -92,12 +94,12 @@ import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { publicBookings, publicBookingRoutes } from "./public-booking.ts";
 import { eventReminders } from "./reminders.ts";
-import {
-  CALENDAR_REPOSITORY,
-  type BusinessCalendarRecord,
-  type BusinessCalendarVersion,
-  type CalendarOwner,
-  type CalendarRepository,
+import { CALENDAR_REPOSITORY } from "./repository.ts";
+import type {
+  BusinessCalendarRecord,
+  BusinessCalendarVersion,
+  CalendarOwner,
+  CalendarRepository,
 } from "./repository.ts";
 import { calendarResourceLinkResolver, calendarResourceLinks } from "./resource-links.ts";
 import { resourceCapabilities, resourceEvents } from "./resources.ts";

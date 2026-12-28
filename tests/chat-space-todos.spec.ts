@@ -1,9 +1,11 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
 
 /*
@@ -165,12 +167,10 @@ test("PEO-002: hovering task assignees and space members opens the person card i
     expect(
       await popup.locator(".pc-facts").evaluate((node) => parseFloat(getComputedStyle(node).marginTop)),
     ).toBeGreaterThan(0);
-    await test
-      .info()
-      .attach("tasks-assignee-hover-card", {
-        body: await page.screenshot({ animations: "disabled" }),
-        contentType: "image/png",
-      });
+    await test.info().attach("tasks-assignee-hover-card", {
+      body: await page.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
 
     await page.mouse.move(10, 10);
     await expect(popup).toHaveCount(0);
@@ -191,12 +191,10 @@ test("PEO-002: hovering task assignees and space members opens the person card i
     await expectPopupInViewport(1440, 900);
     await expect(popup).toContainText("Bob Kahn");
     await expect(popup).toContainText("bob@example.test");
-    await test
-      .info()
-      .attach("members-panel-hover-card", {
-        body: await page.screenshot({ animations: "disabled" }),
-        contentType: "image/png",
-      });
+    await test.info().attach("members-panel-hover-card", {
+      body: await page.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
     await page.mouse.move(10, 10);
     await expect(popup).toHaveCount(0);
 
@@ -221,12 +219,10 @@ test("PEO-002: hovering task assignees and space members opens the person card i
     await expectPopupInViewport(1440, 900);
     await expect(popup).toContainText("Bob Kahn");
     await expect(popup).toContainText("bob@example.test");
-    await test
-      .info()
-      .attach("manage-members-hover-card", {
-        body: await page.screenshot({ animations: "disabled" }),
-        contentType: "image/png",
-      });
+    await test.info().attach("manage-members-hover-card", {
+      body: await page.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
     await page.mouse.move(10, 10);
     await expect(popup).toHaveCount(0);
     await manageDialog.getByRole("button", { name: "Done" }).click();
@@ -279,12 +275,10 @@ async function checkTaskActions(page: Page, browser: Browser, phone: boolean) {
       await reader.context().addCookies([{ name: "ow_session", value: sessions[person], url: origin, httpOnly: true }]);
     }
     const capture = async (name: string) =>
-      test
-        .info()
-        .attach((phone ? "phone-" : "") + name, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      test.info().attach((phone ? "phone-" : "") + name, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
     const tasks = async (actor: Page) =>
       (await call<{ items: { id: string; title: string; list: string }[] }>(actor, "todos.item.list", {})).items;
     for (const kind of ["self", "direct", "group", "space"] as const) {
@@ -462,23 +456,19 @@ test("AGH-231: only the assignee can accept a private assignment from its task c
     await grace.goto(href);
     await expect(grace.locator('.ch-message [data-state="restricted"]')).toBeVisible();
     await expect(grace.locator(".ch-message")).not.toContainText("Review onboarding");
-    await test
-      .info()
-      .attach("task-restricted", {
-        body: await grace.screenshot({ animations: "disabled" }),
-        contentType: "image/png",
-      });
+    await test.info().attach("task-restricted", {
+      body: await grace.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
 
     await bob.goto(href);
     const invitation = bob.getByRole("region", { name: "任务：Review onboarding", exact: true });
     await expect(invitation).toContainText("添加后，你将成为这项任务的负责人。");
     const accept = invitation.getByRole("button", { name: "添加到我的任务" });
-    await test
-      .info()
-      .attach("task-invitation-zh", {
-        body: await bob.screenshot({ animations: "disabled" }),
-        contentType: "image/png",
-      });
+    await test.info().attach("task-invitation-zh", {
+      body: await bob.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
     await bob.route(api("todos.item.confirm"), (route) => route.abort(), { times: 1 });
     await accept.click();
     await expect(invitation.getByRole("alert")).toHaveText("任务更新失败，请重试。");
@@ -614,12 +604,10 @@ for (const viewport of [
       await gracePanel.getByLabel("Due date").fill(friday);
       await gracePanel.getByLabel("Assign to a member").selectOption("bob");
       await expect(gracePanel.getByText(/Private while pending/)).toBeVisible();
-      await test
-        .info()
-        .attach(`task-assign-${viewport.width}`, {
-          body: await grace.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`task-assign-${viewport.width}`, {
+        body: await grace.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
       const assigning = grace.waitForRequest(api("todos.item.assign"));
       const release = Promise.withResolvers<void>();
       await grace.route(
@@ -653,12 +641,10 @@ for (const viewport of [
       });
       expect((await board(other.id)).items).toHaveLength(0);
       await row.hover();
-      await test
-        .info()
-        .attach(`shared-tasks-${viewport.width}`, {
-          body: await grace.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`shared-tasks-${viewport.width}`, {
+        body: await grace.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
       await row.getByRole("button", { name: "Send task card and mention the assignee" }).click();
       const posted = grace.getByRole("region", { name: "Task: Check contract terms" });
       await expect(posted).toBeVisible();
@@ -673,12 +659,10 @@ for (const viewport of [
       await page.goto(href);
       const sharedCard = page.getByRole("region", { name: "Task: Check contract terms" });
       await expect(sharedCard.getByRole("button", { name: "Add to My Tasks" })).toBeVisible();
-      await test
-        .info()
-        .attach(`shared-task-card-${viewport.width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`shared-task-card-${viewport.width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
       await sharedCard.getByRole("button", { name: "Add to My Tasks" }).click();
       await expect(sharedCard.getByRole("status")).toHaveText("In My Tasks");
       await page.reload();
@@ -700,12 +684,10 @@ for (const viewport of [
       const back = followed.getByRole("link", { name: "Sales", exact: true });
       await expect(back).toHaveText("Sales");
       await expect(back).toHaveAttribute("href", "#/chat/c/" + space.id + "/m/" + cardMessage);
-      await test
-        .info()
-        .attach(`tasks-followed-${viewport.width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`tasks-followed-${viewport.width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
       await back.locator("svg").click();
       await expect(sharedCard).toBeVisible();
       if (viewport.width > 600) {
@@ -715,23 +697,19 @@ for (const viewport of [
         await page.locator(".cal-view-btn").click();
         const toggle = page.getByRole("menuitemcheckbox", { name: "Tasks I follow" });
         await expect(toggle).toHaveAttribute("aria-checked", "false");
-        await test
-          .info()
-          .attach("calendar-before", {
-            body: await page.screenshot({ animations: "disabled" }),
-            contentType: "image/png",
-          });
+        await test.info().attach("calendar-before", {
+          body: await page.screenshot({ animations: "disabled" }),
+          contentType: "image/png",
+        });
         await expect(due).toHaveCount(0);
         await toggle.click();
         await expect(due).toBeVisible();
         await page.reload();
         await expect(due).toBeVisible();
-        await test
-          .info()
-          .attach("calendar-after", {
-            body: await page.screenshot({ animations: "disabled" }),
-            contentType: "image/png",
-          });
+        await test.info().attach("calendar-after", {
+          body: await page.screenshot({ animations: "disabled" }),
+          contentType: "image/png",
+        });
         await page.locator(".cal-view-btn").click();
         await toggle.click();
         await expect(due).toHaveCount(0);
@@ -882,12 +860,10 @@ for (const viewport of [
       await expect(doneToggle).toBeVisible({ timeout: 15_000 });
       await doneToggle.click();
       await expect(bobPanelAgain.getByText(/send the quote/i)).toBeVisible();
-      await test
-        .info()
-        .attach(`tasks-${viewport.width}`, {
-          body: await bob.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+      await test.info().attach(`tasks-${viewport.width}`, {
+        body: await bob.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
 
       // The Calendar route shows the same shared space list with the completed item (AGH-231, HAT-86).
       await bob.goto(origin + "/#/calendar/tasks");

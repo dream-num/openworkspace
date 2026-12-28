@@ -1,10 +1,16 @@
-import { agentFaceSchema, type AgentFace, type AgentOwnerBadge } from "./agent-face.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace, AgentOwnerBadge } from "./agent-face.ts";
 import type { JsonSchema } from "./capability.ts";
-import { errorCodes, resolutions, type ErrorCode, type Resolution } from "./errors.ts";
-import { grantItemSchema, type GrantItem } from "./grant.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
-import { activitySkillRefSchema, type ActivitySkillRef } from "./skills.ts";
-import { taskStates, type TaskState } from "./task.ts";
+import { errorCodes, resolutions } from "./errors.ts";
+import type { ErrorCode, Resolution } from "./errors.ts";
+import { grantItemSchema } from "./grant.ts";
+import type { GrantItem } from "./grant.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
+import { activitySkillRefSchema } from "./skills.ts";
+import type { ActivitySkillRef } from "./skills.ts";
+import { taskStates } from "./task.ts";
+import type { TaskState } from "./task.ts";
 
 /** A person's selected name or face changed in the workspace that published the event. */
 export const agentProfileChanged = "copilot.agent.changed";

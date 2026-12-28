@@ -2,20 +2,16 @@ import { createHash, randomUUID } from "node:crypto";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  noticeChannels,
-  type NoticeAudience,
-  type NoticeChannel,
-  type NoticeRequest,
-  type NoticeView,
-  type NotificationUrgency,
+import { noticeChannels } from "@open-workspace/core/notification";
+import type {
+  NoticeAudience,
+  NoticeChannel,
+  NoticeRequest,
+  NoticeView,
+  NotificationUrgency,
 } from "@open-workspace/core/notification";
-import {
-  holdToConfirmed,
-  verifiedConfirmationOf,
-  type Capability,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
+import { holdToConfirmed, verifiedConfirmationOf } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";

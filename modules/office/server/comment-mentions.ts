@@ -1,16 +1,19 @@
 import { createHash, randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { MentionCreated, MentionRemoved } from "@open-workspace/core/mention";
 import {
   OFFICE_MENTION_PICKED_IN,
   OFFICE_MENTION_WITHOUT_NOTIFYING,
   isOfficeMentionId,
-  type OfficeMentionAnchor,
 } from "@open-workspace/core/office-mention";
+import type { OfficeMentionAnchor } from "@open-workspace/core/office-mention";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { CommentRecord, ICommentDatabaseAdapter } from "@univerjs-pro/collaboration-comment-service";
-import { CustomRangeType, type IDocumentBody } from "@univerjs/core";
-import { authorOf, findable, mentionRefOf, officeMentionEvents, shownName, type MentionTelling } from "./mentions.ts";
+import { CustomRangeType } from "@univerjs/core";
+import type { IDocumentBody } from "@univerjs/core";
+import { authorOf, findable, mentionRefOf, officeMentionEvents, shownName } from "./mentions.ts";
+import type { MentionTelling } from "./mentions.ts";
 
 /*
  * Mentions in comments, read on the server (MN3; decision 0094, points 5 and 6). In a comment a mention is the SDK's own

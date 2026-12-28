@@ -10,8 +10,8 @@ import {
   requestPage,
   shownOf,
   DAY_MS,
-  type RequestDecider,
 } from "./request.ts";
+import type { RequestDecider } from "./request.ts";
 
 test("an act's canonical text ignores the order of keys and targets, and nothing else (AGP-031)", () => {
   const act = {

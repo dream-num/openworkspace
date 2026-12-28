@@ -1,11 +1,6 @@
 import { starter } from "./gallery.ts";
-import {
-  defaultPostSubmit,
-  defaultQuizConfig,
-  type FormQuestion,
-  type FormSection,
-  type FormTemplateDefinition,
-} from "./types.ts";
+import { defaultPostSubmit, defaultQuizConfig } from "./types.ts";
+import type { FormQuestion, FormSection, FormTemplateDefinition } from "./types.ts";
 
 /*
  * Built-in Forms starter template gallery (BP56 C.2).

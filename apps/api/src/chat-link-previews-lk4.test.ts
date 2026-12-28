@@ -1,18 +1,20 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import {
   CHAT_LINK_PREVIEW_IMAGE_KEY,
   chatLinkPreviewImageUrl,
   LINK_PREVIEW_FETCHER,
-  type LinkPreviewTransport,
-  type OutsideLinkPreview,
 } from "@open-workspace/chat-server/link-preview";
+import type { LinkPreviewTransport, OutsideLinkPreview } from "@open-workspace/chat-server/link-preview";
 import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * LK4: Previews of outside links in Chat (CHAT-131, CHAT-132, CHAT-133; scenarios 24–26),

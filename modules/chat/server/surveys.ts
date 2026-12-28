@@ -13,10 +13,8 @@ import {
   POLL_OPTION_MAX,
   POLL_OPTION_MIN,
   SURVEY_QUESTION_MAX,
-  type ChatSurveyQuestion,
-  type ChatSurveyQuestionSummary,
-  type ChatSurveyView,
 } from "@open-workspace/core/space-async";
+import type { ChatSurveyQuestion, ChatSurveyQuestionSummary, ChatSurveyView } from "@open-workspace/core/space-async";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -327,7 +325,7 @@ export function spaceSurveys(deps: SurveysDeps) {
     const compiled: ChatSurveyQuestionSummary[] = survey.questions.map((question) => {
       if (question.kind === "choice") {
         const options = question.options ?? [];
-        const counts = new Array<number>(options.length).fill(0);
+        const counts = Array.from({ length: options.length }, () => 0);
         const votersByOption = options.map(() => [] as string[]);
         let answeredCount = 0;
         for (const response of responses) {

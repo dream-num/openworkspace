@@ -2,29 +2,30 @@ import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import type { TestContext } from "node:test";
 import { adminRoleCapabilities, prebuiltAdminRoleIds } from "@open-workspace/core/admin-roles";
-import {
-  aiopsCapabilities,
-  aiopsEvents,
-  EMERGENCY_STOP_ROUTE,
-  opsRunbookSkills,
-  type CorrelateSignalsResult,
-  type EmergencyStopState,
-  type Incident,
-  type IncidentDiagnosisResult,
-  type IncidentRemediationResult,
-  type PatrolRun,
-  type RunbookEffectivenessStat,
-  type SettingExplanation,
+import { aiopsCapabilities, aiopsEvents, EMERGENCY_STOP_ROUTE, opsRunbookSkills } from "@open-workspace/core/aiops";
+import type {
+  CorrelateSignalsResult,
+  EmergencyStopState,
+  Incident,
+  IncidentDiagnosisResult,
+  IncidentRemediationResult,
+  PatrolRun,
+  RunbookEffectivenessStat,
+  SettingExplanation,
 } from "@open-workspace/core/aiops";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import { ADMIN_CONTEXT_PROVIDER, CONTEXT_PROTOCOL } from "@open-workspace/core/surface";
-import { CAPABILITIES, inOwnConversation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES, inOwnConversation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { copilotScenario } from "./copilot-testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Part O AIOps (BP63) dual-DB (SQLite + PostgreSQL) acceptance tests across HTTP and MCP:
@@ -699,7 +700,7 @@ copilotScenario(
   async (context, db) => {
     const { ada, person, ok } = await setupServer(context, db);
     const storageAdmin = await person("storageadmin", "member");
-    const groupsAdmin = await person("groupsadmin", "member");
+    await person("groupsadmin", "member");
     const member = await person("member1", "member");
 
     const storageRole = await ok<{ id: string }>(

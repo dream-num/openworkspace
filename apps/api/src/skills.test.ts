@@ -2,20 +2,16 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  exportAs,
-  flowDslVersion,
-  type FlowDocument,
-  type FlowFunction,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { exportAs, flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowFunction, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import { memberWelcome, memberWelcomeSettings } from "@open-workspace/core/organization";
 import type { SkillTemplate, SkillView } from "@open-workspace/core/skills";
 import { copilotScenario } from "./copilot-testing.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Skills a person writes (WA6; WSA-006, FLW-016) through the server's ways in, over HTTP and MCP, on SQLite and

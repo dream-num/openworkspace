@@ -12,9 +12,8 @@ import {
   spaceAgentCapabilities,
   spaceAgentEvents,
   spaceAgentViewSchema,
-  type ManagedMessage,
-  type SpaceAgentView,
 } from "./space-agent.ts";
+import type { ManagedMessage, SpaceAgentView } from "./space-agent.ts";
 
 const ajv = new Ajv();
 const managed: SpaceAgentView = {

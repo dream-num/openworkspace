@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { minutesDocumentCommand, type MinutesDocumentRequest } from "@open-workspace/core/call-artifacts";
+import { minutesDocumentCommand } from "@open-workspace/core/call-artifacts";
+import type { MinutesDocumentRequest } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { errorCodes, WorkspaceError } from "@open-workspace/core/errors";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type MinutesDocuments } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { MinutesDocuments } from "@open-workspace/server-core/documents";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { HeadlessLicense } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";

@@ -3,13 +3,8 @@ import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  approvedGrantItem,
-  grantDurations,
-  grantItemSchema,
-  type AuthorizationDetail,
-  type GrantDuration,
-} from "@open-workspace/core/grant";
+import { approvedGrantItem, grantDurations, grantItemSchema } from "@open-workspace/core/grant";
+import type { AuthorizationDetail, GrantDuration } from "@open-workspace/core/grant";
 import { administers } from "@open-workspace/core/organization";
 import type { ConsentRequestView } from "@open-workspace/core/service-account";
 import type { Capability } from "@open-workspace/server-core/capabilities";

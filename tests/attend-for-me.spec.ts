@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { TestContext } from "node:test";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { clickOnceWhilePending } from "./support/pending-action";

@@ -1,6 +1,8 @@
 import type { JsonSchema } from "./capability.ts";
-import { workspaceRoles, type WorkspaceRole } from "./organization.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { workspaceRoles } from "./organization.ts";
+import type { WorkspaceRole } from "./organization.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Audience safety (AX2; requirements-agent-host, AGH-010 to AGH-013; docs/design/agent-host.md, section 9): in a shared place, a call or a Chat conversation, an

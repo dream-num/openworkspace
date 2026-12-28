@@ -8,17 +8,14 @@ import {
   wakeIntervalMinutes,
   workStates,
   workStopSources,
-} from "@open-workspace/copilot-contracts";
-import {
   agentCallStates,
   conversationChanged,
   noticeSteps,
   stepOperations,
   highlightFormats,
   highlightSources,
-  type HighlightFormat,
-  type HighlightPreferences,
 } from "@open-workspace/copilot-contracts";
+import type { HighlightFormat, HighlightPreferences } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -461,7 +458,6 @@ const status: JsonSchema = {
     outputs: { type: "array", items: activity },
   },
 };
-const id = { type: "string", minLength: 1, maxLength: 100 };
 
 const agentData = (properties: Record<string, JsonSchema>, required: string[]) => ({
   type: "object" as const,
@@ -540,7 +536,7 @@ export function workCapabilities(work: Work, agents: Agents): Capability[] {
     run: Capability<Input>["run"],
     resources?: Capability<Input>["resources"],
     extra?: Pick<Capability<Input>, "availability">,
-  ) => ({ definition, run, resources, ...(extra ?? {}) }) as Capability;
+  ) => ({ definition, run, resources, ...extra }) as Capability;
   const nonGuestAvailability: Pick<Capability, "availability"> = {
     availability: (caller) =>
       caller.role === "guest"

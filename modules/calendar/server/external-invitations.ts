@@ -2,7 +2,8 @@ import { appointmentMeetingType } from "@open-workspace/calendar-contracts/booki
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { writeItip } from "@open-workspace/intl/icalendar";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AppointmentMeetings } from "@open-workspace/server-core/calls";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";

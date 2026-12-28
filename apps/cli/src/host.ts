@@ -13,17 +13,13 @@ import {
   lanTrustArtifact,
   lanTrustCommands,
   openLanEnrollment,
-  type EnrollmentFormat,
 } from "@open-workspace/server-core/tls/enrollment";
-import {
-  initializeLanHttps,
-  readLanAddress,
-  renewLanHttps,
-  selectTlsMode,
-  type TlsModeSelection,
-} from "@open-workspace/server-core/tls/lan";
+import type { EnrollmentFormat } from "@open-workspace/server-core/tls/enrollment";
+import { initializeLanHttps, readLanAddress, renewLanHttps, selectTlsMode } from "@open-workspace/server-core/tls/lan";
+import type { TlsModeSelection } from "@open-workspace/server-core/tls/lan";
 import { renderEnrollmentQrSvg } from "@open-workspace/server-core/tls/qr";
-import { CliError, exitCodes, type Terminal } from "./cli.ts";
+import { CliError, exitCodes } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 import { DEPLOYMENT_FILE } from "./installer.ts";
 import { chooseRecorder, installRecorderTools, recorderHome, recorderMode } from "./recorder-tools.ts";
 
@@ -176,7 +172,7 @@ function defaultDataDir(explicit: string | undefined, env: Record<string, string
 const MAX_LICENSE_ARCHIVE_BYTES = 256 * 1024;
 const MAX_LICENSE_ENTRIES = 32;
 const MAX_LICENSE_ENTRY_BYTES = 64 * 1024;
-const LICENSE_CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const LICENSE_CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 
 function isZipBytes(bytes: Uint8Array): boolean {
   return (
@@ -347,7 +343,7 @@ export async function saveDeploymentLicense(dataDir: string, input: string | Uin
 }
 
 const cleanServiceText = (value: string) => {
-  if (!value || /[\u0000-\u001f\u007f]/u.test(value))
+  if (!value || /[^\x20-\x7e\u0080-\u{10ffff}]/u.test(value))
     throw usageError("A service setting contains an empty value or control character.");
   return value;
 };

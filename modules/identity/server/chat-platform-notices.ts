@@ -1,5 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";

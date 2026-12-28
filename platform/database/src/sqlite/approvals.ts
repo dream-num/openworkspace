@@ -16,16 +16,19 @@ import {
   approvalTemplateValues,
   approvalTemplateVersionFromRow,
   approvalTemplateVersionValues,
-  type ApprovalAgentDelegationRow,
-  type ApprovalAwayDelegateRow,
-  type ApprovalChatCardRow,
-  type ApprovalCommentRow,
-  type ApprovalRequestRow,
-  type ApprovalStepRow,
-  type ApprovalTemplateRow,
-  type ApprovalTemplateVersionRow,
 } from "../schema/approvals.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  ApprovalAgentDelegationRow,
+  ApprovalAwayDelegateRow,
+  ApprovalChatCardRow,
+  ApprovalCommentRow,
+  ApprovalRequestRow,
+  ApprovalStepRow,
+  ApprovalTemplateRow,
+  ApprovalTemplateVersionRow,
+} from "../schema/approvals.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const marks = (n: number) => Array(n).fill("?").join(", ");
 

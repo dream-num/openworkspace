@@ -1,31 +1,35 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { botUserId, mention, signed, testSecret } from "@open-workspace/connector-slack/testing";
 import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import type { DelegatedPlatformMention } from "@open-workspace/core/chat-platform-grants";
 import { chatPlatformCapabilities, chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
-import {
-  platformAgentRunTask,
-  platformTaskCapabilities as taskOps,
-  type PlatformTaskView,
-} from "@open-workspace/core/chat-platform-runs";
+import { platformAgentRunTask, platformTaskCapabilities as taskOps } from "@open-workspace/core/chat-platform-runs";
+import type { PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { finished, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CHAT_PLATFORM_REPOSITORY } from "@open-workspace/identity-server/chat-platform-repository";
 import { answerThroughRuns, privateTaskCapabilities } from "@open-workspace/identity-server/chat-platform-task-page";
-import { AGENT_RUNS, type AgentRunRequest, type AgentRuns } from "@open-workspace/server-core/agent-runs";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { AGENT_RUNS } from "@open-workspace/server-core/agent-runs";
+import type { AgentRunRequest, AgentRuns } from "@open-workspace/server-core/agent-runs";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
 import { withoutProviders } from "./task-stand-in.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const botToken = "fixture-only-agent-bot-token";
 const modelKey = "fixture-only-provider-secret";

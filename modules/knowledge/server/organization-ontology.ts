@@ -3,29 +3,26 @@ import { isDeepStrictEqual } from "node:util";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeMappingCapabilities,
-  type EntityReference,
-  type EntityRelatedInput,
-  type EntitySearchInput,
-  type KnowledgeEntity,
-  type MappedKnowledgeSample,
-  type MappingPreview,
-  type OntologyDescription,
-  type OntologyGraphEdge,
-  type OntologyGraphNode,
-  type OntologyGraphSource,
-  type OntologyGraphView,
-  type OntologyMapping,
-  type OntologyMappingInput,
+import { knowledgeMappingCapabilities } from "@open-workspace/core/knowledge";
+import type {
+  EntityReference,
+  EntityRelatedInput,
+  EntitySearchInput,
+  KnowledgeEntity,
+  MappedKnowledgeSample,
+  MappingPreview,
+  OntologyDescription,
+  OntologyGraphEdge,
+  OntologyGraphNode,
+  OntologyGraphSource,
+  OntologyGraphView,
+  OntologyMapping,
+  OntologyMappingInput,
 } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
 import { TRACE_REFS_DRIVERS_EVENTS } from "@open-workspace/core/trace-propagation";
-import {
-  grantedAdminPrivilege,
-  stripAdminPrivilege,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { grantedAdminPrivilege, stripAdminPrivilege } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";

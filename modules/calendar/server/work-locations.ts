@@ -2,17 +2,12 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { plainDateSchema, type PlainDate } from "@open-workspace/core/localization";
-import { expandSeries, type EventOccurrence, type EventSeries } from "@open-workspace/intl/recurrence";
-import {
-  addDays,
-  epochMilliseconds,
-  instant,
-  isPlainDate,
-  parsePlainDate,
-  plainDate,
-  type ITimeService,
-} from "@open-workspace/intl/time";
+import { plainDateSchema } from "@open-workspace/core/localization";
+import type { PlainDate } from "@open-workspace/core/localization";
+import { expandSeries } from "@open-workspace/intl/recurrence";
+import type { EventOccurrence, EventSeries } from "@open-workspace/intl/recurrence";
+import { addDays, epochMilliseconds, instant, isPlainDate, parsePlainDate, plainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { CalendarAccess } from "./access.ts";

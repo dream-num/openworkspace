@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { kindGrant, type accountsServer, type Headers } from "./testing.ts";
+import { kindGrant } from "./testing.ts";
+import type { accountsServer, Headers } from "./testing.ts";
 
 interface SignatureAnswer {
   state: string;

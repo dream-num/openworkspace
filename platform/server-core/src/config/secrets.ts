@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { sealer, type Sealer } from "./sealer.ts";
+import { sealer } from "./sealer.ts";
+import type { Sealer } from "./sealer.ts";
 export { sealer, secretKey, type Sealer } from "./sealer.ts";
 import { token } from "../module.ts";
 import type { ConfigRepository } from "./repository.ts";

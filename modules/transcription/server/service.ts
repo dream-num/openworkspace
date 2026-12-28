@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { LiveTranscriptSource } from "@open-workspace/core/call-agent";
 import type { ProcessingState, TranscriptDriveFile, TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type {
   ArtifactPermissions,

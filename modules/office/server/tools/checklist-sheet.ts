@@ -1,8 +1,10 @@
-import { CellValueType, type ICellData } from "@univerjs/core";
+import { CellValueType } from "@univerjs/core";
+import type { ICellData } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { checklistHeaders } from "./checklist-rows.ts";
 import { listRanges, nameRange } from "./ranges.ts";
-import { MOST_ROWS, type Workbook } from "./sheets.ts";
+import { MOST_ROWS } from "./sheets.ts";
+import type { Workbook } from "./sheets.ts";
 
 const marker = "openWorkspaceFirstDayChecklist";
 const width = checklistHeaders.length;

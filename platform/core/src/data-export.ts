@@ -1,5 +1,6 @@
 import { API } from "./api.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -95,7 +96,7 @@ export interface DataExportJob {
 /** Sanitizes a single path segment for inclusion in an archive without path traversal or control characters. */
 export function sanitizeExportPathSegment(name: string, fallback = "item"): string {
   const cleaned = name
-    .replaceAll(/[\\/\u0000-\u001f\u007f<>:"|?*]/g, "_")
+    .replaceAll(/(?:[^\x20-\x7e\u0080-\uffff]|[\\/<>:"|?*])/g, "_")
     .replaceAll(/\.{2,}/g, "_")
     .trim()
     .replace(/^\.+|\.+$/g, "")

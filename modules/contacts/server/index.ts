@@ -14,15 +14,16 @@ import {
   sharedExternalContactSchema,
   sharedExternalDetailsSchema,
   version,
-  type Contact,
-  type ContactChanges,
-  type ContactExportFormat,
-  type ContactImportCsvFormat,
-  type ContactLabel,
-  type OtherContact,
-  type OtherContactSource,
-  type SharedExternalContact,
-  type SharedExternalContactChanges,
+} from "@open-workspace/contacts-contracts";
+import type {
+  Contact,
+  ContactChanges,
+  ContactExportFormat,
+  ContactImportCsvFormat,
+  OtherContact,
+  OtherContactSource,
+  SharedExternalContact,
+  SharedExternalContactChanges,
 } from "@open-workspace/contacts-contracts";
 import {
   ADDRESS_BOOK_RESOLVE_LIMIT,
@@ -32,40 +33,47 @@ import {
   addressBookKinds,
   addressBookSources,
   contactsSettingKeys,
-  type AddressBookCard,
-  type AddressBookEntry,
-  type AddressBookKind,
-  type AddressBookResolveInput,
-  type AddressBookResolveResult,
-  type AddressBookSearchInput,
-  type AddressBookSearchResult,
-  type AddressBookSource,
-  type DirectoryBrowseResult,
 } from "@open-workspace/core/address-book";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import type {
+  AddressBookCard,
+  AddressBookEntry,
+  AddressBookKind,
+  AddressBookResolveInput,
+  AddressBookResolveResult,
+  AddressBookSearchInput,
+  AddressBookSearchResult,
+  AddressBookSource,
+  DirectoryBrowseResult,
+} from "@open-workspace/core/address-book";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
-import {
-  ADDRESS_BOOK,
-  ADDRESS_BOOK_DIRECTORY,
-  type AddressBookDirectoryPort,
-  type AddressBookPort,
-  type InteractionPerson,
-  type InteractionSource,
+import { ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY } from "@open-workspace/server-core/address-book";
+import type {
+  AddressBookDirectoryPort,
+  AddressBookPort,
+  InteractionPerson,
+  InteractionSource,
 } from "@open-workspace/server-core/address-book";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { CONFIGURATION, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { CONTACTS_IMPORT_PORT } from "@open-workspace/server-core/export-import/ports";
 import { IDENTITY, LOCAL_USER } from "@open-workspace/server-core/identity";
 import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { ACCOUNT_ADDRESSES, MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { registerCardDavRoutes } from "./carddav.ts";
 import { exportMimeType, MAX_CSV_BYTES, readCsvContacts, writeGoogleCsv, writeOutlookCsv } from "./csv.ts";
@@ -83,7 +91,8 @@ import {
   searchExternalContacts,
   unique,
 } from "./model.ts";
-import { contactBook, CONTACTS_REPOSITORY, type ArchivedContact, type ContactsRepository } from "./repository.ts";
+import { contactBook, CONTACTS_REPOSITORY } from "./repository.ts";
+import type { ArchivedContact, ContactsRepository } from "./repository.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { readVCards, writeVCards } from "./vcard.ts";
 

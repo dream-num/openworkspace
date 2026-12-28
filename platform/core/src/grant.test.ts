@@ -10,8 +10,8 @@ import {
   isGrantResourceKind,
   isStoredGrantResourceKind,
   validAuthorizationDetails,
-  type AuthorizationDetail,
 } from "./grant.ts";
+import type { AuthorizationDetail } from "./grant.ts";
 
 test("the shared vocabularies recognize exact grant words and the acts already declared by modules", () => {
   for (const act of [

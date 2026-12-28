@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { readSkillFlows, type SkillFlow } from "@open-workspace/copilot-contracts";
+import { readSkillFlows } from "@open-workspace/copilot-contracts";
+import type { SkillFlow } from "@open-workspace/copilot-contracts";
 import { personInPerson } from "@open-workspace/core/agent-delegation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { CHANGED_ELSEWHERE, contentRevision, fileRef, type WorkspaceFile } from "@open-workspace/core/files";
+import { CHANGED_ELSEWHERE, fileRef } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import {
   agentSkillRoles,
@@ -19,29 +21,28 @@ import {
   skillPreview,
   skillProblem,
   skillSlug,
-  type AgentSkillRole,
-  type RoleSkillSummary,
-  type SkillProblemMessage,
-  type SkillState,
-  type SkillTemplate,
-  type SkillText,
-  type SkillView,
-  type UsedSkill,
+} from "@open-workspace/core/skills";
+import type {
+  AgentSkillRole,
+  RoleSkillSummary,
+  SkillProblemMessage,
+  SkillState,
+  SkillTemplate,
+  SkillText,
+  SkillView,
+  UsedSkill,
 } from "@open-workspace/core/skills";
 import { words } from "@open-workspace/server-core/agent-access";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
-import {
-  capabilitiesNamed,
-  skillText,
-  type ServerSkill,
-  type ServerSkills,
-} from "@open-workspace/server-core/server-skills";
+import { capabilitiesNamed, skillText } from "@open-workspace/server-core/server-skills";
+import type { ServerSkill, ServerSkills } from "@open-workspace/server-core/server-skills";
 import type {
   AppliedSkill,
   OrganizationSkillSnapshot,
@@ -835,7 +836,7 @@ export function createSkills(options: SkillsOptions) {
       const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);
       const applied: AppliedSkill[] = [];
       const refused: RefusedSkill[] = [];
-      for (const id of [...new Set(ids)]) {
+      for (const id of new Set(ids)) {
         const stored = await repository.skill(context.workspace, id);
         if (!stored) {
           refused.push({ id, reason: "There is no such skill: it was removed or unpublished." });

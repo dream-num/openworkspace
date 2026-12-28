@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { knowledgeAnswerUse } from "@open-workspace/core/knowledge";
 import { carryAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";

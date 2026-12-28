@@ -1,24 +1,29 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import type { KnowledgeSearchPage, OntologyGraphView } from "@open-workspace/core/knowledge";
-import {
-  openAiDpoToTrlPreference,
-  type LearningEmployeeNotice,
-  type LearningErasureRecord,
-  type LearningExportJob,
-  type LearningRelease,
-  type LearningReleaseSample,
-  type ModelEvaluationRecord,
-  type ModelRolloutRule,
+import { openAiDpoToTrlPreference } from "@open-workspace/core/learning";
+import type {
+  LearningEmployeeNotice,
+  LearningErasureRecord,
+  LearningExportJob,
+  LearningRelease,
+  LearningReleaseSample,
+  ModelEvaluationRecord,
+  ModelRolloutRule,
 } from "@open-workspace/core/learning";
-import { serviceAccountCapabilities as saOps, type ServiceAccountIssue } from "@open-workspace/core/service-account";
+import { serviceAccountCapabilities as saOps } from "@open-workspace/core/service-account";
+import type { ServiceAccountIssue } from "@open-workspace/core/service-account";
 import { teamDriveOperations } from "@open-workspace/core/team-drives";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { validateLearningExportPackage } from "@open-workspace/models-server/learning-export-format";
 import { readZipArchive } from "@open-workspace/server-core/data-export";
-import { accountsServer, bearer, PAGE, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, bearer, PAGE, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP54: Learning Data for Organization's Own Models + Ontology Graph View (Part D, D.1-D.6).
@@ -288,7 +293,6 @@ for (const engine of engines) {
         gary,
         sales,
         entSales,
-        eng,
         conn,
         ok,
         call,
@@ -1281,11 +1285,7 @@ for (const engine of engines) {
         bob,
       );
       await ok("drive.access.grant", { id: bobOrgWideKgFolder.id, subject: { kind: "members" }, role: "viewer" }, bob);
-      const privateKgFolder = await ok<{ id: string }>(
-        "drive.folder.create",
-        { name: "PrivateUnsharedExecutiveMemo2026" },
-        ada,
-      );
+      await ok<{ id: string }>("drive.folder.create", { name: "PrivateUnsharedExecutiveMemo2026" }, ada);
       for (const query of [
         "OrgWideKnowledgePolicyHandbook2026",
         "BobOrgWidePlaybookKnowledgeNote2026",

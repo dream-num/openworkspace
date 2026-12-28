@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { platformMentionReply, type PlatformMentionReplyDetail } from "./chat-platform-grants.ts";
+import { platformMentionReply } from "./chat-platform-grants.ts";
+import type { PlatformMentionReplyDetail } from "./chat-platform-grants.ts";
 import { chatPlatformEvents } from "./chat-platform-installations.ts";
 import { authorizationDetailType, validAuthorizationDetails } from "./grant.ts";
 

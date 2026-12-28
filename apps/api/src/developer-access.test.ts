@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  developerCapabilities,
-  organizationGrantRevoked,
-  type OrganizationGrantPage,
-} from "@open-workspace/core/developer";
+import { developerCapabilities, organizationGrantRevoked } from "@open-workspace/core/developer";
+import type { OrganizationGrantPage } from "@open-workspace/core/developer";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { accountsServer } from "./testing.ts";
 

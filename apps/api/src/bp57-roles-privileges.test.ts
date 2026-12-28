@@ -10,10 +10,8 @@ import {
   DEPARTMENT_ADMIN_ROLE_ID,
   prebuiltAdminRoleIds,
   SUPER_ADMIN_ROLE_ID,
-  type AdminPrivilegeDefinition,
-  type AdminRole,
-  type AdminRoleAssignment,
 } from "@open-workspace/core/admin-roles";
+import type { AdminPrivilegeDefinition, AdminRole, AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import { toolName } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Department } from "@open-workspace/core/departments";
@@ -35,7 +33,8 @@ import {
   stripAdminPrivilege,
   withAdminPrivilege,
 } from "@open-workspace/server-core/admin-roles";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP57 Steps A & B — Privilege catalog, 8 prebuilt & custom admin roles, scoped assignments,

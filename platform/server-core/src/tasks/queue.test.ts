@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { test } from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { TaskView } from "@open-workspace/core/task";
 import { Unrecorded } from "../audit.ts";
 import { memoryTasks } from "./memory.ts";
-import { backoff, createTasks, RetryLater, type QueueDefinition, type TaskKind } from "./queue.ts";
+import { backoff, createTasks, RetryLater } from "./queue.ts";
+import type { QueueDefinition, TaskKind } from "./queue.ts";
 
 /* The queues' rules (W14): order, shares, limits, retries, waiting for a service, cancelling, restarts. */
 

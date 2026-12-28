@@ -1,5 +1,6 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { createSocket, type Socket } from "node:dgram";
+import { createSocket } from "node:dgram";
+import type { Socket } from "node:dgram";
 import { isIP } from "node:net";
 import {
   CALL_VOICE_RPC,
@@ -11,22 +12,20 @@ import {
   streamOpening,
   voiceFormats,
   VOICE_PCM,
-  type CallVoiceErrorCode,
-  type CallVoiceNode,
-  type CallVoiceRpc,
-  type CallVoiceRpcMethod,
-  type CallVoiceSession,
-  type CallVoiceTrack,
-  type VoiceFormat,
-  type VoiceFrame,
-  type VoiceStreamMessage,
 } from "@open-workspace/core/call-voice-service";
-import {
-  loopbackAddress,
-  mediaSrtpSuites,
-  type MediaExitTarget,
-  type MediaSrtpParameters,
-} from "@open-workspace/core/media-service";
+import type {
+  CallVoiceErrorCode,
+  CallVoiceNode,
+  CallVoiceRpc,
+  CallVoiceRpcMethod,
+  CallVoiceSession,
+  CallVoiceTrack,
+  VoiceFormat,
+  VoiceFrame,
+  VoiceStreamMessage,
+} from "@open-workspace/core/call-voice-service";
+import { loopbackAddress, mediaSrtpSuites } from "@open-workspace/core/media-service";
+import type { MediaExitTarget, MediaSrtpParameters } from "@open-workspace/core/media-service";
 import type { VoiceCodec, VoiceDecoder, VoiceEncoder } from "./codec.ts";
 import { reorderBuffer } from "./jitter.ts";
 import {
@@ -38,10 +37,12 @@ import {
   readRtp,
   sequenceExtender,
   writeRtp,
-  type RtpPacket,
 } from "./rtp.ts";
-import { SrtpKeyError, srtpContext, type SrtpContext } from "./srtp.ts";
-import { closeCodes, type StreamHandlers, type StreamSocket } from "./websocket.ts";
+import type { RtpPacket } from "./rtp.ts";
+import { SrtpKeyError, srtpContext } from "./srtp.ts";
+import type { SrtpContext } from "./srtp.ts";
+import { closeCodes } from "./websocket.ts";
+import type { StreamHandlers, StreamSocket } from "./websocket.ts";
 
 /*
  * The call voice service's sessions (MA2; docs/design/agent-host.md, sections 2 to 4, and the protocol in
@@ -566,8 +567,8 @@ export function createCallVoice(options: CallVoiceOptions) {
   let timer: NodeJS.Timeout | undefined;
   function tick() {
     const at = now();
-    for (const session of [...sessions.values()]) {
-      for (const track of [...session.tracks.values()]) {
+    for (const session of Array.from(sessions.values())) {
+      for (const track of Array.from(session.tracks.values())) {
         if (!live(track)) continue;
         try {
           for (const ordered of track.buffer.due(at)) hear(session, track, ordered);
@@ -1026,7 +1027,7 @@ export function createCallVoice(options: CallVoiceOptions) {
     tick,
     async close() {
       closed = true;
-      for (const session of [...sessions.values()]) closeSession(session, "shutdown");
+      for (const session of Array.from(sessions.values())) closeSession(session, "shutdown");
       clearInterval(timer);
     },
   };

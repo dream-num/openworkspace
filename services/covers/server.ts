@@ -1,13 +1,9 @@
-import {
-  COVER_CROP,
-  coverServiceRoutes,
-  coverUnits,
-  printableUnits,
-  type FormCoverContent,
-} from "@open-workspace/core/api";
+import { COVER_CROP, coverServiceRoutes, coverUnits, printableUnits } from "@open-workspace/core/api";
+import type { FormCoverContent } from "@open-workspace/core/api";
 import fastify from "fastify";
 import { drawFormCover, formCoverSchema } from "./form.ts";
-import { servePictures, type PictureOptions } from "./pictures.ts";
+import { servePictures } from "./pictures.ts";
+import type { PictureOptions } from "./pictures.ts";
 import { createCoverRenderer, isContentError } from "./renderer.ts";
 
 /** Parses an HTTP Accept header to decide whether WebP is preferred over PNG (respecting q=0). */

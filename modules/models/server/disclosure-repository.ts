@@ -1,12 +1,11 @@
-import {
-  defaultDisclosurePolicy,
-  normalizeStyles,
-  type AiContentKind,
-  type AiDisclosurePolicy,
-  type AiDisclosureRecord,
-  type AiDisclosureUserPreferences,
-  type AiSourceOrigin,
-  type AiTextMark,
+import { defaultDisclosurePolicy, normalizeStyles } from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosurePolicy,
+  AiDisclosureRecord,
+  AiDisclosureUserPreferences,
+  AiSourceOrigin,
+  AiTextMark,
 } from "@open-workspace/core/ai-disclosure";
 import { token } from "@open-workspace/server-core/module";
 

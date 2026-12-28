@@ -1,9 +1,5 @@
-import {
-  DANGEROUS_EXTENSIONS,
-  EICAR_TEST_SIGNATURE,
-  GTUBE_SPAM_SIGNATURE,
-  type MailSpamAction,
-} from "@open-workspace/mail-contracts";
+import { DANGEROUS_EXTENSIONS, EICAR_TEST_SIGNATURE, GTUBE_SPAM_SIGNATURE } from "@open-workspace/mail-contracts";
+import type { MailSpamAction } from "@open-workspace/mail-contracts";
 import type { MailBlockedSenderRecord, MailOrgRuleRecord } from "./repository.ts";
 
 /*
@@ -27,7 +23,7 @@ function dangerousFilename(rawName: string): boolean {
   const beforeNul = rawName.split("\u0000")[0] ?? "";
   for (const part of [rawName, beforeNul]) {
     const cleaned = part
-      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .replace(/[^\x20-\x7e\u0080-\uffff]/g, "")
       .trim()
       .replace(/[. ]+$/g, "")
       .toLowerCase();

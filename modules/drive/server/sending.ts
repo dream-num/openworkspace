@@ -12,21 +12,25 @@ import {
   SENDING_APP,
   SENDING_PLACE,
   SENDING_PLACE_NAME_MAX,
-  type FileAccessCheck,
-  type FileRecipientWithout,
-  type FileSentRecord,
-  type SendingRole,
-  type SentPlace,
-  type UploadFolder,
-  type UploadPlace,
 } from "@open-workspace/core/file-sending";
-import { fileRef, type WorkspaceFile } from "@open-workspace/core/files";
+import type {
+  FileAccessCheck,
+  FileRecipientWithout,
+  FileSentRecord,
+  SendingRole,
+  SentPlace,
+  UploadFolder,
+  UploadPlace,
+} from "@open-workspace/core/file-sending";
+import { fileRef } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { AddressBookDirectoryPort } from "@open-workspace/server-core/address-book";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
@@ -68,7 +72,7 @@ const invalid = (message: string) => new WorkspaceError("invalid_input", message
 /** A place's name as a folder's or a record's: one line, at most `SENDING_PLACE_NAME_MAX` characters. */
 const named = (name: string | undefined, fallback: string) => {
   const line = (name ?? "")
-    .replace(/[\u0000-\u001f\u007f/\\]+/g, " ")
+    .replace(/(?:[^\x20-\x7e\u0080-\uffff]|[/\\])+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   return [...(line || fallback)].slice(0, SENDING_PLACE_NAME_MAX).join("");
@@ -404,7 +408,7 @@ export function sendingCapabilities(options: {
           ? await memberships.roles(context.workspace, users).catch(() => new Map())
           : new Map();
         const out: FileAccessCheck["files"] = [];
-        for (const id of [...new Set(files)]) {
+        for (const id of new Set(files)) {
           const view = await access.view(caller, id, true);
           if (!view) throw unknown(id);
           const grantable = await grantableOn(access, caller, id, view.role);

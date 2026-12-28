@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
 import type { ApprovalRequestDetail, ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";

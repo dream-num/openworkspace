@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
-import { withAppointment, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import { memoryChat } from "./memory.ts";
 import { spacePlaceMemoryPolicy } from "./place-memory.ts";
 

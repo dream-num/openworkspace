@@ -1,4 +1,5 @@
-import { CAPABILITY_ID, type JsonSchema } from "./capability.ts";
+import { CAPABILITY_ID } from "./capability.ts";
+import type { JsonSchema } from "./capability.ts";
 import type { ExecutionContext } from "./context.ts";
 
 /*

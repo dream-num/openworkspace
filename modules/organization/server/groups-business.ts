@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type { AuditGroupChangeOperation } from "@open-workspace/core/audit-families";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   collaborationGroup,
   groupSubscriptions,
-  type GroupPreference,
-  type GroupSubscription,
   defaultGroupSettings,
   groupArchiveVisibilities,
   groupBusinessEvents,
@@ -23,30 +23,30 @@ import {
   groupRoles,
   groupTopicStatuses,
   normalizeGroupSlug,
-  type ExpandedGroupMember,
-  type GroupDetail,
-  type GroupJoinPolicy,
-  type GroupJoinRequest,
-  type GroupJoinRequestState,
-  type GroupMemberCreationPolicy,
-  type GroupModerationPolicy,
-  type GroupModerationState,
-  type GroupPost,
-  type GroupPostPolicy,
-  type GroupRole,
-  type GroupSettings,
-  type GroupSettingsValues,
-  type GroupTopic,
-  type GroupTopicStatus,
-  type TargetAudience,
-  type TargetAudienceDepartmentTarget,
+} from "@open-workspace/core/groups";
+import type {
+  GroupPreference,
+  GroupSubscription,
+  ExpandedGroupMember,
+  GroupDetail,
+  GroupJoinRequestState,
+  GroupMemberCreationPolicy,
+  GroupModerationState,
+  GroupPostPolicy,
+  GroupRole,
+  GroupSettings,
+  GroupSettingsValues,
+  GroupTopicStatus,
+  TargetAudience,
+  TargetAudienceDepartmentTarget,
 } from "@open-workspace/core/groups";
 import type { Group } from "@open-workspace/core/organization";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { decodePngRgba } from "@open-workspace/server-core/ai-disclosure";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import {
@@ -1238,7 +1238,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
           workspace: context.workspace,
           groupId: id,
           ...defaultGroupSettings,
-          ...(input.settings ?? {}),
+          ...input.settings,
           updatedAt: now,
           updatedBy: context.actor.id,
         };

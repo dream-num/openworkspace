@@ -7,7 +7,8 @@ import type { GuestLink, GuestLinkMode, GuestLinkPolicy } from "@open-workspace/
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { workspaceLink } from "@open-workspace/server-core/address";
-import { meetingGuestPrefix, type Calls } from "@open-workspace/server-core/calls";
+import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { sealer, secretKey } from "@open-workspace/server-core/config/secrets";
 import type { LocalizationService } from "@open-workspace/server-core/localization";

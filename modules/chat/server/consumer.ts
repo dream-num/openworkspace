@@ -4,7 +4,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import { resolveFileMeta } from "./classification.ts";
 import { project, rolesBefore, systemContext } from "./projection.ts";
 import type { ChatProvider } from "./provider.ts";
-import { scopedWrite, type ChatRepository } from "./repository.ts";
+import { scopedWrite } from "./repository.ts";
+import type { ChatRepository } from "./repository.ts";
 
 /*
  * The provider's events, read for the workspace (DESIGN, "the event stream"; CAT-05). For each organization with

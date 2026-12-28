@@ -8,10 +8,8 @@ import {
   tableEvents,
   tableStarterOf,
   tableSteps,
-  type TableCondition,
-  type TableRecord,
-  type TableTarget,
 } from "@open-workspace/automation-contracts/tables";
+import type { TableCondition, TableRecord, TableTarget } from "@open-workspace/automation-contracts/tables";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";

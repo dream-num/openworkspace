@@ -3,16 +3,14 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  confirmedSpeechType,
-  knowledgeEmbeddingUse,
-  speakerRelation,
-  type BitemporalFact,
-  type KnowledgeConflict,
-  type KnowledgePassage,
-  type KnowledgeSearchInput,
-  type KnowledgeSearchPage,
-  type MissingHistoricalVersion,
+import { confirmedSpeechType, knowledgeEmbeddingUse, speakerRelation } from "@open-workspace/core/knowledge";
+import type {
+  BitemporalFact,
+  KnowledgeConflict,
+  KnowledgePassage,
+  KnowledgeSearchInput,
+  KnowledgeSearchPage,
+  MissingHistoricalVersion,
 } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "@open-workspace/server-core/authorization";
@@ -20,15 +18,12 @@ import type { IndexedSource, SharedFileAccess } from "@open-workspace/server-cor
 import { needsProductGrant, productIndexWords } from "@open-workspace/server-core/knowledge-query";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import {
-  MISSING_HISTORICAL_VERSION_REASON,
-  readableSourceRevisions,
-  resolveBitemporalWindow,
-  type BitemporalWindow,
-} from "./bitemporal.ts";
+import { MISSING_HISTORICAL_VERSION_REASON, readableSourceRevisions, resolveBitemporalWindow } from "./bitemporal.ts";
+import type { BitemporalWindow } from "./bitemporal.ts";
 import { passageVectors } from "./embeddings.ts";
 import { entityOf, relationId } from "./ontology.ts";
-import { hybrid, placeKey, type searchRankers } from "./ranker.ts";
+import { hybrid, placeKey } from "./ranker.ts";
+import type { searchRankers } from "./ranker.ts";
 import type { CandidateCursor, GraphFact, IndexCandidate, IndexedPassage, KnowledgeRepository } from "./repository.ts";
 
 /** The most index batches a shared answer reads before it answers with what passed. */

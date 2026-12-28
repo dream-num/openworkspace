@@ -1,5 +1,6 @@
 import { personInPerson } from "@open-workspace/core/agent-delegation";
-import { callAgentCapabilities, type Caption } from "@open-workspace/core/call-agent";
+import { callAgentCapabilities } from "@open-workspace/core/call-agent";
+import type { Caption } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

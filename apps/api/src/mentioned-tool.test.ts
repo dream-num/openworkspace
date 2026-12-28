@@ -1,26 +1,27 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { automationModule } from "@open-workspace/automation-server";
 import { sendOutside } from "@open-workspace/automation-server/testing";
 import { routes } from "@open-workspace/core/api";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
 import type { MentionTaskView } from "@open-workspace/core/mention-task";
 import { finished } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import {
-  AGENT_RUNS,
-  type AgentRuns,
-  type AgentRunRequest,
-  type AgentRunUpdate,
-} from "@open-workspace/server-core/agent-runs";
+import { AGENT_RUNS } from "@open-workspace/server-core/agent-runs";
+import type { AgentRuns, AgentRunRequest, AgentRunUpdate } from "@open-workspace/server-core/agent-runs";
 import { contextFor } from "@open-workspace/server-core/capabilities";
-import { MENTION_TASKS, type MentionTasks } from "@open-workspace/server-core/mention-tasks";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
+import type { MentionTasks } from "@open-workspace/server-core/mention-tasks";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 async function until<T>(read: () => Promise<T | undefined>, description: string): Promise<T> {
   const end = Date.now() + 20_000;

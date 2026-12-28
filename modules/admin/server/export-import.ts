@@ -12,14 +12,16 @@ import {
   EXPORT_IMPORT_RESOURCE,
   exportImportCapabilities,
   exportImportEvents,
-  type ExportImportFileInput,
-  type ExportImportItem,
-  type ExportImportJob,
-  type ExportImportSource,
-  type ExportImportStatus,
+} from "@open-workspace/core/export-import";
+import type {
+  ExportImportFileInput,
+  ExportImportJob,
+  ExportImportSource,
+  ExportImportStatus,
 } from "@open-workspace/core/export-import";
 import { administers } from "@open-workspace/core/organization";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { createZipArchive } from "@open-workspace/server-core/data-export";
 import type { Events } from "@open-workspace/server-core/events";
@@ -27,8 +29,8 @@ import {
   classifyImportBundle,
   defaultDestinationFolderName,
   extensionOf,
-  type BundleEntry,
 } from "@open-workspace/server-core/export-import/classify";
+import type { BundleEntry } from "@open-workspace/server-core/export-import/classify";
 import { parseCsvRows } from "@open-workspace/server-core/export-import/contacts-table";
 import type {
   CalendarImportPort,

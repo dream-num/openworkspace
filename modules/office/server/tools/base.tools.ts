@@ -11,10 +11,8 @@ import {
   readTable,
   reshapeBase,
   writeRecords,
-  type Base,
-  type BaseChange,
-  type RecordInput,
 } from "./bases.ts";
+import type { Base, BaseChange, RecordInput } from "./bases.ts";
 import { command, forFiles, id, kinds, present, query } from "./define.ts";
 import { findLockedTargetRecords, readLockedRecords } from "./forms-port.ts";
 import type { ToolKit } from "./kit.ts";

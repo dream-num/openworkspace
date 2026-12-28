@@ -1,7 +1,8 @@
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { DeliveryView, SubscriptionView } from "@open-workspace/core/subscription";
 import type { TaskView } from "@open-workspace/core/task";
-import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import { expandAdmin, openAdminPage } from "./support/admin";
 import { preferences, resetPreferences, setLanguage } from "./support/localization";
 import { startReceiver } from "./support/receiver";

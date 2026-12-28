@@ -3,8 +3,10 @@ import { mkdtempSync } from "node:fs";
 import { cpus, tmpdir, totalmem } from "node:os";
 import { join } from "node:path";
 import { monitorEventLoopDelay } from "node:perf_hooks";
-import { fileRef, type WorkspaceFile } from "@open-workspace/core/files";
-import { openWorkspaceDatabase, type WorkspaceDatabase } from "@open-workspace/database/open";
+import { fileRef } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { openWorkspaceDatabase } from "@open-workspace/database/open";
+import type { WorkspaceDatabase } from "@open-workspace/database/open";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
@@ -980,7 +982,6 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
       },
     });
 
-    let origin = baseOrigin;
     let request: RequestFn;
     if (options.inProcess) {
       const host = new URL(baseOrigin).host;
@@ -995,7 +996,6 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
       };
     } else {
       const address = await server.app.listen({ host: "127.0.0.1", port: 0 });
-      origin = address;
       // Align expected Origin checks with the ephemeral loopback address via Host header matching WORKSPACE_URL.
       const configuredHost = new URL(baseOrigin).host;
       request = async (method, path, headers, payload) => {

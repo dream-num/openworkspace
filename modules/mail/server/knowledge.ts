@@ -2,13 +2,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { decodeCursor, encodeCursor } from "@open-workspace/intl/paging";
-import {
-  buildMailPartAnchor,
-  extractMailMessageParagraphs,
-  type Mailbox,
-  type MailMessage,
-  type MailPage,
-} from "@open-workspace/mail-contracts";
+import { buildMailPartAnchor, extractMailMessageParagraphs } from "@open-workspace/mail-contracts";
+import type { Mailbox, MailMessage, MailPage } from "@open-workspace/mail-contracts";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type {
   LinkedSourceAllowed,
@@ -22,8 +17,8 @@ import {
   productPassages,
   productRead,
   searchCursor,
-  type ProductPassageField,
 } from "@open-workspace/server-core/knowledge-query";
+import type { ProductPassageField } from "@open-workspace/server-core/knowledge-query";
 import type { AccountAddresses, Memberships } from "@open-workspace/server-core/memberships";
 import { mailMessageRevision } from "./anchors.ts";
 import type { SearchMessage } from "./providers/backend.ts";

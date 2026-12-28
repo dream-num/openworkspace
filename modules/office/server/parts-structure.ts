@@ -1,5 +1,6 @@
 import type { IWorkbookData } from "@univerjs/core";
-import { paramsOf, type CarriedMutation } from "./parts.ts";
+import { paramsOf } from "./parts.ts";
+import type { CarriedMutation } from "./parts.ts";
 
 /*
  * Where the cells of a workbook go when a change puts in, takes out or moves rows and columns (PP1, decision 0095).

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { createTimeService, fixedClock } from "@open-workspace/automation-server/flows";
 import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
@@ -16,11 +17,13 @@ import { teamDriveOperations } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const start = "2026-10-30T09:00";
 const first = "2026-10-30T13:00:00Z",

@@ -1,10 +1,12 @@
-import { minutesDocumentCommand, type RecordingView } from "@open-workspace/core/call-artifacts";
+import { minutesDocumentCommand } from "@open-workspace/core/call-artifacts";
+import type { RecordingView } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
 import type { MeetingTranscriptSource } from "@open-workspace/server-core/call-permissions";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { queuedRevision } from "./service.ts";

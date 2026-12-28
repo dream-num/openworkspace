@@ -1,15 +1,11 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type HintChannel } from "@open-workspace/core/errors";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { HintChannel } from "@open-workspace/core/errors";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import {
-  mayAdminister,
-  skillText,
-  type ServerSkill,
-  type ServerSkills,
-  type SkillReader,
-} from "@open-workspace/server-core/server-skills";
+import { mayAdminister, skillText } from "@open-workspace/server-core/server-skills";
+import type { ServerSkill, ServerSkills, SkillReader } from "@open-workspace/server-core/server-skills";
 
 /*
  * The way to work with the workspace, given to agents by the server itself and versioned with it (AGF-018, decision

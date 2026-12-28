@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*

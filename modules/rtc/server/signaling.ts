@@ -11,12 +11,14 @@ import {
   signalingPayloadSchemas,
   signalingProtocols,
   signalingVersionOf,
-  type SignalingChange,
-  type SignalingError,
-  type SignalingMethod,
-  type SignalingPayloads,
-  type SignalingRequest,
-  type SignalingServerMessage,
+} from "@open-workspace/core/call-signaling";
+import type {
+  SignalingChange,
+  SignalingError,
+  SignalingMethod,
+  SignalingPayloads,
+  SignalingRequest,
+  SignalingServerMessage,
 } from "@open-workspace/core/call-signaling";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
@@ -28,11 +30,14 @@ import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
 import { contextFor } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-workspace/server-core/websocket";
-import { Ajv, type ValidateFunction } from "ajv";
+import { acceptWebSocket, closeCodes } from "@open-workspace/server-core/websocket";
+import type { WebSocketConnection } from "@open-workspace/server-core/websocket";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
 import type { Captions } from "./captions.ts";
 import { verifyGrant } from "./grant.ts";
-import { SignalingFailure, type CallMedia, type CallMediaState, type MediaSession } from "./media.ts";
+import { SignalingFailure } from "./media.ts";
+import type { CallMedia, CallMediaState, MediaSession } from "./media.ts";
 import type { CaptionPreferenceRecord } from "./repository.ts";
 
 /*
@@ -219,7 +224,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
           ...(agent.blocked !== undefined && { blocked: agent.blocked }),
         });
       }
-      for (const delegation of [...session.agents.keys()])
+      for (const delegation of Array.from(session.agents.keys()))
         if (!state.agents.some((agent) => agent.delegation === delegation)) session.agents.delete(delegation);
       if (session.listening !== listeningKey) {
         session.listening = listeningKey;

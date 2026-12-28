@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { AudiencePrincipal } from "@open-workspace/core/audience";
@@ -10,11 +11,14 @@ import type { KnowledgeAnswer, KnowledgeSearchPage } from "@open-workspace/core/
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { AUDIENCES, readableNow } from "@open-workspace/server-core/audiences";
-import { AUDIENCE_ANSWERS, type AudienceChecked } from "@open-workspace/server-core/knowledge";
+import { AUDIENCE_ANSWERS } from "@open-workspace/server-core/knowledge";
+import type { AudienceChecked } from "@open-workspace/server-core/knowledge";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Knowledge's answers where others hear or read them (AX2; AGH-010 to AGH-012; HAT-05, HAT-06), on both databases,

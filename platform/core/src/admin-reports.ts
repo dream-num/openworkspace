@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -246,7 +247,7 @@ export interface AlertEvaluationResult {
  */
 export function escapeCsvCell(value: string | number | undefined): string {
   let text = value === undefined ? "" : String(value);
-  if (/^[\s\u0000-\u001f]*[=+\-@\t\r]|^[\t\r\n]/.test(text)) text = `'${text}`;
+  if (/^(?:[^\x20-\uffff]|[\s])*[=+\-@\t\r]|^[\t\r\n]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

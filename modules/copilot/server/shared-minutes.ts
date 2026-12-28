@@ -2,14 +2,18 @@ import { createHash } from "node:crypto";
 import type { MeetingSummary, Transcript } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import { subjectOf, type LocalizationResolver } from "@open-workspace/server-core/localization";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { subjectOf } from "@open-workspace/server-core/localization";
+import type { LocalizationResolver } from "@open-workspace/server-core/localization";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { effectiveWorkingHours, nextWorking } from "./hours.ts";
 import type { CopilotRepository } from "./repository.ts";
-import { QUEUE, type Work } from "./work.ts";
+import { QUEUE } from "./work.ts";
+import type { Work } from "./work.ts";
 
 const job = "copilot.meeting.sharedMinutes";
 

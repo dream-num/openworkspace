@@ -1,19 +1,19 @@
 import { createHash, randomUUID } from "node:crypto";
 import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
-import {
-  AFTER_MEETING_DEFAULTS,
-  callAfterMeetingCapabilities,
-  type ActionFollowupView,
-  type MeetingMinutesPostPreview,
-  type MeetingMinutesPostView,
-  type MinutesShareRole,
+import { AFTER_MEETING_DEFAULTS, callAfterMeetingCapabilities } from "@open-workspace/core/call-after-meeting";
+import type {
+  ActionFollowupView,
+  MeetingMinutesPostPreview,
+  MeetingMinutesPostView,
+  MinutesShareRole,
 } from "@open-workspace/core/call-after-meeting";
 import { minutesDocumentCommand } from "@open-workspace/core/call-artifacts";
 import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { createTimeService, epochMilliseconds, isPlainDate, type ITimeService } from "@open-workspace/intl/time";
+import { createTimeService, epochMilliseconds, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
@@ -23,7 +23,8 @@ import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { MeetingConversationPosts } from "@open-workspace/server-core/chat-posts";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -31,7 +32,8 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { ActionFollowupRecord, MeetingRecord, MeetRepository, MinutesPostRecord } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * After the meeting (MA9; requirements-agent-host, AGH-180 to AGH-183, section 8, section 10 items 9 & 10;

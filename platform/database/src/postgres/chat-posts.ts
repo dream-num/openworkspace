@@ -17,16 +17,8 @@ import {
   writeMessages,
   writePlainReads,
 } from "../schema/chat.ts";
-import {
-  commitOutcome,
-  keyOf,
-  repositoryOf,
-  scopedBatch,
-  scopedProjection,
-  type PostgresDatabase,
-  type ProjectionTimings,
-  type Queryable,
-} from "./database.ts";
+import { commitOutcome, keyOf, repositoryOf, scopedBatch, scopedProjection } from "./database.ts";
+import type { PostgresDatabase, ProjectionTimings, Queryable } from "./database.ts";
 import { outboxInsert, projectionTicket } from "./work.ts";
 
 const postTimings = channel("open-workspace.chat.post-batch");

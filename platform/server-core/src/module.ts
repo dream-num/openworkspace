@@ -7,7 +7,8 @@ import type { Principal, Scope } from "@open-workspace/core/api";
 import type { AttentionKindDeclaration } from "@open-workspace/core/attention";
 import type { ServiceDisplay } from "@open-workspace/core/configuration";
 import type { WidgetDeclaration } from "@open-workspace/core/desk";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { KnowledgeDeclaration } from "@open-workspace/core/ontology";
@@ -20,7 +21,8 @@ import type { ServerConfigDefinition } from "./config/values.ts";
 import type { Identity } from "./identity.ts";
 import type { LocalizationResolver } from "./localization.ts";
 import type { ModelFeatureDeclaration, ModelUseDeclaration } from "./models.ts";
-import { principalSetup, type WithSetup } from "./setup-session.ts";
+import { principalSetup } from "./setup-session.ts";
+import type { WithSetup } from "./setup-session.ts";
 
 /*
  * The server is put together from modules: document conversion is one, file covers another, and a meeting

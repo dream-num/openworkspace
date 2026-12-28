@@ -14,30 +14,30 @@ import {
   OUTCOMES_STAGES_EVENTS,
   processStageTimingSchema,
   STAGE_TIME_CLASSES,
-  type DepartmentStageSummary,
-  type FailureAttributionOwner,
-  type FailureClass,
-  type FailureClassBreakdown,
-  type ProcessStageSummary,
-  type ProcessStageTimingRecord,
-  type StageClassBreakdown,
-  type StageTimeClass,
+} from "@open-workspace/core/outcomes-stages";
+import type {
+  DepartmentStageSummary,
+  FailureAttributionOwner,
+  FailureClass,
+  FailureClassBreakdown,
+  ProcessStageSummary,
+  ProcessStageTimingRecord,
+  StageClassBreakdown,
+  StageTimeClass,
 } from "@open-workspace/core/outcomes-stages";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AiopsSignalIngestionPort } from "@open-workspace/server-core/aiops";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  memoryCrossSystemOutcomes,
-  type CrossSystemOutcomesRepository,
-} from "@open-workspace/server-core/outcomes-stages";
+import { memoryCrossSystemOutcomes } from "@open-workspace/server-core/outcomes-stages";
+import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
 import {
   applyComplementarySuppression,
   getMinimumGroupSize,
   smallGroupMessage,
-  type MinimumGroupSizeService,
 } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { AutomationRepository } from "./repository.ts";
 
@@ -562,7 +562,7 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
     }
 
     const metadata: Record<string, unknown> = {
-      ...(input.metadata ?? {}),
+      ...input.metadata,
       ...(input.processId ? { processId: input.processId } : {}),
       ...(input.departmentId ? { departmentId: input.departmentId } : {}),
       ...(input.errorMessage ? { errorMessage: input.errorMessage } : {}),

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
@@ -15,10 +16,13 @@ import type {
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PASSAGE_SOURCES, type IndexedSource } from "@open-workspace/server-core/knowledge";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
+import type { IndexedSource } from "@open-workspace/server-core/knowledge";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The knowledge graph (KG2; docs/requirements-knowledge.md), on both databases, over HTTP and MCP, with the worker in

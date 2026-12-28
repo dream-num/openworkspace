@@ -3,26 +3,25 @@ import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { REQUEST_INPUT_MAX } from "@open-workspace/core/request";
-import { addDays, epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { addDays, epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { PendingChangesPort } from "@open-workspace/server-core/pending-changes";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { personalAgentSession, requirePrivateChat } from "./conversation.ts";
 import { effectiveWorkingHours, isWorking, localParts, nextWorking } from "./hours.ts";
-import {
-  currentFollowup,
-  currentMail,
-  extractFollowup,
-  latestMailText,
-  mailCandidates,
-  type MailSource,
-} from "./mail-followups.ts";
+import { currentFollowup, currentMail, extractFollowup, latestMailText, mailCandidates } from "./mail-followups.ts";
+import type { MailSource } from "./mail-followups.ts";
 import type { CopilotRepository } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
-import { weeklyReport, type ReportPeriod } from "./weekly-report.ts";
-import { QUEUE, type Work } from "./work.ts";
+import { weeklyReport } from "./weekly-report.ts";
+import type { ReportPeriod } from "./weekly-report.ts";
+import { QUEUE } from "./work.ts";
+import type { Work } from "./work.ts";
 
 const job = "copilot.routine.prepare";
 const digest = (parts: unknown[]) => createHash("sha256").update(JSON.stringify(parts)).digest("hex");

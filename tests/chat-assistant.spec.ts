@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import { createZipArchive } from "../platform/server-core/src/data-export.ts";
 import { turnOnWithDefaults } from "./support/features";

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign, type JsonWebKey } from "node:crypto";
+import { generateKeyPairSync, sign } from "node:crypto";
+import type { JsonWebKey } from "node:crypto";
 import { test } from "node:test";
 import { checkProofClaims, ProofError, readSignedJwt, thumbprint } from "./browsers.ts";
 

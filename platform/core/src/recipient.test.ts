@@ -14,10 +14,8 @@ import {
   targetAbilities,
   targetName,
   webhookAbilities,
-  type ChatTarget,
-  type ForwardingRule,
-  type Recipient,
 } from "./recipient.ts";
+import type { ChatTarget, ForwardingRule, Recipient } from "./recipient.ts";
 
 const ajv = new Ajv();
 const slack: ChatTarget = {

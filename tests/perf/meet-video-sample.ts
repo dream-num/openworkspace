@@ -1,4 +1,5 @@
-import { feedbackInterval, type Feedback } from "../../modules/meet/client/call/camera-feedback.ts";
+import { feedbackInterval } from "../../modules/meet/client/call/camera-feedback.ts";
+import type { Feedback } from "../../modules/meet/client/call/camera-feedback.ts";
 
 export { feedbackInterval };
 

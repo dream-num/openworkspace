@@ -3,9 +3,12 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { RTC_PERMISSIONS, type RtcPermissions } from "@open-workspace/server-core/call-permissions";
-import { CALLS, type Calls } from "@open-workspace/server-core/calls";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { RTC_PERMISSIONS } from "@open-workspace/server-core/call-permissions";
+import type { RtcPermissions } from "@open-workspace/server-core/call-permissions";
+import { CALLS } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
 import { accountsServer } from "./testing.ts";
 

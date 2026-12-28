@@ -1,12 +1,13 @@
 import type { ConfigScope } from "@open-workspace/core/configuration";
-import {
-  placePairs,
-  type ConfigRepository,
-  type StoredExceptionOrder,
-  type StoredSetting,
+import { placePairs } from "@open-workspace/server-core/config/repository";
+import type {
+  ConfigRepository,
+  StoredExceptionOrder,
+  StoredSetting,
 } from "@open-workspace/server-core/config/repository";
 import type { ExceptionOrderRow, SettingRow } from "../schema/config.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const setting = (row: SettingRow): StoredSetting => ({
   scope: row.scope as ConfigScope,

@@ -1,6 +1,7 @@
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { CalendarOffset } from "./calendar.ts";
-import { flowDocumentSchema, type FlowDocument, type FlowFinding } from "./index.ts";
+import { flowDocumentSchema } from "./index.ts";
+import type { FlowDocument, FlowFinding } from "./index.ts";
 import { AGENT_STEP } from "./judgment.ts";
 import type { SheetWatch } from "./sheet-ranges.ts";
 

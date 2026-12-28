@@ -1,7 +1,8 @@
 import { execSync, spawn } from "node:child_process";
 import { accessSync, constants, cpSync, existsSync, mkdirSync, symlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { PAGE, visit } from "./accounts";
 
 /** Install the checked-out, private package into an isolated profile without fetching or publishing packages. */

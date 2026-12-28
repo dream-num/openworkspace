@@ -1,5 +1,6 @@
 import { chatPlatformEvents, ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
-import { FLOW_PERSONAL_EVENT_METADATA, type FlowDocument } from "./index.ts";
+import { FLOW_PERSONAL_EVENT_METADATA } from "./index.ts";
+import type { FlowDocument } from "./index.ts";
 
 /** Conversation and sender are ordinary CloudEvents data filters. Text and mentions require an authorized message read. */
 export const chatMessageCreated = "chat.message.created";

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { PROTECTED_REASON, type BrowserApproval } from "@open-workspace/core/protection";
+import { PROTECTED_REASON } from "@open-workspace/core/protection";
+import type { BrowserApproval } from "@open-workspace/core/protection";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
 import type { Placement } from "@open-workspace/server-core/authorization";
 import type { BrowserKeys, BrowserStanding } from "@open-workspace/server-core/browsers";

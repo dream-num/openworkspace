@@ -1,11 +1,14 @@
 import { BaseError, openBase, populateBase, previewOf as basePreview, reshapeBase, type InitialBase } from "./bases.ts";
 import { formatBriefDocument, formatBriefSheet, formatBriefSlides } from "./brief.ts";
 import { initializeChecklist } from "./checklist-sheet.ts";
-import { kinds, type OfficeKind } from "./define.ts";
+import { kinds } from "./define.ts";
+import type { OfficeKind } from "./define.ts";
 import { documentFromMarkdown, previewOf as docPreview } from "./docs.ts";
-import { withUniver, type HeadlessLicense } from "./headless.ts";
+import { withUniver } from "./headless.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
-import { addSlides, openPresentation, previewOf as slidePreview, type NewSlide } from "./slides.ts";
+import { addSlides, openPresentation, previewOf as slidePreview } from "./slides.ts";
+import type { NewSlide } from "./slides.ts";
 
 /** Build native content on the headless worker before opening Drive's publication transaction. */
 export function initialContent(

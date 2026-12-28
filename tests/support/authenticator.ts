@@ -118,7 +118,7 @@ export function securityKey(options: { synced?: boolean } = {}): Device {
 }
 
 /** Puts a person's security key into a browser: every page of the context answers WebAuthn with it. */
-export async function useSecurityKey(context: BrowserContext, device: Device) {
+export async function attachSecurityKey(context: BrowserContext, device: Device) {
   await context.exposeFunction("__owSecurityKey", (asked: Asked) => device.answer(asked));
   await context.addInitScript(() => {
     const text = (value: BufferSource) => {

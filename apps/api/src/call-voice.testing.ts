@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
 import type { TestContext } from "node:test";
@@ -17,13 +18,16 @@ import {
   readVoiceStreamMessage,
   streamOpening,
   voiceStreamSigned,
-  type CallVoiceErrorCode,
-  type CallVoiceRpcMethod,
-  type VoiceFormat,
-  type VoiceStreamMessage,
+} from "@open-workspace/core/call-voice-service";
+import type {
+  CallVoiceErrorCode,
+  CallVoiceRpcMethod,
+  VoiceFormat,
+  VoiceStreamMessage,
 } from "@open-workspace/core/call-voice-service";
 import type { MediaExitTarget } from "@open-workspace/core/media-service";
-import { acceptWebSocket, type WebSocketConnection } from "@open-workspace/server-core/websocket";
+import { acceptWebSocket } from "@open-workspace/server-core/websocket";
+import type { WebSocketConnection } from "@open-workspace/server-core/websocket";
 
 /*
  * A stand-in for the call voice service (MA2; docs/design/agent-host.md, section 13), beside the media service's of

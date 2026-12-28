@@ -3,9 +3,11 @@ import { createHash } from "node:crypto";
 import { statfs } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { createSearchEngine, type SearchDocument, type SearchEngine } from "../../engines/search/index.ts";
+import { createSearchEngine } from "../../engines/search/index.ts";
+import type { SearchDocument, SearchEngine } from "../../engines/search/index.ts";
 import type { KnowledgeSearchPage } from "../../platform/core/src/knowledge.ts";
-import { fixture, mail, products, workspace, type Product } from "./fixture.ts";
+import { fixture, mail, products, workspace } from "./fixture.ts";
+import type { Product } from "./fixture.ts";
 
 // KNO-050 / SRC-002a. Only the readable sample goes through the product stores.
 // Background passages exercise the same native index but are private to unrelated principals.

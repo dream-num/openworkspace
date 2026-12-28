@@ -1,6 +1,7 @@
 import { inflateSync } from "node:zlib";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { sanitizeAlt, validateImageBytes, type ValidatedImage } from "./illustration.ts";
+import { sanitizeAlt, validateImageBytes } from "./illustration.ts";
+import type { ValidatedImage } from "./illustration.ts";
 
 /*
  * Isolate an image subject (BP28; SAI-007): pure helpers for subject-isolation prompt composition and PNG
@@ -13,7 +14,7 @@ export const MAX_SUBJECT_HINT = 300;
 
 const stripControls = (value: string) =>
   value
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]/gu, " ")
+    .replace(/(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 

@@ -1,10 +1,6 @@
 import { acceptedLanguages, negotiate } from "@open-workspace/intl/negotiate";
-import {
-  directionOfTag,
-  type LanguageSource,
-  type SiteInfo,
-  type SiteLanguages,
-} from "@open-workspace/sites-contracts";
+import { directionOfTag } from "@open-workspace/sites-contracts";
+import type { LanguageSource, SiteInfo, SiteLanguages } from "@open-workspace/sites-contracts";
 
 /*
  * A Site's languages and its visitors' (G8; GLB-053, GLB-044). The author declares which languages the pages are in;

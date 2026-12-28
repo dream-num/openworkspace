@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { PROVIDER_ID, type DriveProvider } from "./index.ts";
+import { PROVIDER_ID } from "./index.ts";
+import type { DriveProvider } from "./index.ts";
 
 /*
  * What every `DriveProvider` must do, as tests (CON-04). Each connector runs them against its source or a stand-in of

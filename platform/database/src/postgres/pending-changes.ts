@@ -10,11 +10,10 @@ import {
   promptInjectionFlagFromRow,
   promptInjectionFlagValues,
   reviewReferenceColumns,
-  type DirectSecretaryEditRow,
-  type PendingChangeRow,
-  type PromptInjectionFlagRow,
 } from "../schema/pending-changes.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type { DirectSecretaryEditRow, PendingChangeRow, PromptInjectionFlagRow } from "../schema/pending-changes.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresPendingChanges(database: PostgresDatabase): PendingChangesRepository {
   return repositoryOf<PendingChangesRepository>(

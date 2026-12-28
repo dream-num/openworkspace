@@ -1,4 +1,5 @@
-import { matchesPostText, postText, type ChatPost } from "@open-workspace/chat-contracts";
+import { matchesPostText, postText } from "@open-workspace/chat-contracts";
+import type { ChatPost } from "@open-workspace/chat-contracts";
 import { MAX_MESSAGE_LINKS } from "./resource-cards.ts";
 
 export const postInstruction =
@@ -17,7 +18,7 @@ export function wantsPost(prompt: string) {
 function line(value: unknown, limit: number) {
   if (typeof value !== "string") return;
   const text = value.trim();
-  if (!text || text.length > limit || /[\u0000-\u001f\u007f<>]|\w+:\/\/|www\.|#\//iu.test(text)) return;
+  if (!text || text.length > limit || /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[<>])|\w+:\/\/|www\.|#\//iu.test(text)) return;
   return text;
 }
 

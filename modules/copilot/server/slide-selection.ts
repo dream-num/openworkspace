@@ -1,4 +1,5 @@
-import { slideTitle, slideTextBox, type SlideAction, type ResolvedContext } from "@open-workspace/copilot-contracts";
+import { slideTitle, slideTextBox } from "@open-workspace/copilot-contracts";
+import type { SlideAction, ResolvedContext } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 

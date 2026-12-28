@@ -1,21 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { namesAgent, type AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { namesAgent } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
 import type { CallAnswerView, CallSourceCitation } from "@open-workspace/core/call-agent";
-import {
-  meetAssistantModes,
-  meetAssistantReplySchema,
-  type MeetAssistantMode,
-  type MeetAssistantReply,
-} from "@open-workspace/core/call-management";
+import { meetAssistantModes, meetAssistantReplySchema } from "@open-workspace/core/call-management";
+import type { MeetAssistantMode, MeetAssistantReply } from "@open-workspace/core/call-management";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { AgentAppointmentRecord, MeetingRecord, MeetRepository } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";

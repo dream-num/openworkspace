@@ -14,17 +14,13 @@ import { removeTestDirectory } from "../../platform/database/src/testing/directo
 import { seedWorkday, workdayQueues, workdayWal } from "../../platform/database/src/testing/enterprise-workday.ts";
 import { seedEnterprise } from "../../platform/database/src/testing/enterprise.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
-import { startGateway, type Gateway } from "../../platform/server-core/src/cluster/gateway.ts";
-import { checkAgent, configureAgent, type TestAgent } from "./enterprise-agent.mts";
+import { startGateway } from "../../platform/server-core/src/cluster/gateway.ts";
+import type { Gateway } from "../../platform/server-core/src/cluster/gateway.ts";
+import { checkAgent, configureAgent } from "./enterprise-agent.mts";
+import type { TestAgent } from "./enterprise-agent.mts";
 import { suiteOwner } from "./enterprise-suite.mts";
-import {
-  AdmissionRefused,
-  runWorkday,
-  suiteSchedule,
-  workdayApi,
-  workdayPlacement,
-  type WorkdayOptions,
-} from "./enterprise-workday.mts";
+import { AdmissionRefused, runWorkday, suiteSchedule, workdayApi, workdayPlacement } from "./enterprise-workday.mts";
+import type { WorkdayOptions } from "./enterprise-workday.mts";
 
 const { values } = parseArgs({
   options: {

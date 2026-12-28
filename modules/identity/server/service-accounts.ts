@@ -1,12 +1,5 @@
-import {
-  createHash,
-  createPublicKey,
-  randomBytes,
-  randomUUID,
-  timingSafeEqual,
-  verify,
-  type KeyObject,
-} from "node:crypto";
+import { createHash, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { OrganizationAgentProfile } from "@open-workspace/core/agent-face";
 import type { Principal, Scope, User } from "@open-workspace/core/api";
@@ -22,14 +15,17 @@ import {
   serviceAccountEvents,
   serviceKeyAlgorithms,
   serviceScopes,
-  type IssuedCredential,
-  type ServiceAccount,
-  type ServiceAccountIssue,
-  type ServiceCredential,
-  type ServiceKeyAlgorithm,
-  type ServiceScope,
+} from "@open-workspace/core/service-account";
+import type {
+  IssuedCredential,
+  ServiceAccount,
+  ServiceAccountIssue,
+  ServiceCredential,
+  ServiceKeyAlgorithm,
+  ServiceScope,
 } from "@open-workspace/core/service-account";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -261,7 +257,7 @@ export function basicCredentials(header: string | undefined): { id: string; secr
 }
 
 export interface ServiceAccountsOptions {
-  authorization?: () => import("@open-workspace/server-core/authorization").Authorization | undefined;
+  authorization?: () => Authorization | undefined;
   repository: AppsRepository;
   memberships: Memberships;
   configuration?: ConfigurationService;

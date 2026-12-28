@@ -1,8 +1,10 @@
 import type { CapabilityAct } from "./capability.ts";
 import type { ExecutionContext } from "./context.ts";
-import { errorBodySchema, type ErrorGuidance } from "./errors.ts";
+import { errorBodySchema } from "./errors.ts";
+import type { ErrorGuidance } from "./errors.ts";
 import type { EventDefinition } from "./event.ts";
-import { resourceRefSchema, type ResourceRef, type ResourceUse } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef, ResourceUse } from "./resource.ts";
 
 /*
  * Tasks: work that runs apart from the request that asked for it (decision 0016, decision 0021). A task waits in

@@ -1,18 +1,13 @@
 import { createHash } from "node:crypto";
-import {
-  CONVERSATION,
-  MESSAGE,
-  SECRETARY_TASK,
-  chatRoute,
-  type ChatMessage,
-  type ChatPost,
-  type ChatSecretary,
-} from "@open-workspace/chat-contracts";
+import { CONVERSATION, MESSAGE, SECRETARY_TASK, chatRoute } from "@open-workspace/chat-contracts";
+import type { ChatMessage, ChatPost, ChatSecretary } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { REQUEST_INPUT_MAX, type WorkspaceRequest } from "@open-workspace/core/request";
-import { asksToCreatePoll, parsePollRequest, type ParsedPollRequest } from "@open-workspace/core/space-async";
+import { REQUEST_INPUT_MAX } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
+import { asksToCreatePoll, parsePollRequest } from "@open-workspace/core/space-async";
+import type { ParsedPollRequest } from "@open-workspace/core/space-async";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { Audiences } from "@open-workspace/server-core/audiences";

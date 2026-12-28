@@ -1,20 +1,18 @@
-import {
-  APPROVAL_REQUEST_RESOURCE,
-  type ApprovalRequestDetail,
-  type ApprovalTemplateView,
-} from "@open-workspace/core/approvals";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
+import type { ApprovalRequestDetail, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Desk } from "@open-workspace/core/desk";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { mentionHoldCapabilities, type PendingMentions } from "@open-workspace/core/mention";
+import { mentionHoldCapabilities } from "@open-workspace/core/mention";
+import type { PendingMentions } from "@open-workspace/core/mention";
 import { isStarterTeamMember } from "@open-workspace/core/organization";
-import {
-  starterTeamScenario,
-  type StarterPackAppliedResources,
-  type StarterPackDefinition,
-  type StarterPackLanguage,
-  type StarterPackTeam,
-  type StarterTeamRequest,
+import { starterTeamScenario } from "@open-workspace/core/starter-packs";
+import type {
+  StarterPackAppliedResources,
+  StarterPackDefinition,
+  StarterPackLanguage,
+  StarterPackTeam,
+  StarterTeamRequest,
 } from "@open-workspace/core/starter-packs";
 import { addDays, calendarDays, weekDayOf } from "@open-workspace/intl/time";
 import type { Authorization } from "@open-workspace/server-core/authorization";

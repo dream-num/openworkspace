@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ImageSourceType, IDocDrawingBase, IDocumentData } from "@univerjs/core";
 import {
   BooleanNumber,
   DocumentFlavor,
@@ -7,7 +8,6 @@ import {
   generateRandomId,
   getBodySlice,
   getDocsEmptySnapshot,
-  ImageSourceType,
   JSONX,
   LocaleType,
   NamedStyleType,
@@ -16,8 +16,6 @@ import {
   TextX,
   TextXActionType,
   WrapTextType,
-  type IDocDrawingBase,
-  type IDocumentData,
 } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { buildDocTransform, docDrawingPositionToTransform } from "@univerjs/docs";
@@ -242,7 +240,7 @@ export function textOf(snapshot: unknown, omitParagraph?: string) {
   for (const end of ends) {
     const text = body.dataStream
       .slice(from, end.startIndex)
-      .replace(/[\u0000-\u0008\u000a-\u001f]/g, "")
+      .replace(/[^\t\x20-\uffff]/g, "")
       .trim();
     from = end.startIndex + 1;
     if (!text || (omitParagraph && end.paragraphId === omitParagraph)) continue;
@@ -327,7 +325,7 @@ export function selectedText(snapshot: unknown, range: DocumentRange) {
   return streamForRange(snapshot, range)
     .slice(range.start, range.end)
     .replace(/\r/g, "\n")
-    .replace(/[\u0000-\u0008\u000b-\u001f]/g, "");
+    .replace(/[^\t\n\x20-\uffff]/g, "");
 }
 
 export function revisePassage(document: Document, range: DocumentRange, content: string, revision: number) {
@@ -335,10 +333,10 @@ export function revisePassage(document: Document, range: DocumentRange, content:
   const stream = streamForRange(document.save(), range);
   const old = stream.slice(range.start, range.end);
   // The SDK's section terminator, inline objects and table boundaries carry structure beyond visible prose.
-  if (range.end > stream.length - 2 || /[\u0000-\u0008\u000a-\u000c\u000e-\u001f]/.test(old)) {
+  if (range.end > stream.length - 2 || /[^\t\r\x20-\uffff]/.test(old)) {
     throw new DocError("Select editable text without an object, table boundary or document end.");
   }
-  if (/[\u0000-\u0008\u000b-\u000c\u000e-\u001f]/.test(content) || /[\ud800-\udfff]/u.test(content)) {
+  if (/[^\t\n\r\x20-\uffff]/.test(content) || /[\ud800-\udfff]/u.test(content)) {
     throw new DocError("The replacement must be well-formed plain text.");
   }
   const selected = { startOffset: range.start, endOffset: range.end, segmentId: range.segment };
@@ -352,7 +350,7 @@ export const previewOf = (snapshot: unknown) =>
   ((snapshot as IDocumentData | undefined)?.body?.dataStream ?? "")
     .slice(0, 500)
     .replace(/\r/g, "\n")
-    .replace(/[\u0000-\u0008\u000b-\u001f]/g, "")
+    .replace(/[^\t\n\x20-\uffff]/g, "")
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)

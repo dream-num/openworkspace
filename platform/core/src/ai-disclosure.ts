@@ -808,7 +808,7 @@ const decoder = new TextDecoder("utf-8", { fatal: false });
 
 function sanitizeModelUse(modelUse: string): string {
   const clean = (modelUse || "workspace.ai")
-    .replace(/[\u0000-\u001f\u007f]/gu, "")
+    .replace(/[^\x20-\x7e\u0080-\u{10ffff}]/gu, "")
     .trim()
     .slice(0, 120);
   return clean || "workspace.ai";

@@ -4,10 +4,12 @@ import {
   storageQuotaConfigOf,
   storageUsageSnapshotOf,
   storageUserLimitOf,
-  type StorageDriveLimitRow,
-  type StorageQuotaConfigRow,
-  type StorageUsageSnapshotRow,
-  type StorageUserLimitRow,
+} from "../schema/storage-quota.ts";
+import type {
+  StorageDriveLimitRow,
+  StorageQuotaConfigRow,
+  StorageUsageSnapshotRow,
+  StorageUserLimitRow,
 } from "../schema/storage-quota.ts";
 import type { SqliteDatabase } from "./database.ts";
 

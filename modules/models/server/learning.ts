@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
@@ -21,44 +23,50 @@ import {
   LEARNING_ROLLOUT_STATUSES,
   LEARNING_SAMPLE_REVIEW_STATUSES,
   learningExportRoutes,
-  type DeidentificationRules,
-  type LearningAffectedRelease,
-  type LearningApprovalStep,
-  type LearningCapture,
-  type LearningCaptureContent,
-  type LearningCaptureMode,
-  type LearningCapturePolicy,
-  type LearningDatasetDefinition,
-  type LearningDatasetKind,
-  type LearningEmployeeNotice,
-  type LearningErasureRecord,
-  type LearningExportFormat,
-  type LearningExportJob,
-  type LearningExportTarget,
-  type LearningExportTargetConfig,
-  type LearningModelRef,
-  type LearningOutcome,
-  type LearningPolicyScope,
-  type LearningRelease,
-  type LearningReleaseSample,
-  type LearningReleaseStats,
-  type LearningSamplePayload,
-  type LearningSensitivityTag,
-  type ModelEvaluationItem,
-  type ModelEvaluationMetrics,
-  type ModelEvaluationRecord,
-  type ModelRolloutRule,
-  type TrlMessage,
 } from "@open-workspace/core/learning";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type {
+  DeidentificationRules,
+  LearningAffectedRelease,
+  LearningApprovalStep,
+  LearningCapture,
+  LearningCaptureContent,
+  LearningCaptureMode,
+  LearningCapturePolicy,
+  LearningDatasetDefinition,
+  LearningDatasetKind,
+  LearningEmployeeNotice,
+  LearningErasureRecord,
+  LearningExportFormat,
+  LearningExportJob,
+  LearningExportTarget,
+  LearningExportTargetConfig,
+  LearningModelRef,
+  LearningOutcome,
+  LearningPolicyScope,
+  LearningRelease,
+  LearningReleaseSample,
+  LearningReleaseStats,
+  LearningSamplePayload,
+  LearningSensitivityTag,
+  ModelEvaluationItem,
+  ModelEvaluationMetrics,
+  ModelEvaluationRecord,
+  ModelRolloutRule,
+  TrlMessage,
+} from "@open-workspace/core/learning";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
-import { recordedFirst, Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
-import { contextFor, type Capability } from "@open-workspace/server-core/capabilities";
+import { recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import { contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import { createZipArchive } from "@open-workspace/server-core/data-export";
 import type { Events } from "@open-workspace/server-core/events";
-import { suiteDisabledReason, type FeatureSuitesService } from "@open-workspace/server-core/feature-suites";
+import { suiteDisabledReason } from "@open-workspace/server-core/feature-suites";
+import type { FeatureSuitesService } from "@open-workspace/server-core/feature-suites";
 import type { KnowledgeErasurePort } from "@open-workspace/server-core/knowledge";
 import type {
   LearningCapturePort,
@@ -70,7 +78,8 @@ import type {
   RecordTrajectoryInput,
 } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { modelSetupReason, type GenerateInput, type GenerateResult } from "@open-workspace/server-core/models";
+import { modelSetupReason } from "@open-workspace/server-core/models";
+import type { GenerateInput, GenerateResult } from "@open-workspace/server-core/models";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import {
@@ -78,19 +87,23 @@ import {
   getMinimumGroupSize,
   smallGroupMessage,
   suppressSmallGroup,
-  type MinimumGroupSizeService,
 } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { BlobStores } from "@open-workspace/server-core/storage";
 import { checkAddress, guardedLookup } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
-import { deidentifySamplePayload, deidentifyText, type DeidentificationContext } from "./learning-deidentify.ts";
+import { hasConfiguredModel } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
+import { deidentifySamplePayload, deidentifyText } from "./learning-deidentify.ts";
+import type { DeidentificationContext } from "./learning-deidentify.ts";
 import { buildLearningExportPackage } from "./learning-export-format.ts";
 import type { LearningRepository } from "./learning-repository.ts";
+import type { ModelNetwork } from "./network.ts";
 import { presetOf } from "./presets.ts";
-import { failureOf, providerFor as sdkProvider, type Endpoint, type Provider } from "./providers/index.ts";
+import { failureOf, providerFor as sdkProvider } from "./providers/index.ts";
+import type { Endpoint, Provider } from "./providers/index.ts";
 import type { ModelRef, ModelsRepository } from "./repository.ts";
 
 /*
@@ -123,7 +136,7 @@ const EXTERNAL_UPLOAD_TIMEOUT_MS = 60_000;
 const MAX_INLINE_EVAL_SAMPLES = 25;
 
 export interface LearningServiceOptions {
-  network?: import("./network.ts").ModelNetwork;
+  network?: ModelNetwork;
   repository: LearningRepository;
   modelsRepository: ModelsRepository;
   secrets: SecretStore;
@@ -217,7 +230,7 @@ function validateS3Prefix(raw: string): string {
     trimmed.startsWith("/") ||
     trimmed.includes("..") ||
     trimmed.includes("\\") ||
-    /[\u0000-\u001f\u007f]/.test(trimmed) ||
+    /[^\x20-\x7e\u0080-\uffff]/.test(trimmed) ||
     !S3_PREFIX_RE.test(trimmed)
   ) {
     throw invalid("S3 prefix must not start with '/', contain '..', backslashes, or control characters.");
@@ -247,7 +260,7 @@ function validateHfRepoId(raw?: string): string {
 
 function validateUploadPath(rawPath: string | undefined, baseUrl: URL): URL {
   const path = rawPath?.trim() || "/files";
-  if (/[?#\\@]/.test(path) || /%2e|%2f/i.test(path) || /[\u0000-\u001f\u007f]/.test(path)) {
+  if (/[?#\\@]/.test(path) || /%2e|%2f/i.test(path) || /[^\x20-\x7e\u0080-\uffff]/.test(path)) {
     throw invalid(
       "Provider uploadPath must be a clean relative path without query, fragment, '@', or encoded traversal.",
     );
@@ -2190,9 +2203,13 @@ export function createLearningService(options: LearningServiceOptions): Learning
         });
 
         // BP68 U.6: Erasure wins over history — physically remove EVERY bitemporal version of facts about/attributed to this person.
-        await options.knowledgeErasure?.()?.erasePerson(context, targetUser, {
-          ...(input.reason ? { reason: input.reason } : { reason: "Learning data erasure" }),
-        });
+        await options
+          .knowledgeErasure?.()
+          ?.erasePerson(
+            context,
+            targetUser,
+            input.reason ? { reason: input.reason } : { reason: "Learning data erasure" },
+          );
 
         // BP69 X.6: Erasure removes ALL AI output feedback records, prompts, and candidate eval cases for this person across every dataset.
         await options.aiFeedback?.()?.purgeUserFeedback(context.workspace, targetUser);
@@ -4716,29 +4733,23 @@ export function createLearningService(options: LearningServiceOptions): Learning
             .send({ code: "unauthenticated", message: "Sign in to download a learning dataset package." });
         }
         if (principal.kind !== "person" || principal.via) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message: "Learning dataset packages can only be downloaded by a signed-in administrator in person.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Learning dataset packages can only be downloaded by a signed-in administrator in person.",
+          });
         }
         const execContext = contextFor(principal, "http", request.id);
         if (agentCall(execContext)) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message: "Learning dataset packages can only be downloaded by a signed-in administrator in person.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Learning dataset packages can only be downloaded by a signed-in administrator in person.",
+          });
         }
         if (!(await hasLearningAdmin(execContext))) {
-          return reply
-            .code(403)
-            .send({
-              code: "forbidden",
-              message: "Only an organization administrator can download learning dataset packages.",
-            });
+          return reply.code(403).send({
+            code: "forbidden",
+            message: "Only an organization administrator can download learning dataset packages.",
+          });
         }
         if (featureSuites && !(await featureSuites.isEnabled(workspace, "ai.operations"))) {
           return reply.code(403).send({ code: "not_enabled", message: suiteDisabledReason("ai.operations") });

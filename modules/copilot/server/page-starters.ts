@@ -2,8 +2,10 @@ import type { ResolvedContext, StarterAction } from "@open-workspace/copilot-con
 import type { CatalogEntry, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { isContainer, type WorkspaceFile } from "@open-workspace/core/files";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { isContainer } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { materialBudget, textCost } from "@open-workspace/server-core/models";
 import type { AgentTask, AgentTool } from "./agent.ts";
 import { dayOf, localParts } from "./hours.ts";

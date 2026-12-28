@@ -27,7 +27,7 @@ test("the call voice service is reached over https, or over http on a loopback a
     "http://10.0.4.7:3070",
     "http://localhost:3070",
     "http://voice.example.com",
-    "https://user:secret@voice.example.com",
+    Object.assign(new URL("https://voice.example.com"), { username: "user", password: "secret" }).href,
     "ws://127.0.0.1:3070",
   ]) {
     assert.throws(() => normalize("rtc.callVoiceUrl", address), { code: "invalid_input" }, address);

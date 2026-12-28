@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { agentColors } from "../platform/core/src/agent-face.ts";
 import { expectReadableHover } from "./support/contrast";
 import {
@@ -477,12 +478,10 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     expect(bounds?.width).toBe(112);
     expect(bounds?.height).toBe(112);
     await expect(page.getByLabel("Persona", { exact: true })).toBeVisible();
-    await test
-      .info()
-      .attach("first-run-agent-wide", {
-        body: await page.locator(".setup-frame").screenshot(),
-        contentType: "image/png",
-      });
+    await test.info().attach("first-run-agent-wide", {
+      body: await page.locator(".setup-frame").screenshot(),
+      contentType: "image/png",
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(face).toHaveAttribute("data-still", "true");
@@ -492,12 +491,10 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
         .evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth)),
     ).toBe(true);
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-    await test
-      .info()
-      .attach("first-run-agent-phone", {
-        body: await page.locator(".setup-frame").screenshot(),
-        contentType: "image/png",
-      });
+    await test.info().attach("first-run-agent-phone", {
+      body: await page.locator(".setup-frame").screenshot(),
+      contentType: "image/png",
+    });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 1440, height: 900 });
     const readAgent = async () => {

@@ -3,21 +3,25 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
 import {
   trustedDomainCapabilities,
   trustedDomainEvents,
   trustedDomainSettingKeys,
-  type TrustedDomainsView,
 } from "@open-workspace/core/trusted-domains";
+import type { TrustedDomainsView } from "@open-workspace/core/trusted-domains";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
+import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Trusted partner domains (BP18; ADP-040), through HTTP and MCP, on SQLite and on PostgreSQL.

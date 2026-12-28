@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { call, closeAccounts, make, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
 
 async function capture(page: Page, name: string) {

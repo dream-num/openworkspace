@@ -9,27 +9,17 @@ import {
   ORGANIZATION_ROLE_SUBJECT,
   roles,
   settingOf,
-  type AccessSetting,
-  type Action,
-  type FileCapabilities,
-  type Role,
-  type Subject,
 } from "@open-workspace/core/access";
+import type { AccessSetting, Action, FileCapabilities, Role, Subject } from "@open-workspace/core/access";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  fileRef,
-  FILE_RESOURCE_TYPE as FILE,
-  isTrashed,
-  trashedIds,
-  type FileView,
-  type WorkspaceFile,
-} from "@open-workspace/core/files";
+import { fileRef, FILE_RESOURCE_TYPE as FILE, isTrashed, trashedIds } from "@open-workspace/core/files";
+import type { FileView, WorkspaceFile } from "@open-workspace/core/files";
 import type { PartsRefusal } from "@open-workspace/core/parts";
 import type { ContentUse } from "@open-workspace/core/protection";
-import type { ResourceRef } from "@open-workspace/core/resource";
-import { normalizeTeamDriveGovernance, type TeamDriveRole } from "@open-workspace/core/team-drives";
+import { normalizeTeamDriveGovernance } from "@open-workspace/core/team-drives";
+import type { TeamDriveRole } from "@open-workspace/core/team-drives";
 import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
 import type {
   AccessBoundary,

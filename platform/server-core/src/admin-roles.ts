@@ -5,23 +5,29 @@ import {
   prebuiltAdminRoles,
   privilegeCoversCapability,
   privilegeCoversSettingKey,
-  type AdminMeResult,
-  type AdminMeRoleEntry,
-  type AdminPrivilegeCatalogEntry,
-  type AdminPrivilegeDefinition,
-  type AdminRole,
-  type AdminRoleAssignment,
-  type AdminRoleScopeKind,
-  type AdminWhoCanHolder,
-  type AdminWhoCanResult,
+} from "@open-workspace/core/admin-roles";
+import type {
+  AdminMeResult,
+  AdminMeRoleEntry,
+  AdminPrivilegeCatalogEntry,
+  AdminPrivilegeDefinition,
+  AdminRole,
+  AdminRoleAssignment,
+  AdminRoleScopeKind,
+  AdminWhoCanHolder,
+  AdminWhoCanResult,
 } from "@open-workspace/core/admin-roles";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isDescendantPath, type AdminScopeTarget, type Department } from "@open-workspace/core/departments";
+import { isDescendantPath } from "@open-workspace/core/departments";
+import type { AdminScopeTarget, Department } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type MembershipState, type WorkspaceRole } from "@open-workspace/core/organization";
-import { createCache, noticeTopics, type Cache, type Notices } from "./bus/notices.ts";
-import { token, type ModuleManifest } from "./module.ts";
+import { administers } from "@open-workspace/core/organization";
+import type { MembershipState, WorkspaceRole } from "@open-workspace/core/organization";
+import { createCache, noticeTopics } from "./bus/notices.ts";
+import type { Cache, Notices } from "./bus/notices.ts";
+import { token } from "./module.ts";
+import type { ModuleManifest } from "./module.ts";
 
 /*
  * Privilege catalog, prebuilt/custom admin roles, scoped role assignments, and central pipeline

@@ -191,7 +191,7 @@ const roleBindingsTable = (big: string) => `
   CREATE INDEX models_role_bindings_model ON models_role_bindings (connection_id, model_id);
 `;
 
-const useRoleColumns = (big: string) => `
+const modelUseRoleColumns = (big: string) => `
   ALTER TABLE models_uses ADD COLUMN follows_role INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE models_uses ADD COLUMN override_reason TEXT;
   ALTER TABLE models_uses ADD COLUMN override_by TEXT;
@@ -272,8 +272,8 @@ export const modelsMigrations: Migration[] = [
   {
     id: 651,
     name: "use role-following and override metadata columns (Part R, BP61)",
-    sqlite: useRoleColumns("INTEGER"),
-    postgres: useRoleColumns("BIGINT"),
+    sqlite: modelUseRoleColumns("INTEGER"),
+    postgres: modelUseRoleColumns("BIGINT"),
   },
   {
     id: 652,
@@ -471,7 +471,7 @@ export interface UseRow {
   changed_at: number | string;
   changed_by: string;
 }
-export const useValues = (entry: UseSetting) => [
+export const modelUseValues = (entry: UseSetting) => [
   entry.workspace,
   entry.use,
   entry.enabled ? 1 : 0,
@@ -486,11 +486,11 @@ export const useValues = (entry: UseSetting) => [
   entry.changedAt,
   entry.changedBy,
 ];
-export const useRow = (row: UseRow): UseSetting => ({
+export const modelUseRow = (row: UseRow): UseSetting => ({
   workspace: row.workspace_id,
   use: row.use_id,
   enabled: Boolean(row.enabled),
-  ...(Boolean(row.follows_role) ? { followsRole: true } : {}),
+  ...(row.follows_role ? { followsRole: true } : {}),
   ...(row.model !== null ? { model: parsed<ModelRef>(row.model)! } : {}),
   fallbacks: JSON.parse(row.fallbacks) as ModelRef[],
   ...(row.override_reason !== null && row.override_reason !== undefined ? { overrideReason: row.override_reason } : {}),

@@ -4,7 +4,8 @@ import { toolName } from "@open-workspace/core/capability";
 import type { EntityNeighbourhood, KnowledgeEntity } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { configureMinutes } from "./minutes.testing.ts";
-import { accountsServer, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(

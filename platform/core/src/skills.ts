@@ -329,7 +329,7 @@ export function mentionedSkills<Skill extends { id: string; name: string; slug?:
       if (at < 0) break;
       from = at + 1;
       const end = at + name.length + 1;
-      const before = at === 0 || /\s|[(\[{"'“]/.test(text[at - 1]);
+      const before = at === 0 || /\s|[([{"'“]/.test(text[at - 1]);
       const after = end >= text.length || !/[\p{L}\p{N}_]/u.test(text[end]);
       if (!before || !after || taken.some(([start, stop]) => at < stop && end > start)) continue;
       taken.push([at, end]);

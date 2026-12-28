@@ -5,9 +5,8 @@ import {
   agentProfileSchemaVersion,
   agentProfileSetting,
   agentProfileUpdateSchema,
-  type AgentProfile,
-  type AgentProfileUpdate,
 } from "@open-workspace/copilot-contracts";
+import type { AgentProfile, AgentProfileUpdate } from "@open-workspace/copilot-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";

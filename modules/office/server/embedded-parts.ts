@@ -2,19 +2,19 @@ import { Readable } from "node:stream";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { STORAGE_QUOTA_EXCEEDED } from "@open-workspace/core/storage-quota";
-import { callerOf, type Documents, type StoredFilePart } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, StoredFilePart } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import {
-  FileError,
-  FileSource,
-  type DirectUrl,
-  type FileContent,
-  type FileContext,
-  type FileRecord,
-  type IFileBlobStore,
-  type IFileDatabaseAdapter,
-  type PutBlobInput,
-  type PutBlobResult,
+import { FileError, FileSource } from "@univerjs-pro/collaboration-file-service";
+import type {
+  DirectUrl,
+  FileContent,
+  FileContext,
+  FileRecord,
+  IFileBlobStore,
+  IFileDatabaseAdapter,
+  PutBlobInput,
+  PutBlobResult,
 } from "@univerjs-pro/collaboration-file-service";
 import { REMOVED_PICTURE, REMOVED_PICTURE_TYPE } from "./removed-picture.ts";
 

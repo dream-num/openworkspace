@@ -2,7 +2,8 @@ import { createOpenAI } from "@ai-sdk/openai";
 import type { SpokenFormat } from "@open-workspace/server-core/models";
 import { experimental_generateSpeech as generateSpeech } from "ai";
 import { httpFailure } from "../providers/failures.ts";
-import { failureOf, ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { failureOf, ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import { pcmOf, resampler, wavOf } from "./audio.ts";
 
 /*

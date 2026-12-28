@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
@@ -7,8 +8,8 @@ import {
   FEATURE_SUITE_IDS,
   featureSuitesUpdatedEvent,
   isFeatureSuiteId,
-  type FeatureSuiteId,
 } from "@open-workspace/core/feature-suites";
+import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";

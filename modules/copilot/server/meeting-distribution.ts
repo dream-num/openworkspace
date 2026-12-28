@@ -5,13 +5,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { REQUEST_INPUT_MAX } from "@open-workspace/core/request";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
-import {
-  confirmedActOf,
-  holdToConfirmed,
-  readForConfirmation,
-  type Capability,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
+import { confirmedActOf, holdToConfirmed, readForConfirmation } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Requests } from "@open-workspace/server-core/requests";

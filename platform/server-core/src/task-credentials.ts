@@ -1,6 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import type { Principal, TaskCredential } from "@open-workspace/core/api";
-import { authorizationDetailType, type AuthorizationDetail, type GrantItem } from "@open-workspace/core/grant";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail, GrantItem } from "@open-workspace/core/grant";
 import type { MentionTask } from "@open-workspace/core/mention-task";
 import { token } from "./module.ts";
 

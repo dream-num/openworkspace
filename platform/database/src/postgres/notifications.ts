@@ -15,11 +15,13 @@ import {
   p0CapAlertColumns,
   p0CapAlertFromRow,
   p0CapAlertValues,
-  type AttentionHistoryRow,
-  type AttentionItemRow,
-  type AttentionMetricEventRow,
-  type AttentionPreferencesRow,
-  type P0CapAlertRow,
+} from "../schema/attention.ts";
+import type {
+  AttentionHistoryRow,
+  AttentionItemRow,
+  AttentionMetricEventRow,
+  AttentionPreferencesRow,
+  P0CapAlertRow,
 } from "../schema/attention.ts";
 import {
   activeNotification,
@@ -45,16 +47,19 @@ import {
   preferenceValues,
   resourceSubscriptionRow,
   resourceSubscriptionValues,
-  type DeliveryRow,
-  type DeviceRow,
-  type MailStateRow,
-  type NoticeRow,
-  type NotificationRow,
-  type PendingMentionRow,
-  type PreferenceRow,
-  type ResourceSubscriptionRow,
 } from "../schema/notifications.ts";
-import { repositoryOf, type PostgresDatabase, type Queryable } from "./database.ts";
+import type {
+  DeliveryRow,
+  DeviceRow,
+  MailStateRow,
+  NoticeRow,
+  NotificationRow,
+  PendingMentionRow,
+  PreferenceRow,
+  ResourceSubscriptionRow,
+} from "../schema/notifications.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 /* Notifications in PostgreSQL (schema/notifications.ts). Joins a transaction it is called in, as the outbox does. */
 export function postgresNotifications(database: PostgresDatabase): NotificationsRepository {

@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import {
-  highlightSources,
-  type ChatHighlight,
-  type HighlightPreferences,
-  type HighlightFormat,
-  type HighlightSource,
+import { highlightSources } from "@open-workspace/copilot-contracts";
+import type {
+  ChatHighlight,
+  HighlightPreferences,
+  HighlightFormat,
+  HighlightSource,
 } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";

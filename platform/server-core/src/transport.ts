@@ -83,7 +83,7 @@ export function requestTransport(
   trustedProxy: (remoteAddress: string | undefined) => boolean,
 ): RequestTransport {
   if (!request) return { encrypted: false, via: "none" };
-  if (Boolean((request.socket as { encrypted?: boolean } | undefined)?.encrypted)) {
+  if ((request.socket as { encrypted?: boolean } | undefined)?.encrypted) {
     return { encrypted: true, via: "tls" };
   }
   if (!trustedProxy(request.socket?.remoteAddress)) {

@@ -1,16 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
-import {
-  clusterRoutes,
-  holdsStores,
-  storeRoles,
-  type ClusterRole,
-  type NodeLoad,
-  type NodeState,
-} from "@open-workspace/core/cluster";
+import { clusterRoutes, holdsStores, storeRoles } from "@open-workspace/core/cluster";
+import type { ClusterRole, NodeLoad, NodeState } from "@open-workspace/core/cluster";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { JoinRefused, type Cluster } from "@open-workspace/server-core/cluster";
-import { startMember, type SearchHandler } from "@open-workspace/server-core/cluster/control";
+import { JoinRefused } from "@open-workspace/server-core/cluster";
+import type { Cluster } from "@open-workspace/server-core/cluster";
+import { startMember } from "@open-workspace/server-core/cluster/control";
+import type { SearchHandler } from "@open-workspace/server-core/cluster/control";
 import type { Config } from "@open-workspace/server-core/config";
 import type { FastifyInstance } from "fastify";
 

@@ -3,10 +3,13 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResolvedCard } from "@open-workspace/core/resource-links";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { RESOURCE_LINKS, type ResourceLinks } from "@open-workspace/server-core/resource-links";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
+import type { ResourceLinks } from "@open-workspace/server-core/resource-links";
 import { installed } from "./server.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * LK2 integration tests (CHAT-129): workspace resource link declarations and per-reader card resolvers for
@@ -91,9 +94,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       const ada = await server.person("ada", "member");
       const bob = await server.person("bob", "member");
-      const carol = await server.person("carol", "member");
-      const dave = await server.person("dave", "member");
-      const gus = await server.person("gus", "guest");
+      await server.person("carol", "member");
+      await server.person("dave", "member");
+      await server.person("gus", "guest");
       await server.organization("other-org", "Other Org");
       await server.person("erin", "member", "other-org");
 

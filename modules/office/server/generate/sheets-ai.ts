@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { modelBatches, textCost, type Message } from "@open-workspace/server-core/models";
+import { modelBatches, textCost } from "@open-workspace/server-core/models";
+import type { Message } from "@open-workspace/server-core/models";
 import type { Cell } from "../tools/sheets.ts";
-import { sourceBlocks, type SourceText } from "./sources.ts";
+import { sourceBlocks } from "./sources.ts";
+import type { SourceText } from "./sources.ts";
 
 /*
  * AI in Sheets (BP28; SAI-001 to SAI-004): pure helpers for `=AI()` cell evaluation, generating and revising
@@ -140,7 +142,7 @@ export function parseAiFormula(
 
 export const stripControls = (value: string) =>
   value
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/gu, " ")
+    .replace(/(?:[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -311,7 +313,7 @@ export function checkedCellsGrid(rows: unknown, label = "rows"): Cell[][] {
       const value = row[colIndex] ?? null;
       if (value === null || typeof value === "number" || typeof value === "boolean") return value;
       if (typeof value === "string")
-        return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/gu, " ").slice(0, 4_000);
+        return value.replace(/(?:[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ").slice(0, 4_000);
       throw new WorkspaceError(
         "invalid_input",
         `${label} cell (${rowIndex + 1}, ${colIndex + 1}) must be text, a number, boolean or null.`,

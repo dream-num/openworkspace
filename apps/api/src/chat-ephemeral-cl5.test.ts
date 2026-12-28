@@ -4,13 +4,18 @@ import { setTimeout as delay } from "node:timers/promises";
 import { toolName } from "@open-workspace/core/capability";
 import { retentionCapabilities } from "@open-workspace/core/retention";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { DATA_EXPORTERS, type DataExporters, type DataExportWriter } from "@open-workspace/server-core/data-export";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
+import type { DataExporters, DataExportWriter } from "@open-workspace/server-core/data-export";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Integration tests for CL5 (CHAT-158 to CHAT-162; CHAT-AT-158 to CHAT-AT-162):

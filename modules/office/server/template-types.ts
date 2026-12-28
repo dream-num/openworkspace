@@ -1,18 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  officeTemplateEvents,
-  STARTER_KINDS,
-  TEMPLATE_SCOPES,
-  type LibraryType,
-} from "@open-workspace/core/document-management";
+import { officeTemplateEvents, STARTER_KINDS, TEMPLATE_SCOPES } from "@open-workspace/core/document-management";
+import type { LibraryType } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LibraryTypeRecord, OfficeRepository } from "./locale/repository.ts";
 import { defaultStarters } from "./starter-groups.ts";
-import { libraryAccess, publicType, templateConflict, type LibraryServices } from "./template-access.ts";
+import { libraryAccess, publicType, templateConflict } from "./template-access.ts";
+import type { LibraryServices } from "./template-access.ts";
 
 const base = {
   module: "office",

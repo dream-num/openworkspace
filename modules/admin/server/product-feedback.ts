@@ -16,10 +16,10 @@ import {
   sanitizeFeedbackClientInfo,
   sanitizeFeedbackPagePath,
   validateFeedbackScreenshotDataUrl,
-  type ProductFeedbackCategory,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type { ProductFeedbackCategory, ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Config } from "@open-workspace/server-core/config";
 import type { Events } from "@open-workspace/server-core/events";
@@ -300,7 +300,7 @@ async function readBoundedResponseText(response: Response, maxBytes: number): Pr
 function validateExternalIssueUrl(candidate: unknown): string | null {
   if (typeof candidate !== "string") return null;
   const trimmed = candidate.trim();
-  if (!trimmed || trimmed.length > EXTERNAL_ISSUE_URL_MAX_LENGTH || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+  if (!trimmed || trimmed.length > EXTERNAL_ISSUE_URL_MAX_LENGTH || /[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) {
     return null;
   }
   try {

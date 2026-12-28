@@ -1,4 +1,5 @@
-import { CellValueType, type ICellData } from "@univerjs/core";
+import { CellValueType } from "@univerjs/core";
+import type { ICellData } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { mentionFields, withCurrentNames } from "../mentions.ts";
 import { rebindSnapshotUnitId } from "../snapshot-unit.ts";
@@ -126,7 +127,7 @@ const richText = (dataStream: string) =>
   dataStream
     .replace(/\r\n$/, "")
     .replace(/\r/g, "\n")
-    .replace(/[\u0000-\u0009\u000b-\u001f]/g, "");
+    .replace(/[^\n\x20-\uffff]/g, "");
 
 /** The values of a block: the one asked for, or everything the sheet holds. */
 export function readSheet(

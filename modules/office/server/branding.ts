@@ -1,14 +1,17 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   BRANDING_FONTS,
   HEX_COLOR_PATTERN,
   officeBrandingEvents,
   SLIDE_THEMES,
-  type BrandingDefaultsSettings,
-  type BrandingFontChoice,
-  type EffectiveBrandingDefaults,
-  type SlideThemeChoice,
+} from "@open-workspace/core/document-management";
+import type {
+  BrandingDefaultsSettings,
+  BrandingFontChoice,
+  EffectiveBrandingDefaults,
+  SlideThemeChoice,
 } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -16,14 +19,10 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";
-import { getSlidesEmptySnapshot, SlideBackgroundTypeEnum, type ISlideData } from "@univerjs-pro/slides";
-import {
-  DocumentFlavor,
-  getDocsEmptySnapshot,
-  LocaleType,
-  type IDocumentData,
-  type IWorkbookData,
-} from "@univerjs/core";
+import { getSlidesEmptySnapshot, SlideBackgroundTypeEnum } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
+import { DocumentFlavor, getDocsEmptySnapshot, LocaleType } from "@univerjs/core";
+import type { IDocumentData, IWorkbookData } from "@univerjs/core";
 
 /*
  * Default branded documents and themes (BP30; DOCM-003).
@@ -61,7 +60,7 @@ function normalizeAccentColor(raw: unknown): string {
   return text.toLowerCase();
 }
 
-const HEADER_CONTROL_CHARS = /[\r\n\u0000-\u001f\u007f]+/g;
+const HEADER_CONTROL_CHARS = /(?:[^\x20-\x7e\u0080-\uffff]|[\r\n])+/g;
 
 function sanitizeHeaderText(raw: string): string {
   return raw.replace(HEADER_CONTROL_CHARS, " ").trim();

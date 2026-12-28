@@ -8,14 +8,17 @@ import { readConfig } from "@open-workspace/server-core/config";
 import { verifySet } from "@open-workspace/server-core/operations/backup";
 import { createJournal, directoryTarget, journalKey } from "@open-workspace/server-core/operations/journal";
 import { restoreRepositoryContract } from "@open-workspace/server-core/operations/testing";
-import { openWorkspaceDatabase, type DatabaseKind } from "./open.ts";
+import { openWorkspaceDatabase } from "./open.ts";
+import type { DatabaseKind } from "./open.ts";
 import { backUp, restore } from "./operations.ts";
-import { openPostgres, type PostgresDatabase } from "./postgres/database.ts";
+import { openPostgres } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import { postgresRestores } from "./postgres/operations.ts";
 import { workspaceMigrations } from "./schema/index.ts";
 import { sqliteRestores } from "./sqlite/operations.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 import { openTestDatabase } from "./testing/sqlite.ts";
 
 /*

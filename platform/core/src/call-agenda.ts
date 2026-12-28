@@ -1,7 +1,8 @@
 import type { ParticipantView } from "./call.ts";
 import type { CapabilityAct, CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Meeting agendas and structured hosting (MA5; requirements-agent-host, AGH-140 to AGH-147, HAT-42 to HAT-46;
@@ -278,7 +279,7 @@ export function parseCalendarAgenda(description: string | undefined): CalendarEv
   for (const raw of description.split(/\r?\n/u)) {
     const line = raw.trim();
     if (!line) continue;
-    const goalMatch = /^goal\s*[:\-]\s*(.+)$/i.exec(line);
+    const goalMatch = /^goal\s*[:-]\s*(.+)$/i.exec(line);
     if (goalMatch && !goal) {
       goal = goalMatch[1].trim();
       continue;

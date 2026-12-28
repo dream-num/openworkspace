@@ -4,11 +4,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import {
-  modelRoleOrder,
-  type ModelFeatureDeclaration,
-  type ModelUseDeclaration,
-} from "@open-workspace/server-core/models";
+import { modelRoleOrder } from "@open-workspace/server-core/models";
+import type { ModelFeatureDeclaration, ModelUseDeclaration } from "@open-workspace/server-core/models";
 import type { DeclaredUse } from "./calls.ts";
 import { declaredFeatures } from "./features.ts";
 import { memoryModels } from "./memory.ts";
@@ -41,7 +38,7 @@ const memberContext: ExecutionContext = {
   actor: { id: "bob", name: "Bob", kind: "person" },
 };
 
-const useDecl = (id: string, kind: ModelUseDeclaration["kind"]): ModelUseDeclaration => ({
+const modelUse = (id: string, kind: ModelUseDeclaration["kind"]): ModelUseDeclaration => ({
   id,
   kind,
   label: `Label ${id}`,
@@ -59,7 +56,7 @@ const featureDecl = (id: string, name: string, uses: string[]): ModelFeatureDecl
 const manifests = [
   {
     id: "copilot",
-    models: [useDecl("copilot.chat", "chat"), useDecl("copilot.imageRead", "vision")],
+    models: [modelUse("copilot.chat", "chat"), modelUse("copilot.imageRead", "vision")],
     aiFeatures: [
       featureDecl("copilot.assistant", "Copilot", ["copilot.chat"]),
       featureDecl("copilot.vision", "Copilot images", ["copilot.imageRead"]),
@@ -67,7 +64,7 @@ const manifests = [
   },
   {
     id: "mail",
-    models: [useDecl("mail.writing", "chat")],
+    models: [modelUse("mail.writing", "chat")],
     aiFeatures: [
       {
         ...featureDecl("mail.writing", "Mail writing", ["mail.writing"]),
@@ -77,12 +74,12 @@ const manifests = [
   },
   {
     id: "minutes",
-    models: [{ ...useDecl("minutes.summary", "chat"), roleFallback: true }],
+    models: [{ ...modelUse("minutes.summary", "chat"), roleFallback: true }],
     aiFeatures: [featureDecl("minutes.meetings", "Meeting minutes", ["minutes.summary"])],
   },
   {
     id: "office",
-    models: [useDecl("office.draft", "chat")],
+    models: [modelUse("office.draft", "chat")],
     aiFeatures: [
       {
         ...featureDecl("office.writing", "Office writing", ["office.draft"]),
@@ -93,8 +90,8 @@ const manifests = [
   {
     id: "translation",
     models: [
-      { ...useDecl("translation.message", "translation"), priority: "interactive" as const },
-      { ...useDecl("translation.document", "translation"), priority: "batch" as const },
+      { ...modelUse("translation.message", "translation"), priority: "interactive" as const },
+      { ...modelUse("translation.document", "translation"), priority: "batch" as const },
     ],
     aiFeatures: [featureDecl("translation.all", "Translation", ["translation.message", "translation.document"])],
   },
@@ -870,7 +867,7 @@ test("models.role.update persists and clears reasoningEffort, surfaces it in lis
     reasoningEffort: "high",
   });
   assert.equal(updated.reasoningEffort, "high");
-  assert.ok((published.at(-1)?.data.fields as string[]).includes("reasoningEffort"));
+  assert.ok((published.at(-1)?.data.fields as string[])?.includes("reasoningEffort"));
 
   const listed = await run<{ roles: Array<{ role: string; reasoningEffort?: string }> }>("models.role.list");
   assert.equal(listed.roles.find((r) => r.role === "chat")?.reasoningEffort, "high");

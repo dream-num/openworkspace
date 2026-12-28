@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALENDAR_REPOSITORY, type CalendarRepository } from "@open-workspace/calendar-server/repository";
+import { CALENDAR_REPOSITORY } from "@open-workspace/calendar-server/repository";
+import type { CalendarRepository } from "@open-workspace/calendar-server/repository";
 import type { AccessReviewByPersonResult, AccessReviewGrant } from "@open-workspace/core/access-review";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Calendars and events on the workspace's own store, through HTTP and MCP against the composed server on both

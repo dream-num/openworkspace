@@ -6,12 +6,12 @@ import { MAX_IMAGE_PROMPT_CHARS } from "@open-workspace/core/outside-connections
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  imageShapes,
-  type ImageShape,
-  type ModelFeatureDeclaration,
-  type ModelService,
-  type ModelUseDeclaration,
+import { imageShapes } from "@open-workspace/server-core/models";
+import type {
+  ImageShape,
+  ModelFeatureDeclaration,
+  ModelService,
+  ModelUseDeclaration,
 } from "@open-workspace/server-core/models";
 
 /*
@@ -74,7 +74,7 @@ export const copilotImageEvents: EventDefinition[] = [
 
 function clean(value: string | undefined, max: number): string {
   return (value ?? "")
-    .replace(/[\u0000-\u001f\u007f]/gu, " ")
+    .replace(/[^\x20-\x7e\u0080-\u{10ffff}]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);

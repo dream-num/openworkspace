@@ -1,14 +1,18 @@
-import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { startTestPostgres, type TestPostgres } from "../platform/database/src/testing/postgres.ts";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { startTestPostgres } from "../platform/database/src/testing/postgres.ts";
+import type { TestPostgres } from "../platform/database/src/testing/postgres.ts";
 import { openAdminPage } from "./support/admin";
-import { securityKey, useSecurityKey, type Device } from "./support/authenticator";
+import { securityKey, attachSecurityKey } from "./support/authenticator";
+import type { Device } from "./support/authenticator";
 
 /*
  * EAT-01, the first enterprise release accepted in one run (EN3; ENT-040 to ENT-045, with EN1's and EN2's scenarios on
@@ -125,7 +129,7 @@ async function stop(child: ChildProcess | undefined) {
 /** A person's own browser: a context of its own, with their security key where they have one. */
 async function browserOf(browser: Browser, key?: Device): Promise<Page> {
   const context = await browser.newContext();
-  if (key) await useSecurityKey(context, key);
+  if (key) await attachSecurityKey(context, key);
   return context.newPage();
 }
 

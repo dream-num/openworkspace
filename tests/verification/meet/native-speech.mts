@@ -5,20 +5,20 @@ import { once } from "node:events";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { promisify } from "node:util";
 import { accountsServer } from "../../../apps/api/src/testing.ts";
-import {
-  configureSpeech,
-  finishedRecording,
-  type SpeechFixturePart,
-} from "../../../apps/api/src/transcription.testing.ts";
+import { configureSpeech, finishedRecording } from "../../../apps/api/src/transcription.testing.ts";
+import type { SpeechFixturePart } from "../../../apps/api/src/transcription.testing.ts";
 import { toolName } from "../../../platform/core/src/capability.ts";
 import { startTestPostgres } from "../../../platform/database/src/testing/postgres.ts";
-import { installedWhisper, whisper, type Recognition } from "../../../services/speech/recognizer.ts";
+import { installedWhisper, whisper } from "../../../services/speech/recognizer.ts";
+import type { Recognition } from "../../../services/speech/recognizer.ts";
 import { serveSpeech } from "../../../services/speech/server.ts";
-import { scoreConversation, type ReferencePassage } from "./speech-quality.mts";
+import { scoreConversation } from "./speech-quality.mts";
+import type { ReferencePassage } from "./speech-quality.mts";
 
 const run = promisify(execFile);
 const directory = process.env.WORKSPACE_SPEECH_MODEL_DIRECTORY ?? "";

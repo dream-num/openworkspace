@@ -1,13 +1,8 @@
 import { createHash, createPrivateKey, sign } from "node:crypto";
-import { connect, constants, type ClientHttp2Session } from "node:http2";
-import {
-  byStatus,
-  PUSH_TIMEOUT_MS,
-  unconfigured,
-  type PushMessage,
-  type PushProvider,
-  type PushResult,
-} from "./provider.ts";
+import { connect, constants } from "node:http2";
+import type { ClientHttp2Session } from "node:http2";
+import { byStatus, PUSH_TIMEOUT_MS, unconfigured } from "./provider.ts";
+import type { PushProvider, PushResult } from "./provider.ts";
 
 /*
  * Apple's push service (APNs), spoken as Apple documents it: HTTP/2, one POST to /3/device/<token> per device, a

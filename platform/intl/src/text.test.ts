@@ -11,8 +11,8 @@ import {
   isolate,
   text,
   withoutDirectionControls,
-  type TextProvider,
 } from "./text.ts";
+import type { TextProvider } from "./text.ts";
 
 /*
  * Text as people see it (G5; GLB-044, GLB-045, GLB-047): graphemes, words, direction and collation in Chinese,

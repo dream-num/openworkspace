@@ -1,18 +1,22 @@
-import { assignmentSchema, type DepartmentAssignment } from "@open-workspace/core/access-review";
+import { assignmentSchema } from "@open-workspace/core/access-review";
+import type { DepartmentAssignment } from "@open-workspace/core/access-review";
 import { securityAlertEvents } from "@open-workspace/core/admin-reports";
 import { adminRoleEvents, privilegeCoversSettingKey } from "@open-workspace/core/admin-roles";
 import { ADMIN_EMERGENCY_STOP_RESOURCE, aiopsEvents } from "@open-workspace/core/aiops";
 import { directoryProfileSettingKeys } from "@open-workspace/core/audit-families";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import {
   departmentSettingIdSchema,
   envName,
   groupSettingIdSchema,
   translateSettings,
-  type ConfigDefinition,
-  type EffectiveSetting,
-  type ServiceDisplay,
-  type StoredSettingState,
+} from "@open-workspace/core/configuration";
+import type {
+  ConfigDefinition,
+  EffectiveSetting,
+  ServiceDisplay,
+  StoredSettingState,
 } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { dataExportEvents } from "@open-workspace/core/data-export";
@@ -35,8 +39,8 @@ import {
   ADMIN_ROLE_REPOSITORY,
   grantedAdminPrivilege,
   isUnrestrictedOrgAdmin,
-  type AdminPrivilegeService,
 } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import {
   AIOPS_AUTOMATION_HEALTH_PORT,
   AIOPS_BACKUP_STATUS_PORT,
@@ -45,8 +49,10 @@ import {
   AIOPS_SIGNAL_INGESTION_PORT,
 } from "@open-workspace/server-core/aiops";
 import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Placement } from "@open-workspace/server-core/authorization";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { INSTALLED_INTERFACES } from "@open-workspace/server-core/config/interface";
 import {
   CONFIGURATION,
@@ -54,13 +60,16 @@ import {
   deploymentSettings,
   deploymentSwitch,
   placesOf,
-  type ChangeRequest,
-  type ConfigContext,
-  type ConfigReader,
-  type ConfigurationService,
+} from "@open-workspace/server-core/config/service";
+import type {
+  ChangeRequest,
+  ConfigContext,
+  ConfigReader,
+  ConfigurationService,
 } from "@open-workspace/server-core/config/service";
 import { DATA_EXPORT_AREA, DATA_EXPORT_REPOSITORY, DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import {
   CALENDAR_IMPORT_PORT,
   CONTACTS_IMPORT_PORT,
@@ -70,10 +79,13 @@ import { EXPORT_IMPORT_AREA, EXPORT_IMPORT_REPOSITORY } from "@open-workspace/se
 import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
 import { IDENTITY } from "@open-workspace/server-core/identity";
 import { INDEXING_CONTROLS } from "@open-workspace/server-core/knowledge";
-import { LOCALIZATION, readerTranslations, type LocalizationService } from "@open-workspace/server-core/localization";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
+import { LOCALIZATION, readerTranslations } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import { MODELS } from "@open-workspace/server-core/models";
-import { PLATFORM_API, SERVICE_LABELS, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API, SERVICE_LABELS } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
@@ -88,8 +100,10 @@ import { SETUP, SETUP_PROBES, SETUP_REPOSITORY } from "@open-workspace/server-co
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { STORAGE_QUOTA_PORT } from "@open-workspace/server-core/storage-quota";
 import { TASKS } from "@open-workspace/server-core/tasks";
-import { principalTransport, type WithTransport } from "@open-workspace/server-core/transport";
-import { TRUSTED_DOMAINS, type TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import { principalTransport } from "@open-workspace/server-core/transport";
+import type { WithTransport } from "@open-workspace/server-core/transport";
+import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
+import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
 import { accessCapabilities } from "./access.ts";
 import { aiopsService } from "./aiops.ts";
 import { securityAlertService } from "./alerts.ts";

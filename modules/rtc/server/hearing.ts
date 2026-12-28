@@ -1,16 +1,19 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
-import { callOver, type ListeningState } from "@open-workspace/core/call";
+import { callOver } from "@open-workspace/core/call";
+import type { ListeningState } from "@open-workspace/core/call";
 import type { Caption, LiveTranscriptSource } from "@open-workspace/core/call-agent";
 import type { CallVoiceNode, VoiceFormat } from "@open-workspace/core/call-voice-service";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { exitAddressAllowed, loopbackAddress, type MediaSrtpParameters } from "@open-workspace/core/media-service";
+import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
+import type { MediaSrtpParameters } from "@open-workspace/core/media-service";
 import type { CallHearing, CallHearingSession, Heard } from "@open-workspace/server-core/call-agents";
 import type { CallExits, CallTrack } from "@open-workspace/server-core/call-exits";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { callView, listeningViews } from "./call-service.ts";
-import { CallVoiceError, callVoiceClient, type CallVoiceClient } from "./call-voice-client.ts";
+import { CallVoiceError, callVoiceClient } from "./call-voice-client.ts";
+import type { CallVoiceClient } from "./call-voice-client.ts";
 import type { Captions } from "./captions.ts";
 import type { RtcRepository } from "./repository.ts";
 import { texts } from "./texts.ts";
@@ -414,7 +417,7 @@ export function createHearing({
       const now = await exits.tracks(workspace, call);
       if (!now || now.over || now.mediaEpoch !== epoch) return false;
       const wanted = new Map((await microphones(workspace, call, now.tracks)).map((track) => [track.id, track]));
-      for (const track of [...tracks.values()]) if (!wanted.has(track.source)) await close(track, "unpublished");
+      for (const track of Array.from(tracks.values())) if (!wanted.has(track.source)) await close(track, "unpublished");
       for (const [id, source] of wanted) {
         const known = tracks.get(id);
         if (known && known.format === format && known.state !== "failed") continue;

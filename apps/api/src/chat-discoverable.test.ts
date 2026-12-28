@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP0 Business Plus parity qualification: searchable/discoverable Chat spaces

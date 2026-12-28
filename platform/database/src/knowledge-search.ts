@@ -1,14 +1,7 @@
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { KnowledgeRepository, SearchEntities, SearchExport } from "@open-workspace/knowledge-server/repository";
-import {
-  currentPassage,
-  resourceJoin,
-  resourceKey,
-  resourceRevision,
-  tick,
-  type IndexSql,
-  type Row,
-} from "./knowledge.ts";
+import { currentPassage, resourceJoin, resourceKey, resourceRevision, tick } from "./knowledge.ts";
+import type { IndexSql, Row } from "./knowledge.ts";
 
 // Search, erasure and ACL publications share the workspace clock.
 // Keep a pending full projection at its original position. Moving it to the ACL clock could put the content

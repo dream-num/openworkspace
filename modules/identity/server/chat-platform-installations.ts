@@ -6,8 +6,8 @@ import {
   chatPlatformCapabilities as ops,
   chatPlatformEvents,
   validInstallationId,
-  type ChatInstallation,
 } from "@open-workspace/core/chat-platform-installations";
+import type { ChatInstallation } from "@open-workspace/core/chat-platform-installations";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -37,9 +37,8 @@ import {
   knownInstallation,
   setSocketMode,
   usesSocket,
-  type ChatPlatformRepository,
-  type StoredInstallation,
 } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, StoredInstallation } from "./chat-platform-repository.ts";
 import type { ChatPlatformSender } from "./chat-platform-sender.ts";
 import type { AccountsRepository } from "./repository.ts";
 

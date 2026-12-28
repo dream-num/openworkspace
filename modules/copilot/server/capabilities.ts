@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import {
   taskOutcomes,
   recoveryActions,
-  type ExpectedFile,
   INSTRUCTIONS_MAX,
   chatActions,
   docActions,
@@ -14,9 +13,8 @@ import {
   promptInputs,
   runStates,
   stepOutcomes,
-  type PromptInput,
-  type StartRun,
 } from "@open-workspace/copilot-contracts";
+import type { ExpectedFile, PromptInput, StartRun } from "@open-workspace/copilot-contracts";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import { supportsPersonalAgent } from "@open-workspace/core/call";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
@@ -26,22 +24,18 @@ import { knowledgePassageSchema } from "@open-workspace/core/knowledge";
 import type { WeekDay } from "@open-workspace/core/localization";
 import { ADMIN_REVIEW } from "@open-workspace/core/request";
 import { usedSkillSchema } from "@open-workspace/core/skills";
-import {
-  adminSurfaceContextSchema,
-  CONTEXT_MAX_RESOURCES,
-  contextEnvelopeSchema,
-  type ContextEnvelope,
-} from "@open-workspace/core/surface";
+import { adminSurfaceContextSchema, CONTEXT_MAX_RESOURCES, contextEnvelopeSchema } from "@open-workspace/core/surface";
+import type { ContextEnvelope } from "@open-workspace/core/surface";
 import type { CallExits } from "@open-workspace/server-core/call-exits";
 import type { Calls } from "@open-workspace/server-core/calls";
-import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { MAX_ATTACHMENTS } from "./attachments.ts";
 import type { Contexts } from "./context.ts";
 import { personalAgentSession, requirePrivateChat } from "./conversation.ts";
 import type { Profiles, ProfileChange } from "./profile.ts";
-import { CHAT_USE, type Runs } from "./runs.ts";
+import { CHAT_USE } from "./runs.ts";
+import type { Runs } from "./runs.ts";
 import { identityProposalSchema } from "./setup-conversation.ts";
 import type { ReadAloud } from "./speech.ts";
 import type { RecordedMessage, voiceFiles } from "./voice-messages.ts";

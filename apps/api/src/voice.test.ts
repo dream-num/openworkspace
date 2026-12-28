@@ -7,7 +7,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   VOICE_PROTOCOL,
@@ -15,14 +16,14 @@ import {
   VOICE_SESSIONS_ROUTE,
   VOICE_TRANSCRIPTIONS_ROUTE,
   voiceSessionEndRoute,
-  type VoiceServerMessage,
-  type VoiceSessionStart,
 } from "@open-workspace/core/voice";
+import type { VoiceServerMessage, VoiceSessionStart } from "@open-workspace/core/voice";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
 import { compose } from "./server.ts";
-import { accountsServer, PAGE, type Headers, turnOnWithDefaults } from "./testing.ts";
+import { accountsServer, PAGE, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Voice input through the server's ways in (V1, V4): the session's start over HTTP, the audio over the WebSocket, a

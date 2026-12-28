@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -12,7 +13,8 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Answers with their sources (KG2, KNO-031), on both databases, over HTTP and MCP. The model is the stand-in of

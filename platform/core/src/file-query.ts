@@ -1,4 +1,5 @@
-import { isContainer, type Kind } from "./files.ts";
+import { isContainer } from "./files.ts";
+import type { Kind } from "./files.ts";
 
 /*
  * Drive's search query (DS1): what a person or a program asks Drive for, as one line that can be written, read back,
@@ -168,7 +169,7 @@ export function splitSearchWords(text: string): string[] {
 
 /** Writes a query as one line that `parseFileQuery` reads back as the same query. */
 export function formatFileQuery(query: FileQuery): string {
-  const parts: string[] = [...query.words.filter((word) => word.trim()).map(quoteWord)];
+  const parts: string[] = query.words.filter((word) => word.trim()).map(quoteWord);
   for (const word of query.title) parts.push(`title:${quote(word)}`);
   if (query.type) parts.push(`type:${typeWordOf[query.type] ?? query.type}`);
   if (query.owner) parts.push(`${query.notOwner ? "-" : ""}owner:${quote(query.owner)}`);

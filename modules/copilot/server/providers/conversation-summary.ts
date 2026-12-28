@@ -86,7 +86,7 @@ function compactSource(part: Part, original: string) {
       else rows.push({ line, copies: 1 });
     }
     if (!rows.some((row) => row.copies > 1)) return message;
-    const { text, ...rest } = message;
+    const { text: _text, ...rest } = message;
     const compact = { ...rest, lines: rows };
     if (JSON.stringify(compact).length >= JSON.stringify(message).length) return message;
     changed = true;

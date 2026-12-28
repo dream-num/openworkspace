@@ -10,13 +10,15 @@ import {
   normalizeProviderEndpoint,
   parseExternalDateTime,
   readBoundedResponseText,
-  type AddressRules,
-  type CalendarBusySpan,
-  type CalendarProvider,
-  type CalendarProviderContext,
-  type CalendarProviderTestResult,
-  type CalendarWriteEventInput,
-  type CalendarWriteEventResult,
+} from "./types.ts";
+import type {
+  AddressRules,
+  CalendarBusySpan,
+  CalendarProvider,
+  CalendarProviderContext,
+  CalendarProviderTestResult,
+  CalendarWriteEventInput,
+  CalendarWriteEventResult,
 } from "./types.ts";
 
 /*
@@ -40,7 +42,7 @@ export const caldavCalendarAbilities: CalendarProviderAbilities = {
   changeNotifications: false,
 };
 
-const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
+const CONTROL_CHARS = /[^\x20-\x7e\u0080-\uffff]/;
 const SAFE_ATTENDEE_EMAIL = /^[^\s@<>",;:()\\]+@[^\s@<>",;:()\\]+\.[^\s@<>",;:()\\]+$/;
 
 /** Formats an epoch ms timestamp as RFC 5545 UTC `YYYYMMDDTHHMMSSZ`. */

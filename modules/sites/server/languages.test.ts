@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { directionOfTag, type SiteFile, type SiteLanguages } from "@open-workspace/sites-contracts";
+import { directionOfTag } from "@open-workspace/sites-contracts";
+import type { SiteFile, SiteLanguages } from "@open-workspace/sites-contracts";
 import { checkedLanguages } from "./drafts.ts";
 import { visitorLanguage, withLanguage } from "./languages.ts";
 import { fileIn } from "./origin.ts";

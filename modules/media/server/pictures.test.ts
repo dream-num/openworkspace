@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import { pictureCapabilities, type PicturesOptions } from "./pictures.ts";
+import { pictureCapabilities } from "./pictures.ts";
+import type { PicturesOptions } from "./pictures.ts";
 
 /*
  * What `media.image.create` does with the file it began when it cannot end, where a queue may have given the work to

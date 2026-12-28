@@ -6,17 +6,14 @@ import type {
   AccessReviewBySubjectResult,
   AccessReviewExportResult,
 } from "@open-workspace/core/access-review";
-import {
-  escapeCsvCell,
-  type AppAdoptionReport,
-  type OrganizationTrendReport,
-} from "@open-workspace/core/admin-reports";
-import {
-  prebuiltAdminRoleIds,
-  type AdminMeResult,
-  type AdminRole,
-  type AdminRoleAssignment,
-  type AdminWhoCanResult,
+import { escapeCsvCell } from "@open-workspace/core/admin-reports";
+import type { AppAdoptionReport, OrganizationTrendReport } from "@open-workspace/core/admin-reports";
+import { prebuiltAdminRoleIds } from "@open-workspace/core/admin-roles";
+import type {
+  AdminMeResult,
+  AdminRole,
+  AdminRoleAssignment,
+  AdminWhoCanResult,
 } from "@open-workspace/core/admin-roles";
 import { toolName } from "@open-workspace/core/capability";
 import type { Department } from "@open-workspace/core/departments";
@@ -25,8 +22,8 @@ import {
   formatDynamicRuleCel,
   parseDynamicRuleCel,
   validateDynamicGroupRule,
-  type DynamicGroupRule,
 } from "@open-workspace/core/dynamic-groups";
+import type { DynamicGroupRule } from "@open-workspace/core/dynamic-groups";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
 import type { Group, GroupMember } from "@open-workspace/core/organization";
 import {
@@ -36,11 +33,12 @@ import {
   applyComplementarySuppression,
   suppressSmallGroup,
   validateMinimumGroupSize,
-  type OrganizationPrivacySettings,
 } from "@open-workspace/core/privacy";
+import type { OrganizationPrivacySettings } from "@open-workspace/core/privacy";
 import { SCIM_CONTENT_TYPE, scimRoutes, scimSchemas } from "@open-workspace/core/scim";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP57 Steps C & D + Part S.1 Minimum Group Size + `admin.me` / `admin.whoCan`
@@ -161,9 +159,9 @@ test("dynamic group rule CEL parser, printer, validator, and evaluator enforce b
   // Finding #5: OWASP CSV formula injection neutralization with leading whitespace / control chars
   assert.equal(escapeCsvCell("=1+1"), "'=1+1");
   assert.equal(escapeCsvCell(" =1+1"), "' =1+1");
-  assert.equal(escapeCsvCell("\n=1+1"), `"\'\n=1+1"`);
+  assert.equal(escapeCsvCell("\n=1+1"), `"'\n=1+1"`);
   assert.equal(escapeCsvCell("\t+1+1"), "'\t+1+1");
-  assert.equal(escapeCsvCell("\r@SUM(A1)"), `"\'\r@SUM(A1)"`);
+  assert.equal(escapeCsvCell("\r@SUM(A1)"), `"'\r@SUM(A1)"`);
   assert.equal(escapeCsvCell("\x00-cmd"), "'\x00-cmd");
   assert.equal(escapeCsvCell("Normal Name"), "Normal Name");
 });
@@ -1241,7 +1239,7 @@ for (const engine of engines)
       const groupsAdmin = await person("grpadmin", "member");
       const deptAdmin = await person("deptadmin", "member");
       const engDeptAdmin = await person("engadmin", "member");
-      const multiHolder = await person("multi", "member");
+      await person("multi", "member");
       const groupOwner = await person("gowner", "member");
       const alice = await person("alice", "member");
       const bob = await person("bob", "member");

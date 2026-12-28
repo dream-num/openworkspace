@@ -6,14 +6,16 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 // The Unit types the screenshot SDK draws are the cover units of platform/core/src/api.ts. PDF Units are not among them.
 import type { CoverUnit, PrintableUnit, RenderedLayoutReview } from "@open-workspace/core/api";
-import { createUnitScreenshot, isUnitScreenshotError, type UnitScreenshotInput } from "@univer-cli/unit-screenshot";
+import { createUnitScreenshot, isUnitScreenshotError } from "@univer-cli/unit-screenshot";
+import type { UnitScreenshotInput } from "@univer-cli/unit-screenshot";
 import {
   createUniverRenderRuntime,
   isUniverRenderError,
   resolveUniverRenderBrowser,
-  type UniverPrintPdfInput,
 } from "@univer-cli/univer-render-runtime";
-import { launch, type Browser } from "puppeteer-core";
+import type { UniverPrintPdfInput } from "@univer-cli/univer-render-runtime";
+import { launch } from "puppeteer-core";
+import type { Browser } from "puppeteer-core";
 import { createPdfCoverRenderer, PdfContentError } from "./pdf.ts";
 import { captureSite, SiteCoverError } from "./site.ts";
 

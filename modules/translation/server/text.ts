@@ -9,8 +9,8 @@ export class TranslationText {
   /** Preserve separators and exterior whitespace. SDK control characters are structural, including paragraph terminators. */
   string(value: string): (results: readonly string[]) => string {
     const pieces: Array<string | number> = [];
-    for (const piece of value.split(/([\u0000-\u001f\u007f\u2028\u2029]+)/u)) {
-      if (!piece || /[\u0000-\u001f\u007f\u2028\u2029]/u.test(piece) || !piece.trim()) {
+    for (const piece of value.split(/((?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])+)/u)) {
+      if (!piece || /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/u.test(piece) || !piece.trim()) {
         pieces.push(piece);
         continue;
       }
@@ -36,7 +36,8 @@ export class TranslationText {
       !Array.isArray(results) ||
       results.length !== this.parts.length ||
       Array.from(results).some(
-        (text) => typeof text !== "string" || !text.trim() || /[\u0000-\u001f\u007f\u2028\u2029]/u.test(text),
+        (text) =>
+          typeof text !== "string" || !text.trim() || /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/u.test(text),
       )
     ) {
       throw new WorkspaceError("unavailable", "The translator returned missing, empty or structurally invalid text.");

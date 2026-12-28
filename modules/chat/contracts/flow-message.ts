@@ -1,5 +1,6 @@
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
-import { chatFlowSend, recipientRefSchema, type RecipientRef } from "@open-workspace/core/recipient";
+import { chatFlowSend, recipientRefSchema } from "@open-workspace/core/recipient";
+import type { RecipientRef } from "@open-workspace/core/recipient";
 
 export interface FlowMessage {
   recipients: RecipientRef[];

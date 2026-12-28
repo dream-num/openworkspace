@@ -1,5 +1,7 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { open, rm, type FileHandle } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { open, rm } from "node:fs/promises";
+import type { FileHandle } from "node:fs/promises";
 import { join } from "node:path";
 import type { RecorderObject, RecorderTrackResult } from "@open-workspace/core/recorder-service";
 

@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { callerOf, type Documents, type SiteTemplateProvider } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, SiteTemplateProvider } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import { HOME_PAGE, SITE_KIND, siteFileType, type SiteFileInput } from "@open-workspace/sites-contracts";
+import { HOME_PAGE, SITE_KIND, siteFileType } from "@open-workspace/sites-contracts";
+import type { SiteFileInput } from "@open-workspace/sites-contracts";
 import type { SiteAccessService } from "./access.ts";
 import type { Drafts, Limits, SettingsChange } from "./drafts.ts";
 import type { SitesRepository } from "./repository.ts";

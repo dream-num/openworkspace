@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { fileEntrySchema, UNIVER_RELEASE, type WorkspaceFile } from "@open-workspace/core/files";
+import { fileEntrySchema, UNIVER_RELEASE } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { productDefaults } from "@open-workspace/core/localization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { Collaboration } from "../collaboration.ts";

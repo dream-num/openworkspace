@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   isOrgTemplateKind,
@@ -7,42 +8,36 @@ import {
   ORG_TEMPLATE_KINDS,
   STARTER_KINDS,
   TEMPLATE_SCOPES,
-  type HiddenStarter,
-  type StarterKind,
-  type OrgTemplateKind,
-  type OrgTemplateStatus,
-  type OrgTemplateSummary,
+} from "@open-workspace/core/document-management";
+import type {
+  HiddenStarter,
+  StarterKind,
+  OrgTemplateKind,
+  OrgTemplateStatus,
 } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileEntrySchema } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents, type SiteTemplateProvider } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, SiteTemplateProvider } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { getSlidesEmptySnapshot, type ISlideData } from "@univerjs-pro/slides";
-import {
-  DocumentFlavor,
-  getDocsEmptySnapshot,
-  LocaleType,
-  type IDocumentData,
-  type IWorkbookData,
-} from "@univerjs/core";
+import { getSlidesEmptySnapshot } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
+import { DocumentFlavor, getDocsEmptySnapshot, LocaleType } from "@univerjs/core";
+import type { IDocumentData, IWorkbookData } from "@univerjs/core";
 import type { Collaboration } from "./collaboration.ts";
 import type { CoverStore } from "./covers/store.ts";
 import type { templateCovers } from "./covers/templates.ts";
 import type { OrgTemplateRecord } from "./locale/repository.ts";
 import { inlineBytes, partsToInline } from "./pictures.ts";
 import { rebindSnapshotUnitId } from "./snapshot-unit.ts";
-import {
-  libraryAccess,
-  missingTemplate,
-  starterLibraries,
-  templateConflict,
-  type LibraryServices,
-} from "./template-access.ts";
+import { libraryAccess, missingTemplate, starterLibraries, templateConflict } from "./template-access.ts";
+import type { LibraryServices } from "./template-access.ts";
 import { typeCapabilities } from "./template-types.ts";
 import { bindTemplateImages, requireSelfContained, templateUpload } from "./template-upload.ts";
 import type { HeadlessLicense } from "./tools/headless.ts";

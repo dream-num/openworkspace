@@ -3,12 +3,15 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { accountRoutes } from "@open-workspace/core/accounts";
-import { setupRoutes, type SetupStepView, type SetupView } from "@open-workspace/core/setup";
+import { setupRoutes } from "@open-workspace/core/setup";
+import type { SetupStepView, SetupView } from "@open-workspace/core/setup";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, PAGE, suiteDirectories, type Headers } from "./testing.ts";
+import { accountsServer, PAGE, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The first set-up (FR1; docs/requirements-first-run.md, section 4): SUT-01 to SUT-04, SUT-06 and SUT-10 as the

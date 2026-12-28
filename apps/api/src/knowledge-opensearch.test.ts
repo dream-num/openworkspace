@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CONFIGURATION, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
 import { searchCluster } from "./testing-opensearch.ts";
 import { accountsServer } from "./testing.ts";

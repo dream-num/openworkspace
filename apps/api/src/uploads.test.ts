@@ -4,7 +4,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { openBlobStores } from "@open-workspace/connector-storage";
@@ -13,7 +14,8 @@ import type { FileView } from "@open-workspace/core/files";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { sweepBlobs } from "@open-workspace/drive-server/blobs";
 import { sweepUploads } from "@open-workspace/drive-server/uploads";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Resumable uploads (K4; ENT-003) through the composed server, on SQLite and PostgreSQL, with the data directory and

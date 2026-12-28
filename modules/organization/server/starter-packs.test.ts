@@ -5,7 +5,8 @@ import { UNREACHABLE_MS } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { interfaceLanguages } from "@open-workspace/core/localization";
-import { memberWelcomeSettings, type WorkspaceRole } from "@open-workspace/core/organization";
+import { memberWelcomeSettings } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import { scimSettingKeys } from "@open-workspace/core/scim";
 import { platformSteps } from "@open-workspace/core/setup";
 import { skillCapabilities, skillWelcomeDepartmentSetting } from "@open-workspace/core/skills";
@@ -14,16 +15,14 @@ import {
   STARTER_PACKS,
   starterPackCapabilities,
   starterPackEvents,
-  type AppliedStarterPack,
-  type StarterPackPreview,
 } from "@open-workspace/core/starter-packs";
-import {
-  teamDriveGovernanceOperations,
-  teamDriveOperations,
-  type TeamDriveGovernancePatch,
-} from "@open-workspace/core/team-drives";
-import { createRegistry, type Capability } from "@open-workspace/server-core/capabilities";
-import { memoryCluster, sharedLeases, type SharedLeases } from "@open-workspace/server-core/cluster/repository";
+import type { AppliedStarterPack, StarterPackPreview } from "@open-workspace/core/starter-packs";
+import { teamDriveGovernanceOperations, teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDriveGovernancePatch } from "@open-workspace/core/team-drives";
+import { createRegistry } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import { memoryCluster, sharedLeases } from "@open-workspace/server-core/cluster/repository";
+import type { SharedLeases } from "@open-workspace/server-core/cluster/repository";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -32,12 +31,8 @@ import type { OrganizationSkillSnapshot, Skills } from "@open-workspace/server-c
 import { createDepartments, departmentSettings } from "./departments.ts";
 import { memoryOrganization } from "./memory.ts";
 import { createOrganizationRoles } from "./org-roles.ts";
-import {
-  createStarterPacks,
-  parseStarterSheetRows,
-  starterPackStep,
-  type StarterPackSummary,
-} from "./starter-packs.ts";
+import { createStarterPacks, parseStarterSheetRows, starterPackStep } from "./starter-packs.ts";
+import type { StarterPackSummary } from "./starter-packs.ts";
 import { memberIntroduction, welcomeSettings } from "./welcome.ts";
 
 const PEOPLE = [

@@ -1,6 +1,8 @@
 import type { SsoProvidersRepository, StoredSsoProvider } from "@open-workspace/identity-server/sso-repository";
-import { ssoProviderRow, type SsoProviderDbRow } from "../schema/accounts.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { ssoProviderRow } from "../schema/accounts.ts";
+import type { SsoProviderDbRow } from "../schema/accounts.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 /* Organization-managed SSO providers (OIDC and SAML 2.0 SP) and assertion replay cache, in SQLite (BP18, ADP-060). */
 export function sqliteSso(database: SqliteDatabase): SsoProvidersRepository {

@@ -4,8 +4,8 @@ import {
   getBoardsEmptySnapshot,
   planBoardGraphLayout,
   toBoardBridgeElementTransform,
-  type IBoardData,
 } from "@univerjs-pro/boards";
+import type { IBoardData } from "@univerjs-pro/boards";
 import type {} from "@univerjs-pro/boards-mind/facade";
 import { BoardDiagramTablePreset } from "@univerjs-pro/boards-table";
 import type {} from "@univerjs-pro/boards-table/facade";
@@ -112,10 +112,9 @@ export function readBoard(board: Board, names?: ReadonlyMap<string, string>): Bo
               .map((row) => row.join(" | "))
               .join("\n")
           : undefined;
-      const text = (cells ?? named?.dataStream.replace(/\r\n$/, "").replace(/\r/g, "\n") ?? element.text)?.replace(
-        /[\u001e\u001f]/g,
-        "",
-      );
+      const text = (cells ?? named?.dataStream.replace(/\r\n$/, "").replace(/\r/g, "\n") ?? element.text)
+        ?.replaceAll("\u001e", "")
+        .replaceAll("\u001f", "");
       return {
         id: element.id,
         type: element.type,

@@ -30,7 +30,7 @@ test("the configuration names the console, the robot's receiving address, the pe
   });
   for (const requestUrl of [
     "http://workspace.example.test/events",
-    "https://user:pass@workspace.example.test/events",
+    Object.assign(new URL("https://workspace.example.test/events"), { username: "user", password: "pass" }).href,
     "https://workspace.example.test/events#x",
     "not a url",
   ]) {

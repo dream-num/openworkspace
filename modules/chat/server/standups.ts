@@ -13,12 +13,16 @@ import {
   spaceStandupRoundSchema,
   STANDUP_DEFAULTS,
   SURVEY_QUESTION_MAX,
-  type SpaceStandupConfigView,
-  type SpaceStandupRoundView,
-  type StandupAnswerEntry,
 } from "@open-workspace/core/space-async";
-import { isWorkingDay, type BusinessCalendarRules } from "@open-workspace/intl/business";
-import { addDays, epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import type {
+  SpaceStandupConfigView,
+  SpaceStandupRoundView,
+  StandupAnswerEntry,
+} from "@open-workspace/core/space-async";
+import { isWorkingDay } from "@open-workspace/intl/business";
+import type { BusinessCalendarRules } from "@open-workspace/intl/business";
+import { addDays, epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -27,19 +31,12 @@ import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { audienceReading } from "./everyone.ts";
 import { systemContext } from "./projection.ts";
-import type {
-  ChatRepository,
-  StoredSpaceAgent,
-  StoredStandupConfig,
-  StoredStandupPrompt,
-  StoredStandupRound,
-} from "./repository.ts";
+import type { ChatRepository, StoredSpaceAgent, StoredStandupConfig, StoredStandupRound } from "./repository.ts";
 import type { Chat } from "./service.ts";
 import type { SpaceAgents } from "./space-agent.ts";
 import { formatStandupDigest, standupQuestions } from "./space-async-messages.ts";
 import { agentReader } from "./space-reader.ts";
-import { chatMessages } from "./summary-messages.ts";
-import { roomLocalization } from "./summary-messages.ts";
+import { chatMessages, roomLocalization } from "./summary-messages.ts";
 
 /*
  * Daily stand-up on working days in a Chat space (CA7; requirements-agent-host, AGH-262; HAT-98):

@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -8,26 +9,26 @@ import type { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
 import type { MediaRtpCodec, MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
-import {
-  RECORDER_RPC,
-  recorderRpcMethods,
-  type RecordingOutputFormat,
-  type RecorderFinal,
-  type RecorderManifest,
-  type RecorderObject,
-  type RecorderRpc,
-  type RecorderRpcErrorCode,
-  type RecorderRpcMethod,
-  type RecorderSegment,
-  type RecorderSpeechInput,
-  type RecorderSpeechWindows,
-  type RecorderSession,
-  type RecorderTrack,
+import { RECORDER_RPC, recorderRpcMethods } from "@open-workspace/core/recorder-service";
+import type {
+  RecordingOutputFormat,
+  RecorderFinal,
+  RecorderManifest,
+  RecorderObject,
+  RecorderRpc,
+  RecorderRpcErrorCode,
+  RecorderRpcMethod,
+  RecorderSegment,
+  RecorderSpeechInput,
+  RecorderSpeechWindows,
+  RecorderSession,
+  RecorderTrack,
 } from "@open-workspace/core/recorder-service";
 import { meetingComposer } from "./composition.ts";
 import { recorderObjects } from "./objects.ts";
 import { prepareSpeechWindows } from "./speech-windows.ts";
-import { fenceWriter, type CaptureWriter } from "./writers.ts";
+import { fenceWriter } from "./writers.ts";
+import type { CaptureWriter } from "./writers.ts";
 
 /*
  * The recorder (R5; docs/requirements-rtc-meet.md, RTC-038 to RTC-040, section 7.1): one FFmpeg process per track,
@@ -850,15 +851,14 @@ export function createRecorder(options: RecorderOptions) {
             await checkpoint(session, manifest);
             return manifest;
           });
-        session.final.then(
-          (manifest) => {
+        session.final
+          .then((manifest) => {
             session.manifest = manifest;
             session.state = "finalized";
-          },
-          (error: Error) => {
+          })
+          .catch((error: Error) => {
             session.failed = error.message;
-          },
-        );
+          });
       }
       // Answered now when it is quick; otherwise the workspace's queue asks again.
       const quick = await Promise.race([
@@ -983,7 +983,7 @@ export function createRecorder(options: RecorderOptions) {
     async close() {
       shutdown.abort();
       await loading;
-      await Promise.allSettled([...preparations]);
+      await Promise.allSettled(preparations);
       for (const session of sessions.values()) {
         await stopAll(session);
         await session.final?.catch(() => undefined);

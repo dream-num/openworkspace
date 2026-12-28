@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ConversationView } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page, Request, Response } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, visit } from "./support/accounts";
 import { makeMinimalPdf } from "./support/pdf";
 
@@ -145,7 +146,8 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     await closeAccounts(accounts ?? []);
   });
 
-  test("CHAT-AT-151: preview local files and Drive documents without sending or changing the draft", async ({}, info) => {
+  test("CHAT-AT-151: preview local files and Drive documents without sending or changing the draft", async () => {
+    const info = test.info();
     test.setTimeout(180_000);
     const [, ada] = accounts;
     const name = `Budget ${Date.now()}`;
@@ -263,7 +265,8 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     }
   });
 
-  test("CHAT-AT-151: mixed paste is one edit and draft uploads stay private until sent", async ({}, info) => {
+  test("CHAT-AT-151: mixed paste is one edit and draft uploads stay private until sent", async () => {
+    const info = test.info();
     test.setTimeout(150_000);
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
@@ -354,7 +357,8 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     }
   });
 
-  test("CHAT-AT-151: Office bitmap choices, safe images, attachment limits and audio playback", async ({}, info) => {
+  test("CHAT-AT-151: Office bitmap choices, safe images, attachment limits and audio playback", async () => {
+    const info = test.info();
     test.setTimeout(150_000);
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
@@ -868,12 +872,12 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       // Track ALL requests & responses to the video's /content endpoint in Grace's browser.
       const videoRequests: { url: string; range: string | null }[] = [];
       const videoResponses: { status: number; contentRange: string | null; contentLength: number }[] = [];
-      const onRequest = (req: import("@playwright/test").Request) => {
+      const onRequest = (req: Request) => {
         if (req.url().includes(`/workspace-api/files/${videoId}/content`)) {
           videoRequests.push({ url: req.url(), range: req.headers()["range"] ?? null });
         }
       };
-      const onResponse = (res: import("@playwright/test").Response) => {
+      const onResponse = (res: Response) => {
         if (res.url().includes(`/workspace-api/files/${videoId}/content`)) {
           videoResponses.push({
             status: res.status(),
@@ -1039,7 +1043,7 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
         await call(ada, "drive.access.revoke", { id: videoId, subject: { kind: "chat.conversation", id: room.id } });
 
         const revokedRequests: string[] = [];
-        const trackRevoked = (req: import("@playwright/test").Request) => {
+        const trackRevoked = (req: Request) => {
           if (
             req.url().includes(`/workspace-api/files/${imageId}/content`) ||
             req.url().includes(`/workspace-api/files/${videoId}/content`)

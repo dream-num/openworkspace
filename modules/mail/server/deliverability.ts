@@ -92,7 +92,7 @@ export function normalizeDomain(raw: string): string {
   if (!trimmed || trimmed.length > 253) {
     throw new WorkspaceError("invalid_input", "Enter a valid domain name (1 to 253 characters).");
   }
-  if (/[\s/\\:@?#,;*'"<>|()[\]{}\x00-\x1f\x7f]/.test(trimmed)) {
+  if (/(?:[^\x20-\x7e\u0080-\uffff]|[\s/\\:@?#,;*'"<>|()[\]{}])/.test(trimmed)) {
     throw new WorkspaceError("invalid_input", `Invalid domain name "${raw}": contains disallowed characters.`);
   }
   if (isIP(trimmed) !== 0) {
@@ -303,16 +303,15 @@ function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
       () => reject(Object.assign(new Error("DNS lookup timed out."), { code: "ETIMEOUT" })),
       timeoutMs,
     );
-    work.then(
-      (value) => {
+    work
+      .then((value) => {
         clearTimeout(timer);
         resolve(value);
-      },
-      (error) => {
+      })
+      .catch((error) => {
         clearTimeout(timer);
         reject(error);
-      },
-    );
+      });
   });
 }
 

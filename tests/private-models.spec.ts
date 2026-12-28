@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
 import { LLM_STUB_KEY, startLlmStub } from "./support/llm-stub.mjs";
 import { clearAttention, SERVER } from "./support/workspace";

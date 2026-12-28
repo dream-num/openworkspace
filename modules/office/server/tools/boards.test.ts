@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readConfig } from "@open-workspace/server-core/config";
-import { addToBoard, openBoard, readBoard, type NewItem } from "./boards.ts";
+import { addToBoard, openBoard, readBoard } from "./boards.ts";
+import type { NewItem } from "./boards.ts";
 import { kinds } from "./define.ts";
 import { withUniver } from "./headless.ts";
 

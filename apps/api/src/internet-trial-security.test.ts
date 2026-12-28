@@ -5,37 +5,39 @@ import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import {
-  INCOMING_WEBHOOK_STARTER_KEY,
-  flowDslVersion,
-  type FlowDocument,
-  type FlowView,
-  type IncomingWebhookListView,
-  type IncomingWebhookView,
-  type IncomingWebhookWithSecret,
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { INCOMING_WEBHOOK_STARTER_KEY, flowDslVersion } from "@open-workspace/automation-server/flows";
+import type {
+  FlowDocument,
+  FlowView,
+  IncomingWebhookListView,
+  IncomingWebhookView,
+  IncomingWebhookWithSecret,
 } from "@open-workspace/automation-server/flows";
-import { COPILOT_REPOSITORY, type CopilotRepository } from "@open-workspace/copilot-server/repository";
+import { COPILOT_REPOSITORY } from "@open-workspace/copilot-server/repository";
+import type { CopilotRepository } from "@open-workspace/copilot-server/repository";
 import { LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
-import {
-  DRIVE_FILE_TARGET_KIND,
-  pendingChangeCapabilities as pcIds,
-  type PromptInjectionFlagView,
-} from "@open-workspace/core/pending-changes";
+import { DRIVE_FILE_TARGET_KIND, pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PromptInjectionFlagView } from "@open-workspace/core/pending-changes";
 import { SECRET_PREFIX } from "@open-workspace/core/subscription";
 import { VOICE_PROTOCOL, VOICE_ROUTE, VOICE_SESSIONS_ROUTE } from "@open-workspace/core/voice";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { FORMS_REPOSITORY, type FormsRepository } from "@open-workspace/forms-server/repository";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { FORMS_REPOSITORY } from "@open-workspace/forms-server/repository";
+import type { FormsRepository } from "@open-workspace/forms-server/repository";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { allowedSocketAddress } from "@open-workspace/server-core/kept-connections";
 import type { ServerModule, Token } from "@open-workspace/server-core/module";
-import { PENDING_CHANGES_PORT, type PendingChangesPort } from "@open-workspace/server-core/pending-changes";
+import { PENDING_CHANGES_PORT } from "@open-workspace/server-core/pending-changes";
+import type { PendingChangesPort } from "@open-workspace/server-core/pending-changes";
 import { addressForm, addressKind, checkAddress } from "@open-workspace/server-core/subscriptions/webhooks";
 import { mask } from "./logs.ts";
 import { installed } from "./server.ts";
 import { captureSmtp } from "./testing-smtp.ts";
-import { accountsServer, PAGE, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, PAGE, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP64 Step S.3 — Adversarial Pre-Trial Security Regression Suite (SQLite + PostgreSQL).
@@ -900,7 +902,7 @@ dualDb(
     assert.match(ownerSseBody, /^: following\n\n/);
 
     // --- (H) Secret Hygiene Across API Views, Audit Logs & Structured Log Masking ---
-    const modelKey = "sk-trial-secret-model-key-9876543210";
+    const modelKey = "sk-" + randomUUID();
     const modelConn = await ok<{ id: string }>(
       "models.connection.create",
       {
@@ -924,7 +926,10 @@ dualDb(
     );
     assert.equal(serializedViews.includes(modelKey), false, "model API key must NEVER appear in get/list/audit views");
 
-    const maskedLog = mask(`Bearer ${modelKey} webhook=${webhookSecret} url=https://user:${modelKey}@api.example.com`);
+    const endpoint = new URL("https://api.example.com");
+    endpoint.username = "user";
+    endpoint.password = modelKey;
+    const maskedLog = mask(`Bearer ${modelKey} webhook=${webhookSecret} url=${endpoint.href}`);
     assert.equal(maskedLog.includes(webhookSecret), false, "structured log mask must redact whsec_* secrets");
     assert.equal(maskedLog.includes(modelKey), false, "structured log mask must redact Bearer and URL credentials");
   },

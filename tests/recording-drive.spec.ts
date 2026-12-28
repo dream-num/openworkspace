@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { RecordingView } from "../platform/core/src/call-artifacts.ts";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { made, shareTestTab, watchCapture } from "./support/meet-capture";

@@ -4,13 +4,16 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import { commentMentionRanges, commentMentions } from "../comment-mentions.ts";
 import type { CommentReaction, CommentPlace, KeptComment, KeptThread, OfficeComments } from "../comments.ts";
-import { readComment, writeComment, type CommentMentionToWrite } from "./comment-text.ts";
+import { readComment, writeComment } from "./comment-text.ts";
+import type { CommentMentionToWrite } from "./comment-text.ts";
 import { command, editorKinds, forFiles, id, query, ToolInputError } from "./define.ts";
 import type { ToolKit } from "./kit.ts";
-import { mentionable, type MentionableOptions } from "./mentionable.ts";
+import { mentionable } from "./mentionable.ts";
+import type { MentionableOptions } from "./mentionable.ts";
 
 /*
  * Comments for programs (MN3; decision 0094, points 1 and 5): the threads of every document of the editors, read,

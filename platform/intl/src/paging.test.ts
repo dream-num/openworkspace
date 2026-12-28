@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isWorkspaceError, type WorkspaceError } from "@open-workspace/core/errors";
-import { CURSOR_EXPIRED, decodeCursor, encodeCursor, pageOf, sortContext, type CursorValue } from "./paging.ts";
+import { isWorkspaceError } from "@open-workspace/core/errors";
+import type { WorkspaceError } from "@open-workspace/core/errors";
+import { CURSOR_EXPIRED, decodeCursor, encodeCursor, pageOf, sortContext } from "./paging.ts";
+import type { CursorValue } from "./paging.ts";
 import { byCodeUnit, createTextService, intlTextProvider, text } from "./text.ts";
 
 /*

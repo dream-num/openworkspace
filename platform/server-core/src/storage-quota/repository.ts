@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  defaultStorageQuotaConfig,
-  type StorageApp,
-  type StorageDriveLimit,
-  type StorageQuotaConfig,
-  type StorageSubjectKind,
-  type StorageUsageSnapshot,
-  type StorageUserLimit,
+import { defaultStorageQuotaConfig } from "@open-workspace/core/storage-quota";
+import type {
+  StorageApp,
+  StorageDriveLimit,
+  StorageQuotaConfig,
+  StorageSubjectKind,
+  StorageUsageSnapshot,
+  StorageUserLimit,
 } from "@open-workspace/core/storage-quota";
 import { token } from "../module.ts";
 

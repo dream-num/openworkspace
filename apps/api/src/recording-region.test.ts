@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Recording held to the organization's region (R8 for recording; docs/requirements-rtc-meet.md: RAT-28, RTC-050,
@@ -45,21 +47,6 @@ async function recorderStandIn(t: TestContext, secret: string) {
     });
     child.once("exit", (code) => reject(new Error(`The recorder stand-in stopped with ${code}.`)));
   });
-}
-
-async function eventually<T>(
-  read: () => Promise<T>,
-  holds: (value: T) => boolean,
-  what: string,
-  ms = 30_000,
-): Promise<T> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const value = await read();
-    if (holds(value)) return value;
-    assert.ok(Date.now() < end, `${what}: ${JSON.stringify(value)}`);
-    await wait(50);
-  }
 }
 
 async function serve(t: TestContext, engine: "sqlite" | "postgres", variables: Record<string, string>) {

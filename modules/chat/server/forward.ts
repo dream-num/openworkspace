@@ -12,9 +12,12 @@ import { MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
-import { peopleCapabilities, type DirectoryEntry } from "@open-workspace/core/people";
-import { targetName, type ChatTarget, type RecipientRef, type RuleField } from "@open-workspace/core/recipient";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryEntry } from "@open-workspace/core/people";
+import { targetName } from "@open-workspace/core/recipient";
+import type { ChatTarget, RecipientRef, RuleField } from "@open-workspace/core/recipient";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type {
   ChatForwardFile,
@@ -22,7 +25,8 @@ import type {
   ChatTargets,
   ChatTargetUse,
 } from "@open-workspace/server-core/chat-targets";
-import { callerOf, type Documents, type EditorSnapshots } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, EditorSnapshots } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { originalForwardReceipts } from "./forward-origins.ts";
 import { outsideAudience } from "./forward-policy.ts";

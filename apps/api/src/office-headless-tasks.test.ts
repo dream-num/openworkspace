@@ -11,7 +11,8 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
 import pg from "pg";
 import { compose } from "./server.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 test(
   "the first Smart Doc loads the Linux formula binding without network diagnostics",
@@ -263,12 +264,12 @@ for (const database of ["sqlite", "postgres"] as const) {
     ).body;
     const until = Date.now() + 20_000;
     let failed: TaskView;
-    do {
+    for (;;) {
       failed = (await capability("workspace.task.get", rejected, first.headers)).body;
       if (failed.state === "failed") break;
       assert.ok(Date.now() < until, JSON.stringify(failed));
       await wait(50);
-    } while (true);
+    }
     assert.equal(failed.error?.code, "invalid_input");
     assert.ok(!JSON.stringify(failed).includes(privateName));
     assert.ok(!JSON.stringify((await capability("admin.task.list", {}, admin)).body).includes(privateName));

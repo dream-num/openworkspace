@@ -1,13 +1,7 @@
 import type { ChatRepository, PendingRead, PublishPosts } from "@open-workspace/chat-server/repository";
 import { clearNotifications, writeRead } from "../schema/chat.ts";
-import {
-  commitOutcome,
-  repositoryOf,
-  scopedProjection,
-  type FinalStatement,
-  type PostgresDatabase,
-  type Queryable,
-} from "./database.ts";
+import { commitOutcome, repositoryOf, scopedProjection } from "./database.ts";
+import type { FinalStatement, PostgresDatabase, Queryable } from "./database.ts";
 import { outboxInsert, projectionTicket } from "./work.ts";
 
 // Use the same guarded upsert as individual devices. Sibling statements never

@@ -3,7 +3,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import { agentCall } from "@open-workspace/server-core/agents";
-import { inspectAiProvenance, type AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
+import { inspectAiProvenance } from "@open-workspace/server-core/ai-disclosure";
+import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Events } from "@open-workspace/server-core/events";
 import { changedRefusal } from "@open-workspace/server-core/refusals";
 import {
@@ -17,20 +18,29 @@ import {
   sitePathProblem,
   siteFileType,
   siteThemes,
-  type DataBinding,
-  type SiteAnnouncementBanner,
-  type SiteLanguages,
-  type SiteFile,
-  type SiteFileInput,
-  type SiteNavigationItem,
-  type SitePerson,
-  type SiteRelease,
-  type SiteTheme,
-  type SiteVersion,
 } from "@open-workspace/sites-contracts";
-import { mediaType, type SiteAssets } from "./assets.ts";
-import type { RetainedFile } from "./repository.ts";
-import type { SiteSettings, SitesRepository, StoredProject, StoredRelease, StoredVersion } from "./repository.ts";
+import type {
+  DataBinding,
+  SiteAnnouncementBanner,
+  SiteLanguages,
+  SiteFile,
+  SiteFileInput,
+  SiteNavigationItem,
+  SitePerson,
+  SiteRelease,
+  SiteTheme,
+  SiteVersion,
+} from "@open-workspace/sites-contracts";
+import { mediaType } from "./assets.ts";
+import type { SiteAssets } from "./assets.ts";
+import type {
+  RetainedFile,
+  SiteSettings,
+  SitesRepository,
+  StoredProject,
+  StoredRelease,
+  StoredVersion,
+} from "./repository.ts";
 import { isStarterPhoto } from "./starter-art.ts";
 
 /*

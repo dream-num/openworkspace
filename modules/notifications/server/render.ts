@@ -1,12 +1,9 @@
-import {
-  FALLBACK_LANGUAGE,
-  interfaceLanguages,
-  type LocaleTag,
-  type LocalizationContext,
-} from "@open-workspace/core/localization";
+import { FALLBACK_LANGUAGE, interfaceLanguages } from "@open-workspace/core/localization";
+import type { LocaleTag, LocalizationContext } from "@open-workspace/core/localization";
 import type { NotificationParam, NotificationText } from "@open-workspace/core/notification";
 import { formatters } from "@open-workspace/intl/format";
-import { formatMessage, loadMessageRuntime, type MessageParams } from "@open-workspace/intl/messages";
+import { formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
+import type { MessageParams } from "@open-workspace/intl/messages";
 import { fallbackChain } from "@open-workspace/intl/negotiate";
 import { lazyCatalog } from "@open-workspace/server-core/localization";
 import type { NotificationLabels, Notifications } from "@open-workspace/server-core/notifications";

@@ -1,19 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { needsPersonalActivation, personalMentionEvent } from "@open-workspace/automation-contracts/chat";
-import { announcementReviewStep } from "@open-workspace/automation-contracts/durable";
 import {
+  announcementReviewStep,
   decisionOperations,
   decisionSteps,
   durableEvents,
   waitUntilStep,
-  type FlowDecision,
 } from "@open-workspace/automation-contracts/durable";
+import type { FlowDecision } from "@open-workspace/automation-contracts/durable";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import { epochMilliseconds, isInstant } from "@open-workspace/intl/time";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -21,11 +22,15 @@ import type { ChatAnnouncements } from "@open-workspace/server-core/chat-posts";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import type { Notifications } from "@open-workspace/server-core/notifications";
+import type { Requests } from "@open-workspace/server-core/requests";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { reviewedAnnouncement } from "./announcement.ts";
 import type { AutomationRepository, RunActor, RunWait } from "./repository.ts";
-import { matchesFilter, WAIT_EXPIRE, type EngineStep, type EngineStepResult, type startRunner } from "./runner.ts";
+import { matchesFilter, WAIT_EXPIRE } from "./runner.ts";
+import type { EngineStep, EngineStepResult, startRunner } from "./runner.ts";
+import type { TaskOwners } from "./task-owners.ts";
 
 /*
  * Durable runs (F3; EVT-04, FLW-030, FLW-032; decision 0034, item 4). The runner keeps each step's state and what a
@@ -44,8 +49,8 @@ import { matchesFilter, WAIT_EXPIRE, type EngineStep, type EngineStepResult, typ
  */
 
 export interface DurableOptions {
-  requests?: Pick<import("@open-workspace/server-core/requests").Requests, "refreshManagers">;
-  owners?: import("./task-owners.ts").TaskOwners;
+  requests?: Pick<Requests, "refreshManagers">;
+  owners?: TaskOwners;
   repository: AutomationRepository;
   tasks: Tasks;
   events: Events;

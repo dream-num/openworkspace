@@ -15,7 +15,8 @@ import type {
   NativeKnowledgeSource,
   SharedFileAccess,
 } from "@open-workspace/server-core/knowledge";
-import { type knowledgeService, passageId } from "./service.ts";
+import { passageId } from "./service.ts";
+import type { knowledgeService } from "./service.ts";
 
 type Index = Pick<ReturnType<typeof knowledgeService>, "get" | "search">;
 type Position = [source: string, after?: string];

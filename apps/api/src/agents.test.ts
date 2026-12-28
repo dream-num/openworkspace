@@ -3,8 +3,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
@@ -12,7 +14,8 @@ import { coreCapabilities, toolsetsOf } from "@open-workspace/protocol-mcp";
 import { Picture } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed, version } from "./server.ts";
-import { accountsServer, bearer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, bearer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Ways in for agents (X7, AGF-016 to AGF-020, decision 0035), against the server with accounts: the address a person

@@ -1,9 +1,11 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
 import type { User } from "@open-workspace/core/api";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
-import { DEFAULT_WORKSPACE, type ExecutionContext } from "@open-workspace/core/context";
+import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { memberCsvImportedEvent } from "@open-workspace/core/csv-import";
 import { ancestorIdsOf, departmentEvents, formatDepartmentPath } from "@open-workspace/core/departments";
 import { directoryAdminEvents, seatEvents } from "@open-workspace/core/directory-admin";
@@ -26,15 +28,17 @@ import {
   joinPolicies,
   verificationRecord,
   workspaceRoles,
-  type CreateInvitationInput,
-  type GroupMembersVisibility,
-  type Invitation,
-  type InvitationDestination,
-  type JoinPolicy,
-  type MembershipState,
-  type PendingInvitation,
-  type WorkspaceRole,
-  type WorkspaceSummary,
+} from "@open-workspace/core/organization";
+import type {
+  CreateInvitationInput,
+  GroupMembersVisibility,
+  Invitation,
+  InvitationDestination,
+  JoinPolicy,
+  MembershipState,
+  PendingInvitation,
+  WorkspaceRole,
+  WorkspaceSummary,
 } from "@open-workspace/core/organization";
 import { ORGANIZATION_PRIVACY_RESOURCE, privacyEvents } from "@open-workspace/core/privacy";
 import { starterPackEvents } from "@open-workspace/core/starter-packs";
@@ -46,30 +50,33 @@ import {
   ADMIN_PRIVILEGES,
   isUnrestrictedOrgAdmin,
   originalWorkspaceRole,
-  type AdminPrivilegeService,
 } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { DEPARTMENT_CHAT_SPACES, type DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import { DEPARTMENT_CHAT_SPACES } from "@open-workspace/server-core/chat-posts";
+import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import { SHARED_LEASES } from "@open-workspace/server-core/cluster/repository";
-import { CONFIGURATION, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
-import { DIRECTORY, type AgentSource, type SharedPlaces } from "@open-workspace/server-core/directory";
+import { DIRECTORY } from "@open-workspace/server-core/directory";
+import type { AgentSource, SharedPlaces } from "@open-workspace/server-core/directory";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { IDENTITY } from "@open-workspace/server-core/identity";
-import { LOCALIZATION, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
-import {
-  ACCOUNT_ADDRESSES,
-  MEMBERSHIPS,
-  type AccountAddresses,
-  type MemberDuties,
-  type Memberships,
-} from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { LOCALIZATION, productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { ACCOUNT_ADDRESSES, MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { AccountAddresses, MemberDuties, Memberships } from "@open-workspace/server-core/memberships";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
-import { LOCAL_MAILBOXES, OUTBOUND_MAIL, type OutboundMail } from "@open-workspace/server-core/outbound-mail";
+import { LOCAL_MAILBOXES, OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
+import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { RETENTION_PORT } from "@open-workspace/server-core/retention";
@@ -78,8 +85,10 @@ import { POSTURE_SIGNALS } from "@open-workspace/server-core/security-posture";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { SETUP } from "@open-workspace/server-core/setup";
 import { SKILLS } from "@open-workspace/server-core/skills";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
-import { TRUSTED_DOMAINS, type TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
+import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
 import { createAddressBookDirectory } from "./address-book.ts";
 import {
   activeAdminScopesFor,
@@ -121,15 +130,12 @@ import { createGroupsBusiness, groupBusinessSettings, targetAudiencesForUser } f
 import { createOrganizationRoles } from "./org-roles.ts";
 import { directoryCapabilities, groupSight, visibleDirectoryGroups } from "./people.ts";
 import { createPrivacySettings, privacySettings } from "./privacy.ts";
-import {
-  ORGANIZATION_REPOSITORY,
-  type AcceptedDestination,
-  type InvitationFor,
-  type OrganizationRepository,
-} from "./repository.ts";
+import { ORGANIZATION_REPOSITORY } from "./repository.ts";
+import type { AcceptedDestination, InvitationFor, OrganizationRepository } from "./repository.ts";
 import { requireGroupHandover, responsibilitiesOf, retireGroupRoles } from "./responsibilities.ts";
 import { createScimDirectory } from "./scim-directory.ts";
-import { consumesSeat, createSeatManagement, seatSettings, type SeatManagement } from "./seats.ts";
+import { consumesSeat, createSeatManagement, seatSettings } from "./seats.ts";
+import type { SeatManagement } from "./seats.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { createStarterPacks, starterPackStep } from "./starter-packs.ts";
 import { starterTeams } from "./starter-team.ts";
@@ -1775,7 +1781,9 @@ export function organizationCapabilities(
             .filter(
               (entry) => !entry.policyOnly && (settings.get(entry.id)?.discoverable !== false || own.has(entry.id)),
             )
-            .map(({ ruleExpression, membershipLockSettings, ...entry }) => entry);
+            .map(
+              ({ ruleExpression: _ruleExpression, membershipLockSettings: _membershipLockSettings, ...entry }) => entry,
+            );
         }
         return Promise.all(filtered.map((entry) => enrichGroup(context.workspace, entry)));
       },

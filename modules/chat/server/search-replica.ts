@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { createChatSearchIndex, type ChatSearchEvent, type ChatSearchIndex } from "@open-workspace/engine-search";
+import { createChatSearchIndex } from "@open-workspace/engine-search";
+import type { ChatSearchEvent, ChatSearchIndex } from "@open-workspace/engine-search";
 import type { SearchReplicas } from "@open-workspace/server-core/search-replicas";
 import type { ChatRepository } from "./repository.ts";
 

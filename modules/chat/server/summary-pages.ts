@@ -65,7 +65,7 @@ export function citedPoint(text: string, sources: readonly string[], attachments
   if (claims.every((value) => evidence.has(value))) return text.trim().slice(0, 500);
   const quote = sources.find((source) => source.trim())?.trim();
   if (!quote) return;
-  const first = /^[\s\S]{1,498}?[.!?\u3002\uff01\uff1f](?:\s|$|(?=[^\x00-\x7f]))/u.exec(quote)?.[0];
+  const first = /^[\s\S]{1,498}?[.!?\u3002\uff01\uff1f](?:\s|$|(?=\P{ASCII}))/u.exec(quote)?.[0];
   return (first || quote.slice(0, 498)).trim();
 }
 

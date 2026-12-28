@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import { accountRoutes, type PasskeyCreation, type PasskeyRequest } from "@open-workspace/core/accounts";
-import { ssoAppCapabilities, type SsoAppIssue } from "@open-workspace/core/sign-in-service";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation, PasskeyRequest } from "@open-workspace/core/accounts";
+import { ssoAppCapabilities } from "@open-workspace/core/sign-in-service";
+import type { SsoAppIssue } from "@open-workspace/core/sign-in-service";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import {
   OAUTH_CONSENT_AUDIT,
@@ -13,10 +16,12 @@ import {
   PASSWORD_SIGN_IN_AUDIT,
   SECOND_STEP_ENABLE_AUDIT,
 } from "@open-workspace/identity-server";
-import { softwareAuthenticator, type SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import type { SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { codeAt, stepAt } from "@open-workspace/identity-server/totp";
 import { nameFirstAdministrator } from "./first-administrator.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Workspace password/passkey sign-in and interactive OAuth consent/token audit trail tests:

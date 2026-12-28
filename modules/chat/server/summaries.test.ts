@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { ChatMessage, ConversationView, DigestView } from "@open-workspace/chat-contracts";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { standInModels } from "./space-agent.testing.ts";
 import { asksToConclude, conclusionText, digestText, itemsOf } from "./summaries.ts";

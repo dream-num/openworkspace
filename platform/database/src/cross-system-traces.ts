@@ -15,9 +15,11 @@ import type {
   TraceSpanStatus,
 } from "@open-workspace/core/trace-propagation";
 import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP78: Distributed Trace Spans (Y.1), Payload-Free External Record References (Y.4),

@@ -158,7 +158,7 @@ export async function deliverArchive(options: {
       .all();
     while (pending.length) {
       const start = pending.length;
-      for (const row of [...pending]) {
+      for (const row of Array.from(pending)) {
         const parent = row.parent_id === null ? undefined : boxes.get(Number(row.parent_id));
         if (row.parent_id !== null && !parent) continue;
         const box = list.find((box) =>

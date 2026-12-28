@@ -1,7 +1,8 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { SPEECH_STATE, speechStateSchema, type SpeechState, type VoiceEngine } from "@open-workspace/core/voice";
+import { SPEECH_STATE, speechStateSchema } from "@open-workspace/core/voice";
+import type { SpeechState, VoiceEngine } from "@open-workspace/core/voice";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ModelService } from "@open-workspace/server-core/models";

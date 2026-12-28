@@ -25,8 +25,8 @@ import {
   titleUploads,
   UNTITLED_FOLDER,
   uploadFolderOf,
-  type UploadConversation,
 } from "./attachments.ts";
+import type { UploadConversation } from "./attachments.ts";
 import type { Contexts } from "./context.ts";
 import { memoryCopilot } from "./memory.ts";
 import type { Profiles } from "./profile.ts";

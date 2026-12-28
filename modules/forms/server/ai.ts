@@ -2,14 +2,8 @@ import { randomBytes } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
-import {
-  formQuestionTypes,
-  questionInCurrency,
-  type FormDefinition,
-  type FormQuestion,
-  type FormResponseView,
-  type FormSection,
-} from "@open-workspace/forms-contracts";
+import { formQuestionTypes, questionInCurrency } from "@open-workspace/forms-contracts";
+import type { FormDefinition, FormQuestion, FormResponseView, FormSection } from "@open-workspace/forms-contracts";
 import { compactEvidence, modelBatches } from "@open-workspace/server-core/models";
 import type { ModelFeatureDeclaration, ModelService, ModelUseDeclaration } from "@open-workspace/server-core/models";
 import { scanPromptInjection } from "@open-workspace/server-core/prompt-injection";

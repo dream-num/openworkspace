@@ -1,17 +1,14 @@
-import {
-  fromDirectoryEntry,
-  type AddressBookCard,
-  type AddressBookEntry,
-  type DirectoryBrowseFilter,
-  type DirectoryBrowseResult,
+import { fromDirectoryEntry } from "@open-workspace/core/address-book";
+import type {
+  AddressBookCard,
+  AddressBookEntry,
+  DirectoryBrowseFilter,
+  DirectoryBrowseResult,
 } from "@open-workspace/core/address-book";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
-import {
-  DEFAULT_DIRECTORY_VISIBLE_FIELDS,
-  directorySettingKeys,
-  type DirectoryAdminSettings,
-} from "@open-workspace/core/directory-admin";
+import { DEFAULT_DIRECTORY_VISIBLE_FIELDS, directorySettingKeys } from "@open-workspace/core/directory-admin";
+import type { DirectoryAdminSettings } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Member } from "@open-workspace/core/organization";
 import type { GroupCardMember } from "@open-workspace/core/people";
@@ -21,8 +18,10 @@ import type { AddressBookDirectoryPort } from "@open-workspace/server-core/addre
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { activeAdminScopesFor, coveredDepartmentIds, isOrgAdmin } from "./admin-scopes.ts";
 import { visibleDepartmentIdsFor } from "./departments.ts";
-import { groupSight, peopleDirectory, visibleDirectoryGroups, type DirectorySources } from "./people.ts";
-import { directoryCandidates, type OrganizationRepository } from "./repository.ts";
+import { groupSight, peopleDirectory, visibleDirectoryGroups } from "./people.ts";
+import type { DirectorySources } from "./people.ts";
+import { directoryCandidates } from "./repository.ts";
+import type { OrganizationRepository } from "./repository.ts";
 
 /*
  * Visibility-enforced organization directory port for BP50 (CNT-001, CNT-004, CNT-007):

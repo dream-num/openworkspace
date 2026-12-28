@@ -1,13 +1,15 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
 import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
-import { watchCapture, type Recorded } from "./support/meet-capture.ts";
+import { watchCapture } from "./support/meet-capture.ts";
+import type { Recorded } from "./support/meet-capture.ts";
 import { startModelStub } from "./support/model-stub.mjs";
 import { clickOnceWhilePending } from "./support/pending-action";
 

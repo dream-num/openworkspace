@@ -6,7 +6,8 @@ import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { Documents } from "@open-workspace/server-core/documents";
 import { ExchangeFormat, exportToBuffer, importBuffer } from "@univerjs-pro/exchange-node";
-import { CellValueType, DateSystem, LocaleType, UniverInstanceType, type IWorkbookData } from "@univerjs/core";
+import { CellValueType, DateSystem, LocaleType, UniverInstanceType } from "@univerjs/core";
+import type { IWorkbookData } from "@univerjs/core";
 import { memoryOffice } from "./memory.ts";
 import { documentLocales } from "./settings.ts";
 

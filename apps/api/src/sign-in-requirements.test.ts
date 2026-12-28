@@ -1,21 +1,18 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import {
-  accountRoutes,
-  memberPasskeys,
-  secondStepReset,
-  type PasskeyCreation,
-  type PasskeyRequest,
-  type SignInOwed,
-} from "@open-workspace/core/accounts";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountRoutes, memberPasskeys, secondStepReset } from "@open-workspace/core/accounts";
+import type { PasskeyCreation, PasskeyRequest, SignInOwed } from "@open-workspace/core/accounts";
 import { routes } from "@open-workspace/core/api";
 import { ssoAppCapabilities } from "@open-workspace/core/sign-in-service";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { softwareAuthenticator, type SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import type { SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { codeAt, stepAt } from "@open-workspace/identity-server/totp";
 import { nameFirstAdministrator } from "./first-administrator.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What an organization requires of how its members sign in (BP18), through HTTP and MCP, on SQLite and on PostgreSQL.

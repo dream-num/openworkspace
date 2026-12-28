@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { JoinAnswer } from "@open-workspace/core/call";
@@ -10,16 +11,23 @@ import type { CallRecordingStatus, RecordingView } from "@open-workspace/core/ca
 import { toolName } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/authorization";
-import { CALLS, CALL_SCHEDULES, type Calls } from "@open-workspace/server-core/calls";
-import { MODELS, type ModelService, type TranscribeInput } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { BLOB_STORAGE, type BlobStorage } from "@open-workspace/server-core/storage";
-import { RetryLater, TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization } from "@open-workspace/server-core/authorization";
+import { CALLS, CALL_SCHEDULES } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
+import { MODELS } from "@open-workspace/server-core/models";
+import type { ModelService, TranscribeInput } from "@open-workspace/server-core/models";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
+import type { BlobStorage } from "@open-workspace/server-core/storage";
+import { RetryLater, TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { configureMinutes } from "./minutes.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 import { configureSpeech } from "./transcription.testing.ts";
 
 /*
@@ -1002,7 +1010,7 @@ for (const engine of ["sqlite", "postgres"] as const)
     );
     assert.deepEqual(
       done.marks.map((mark) => mark.atMs),
-      [...done.marks.map((mark) => mark.atMs)].sort((a, b) => a - b),
+      done.marks.map((mark) => mark.atMs).sort((a, b) => a - b),
       "the marks are in the order of the timeline",
     );
     assert.equal(done.encryption, "transport");
@@ -1564,7 +1572,7 @@ for (const engine of ["sqlite", "postgres"] as const)
         assert.ok(result.body.objects[0].sha256);
         assert.equal(await follow(full.id), undefined);
         const event = (await events("recording.recording.ready")).find((event) => event.subject === full.id);
-        assert.equal((event?.data as { transcription: string }).transcription, "queue_full");
+        assert.equal((event?.data as { transcription: string })?.transcription, "queue_full");
         assert.deepEqual((await find(full.id, full.revision)).body, {});
       } finally {
         for (const id of parked) await tasks.cancel(id);

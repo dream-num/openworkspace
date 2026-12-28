@@ -9,13 +9,16 @@ import {
   PICTURE_SOURCE_SIZE,
   pictureRoutes,
   sniffed,
-  type PictureOrder,
-  type PictureRefusal,
-  type PictureServiceRefusal,
-  type PictureServiceStatus,
+} from "@open-workspace/media-contracts/pictures";
+import type {
+  PictureOrder,
+  PictureRefusal,
+  PictureServiceRefusal,
+  PictureServiceStatus,
 } from "@open-workspace/media-contracts/pictures";
 import type { FastifyInstance } from "fastify";
-import { heicAsPng, type HeicDecoder } from "./heic.ts";
+import { heicAsPng } from "./heic.ts";
+import type { HeicDecoder } from "./heic.ts";
 import { heldBy, limited } from "./limited.ts";
 
 /*

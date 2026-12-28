@@ -1,16 +1,15 @@
-import { pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
+import { pinnedAnchorSchema } from "./anchors.ts";
+import type { PinnedAnchor } from "./anchors.ts";
 import type { JsonSchema } from "./capability.ts";
 import {
   GRADED_OUTCOME_STATES,
   isGradedOutcomeState,
   WORK_FAILURE_CLASSES,
   WORK_TIME_CLASSES,
-  type GradedOutcomeState,
-  type OutcomeStepDefinition,
-  type WorkFailureClass,
-  type WorkTimeClass,
 } from "./project-records.ts";
-import { externalRecordSchema, type ExternalRecordReference } from "./resource.ts";
+import type { GradedOutcomeState, OutcomeStepDefinition, WorkFailureClass, WorkTimeClass } from "./project-records.ts";
+import { externalRecordSchema } from "./resource.ts";
+import type { ExternalRecordReference } from "./resource.ts";
 
 /*
  * Shared contracts for BP77:

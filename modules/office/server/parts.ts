@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { ORGANIZATION_ROLE_SUBJECT, type Subject } from "@open-workspace/core/access";
+import { ORGANIZATION_ROLE_SUBJECT } from "@open-workspace/core/access";
+import type { Subject } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { Part, PartDecision, PartLine } from "@open-workspace/core/parts";
@@ -11,7 +12,8 @@ import { RevertRevisionMutation } from "@univerjs-pro/collaboration";
 import { CollabError } from "@univerjs-pro/collaboration-service";
 import type { IMutationInfo } from "@univerjs/core";
 import { ErrorCode, ObjectScope, UnitAction, UnitObject, UnitRole } from "@univerjs/protocol";
-import { guardParts, type GuardedChange } from "./parts-guard.ts";
+import { guardParts } from "./parts-guard.ts";
+import type { GuardedChange } from "./parts-guard.ts";
 
 /*
  * Protected parts of the editors' documents (PP1, decision 0095). The SDK keeps which part is protected, inside the

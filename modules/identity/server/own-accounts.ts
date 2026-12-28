@@ -8,16 +8,18 @@ import {
   memberPasskeys,
   passwordReport,
   secondStepReset,
-  type AccountError,
-  type AccountStep,
-  type LinkSummary,
-  type PasskeyAssertion,
-  type PasskeyAttestation,
-  type PasskeyCreation,
-  type PasskeyRequest,
-  type PasswordReportRow,
-  type SignInOwed,
-  type WaysIn,
+} from "@open-workspace/core/accounts";
+import type {
+  AccountError,
+  AccountStep,
+  LinkSummary,
+  PasskeyAssertion,
+  PasskeyAttestation,
+  PasskeyCreation,
+  PasskeyRequest,
+  PasswordReportRow,
+  SignInOwed,
+  WaysIn,
 } from "@open-workspace/core/accounts";
 import type { Principal, User } from "@open-workspace/core/api";
 import type { ConfigDefinition, ConfigValue } from "@open-workspace/core/configuration";
@@ -37,7 +39,8 @@ import { LOCAL_USER } from "@open-workspace/server-core/identity";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
-import { principalSetup, type WithSetup } from "@open-workspace/server-core/setup-session";
+import { principalSetup } from "@open-workspace/server-core/setup-session";
+import type { WithSetup } from "@open-workspace/server-core/setup-session";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { constantTimeTextEqual, hashActivationSecret, normalizeActivationCode } from "./activation.ts";
 import type { AppsRepository } from "./apps-repository.ts";
@@ -53,8 +56,10 @@ import type {
   StoredActivationCode,
   StoredLink,
 } from "./repository.ts";
-import { sampleAccess, temporaryMember, type SampleRequest } from "./sample-access.ts";
-import { isSecurityKey, type Owed, type OwedAnswer } from "./sign-in-requirements.ts";
+import { sampleAccess, temporaryMember } from "./sample-access.ts";
+import type { SampleRequest } from "./sample-access.ts";
+import { isSecurityKey } from "./sign-in-requirements.ts";
+import type { Owed, OwedAnswer } from "./sign-in-requirements.ts";
 import { texts } from "./texts.ts";
 import { isRecoveryCode, keyUri, matchingStep, newRecoveryCodes, newSecret, recoveryHash } from "./totp.ts";
 import { ALGORITHMS, challengeOf, PasskeyError, verifyAssertion, verifyRegistration } from "./webauthn.ts";
@@ -318,7 +323,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
           operation: {
             service: "identity",
             resource: { workspace: organization.id, type: ACCOUNT_RESOURCE, id: userId },
-            ...(detail ?? {}),
+            ...detail,
           },
         })
         .catch(() => undefined);

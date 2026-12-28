@@ -1,7 +1,8 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ProcessStepDefinition } from "@open-workspace/core/process-ops";
 import type { Ocel2Log, ProcessImportedCaseEvent } from "@open-workspace/core/process-standards";
-import { inferOutcomeStatus, slugifyProcessName, type DerivedImportedCase } from "./process-standards-ocel.ts";
+import { inferOutcomeStatus, slugifyProcessName } from "./process-standards-ocel.ts";
+import type { DerivedImportedCase } from "./process-standards-ocel.ts";
 
 /*
  * Y.8 — Pure-TypeScript XES (IEEE 1849-2023) Writer & Safe XXE-Free Parser (`BP80`).
@@ -28,7 +29,7 @@ export const MAX_XES_EVENTS = 50_000;
 const FORBIDDEN_DTD_RE = /<!\s*(?:DOCTYPE|ENTITY|ELEMENT|ATTLIST|NOTATION)\b/i;
 const ENTITY_REF_RE = /&([A-Za-z_][A-Za-z0-9._-]*|#\d+|#x[0-9a-fA-F]+);/g;
 const ALLOWED_NAMED_ENTITIES = new Set(["amp", "lt", "gt", "quot", "apos"]);
-const XML_INVALID_CTRL_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
+const XML_INVALID_CTRL_RE = /[^\t\n\r\x20-\x7e\u0080-\uffff]/g;
 export const FORBIDDEN_XML_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 /** Rejects DTD / XXE / entity expansion payloads before any XML tokenization occurs. */

@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(
@@ -152,7 +153,7 @@ for (const engine of ["sqlite", "postgres"] as const)
           const shared = await call("office.document.create", { kind: "doc", name: "Public note", text: term }, grace);
           const end = Date.now() + 25_000;
           let result;
-          do {
+          for (;;) {
             result = await page({ query: term, ranking: "keyword", limit: 1 }, grace);
             if (
               result.passages[0]?.resource.id === shared.id &&
@@ -163,7 +164,7 @@ for (const engine of ["sqlite", "postgres"] as const)
               break;
             assert.ok(Date.now() < end);
             await wait(50);
-          } while (true);
+          }
           assert.equal(result.nextCursor, undefined);
           const grant = { id: privateDoc.id, subject: { kind: "user", id: "grace" } };
           await call("drive.access.grant", { ...grant, role: "viewer" });

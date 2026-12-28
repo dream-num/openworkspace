@@ -1,9 +1,11 @@
-import { CONVERSATION, type Mention } from "@open-workspace/chat-contracts";
+import { CONVERSATION } from "@open-workspace/chat-contracts";
+import type { Mention } from "@open-workspace/chat-contracts";
 import { mentionsFit } from "@open-workspace/chat-contracts/text";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { MentionRef } from "@open-workspace/core/mention";
-import { GET_LIMIT, peopleCapabilities, type DirectoryEntry } from "@open-workspace/core/people";
+import { GET_LIMIT, peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryEntry } from "@open-workspace/core/people";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Mentionable } from "@open-workspace/server-core/mentionable";
 import type { StoredConversation } from "./repository.ts";

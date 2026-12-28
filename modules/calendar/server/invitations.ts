@@ -1,9 +1,11 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { NotificationMail, NotificationParam, NotificationRequest } from "@open-workspace/core/notification";
-import { writeItip, type ItipParty } from "@open-workspace/intl/icalendar";
+import { writeItip } from "@open-workspace/intl/icalendar";
+import type { ItipParty } from "@open-workspace/intl/icalendar";
 import type { EventSeries, EventTime } from "@open-workspace/intl/recurrence";
-import { epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import type { Person } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";

@@ -3,15 +3,19 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { accountRoutes, type PasskeyCreation, type PasskeyRequest } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation, PasskeyRequest } from "@open-workspace/core/accounts";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { softwareAuthenticator, type SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
+import type { SoftwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { codeAt, stepAt } from "@open-workspace/identity-server/totp";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { recoverAccount, Refused } from "./recover-account.ts";
-import { accountsServer, kindGrant, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Accounts of the workspace's own (K7, decision 0059): the acceptance scenarios ACT-01 to ACT-05 of

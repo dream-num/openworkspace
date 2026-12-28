@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { memberPicture } from "@open-workspace/core/member-portraits";
 import { administers } from "@open-workspace/core/organization";
 import {
@@ -13,20 +14,18 @@ import {
   scimRoutes,
   scimSchemas,
   scimSettingKeys,
-  type ScimFilterClause,
-  type ScimTokenCreated,
-  type ScimTokenSummary,
 } from "@open-workspace/core/scim";
+import type { ScimFilterClause, ScimTokenCreated, ScimTokenSummary } from "@open-workspace/core/scim";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  withScimProvisioning,
-  type AccountProvisioning,
-  type ScimDirectory,
-  type ScimGroupRecord,
-  type ScimUserRecord,
+import { withScimProvisioning } from "@open-workspace/server-core/scim";
+import type {
+  AccountProvisioning,
+  ScimDirectory,
+  ScimGroupRecord,
+  ScimUserRecord,
 } from "@open-workspace/server-core/scim";
 import type { TransportRequest } from "@open-workspace/server-core/transport";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";

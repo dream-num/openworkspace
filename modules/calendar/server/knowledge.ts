@@ -2,7 +2,8 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { PassageAnchor } from "@open-workspace/core/knowledge";
 import { expandSeries } from "@open-workspace/intl/recurrence";
-import { dateOf, instant, type ITimeService } from "@open-workspace/intl/time";
+import { dateOf, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { IndexedSource, NativeKnowledgeSource } from "@open-workspace/server-core/knowledge";
 import {
@@ -15,9 +16,11 @@ import {
   productSnapshot,
   productTextMatcher,
 } from "@open-workspace/server-core/knowledge-query";
-import { CALENDAR, hidesDetails, type CalendarAccess } from "./access.ts";
+import { CALENDAR, hidesDetails } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import type { CalendarView, EventView, OccurrenceView } from "./definitions.ts";
-import { inviteesOf, type CalendarRepository, type EventRecord } from "./repository.ts";
+import { inviteesOf } from "./repository.ts";
+import type { CalendarRepository, EventRecord } from "./repository.ts";
 
 const type = "calendar.event";
 const day = 86_400_000;

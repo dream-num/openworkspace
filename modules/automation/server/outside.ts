@@ -1,4 +1,5 @@
-import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import type { ConnectionOperation } from "@open-workspace/automation-contracts/connections";
@@ -11,8 +12,8 @@ import {
   refusedAddress,
   retryAfter,
   sign,
-  type AddressRules,
 } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
 import type { Connection } from "./repository.ts";
 

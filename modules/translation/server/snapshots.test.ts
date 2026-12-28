@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { IWorkbookData } from "@univerjs/core";
 import { translateSnapshot } from "./snapshots.ts";
 
 const dictionary: Record<string, string> = {
@@ -157,7 +158,7 @@ test("XLSX translation preserves array caches and the SDK can recalculate them f
     assert.deepEqual(parts, ["boat"]);
     return ["bateau"];
   });
-  function checkRow(book: import("@univerjs/core").IWorkbookData, expected: string[]) {
+  function checkRow(book: IWorkbookData, expected: string[]) {
     const row = Object.values(book.sheets)[0]!.cellData![0]!;
     assert.equal(row[0].v, "bateau");
     assert.match(row[1].f!, /^=IF\(/u);

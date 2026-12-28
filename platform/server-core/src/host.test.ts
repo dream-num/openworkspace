@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Bindings, ModuleError, startModules } from "./host.ts";
-import {
-  PLATFORM_API,
-  token,
-  type ModuleManifest,
-  type ServerContext,
-  type ServerModule,
-  type Services,
-} from "./module.ts";
+import { PLATFORM_API, token } from "./module.ts";
+import type { ModuleManifest, ServerContext, ServerModule, Services } from "./module.ts";
 
 /* The checks before the modules start, their order, and closing (host.ts). */
 

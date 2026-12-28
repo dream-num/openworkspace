@@ -1,11 +1,14 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createServer, type IncomingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { compressRtf, writeMsg } from "../modules/mail/server/msg-fixture.ts";
 import { nativeClient } from "../modules/mail/server/providers/native.ts";
 import {
@@ -281,12 +284,10 @@ test("an administrator sets the Undo Send period and a member can override it or
       "30 seconds",
     ]);
     await dialog.screenshot({ path: test.info().outputPath("undo-period-desktop.png") });
-    await test
-      .info()
-      .attach("undo-period-desktop", {
-        path: test.info().outputPath("undo-period-desktop.png"),
-        contentType: "image/png",
-      });
+    await test.info().attach("undo-period-desktop", {
+      path: test.info().outputPath("undo-period-desktop.png"),
+      contentType: "image/png",
+    });
     await period.selectOption("5");
     await save.click();
     await expect(dialog).toHaveCount(0);

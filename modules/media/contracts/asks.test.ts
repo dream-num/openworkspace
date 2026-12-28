@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkedArea, cropped, sameShape, scaled, shapeOf, SHAPES, windowOf } from "./asks.ts";
 import { placed } from "./draw.ts";
-import { fits, identity, largest, turnedSize, type ImageTransform } from "./image.ts";
+import { fits, identity, largest, turnedSize } from "./image.ts";
+import type { ImageTransform } from "./image.ts";
 
 /* What a model is sent of an image file and where its answer goes (asks.ts). */
 

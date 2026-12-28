@@ -1,8 +1,10 @@
 import type { ProjectSlot } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { scheduleProjectId, type ProjectRecord } from "@open-workspace/core/projects";
-import { addDays, epochMilliseconds, icalendarDstPolicy, instant, type ITimeService } from "@open-workspace/intl/time";
+import { scheduleProjectId } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
+import { addDays, epochMilliseconds, icalendarDstPolicy, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { BusyTime } from "@open-workspace/server-core/busy";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { dayOf } from "./hours.ts";

@@ -1,6 +1,7 @@
-import { capabilityActsSchema, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { errorBodySchema } from "@open-workspace/core/errors";
-import { errorCodes, type ErrorCode } from "@open-workspace/core/errors";
+import { capabilityActsSchema } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { errorBodySchema, errorCodes } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { taskSchema } from "@open-workspace/server-core/tasks/capabilities";
 import { Ajv } from "ajv";
 

@@ -1,11 +1,14 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { FlowDiscover } from "../modules/automation/contracts/ai.ts";
-import { chatRoute, type ChatMessage, type ConversationView } from "../modules/chat/contracts/index.ts";
+import { chatRoute } from "../modules/chat/contracts/index.ts";
+import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
 import { mentionTaskCapabilities } from "../platform/core/src/mention.ts";
 
 let origin: string, directory: string, child: ChildProcess, exited: Promise<unknown>, tool: string;
@@ -467,12 +470,10 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
         accountFieldHeight: select.height,
       };
     });
-    await test
-      .info()
-      .attach("organization-approval-dimensions", {
-        body: JSON.stringify(dimensions),
-        contentType: "application/json",
-      });
+    await test.info().attach("organization-approval-dimensions", {
+      body: JSON.stringify(dimensions),
+      contentType: "application/json",
+    });
     await test
       .info()
       .attach("organization-task-owner", { body: await settings.screenshot(), contentType: "image/png" });
@@ -537,12 +538,10 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
     await field.fill("@Atl");
     await expect(field).toHaveValue("@Atl");
     await expect(option).toHaveCount(0);
-    await test
-      .info()
-      .attach("space-without-organization-agent", {
-        body: await shared.locator(".ch-composer").screenshot(),
-        contentType: "image/png",
-      });
+    await test.info().attach("space-without-organization-agent", {
+      body: await shared.locator(".ch-composer").screenshot(),
+      contentType: "image/png",
+    });
     await spaces.getByRole("link", { name: room.name, exact: true }).click();
     await expect(shared.getByRole("heading", { name: room.name, exact: true })).toBeVisible();
     await expect(field).toHaveValue("");

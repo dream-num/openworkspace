@@ -10,14 +10,17 @@ import {
   PLACE_MEMORY_MAX,
   PLACE_MEMORY_PROMPT_MAX,
   PLACE_MEMORY_TEXT_MAX,
-  type PlaceMemoryCategory,
-  type PlaceMemoryEntry,
-  type PlaceMemoryKind,
-  type PlaceMemoryProvenance,
-  type PlaceMemorySourceKind,
+} from "@open-workspace/core/place-memory";
+import type {
+  PlaceMemoryCategory,
+  PlaceMemoryEntry,
+  PlaceMemoryKind,
+  PlaceMemoryProvenance,
+  PlaceMemorySourceKind,
 } from "@open-workspace/core/place-memory";
 import { formatters } from "@open-workspace/intl/format";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { Events } from "@open-workspace/server-core/events";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import type {

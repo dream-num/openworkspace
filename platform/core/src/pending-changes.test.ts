@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeRequestFacts, readAmount, requestFact, type PendingChangeComputedFacts } from "./pending-changes.ts";
+import { computeRequestFacts, readAmount, requestFact } from "./pending-changes.ts";
+import type { PendingChangeComputedFacts } from "./pending-changes.ts";
 
 const money = (amount: number, currency: string) => `${currency}=${amount}`;
 

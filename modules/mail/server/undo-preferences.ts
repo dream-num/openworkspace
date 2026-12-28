@@ -1,11 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  DEFAULT_MAIL_UNDO_SECONDS,
-  mailUndoSeconds,
-  type MailUndoPreference,
-  type MailUndoSeconds,
-} from "@open-workspace/mail-contracts";
+import { DEFAULT_MAIL_UNDO_SECONDS, mailUndoSeconds } from "@open-workspace/mail-contracts";
+import type { MailUndoPreference, MailUndoSeconds } from "@open-workspace/mail-contracts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";

@@ -1,26 +1,19 @@
-import {
-  administrationLeftOut,
-  type Availability,
-  type CapabilityDefinition,
-  type JsonSchema,
-} from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import { platformSteps } from "@open-workspace/core/setup";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { dataKinds } from "@open-workspace/server-core/data-policy";
 import type { Events } from "@open-workspace/server-core/events";
 import { readerTranslations } from "@open-workspace/server-core/localization";
-import {
-  modelKinds,
-  modelRuns,
-  type ModelFeatureDeclaration,
-  type ModelKind,
-} from "@open-workspace/server-core/models";
+import { modelKinds, modelRuns } from "@open-workspace/server-core/models";
+import type { ModelFeatureDeclaration, ModelKind } from "@open-workspace/server-core/models";
 import type { ModuleManifest } from "@open-workspace/server-core/module";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { Calls, DeclaredUse } from "./calls.ts";

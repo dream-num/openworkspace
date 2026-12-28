@@ -1,18 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { approvalRequestStatuses, type ApprovalRequestDetail } from "@open-workspace/core/approvals";
+import { approvalRequestStatuses } from "@open-workspace/core/approvals";
+import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  PROJECT_EVENTS,
-  GOAL_REPORT_FORMATS,
-  projectProgressFacts,
-  type ProjectRecord,
-  type GoalAdvisorFinding,
-  type GoalReportArtifact,
-  type GoalReportEvidenceRef,
-  type GoalReportFormat,
-  type GoalReportGeneratorKind,
-  type GoalWatch,
+import { PROJECT_EVENTS, GOAL_REPORT_FORMATS, projectProgressFacts } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  GoalAdvisorFinding,
+  GoalReportArtifact,
+  GoalReportEvidenceRef,
+  GoalReportFormat,
+  GoalReportGeneratorKind,
+  GoalWatch,
 } from "@open-workspace/core/projects";
 import { formatters } from "@open-workspace/intl/format";
 import { text } from "@open-workspace/intl/text";
@@ -20,12 +19,14 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages, productLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { isModelConfigured, type ModelService } from "@open-workspace/server-core/models";
+import { isModelConfigured } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type { GoalAdvisorService } from "./project-advisor-service.ts";
 import { PROJECT_BRIEF_USE } from "./project-model.ts";
-import { materializeGoalReport, type ProjectsRepository, type StoredGoalReport } from "./project-repository.ts";
+import { materializeGoalReport } from "./project-repository.ts";
+import type { ProjectsRepository, StoredGoalReport } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
 import type { GoalWatchService } from "./project-watch-service.ts";
 

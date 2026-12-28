@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  ancestorIdsOf,
-  formatDepartmentPath,
-  isDescendantPath,
-  type Department,
-} from "@open-workspace/core/departments";
+import { ancestorIdsOf, formatDepartmentPath, isDescendantPath } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";

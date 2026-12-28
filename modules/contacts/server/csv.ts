@@ -24,7 +24,7 @@ const invalid = (reason: string): never => {
   throw new WorkspaceError("invalid_input", reason);
 };
 
-const FORMULA_TRIGGER = /^[ \t\r\n\u0000-\u001F]*[=+\-@]|^[\t\r]/;
+const FORMULA_TRIGGER = /^(?:[^\x20-\uffff]|[ \t\r\n])*[=+\-@]|^[\t\r]/;
 
 /** Neutralizes spreadsheet formula injection (OWASP CSV injection, including leading whitespace) and quotes per RFC 4180. */
 export function safeCsvCell(value: string | undefined | null): string {

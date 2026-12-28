@@ -5,15 +5,15 @@ import {
   PROACTIVE_RULE,
   SCHEDULED_ACTION_METADATA,
   scheduledActionOperations,
-  type ScheduledActionList,
-  type ScheduledActionView,
 } from "@open-workspace/copilot-contracts";
+import type { ScheduledActionList, ScheduledActionView } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { DstPolicy, Instant, LocalDateTime, TimeZoneId } from "@open-workspace/core/localization";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Policy } from "./policy.ts";

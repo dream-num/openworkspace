@@ -4,10 +4,12 @@ import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { teamDriveOperations } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { FILES_REPOSITORY, type FilesRepository } from "@open-workspace/drive-server/repository";
+import { FILES_REPOSITORY } from "@open-workspace/drive-server/repository";
+import type { FilesRepository } from "@open-workspace/drive-server/repository";
 import { Bindings } from "@open-workspace/server-core/host";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Moving a file into a folder that gives others the file, or more of it, shares it with them (issue #481): the move

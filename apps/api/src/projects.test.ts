@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { routes } from "@open-workspace/core/api";
-import {
-  PROJECT_CAPABILITIES as caps,
-  type GoalBinding,
-  type ProjectIdentitySnapshot,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
-import { accountsServerOn, type Headers } from "./testing.ts";
+import { PROJECT_CAPABILITIES as caps } from "@open-workspace/core/projects";
+import type { GoalBinding, ProjectIdentitySnapshot, ProjectRecord } from "@open-workspace/core/projects";
+import { accountsServerOn } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 interface ProjectList {
   goals: ProjectRecord[];

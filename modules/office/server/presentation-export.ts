@@ -4,11 +4,10 @@ import {
   PageElementTypeEnum,
   resolveSlideElementTextDocument,
   slideDocumentDataToPlainText,
-  type ISlideData,
-  type ISlidePage,
-  type SlidePlaceholderTextLevel,
 } from "@univerjs-pro/slides";
-import { UniverType, type ISnapshot } from "@univerjs/protocol";
+import type { ISlideData, ISlidePage, SlidePlaceholderTextLevel } from "@univerjs-pro/slides";
+import { UniverType } from "@univerjs/protocol";
+import type { ISnapshot } from "@univerjs/protocol";
 
 /** Exchange 1.5 reads PowerPoint text from a shape's document, including on placeholders.
  * Prepare the converter's copy after the latest edits have been applied. The live presentation

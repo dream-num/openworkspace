@@ -1,9 +1,5 @@
-import {
-  modelBudgetPart,
-  modelsWithBudgets,
-  type ModelsRepository,
-  type ModelStore,
-} from "@open-workspace/models-server/repository";
+import { modelBudgetPart, modelsWithBudgets } from "@open-workspace/models-server/repository";
+import type { ModelsRepository, ModelStore } from "@open-workspace/models-server/repository";
 import {
   allowanceUsedArguments,
   allowanceUsedSql,
@@ -14,8 +10,6 @@ import {
   budgetValues,
   totalsArguments,
   totalsOfRow,
-  type BudgetRow,
-  type TotalsRow,
   arrivalRow,
   arrivalValues,
   connectionRow,
@@ -31,19 +25,24 @@ import {
   usageRow,
   usageSummaryOfRows,
   usageValues,
-  useRow,
-  useValues,
-  type ArrivalRow,
-  type ConnectionRow,
-  type DefaultRow,
-  type FeatureRow,
-  type ModelRow,
-  type RoleBindingRow,
-  type UsageRow,
-  type UseRow,
-  type UseUsageSummaryRow,
+  modelUseRow,
+  modelUseValues,
 } from "../schema/models.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  BudgetRow,
+  TotalsRow,
+  ArrivalRow,
+  ConnectionRow,
+  DefaultRow,
+  FeatureRow,
+  ModelRow,
+  RoleBindingRow,
+  UsageRow,
+  UseRow,
+  UseUsageSummaryRow,
+} from "../schema/models.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresModels(database: PostgresDatabase): ModelsRepository {
   const placeholders = (count: number) => Array.from({ length: count }, (_, i) => "$" + (i + 1)).join(", ");
@@ -219,12 +218,12 @@ export function postgresModels(database: PostgresDatabase): ModelsRepository {
       uses: async (on, workspace) =>
         (
           await on.query<UseRow>("SELECT * FROM models_uses WHERE workspace_id = $1 ORDER BY use_id", [workspace])
-        ).rows.map(useRow),
+        ).rows.map(modelUseRow),
       use: async (on, workspace, id) => {
         const row = (
           await on.query<UseRow>("SELECT * FROM models_uses WHERE workspace_id = $1 AND use_id = $2", [workspace, id])
         ).rows[0];
-        return row && useRow(row);
+        return row && modelUseRow(row);
       },
       async putUse(on, entry) {
         await on.query(
@@ -234,7 +233,7 @@ export function postgresModels(database: PostgresDatabase): ModelsRepository {
           follows_role = excluded.follows_role, override_reason = excluded.override_reason, override_by = excluded.override_by, override_at = excluded.override_at,
           reasoning_effort = excluded.reasoning_effort,
           version = excluded.version, changed_at = excluded.changed_at, changed_by = excluded.changed_by`,
-          useValues(entry),
+          modelUseValues(entry),
         );
       },
       async addUsage(on, entry) {

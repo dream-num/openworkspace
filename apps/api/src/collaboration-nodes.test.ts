@@ -4,9 +4,11 @@ import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { BUS_RETRY_SECONDS, createBusNetwork } from "@open-workspace/server-core/bus";
-import { accountsServer, suitePostgres, type Headers } from "./testing.ts";
+import { accountsServer, suitePostgres } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Collaboration on several machines (N4; docs/design/cluster.md, sections 6 and 14). Servers that share one database

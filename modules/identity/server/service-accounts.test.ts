@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, randomUUID, sign, type KeyObject } from "node:crypto";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { test } from "node:test";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { StoredServiceCredential } from "./apps-repository.ts";

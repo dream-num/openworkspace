@@ -1,7 +1,9 @@
-import { translateSettings, type ConfigDefinition, type ServiceDisplay } from "@open-workspace/core/configuration";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition, ServiceDisplay } from "@open-workspace/core/configuration";
 import { isEmbedOrigin } from "@open-workspace/core/embedding";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { EVENT_STORAGE_DAYS, type EventStorageDays } from "@open-workspace/core/event";
+import { EVENT_STORAGE_DAYS } from "@open-workspace/core/event";
+import type { EventStorageDays } from "@open-workspace/core/event";
 import { REQUEST_LIFE_DAYS, REQUEST_LIFE_SETTING } from "@open-workspace/core/request";
 import { brandSettings } from "./brand.ts";
 import { interfaceSettings } from "./interface.ts";

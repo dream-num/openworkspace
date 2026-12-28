@@ -5,7 +5,7 @@ function literal(text: string) {
   return text
     .replace(/\s+/gu, " ")
     .trim()
-    .replace(/[!-/:-@\[-`{-~]/g, "\\$&");
+    .replace(/[!-/:-@[-`{-~]/g, "\\$&");
 }
 function time(ms: number) {
   const whole = Math.floor(ms / 1000);

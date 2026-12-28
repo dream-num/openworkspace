@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { API } from "@open-workspace/core/api";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
-import { contextFor, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import { contextFor } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { POLICY_CAPABILITIES } from "./policy-capabilities.ts";

@@ -1,8 +1,9 @@
-import { expect, test as base, type Locator, type Page } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { offerMailbox, startEmpty } from "./support/workspace";
 
 const test = base.extend<{ threadRoute: string }>({
-  threadRoute: async ({ request }, use) => {
+  threadRoute: async ({ request }, provide) => {
     await startEmpty({ request });
     const call = async (id: string, data: object) => {
       const response = await request.post(`/workspace-api/capabilities/${id}`, { data });
@@ -20,7 +21,7 @@ const test = base.extend<{ threadRoute: string }>({
       const text = Array.from({ length: 80 }, (_, index) => `Review item ${index + 1}`).join("\n");
       await call("chat.message.send", { conversation, text: [text, "```", "long line ".repeat(40), "```"].join("\n") });
       await call("chat.message.send", { conversation, thread, text });
-      await use(`#/chat/c/${conversation}/t/${thread}`);
+      await provide(`#/chat/c/${conversation}/t/${thread}`);
     } finally {
       await request.post("/workspace-api/capabilities/chat.conversation.delete", { data: { conversation } });
     }

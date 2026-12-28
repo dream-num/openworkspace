@@ -1,6 +1,7 @@
 import type { SourcePassage } from "@open-workspace/core/knowledge";
 import { savedXlsxCells } from "@open-workspace/server-core/export-import/xlsx";
-import { readArchiveSafely, type ExtractedZipEntry } from "@open-workspace/server-core/export-import/zip";
+import { readArchiveSafely } from "@open-workspace/server-core/export-import/zip";
+import type { ExtractedZipEntry } from "@open-workspace/server-core/export-import/zip";
 import type { OfficeUploadPassages, RecognizeOfficeImage } from "@open-workspace/server-core/knowledge";
 import { ExchangeFormat, importBuffer } from "@univerjs-pro/exchange-node";
 import {
@@ -10,10 +11,8 @@ import {
   ImageSourceType,
   PositionedObjectLayoutType,
   UniverInstanceType,
-  type ICellData,
-  type IDocumentData,
-  type IWorkbookData,
 } from "@univerjs/core";
+import type { ICellData, IDocumentData, IWorkbookData } from "@univerjs/core";
 import { discardResults } from "./knowledge-sheet-replay.ts";
 import { officePassages } from "./knowledge.ts";
 import { officeFormatFor } from "./office-format.ts";

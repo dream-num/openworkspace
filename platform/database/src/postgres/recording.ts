@@ -5,9 +5,10 @@ import {
   recordingOf,
   recordingUpdated,
   recordingValues,
-  type RecordingRow,
 } from "../schema/recording.ts";
-import { repositoryOf, withTransactionReads, type PostgresDatabase, type Queryable } from "./database.ts";
+import type { RecordingRow } from "../schema/recording.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 export function postgresRecordings(database: PostgresDatabase): RecordingRepository {
   const regular = recordings(database, []),

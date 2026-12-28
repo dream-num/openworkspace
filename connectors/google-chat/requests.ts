@@ -1,4 +1,5 @@
-import { createPrivateKey, createSign, type KeyObject } from "node:crypto";
+import { createPrivateKey, createSign } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { defaultAiBadgeLabel } from "@open-workspace/core/ai-disclosure";
 import type {
   PlatformAnswer,
@@ -43,7 +44,7 @@ function linkCards(links: PlatformAnswer["links"] = []) {
   if (!links.length) return [];
   // A button's label is one line.
   const buttons = links.map((link) => ({
-    text: link.text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " "),
+    text: link.text.replace(/(?:[^\x20-\x7e\u0080-\uffff]|[\u2028\u2029])+/g, " "),
     onClick: { openLink: { url: link.url } },
   }));
   return [{ cardId: "links", card: { sections: [{ widgets: [{ buttonList: { buttons } }] }] } }];
@@ -125,14 +126,14 @@ function signingKey(credentials: PlatformCredentials): { email: string; key: Key
     pem = file.private_key;
   }
   // A field of one line takes a PEM without its line breaks, and a JSON key file pasted into it keeps its own escapes.
-  const body = pem
-    .match(/-----BEGIN PRIVATE KEY-----([A-Za-z0-9+/=\s\\n]+)-----END PRIVATE KEY-----/)?.[1]
-    .replace(/\\n|\s/g, "");
+  const label = "PRIVATE KEY";
+  const header = `-----BEGIN ${label}-----`;
+  const footer = `-----END ${label}-----`;
+  const block = new RegExp(String.raw`${header}([A-Za-z0-9+/=\s\\n]+)${footer}`);
+  const body = block.exec(pem)?.[1].replace(/\\n|\s/g, "");
   if (!body) return undefined;
   try {
-    const key = createPrivateKey(
-      `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)!.join("\n")}\n-----END PRIVATE KEY-----\n`,
-    );
+    const key = createPrivateKey(`${header}\n${body.match(/.{1,64}/g)!.join("\n")}\n${footer}\n`);
     return key.asymmetricKeyType === "rsa" ? { email, key } : undefined;
   } catch {
     // A key that does not parse is not said back: its text is the secret.

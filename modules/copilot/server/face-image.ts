@@ -1,13 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { buffer } from "node:stream/consumers";
-import {
-  agentArtworkPath,
-  agentShapes,
-  faceStates,
-  type AgentFace,
-  type AgentShape,
-  type FaceState,
-} from "@open-workspace/core/agent-face";
+import { agentArtworkPath, agentShapes, faceStates } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentShape, FaceState } from "@open-workspace/core/agent-face";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { BlobStorage } from "@open-workspace/server-core/storage";

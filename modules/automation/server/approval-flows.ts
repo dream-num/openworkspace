@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { flowDslVersion, type FlowDocument, type FlowTask, type FlowTasks } from "@open-workspace/automation-contracts";
-import {
-  approvalFormFieldsOf,
-  type ApprovalChainNode,
-  type ApprovalChainSpec,
-  type ApprovalConditionExpr,
-  type ApprovalStepSpec,
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowTask, FlowTasks } from "@open-workspace/automation-contracts";
+import { approvalFormFieldsOf } from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalChainSpec,
+  ApprovalConditionExpr,
+  ApprovalStepSpec,
 } from "@open-workspace/core/approvals";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -152,11 +153,13 @@ function compileStepTask(
               {
                 stopOnTerminal: {
                   when: '${ $context.lastOutcome == "declined" or $context.lastOutcome == "returned" or $context.lastOutcome == "withdrawn" or $context.lastOutcome == "expired" }',
+                  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                   then: "end",
                 },
               },
               {
                 continueChain: {
+                  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                   then: "continue",
                 },
               },
@@ -190,6 +193,7 @@ function compileNodes(nodes: readonly ApprovalChainNode[], counter: { n: number 
     for (const branch of node.branches) {
       const bodyName = safeTaskName(`path_${branch.id}`, counter);
       const whenExpr = `\${ ${compileApprovalCondition(branch.when)} }`;
+      // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
       switchCases.push({ [bodyName]: { when: whenExpr, then: bodyName } });
       const innerSteps = compileNodes(branch.steps, counter);
       branchBodies.push({
@@ -197,12 +201,14 @@ function compileNodes(nodes: readonly ApprovalChainNode[], counter: { n: number 
           do: innerSteps.length
             ? innerSteps
             : [{ [safeTaskName("noop", counter)]: { set: { matchedBranch: branch.id } } }],
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
           then: "exit",
           metadata: { label: branch.label, branchId: branch.id },
         } as FlowTask,
       });
     }
 
+    // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
     switchCases.push({ [defaultBodyName]: { then: defaultBodyName } });
     const defaultCompiled = compileNodes(node.defaultSteps ?? [], counter);
     branchBodies.push({
@@ -699,7 +705,7 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
           nextStepsBySpecId[k] = [...list];
         }
         const nextStepMetaById: ApprovalRunWorkflowInput["stepMetaById"] = {
-          ...(wfInput.stepMetaById ?? {}),
+          ...wfInput.stepMetaById,
           [input.step.stepId]: {
             label: input.step.label,
             assignedUserIds: input.step.assignedUserIds,

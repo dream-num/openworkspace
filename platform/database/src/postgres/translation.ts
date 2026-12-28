@@ -1,11 +1,8 @@
 import type { TranslationRepository } from "@open-workspace/translation-server/repository";
-import {
-  keptTranslationColumns,
-  keptTranslationOf,
-  keptTranslationValues,
-  type KeptTranslationRow,
-} from "../schema/translation.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import { keptTranslationColumns, keptTranslationOf, keptTranslationValues } from "../schema/translation.ts";
+import type { KeptTranslationRow } from "../schema/translation.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresTranslations(database: PostgresDatabase): TranslationRepository {
   return repositoryOf<TranslationRepository>(

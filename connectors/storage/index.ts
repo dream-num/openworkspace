@@ -1,7 +1,8 @@
 import type { StorageSettings } from "@open-workspace/server-core/config";
 import type { BlobStorage, BlobStores } from "@open-workspace/server-core/storage";
 import { localBlobStores } from "./local.ts";
-import { s3BlobStores, s3Client, type S3Location } from "./s3.ts";
+import { s3BlobStores, s3Client } from "./s3.ts";
+import type { S3Location } from "./s3.ts";
 
 /*
  * The store of bytes the deployment's settings choose (WORKSPACE_STORAGE): the data directory, or an S3-compatible

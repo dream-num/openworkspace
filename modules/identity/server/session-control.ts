@@ -11,20 +11,20 @@ import {
   sessionCapabilities,
   sessionEvents,
   sessionSettingKeys,
-  type AppSessionScope,
-  type MemberSession,
 } from "@open-workspace/core/session-control";
+import type { AppSessionScope, MemberSession } from "@open-workspace/core/session-control";
 import {
   grantedAdminPrivilege,
   isUnrestrictedOrgAdmin,
   originalWorkspaceRole,
-  type AdminPrivilegeService,
 } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { chosen, type Memberships } from "@open-workspace/server-core/memberships";
+import { chosen } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AppsRepository, TokenHolder } from "./apps-repository.ts";
 import type { AccountsRepository, StoredSession } from "./repository.ts";

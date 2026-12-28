@@ -1,13 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
-import { namesAgent, personInPerson, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import {
-  CALL_RESOURCE,
-  callAllows,
-  callOver,
-  hosts,
-  type CallView,
-  type ParticipantView,
-} from "@open-workspace/core/call";
+import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { CALL_RESOURCE, callAllows, callOver, hosts } from "@open-workspace/core/call";
+import type { CallView, ParticipantView } from "@open-workspace/core/call";
 import { CALL_AGENT_DEFAULTS } from "@open-workspace/core/call-agent";
 import {
   activePresentationPageId,
@@ -18,27 +13,25 @@ import {
   PRESENTATION_DEFAULTS,
   presentationCapabilities,
   validatePresentationOperation,
-  type CallPresentation,
-  type PresentableKind,
-  type PresentationEffectiveRights,
-  type PresentationNarrationEnd,
-  type PresentationNarrationSource,
-  type PresentationNarrationState,
-  type PresentationViewOperation,
-  type PresentationViewState,
+} from "@open-workspace/core/call-presentation";
+import type {
+  CallPresentation,
+  PresentableKind,
+  PresentationEffectiveRights,
+  PresentationNarrationEnd,
+  PresentationNarrationSource,
+  PresentationNarrationState,
+  PresentationViewOperation,
+  PresentationViewState,
 } from "@open-workspace/core/call-presentation";
 import type { Availability } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  appointmentMark,
-  carryAppointment,
-  withAppointment,
-  type AgentDelegations,
-  type HostAct,
-  type HostActs,
-} from "@open-workspace/server-core/agent-delegations";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { appointmentMark, carryAppointment, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations, HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Bus } from "@open-workspace/server-core/bus";
 import type { CallAgentAnswers, CallAgents } from "@open-workspace/server-core/call-agents";
@@ -49,7 +42,8 @@ import type {
 } from "@open-workspace/server-core/call-presentations";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -57,7 +51,8 @@ import type { ModelService } from "@open-workspace/server-core/models";
 import { presentationPeers } from "./presentation-peers.ts";
 import type { AgentAppointmentRecord, MeetingRecord } from "./repository.ts";
 import { MEET_AGENT_SPEECH_USE } from "./speech.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Presenting a workspace file in a call, following via Univer operations, and spoken slide/page narration

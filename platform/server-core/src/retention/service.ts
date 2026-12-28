@@ -7,13 +7,15 @@ import {
   normalizeRetentionScope,
   normalizeTargetList,
   retentionEvents,
-  type LegalHold,
-  type RetentionAction,
-  type RetentionApp,
-  type RetentionCheckInput,
-  type RetentionDecision,
-  type RetentionDeletionInput,
-  type RetentionRule,
+} from "@open-workspace/core/retention";
+import type {
+  LegalHold,
+  RetentionAction,
+  RetentionApp,
+  RetentionCheckInput,
+  RetentionDecision,
+  RetentionDeletionInput,
+  RetentionRule,
 } from "@open-workspace/core/retention";
 import type { AuditRepository } from "../audit.ts";
 import type { Events } from "../events/bus.ts";

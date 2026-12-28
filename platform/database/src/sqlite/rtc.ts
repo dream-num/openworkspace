@@ -22,12 +22,14 @@ import {
   voiceUtteranceRow,
   voiceUtteranceUpdate,
   voiceUtteranceValues,
-  type CaptionPreferenceRow,
-  type CaptionReaderRow,
-  type CaptionRow,
-  type CaptionTranslationRow,
-  type ListeningRow,
-  type VoiceUtteranceRow,
+} from "../schema/rtc-hearing.ts";
+import type {
+  CaptionPreferenceRow,
+  CaptionReaderRow,
+  CaptionRow,
+  CaptionTranslationRow,
+  ListeningRow,
+  VoiceUtteranceRow,
 } from "../schema/rtc-hearing.ts";
 import {
   callColumns,
@@ -64,16 +66,19 @@ import {
   voiceSessionRow,
   voiceSessionUpdate,
   voiceSessionValues,
-  type BindingRow,
-  type CallAgentRow,
-  type CallRow,
-  type EndpointRow,
-  type InvitationRow,
-  type MediaObjectRow,
-  type ParticipantRow,
-  type VoiceSessionRow,
 } from "../schema/rtc.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import type {
+  BindingRow,
+  CallAgentRow,
+  CallRow,
+  EndpointRow,
+  InvitationRow,
+  MediaObjectRow,
+  ParticipantRow,
+  VoiceSessionRow,
+} from "../schema/rtc.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const marks = (count: number) => Array.from({ length: count }, () => "?").join(", ");
 

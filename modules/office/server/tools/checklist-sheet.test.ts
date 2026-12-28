@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readConfig } from "@open-workspace/server-core/config";
-import { UniverInstanceType, type IMutationInfo } from "@univerjs/core";
+import { UniverInstanceType } from "@univerjs/core";
+import type { IMutationInfo } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { checklistHeaders } from "./checklist-rows.ts";
 import { updateChecklist } from "./checklist-sheet.ts";
 import { withUniver } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";
 import { ofUnit, recorded } from "./session.ts";
-import { MOST_ROWS, openWorkbook, reshape, type Workbook } from "./sheets.ts";
+import { MOST_ROWS, openWorkbook, reshape } from "./sheets.ts";
+import type { Workbook } from "./sheets.ts";
 
 const license = readConfig({ WORKSPACE_DATA: "/tmp/workspace-unused" }).browserLicense;
 const file = { id: "personal-checklist", name: "Setup checklist (sample)", kind: "sheet" as const };

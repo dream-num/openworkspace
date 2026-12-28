@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
-import { serviceAccountCapabilities, type ServiceAccountIssue } from "@open-workspace/core/service-account";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
+import { serviceAccountCapabilities } from "@open-workspace/core/service-account";
+import type { ServiceAccountIssue } from "@open-workspace/core/service-account";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { AUDIT_LOG, type AuditRecord } from "@open-workspace/server-core/audit";
+import { AUDIT_LOG } from "@open-workspace/server-core/audit";
+import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { IDENTITY } from "@open-workspace/server-core/identity";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { MENTION_TASK_RECORD, TASK_BEARER } from "@open-workspace/server-core/task-credentials";
 import { installed } from "./modules.ts";
 import { withoutTaskProviders } from "./task-stand-in.testing.ts";
-import { accountsServer, almostNothing, bearer, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * One decision for every way in (AGP-070): the page's routes are a person's own session's. A program, an app acting

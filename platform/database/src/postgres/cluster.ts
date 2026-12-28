@@ -13,13 +13,10 @@ import {
   tokenColumns,
   tokenRow,
   tokenValues,
-  type ClusterRow,
-  type EndpointRow,
-  type LeaseRow,
-  type NodeRow,
-  type TokenRow,
 } from "../schema/cluster.ts";
-import { repositoryOf, type PostgresDatabase, type Queryable } from "./database.ts";
+import type { ClusterRow, EndpointRow, LeaseRow, NodeRow, TokenRow } from "../schema/cluster.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase, Queryable } from "./database.ts";
 
 /* The cluster in PostgreSQL (schema/cluster.ts), with SQLite's rules: the database every machine of a cluster shares. */
 

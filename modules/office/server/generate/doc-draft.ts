@@ -3,7 +3,8 @@ import type { JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { excerpts, proofreadingSample } from "@open-workspace/server-core/models";
 import type { Message } from "@open-workspace/server-core/models";
-import { sourceBlocks, type SourceText } from "./sources.ts";
+import { sourceBlocks } from "./sources.ts";
+import type { SourceText } from "./sources.ts";
 
 /*
  * A document drafted from instructions, optional style guidance, source documents and an optional sample document
@@ -74,7 +75,7 @@ export const docDraftSchema: JsonSchema = {
 const clean = (value: unknown, limit: number) =>
   (typeof value === "string"
     ? value
-        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/gu, " ")
+        .replace(/(?:[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
         .replace(/\s+/g, " ")
         .trim()
     : ""
@@ -115,7 +116,7 @@ export function checkedDocBlocks(given: unknown): DocBlock[] {
     }
     if (
       typeof entry.text !== "string" ||
-      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029\ud800-\udfff]/u.test(entry.text)
+      /(?:[^\t\n\r\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029\ud800-\udfff])/u.test(entry.text)
     ) {
       throw new WorkspaceError("invalid_input", `Block ${index + 1} must be well-formed plain text.`);
     }

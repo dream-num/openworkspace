@@ -2,14 +2,19 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+import type { AccessReviewByPersonResult } from "@open-workspace/core/access-review";
 import { FORMS_RETENTION_SWEEP } from "@open-workspace/forms-server";
-import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
-import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/authorization";
+import { COLLABORATION } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import { copilotScenario } from "./copilot-testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, bearer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, bearer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const flowDslVersion = "1.0.0";
 const TABLE_RECORD_ADDED = "automation.table.record.added";
@@ -513,7 +518,7 @@ copilotScenario(
     const bobMine = await ok<{ responses: FormResponseView[] }>("forms.response.mine", { formId: form.id }, bob);
     assert.equal(bobMine.responses.length, 1);
     assert.equal(bobMine.responses[0].answers["q-summary"], "VPN access");
-    const own = await ok<import("@open-workspace/core/access-review").AccessReviewByPersonResult>(
+    const own = await ok<AccessReviewByPersonResult>(
       "authorization.review.byPerson",
       { userId: "bob", resourceType: "forms.response" },
       ada,
@@ -871,7 +876,7 @@ copilotScenario(
       bob,
     );
     assert.equal(first.response.respondentUserId, null);
-    const anonymous = await ok<import("@open-workspace/core/access-review").AccessReviewByPersonResult>(
+    const anonymous = await ok<AccessReviewByPersonResult>(
       "authorization.review.byPerson",
       { userId: "bob", resourceType: "forms.response" },
       ada,
@@ -2899,7 +2904,7 @@ copilotScenario(
       ada,
     );
     const reviewedDelete = async (resourceType: string, id: string) => {
-      const report = await ok<import("@open-workspace/core/access-review").AccessReviewByPersonResult>(
+      const report = await ok<AccessReviewByPersonResult>(
         "authorization.review.byPerson",
         { userId: "ada", resourceType },
         ada,

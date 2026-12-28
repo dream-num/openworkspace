@@ -10,7 +10,8 @@ import { organizationSettings } from "@open-workspace/server-core/config/platfor
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { interfaceService, type AccountAppearanceView, type AdminInterfaceView } from "./interface.ts";
+import { interfaceService } from "./interface.ts";
+import type { AccountAppearanceView, AdminInterfaceView } from "./interface.ts";
 
 const installed: readonly InstalledInterfaceMeta[] = [
   {

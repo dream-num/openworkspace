@@ -1,6 +1,7 @@
 import type { Availability, CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorGuidance } from "@open-workspace/core/errors";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorGuidance } from "@open-workspace/core/errors";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { UniverInstanceType } from "@univerjs/core";

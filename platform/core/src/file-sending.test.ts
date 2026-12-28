@@ -10,9 +10,8 @@ import {
   SENDING_APP,
   SENDING_PLACE,
   SENDING_ROLES,
-  type FileAccessCheck,
-  type FileSentRecord,
 } from "./file-sending.ts";
+import type { FileAccessCheck, FileSentRecord } from "./file-sending.ts";
 
 test("an app and a place are keys of the app's, and a place may be a mailbox's address", () => {
   for (const app of ["chat", "mail", "copilot", "meet", "a-b1"]) assert.ok(SENDING_APP.test(app), app);

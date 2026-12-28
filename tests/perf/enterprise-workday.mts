@@ -3,16 +3,12 @@ import { randomUUID } from "node:crypto";
 import { createHistogram } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { KnowledgeSearchPage } from "../../platform/core/src/knowledge.ts";
-import {
-  LIVE_IDLE_MS,
-  LIVE_REPLY_MS,
-  LIVE_PROTOCOL,
-  LIVE_ROUTE,
-  type LiveServerMessage,
-} from "../../platform/core/src/live.ts";
+import { LIVE_IDLE_MS, LIVE_REPLY_MS, LIVE_PROTOCOL, LIVE_ROUTE } from "../../platform/core/src/live.ts";
+import type { LiveServerMessage } from "../../platform/core/src/live.ts";
 import { traffic } from "./chat-traffic.mts";
 import { activities, prepareSuite } from "./enterprise-suite.mts";
-import { queryDifference, type QueryGroups } from "./postgres-calls.mts";
+import { queryDifference } from "./postgres-calls.mts";
+import type { QueryGroups } from "./postgres-calls.mts";
 
 type Profile = "office" | "challenge";
 export type SearchMode = "on" | "idle" | "off";

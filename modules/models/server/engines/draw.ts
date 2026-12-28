@@ -2,7 +2,8 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { ImageShape } from "@open-workspace/server-core/models";
 import { generateImage } from "ai";
-import { failureOf, ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { failureOf, ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 
 /*
  * The engines that draw a picture from a description (BP19; GEN-010): image generation. One kind of service so far,

@@ -1,13 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { AdminRole, AdminRoleAssignment } from "@open-workspace/core/admin-roles";
-import {
-  isDescendantPath,
-  rewriteSubtreePath,
-  type AdminScope,
-  type Department,
-  type DepartmentHead,
-  type DepartmentMember,
-} from "@open-workspace/core/departments";
+import { isDescendantPath, rewriteSubtreePath } from "@open-workspace/core/departments";
+import type { AdminScope, Department, DepartmentHead, DepartmentMember } from "@open-workspace/core/departments";
 import type { DirectoryAttributeDefinition } from "@open-workspace/core/directory-admin";
 import type { DynamicGroupRuleRecord, MemberCustomAttribute } from "@open-workspace/core/dynamic-groups";
 import { WorkspaceError } from "@open-workspace/core/errors";

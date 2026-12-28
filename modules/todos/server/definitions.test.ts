@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actConditionProblems, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { actConditionProblems } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { isGrantAct, isGrantResourceKind } from "@open-workspace/core/grant";
 import { todoOperations } from "./definitions.ts";
 

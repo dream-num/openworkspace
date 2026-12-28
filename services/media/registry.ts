@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { kindOfSource, trackSources, type TrackSource } from "@open-workspace/core/call";
+import { kindOfSource, trackSources } from "@open-workspace/core/call";
+import type { TrackSource } from "@open-workspace/core/call";
 import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
 import {
   DEFAULT_EXIT_ADDRESSES,
@@ -9,26 +10,28 @@ import {
   loopbackAddress,
   mediaRpcMethods,
   mediaSrtpSuites,
-  type MediaCascade,
-  type MediaPipePeer,
-  type MediaPipeTrack,
-  type MediaEvent,
-  type MediaRpc,
-  type MediaRpcErrorBody,
-  type MediaRpcErrorCode,
-  type MediaRpcMethod,
-  type MediaRtpCapabilities,
 } from "@open-workspace/core/media-service";
-import {
-  EngineRefusal,
-  type EnginePipe,
-  type EngineConsumer,
-  type EngineEntry,
-  type EngineExit,
-  type EngineProducer,
-  type EngineRoom,
-  type EngineTransport,
-  type MediaEngine,
+import type {
+  MediaCascade,
+  MediaPipePeer,
+  MediaPipeTrack,
+  MediaEvent,
+  MediaRpc,
+  MediaRpcErrorBody,
+  MediaRpcErrorCode,
+  MediaRpcMethod,
+  MediaRtpCapabilities,
+} from "@open-workspace/core/media-service";
+import { EngineRefusal } from "./engine.ts";
+import type {
+  EnginePipe,
+  EngineConsumer,
+  EngineEntry,
+  EngineExit,
+  EngineProducer,
+  EngineRoom,
+  EngineTransport,
+  MediaEngine,
 } from "./engine.ts";
 
 /*
@@ -245,7 +248,7 @@ export function createMediaService({
   function report(event: Record<string, unknown> & { type: MediaEvent["type"] }) {
     events.push({ sequence: ++sequence, at: now(), ...event } as MediaEvent);
     if (events.length > KEPT_EVENTS) events.shift();
-    for (const wake of [...waiting]) wake();
+    for (const wake of Array.from(waiting)) wake();
   }
 
   /** An endpoint's lease from its first object: the room's, or an agent's bound for an endpoint named an agent's. */
@@ -298,7 +301,7 @@ export function createMediaService({
   }
   function dropRoom(room: Room) {
     if (rooms.get(room.callId) === room) rooms.delete(room.callId);
-    for (const entry of [...room.objects.values()]) drop(room, entry);
+    for (const entry of Array.from(room.objects.values())) drop(room, entry);
     try {
       room.engine.close();
     } catch {
@@ -1144,9 +1147,9 @@ export function createMediaService({
   function expire() {
     let ended = 0;
     const at = now();
-    for (const room of [...rooms.values()]) {
+    for (const room of Array.from(rooms.values())) {
       // A room made without a lease holds leases of agents' endpoints alone.
-      for (const [endpointId, until] of [...room.leases]) {
+      for (const [endpointId, until] of Array.from(room.leases)) {
         if (until > at) continue;
         room.leases.delete(endpointId);
         ended++;
@@ -1233,8 +1236,8 @@ export function createMediaService({
     async close() {
       closed = true;
       if (leaseTimer) clearInterval(leaseTimer);
-      for (const wake of [...waiting]) wake();
-      for (const room of [...rooms.values()]) dropRoom(room);
+      for (const wake of Array.from(waiting)) wake();
+      for (const room of Array.from(rooms.values())) dropRoom(room);
       await engine.close();
     },
   };

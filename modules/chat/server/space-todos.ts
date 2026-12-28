@@ -6,11 +6,13 @@ import {
   TODO_REMINDER_EVENT,
   TODO_REMINDER_MESSAGE_PREFIX,
   chatRoute,
-  type ChatMessage,
-  type Mention,
-  type SpaceTodoBoardItem,
-  type SpaceTodoBoardView,
-  type TodoReminderCard,
+} from "@open-workspace/chat-contracts";
+import type {
+  ChatMessage,
+  Mention,
+  SpaceTodoBoardItem,
+  SpaceTodoBoardView,
+  TodoReminderCard,
 } from "@open-workspace/chat-contracts";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
@@ -28,11 +30,12 @@ import {
   isDoneReply,
   looksLikeCommitment,
   spaceIdOfTodoList,
-  type SpaceTodoReminderKind,
 } from "@open-workspace/core/space-todos";
+import type { SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
 import { formatters } from "@open-workspace/intl/format";
 import { text as languageText } from "@open-workspace/intl/text";
-import { addDays, epochMilliseconds, isPlainDate, type ITimeService } from "@open-workspace/intl/time";
+import { addDays, epochMilliseconds, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";

@@ -1,5 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { readProviderRooms, type ChatProvider, type ProviderState } from "../provider.ts";
+import { readProviderRooms } from "../provider.ts";
+import type { ChatProvider, ProviderState } from "../provider.ts";
 import type { ActiveChatBackend } from "../settings.ts";
 import { isBuiltinMedia, isBuiltinRoom, isBuiltinSyncToken } from "./builtin.ts";
 

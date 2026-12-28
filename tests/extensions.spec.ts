@@ -1,10 +1,12 @@
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "@playwright/test";
-import { startTestPostgres, type TestPostgres } from "../platform/database/src/testing/postgres.ts";
+import { startTestPostgres } from "../platform/database/src/testing/postgres.ts";
+import type { TestPostgres } from "../platform/database/src/testing/postgres.ts";
 import { cell } from "./support/workspace";
 
 test("a deployed company extension brands Drive and runs its eligible file action (AT-11/26)", async ({

@@ -5,9 +5,8 @@ import {
   pathOf,
   valueOf,
   writePath,
-  type Piece,
-  type Reference,
 } from "@open-workspace/automation-contracts/expression";
+import type { Piece, Reference } from "@open-workspace/automation-contracts/expression";
 import type { EventDefinition } from "@open-workspace/core/event";
 
 // This notation is confined to generation. Saved flows use the editor's ordinary

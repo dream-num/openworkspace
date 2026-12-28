@@ -125,7 +125,8 @@ import { sqliteStorageQuota } from "../sqlite/storage-quota.ts";
 import { sqliteTodos } from "../sqlite/todos.ts";
 import { sqliteTranscripts } from "../sqlite/transcription.ts";
 import { removeTestDirectory } from "../testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "../testing/postgres.ts";
+import { startTestPostgres } from "../testing/postgres.ts";
+import type { TestPostgres } from "../testing/postgres.ts";
 import { databaseHolds, moveToPostgres } from "./move.ts";
 
 /* Moving an installation from SQLite to PostgreSQL (move.ts): what was kept is there afterwards, read the same way. */

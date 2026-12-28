@@ -7,7 +7,8 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
@@ -16,12 +17,15 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { memoryCluster } from "@open-workspace/server-core/cluster/repository";
 import { nodeRecord } from "@open-workspace/server-core/cluster/testing";
 import { readConfig } from "@open-workspace/server-core/config";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { joinCluster, runCluster, upgradeMember } from "./cluster-cli.ts";
 import { startGatewayProcess } from "./gateway.ts";
 import { installed, version } from "./server.ts";
-import { accountsServer, clusterBus, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, clusterBus, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 import { holdUpgradeTurn, UPGRADE_LEASE, upgradeTurn, waitUntilBack } from "./upgrade.ts";
 
 /*

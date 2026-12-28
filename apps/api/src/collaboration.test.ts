@@ -183,8 +183,9 @@ test("an export is a task of the workspace's queue, which the person sees and th
   const call = async (method: "GET" | "POST", url: string, payload?: object) => {
     const response = await fetch(address + url, {
       method,
-      headers: payload ? { "Content-Type": "application/json" } : {},
-      body: payload ? JSON.stringify(payload) : undefined,
+      ...(method === "POST" && payload
+        ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+        : {}),
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { status: response.status, body: (await response.json()) as any };

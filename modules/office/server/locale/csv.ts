@@ -324,7 +324,7 @@ function separatorEvidence(text: string): "." | "," | "ambiguous" | undefined {
   const occurrences = body.split(separator).length - 1;
   // Two of one separator are groups; one followed by other than three digits is the decimal point.
   if (occurrences > 1) return separator === "." ? "," : ".";
-  return body.length - at - 1 === 3 && at > 0 && at <= 3 && !/^0/.test(body) ? "ambiguous" : separator;
+  return body.length - at - 1 === 3 && at > 0 && at <= 3 && !body.startsWith("0") ? "ambiguous" : separator;
 }
 
 /** An amount's currency marker and the number beside it. */

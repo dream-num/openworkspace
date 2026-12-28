@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type { Browser, Page } from "@playwright/test";
-import { PAGE, type Headers } from "../../apps/api/src/testing.ts";
+import { PAGE } from "../../apps/api/src/testing.ts";
+import type { Headers } from "../../apps/api/src/testing.ts";
 
 type Capability = (headers: Headers, name: string, input: object) => Promise<any>;
 

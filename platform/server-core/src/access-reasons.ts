@@ -30,14 +30,12 @@ export function accessReasons(): AccessReasons {
     async of(workspace, user, resource) {
       const answers = await Promise.all(
         providers.map((provider) =>
-          provider
-            .reasons(workspace, user, resource)
-            .catch((error: unknown): AccessReason[] => [
-              {
-                kind: "protection",
-                message: `A module could not say: ${error instanceof Error ? error.message : String(error)}`,
-              },
-            ]),
+          provider.reasons(workspace, user, resource).catch((error: unknown): AccessReason[] => [
+            {
+              kind: "protection",
+              message: `A module could not say: ${error instanceof Error ? error.message : String(error)}`,
+            },
+          ]),
         ),
       );
       return answers.flat();

@@ -80,7 +80,7 @@ export interface JournalCheck {
  */
 export function isRevocation(event: { type: string; data?: unknown }): boolean {
   const data = (event.data ?? {}) as Record<string, unknown>;
-  if (/\.(revoked|suspended)$/.test(event.type) || /\.member\.removed$/.test(event.type)) return true;
+  if (/\.(revoked|suspended)$/.test(event.type) || event.type.endsWith(".member.removed")) return true;
   return data.removed === true || data.state === "suspended" || data.revoked === true;
 }
 

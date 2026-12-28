@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   driveLabelEvents,
@@ -11,20 +12,24 @@ import {
   validateLabelFields,
   validateLabelFieldValues,
   validateLabelRules,
-  type FileLabelSummary,
-  type LabelDefinition,
-  type LabelFieldValue,
-  type LabelPolicyRules,
+} from "@open-workspace/core/document-management";
+import type {
+  FileLabelSummary,
+  LabelDefinition,
+  LabelFieldValue,
+  LabelPolicyRules,
 } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { FileView } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
-import { namedFiles, type FilesRepository, type StoredFileLabel } from "./repository.ts";
+import { namedFiles } from "./repository.ts";
+import type { FilesRepository, StoredFileLabel } from "./repository.ts";
 
 /*
  * Organization-defined classification labels and typed fields on Drive files (BP30; DOCM-002).

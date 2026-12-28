@@ -12,12 +12,11 @@ import {
   readBoard,
   shapes,
   stickyColors,
-  type Board,
-  type BoardChange,
-  type NewItem,
 } from "./boards.ts";
+import type { Board, BoardChange, NewItem } from "./boards.ts";
 import { command, forFiles, id, kinds, query } from "./define.ts";
-import { layoutReview, type ToolKit } from "./kit.ts";
+import { layoutReview } from "./kit.ts";
+import type { ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
 
 /* The tools for whiteboards (T1): what a person does with a board's sticky notes, shapes, text and connectors. */

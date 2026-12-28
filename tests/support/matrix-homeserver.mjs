@@ -65,7 +65,7 @@ export function createHomeserver(options = {}) {
   // Long polls waiting for something new.
   const waiting = new Set();
   function wake() {
-    for (const resolve of [...waiting]) resolve();
+    for (const resolve of Array.from(waiting)) resolve();
     waiting.clear();
   }
 
@@ -199,7 +199,7 @@ export function createHomeserver(options = {}) {
     setState(target, user, "m.room.create", "", {
       creator: user,
       room_version: "11",
-      ...(body.creation_content ?? {}),
+      ...body.creation_content,
     });
     setState(target, user, "m.room.member", user, { membership: "join" });
     const levels = {
@@ -212,9 +212,9 @@ export function createHomeserver(options = {}) {
       kick: 50,
       redact: 50,
       invite: 0,
-      ...(body.power_level_content_override ?? {}),
+      ...body.power_level_content_override,
     };
-    levels.users = { [user]: 100, ...(body.power_level_content_override?.users ?? {}) };
+    levels.users = { [user]: 100, ...body.power_level_content_override?.users };
     setState(target, user, "m.room.power_levels", "", levels);
     const preset = body.preset ?? (body.visibility === "public" ? "public_chat" : "private_chat");
     setState(target, user, "m.room.join_rules", "", { join_rule: preset === "public_chat" ? "public" : "invite" });
@@ -538,7 +538,7 @@ export function createHomeserver(options = {}) {
           // Nobody gives more than they have, or changes someone at or above them.
           const mine = levelOf(target, caller.user);
           const before = powerLevels(target).users ?? {};
-          for (const [user, level] of Object.entries({ ...before, ...(body.users ?? {}) })) {
+          for (const [user, level] of Object.entries({ ...before, ...body.users })) {
             const changing = (before[user] ?? 0) !== (body.users?.[user] ?? 0);
             if (changing && user !== caller.user && ((body.users?.[user] ?? 0) > mine || (before[user] ?? 0) >= mine))
               throw forbidden("You cannot change that power level.");
@@ -622,7 +622,7 @@ export function createHomeserver(options = {}) {
       return true;
     }
     // Media without a token is no longer served (Matrix 1.11): the earlier address answers as a homeserver that froze it does.
-    if (/^\/_matrix\/media\/v3\/download\//.test(url.pathname))
+    if (url.pathname.startsWith("/_matrix/media/v3/download/"))
       fail(notFound("Media is served to signed-in clients only."));
     return false;
   }

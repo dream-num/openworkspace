@@ -13,7 +13,8 @@ import type { UploadPassages } from "@open-workspace/server-core/knowledge";
 import type { Memberships, Person } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { FilesRepository, OwnedFile } from "./repository.ts";
 
 /*

@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { ChatPrivateInbox, PrivateChannelAddress } from "@open-workspace/server-core/chat-targets";
 import { OUTSIDE_QUEUE } from "@open-workspace/server-core/subscriptions";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
 import { publicPlatformSettings } from "./chat-platform-repository.ts";
 import type { ChatPlatformSender } from "./chat-platform-sender.ts";

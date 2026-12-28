@@ -1,6 +1,8 @@
 import type { PreservedMaterial, ProjectMaterials } from "@open-workspace/projects-server/material-repository";
-import { repositoryOf as postgresRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as postgresRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 interface Store extends ProjectMaterials {
   atomically<T>(work: (repository: ProjectMaterials) => Promise<T>): Promise<T>;

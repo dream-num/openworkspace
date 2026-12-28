@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { STATUS_CODES, createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { STATUS_CODES, createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
 import {
   CALL_VOICE_RPC,
@@ -9,10 +10,10 @@ import {
   callVoiceSigningText,
   callVoiceStatus,
   voiceStreamSigned,
-  type CallVoiceErrorBody,
-  type CallVoiceErrorCode,
 } from "@open-workspace/core/call-voice-service";
-import { CallVoiceRefusal, type CallVoiceService } from "./registry.ts";
+import type { CallVoiceErrorBody, CallVoiceErrorCode } from "@open-workspace/core/call-voice-service";
+import { CallVoiceRefusal } from "./registry.ts";
+import type { CallVoiceService } from "./registry.ts";
 import { acceptWebSocket, isWebSocketRequest } from "./websocket.ts";
 
 /*

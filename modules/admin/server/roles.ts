@@ -7,18 +7,16 @@ import {
   adminRoleCapabilities,
   adminRoleEvents,
   isPrebuiltAdminRoleId,
-  type AdminRole,
-  type AdminRoleAssignment,
-  type AdminRoleScopeKind,
 } from "@open-workspace/core/admin-roles";
+import type { AdminRole, AdminRoleAssignment, AdminRoleScopeKind } from "@open-workspace/core/admin-roles";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { AdminScopeTarget } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  type AdminPrivilegeService,
-  type AdminRoleDirectory,
-  type AdminRoleRepository,
+import type {
+  AdminPrivilegeService,
+  AdminRoleDirectory,
+  AdminRoleRepository,
 } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";

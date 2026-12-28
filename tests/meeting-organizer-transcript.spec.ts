@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
-import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page, TestInfo } from "@playwright/test";
 import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
 import type { RecordingView } from "../platform/core/src/call-artifacts.ts";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";

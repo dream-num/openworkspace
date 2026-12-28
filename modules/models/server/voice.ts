@@ -4,7 +4,8 @@ import type { Duplex } from "node:stream";
 import type { Principal } from "@open-workspace/core/api";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import {
   joinTranscript,
   readVoiceClientMessage,
@@ -19,27 +20,33 @@ import {
   voiceSessionRequestSchema,
   voiceSessionStartSchema,
   voiceStateSchema,
-  type VoiceEnding,
-  type VoiceEngine,
-  type VoiceOutcome,
-  type VoiceRefusal,
-  type VoiceServerMessage,
-  type VoiceSessionEnd,
-  type VoiceSessionRequest,
-  type VoiceSessionStart,
-  type VoiceState,
+} from "@open-workspace/core/voice";
+import type {
+  VoiceEnding,
+  VoiceEngine,
+  VoiceOutcome,
+  VoiceRefusal,
+  VoiceServerMessage,
+  VoiceSessionEnd,
+  VoiceSessionRequest,
+  VoiceSessionStart,
+  VoiceState,
 } from "@open-workspace/core/voice";
 import { workspaceAccess } from "@open-workspace/server-core/address";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
-import { contextFor, type Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-workspace/server-core/websocket";
+import { acceptWebSocket, closeCodes } from "@open-workspace/server-core/websocket";
+import type { WebSocketConnection } from "@open-workspace/server-core/websocket";
 import type { Calls, DeclaredUse, Refused, SpeechSession } from "./calls.ts";
 import { secondsOf } from "./engines/audio.ts";
 import type { ModelsRepository } from "./repository.ts";
 import { writeVoiceSessionAudit } from "./voice-audit.ts";
-import { voiceChoices, voiceKeys, type VoiceChoices } from "./voice-settings.ts";
+import { voiceChoices, voiceKeys } from "./voice-settings.ts";
+import type { VoiceChoices } from "./voice-settings.ts";
 
 /*
  * The voice endpoint (V1, V4; docs/design/voice-input.md, sections 3, 5 and 9; the protocol is

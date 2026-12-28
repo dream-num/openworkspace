@@ -1,12 +1,11 @@
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import {
-  APPROVAL_TEMPLATE_RESOURCE,
-  approvalAmountRule,
-  type ApprovalChainNode,
-  type ApprovalDesignReview,
-  type ApprovalLimitCatalog,
-  type ApprovalLimitChange,
-  type ApprovalLimitProposal,
+import { APPROVAL_TEMPLATE_RESOURCE, approvalAmountRule } from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalDesignReview,
+  ApprovalLimitCatalog,
+  ApprovalLimitChange,
+  ApprovalLimitProposal,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

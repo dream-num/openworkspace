@@ -1,17 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { firstFace, type OrganizationAgentProfile } from "@open-workspace/core/agent-face";
+import { firstFace } from "@open-workspace/core/agent-face";
+import type { OrganizationAgentProfile } from "@open-workspace/core/agent-face";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { MemberResponsibility } from "@open-workspace/core/organization";
-import {
-  SHARED_AGENT,
-  serviceAccountEvents,
-  sharedAgentCapabilities,
-  type SharedAgent,
-  type SharedAgents,
-  type SharedAgentUpdate,
-} from "@open-workspace/core/service-account";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { SHARED_AGENT, serviceAccountEvents, sharedAgentCapabilities } from "@open-workspace/core/service-account";
+import type { SharedAgent, SharedAgents, SharedAgentUpdate } from "@open-workspace/core/service-account";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";

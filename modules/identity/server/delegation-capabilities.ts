@@ -3,9 +3,8 @@ import {
   agentDelegationSchema,
   delegationInForce,
   delegationRulings,
-  type AgentDelegation,
-  type ListedRuling,
 } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation, ListedRuling } from "@open-workspace/core/agent-delegation";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";

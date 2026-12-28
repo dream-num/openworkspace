@@ -5,10 +5,10 @@ import {
   CHAT_EMOJI_PATH,
   imageEmojiPattern,
   imageEmojiUrl,
-  type ChatEmoji,
-  type ChatEmojiList,
 } from "@open-workspace/chat-contracts";
-import { blocks, type Inline, type Mention } from "@open-workspace/chat-contracts/text";
+import type { ChatEmoji, ChatEmojiList } from "@open-workspace/chat-contracts";
+import { blocks } from "@open-workspace/chat-contracts/text";
+import type { Inline, Mention } from "@open-workspace/chat-contracts/text";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";

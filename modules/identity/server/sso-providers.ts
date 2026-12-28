@@ -1,8 +1,11 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { SIGN_IN_ERROR, type SignInError, type User } from "@open-workspace/core/api";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SIGN_IN_ERROR } from "@open-workspace/core/api";
+import type { SignInError, User } from "@open-workspace/core/api";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import {
@@ -15,10 +18,8 @@ import {
   ssoProviderCapabilities,
   ssoProviderEvents,
   ssoRoutes,
-  type PublicSsoProvider,
-  type SsoProtocol,
-  type SsoProvider,
 } from "@open-workspace/core/sso";
+import type { PublicSsoProvider, SsoProtocol, SsoProvider } from "@open-workspace/core/sso";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
@@ -26,7 +27,8 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import { cookie, readCookie } from "@open-workspace/server-core/cookies";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { checkAddress, guardedLookup, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { checkAddress, guardedLookup } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { TransportRequest } from "@open-workspace/server-core/transport";
 import type { FastifyInstance } from "fastify";
 import * as client from "openid-client";
@@ -76,7 +78,8 @@ function statesMatch(left: string | undefined, right: string | undefined): boole
 function parseBareEmail(raw: unknown): { email: string; domain: string } | undefined {
   if (typeof raw !== "string") return undefined;
   const trimmed = raw.trim();
-  if (!trimmed || trimmed.length > 320 || /[\s<>",;\\()[\]\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (!trimmed || trimmed.length > 320 || /(?:[^\x20-\x7e\u0080-\uffff]|[\s<>",;\\()[\]])/.test(trimmed))
+    return undefined;
   const parts = trimmed.split("@");
   if (parts.length !== 2) return undefined;
   const [local, rawDomain] = parts;

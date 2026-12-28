@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import type { GatewayAnswer, GatewayStats } from "@open-workspace/server-core/cluster/gateway";
 import type { MetricsSettings } from "@open-workspace/server-core/config";

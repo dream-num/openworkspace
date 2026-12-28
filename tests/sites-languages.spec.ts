@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { test, expect, type APIRequestContext } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 
 /*
  * A Site in several languages, as people meet it (G8, GAT-29; docs/design/sites.md, "Languages"): its editor declares

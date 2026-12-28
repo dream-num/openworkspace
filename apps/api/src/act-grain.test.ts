@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What AGP-025 asks to be granted apart is granted apart at a call, not only declared apart (AP1, step 4): an app

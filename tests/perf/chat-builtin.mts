@@ -18,7 +18,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { Headers } from "../../apps/api/src/testing.ts";
 import { timelineArrivals } from "../../modules/chat/client/arrivals.ts";
 import { conversationRefresh } from "../../modules/chat/client/conversation-refresh.ts";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "../../platform/core/src/live.ts";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "../../platform/core/src/live.ts";
+import type { LiveServerMessage } from "../../platform/core/src/live.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 
 const groups = Number(process.env.CHAT_LOAD_ROOMS ?? 2);

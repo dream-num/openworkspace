@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { SERVER, startEmpty } from "./support/workspace";
 
 /*

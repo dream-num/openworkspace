@@ -8,9 +8,8 @@ import {
   audienceStill,
   audienceVerdictSchema,
   readableByAll,
-  type Audience,
-  type AudienceVerdict,
 } from "./audience.ts";
+import type { Audience, AudienceVerdict } from "./audience.ts";
 
 const room: Audience = {
   workspace: "acme",

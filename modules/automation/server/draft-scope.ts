@@ -1,9 +1,6 @@
 import type { FlowDocument } from "@open-workspace/automation-contracts";
-import {
-  onCalendarOffset,
-  withCalendarOffset,
-  type CalendarOffset,
-} from "@open-workspace/automation-contracts/calendar";
+import { onCalendarOffset, withCalendarOffset } from "@open-workspace/automation-contracts/calendar";
+import type { CalendarOffset } from "@open-workspace/automation-contracts/calendar";
 import { isExpression } from "@open-workspace/automation-contracts/expression";
 import { sheetWatch, withSheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";

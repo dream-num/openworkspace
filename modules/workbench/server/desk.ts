@@ -7,20 +7,18 @@ import {
   MAX_DESK_WIDGETS,
   WIDGET_ID,
   widgetSizes,
-  type Desk,
-  type DeskBackdrop,
-  type DeskWidget,
-  type WidgetDeclaration,
-  type WidgetSize,
 } from "@open-workspace/core/desk";
+import type { Desk, DeskBackdrop, DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
+import { contentRevision } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import { deskSettingTranslations } from "./desk-settings.translations.ts";

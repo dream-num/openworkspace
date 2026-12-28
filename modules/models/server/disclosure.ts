@@ -14,30 +14,36 @@ import {
   effectiveDisclosurePolicy,
   normalizeStyles,
   validateDisclosurePolicyUpdate,
-  type AiContentKind,
-  type AiDisclosurePolicy,
-  type AiDisclosureRecord,
-  type AiDisclosureStyleConfig,
-  type AiDisclosureUserPreferences,
-  type AiProvenanceStandard,
-  type AiSourceOrigin,
-  type EffectiveAiDisclosurePolicy,
-  type FileAiDisclosureSummary,
 } from "@open-workspace/core/ai-disclosure";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import type {
+  AiContentKind,
+  AiDisclosurePolicy,
+  AiDisclosureRecord,
+  AiDisclosureStyleConfig,
+  AiDisclosureUserPreferences,
+  AiProvenanceStandard,
+  AiSourceOrigin,
+  EffectiveAiDisclosurePolicy,
+  FileAiDisclosureSummary,
+} from "@open-workspace/core/ai-disclosure";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { agentCall } from "@open-workspace/server-core/agents";
 import {
   embedAiProvenance,
   inspectAiProvenance,
   MAX_AI_INSPECT_BYTES,
-  type AiDisclosurePort,
 } from "@open-workspace/server-core/ai-disclosure";
-import { recordedFirst, type AuditRecord, type AuditRepository } from "@open-workspace/server-core/audit";
+import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
+import { recordedFirst } from "@open-workspace/server-core/audit";
+import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
@@ -455,7 +461,7 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
           ? { serviceProviderCode: inspected.serviceProviderCode ?? prev?.serviceProviderCode }
           : {}),
         details: {
-          ...(prev?.details ?? {}),
+          ...prev?.details,
           ...(inspected.generator ? { generator: inspected.generator } : {}),
           ...(inspected.produceId ? { produceId: inspected.produceId } : {}),
           ...(inspected.details.embeddedMediaCount ? { embeddedMediaCount: inspected.details.embeddedMediaCount } : {}),

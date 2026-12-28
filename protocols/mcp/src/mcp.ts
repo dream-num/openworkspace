@@ -2,16 +2,21 @@ import type { IncomingMessage } from "node:http";
 import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { errorForChannel, isWorkspaceError, WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
+import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
 import { workspaceAddresses, workspaceOrigin } from "@open-workspace/server-core/address";
 import { agentRequest, agentTools } from "@open-workspace/server-core/agent-access";
-import { contextFor, Picture, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { NO_ORGANIZATION, WHOLE_FILE, type ServerContext } from "@open-workspace/server-core/module";
+import { contextFor, Picture } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { NO_ORGANIZATION, WHOLE_FILE } from "@open-workspace/server-core/module";
+import type { ServerContext } from "@open-workspace/server-core/module";
 import { withInboundOtelGenAi } from "@open-workspace/server-core/outside-health-telemetry";
-import { skillText, type ServerSkills, type SkillReader } from "@open-workspace/server-core/server-skills";
+import { skillText } from "@open-workspace/server-core/server-skills";
+import type { ServerSkills, SkillReader } from "@open-workspace/server-core/server-skills";
 import type { AuthenticateTaskBearer } from "@open-workspace/server-core/task-credentials";
 import { withInboundTrace } from "@open-workspace/server-core/trace-propagation";
-import { continuation, createResultStore, textOf } from "./results.ts";
+import type { createResultStore } from "./results.ts";
+import { continuation, textOf } from "./results.ts";
 import { skillEntry } from "./skills.ts";
 import { BadCursor, IDEMPOTENCY_ARGUMENT, PICTURE_LIMIT, contentOf, pageOf, refusalOf, toolsOf } from "./tools.ts";
 import { chosenToolsets, listedIn, UnknownToolset } from "./toolsets.ts";
@@ -300,7 +305,7 @@ export function serveTools(
             if (compact) return { tools: agentTools };
             const page = pageOf(listed, params?.cursor);
             return {
-              tools: page.tools.map(({ id, ...tool }) => tool),
+              tools: page.tools.map(({ id: _id, ...tool }) => tool),
               ...(page.nextCursor ? { nextCursor: page.nextCursor } : {}),
             };
           } catch (error) {

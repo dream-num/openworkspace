@@ -1,5 +1,6 @@
 import type { PlatformResponse } from "@open-workspace/core/chat-platform";
-import { targetFailureReasons, type TargetFailure, type TargetSent } from "@open-workspace/core/chat-platform-targets";
+import { targetFailureReasons } from "@open-workspace/core/chat-platform-targets";
+import type { TargetFailure, TargetSent } from "@open-workspace/core/chat-platform-targets";
 
 /*
  * What every platform's webhook shares: an address is taken only on the platform's own HTTPS host, on the default

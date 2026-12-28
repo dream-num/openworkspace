@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { toolName, type CatalogEntry, type Channel } from "@open-workspace/core/capability";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry, Channel } from "@open-workspace/core/capability";
 import { copilotScenario } from "./copilot-testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The catalog of an installation with every app (AGT-01, AGF-001, AGF-002, AGF-010): each capability is listed on

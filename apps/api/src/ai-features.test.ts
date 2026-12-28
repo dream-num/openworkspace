@@ -4,7 +4,8 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { openPostgres } from "@open-workspace/database/postgres/database";
 import { openDatabase } from "@open-workspace/database/sqlite/database";
@@ -66,7 +67,6 @@ interface Feature {
   }[];
 }
 type Kind = "sqlite" | "postgres";
-type Server = Awaited<ReturnType<typeof serve>>;
 
 function scenario(
   name: string,

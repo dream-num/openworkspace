@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, type APIRequestContext, type Locator, type Page, type Route } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { APIRequestContext, Locator, Page, Route } from "@playwright/test";
 
 /*
  * What the end-to-end tests of the workspace share. Each part of the product has a file of its own next to

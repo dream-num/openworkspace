@@ -1,13 +1,8 @@
-import {
-  getBodySlice,
-  getParagraphContentStartOffset,
-  resolveSectionHeaderFooterReference,
-  type IDocumentBody,
-  type IDocumentData,
-  type IWorkbookData,
-} from "@univerjs/core";
+import { getBodySlice, getParagraphContentStartOffset, resolveSectionHeaderFooterReference } from "@univerjs/core";
+import type { IDocumentBody, IDocumentData, IWorkbookData } from "@univerjs/core";
 import { getTopLevelSectionBreaks } from "@univerjs/docs";
-import { formulasOf, sameFormula, type Operation } from "./parts-structure.ts";
+import { formulasOf, sameFormula } from "./parts-structure.ts";
+import type { Operation } from "./parts-structure.ts";
 import type { Binding } from "./parts.ts";
 
 /*
@@ -119,9 +114,9 @@ const whole = (range: Partial<Block>): Block => ({
 /** What a sheet keeps beside its cells inside a block: its rules, notes and links there, at places counted from the block's corner. */
 function besides(value: unknown, block: Block): unknown[] {
   const found: unknown[] = [];
-  const look = (item: unknown, key: string) => {
+  const look = (item: unknown) => {
     if (Array.isArray(item)) {
-      for (const entry of item) look(entry, key);
+      for (const entry of item) look(entry);
       return;
     }
     const object = record(item);
@@ -169,9 +164,9 @@ function besides(value: unknown, block: Block): unknown[] {
         }
       return;
     }
-    for (const [name, entry] of Object.entries(object)) look(entry, name);
+    for (const entry of Object.values(object)) look(entry);
   };
-  look(value, "");
+  look(value);
   return found;
 }
 

@@ -1,7 +1,9 @@
-import { holdChatSocket, type KeptChatConnection } from "@open-workspace/server-core/chat-platforms";
+import { holdChatSocket } from "@open-workspace/server-core/chat-platforms";
+import type { KeptChatConnection } from "@open-workspace/server-core/chat-platforms";
 import { parsed } from "./encryption.ts";
 import { decodeFrame, encodeFrame } from "./frame.ts";
-import { feishuHosts, type FeishuPlatform } from "./hosts.ts";
+import { feishuHosts } from "./hosts.ts";
+import type { FeishuPlatform } from "./hosts.ts";
 
 interface Parts {
   started: number;

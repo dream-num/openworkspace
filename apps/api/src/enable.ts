@@ -5,13 +5,8 @@ import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { openBlobStores } from "@open-workspace/connector-storage";
 import { moveLocalAreas } from "@open-workspace/connector-storage/move";
-import {
-  CONTROL_PORT,
-  clusterCapabilities,
-  clusterEvents,
-  type EnableCheck,
-  type EnableReport,
-} from "@open-workspace/core/cluster";
+import { CONTROL_PORT, clusterCapabilities, clusterEvents } from "@open-workspace/core/cluster";
+import type { EnableCheck, EnableReport } from "@open-workspace/core/cluster";
 import type { Actor, ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { openWorkspaceDatabase } from "@open-workspace/database/open";
@@ -27,9 +22,12 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { createClusterService } from "@open-workspace/server-core/cluster";
 import { writeNodeFile } from "@open-workspace/server-core/cluster/node-file";
 import { makeNodeKeys } from "@open-workspace/server-core/cluster/x509";
-import { busOf, readConfig, storeLocations, type Config } from "@open-workspace/server-core/config";
-import { sealer, secretKey, type Sealer } from "@open-workspace/server-core/config/secrets";
-import { createEvents, type Events } from "@open-workspace/server-core/events";
+import { busOf, readConfig, storeLocations } from "@open-workspace/server-core/config";
+import type { Config } from "@open-workspace/server-core/config";
+import { sealer, secretKey } from "@open-workspace/server-core/config/secrets";
+import type { Sealer } from "@open-workspace/server-core/config/secrets";
+import { createEvents } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { handOver } from "./cluster.ts";
 

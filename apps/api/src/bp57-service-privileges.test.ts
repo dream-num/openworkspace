@@ -4,7 +4,8 @@ import type { AdminRole, AdminRoleAssignment } from "@open-workspace/core/admin-
 import type { Group } from "@open-workspace/core/organization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Regression tests for BP57 privilege enforcement across modules that previously re-checked raw

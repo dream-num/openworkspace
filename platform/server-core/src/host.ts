@@ -1,12 +1,5 @@
-import {
-  PLATFORM_API,
-  type HostContext,
-  type RunningModule,
-  type ServerContext,
-  type ServerModule,
-  type Services,
-  type Token,
-} from "./module.ts";
+import { PLATFORM_API } from "./module.ts";
+import type { HostContext, RunningModule, ServerContext, ServerModule, Services, Token } from "./module.ts";
 
 /*
  * Starting the modules: the checks before anything starts, the order, and closing (DI-02). The server entry

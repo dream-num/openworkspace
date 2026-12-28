@@ -12,8 +12,8 @@ import {
   isEnd,
   mayMove,
   mayRecord,
-  type ArtifactAccess,
 } from "./call.ts";
+import type { ArtifactAccess } from "./call.ts";
 
 test("a call, an invitation and an admission move only along their state machines (RTC-017)", () => {
   assert.equal(mayMove(callTransitions, "ringing", "active"), true);

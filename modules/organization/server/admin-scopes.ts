@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
-import {
-  DEPARTMENT_ADMIN_ROLE_ID,
-  prebuiltAdminRoles,
-  type AdminRoleAssignment,
-} from "@open-workspace/core/admin-roles";
+import { DEPARTMENT_ADMIN_ROLE_ID, prebuiltAdminRoles } from "@open-workspace/core/admin-roles";
+import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   adminScopeCapabilities,
@@ -11,14 +8,17 @@ import {
   delegatableAdminPrivileges,
   departmentEvents,
   isDescendantPath,
-  type AdminScope,
-  type AdminScopeTarget,
-  type DelegatableAdminPrivilege,
-  type Department,
+} from "@open-workspace/core/departments";
+import type {
+  AdminScope,
+  AdminScopeTarget,
+  DelegatableAdminPrivilege,
+  Department,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";

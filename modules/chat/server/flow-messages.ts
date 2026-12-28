@@ -1,19 +1,17 @@
 import { createHash } from "node:crypto";
-import {
-  flowMessage,
-  type FlowMessage,
-  type FlowMessagePreview,
-  type FlowMessageResult,
-} from "@open-workspace/chat-contracts";
+import { flowMessage } from "@open-workspace/chat-contracts";
+import type { FlowMessage, FlowMessagePreview, FlowMessageResult } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import { ownMentionCapabilities, ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { chatFlowSource, type RecipientRef } from "@open-workspace/core/recipient";
+import { chatFlowSource } from "@open-workspace/core/recipient";
+import type { RecipientRef } from "@open-workspace/core/recipient";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ChatTargets, ChatTargetUse } from "@open-workspace/server-core/chat-targets";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { forwardRuleDeliveries } from "./forward-rule-deliveries.ts";
 import type { chatForwarding } from "./forward.ts";
 import type { Chat } from "./service.ts";

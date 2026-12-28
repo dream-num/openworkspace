@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import {
@@ -8,13 +9,13 @@ import {
   RECORDER_RPC,
   RECORDER_SPEECH_INPUT,
   RECORDER_SPEECH_METHOD,
-  type RecorderSpeechInput,
   recorderRpcSigningText,
   recorderRpcStatus,
   recorderServiceRoutes,
-  type RecorderRpcErrorCode,
 } from "@open-workspace/core/recorder-service";
-import { RecorderRefusal, type Recorder } from "./recorder.ts";
+import type { RecorderSpeechInput, RecorderRpcErrorCode } from "@open-workspace/core/recorder-service";
+import { RecorderRefusal } from "./recorder.ts";
+import type { Recorder } from "./recorder.ts";
 
 /*
  * The recorder's one way in, as the media service's (services/media/server.ts) with the recorder's own signing text:

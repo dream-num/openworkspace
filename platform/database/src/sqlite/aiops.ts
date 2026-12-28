@@ -12,12 +12,10 @@ import {
   runbookStatColumns,
   runbookStatFromRow,
   runbookStatValues,
-  type EmergencyStopRow,
-  type IncidentRow,
-  type PatrolRunRow,
-  type RunbookStatRow,
 } from "../schema/aiops.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { EmergencyStopRow, IncidentRow, PatrolRunRow, RunbookStatRow } from "../schema/aiops.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteAiops(database: SqliteDatabase): AiopsRepository {
   const sql = (text: string) => database.prepare(text);

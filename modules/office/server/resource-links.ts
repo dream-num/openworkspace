@@ -1,8 +1,5 @@
-import {
-  sanitizeResolvedCard,
-  type ResolvedCard,
-  type ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
+import { sanitizeResolvedCard } from "@open-workspace/core/resource-links";
+import type { ResolvedCard, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import type {
   ResourceLinkModuleResolver,
   ResourceLinkResolveItem,
@@ -55,7 +52,7 @@ export function officeResourceLinkResolver({
     async resolve(context, items): Promise<readonly ResolvedCard[]> {
       if (!items.length) return [];
 
-      const output = new Array<ResolvedCard>(items.length);
+      const output: ResolvedCard[] = [];
       const delegated: { index: number; item: ResourceLinkResolveItem }[] = [];
 
       for (let i = 0; i < items.length; i++) {

@@ -175,7 +175,7 @@ export const slackConversations: ChatConversations = {
       const name = [item.profile?.display_name, item.profile?.real_name]
         .find((value) => typeof value === "string" && value.trim())
         ?.trim();
-      return name && name.length <= 200 && !/[\u0000-\u001f\u007f]/.test(name)
+      return name && name.length <= 200 && !/[^\x20-\x7e\u0080-\uffff]/.test(name)
         ? { name }
         : { failed: "not_in_conversation" };
     },

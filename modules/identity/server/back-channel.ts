@@ -1,4 +1,5 @@
-import { constants, createPublicKey, verify, type JsonWebKey, type KeyObject } from "node:crypto";
+import { constants, createPublicKey, verify } from "node:crypto";
+import type { JsonWebKey, KeyObject } from "node:crypto";
 
 /*
  * OpenID Connect Back-Channel Logout 1.0, as the party that relies on the company's provider (ENT-011, EAT-10). When a

@@ -1,19 +1,23 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { instantSchema, type Instant } from "@open-workspace/core/localization";
+import { instantSchema } from "@open-workspace/core/localization";
+import type { Instant } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
-import { expandSeries, type EventSeries } from "@open-workspace/intl/recurrence";
-import { epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { expandSeries } from "@open-workspace/intl/recurrence";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
+import { epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import { atLeast, type CalendarAccess } from "./access.ts";
+import { atLeast } from "./access.ts";
+import type { CalendarAccess } from "./access.ts";
 import type {
   BuildingRecord,
   CalendarRepository,
-  EventRecord,
   EventResourceBooking,
   ResourceKind,
   ResourceRecord,

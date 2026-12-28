@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { agentLabel, type AgentAccount, type AgentAccounts } from "@open-workspace/server-core/agents";
+import { agentLabel } from "@open-workspace/server-core/agents";
+import type { AgentAccount, AgentAccounts } from "@open-workspace/server-core/agents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { AccountsRepository, StoredAgentAccount } from "./repository.ts";
 

@@ -4,15 +4,18 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { DocumentWorktree } from "@open-workspace/core/office-review";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { FileSource } from "@univerjs-pro/collaboration-file-service";
 import type { ISlideData } from "@univerjs-pro/slides";
 import type { IDocumentData } from "@univerjs/core";
-import { accountsServer, almostNothing, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Illustrations in slides and images in documents (BP19 step F; GEN-009, GEN-010, GEN-011, GEN-012, GEN-014,

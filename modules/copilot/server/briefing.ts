@@ -10,11 +10,8 @@ import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import {
-  assertModelConfigured,
-  requireConfiguredModelAvailability,
-  type ModelService,
-} from "@open-workspace/server-core/models";
+import { assertModelConfigured, requireConfiguredModelAvailability } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import type { OutsideConnectionsService } from "@open-workspace/server-core/outside-connections";
 import type { CopilotRepository } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";

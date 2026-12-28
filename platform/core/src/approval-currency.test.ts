@@ -10,10 +10,10 @@ import {
   limitCurrency,
   startCurrency,
   validateAndComputeFormValues,
-  type ApprovalChainSpec,
-  type ApprovalFormSchema,
 } from "./approvals.ts";
-import { questionInCurrency, type FormQuestion } from "./forms.ts";
+import type { ApprovalChainSpec, ApprovalFormSchema } from "./approvals.ts";
+import { questionInCurrency } from "./forms.ts";
+import type { FormQuestion } from "./forms.ts";
 import { STARTER_PACKS } from "./starter-packs.ts";
 
 /* Where an organization's own currency enters something new, and that it never enters what is saved (GLB-039). */

@@ -210,7 +210,7 @@ test("Gemini falls back on a missing streaming route but never retries a permiss
   const stream = await engine.speakStream!(request);
   const chunks = [];
   for await (const chunk of stream.audio) chunks.push(chunk);
-  assert.deepEqual([...Buffer.concat(chunks)], [1, 0]);
+  assert.deepEqual(Buffer.concat(chunks), [1, 0]);
   assert.equal(paths.length, 2);
   assert.match(paths[1], /:generateContent$/);
   status = 403;

@@ -1,22 +1,21 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { mkdtempSync } from "node:fs";
-import { createServer, type IncomingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
 import { compose } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Outside connections for flows through the server as it is put together (X6; AGF-013 to AGF-015): an administrator
@@ -387,7 +386,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.equal(placed.json?.item, "Pens");
     const address = String(placed.headers["workspace-callback-url"]);
-    assert.equal((placed.json?.callback as { url: string }).url, address);
+    assert.equal((placed.json?.callback as { url: string })?.url, address);
     assert.match(new URL(address).pathname, /^\/workspace-api\/automation\/callbacks\/[A-Za-z0-9_-]{40,}$/);
     // The run waits, and says so, to its owner over MCP as on the page.
     const waiting = await until(

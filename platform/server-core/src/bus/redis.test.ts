@@ -3,8 +3,10 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { BUS_RETRY_SECONDS, type Bus } from "./bus.ts";
-import { createRedisBus, type RedisBus, type RedisBusOptions } from "./redis.ts";
+import { BUS_RETRY_SECONDS } from "./bus.ts";
+import type { Bus } from "./bus.ts";
+import { createRedisBus } from "./redis.ts";
+import type { RedisBus, RedisBusOptions } from "./redis.ts";
 
 /*
  * The bus on the Redis protocol (redis.ts, N3), on three servers: the RESP stand-in of tests/support, which always

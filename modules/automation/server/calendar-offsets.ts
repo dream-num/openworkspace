@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
-import { flowEvents, type FlowDocument, type FlowFinding } from "@open-workspace/automation-contracts";
-import { calendarOffsetOf, onCalendarOffset, type CalendarOffset } from "@open-workspace/automation-contracts/calendar";
+import { flowEvents } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowFinding } from "@open-workspace/automation-contracts";
+import { calendarOffsetOf, onCalendarOffset } from "@open-workspace/automation-contracts/calendar";
+import type { CalendarOffset } from "@open-workspace/automation-contracts/calendar";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";

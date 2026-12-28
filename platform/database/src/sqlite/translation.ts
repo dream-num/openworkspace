@@ -1,11 +1,8 @@
 import type { TranslationRepository } from "@open-workspace/translation-server/repository";
-import {
-  keptTranslationColumns,
-  keptTranslationOf,
-  keptTranslationValues,
-  type KeptTranslationRow,
-} from "../schema/translation.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { keptTranslationColumns, keptTranslationOf, keptTranslationValues } from "../schema/translation.ts";
+import type { KeptTranslationRow } from "../schema/translation.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteTranslations(database: SqliteDatabase): TranslationRepository {
   return repositoryOf<TranslationRepository>(database, {

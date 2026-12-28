@@ -4,10 +4,8 @@ import {
   interfaceThemeModes,
   parseInterfaceLayoutPreferences,
   sanitizeInterfaceLayoutPreferences,
-  type EffectiveInterface,
-  type InstalledInterfaceMeta,
-  type InterfaceThemeMode,
 } from "@open-workspace/core/interface";
+import type { EffectiveInterface, InstalledInterfaceMeta, InterfaceThemeMode } from "@open-workspace/core/interface";
 import { token } from "../module.ts";
 import type { ConfigContext, ConfigReader } from "./service.ts";
 import type { ServerConfigDefinition } from "./values.ts";

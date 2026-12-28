@@ -1,6 +1,7 @@
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { ChatPollView, ChatSurveyView, StandupAnswerEntry } from "@open-workspace/core/space-async";
-import { formatters, type Formatters } from "@open-workspace/intl/format";
+import { formatters } from "@open-workspace/intl/format";
+import type { Formatters } from "@open-workspace/intl/format";
 import { isPlainDate } from "@open-workspace/intl/time";
 import { chatMessages } from "./summary-messages.ts";
 

@@ -4,20 +4,13 @@ import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  OPEN_WORKSPACE_FRAGMENT_CONFORMS_TO,
-  toWebAnnotationTarget,
-  type AnchorResolutionResult,
-  type WebAnnotationSpecificResource,
-} from "@open-workspace/core/anchors";
-import {
-  isPassageAnchor,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type KnowledgePassage,
-  type KnowledgeSearchPage,
-} from "@open-workspace/core/knowledge";
+import { OPEN_WORKSPACE_FRAGMENT_CONFORMS_TO, toWebAnnotationTarget } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, WebAnnotationSpecificResource } from "@open-workspace/core/anchors";
+import { isPassageAnchor, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const MAIL_PLAIN_MIME_PART = "text/plain";
 const MAIL_HTML_MIME_PART = "text/html";

@@ -7,7 +7,8 @@ import type { ISetObjectPermissionRulesMutationParams } from "@univerjs/core";
 import { UniverType } from "@univerjs/protocol";
 import { canonical, gone, unchanged } from "./parts-content.ts";
 import { follows, operationsOf } from "./parts-structure.ts";
-import { bindingsOf, isBinding, paramsOf, partActionOf, REVERT, type Binding, type CarriedMutation } from "./parts.ts";
+import { bindingsOf, isBinding, paramsOf, partActionOf, REVERT } from "./parts.ts";
+import type { Binding, CarriedMutation } from "./parts.ts";
 import { BASE_PERMISSION_RESOURCE, REPORTING_LOCK_PREFIX, reportingRecordRule } from "./reporting-lock.ts";
 
 /*

@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
@@ -29,33 +30,38 @@ import {
   templateById,
   validateAllReachableAnswers,
   validateFormStructure,
-  type EffectiveFormsPolicy,
-  type FileUploadAnswerItem,
-  type FormAnswers,
-  type FormAudience,
-  type FormDefinition,
-  type FormPostSubmit,
-  type FormPublishing,
-  type FormQuestion,
-  type FormQuizConfig,
-  type FormResponseSummary,
-  type FormResponseView,
-  type FormSection,
-  type FormTheme,
-  type ManualQuestionGrade,
-  type PublicChallengePayload,
-  type PublicChallengeSubmission,
-  type RespondentFormView,
+} from "@open-workspace/forms-contracts";
+import type {
+  EffectiveFormsPolicy,
+  FileUploadAnswerItem,
+  FormAnswers,
+  FormAudience,
+  FormDefinition,
+  FormPostSubmit,
+  FormPublishing,
+  FormQuestion,
+  FormQuizConfig,
+  FormResponseSummary,
+  FormResponseView,
+  FormSection,
+  FormTheme,
+  ManualQuestionGrade,
+  PublicChallengePayload,
+  PublicChallengeSubmission,
+  RespondentFormView,
 } from "@open-workspace/forms-contracts";
 import { coverOf } from "@open-workspace/forms-contracts/cover";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Sealer } from "@open-workspace/server-core/config/sealer";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import { detectEicarSignature, type MalwareScanner } from "@open-workspace/server-core/malware";
+import { detectEicarSignature } from "@open-workspace/server-core/malware";
+import type { MalwareScanner } from "@open-workspace/server-core/malware";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
@@ -123,7 +129,7 @@ const ACTIVE_CONTENT_MEDIA_TYPES = new Set([
   "application/xml",
   "application/x-shockwave-flash",
 ]);
-const INVALID_FILENAME_CHAR_RE = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/;
+const INVALID_FILENAME_CHAR_RE = /(?:[^\x20-\x7e\u0080-\uffff]|[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c])/;
 
 function anonymizedContext(context: ExecutionContext): ExecutionContext {
   return {
@@ -1025,23 +1031,23 @@ export function createFormsService(options: FormsServiceOptions) {
       if (!input.baseFileId && questions.some((q) => q.linkedField)) {
         throw new WorkspaceError("invalid_input", words.invalidBinding);
       }
-      const theme: FormTheme = { ...defaultTheme(), ...(tpl?.theme ?? {}), ...(input.theme ?? {}) };
+      const theme: FormTheme = { ...defaultTheme(), ...tpl?.theme, ...input.theme };
       const quizConfig: FormQuizConfig = {
         ...defaultQuizConfig(),
-        ...(tpl?.quizConfig ?? {}),
-        ...(input.quizConfig ?? {}),
+        ...tpl?.quizConfig,
+        ...input.quizConfig,
       };
       const publishing: FormPublishing = {
         ...defaultPublishing(),
-        ...(tpl?.publishing ?? {}),
-        ...(input.publishing ?? {}),
+        ...tpl?.publishing,
+        ...input.publishing,
       };
       publishing.mappedFieldsOnly = questions.some((q) => q.linkedField) || undefined;
       const postSubmit: FormPostSubmit = {
         ...defaultPostSubmit(),
         confirmationMessage: words.confirmation,
-        ...(tpl?.postSubmit ?? {}),
-        ...(input.postSubmit ?? {}),
+        ...tpl?.postSubmit,
+        ...input.postSubmit,
       };
 
       const structureIssues = validateFormStructure({ sections, questions, theme }, words);
@@ -1225,9 +1231,7 @@ export function createFormsService(options: FormsServiceOptions) {
           canReadResponses: false,
           requiresSignIn: signIn.required,
           signInReasons: signIn.reasons,
-          respondentForm: sanitizeFormForRespondent(stored, {
-            ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
-          }),
+          respondentForm: sanitizeFormForRespondent(stored, aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
         };
       }
       throw new WorkspaceError("not_found", "Form not found or you do not have access to it.");
@@ -1355,12 +1359,12 @@ export function createFormsService(options: FormsServiceOptions) {
         }) ?? existing.questions;
       const nextPublishing: FormPublishing = {
         ...existing.publishing,
-        ...(input.publishing ?? {}),
+        ...input.publishing,
         audience: input.publishing?.audience ?? existing.publishing.audience,
         mappedFieldsOnly: existing.publishing.mappedFieldsOnly || nextQuestions.some((q) => q.linkedField) || undefined,
       };
-      const nextQuizConfig: FormQuizConfig = { ...existing.quizConfig, ...(input.quizConfig ?? {}) };
-      const nextTheme: FormTheme = { ...existing.theme, ...(input.theme ?? {}) };
+      const nextQuizConfig: FormQuizConfig = { ...existing.quizConfig, ...input.quizConfig };
+      const nextTheme: FormTheme = { ...existing.theme, ...input.theme };
       // A plain-text update must not transfer old links to unrelated replacement text.
       if (nextTheme.header && !input.theme?.header) {
         nextTheme.header = { ...nextTheme.header };
@@ -1368,7 +1372,7 @@ export function createFormsService(options: FormsServiceOptions) {
         if (input.description !== undefined && input.description !== existing.description)
           delete nextTheme.header.descriptionFormat;
       }
-      const nextPostSubmit: FormPostSubmit = { ...existing.postSubmit, ...(input.postSubmit ?? {}) };
+      const nextPostSubmit: FormPostSubmit = { ...existing.postSubmit, ...input.postSubmit };
 
       const issues = validateFormStructure(
         { sections: nextSections, questions: nextQuestions, theme: nextTheme },
@@ -1479,7 +1483,7 @@ export function createFormsService(options: FormsServiceOptions) {
 
       const nextPublishing: FormPublishing = {
         ...existing.publishing,
-        ...(input.publishing ?? {}),
+        ...input.publishing,
         audience: input.audience ?? input.publishing?.audience ?? existing.publishing.audience,
         acceptingResponses: input.publishing?.acceptingResponses ?? true,
         mappedFieldsOnly: existing.publishing.mappedFieldsOnly,

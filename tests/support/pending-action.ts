@@ -1,4 +1,5 @@
-import { expect, type Locator, type Request } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Locator, Request } from "@playwright/test";
 
 /** Hold the real request while checking the button and its neighbors, then let the scenario finish normally. */
 export async function clickOnceWhilePending(button: Locator, capability: string, check?: () => Promise<void>) {

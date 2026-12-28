@@ -1,6 +1,7 @@
 import type { JsonSchema } from "./capability.ts";
 import { WorkspaceError } from "./errors.ts";
-import { GRADED_OUTCOME_STATES, type GradedOutcomeState } from "./outcomes-stages.ts";
+import { GRADED_OUTCOME_STATES } from "./outcomes-stages.ts";
+import type { GradedOutcomeState } from "./outcomes-stages.ts";
 
 /*
  * Part Y.6 & Y.7 (BP79; XSY-BP-006, XSY-BP-007, XSY-BP-AT-04):

@@ -1,14 +1,14 @@
 import { setTimeout as wait } from "node:timers/promises";
-import {
-  platformAgentRunTask,
-  platformTaskCapabilities as ops,
-  type PlatformAgentRunTask,
-  type PlatformTaskAnswer,
-  type PlatformTaskView,
+import { platformAgentRunTask, platformTaskCapabilities as ops } from "@open-workspace/core/chat-platform-runs";
+import type {
+  PlatformAgentRunTask,
+  PlatformTaskAnswer,
+  PlatformTaskView,
 } from "@open-workspace/core/chat-platform-runs";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { finished, type TaskState } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskState } from "@open-workspace/core/task";
 import type { AgentRuns } from "@open-workspace/server-core/agent-runs";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Tasks } from "@open-workspace/server-core/tasks";

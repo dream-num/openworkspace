@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 /** The picker is anchored in the setting row and rendered in a portal outside the form. */
 export async function openSettingChoices(row: Locator) {

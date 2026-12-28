@@ -8,20 +8,20 @@ import {
   CAPABILITY_ID,
   capabilityActsSchema,
   selectCapabilityActs,
-  type Availability,
-  type CapabilityAct,
-  type CapabilityDefinition,
-  type CatalogEntry,
-  type Channel,
-  type JsonSchema,
+} from "@open-workspace/core/capability";
+import type {
+  Availability,
+  CapabilityAct,
+  CapabilityDefinition,
+  CatalogEntry,
+  Channel,
+  JsonSchema,
 } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorBody, type ErrorCode } from "@open-workspace/core/errors";
-import {
-  disabledSuiteForCapability,
-  suiteDisabledReason,
-  type FeatureSuiteId,
-} from "@open-workspace/core/feature-suites";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody, ErrorCode } from "@open-workspace/core/errors";
+import { disabledSuiteForCapability, suiteDisabledReason } from "@open-workspace/core/feature-suites";
+import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { CatalogError } from "@open-workspace/core/files";
 import { grantVocabularyProblems, isStoredGrantResourceKind } from "@open-workspace/core/grant";
 import { administers } from "@open-workspace/core/organization";
@@ -29,9 +29,12 @@ import type { Act, ConfirmedAct, RequestRef, RequestRoute } from "@open-workspac
 import type { ResourceRef, ResourceUse } from "@open-workspace/core/resource";
 import { setupSessionCapabilities } from "@open-workspace/core/setup";
 import { callbackSchema } from "@open-workspace/core/subscription";
-import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
-import { stripAdminPrivilege, withAdminPrivilege, type AdminPrivilegeService } from "./admin-roles.ts";
-import { appointmentMark, type AgentDelegations, type DelegationAnswer } from "./agent-delegations.ts";
+import { Ajv } from "ajv";
+import type { ErrorObject, ValidateFunction } from "ajv";
+import { stripAdminPrivilege, withAdminPrivilege } from "./admin-roles.ts";
+import type { AdminPrivilegeService } from "./admin-roles.ts";
+import { appointmentMark } from "./agent-delegations.ts";
+import type { AgentDelegations, DelegationAnswer } from "./agent-delegations.ts";
 import {
   admittedReach,
   approval,
@@ -50,30 +53,29 @@ import {
   sameResource,
   taskPrincipal,
   withinTask,
-  type AgentResources,
-  type GrantContext,
-  type GrantStore,
-  type TaskReach,
 } from "./agent-grants.ts";
-import type { ResolvedResources } from "./agent-grants.ts";
-import {
-  agentCall,
-  auditActorAttribution,
-  defaultAgentPolicy,
-  type AgentDecision,
-  type AgentPolicy,
-} from "./agents.ts";
-import { recordedFirst, Unrecorded, withAuditNotes, type AuditRecord, type AuditRepository } from "./audit.ts";
-import { principalBrowser, type WithBrowser } from "./browsers.ts";
+import type { AgentResources, GrantContext, GrantStore, TaskReach, ResolvedResources } from "./agent-grants.ts";
+import { agentCall, auditActorAttribution, defaultAgentPolicy } from "./agents.ts";
+import type { AgentDecision, AgentPolicy } from "./agents.ts";
+import { recordedFirst, Unrecorded, withAuditNotes } from "./audit.ts";
+import type { AuditRecord, AuditRepository } from "./audit.ts";
+import { principalBrowser } from "./browsers.ts";
+import type { WithBrowser } from "./browsers.ts";
 import type { FileLabelsPort } from "./data-sync.ts";
-import { fingerprintOf, type IdempotencyEntry, type IdempotencyRepository } from "./idempotency.ts";
-import { subjectOf, type LocalizationResolver } from "./localization.ts";
-import { principalLocalization, token, turnedOffReason, type RequestPrincipal } from "./module.ts";
+import { fingerprintOf } from "./idempotency.ts";
+import type { IdempotencyEntry, IdempotencyRepository } from "./idempotency.ts";
+import { subjectOf } from "./localization.ts";
+import type { LocalizationResolver } from "./localization.ts";
+import { principalLocalization, token, turnedOffReason } from "./module.ts";
+import type { RequestPrincipal } from "./module.ts";
 import type { RequestRecord } from "./requests/repository.ts";
-import { digestOfConfirmed, fingerprintOfAct, refOf, refusalWith, type Requests } from "./requests/service.ts";
-import { principalSetup, type WithSetup } from "./setup-session.ts";
+import { digestOfConfirmed, fingerprintOfAct, refOf, refusalWith } from "./requests/service.ts";
+import type { Requests } from "./requests/service.ts";
+import { principalSetup } from "./setup-session.ts";
+import type { WithSetup } from "./setup-session.ts";
 import type { ReadMentionTask } from "./task-credentials.ts";
-import { principalTransport, type WithTransport } from "./transport.ts";
+import { principalTransport } from "./transport.ts";
+import type { WithTransport } from "./transport.ts";
 import { actedResource, reversibleAct } from "./undo.ts";
 
 /*

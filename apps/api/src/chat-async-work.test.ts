@@ -12,7 +12,8 @@ import type {
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Asynchronous work in a Chat space end-to-end (CA7; requirements-agent-host, AGH-260 to AGH-262; HAT-96 to HAT-98),

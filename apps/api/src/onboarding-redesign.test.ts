@@ -1,28 +1,27 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { after, before, test, type TestContext } from "node:test";
-import {
-  accountProfileSettings,
-  accountRoutes,
-  type ActivationSummary,
-  type AvatarView,
-  type IssueActivationBatchOutput,
-  type ProfileView,
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountProfileSettings, accountRoutes } from "@open-workspace/core/accounts";
+import type {
+  ActivationSummary,
+  AvatarView,
+  IssueActivationBatchOutput,
+  ProfileView,
 } from "@open-workspace/core/accounts";
 import { memberWelcome, memberWelcomeSettings } from "@open-workspace/core/organization";
-import {
-  platformSteps,
-  setupRoutes,
-  type PersonalOnboardingView,
-  type SetupStepView,
-  type SetupView,
-} from "@open-workspace/core/setup";
-import { skillWelcomeDepartmentSetting, type SkillView } from "@open-workspace/core/skills";
+import { platformSteps, setupRoutes } from "@open-workspace/core/setup";
+import type { PersonalOnboardingView, SetupStepView, SetupView } from "@open-workspace/core/setup";
+import { skillWelcomeDepartmentSetting } from "@open-workspace/core/skills";
+import type { SkillView } from "@open-workspace/core/skills";
 import type { AppliedStarterPack, StarterPackPreview } from "@open-workspace/core/starter-packs";
 import { teamDriveOperations } from "@open-workspace/core/team-drives";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, PAGE, suiteDirectories, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer, PAGE, suiteDirectories } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * End-to-end server integration suite for the Open Workspace onboarding redesign, exercising the real wired

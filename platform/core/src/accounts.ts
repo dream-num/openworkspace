@@ -1,7 +1,9 @@
 import { API } from "./api.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import { memberPortraitIds, type MemberPortraitId } from "./member-portraits.ts";
+import { memberPortraitIds } from "./member-portraits.ts";
+import type { MemberPortraitId } from "./member-portraits.ts";
 import type { WorkspaceRole } from "./organization.ts";
 
 /*
@@ -404,6 +406,7 @@ export const profileViewSchema: JsonSchema = {
 export const setAvatarInputSchema: JsonSchema & { type: "object" } = {
   type: "object",
   if: { required: ["portraitId"] },
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { properties: { mediaType: false, dataBase64: false } },
   else: { required: ["mediaType", "dataBase64"] },
   additionalProperties: false,

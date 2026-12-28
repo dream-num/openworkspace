@@ -1,4 +1,5 @@
-import { createHash, randomBytes, sign, type KeyObject } from "node:crypto";
+import { createHash, randomBytes, sign } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { isIP } from "node:net";
 
 /* DER, as much of it as a certificate needs. */

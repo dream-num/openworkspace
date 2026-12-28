@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EngineEvent } from "./phone-engine.ts";
 import { decodeSettings, encodeSettings } from "./phone-routing.ts";
-import { createPhone, type SettingsInput } from "./phone.ts";
+import { createPhone } from "./phone.ts";
+import type { SettingsInput } from "./phone.ts";
 import type { RtcRepository } from "./repository.ts";
 
 const actor = (id: string, workspace = "default"): ExecutionContext => ({

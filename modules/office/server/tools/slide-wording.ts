@@ -2,9 +2,10 @@ import {
   applySlideElementTextDocument,
   PageElementTypeEnum,
   resolveSlideElementTextDocument,
-  type ISlidePageElement,
 } from "@univerjs-pro/slides";
-import { generateRandomId, PresetListType, type IDocumentBody, type IParagraph } from "@univerjs/core";
+import type { ISlidePageElement } from "@univerjs-pro/slides";
+import { generateRandomId, PresetListType } from "@univerjs/core";
+import type { IDocumentBody, IParagraph } from "@univerjs/core";
 import { ToolInputError } from "./define.ts";
 import type { Presentation } from "./slides.ts";
 
@@ -39,7 +40,7 @@ function textLayout(body: IDocumentBody) {
     ([key, value]) =>
       !["dataStream", "paragraphs", "textRuns", "sectionBreaks"].includes(key) && value && Object.keys(value).length,
   );
-  if (unsupported || !stream.endsWith("\r\n") || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(stream)) {
+  if (unsupported || !stream.endsWith("\r\n") || /[^\t\n\r\x20-\u{10ffff}]/u.test(stream)) {
     throw new ToolInputError("Select a text box containing ordinary text and formatting.");
   }
   const stops = new Set([0, stream.length - 2, stream.length]);
@@ -110,7 +111,7 @@ export function reviewSlideWording(
             !part ||
             (lines[row][col].trim() && !part.trim()) ||
             /[\uD800-\uDFFF]/u.test(part) ||
-            /[\u0000-\u001f\u007f\u2028\u2029]/u.test(part),
+            /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/u.test(part),
         ),
     )
   ) {

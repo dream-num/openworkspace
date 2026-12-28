@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -10,7 +11,7 @@ import { downloadSnapshot, saved } from "./support/workspace";
  * the document on a click. The image engine is the stand-in of tests/support.
  */
 
-async function setUp(page: import("@playwright/test").Page, enableIllustrations = false) {
+async function setUp(page: Page, enableIllustrations = false) {
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -39,7 +40,7 @@ async function setUp(page: import("@playwright/test").Page, enableIllustrations 
   return { site, model, call };
 }
 
-const openPanelForSlide = async (page: import("@playwright/test").Page) => {
+const openPanelForSlide = async (page: Page) => {
   const ready = page.waitForResponse(
     async (response) =>
       response.url().endsWith("/capabilities/copilot.context.resolve") &&
@@ -51,7 +52,7 @@ const openPanelForSlide = async (page: import("@playwright/test").Page) => {
   return page.getByRole("complementary", { name: /^Ask / });
 };
 
-const openPanelForDoc = async (page: import("@playwright/test").Page) => {
+const openPanelForDoc = async (page: Page) => {
   const ready = page.waitForResponse(
     async (response) =>
       response.url().endsWith("/capabilities/copilot.context.resolve") &&

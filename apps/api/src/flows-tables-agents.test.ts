@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 
 type FlowRunSummary = Pick<FlowRunView, "id" | "state">;
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Starters and steps from tables, and agents over A2A (F4), through the server as it is put together, over HTTP and

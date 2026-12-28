@@ -7,17 +7,10 @@ import {
   references,
   valueOf,
   writePath,
-  type Piece,
-  type Reference,
 } from "@open-workspace/automation-contracts/expression";
-import {
-  isAvailable,
-  readFlow,
-  slotOf,
-  variablesAt,
-  walk,
-  type Variable,
-} from "@open-workspace/automation-contracts/tree";
+import type { Piece, Reference } from "@open-workspace/automation-contracts/expression";
+import { isAvailable, readFlow, slotOf, variablesAt, walk } from "@open-workspace/automation-contracts/tree";
+import type { Variable } from "@open-workspace/automation-contracts/tree";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";

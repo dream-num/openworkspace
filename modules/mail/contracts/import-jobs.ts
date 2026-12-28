@@ -134,7 +134,7 @@ export interface ParsedMailboxMapping {
 export function sanitizeFolderName(raw: string | undefined): string {
   // eslint-disable-next-line no-control-regex
   const cleaned = (raw ?? "")
-    .replace(/[\x00-\x1f\x7f]/g, " ")
+    .replace(/[^\x20-\x7e\u0080-\uffff]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 120);

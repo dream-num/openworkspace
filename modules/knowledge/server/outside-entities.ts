@@ -9,12 +9,11 @@ import type {
   KnowledgeRelation,
   OntologyMapping,
 } from "@open-workspace/core/knowledge";
-import {
-  AUTOMATION_EXTERNAL_REF_CAPABILITIES,
-  type StoredExternalRecordReference,
-} from "@open-workspace/core/trace-propagation";
+import { AUTOMATION_EXTERNAL_REF_CAPABILITIES } from "@open-workspace/core/trace-propagation";
+import type { StoredExternalRecordReference } from "@open-workspace/core/trace-propagation";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { cursorOf, skipOf, type knowledgeGraph } from "./graph.ts";
+import { cursorOf, skipOf } from "./graph.ts";
+import type { knowledgeGraph } from "./graph.ts";
 import { relationId } from "./ontology.ts";
 import type { KnowledgeRepository } from "./repository.ts";
 

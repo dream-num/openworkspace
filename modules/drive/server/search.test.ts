@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capabilityOf } from "@open-workspace/core/access";
-import { isWorkspaceError, type WorkspaceError } from "@open-workspace/core/errors";
+import { isWorkspaceError } from "@open-workspace/core/errors";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { FileView } from "@open-workspace/core/files";
 import { createTextService, intlTextProvider } from "@open-workspace/intl/text";
-import { fileSearchDefinition, searchFiles, type FileSearchInput, type FileSearchOptions } from "./search.ts";
+import { fileSearchDefinition, searchFiles } from "./search.ts";
+import type { FileSearchInput, FileSearchOptions } from "./search.ts";
 
 /*
  * Finding and ordering files (G5; GLB-047, GLB-048, GLB-012; GAT-25, GAT-26), on a caller's view of the catalog as

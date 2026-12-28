@@ -1,17 +1,18 @@
 import { activityTaskOf } from "@open-workspace/core/agent-activity";
 import type { Delegation } from "@open-workspace/core/api";
-import {
-  matchesAuditFamily,
-  type AuditFamily,
-  type AuditGroupChangeOperation,
-  type AuditMailOperation,
-  type AuditProfileChangeOperation,
-  type AuditRuleExecutionOperation,
-  type AuditSearchOperation,
-  type AuditTakeoutOperation,
+import { matchesAuditFamily } from "@open-workspace/core/audit-families";
+import type {
+  AuditFamily,
+  AuditGroupChangeOperation,
+  AuditMailOperation,
+  AuditProfileChangeOperation,
+  AuditRuleExecutionOperation,
+  AuditSearchOperation,
+  AuditTakeoutOperation,
 } from "@open-workspace/core/audit-families";
 import type { Actor, ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { taskPrincipal } from "./agent-grants.ts";
 import type { AgentAttributionKind } from "./agents.ts";

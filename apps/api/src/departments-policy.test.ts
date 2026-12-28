@@ -4,7 +4,8 @@ import { toolName } from "@open-workspace/core/capability";
 import type { AdminScope, Department } from "@open-workspace/core/departments";
 import type { Group } from "@open-workspace/core/organization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP51 Step B — Departments policy layer, ordered IT group exceptions, safety floors, IT-locked groups,
@@ -712,7 +713,7 @@ for (const engine of engines)
 
       const ada = await person("ada", "owner");
       const dAdmin = await person("dadmin", "member");
-      const targetUser = await person("target", "member");
+      await person("target", "member");
       const guest = await person("gus", "guest");
 
       // Tree: DeptA -> ChildA, DeptA -> DestA; DeptB -> ChildB; Sales -> SubSales & ArchivedSub; Engineering

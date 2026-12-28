@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
-import { type AuthorizationDetail, type GrantDuration, type GrantItem } from "@open-workspace/core/grant";
+import type { AuthorizationDetail, GrantDuration, GrantItem } from "@open-workspace/core/grant";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { APPS_REPOSITORY } from "@open-workspace/identity-server/apps-repository";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
 import { accountsServer, bearer } from "./testing.ts";
 

@@ -4,18 +4,11 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  checkIfTask,
-  exportAs,
-  flowDslVersion,
-  insertTask,
-  type FlowDocument,
-  type FlowFunction,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { checkIfTask, exportAs, flowDslVersion, insertTask } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowFunction, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { readConfig } from "@open-workspace/server-core/config";
 import { copilotScenario as scenario } from "./copilot-testing.ts";
@@ -332,7 +325,9 @@ scenario(
     );
     const [condition, yes, no] = steps[2][1].do!.map((entry) => Object.entries(entry)[0]);
     assert.deepEqual(condition[1].switch, [
+      // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
       { checkIfYes: { when: "${ $context.extract.values.amount > 1000 }", then: "checkIfYes" } },
+      // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
       { checkIfNo: { then: "checkIfNo" } },
     ]);
     assert.deepEqual(

@@ -1,10 +1,12 @@
 import type { RunAttachment } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { attachmentReadCapability, type PdfReadResult } from "@open-workspace/core/drive-ai";
+import { attachmentReadCapability } from "@open-workspace/core/drive-ai";
+import type { PdfReadResult } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isContainer } from "@open-workspace/core/files";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { StoredRun } from "./repository.ts";
 
@@ -114,7 +116,7 @@ export interface UploadConversation {
 /** A title as a folder's name, by the rule Drive names upload folders with (modules/drive/server/sending.ts). */
 const asName = (title: string | undefined) =>
   (title ?? "")
-    .replace(/[\u0000-\u001f\u007f/\\]+/g, " ")
+    .replace(/(?:[^\x20-\x7e\u0080-\uffff]|[/\\])+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 

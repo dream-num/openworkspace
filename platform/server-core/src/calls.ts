@@ -16,6 +16,7 @@ import type { JoinCall } from "@open-workspace/core/call-invitations";
 import type { MeetingAutoCapture } from "@open-workspace/core/call-management";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
 import { token } from "./module.ts";
 
 /*
@@ -249,7 +250,7 @@ export interface LinkedMeetingSchedule {
   event: string;
   organizer: string;
   title: string;
-  series: import("@open-workspace/intl/recurrence").EventSeries;
+  series: EventSeries;
   attendees: string[];
   cancelled?: boolean;
 }

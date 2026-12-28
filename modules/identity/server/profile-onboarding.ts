@@ -10,11 +10,13 @@ import {
   avatarUrl,
   isAllowedAvatarMediaType,
   PROFILE_BIO_MAX,
-  type AvatarMediaType,
-  type AvatarView,
-  type ProfileView,
-  type SetAvatarInput,
-  type UpdateProfileInput,
+} from "@open-workspace/core/accounts";
+import type {
+  AvatarMediaType,
+  AvatarView,
+  ProfileView,
+  SetAvatarInput,
+  UpdateProfileInput,
 } from "@open-workspace/core/accounts";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -24,9 +26,8 @@ import {
   personalOnboardingCapabilities,
   personalOnboardingChanged,
   personalOnboardingSteps,
-  type PersonalOnboardingStep,
-  type PersonalOnboardingView,
 } from "@open-workspace/core/setup";
+import type { PersonalOnboardingStep, PersonalOnboardingView } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";

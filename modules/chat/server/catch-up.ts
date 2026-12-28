@@ -1,15 +1,11 @@
-import {
-  CHAT_CATCH_UP_USE,
-  CONVERSATION,
-  type CatchUp,
-  type CatchUpPoint,
-  type ChatMessage,
-} from "@open-workspace/chat-contracts";
+import { CHAT_CATCH_UP_USE, CONVERSATION } from "@open-workspace/chat-contracts";
+import type { CatchUp, CatchUpPoint, ChatMessage } from "@open-workspace/chat-contracts";
 import type { Availability, CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents, type EditorSnapshots } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, EditorSnapshots } from "@open-workspace/server-core/documents";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { ChatRepository } from "./repository.ts";
 import type { Chat } from "./service.ts";

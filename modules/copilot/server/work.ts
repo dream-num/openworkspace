@@ -13,51 +13,57 @@ import {
   WAKE_SCHEDULE_SETTING,
   wakeConcurrency,
   wakeIntervalMinutes,
-  type ActivityOutcome,
-  type ActivityView,
-  type AgentStatus,
-  type CurrentWork,
-  type FailureAction,
-  type FailureKind,
-  type FailureView,
-  type WakePreview,
-  type WorkSource,
-  type WorkState,
+} from "@open-workspace/copilot-contracts";
+import type {
+  ActivityOutcome,
+  ActivityView,
+  AgentStatus,
+  CurrentWork,
+  FailureAction,
+  FailureKind,
+  FailureView,
+  WakePreview,
+  WorkSource,
+  WorkState,
 } from "@open-workspace/copilot-contracts";
 import { selectCapabilityActs } from "@open-workspace/core/capability";
 import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { fileSavedEvent } from "@open-workspace/core/files";
 import type { DocumentWorktree } from "@open-workspace/core/office-review";
-import { administers } from "@open-workspace/core/organization";
-import { invitationEntered, type InvitationDestination } from "@open-workspace/core/organization";
-import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
+import { administers, invitationEntered } from "@open-workspace/core/organization";
+import type { InvitationDestination } from "@open-workspace/core/organization";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { createTimeService, type ITimeService } from "@open-workspace/intl/time";
+import { createTimeService } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { agentLabel } from "@open-workspace/server-core/agents";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
 import type { BusyTime } from "@open-workspace/server-core/busy";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
-import { askFirst, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import {
-  placesOf,
-  type ConfigContext,
-  type ConfigReader,
-  type ConfigurationService,
-} from "@open-workspace/server-core/config/service";
+import { askFirst } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigContext, ConfigReader, ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import { messageLocalization, subjectOf, type LocalizationResolver } from "@open-workspace/server-core/localization";
+import { messageLocalization, subjectOf } from "@open-workspace/server-core/localization";
+import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { GenerateResult, ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { PendingChangesPort } from "@open-workspace/server-core/pending-changes";
-import { agentClient, type Requests } from "@open-workspace/server-core/requests";
-import { backoff, RetryLater, type TaskRun, type Tasks } from "@open-workspace/server-core/tasks";
+import { agentClient } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
+import { backoff, RetryLater } from "@open-workspace/server-core/tasks";
+import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
 import { actedResource, reversibleAct } from "@open-workspace/server-core/undo";
 import { eventEvidence, marked, reviewDecisions, reviewSchema, reviewSystem } from "./business-review.ts";
 import { chatNotification, currentHighlight, highlightId, windowEnd } from "./chat-highlights.ts";

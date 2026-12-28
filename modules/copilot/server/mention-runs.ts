@@ -1,7 +1,8 @@
 import type { RunAsk, RunView } from "@open-workspace/copilot-contracts";
 import type { AgentRuns } from "@open-workspace/server-core/agent-runs";
 import type { PendingChangesPort } from "@open-workspace/server-core/pending-changes";
-import { NoTaskModel, type Runs } from "./runs.ts";
+import { NoTaskModel } from "./runs.ts";
+import type { Runs } from "./runs.ts";
 
 /** The queue aborts attempts for "timeout", "lost" or "cancelled". Only the last cancels the underlying task. */
 function cancelled(signal?: AbortSignal) {

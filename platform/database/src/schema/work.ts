@@ -5,9 +5,11 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import type { RequestApprovalVote, RequestKind, RequestState } from "@open-workspace/core/request";
 import type { TaskState } from "@open-workspace/core/task";
 import type { AgentAttributionKind } from "@open-workspace/server-core/agents";
-import { auditAgentOf, type AuditRecord } from "@open-workspace/server-core/audit";
+import { auditAgentOf } from "@open-workspace/server-core/audit";
+import type { AuditRecord } from "@open-workspace/server-core/audit";
 import type { IdempotencyEntry } from "@open-workspace/server-core/idempotency";
-import { decidersNow, type RequestRecord } from "@open-workspace/server-core/requests/repository";
+import { decidersNow } from "@open-workspace/server-core/requests/repository";
+import type { RequestRecord } from "@open-workspace/server-core/requests/repository";
 import type { TaskRecord } from "@open-workspace/server-core/tasks/repository";
 import type { Migration } from "./migration.ts";
 
@@ -408,7 +410,7 @@ function packAuditOperation(record: AuditRecord): string | null {
   const hasAttr = Object.keys(attribution).length > 0;
   if (!record.operation && !hasAttr) return null;
   const payload: StoredAuditOperation = {
-    ...(record.operation ?? {}),
+    ...record.operation,
     ...(hasAttr ? { _attribution: attribution } : {}),
   };
   return JSON.stringify(payload);

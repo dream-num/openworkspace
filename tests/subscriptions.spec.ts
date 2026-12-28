@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type BrowserContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, BrowserContext } from "@playwright/test";
 import { api, call, closeAccounts, make, PAGE, prepareAccounts, remove, visit } from "./support/accounts";
 import { startReceiver, verifies } from "./support/receiver";
 import { SERVER, startEmpty, tool } from "./support/workspace";

@@ -1,4 +1,5 @@
-import { A2A_VERSION, AGENT_TEXT_LIMIT, type AgentState } from "@open-workspace/automation-contracts/agents";
+import { A2A_VERSION, AGENT_TEXT_LIMIT } from "@open-workspace/automation-contracts/agents";
+import type { AgentState } from "@open-workspace/automation-contracts/agents";
 
 /*
  * The workspace as a client of an outside agent, over the Agent2Agent protocol (A2A) 1.0, JSON-RPC binding.

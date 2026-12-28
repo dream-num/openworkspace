@@ -3,17 +3,19 @@ import {
   appOfCapability,
   escapeCsvCell,
   reportApps,
-  type ActivityRoleFilter,
-  type ActorActivityRow,
-  type AppAdoptionReport,
-  type AppAdoptionRow,
-  type DepartmentAiAdoptionRow,
-  type MemberActivityReport,
-  type OrganizationTrendReport,
-  type ReportAppId,
-  type ReportCohortFilter,
-  type TrendBucket,
-  type TrendMetrics,
+} from "@open-workspace/core/admin-reports";
+import type {
+  ActivityRoleFilter,
+  ActorActivityRow,
+  AppAdoptionReport,
+  AppAdoptionRow,
+  DepartmentAiAdoptionRow,
+  MemberActivityReport,
+  OrganizationTrendReport,
+  ReportAppId,
+  ReportCohortFilter,
+  TrendBucket,
+  TrendMetrics,
 } from "@open-workspace/core/admin-reports";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -28,8 +30,8 @@ import {
   getMinimumGroupSize,
   smallGroupMessage,
   suppressSmallGroup,
-  type MinimumGroupSizeService,
 } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 
 /*
@@ -45,12 +47,6 @@ import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_DAYS = 90;
 const SCAN_LIMIT = 20_000;
-
-function administering(context: ExecutionContext) {
-  if (!administers(context.role) && !context.scopes.includes("admin")) {
-    throw new WorkspaceError("forbidden", "Only the organization's administrators see its reports.");
-  }
-}
 
 function utcDayStart(ms: number): number {
   const date = new Date(ms);

@@ -1,4 +1,5 @@
-import { parseRecurrence, type EventSeries } from "@open-workspace/intl/recurrence";
+import { parseRecurrence } from "@open-workspace/intl/recurrence";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
 import { epochMilliseconds, isInstant, isPlainDate, localMilliseconds } from "@open-workspace/intl/time";
 
 const DAY = 86_400_000;

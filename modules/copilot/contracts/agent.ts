@@ -1,9 +1,5 @@
-import {
-  agentSeedHash,
-  type AgentFace,
-  type AgentOwnerBadge,
-  type AgentPersona,
-} from "@open-workspace/core/agent-face";
+import { agentSeedHash } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge, AgentPersona } from "@open-workspace/core/agent-face";
 export * from "@open-workspace/core/agent-face";
 
 /*

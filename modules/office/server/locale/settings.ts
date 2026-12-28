@@ -1,16 +1,19 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { UNIVER_RELEASE, type WorkspaceFile } from "@open-workspace/core/files";
-import { productDefaults, type LocalizationContext } from "@open-workspace/core/localization";
-import {
-  UNDETERMINED_LANGUAGE,
-  type DateSystem,
-  type DocumentLocaleSettings,
-  type DocumentLocaleUpdate,
-  type EngineLimit,
-  type SettingsOrigin,
+import { UNIVER_RELEASE } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { productDefaults } from "@open-workspace/core/localization";
+import type { LocalizationContext } from "@open-workspace/core/localization";
+import { UNDETERMINED_LANGUAGE } from "@open-workspace/core/office-locale";
+import type {
+  DateSystem,
+  DocumentLocaleSettings,
+  DocumentLocaleUpdate,
+  EngineLimit,
+  SettingsOrigin,
 } from "@open-workspace/core/office-locale";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { DocumentLocaleRecord, OfficeRepository } from "./repository.ts";

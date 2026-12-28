@@ -5,9 +5,10 @@ import {
   recordingOf,
   recordingUpdated,
   recordingValues,
-  type RecordingRow,
 } from "../schema/recording.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import type { RecordingRow } from "../schema/recording.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteRecordings(database: SqliteDatabase): RecordingRepository {
   const placeholders = recordingColumns

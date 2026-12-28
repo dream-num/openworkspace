@@ -1,4 +1,5 @@
-import { roles as accessRoles, type Role, type Subject } from "@open-workspace/core/access";
+import { roles as accessRoles } from "@open-workspace/core/access";
+import type { Role, Subject } from "@open-workspace/core/access";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -26,24 +27,23 @@ import {
   workChangeSchema,
   workQuerySchema,
   workResultSchema,
-  type ProjectWorkQuery,
-  type ProjectWorkChange,
   projectPreferencesSchema,
   progressChangeSchema,
-  type ProgressChange,
-  type TaskThread,
-  type ProjectPreferences,
   projectIdentitySnapshotSchema,
   goalAdvisorFindingSchema,
   goalBindingSchema,
   goalReportArtifactSchema,
   goalWatchSchema,
-  type ProjectRole,
-  type ProjectState,
-  type GoalAdvisorStatus,
-  type GoalBindingRole,
-  type GoalWatchKind,
-  type GoalWatchStatus,
+} from "@open-workspace/core/projects";
+import type {
+  ProjectWorkQuery,
+  ProjectWorkChange,
+  ProgressChange,
+  TaskThread,
+  ProjectPreferences,
+  GoalAdvisorStatus,
+  GoalBindingRole,
+  GoalWatchStatus,
 } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Capability } from "@open-workspace/server-core/capabilities";

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What an app says in Chat for its person is confirmed as whom it reaches, not as the conversation's id (AGP-031),
@@ -218,7 +220,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const { createHomeserver } = await import(
         new URL("../../../tests/support/matrix-homeserver.mjs", import.meta.url).href
       );
-      let during: { text: string; then: () => Promise<void> } | undefined;
+      let during: { text: string; beforeSend: () => Promise<void> } | undefined;
       const matrix = createHomeserver({
         jwtKey: MATRIX_KEY,
         jwtIssuer: "open-workspace",
@@ -226,9 +228,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
         serverName: "chat.test",
         beforeSend: async ({ type, content }: { type: string; content: { body?: string } }) => {
           if (type !== "m.room.message" || !during || content.body !== during.text) return;
-          const { then } = during;
+          const { beforeSend } = during;
           during = undefined;
-          await then();
+          await beforeSend();
         },
       });
       const port = await matrix.listen(0);
@@ -300,7 +302,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           let added = false;
           during = {
             text,
-            then: async () => {
+            beforeSend: async () => {
               await ok("chat.member.add", { conversation: space, people: ["bob"], history: { mode: "none" } });
               added = true;
             },

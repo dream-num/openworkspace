@@ -1,16 +1,7 @@
 import { createHash } from "node:crypto";
 import type { StoredDevice } from "../repository.ts";
-import {
-  byStatus,
-  isResult,
-  request,
-  tokenCache,
-  unconfigured,
-  type PushMessage,
-  type PushProvider,
-  type PushResult,
-  type PushSettings,
-} from "./provider.ts";
+import { byStatus, isResult, request, tokenCache, unconfigured } from "./provider.ts";
+import type { PushMessage, PushProvider, PushResult, PushSettings } from "./provider.ts";
 
 /*
  * The phone makers' own push services, for Android phones without Google's messaging, as those sold in mainland China

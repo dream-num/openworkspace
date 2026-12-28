@@ -7,14 +7,12 @@ import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import {
-  translateFeatures,
-  type ModelFeatureDeclaration,
-  type ModelUseDeclaration,
-} from "@open-workspace/server-core/models";
+import { translateFeatures } from "@open-workspace/server-core/models";
+import type { ModelFeatureDeclaration, ModelUseDeclaration } from "@open-workspace/server-core/models";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
-import { createCalls, type DeclaredUse } from "./calls.ts";
+import { createCalls } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
 import { createFeatures, declaredFeatures } from "./features.ts";
 import { memoryModels } from "./memory.ts";
 import type { ModelsRepository } from "./repository.ts";
@@ -33,7 +31,7 @@ const context: ExecutionContext = {
   channel: "page",
   requestId: "r1",
 };
-const use = (id: string, kind: ModelUseDeclaration["kind"]): ModelUseDeclaration => ({
+const modelUse = (id: string, kind: ModelUseDeclaration["kind"]): ModelUseDeclaration => ({
   id,
   kind,
   label: id,
@@ -53,12 +51,12 @@ const feature = (
 });
 const minutes = {
   id: "minutes",
-  models: [use("minutes.summary", "chat"), use("minutes.title", "fast")],
+  models: [modelUse("minutes.summary", "chat"), modelUse("minutes.title", "fast")],
   aiFeatures: [feature("minutes.notes", ["minutes.summary", "minutes.title"])],
 };
 const chat = {
   id: "chat",
-  models: [use("chat.voice", "transcription"), use("chat.voiceMessage", "transcription")],
+  models: [modelUse("chat.voice", "transcription"), modelUse("chat.voiceMessage", "transcription")],
   aiFeatures: [
     feature("chat.dictation", ["chat.voice"]),
     feature("chat.voiceTranscripts", ["chat.voiceMessage"], { runs: "itself" }),
@@ -66,7 +64,7 @@ const chat = {
 };
 const later = {
   id: "sites",
-  models: [use("sites.generate", "chat")],
+  models: [modelUse("sites.generate", "chat")],
   aiFeatures: [feature("sites.pages", ["sites.generate"])],
 };
 
@@ -322,7 +320,7 @@ test("a new module carries its own AI feature translations into models.feature.l
   const repository = await deployment([]);
   const widgets = {
     id: "widgets",
-    models: [use("widgets.draft", "chat")],
+    models: [modelUse("widgets.draft", "chat")],
     aiFeatures: translateFeatures(
       [
         feature("widgets.assistant", ["widgets.draft"], {
@@ -359,15 +357,15 @@ test("a new module carries its own AI feature translations into models.feature.l
 test("models.feature.list sorts features by core product value, then proposed, then asked before itself", async () => {
   const repository = await deployment([]);
   const manifests = [
-    { id: "zeta", models: [use("zeta.run", "chat")], aiFeatures: [feature("zeta.work", ["zeta.run"])] },
+    { id: "zeta", models: [modelUse("zeta.run", "chat")], aiFeatures: [feature("zeta.work", ["zeta.run"])] },
     {
       id: "automation",
-      models: [use("automation.flow", "chat")],
+      models: [modelUse("automation.flow", "chat")],
       aiFeatures: [feature("automation.flows", ["automation.flow"])],
     },
     {
       id: "office",
-      models: [use("office.write", "chat"), use("office.bg", "chat")],
+      models: [modelUse("office.write", "chat"), modelUse("office.bg", "chat")],
       aiFeatures: [
         feature("office.background", ["office.bg"], { runs: "itself" }),
         feature("office.writing", ["office.write"], { proposed: true }),
@@ -375,7 +373,7 @@ test("models.feature.list sorts features by core product value, then proposed, t
     },
     {
       id: "copilot",
-      models: [use("copilot.chat", "chat"), use("copilot.auto", "chat")],
+      models: [modelUse("copilot.chat", "chat"), modelUse("copilot.auto", "chat")],
       aiFeatures: [
         feature("copilot.proactive", ["copilot.auto"], { runs: "itself" }),
         feature("copilot.assistant", ["copilot.chat"], { proposed: true }),
@@ -383,7 +381,7 @@ test("models.feature.list sorts features by core product value, then proposed, t
     },
     {
       id: "knowledge",
-      models: [use("knowledge.ask", "chat")],
+      models: [modelUse("knowledge.ask", "chat")],
       aiFeatures: [feature("knowledge.qa", ["knowledge.ask"], { proposed: true })],
     },
   ];

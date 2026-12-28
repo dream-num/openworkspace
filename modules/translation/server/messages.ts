@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  translationUses,
-  type MessageTranslation,
-  type TranslatedMention,
-  type TranslatedMessage,
-  type TranslatedMessages,
+import { translationUses } from "@open-workspace/core/translation";
+import type {
+  MessageTranslation,
+  TranslatedMention,
+  TranslatedMessage,
+  TranslatedMessages,
 } from "@open-workspace/core/translation";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ModelService } from "@open-workspace/server-core/models";

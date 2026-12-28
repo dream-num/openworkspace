@@ -1,7 +1,8 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { TIDY_MAX_CHARACTERS, VOICE_TIDY, voiceTidiedSchema, type VoiceTidied } from "@open-workspace/core/voice";
+import { TIDY_MAX_CHARACTERS, VOICE_TIDY, voiceTidiedSchema } from "@open-workspace/core/voice";
+import type { VoiceTidied } from "@open-workspace/core/voice";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ModelFeatureDeclaration, ModelService, ModelUseDeclaration } from "@open-workspace/server-core/models";

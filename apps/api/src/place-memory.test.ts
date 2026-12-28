@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import { toolName } from "@open-workspace/core/capability";
@@ -10,7 +11,8 @@ import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { homeserver, MATRIX_KEY } from "./chat-space-agent.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Place-scoped memory per meeting series and per space (AX3; requirements-agent-host, AGH-012, AGH-015, AGH-016;

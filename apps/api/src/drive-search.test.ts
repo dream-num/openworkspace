@@ -4,7 +4,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import { routes } from "@open-workspace/core/api";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Finding and ordering files for programs, through HTTP and MCP against the composed server on both databases

@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import type { IDocumentData } from "@univerjs/core";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { downloadSnapshot, openProduct, saved, startEmpty } from "./support/workspace";

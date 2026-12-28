@@ -3,19 +3,17 @@ import { test } from "node:test";
 import type { Principal } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  LIVE_PING_SECONDS,
-  readLiveClientMessage,
-  typeMatches,
-  type LiveServerMessage,
-} from "@open-workspace/core/live";
+import { LIVE_PING_SECONDS, readLiveClientMessage, typeMatches } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "../authorization.ts";
 import { memoryTasks } from "../tasks/memory.ts";
 import { createTasks } from "../tasks/queue.ts";
-import { createEvents, type Events } from "./bus.ts";
-import { createLiveHub, type LiveHub } from "./live.ts";
+import { createEvents } from "./bus.ts";
+import type { Events } from "./bus.ts";
+import { createLiveHub } from "./live.ts";
+import type { LiveHub } from "./live.ts";
 import { memoryOutbox } from "./repository.ts";
 
 /*

@@ -22,7 +22,7 @@ export function workers() {
   return execFileSync("ps", ["-Ao", "pid=,ppid=,time=,rss=,comm="], { encoding: "utf8" })
     .split("\n")
     .flatMap((line) => {
-      const row = /^\s*(\d+)\s+(\d+)\s+([\d:.\-]+)\s+(\d+)\s+(.+)$/.exec(line);
+      const row = /^\s*(\d+)\s+(\d+)\s+([\d:.-]+)\s+(\d+)\s+(.+)$/.exec(line);
       if (!row || Number(row[2]) !== process.pid) return [];
       // Linux truncates ps comm to 15 bytes. Read the executable of this process’s children.
       let executable = row[5];

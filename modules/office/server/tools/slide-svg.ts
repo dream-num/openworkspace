@@ -1,7 +1,9 @@
+import type * as ParserModule from "@babel/parser";
 import type { FUniver } from "@univerjs/core/facade";
-import { readPresentation, SlideError, type Presentation } from "./slides.ts";
+import { readPresentation, SlideError } from "./slides.ts";
+import type { Presentation } from "./slides.ts";
 
-type Statement = ReturnType<typeof import("@babel/parser").parse>["program"]["body"][number];
+type Statement = ReturnType<typeof ParserModule.parse>["program"]["body"][number];
 type Expression = Extract<Statement, { type: "ExpressionStatement" }>["expression"];
 type Slide = ReturnType<Presentation["appendSlide"]>;
 

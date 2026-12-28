@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { capabilityOf, type FileCapabilities } from "@open-workspace/core/access";
+import { capabilityOf } from "@open-workspace/core/access";
+import type { FileCapabilities } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { mailHistory } from "./mail-history.ts";

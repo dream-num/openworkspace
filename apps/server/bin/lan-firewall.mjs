@@ -164,7 +164,7 @@ export function firewalldLeases({ run = firewall, now = Date.now, priority = () 
         '" accept';
       wanted.set(zone + " " + selection, { zone, selection });
     }
-    for (const old of [...held.values()]) if (!wanted.has(old.key)) await remove(old);
+    for (const old of Array.from(held.values())) if (!wanted.has(old.key)) await remove(old);
     for (const [key, { zone, selection }] of wanted) {
       const previous = [...held.values()].filter((entry) => entry.key === key);
       let healthy = false;

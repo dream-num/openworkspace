@@ -6,7 +6,7 @@ import { imapSession } from "../providers/imap-client.ts";
 export async function emptyDovecotMailbox(port: number, address: string, password: string) {
   assert.match(address, /^(sqlite|postgres)-old-(ada|grace)@legacy\.example\.test$/);
   assert.ok(Number.isInteger(port) && port > 0 && port <= 65535 && password);
-  async function use<T>(work: (session: Awaited<ReturnType<typeof imapSession>>) => Promise<T>) {
+  async function withSession<T>(work: (session: Awaited<ReturnType<typeof imapSession>>) => Promise<T>) {
     const session = await imapSession({ host: "127.0.0.1", port, security: "none" }, address, password);
     try {
       return await work(session);
@@ -14,7 +14,7 @@ export async function emptyDovecotMailbox(port: number, address: string, passwor
       await session.logout();
     }
   }
-  await use(async (session) => {
+  await withSession(async (session) => {
     assert.ok((await session.run("ID NIL")).some((response) => /"name" "Dovecot"/i.test(response.line)));
     assert.deepEqual(
       (await session.list()).map((folder) => folder.name.toUpperCase()),
@@ -26,7 +26,7 @@ export async function emptyDovecotMailbox(port: number, address: string, passwor
     await session.run('CREATE "Migration/Archive"');
   });
   async function appendBatch(messages: readonly Buffer[], read: boolean) {
-    await use(async (session) => {
+    await withSession(async (session) => {
       for (const bytes of messages) {
         await session.run(
           'APPEND "Migration/Archive" ',
@@ -44,7 +44,7 @@ export async function emptyDovecotMailbox(port: number, address: string, passwor
     append: (bytes: Buffer, read: boolean) => appendBatch([bytes], read),
     appendBatch,
     async snapshot() {
-      return use(async (session) => {
+      return withSession(async (session) => {
         await session.run('EXAMINE "Migration/Archive"');
         const uids = await session.search(["ALL"]);
         const rows = await session.fetch(uids, "UID FLAGS INTERNALDATE BODY.PEEK[]");

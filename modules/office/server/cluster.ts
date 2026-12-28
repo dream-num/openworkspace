@@ -1,15 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
-import { WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
-import { BUS_RETRY_SECONDS, busDown, type Bus } from "@open-workspace/server-core/bus";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
+import { BUS_RETRY_SECONDS, busDown } from "@open-workspace/server-core/bus";
+import type { Bus } from "@open-workspace/server-core/bus";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import {
-  MemorySessionTicketStore,
-  UniverCollabEndpoint,
-  type IPubSubAdapter,
-  type ISessionTicketStore,
-  type SessionTicketRecord,
-} from "@univerjs-pro/collaboration-endpoint";
+import { MemorySessionTicketStore, UniverCollabEndpoint } from "@univerjs-pro/collaboration-endpoint";
+import type { IPubSubAdapter, ISessionTicketStore, SessionTicketRecord } from "@univerjs-pro/collaboration-endpoint";
 import type { UniverCollabService } from "@univerjs-pro/collaboration-service";
 
 /*

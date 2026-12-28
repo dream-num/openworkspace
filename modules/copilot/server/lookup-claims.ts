@@ -7,9 +7,8 @@ import {
   subset,
   sum,
   tablePlan,
-  type Filter,
-  type Measurement,
 } from "./lookup-calculation.ts";
+import type { Filter, Measurement } from "./lookup-calculation.ts";
 import { evidenceLinks } from "./search-evidence.ts";
 
 const urlPattern = /https?:\/\/[^\s<>"'\x60\\()[\]\u3002\uff0c\uff08\uff09\uff1b\u3010\u3011]+/giu;
@@ -447,7 +446,7 @@ export function supportedClaims(
   const clocks = new Set<number>();
   const offsets = new Set<string>();
   for (const m of source.matchAll(
-    /(?<![+\-])(?:\b|T)([01]?\d|2[0-3]):([0-5]\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)?\b/g,
+    /(?<![+-])(?:\b|T)([01]?\d|2[0-3]):([0-5]\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)?\b/g,
   )) {
     offsets.add(m[3] === "Z" ? "+00:00" : (m[3] ?? ""));
     clocks.add(Number(m[1]) * 60 + Number(m[2]));

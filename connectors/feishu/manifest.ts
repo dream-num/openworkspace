@@ -1,5 +1,6 @@
 import type { PlatformManifestOptions } from "@open-workspace/core/chat-platform";
-import { feishuHosts, type FeishuPlatform } from "./hosts.ts";
+import { feishuHosts } from "./hosts.ts";
+import type { FeishuPlatform } from "./hosts.ts";
 
 /** What the bot needs and no more: mentions in groups, messages written to it, sending, replying and updating as the bot, and
  * reading the groups it is in, so that an administrator can add one as a target by its link or name (BRG-002). */

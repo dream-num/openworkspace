@@ -7,7 +7,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import { parseContactsTable } from "@open-workspace/server-core/export-import/contacts-table";
 import type { ContactsImportPort, ContactsImportPortResult } from "@open-workspace/server-core/export-import/ports";
 import { checkedDetails, fold } from "./model.ts";
-import { contactBook, type ContactsRepository } from "./repository.ts";
+import { contactBook } from "./repository.ts";
+import type { ContactsRepository } from "./repository.ts";
 import { readVCards } from "./vcard.ts";
 
 /*

@@ -6,7 +6,8 @@ import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, knowledgeStandIn, MATRIX_KEY, spaceAgentFixture } from "./chat-space-agent.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Space group management by the space's agent through the full server stack (CA3; AGH-220 to AGH-227, HAT-79 to HAT-83),

@@ -1,4 +1,5 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
 import { api } from "./accounts";
 
 export const chatViewports = [

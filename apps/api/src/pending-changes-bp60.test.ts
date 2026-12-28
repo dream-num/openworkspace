@@ -4,7 +4,8 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { DocumentWorktree } from "@open-workspace/core/office-review";
 import {
@@ -14,9 +15,11 @@ import {
   PENDING_CHANGES_AUTONOMOUS_SETTING,
   PENDING_CHANGES_OWN_REQUESTS_SETTING,
   pendingChangeCapabilities as pcIds,
-  type DirectSecretaryEditView,
-  type PendingChangeView,
-  type PromptInjectionFlagView,
+} from "@open-workspace/core/pending-changes";
+import type {
+  DirectSecretaryEditView,
+  PendingChangeView,
+  PromptInjectionFlagView,
 } from "@open-workspace/core/pending-changes";
 import type {
   PersonalStorageSummary,
@@ -25,20 +28,21 @@ import type {
   StorageUserUsage,
 } from "@open-workspace/core/storage-quota";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
-import { CAPABILITIES, inOwnConversation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { DOCUMENT_REVIEW, type DocumentReview } from "@open-workspace/server-core/document-review";
+import { CAPABILITIES, inOwnConversation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { DOCUMENT_REVIEW } from "@open-workspace/server-core/document-review";
+import type { DocumentReview } from "@open-workspace/server-core/document-review";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import {
-  PENDING_CHANGES_PORT,
-  PENDING_CHANGES_REPOSITORY,
-  type PendingChangesPort,
-  type PendingChangesRepository,
-} from "@open-workspace/server-core/pending-changes";
-import { REQUESTS, type Requests } from "@open-workspace/server-core/requests";
+import { PENDING_CHANGES_PORT, PENDING_CHANGES_REPOSITORY } from "@open-workspace/server-core/pending-changes";
+import type { PendingChangesPort, PendingChangesRepository } from "@open-workspace/server-core/pending-changes";
+import { REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP60: Part N Pending Changes revising AP5 (PND-BP-001..007, PND-BP-AT-01..06, AGP-050..053, AGP-AT-04).
@@ -536,7 +540,7 @@ dualDb(
   async (context, _engine, vars) => {
     const { module, held } = probePending();
     const server = await accountsServer(context, vars, [...installed, module]);
-    const { ok, mcpTool } = helpers(server);
+    const { ok } = helpers(server);
     const ada = await server.person("ada", "admin");
     const bob = await server.person("bob", "member");
     const assistant = await server.app("Ada's assistant", ada);

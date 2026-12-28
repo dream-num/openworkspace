@@ -1,13 +1,10 @@
 import type { ConfigLayer } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  automaticTranslationChanged,
-  translationSettingKeys,
-  type AutomaticTranslation,
-  type TranslationLevel,
-} from "@open-workspace/core/translation";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { automaticTranslationChanged, translationSettingKeys } from "@open-workspace/core/translation";
+import type { AutomaticTranslation, TranslationLevel } from "@open-workspace/core/translation";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";
 

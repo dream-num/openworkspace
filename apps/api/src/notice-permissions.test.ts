@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NoticeView } from "@open-workspace/core/notification";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { NOTIFICATIONS, type Notifications } from "@open-workspace/server-core/notifications";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import type { Notifications } from "@open-workspace/server-core/notifications";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
-import { accountsServerOn, type Headers } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(engine + ": queued notices stop on membership changes before and during delivery", async (t) => {

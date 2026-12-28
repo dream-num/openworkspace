@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
 import { openSettingChoices } from "./support/admin";
 import { colors, expectContrast, expectReadableHover } from "./support/contrast";

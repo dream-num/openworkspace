@@ -15,20 +15,11 @@ export {
   type ValidationIssue,
 } from "@open-workspace/core/forms";
 
-import {
-  isSafeHttpUrl,
-  validateFormStructure as validateEngine,
-  type ValidationIssue,
-} from "@open-workspace/core/forms";
+import { isSafeHttpUrl, validateFormStructure as validateEngine } from "@open-workspace/core/forms";
+import type { ValidationIssue } from "@open-workspace/core/forms";
 import { templateById } from "./templates.ts";
-import {
-  textSizes,
-  type FormFormat,
-  type FormImage,
-  type FormQuestion,
-  type FormSection,
-  type FormTheme,
-} from "./types.ts";
+import { textSizes } from "./types.ts";
+import type { FormFormat, FormImage, FormQuestion, FormSection, FormTheme } from "./types.ts";
 
 export function validImageData(data: unknown): data is string {
   return (

@@ -3,9 +3,12 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { DriveProvider, SourceEntry, SourceIdentity, SourceRef } from "@open-workspace/drive-contracts";
 import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { Accounts } from "./accounts.ts";
-import { davUrl, nodesOf, PROPFIND, segmentsOf, type DavNode } from "./dav.ts";
-import { actionsOf, sharesOf, type OcsShare } from "./permissions.ts";
-import { bytesOf, send, textOf, type Incoming, type Transport } from "./transport.ts";
+import { davUrl, nodesOf, PROPFIND, segmentsOf } from "./dav.ts";
+import type { DavNode } from "./dav.ts";
+import { actionsOf, sharesOf } from "./permissions.ts";
+import type { OcsShare } from "./permissions.ts";
+import { bytesOf, send, textOf } from "./transport.ts";
+import type { Incoming, Transport } from "./transport.ts";
 
 /*
  * Nextcloud as a `DriveProvider` (W11; NC-01, NC-04): one file opened read-only. WebDAV gives the file, its
@@ -42,7 +45,12 @@ interface Session {
 
 /** The header of a sign-in. A login with a colon or a control character could not be told from its password. */
 export function basic(login: string, password: string) {
-  if (!login || /[:\u0000-\u001f\u007f]/.test(login) || !password || /[\u0000-\u001f\u007f]/.test(password)) {
+  if (
+    !login ||
+    /(?:[^\x20-\x7e\u0080-\uffff]|[:])/.test(login) ||
+    !password ||
+    /[^\x20-\x7e\u0080-\uffff]/.test(password)
+  ) {
     throw new WorkspaceError("invalid_input", "The login name or the app password holds a character neither can have.");
   }
   return `Basic ${Buffer.from(`${login}:${password}`, "utf8").toString("base64")}`;
@@ -257,7 +265,7 @@ export function nextcloudDrive(options: NextcloudOptions) {
         with_,
         "GET",
         davUrl(with_.address, with_.account, segmentsOf(entry.ref.path)),
-        { ...(signal ? { signal } : {}) },
+        signal ? { signal } : {},
       );
       if (answer.status !== 200) {
         answer.drop();
@@ -303,7 +311,7 @@ export function nextcloudDrive(options: NextcloudOptions) {
         !data ||
         typeof data.id !== "string" ||
         !data.id ||
-        /[/\\\u0000-\u001f\u007f]/.test(data.id) ||
+        /(?:[^\x20-\x7e\u0080-\uffff]|[/\\])/.test(data.id) ||
         data.id === "." ||
         data.id === ".."
       ) {

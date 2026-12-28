@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { Config } from "@open-workspace/server-core/config";
 import { compose } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 type Setup = { endpoints: Record<string, string>; values: Record<string, string>; secrets: Record<string, string> };
 type WorkerSetup = { config: Config; endpoints: Setup["endpoints"]; administrator: Headers };

@@ -1,19 +1,15 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  instantSchema,
-  localDateTimeSchema,
-  plainDateSchema,
-  timeZoneSchema,
-  type Instant,
-  type PlainDate,
-} from "@open-workspace/core/localization";
+import { instantSchema, localDateTimeSchema, plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { Instant, PlainDate } from "@open-workspace/core/localization";
 import type { BusinessCalendarRules } from "@open-workspace/intl/business";
-import { dateOf, epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { dateOf, epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CALENDAR, primaryId } from "./access.ts";
 import type { CalendarRepository } from "./repository.ts";
-import { openings, type AvailabilityForScheduling } from "./scheduling.ts";
+import { openings } from "./scheduling.ts";
+import type { AvailabilityForScheduling } from "./scheduling.ts";
 
 type Reader = (
   ctx: ExecutionContext,

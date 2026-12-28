@@ -3,7 +3,8 @@ import { Readable } from "node:stream";
 import { buffer as streamToBuffer } from "node:stream/consumers";
 import { isDeepStrictEqual } from "node:util";
 import type { Action } from "@open-workspace/core/access";
-import { API, CONTENT_KIND, CONTENT_REVISION, routes, type ModuleStatus } from "@open-workspace/core/api";
+import { API, CONTENT_KIND, CONTENT_REVISION, routes } from "@open-workspace/core/api";
+import type { ModuleStatus } from "@open-workspace/core/api";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -13,9 +14,8 @@ import {
   driveLabelEvents,
   isCreationKind,
   normalizeCreationKinds,
-  type CreationKind,
-  type CreationPolicy,
 } from "@open-workspace/core/document-management";
+import type { CreationKind, CreationPolicy } from "@open-workspace/core/document-management";
 import {
   MAX_BATCH_MOVE_ITEMS,
   SHARED_DRIVE_DEFAULT_MAX_DEPTH,
@@ -24,13 +24,16 @@ import {
   driveAiEvents,
   readableTextUpload,
   TEXT_READ_LIMIT,
-  type DriveBatchMoveInput,
-  type DriveBatchMoveResult,
 } from "@open-workspace/core/drive-ai";
+import type { DriveBatchMoveInput, DriveBatchMoveResult } from "@open-workspace/core/drive-ai";
 import { driveApprovalEvents } from "@open-workspace/core/drive-approvals";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
-import { filePartSchema as copiedPartSchema } from "@open-workspace/core/file-parts";
-import { filePartAddedEvent, fileSpaceFreedEvent } from "@open-workspace/core/file-parts";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import {
+  filePartSchema as copiedPartSchema,
+  filePartAddedEvent,
+  fileSpaceFreedEvent,
+} from "@open-workspace/core/file-parts";
 import { fileSentEvent } from "@open-workspace/core/file-sending";
 import {
   CatalogError,
@@ -46,11 +49,8 @@ import {
   planRemoval,
   planSave,
   trashedIds,
-  type FilePatch,
-  type FileView,
-  type NewFile,
-  type WorkspaceFile,
 } from "@open-workspace/core/files";
+import type { FilePatch, FileView, NewFile, WorkspaceFile } from "@open-workspace/core/files";
 import type { ConfirmedAct } from "@open-workspace/core/request";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { teamDriveEvents, teamDriveGovernanceEvents } from "@open-workspace/core/team-drives";
@@ -61,7 +61,8 @@ import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
 import { APPROVAL_CATEGORIES, AWAY_DELEGATE_PORT } from "@open-workspace/server-core/approvals";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG, recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
-import { AUTHORIZATION, type AudienceGain } from "@open-workspace/server-core/authorization";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { AudienceGain } from "@open-workspace/server-core/authorization";
 import {
   CAPABILITIES,
   callOf,
@@ -69,8 +70,8 @@ import {
   confirmedActOf,
   contextFor,
   holdToConfirmed,
-  type Capability,
 } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
@@ -83,8 +84,8 @@ import {
   FIRST_DAY_FILES,
   MINUTES_DOCUMENTS,
   PARTS_IN_USE,
-  type Caller,
 } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { DRIVE_IMPORT_PORT } from "@open-workspace/server-core/export-import/ports";
@@ -93,7 +94,8 @@ import { PASSAGE_SOURCES, PDF_PASSAGES, UPLOAD_PASSAGES } from "@open-workspace/
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { WHOLE_FILE, type ProgramRoute, type ServerModule } from "@open-workspace/server-core/module";
+import { WHOLE_FILE } from "@open-workspace/server-core/module";
+import type { ProgramRoute, ServerModule } from "@open-workspace/server-core/module";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
 import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
@@ -112,7 +114,8 @@ import { driveAiCapabilities, driveModelFeatures, driveModelUses } from "./ai.ts
 import { createDriveApprovals, driveApprovalSettings } from "./approvals.ts";
 import { fileReader } from "./audience.ts";
 import { blobOf, byteRange, capped, newBlobKey, releasing, sweepBlobs, textOf, UPLOAD_LIFETIME } from "./blobs.ts";
-import { documentsOf, type Announce } from "./documents.ts";
+import { documentsOf } from "./documents.ts";
+import type { Announce } from "./documents.ts";
 import { draftEvents, draftsOf } from "./drafts.ts";
 import driveSettingsTranslations from "./drive-settings.translations.ts";
 import featuresTranslations from "./features.translations.ts";
@@ -126,8 +129,8 @@ import {
   labelCapabilities,
   labelFieldFilterSchema,
   matchesLabelFilter,
-  type LabelFieldFilter,
 } from "./labels.ts";
+import type { LabelFieldFilter } from "./labels.ts";
 import {
   assertNoDriveLegalHold,
   assertSharedDrivePlacementLimits,
@@ -138,20 +141,17 @@ import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { minutesDocuments } from "./minutes-documents.ts";
 import { planChange, prepareMove } from "./moves.ts";
-import { partCapabilities, partOf, partRoutesOf, partsOf, stageParts, type StagedParts } from "./parts.ts";
+import { partCapabilities, partOf, partRoutesOf, partsOf, stageParts } from "./parts.ts";
+import type { StagedParts } from "./parts.ts";
 import { CREATE_TEAM_DRIVE, fileWriter } from "./projects.ts";
 import { publicLinks } from "./public-links.ts";
 import { drivePublishCapabilities } from "./publish.ts";
-import {
-  FILES_REPOSITORY,
-  NAMED_FILES,
-  type FilesRepository,
-  type OwnedFile,
-  type StoredContent,
-} from "./repository.ts";
+import { FILES_REPOSITORY, NAMED_FILES } from "./repository.ts";
+import type { FilesRepository, OwnedFile, StoredContent } from "./repository.ts";
 import { driveAccessRequests } from "./requests.ts";
 import { driveResourceLinkResolver, driveResourceLinks } from "./resource-links.ts";
-import { fileSearchDefinition, filtersOf, searchFiles, type FileSearchInput } from "./search.ts";
+import { fileSearchDefinition, filtersOf, searchFiles } from "./search.ts";
+import type { FileSearchInput } from "./search.ts";
 import { readableSentPlaces, sendingCapabilities } from "./sending.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { driveSources, isMounted, mountRefusal } from "./sources.ts";

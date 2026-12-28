@@ -1,28 +1,30 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeBitemporalCapabilities,
-  type BitemporalFact,
-  type BitemporalFactSource,
-  type ConflictListInput,
-  type ConflictListResult,
-  type ConflictResolveInput,
-  type ConflictResolveResult,
-  type FactHistoryInput,
-  type FactHistoryResult,
-  type FactRecordInput,
-  type FactRecordResult,
-  type FactsListInput,
-  type FactsListResult,
-  type KnowledgeConflict,
-  type KnowledgePersonEraseInput,
-  type KnowledgePersonEraseResult,
-  type TemporalPoint,
+import { knowledgeBitemporalCapabilities } from "@open-workspace/core/knowledge";
+import type {
+  BitemporalFact,
+  BitemporalFactSource,
+  ConflictListInput,
+  ConflictListResult,
+  ConflictResolveInput,
+  ConflictResolveResult,
+  FactHistoryInput,
+  FactHistoryResult,
+  FactRecordInput,
+  FactRecordResult,
+  FactsListInput,
+  FactsListResult,
+  KnowledgeConflict,
+  KnowledgePersonEraseInput,
+  KnowledgePersonEraseResult,
+  TemporalPoint,
 } from "@open-workspace/core/knowledge";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { stripAdminPrivilege, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { stripAdminPrivilege } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -1863,9 +1865,11 @@ export function createBitemporalKnowledge({
       definition: knowledgeBitemporalCapabilities.erasePerson,
       run: (input, context) => {
         const req = input as KnowledgePersonEraseInput;
-        return erasePerson(context, req.userId ?? context.actor.id, {
-          ...(req.reason ? { reason: req.reason } : {}),
-        }) as Promise<KnowledgePersonEraseResult>;
+        return erasePerson(
+          context,
+          req.userId ?? context.actor.id,
+          req.reason ? { reason: req.reason } : {},
+        ) as Promise<KnowledgePersonEraseResult>;
       },
     },
   ];

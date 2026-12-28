@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { navigation, side, cell, row, actions, menu, offerMailbox, startEmpty } from "./support/workspace";
+import { navigation, side, cell, actions, offerMailbox, startEmpty } from "./support/workspace";
 
 // The home page of a product: templates, recent files and search.
 test.beforeEach(startEmpty);

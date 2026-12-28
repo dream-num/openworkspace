@@ -98,12 +98,10 @@ for (const viewport of [
     });
     expect(layout.left).toBeGreaterThanOrEqual(0);
     expect(layout.right).toBeLessThanOrEqual(viewport.width);
-    await test
-      .info()
-      .attach("translation-dialog-layout", {
-        contentType: "application/json",
-        body: JSON.stringify({ viewport, ...layout }),
-      });
+    await test.info().attach("translation-dialog-layout", {
+      contentType: "application/json",
+      body: JSON.stringify({ viewport, ...layout }),
+    });
     await test.info().attach("translation-dialog", { contentType: "image/png", body: await dialog.screenshot() });
     await submit.click();
     await expect(dialog.getByRole("alert")).toBeVisible();

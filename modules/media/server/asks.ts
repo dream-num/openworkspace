@@ -14,23 +14,21 @@ import {
   shapeOf,
   windowOf,
 } from "@open-workspace/media-contracts/asks";
-import { drawnSize, placed, type ImageArea } from "@open-workspace/media-contracts/draw";
-import {
-  changedDocument,
-  identity,
-  type ImageSize,
-  type ImageSource,
-  type ImageTransform,
-} from "@open-workspace/media-contracts/image";
+import { drawnSize, placed } from "@open-workspace/media-contracts/draw";
+import type { ImageArea } from "@open-workspace/media-contracts/draw";
+import { changedDocument, identity } from "@open-workspace/media-contracts/image";
+import type { ImageSize, ImageSource, ImageTransform } from "@open-workspace/media-contracts/image";
 import type { PictureLayer } from "@open-workspace/media-contracts/pictures";
-import { decodePngRgba, type AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
+import { decodePngRgba } from "@open-workspace/server-core/ai-disclosure";
+import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { changedRefusal } from "@open-workspace/server-core/refusals";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { mediaEvents } from "./events.ts";
-import { headerOf, stateOf, type ImageFiles, type OpenedImage, type State } from "./files.ts";
+import { headerOf, stateOf } from "./files.ts";
+import type { ImageFiles, OpenedImage, State } from "./files.ts";
 import type { PictureRenderer } from "./renderer.ts";
 import { texts } from "./texts.ts";
 

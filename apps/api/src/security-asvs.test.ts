@@ -3,8 +3,10 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import { transportSettingKeys } from "@open-workspace/core/transport";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
@@ -13,7 +15,8 @@ import type { ServerModule } from "@open-workspace/server-core/module";
 import { checkedKey } from "@open-workspace/server-core/storage/memory";
 import { createLogger, mask } from "./logs.ts";
 import { compose, installed } from "./server.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * OWASP ASVS Level 2 security regression suite (BP49; SEC-001, SEC-002, SEC-AT-01).

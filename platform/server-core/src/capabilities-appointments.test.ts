@@ -1,32 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  appointmentBindingKey,
-  delegationInForce,
-  type AgentDelegation,
-  type ListedRuling,
-} from "@open-workspace/core/agent-delegation";
+import { appointmentBindingKey, delegationInForce } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation, ListedRuling } from "@open-workspace/core/agent-delegation";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  delegationRuling,
-  hostActs,
-  HostActError,
-  withAppointment,
-  type DelegationPolicy,
-  type HostAct,
-} from "./agent-delegations.ts";
+import { delegationRuling, hostActs, HostActError, withAppointment } from "./agent-delegations.ts";
+import type { DelegationPolicy, HostAct } from "./agent-delegations.ts";
 import type { AgentPolicy } from "./agents.ts";
 import { memoryAudit } from "./audit.ts";
-import {
-  APPOINTMENT_RULE,
-  askFirst,
-  contextFor,
-  createRegistry,
-  type AppointmentRules,
-  type Capability,
-} from "./capabilities.ts";
+import { APPOINTMENT_RULE, askFirst, contextFor, createRegistry } from "./capabilities.ts";
+import type { AppointmentRules, Capability } from "./capabilities.ts";
 import { memoryRequests } from "./requests/memory.ts";
 import { createRequests } from "./requests/service.ts";
 

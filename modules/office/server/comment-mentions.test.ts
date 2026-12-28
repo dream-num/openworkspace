@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { CommentRecord, ICommentDatabaseAdapter } from "@univerjs-pro/collaboration-comment-service";
-import { commentMentions, watchCommentMentions, type CommentMentionsTelling } from "./comment-mentions.ts";
+import { commentMentions, watchCommentMentions } from "./comment-mentions.ts";
+import type { CommentMentionsTelling } from "./comment-mentions.ts";
 import { officeMentionEvents } from "./mentions.ts";
 
 /** A comment as the page keeps it: text with people mentioned in it. */
@@ -119,7 +120,7 @@ function store() {
     },
     async deleteComment({ threadID, replyID, fails }: { threadID: string; replyID?: string; fails?: boolean }) {
       if (fails) throw new Error("The store is away.");
-      for (const row of [...rows.values()])
+      for (const row of Array.from(rows.values()))
         if (row.threadID === threadID && (!replyID || row.replyID === replyID)) rows.delete(at(threadID, row.replyID));
       return { status: "deleted" };
     },

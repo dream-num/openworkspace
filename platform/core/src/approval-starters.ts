@@ -16,14 +16,13 @@ import viVN from "./approval-starter-locales/vi-VN.ts";
 import zhHK from "./approval-starter-locales/zh-HK.ts";
 import zhTW from "./approval-starter-locales/zh-TW.ts";
 import { starterLabels } from "./approval-starters.zh-CN.ts";
-import {
-  approvalStarterTemplates,
-  formInCurrency,
-  type ApprovalChainNode,
-  type ApprovalChainSpec,
-  type ApprovalFormField,
-  type ApprovalFormSchema,
-  type ApprovalStarterTemplate,
+import { approvalStarterTemplates, formInCurrency } from "./approvals.ts";
+import type {
+  ApprovalChainNode,
+  ApprovalChainSpec,
+  ApprovalFormField,
+  ApprovalFormSchema,
+  ApprovalStarterTemplate,
 } from "./approvals.ts";
 
 type StarterCatalog = {

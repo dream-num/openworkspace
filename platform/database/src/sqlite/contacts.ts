@@ -7,7 +7,8 @@ import type {
   SharedExternalContact,
   StoredOtherContact,
 } from "@open-workspace/contacts-server/repository";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 function mapOther(row: {
   id: string;

@@ -2,29 +2,16 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  memoryDecisionEvidenceRepository,
-  type StoredDecisionEvidence,
-} from "@open-workspace/projects-server/evidence-repository";
+import { memoryDecisionEvidenceRepository } from "@open-workspace/projects-server/evidence-repository";
+import type { StoredDecisionEvidence } from "@open-workspace/projects-server/evidence-repository";
 import {
   computeLineage,
   createDecisionEvidenceService,
   MAX_LINEAGE_DEPTH,
 } from "@open-workspace/projects-server/evidence-service";
 import { createDecisionPassageSource } from "@open-workspace/projects-server/knowledge-decision-anchor";
-import { memoryProjectRecordsRepository, type StoredDecision } from "@open-workspace/projects-server/repository";
-
-function makeSystemCtx(workspace: string): ExecutionContext {
-  return {
-    workspace,
-    actor: { kind: "system", id: "system:bp89-test", name: "BP89 Test" },
-    role: "owner",
-    scopes: ["read", "write", "admin"],
-    channel: "http",
-    requestId: randomUUID(),
-    correlationId: randomUUID(),
-  };
-}
+import { memoryProjectRecordsRepository } from "@open-workspace/projects-server/repository";
+import type { StoredDecision } from "@open-workspace/projects-server/repository";
 
 function makePersonCtx(workspace: string, userId: string, name: string): ExecutionContext {
   return {

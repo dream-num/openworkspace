@@ -1,12 +1,15 @@
 import { AsyncResource } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { channel as diagnostics } from "node:diagnostics_channel";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event";
 import { formatCloudEventsTraceExtensions } from "@open-workspace/core/trace-propagation";
-import { Ajv, type ValidateFunction } from "ajv";
-import { busChannels, type Bus } from "../bus/bus.ts";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
+import { busChannels } from "../bus/bus.ts";
+import type { Bus } from "../bus/bus.ts";
 import { token } from "../module.ts";
 import type { Tasks } from "../tasks/queue.ts";
 import type { OutboxRepository } from "./repository.ts";

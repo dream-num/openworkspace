@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
-import { memberCsvImportCapability, type MemberCsvImportResult } from "@open-workspace/core/csv-import";
-import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { memberCsvImportCapability } from "@open-workspace/core/csv-import";
+import type { MemberCsvImportResult } from "@open-workspace/core/csv-import";
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import type { Group, GroupMember } from "@open-workspace/core/organization";
-import {
-  SCIM_CONTENT_TYPE,
-  scimCapabilities,
-  scimRoutes,
-  scimSchemas,
-  type ScimTokenCreated,
-} from "@open-workspace/core/scim";
+import { SCIM_CONTENT_TYPE, scimCapabilities, scimRoutes, scimSchemas } from "@open-workspace/core/scim";
+import type { ScimTokenCreated } from "@open-workspace/core/scim";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Batch 40 cross-package integration regression suite (BP25 x BP31 x BP51 Step C):

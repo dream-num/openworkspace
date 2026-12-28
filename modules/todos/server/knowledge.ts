@@ -12,7 +12,8 @@ import {
   productRevisions,
   productSnapshot,
 } from "@open-workspace/server-core/knowledge-query";
-import { LIST, TODO, todoEvents, type TodoView } from "./definitions.ts";
+import { LIST, TODO, todoEvents } from "./definitions.ts";
+import type { TodoView } from "./definitions.ts";
 import type { TodoRecord, TodoRepository } from "./repository.ts";
 import type { TodoService } from "./service.ts";
 

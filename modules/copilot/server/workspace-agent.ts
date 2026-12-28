@@ -11,20 +11,24 @@ import {
   isAgentFace,
   NAMES_SETTING,
   namesFor,
-  type AgentChange,
-  type AgentFace,
-  type AgentNote,
-  type AgentView,
-  type FaceMood,
-  type FaceState,
+} from "@open-workspace/copilot-contracts";
+import type {
+  AgentChange,
+  AgentFace,
+  AgentNote,
+  AgentView,
+  FaceMood,
+  FaceState,
 } from "@open-workspace/copilot-contracts";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type { AgentActor, ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import { agentLabel, type AgentAccounts, type AgentLimit } from "@open-workspace/server-core/agents";
+import { agentLabel } from "@open-workspace/server-core/agents";
+import type { AgentAccounts, AgentLimit } from "@open-workspace/server-core/agents";
 import { isInOwnConversation } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { checkedDefinition, stillSvg } from "./face.ts";

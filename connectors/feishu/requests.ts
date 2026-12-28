@@ -14,7 +14,8 @@ import type {
   PlatformState,
 } from "@open-workspace/core/chat-platform";
 import { entered, parsed } from "./encryption.ts";
-import { feishuHosts, type FeishuPlatform } from "./hosts.ts";
+import { feishuHosts } from "./hosts.ts";
+import type { FeishuPlatform } from "./hosts.ts";
 
 type Sendable = Extract<PlatformRequest, { kind: "request" }>;
 type Reason = PlatformFailure["failed"];
@@ -28,7 +29,7 @@ const messages = "/open-apis/im/v1/messages";
  */
 export function cardLabel(text: string): string {
   return text
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ")
+    .replace(/(?:[^\x20-\x7e\u0080-\uffff]|[\u2028\u2029])+/g, " ")
     .replace(/[!-/:-@[-`{-~]/g, (character) => `&#${character.charCodeAt(0)};`);
 }
 

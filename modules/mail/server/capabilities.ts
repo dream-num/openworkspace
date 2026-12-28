@@ -1,9 +1,11 @@
 import { anchorResolutionResultSchema } from "@open-workspace/core/anchors";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { SENDING_ROLES } from "@open-workspace/core/file-sending";
-import { passageAnchorQuoteSchema, type PassageAnchorQuote } from "@open-workspace/core/knowledge";
+import { passageAnchorQuoteSchema } from "@open-workspace/core/knowledge";
+import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import {
   mailImportChangeInput,
   mailImportCreateInput,
@@ -12,14 +14,14 @@ import {
   personalImportChangeInput,
   personalImportCreateInput,
   personalImportListInput,
-  type PersonalMailImport,
 } from "@open-workspace/core/mail-import";
+import type { PersonalMailImport } from "@open-workspace/core/mail-import";
 import { administers } from "@open-workspace/core/organization";
 import type { ConfirmedAct } from "@open-workspace/core/request";
-import { resourceRefSchema, type ResourceRef } from "@open-workspace/core/resource";
+import { resourceRefSchema } from "@open-workspace/core/resource";
+import type { ResourceRef } from "@open-workspace/core/resource";
 import {
   mailUndoSeconds,
-  type MailUndoSeconds,
   deliverabilityCheckIds,
   deliverabilityRecordTypes,
   deliverabilityStatuses,
@@ -52,6 +54,7 @@ import {
   mailSecurities,
   mailSpamActions,
 } from "@open-workspace/mail-contracts";
+import type { MailUndoSeconds } from "@open-workspace/mail-contracts";
 import {
   externalMailModes,
   groupMailSenders,
@@ -62,8 +65,10 @@ import {
   MAIL_WRITING_PROMPT_LIMIT,
   MAIL_WRITING_USE,
 } from "@open-workspace/mail-contracts";
-import { signatureCapabilities, type SignatureUpdate } from "@open-workspace/mail-contracts/signature";
-import { vacationCapabilities, type VacationUpdate } from "@open-workspace/mail-contracts/vacation";
+import { signatureCapabilities } from "@open-workspace/mail-contracts/signature";
+import type { SignatureUpdate } from "@open-workspace/mail-contracts/signature";
+import { vacationCapabilities } from "@open-workspace/mail-contracts/vacation";
+import type { VacationUpdate } from "@open-workspace/mail-contracts/vacation";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { MailAccounts } from "./accounts.ts";
@@ -71,7 +76,8 @@ import type { MailAi } from "./ai.ts";
 import { resolveMailPartAnchor } from "./anchors.ts";
 import type { MailImportJobsService } from "./import-jobs.ts";
 import type { MailImports } from "./imports.ts";
-import { confirmedSend, type Mail } from "./service.ts";
+import { confirmedSend } from "./service.ts";
+import type { Mail } from "./service.ts";
 import { undoSettingKey } from "./undo-preferences.ts";
 
 /*

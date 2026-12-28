@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
 import { expandAdmin, openAdminPage } from "./support/admin";
 
@@ -179,12 +180,10 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(adaPage.locator(".account-organization")).toHaveText("My organization");
     const invitation = adaPage.getByRole("group", { name: `Invitation to ${name}` });
     await expect(invitation).toContainText(`Hedy Lamarr invited you to join ${name}.`);
-    await test
-      .info()
-      .attach("join-partner-arrival", {
-        body: JSON.stringify(await invitation.getByRole("button", { name: "Join" }).boundingBox()),
-        contentType: "application/json",
-      });
+    await test.info().attach("join-partner-arrival", {
+      body: JSON.stringify(await invitation.getByRole("button", { name: "Join" }).boundingBox()),
+      contentType: "application/json",
+    });
     await test
       .info()
       .attach("before-partner-arrival", { body: await invitation.screenshot(), contentType: "image/png" });

@@ -10,7 +10,8 @@
  * Every size and place here is in pixels of the result, its top left the origin. Pure functions, the same on both sides.
  */
 import type { ImageArea } from "./draw.ts";
-import { toPicture, type ImageSize, type ImageTransform } from "./image.ts";
+import { toPicture } from "./image.ts";
+import type { ImageSize, ImageTransform } from "./image.ts";
 
 /** The shapes a model is asked for, as the models module names them, and the size of the canvas it is sent for each. */
 export const SHAPES = {

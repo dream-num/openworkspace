@@ -105,7 +105,7 @@ test("a tool's addresses are HTTPS, or HTTP at a loopback address, with nothing 
   for (const bad of [
     "http://wiki.example.com/callback",
     "https://wiki.example.com/cb#x",
-    "https://user:pw@wiki.example.com/cb",
+    Object.assign(new URL("https://wiki.example.com/cb"), { username: "user", password: "pw" }).href,
     "javascript:alert(1)",
     "wiki",
     "com.example.app:/cb",

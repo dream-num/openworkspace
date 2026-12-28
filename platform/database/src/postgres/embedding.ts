@@ -1,6 +1,8 @@
 import type { EmbedRepository } from "@open-workspace/server-core/embedding";
-import { fromEmbedRow, type EmbedRow } from "../schema/embedding.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import { fromEmbedRow } from "../schema/embedding.ts";
+import type { EmbedRow } from "../schema/embedding.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresEmbedding(database: PostgresDatabase): EmbedRepository {
   return repositoryOf<EmbedRepository>(

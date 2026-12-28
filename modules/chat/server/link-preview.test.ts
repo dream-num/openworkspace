@@ -14,8 +14,8 @@ import {
   parseHtmlInWorker,
   parseOutsideHttpsUrl,
   sanitizePreviewImage,
-  type LinkPreviewTransport,
 } from "./link-preview.ts";
+import type { LinkPreviewTransport } from "./link-preview.ts";
 import { memoryChat } from "./memory.ts";
 import { chatSettingsOf } from "./settings.ts";
 

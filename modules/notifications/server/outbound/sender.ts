@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { MailRoute, MailSenderView, SenderRecord } from "@open-workspace/core/notification";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type {
   OrganizationFacts,
@@ -13,10 +15,12 @@ import type {
   OutboundMail,
   OutboundMessage,
 } from "@open-workspace/server-core/outbound-mail";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { NotificationsRepository } from "../repository.ts";
 import { texts } from "../texts.ts";
-import { isLoopback, smtpSubmit, SmtpRefusal, writeMessage, type SmtpRelay, type SmtpSecurity } from "./smtp.ts";
+import { isLoopback, smtpSubmit, SmtpRefusal, writeMessage } from "./smtp.ts";
+import type { SmtpRelay, SmtpSecurity } from "./smtp.ts";
 
 /*
  * The workspace's own mail (K3): what answers `OUTBOUND_MAIL`. Each organization's

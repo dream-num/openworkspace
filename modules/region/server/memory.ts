@@ -1,10 +1,10 @@
-import {
-  migrationEnded,
-  type AssignmentRecord,
-  type DepartmentRegionRecord,
-  type MigrationRecord,
-  type RegionRecord,
-  type RegionRepository,
+import { migrationEnded } from "./repository.ts";
+import type {
+  AssignmentRecord,
+  DepartmentRegionRecord,
+  MigrationRecord,
+  RegionRecord,
+  RegionRepository,
 } from "./repository.ts";
 
 /* Regions, assignments and moves in memory: the repository's second implementation, for tests. */

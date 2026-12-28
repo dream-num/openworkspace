@@ -7,23 +7,29 @@ import {
   translatedDocumentCreated,
   translationCapabilities,
   translationUses,
-  type TranslateDocumentInput,
-  type TranslateMessageInput,
-  type TranslateMessagesInput,
-  type TranslationLanguages,
-  type TranslationStatus,
+} from "@open-workspace/core/translation";
+import type {
+  TranslateDocumentInput,
+  TranslateMessageInput,
+  TranslateMessagesInput,
+  TranslationLanguages,
+  TranslationStatus,
 } from "@open-workspace/core/translation";
 import { canonicalize } from "@open-workspace/intl/negotiate";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { callerOf, DOCUMENTS, EDITOR_SNAPSHOTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { GLOSSARIES, type GlossaryReader } from "@open-workspace/server-core/glossaries";
+import { GLOSSARIES } from "@open-workspace/server-core/glossaries";
+import type { GlossaryReader } from "@open-workspace/server-core/glossaries";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { TASKS } from "@open-workspace/server-core/tasks";
-import { TEXT_TRANSLATOR, type TextTranslator } from "@open-workspace/server-core/translation";
+import { TEXT_TRANSLATOR } from "@open-workspace/server-core/translation";
+import type { TextTranslator } from "@open-workspace/server-core/translation";
 import { automaticSettings, automaticTranslations } from "./automatic.ts";
 import { baseOf, detectLanguage } from "./detect.ts";
 import featuresTranslations from "./features.translations.ts";

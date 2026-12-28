@@ -1,5 +1,7 @@
-import { callSourceCitationSchema, type CallSourceCitation } from "./call-agent.ts";
-import { recordingQualities, type RecordingQuality } from "./call-artifacts.ts";
+import { callSourceCitationSchema } from "./call-agent.ts";
+import type { CallSourceCitation } from "./call-agent.ts";
+import { recordingQualities } from "./call-artifacts.ts";
+import type { RecordingQuality } from "./call-artifacts.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 

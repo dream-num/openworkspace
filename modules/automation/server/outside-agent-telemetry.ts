@@ -8,8 +8,8 @@ import {
   isConfirmedSuccessGrade,
   isExcludedFromLearningAndRates,
   isInFlightGrade,
-  type GradedOutcomeState,
 } from "@open-workspace/core/outcomes-stages";
+import type { GradedOutcomeState } from "@open-workspace/core/outcomes-stages";
 import {
   extractOtelGenAiTelemetry,
   MAX_OTEL_GENAI_PAYLOAD_BYTES,
@@ -21,21 +21,22 @@ import {
   OUTSIDE_AGENT_TELEMETRY_CAPABILITIES,
   outsideAgentTelemetryRecordSchema,
   outsideAgentTelemetrySummarySchema,
-  type OutsideAgentChannel,
-  type OutsideAgentFeedbackVerdict,
-  type OutsideAgentQualityEntry,
-  type OutsideAgentStatus,
-  type OutsideAgentTelemetryRecord,
-  type OutsideAgentTelemetrySummary,
+} from "@open-workspace/core/outside-health-telemetry";
+import type {
+  OutsideAgentChannel,
+  OutsideAgentFeedbackVerdict,
+  OutsideAgentQualityEntry,
+  OutsideAgentStatus,
+  OutsideAgentTelemetryRecord,
+  OutsideAgentTelemetrySummary,
 } from "@open-workspace/core/outside-health-telemetry";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  memoryOutsideHealthTelemetry,
-  type OutsideHealthTelemetryRepository,
-} from "@open-workspace/server-core/outside-health-telemetry";
-import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { memoryOutsideHealthTelemetry } from "@open-workspace/server-core/outside-health-telemetry";
+import type { OutsideHealthTelemetryRepository } from "@open-workspace/server-core/outside-health-telemetry";
+import { getMinimumGroupSize } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { evaluateDepartmentPrivacy } from "./stage-metrics.ts";
 
@@ -55,7 +56,7 @@ import { evaluateDepartmentPrivacy } from "./stage-metrics.ts";
  */
 
 const allChannels = ["http", "mcp", "cli", "automation"] as const;
-const nonempty: JsonSchema = { type: "string", minLength: 1 };
+
 const nonNegInt: JsonSchema = { type: "integer", minimum: 0 };
 const freeObj: JsonSchema = { type: "object", additionalProperties: true };
 

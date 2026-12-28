@@ -1,10 +1,12 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import {
   MODEL_ROLE_META,
@@ -13,14 +15,17 @@ import {
   modelKinds,
   modelRoleOrder,
   reasoningEfforts,
-  type ModelKind,
-  type ModelRolesPort,
-  type ReasoningEffort,
-  type ReleaseModelOverride,
-  type ReleaseModelResolver,
-  type ResolvedModelBinding,
 } from "@open-workspace/server-core/models";
-import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
+import type {
+  ModelKind,
+  ModelRolesPort,
+  ReasoningEffort,
+  ReleaseModelOverride,
+  ReleaseModelResolver,
+  ResolvedModelBinding,
+} from "@open-workspace/server-core/models";
+import { hasConfiguredModel } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
 import { proposalOf, serves } from "./catalog.ts";
 import type { DeclaredFeature } from "./features.ts";
 import { policyKeys, refKey } from "./policy.ts";
@@ -455,7 +460,7 @@ export function createRoles(options: RolesOptions): RolesService {
   }
 
   /** Whether a declared use belongs to `role` for reporting, preview, and change-impact calculation. */
-  function useMappedToRole(use: DeclaredUse, targetRole: ModelKind, snap: RoleSnapshot): boolean {
+  function mapsToRole(use: DeclaredUse, targetRole: ModelKind, snap: RoleSnapshot): boolean {
     if (use.declaration.kind === targetRole) return true;
     if (targetRole === "chat" && use.declaration.kind === "vision") {
       const visionState = computeEffectiveRole("vision", snap);
@@ -493,7 +498,7 @@ export function createRoles(options: RolesOptions): RolesService {
     const sortedUses = [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id));
     for (const declared of sortedUses) {
       const id = declared.declaration.id;
-      const inRole = useMappedToRole(declared, role, snap);
+      const inRole = mapsToRole(declared, role, snap);
       if (!inRole) continue;
 
       const summary = usageSummary[id];
@@ -1036,7 +1041,7 @@ export function createRoles(options: RolesOptions): RolesService {
 
         const sortedUses = [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id));
         for (const declared of sortedUses) {
-          if (!useMappedToRole(declared, role, snap)) continue;
+          if (!mapsToRole(declared, role, snap)) continue;
           const id = declared.declaration.id;
           const setting = useMap.get(id);
           const feat = featureByUse.get(id);
@@ -1237,7 +1242,7 @@ export function createRoles(options: RolesOptions): RolesService {
           const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
           const affected: string[] = [];
           for (const declared of [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id))) {
-            if (!useMappedToRole(declared, role, snapBefore) && !useMappedToRole(declared, role, snapAfter)) continue;
+            if (!mapsToRole(declared, role, snapBefore) && !mapsToRole(declared, role, snapAfter)) continue;
             const id = declared.declaration.id;
             const setting = useMap.get(id);
             const feat = featureByUse.get(id);

@@ -6,16 +6,18 @@ import { contentRevision, fileEntrySchema } from "@open-workspace/core/files";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  imageShapes,
-  type ImageShape,
-  type ModelFeatureDeclaration,
-  type ModelService,
-  type ModelUseDeclaration,
+import { imageShapes } from "@open-workspace/server-core/models";
+import type {
+  ImageShape,
+  ModelFeatureDeclaration,
+  ModelService,
+  ModelUseDeclaration,
 } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { OfficeRepository } from "../locale/repository.ts";
@@ -30,14 +32,8 @@ import { protectedEdit } from "../tools/session.ts";
 import { presentations } from "../tools/slide.tools.ts";
 import { addSlides, readPresentation } from "../tools/slides.ts";
 import { bp28Tools } from "./bp28-tools.ts";
-import {
-  docBlockSchema,
-  docBlocksText,
-  docDraftPlan,
-  extractHeadings,
-  MAX_STYLE,
-  type SampleDocument,
-} from "./doc-draft.ts";
+import { docBlockSchema, docBlocksText, docDraftPlan, extractHeadings, MAX_STYLE } from "./doc-draft.ts";
+import type { SampleDocument } from "./doc-draft.ts";
 import {
   allowedImageTypes,
   BRIEF_PROMPT_THRESHOLD,
@@ -64,8 +60,8 @@ import {
   outlineTokens,
   slidesOf,
   SLIDES_CEILING,
-  type Outline,
 } from "./presentation.ts";
+import type { Outline } from "./presentation.ts";
 import { SHEET_AI_FEATURE, SHEET_AI_USE } from "./sheets-ai.ts";
 import { draftedSlide, draftMessages, draftSchema } from "./slide-draft.ts";
 import {
@@ -77,9 +73,8 @@ import {
   readSources,
   SOURCES_CEILING,
   SOURCES_SETTING,
-  type SourceLimits,
-  type SourceReader,
 } from "./sources.ts";
+import type { SourceLimits, SourceReader } from "./sources.ts";
 import {
   detectAudioMediaType,
   extensionForAudio,

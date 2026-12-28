@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import {
   accessSettingKeys,
   accessSettings,
@@ -13,15 +14,12 @@ import {
   higher,
   rank,
   settingOf,
-  type AccessExplanation,
-  type Action,
-  type FileCapabilities,
-  type Role,
-  type Subject,
 } from "@open-workspace/core/access";
+import type { AccessExplanation, FileCapabilities, Role, Subject } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import {
   teamDriveEvents,
@@ -29,33 +27,31 @@ import {
   teamDriveGovernanceOperations,
   drivePublishOperations,
   teamDriveOperations,
-  type DrivePublishSubmission,
-  type TeamDrive,
-  type TeamDriveGovernance,
 } from "@open-workspace/core/team-drives";
-import {
-  AUTHORIZATION,
-  type Authorization,
-  type Placement,
-  type Reach,
-  type ResourceResolver,
-} from "@open-workspace/server-core/authorization";
+import type { DrivePublishSubmission, TeamDrive, TeamDriveGovernance } from "@open-workspace/core/team-drives";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization, Placement, Reach, ResourceResolver } from "@open-workspace/server-core/authorization";
 import { contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
 import { readConfig } from "@open-workspace/server-core/config";
 import { memoryConfiguration } from "@open-workspace/server-core/config/memory";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { callerOf, DOCUMENTS } from "@open-workspace/server-core/documents";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { Bindings, startModules } from "@open-workspace/server-core/host";
 import { localIdentity } from "@open-workspace/server-core/identity";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
+import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import { createContext } from "@open-workspace/server-core/module";
-import { createRequests, REQUESTS, type Requests } from "@open-workspace/server-core/requests";
+import { createRequests, REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import { memoryRequests } from "@open-workspace/server-core/requests/memory";
-import { SERVICE_ACCOUNTS, type ServiceAccounts } from "@open-workspace/server-core/service-accounts";
+import { SERVICE_ACCOUNTS } from "@open-workspace/server-core/service-accounts";
+import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
-import { TRUSTED_DOMAINS, type TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
+import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
 import fastify from "fastify";
 import { files, teamDrives } from "./index.ts";
 import { memoryFiles } from "./memory.ts";

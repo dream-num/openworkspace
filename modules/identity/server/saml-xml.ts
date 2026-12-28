@@ -1,4 +1,5 @@
-import { createHash, sign, timingSafeEqual, verify, type KeyObject } from "node:crypto";
+import { createHash, sign, timingSafeEqual, verify } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 
 /*
  * Strict, zero-dependency XML parser, Exclusive/Inclusive XML Canonicalizer (c14n / exc-c14n), and XMLDSig

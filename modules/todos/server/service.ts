@@ -1,14 +1,16 @@
 import { randomUUID, createHash } from "node:crypto";
 import type { Role } from "@open-workspace/core/access";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { MentionCreated, MentionRemoved } from "@open-workspace/core/mention";
 import { administers } from "@open-workspace/core/organization";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import type { ResolvedCard, ResolvedCardReader } from "@open-workspace/core/resource-links";
-import { spaceIdOfTodoList, spaceTodoListId, type TodoListSubject } from "@open-workspace/core/space-todos";
+import { spaceIdOfTodoList, spaceTodoListId } from "@open-workspace/core/space-todos";
+import type { TodoListSubject } from "@open-workspace/core/space-todos";
 import { localOccurrences, parseRecurrence } from "@open-workspace/intl/recurrence";
 import {
   addLocal,
@@ -24,19 +26,16 @@ import {
   parsePlainDate,
   plainDate,
   timeOf,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SharedPlaces } from "@open-workspace/server-core/directory";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
-import {
-  moduleMessages,
-  productLocalization,
-  type LocalizationService,
-} from "@open-workspace/server-core/localization";
+import { moduleMessages, productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { ProjectSchedule, ProjectSchedules } from "@open-workspace/server-core/projects";
@@ -47,33 +46,24 @@ import type {
   SpaceTodoProposal,
   SpaceTodos,
 } from "@open-workspace/server-core/space-todos";
-import { requireAccepted, type DelegateInput, type ReviewInput, type todoAgentWork } from "./agent-work.ts";
-import {
-  LIST,
-  TODO,
-  todoEvents,
-  todoOperations,
-  type ListAccess,
-  type PersonView,
-  type TodoAccess,
-  type TodoListView,
-  type TodoView,
-} from "./definitions.ts";
+import { requireAccepted } from "./agent-work.ts";
+import type { DelegateInput, ReviewInput, todoAgentWork } from "./agent-work.ts";
+import { LIST, TODO, todoEvents, todoOperations } from "./definitions.ts";
+import type { ListAccess, PersonView, TodoAccess, TodoListView, TodoView } from "./definitions.ts";
 import { meetingTodos } from "./meeting-todos.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
-import {
-  primaryList,
-  PRIMARY_TITLE,
-  type TodoCreator,
-  type TodoDue,
-  type TodoListRecord,
-  type TodoPlanned,
-  type TodoRecord,
-  type TodoRepeat,
-  type TodoRepository,
-  type TodoSource,
-  type TodoStore,
+import { primaryList, PRIMARY_TITLE } from "./repository.ts";
+import type {
+  TodoCreator,
+  TodoDue,
+  TodoListRecord,
+  TodoPlanned,
+  TodoRecord,
+  TodoRepeat,
+  TodoRepository,
+  TodoSource,
+  TodoStore,
 } from "./repository.ts";
 
 /*
@@ -1232,7 +1222,7 @@ export function todoService(options: {
         ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
         state: pending ? "pending" : "open",
         ...(due ? { due } : {}),
-        ...(planned ?? {}),
+        ...planned,
         busy: input.busy ?? !project,
         starred: Boolean(input.starred),
         ...(repeat && due ? { repeat: { rule: repeat, start: dueKey(due) } } : {}),
@@ -1484,7 +1474,7 @@ export function todoService(options: {
       ) {
         throw new WorkspaceError("conflict", "Another task already occupies this time.");
       }
-      const next: TodoRecord = { ...current, ...(block ?? {}), version: current.version + 1, updatedAt: stamp };
+      const next: TodoRecord = { ...current, ...block, version: current.version + 1, updatedAt: stamp };
       next.ruleChanges = current.ruleChanges?.filter((change) => change.rule !== "weeklyPlan");
       if (remove && current.ruleChanges?.some((change) => change.rule === "weeklyPlan"))
         next.heldRules = [...new Set([...(current.heldRules ?? []), "weeklyPlan" as const])];

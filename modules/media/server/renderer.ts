@@ -1,14 +1,8 @@
 import type { ErrorCode } from "@open-workspace/core/errors";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ImageSize } from "@open-workspace/media-contracts/image";
-import {
-  PICTURE_ORDER,
-  PICTURE_SOURCE_SIZE,
-  pictureRoutes,
-  type PictureOrder,
-  type PictureRefusal,
-  type PictureServiceRefusal,
-} from "@open-workspace/media-contracts/pictures";
+import { PICTURE_ORDER, PICTURE_SOURCE_SIZE, pictureRoutes } from "@open-workspace/media-contracts/pictures";
+import type { PictureOrder, PictureRefusal, PictureServiceRefusal } from "@open-workspace/media-contracts/pictures";
 
 /*
  * The picture renderer as the workspace asks it (decision 0103): the optional service that draws the covers draws an

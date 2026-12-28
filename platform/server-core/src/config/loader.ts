@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
-import { envName, type ConfigValue } from "@open-workspace/core/configuration";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import { envName } from "@open-workspace/core/configuration";
+import type { ConfigValue } from "@open-workspace/core/configuration";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import { toolVariables } from "./platform.ts";
-import { check, fromText, type ServerConfigDefinition } from "./values.ts";
+import { check, fromText } from "./values.ts";
+import type { ServerConfigDefinition } from "./values.ts";
 
 /*
  * The deployment's values (ENV-01 to ENV-03): read once, at start, by the definitions the platform and the modules

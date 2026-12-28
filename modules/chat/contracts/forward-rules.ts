@@ -1,5 +1,6 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
-import { forwardingRuleSchema, type ForwardingRule, type RuleRecipient } from "@open-workspace/core/recipient";
+import { forwardingRuleSchema } from "@open-workspace/core/recipient";
+import type { ForwardingRule, RuleRecipient } from "@open-workspace/core/recipient";
 import { previewForward } from "./forward.ts";
 
 export const forwardRuleChanged = "chat.forwardrule.changed";

@@ -1,14 +1,9 @@
 import { createHmac } from "node:crypto";
 import type { PlatformResponse } from "@open-workspace/core/chat-platform";
-import {
-  slackText,
-  slackTextLength,
-  slackTextLimit,
-  type ChatWebhook,
-  type TargetFailure,
-  type TargetSent,
-} from "@open-workspace/core/chat-platform-targets";
-import { byStatus, checkAddress, failed, json, parsed, within, type AddressRule } from "./address.ts";
+import { slackText, slackTextLength, slackTextLimit } from "@open-workspace/core/chat-platform-targets";
+import type { ChatWebhook, TargetFailure, TargetSent } from "@open-workspace/core/chat-platform-targets";
+import { byStatus, checkAddress, failed, json, parsed, within } from "./address.ts";
+import type { AddressRule } from "./address.ts";
 
 /*
  * Each platform's incoming webhook, from its documentation as of 2026-11-28 (requirements-chat-bridges.md, section 7).

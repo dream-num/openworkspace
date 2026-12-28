@@ -8,8 +8,8 @@ import {
   ADMIN_REVIEW_DUTY as duty,
   APPLY_ON_APPROVAL,
   adminReviewTarget,
-  type AdminReviewTarget,
 } from "@open-workspace/core/request";
+import type { AdminReviewTarget } from "@open-workspace/core/request";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";

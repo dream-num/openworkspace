@@ -1,6 +1,7 @@
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { Instant, LocalDateTime, PlainDate } from "@open-workspace/core/localization";
-import { parseRecurrence, type EventSeries, type EventTime, type SeriesOverride } from "./recurrence.ts";
+import { parseRecurrence } from "./recurrence.ts";
+import type { EventSeries, EventTime, SeriesOverride } from "./recurrence.ts";
 import {
   addDays,
   epochMilliseconds,
@@ -12,8 +13,8 @@ import {
   parseLocalDateTime,
   parsePlainDate,
   plainDate,
-  type ITimeService,
 } from "./time.ts";
+import type { ITimeService } from "./time.ts";
 
 /*
  * Events as calendars exchange them: RFC 5545's VEVENT, read into the time types and written back (GLB-029 to

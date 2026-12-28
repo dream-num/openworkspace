@@ -1,7 +1,8 @@
 import { after } from "node:test";
 import { formsRepositoryTests } from "@open-workspace/forms-server/testing";
 import { workspaceMigrations } from "../schema/index.ts";
-import { startTestPostgres, type TestPostgres } from "../testing/postgres.ts";
+import { startTestPostgres } from "../testing/postgres.ts";
+import type { TestPostgres } from "../testing/postgres.ts";
 import { openPostgres } from "./database.ts";
 import { postgresFiles } from "./files.ts";
 import { postgresForms } from "./forms.ts";

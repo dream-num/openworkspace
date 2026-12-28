@@ -8,11 +8,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { compose } from "../../apps/api/src/server.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
+import type * as ClientConsumerModule from "../client-consumer.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const project = await mkdtemp(join(tmpdir(), "workspace-client-consumer-"));
 const document = JSON.parse(await readFile(join(root, "packages/client/dist/openapi.json"), "utf8"));
-let exercise: typeof import("../client-consumer.js").exercise;
+let exercise: typeof ClientConsumerModule.exercise;
 
 before(async () => {
   // Installing the tarball also checks its exports and that nothing from the workspace is needed at runtime.

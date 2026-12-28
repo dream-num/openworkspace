@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -10,7 +11,7 @@ import { downloadSnapshot, saved } from "./support/workspace";
  * GEN-015). The model is the stand-in, told what to answer.
  */
 
-async function setUp(page: import("@playwright/test").Page, enableGeneration = true) {
+async function setUp(page: Page, enableGeneration = true) {
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -36,7 +37,7 @@ async function setUp(page: import("@playwright/test").Page, enableGeneration = t
   return { site, model, call, control };
 }
 
-const openPanelForDoc = async (page: import("@playwright/test").Page) => {
+const openPanelForDoc = async (page: Page) => {
   const ready = page.waitForResponse(
     async (response) =>
       response.url().endsWith("/capabilities/copilot.context.resolve") &&

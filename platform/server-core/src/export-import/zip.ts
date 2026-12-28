@@ -38,7 +38,7 @@ export interface ExtractedZipEntry {
 
 const UNIX_MODE_MASK = 0o170000;
 const UNIX_SYMLINK_MODE = 0o120000;
-const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 const WINDOWS_DRIVE_RE = /^[A-Za-z]:/;
 
 /**

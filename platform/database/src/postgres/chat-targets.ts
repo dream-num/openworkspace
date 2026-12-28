@@ -1,13 +1,8 @@
 import type { ChatTargetRepository } from "@open-workspace/identity-server/chat-targets-repository";
-import {
-  createParameters,
-  takenParameters,
-  targetOf,
-  targetStatements,
-  updateParameters,
-  type TargetRow,
-} from "../chat-targets.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import { createParameters, takenParameters, targetOf, targetStatements, updateParameters } from "../chat-targets.ts";
+import type { TargetRow } from "../chat-targets.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresChatTargets(database: PostgresDatabase): ChatTargetRepository {
   const sql = targetStatements((index) => "$" + index);

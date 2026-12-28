@@ -1,11 +1,5 @@
-import {
-  approvalFormFieldsOf,
-  normalizeSpecialCases,
-  approvalFieldTypes,
-  type ApprovalChainNode,
-  type ApprovalDesign,
-  type ApprovalFormField,
-} from "@open-workspace/core/approvals";
+import { approvalFormFieldsOf, normalizeSpecialCases, approvalFieldTypes } from "@open-workspace/core/approvals";
+import type { ApprovalChainNode, ApprovalDesign, ApprovalFormField } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { moduleMessages } from "@open-workspace/server-core/localization";

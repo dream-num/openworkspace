@@ -1,11 +1,9 @@
 import { CONVERSATION, MESSAGE } from "@open-workspace/chat-contracts";
-import { agentFaceSchema, type AgentFace } from "@open-workspace/core/agent-face";
+import { agentFaceSchema } from "@open-workspace/core/agent-face";
+import type { AgentFace } from "@open-workspace/core/agent-face";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeCapabilities,
-  knowledgeGraphCapabilities,
-  type KnowledgeAnswerInput,
-} from "@open-workspace/core/knowledge";
+import { knowledgeCapabilities, knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
+import type { KnowledgeAnswerInput } from "@open-workspace/core/knowledge";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { OrganizationGoals } from "@open-workspace/server-core/chat-posts";
 import type { SharedFileAnswers } from "@open-workspace/server-core/knowledge";

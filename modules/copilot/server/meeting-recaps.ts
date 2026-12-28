@@ -2,22 +2,26 @@ import { createHash, randomUUID } from "node:crypto";
 import { PROACTIVE_RULE } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
 import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
 import type { Calls } from "@open-workspace/server-core/calls";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { personalAgentSession } from "./conversation.ts";
 import type { CopilotRepository } from "./repository.ts";
-import { QUEUE, type Work } from "./work.ts";
+import { QUEUE } from "./work.ts";
+import type { Work } from "./work.ts";
 
 /*
  * Private recaps for absent meeting invitees (MA9; AGH-181, HAT-62).

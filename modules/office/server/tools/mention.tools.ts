@@ -1,24 +1,25 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  officeMentionCapabilities,
-  officeMentionSchema,
-  type OfficeMention,
-  type OfficeMentions,
-} from "@open-workspace/core/office-mention";
+import { officeMentionCapabilities, officeMentionSchema } from "@open-workspace/core/office-mention";
+import type { OfficeMention, OfficeMentions } from "@open-workspace/core/office-mention";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import { commentMentionAnchor, commentMentions } from "../comment-mentions.ts";
 import type { OfficeComments } from "../comments.ts";
-import { listedMentions, mentionsOf, type FoundMention, type MentioningKind } from "../mentions.ts";
+import { listedMentions, mentionsOf } from "../mentions.ts";
+import type { FoundMention, MentioningKind } from "../mentions.ts";
 import { command, forFiles, id, kinds, query, ToolInputError } from "./define.ts";
 import { emptySmartDocument, newDocument, openDocument, previewOf as docPreview } from "./docs.ts";
 import type { ToolKit } from "./kit.ts";
-import { mentionInDocument, mentionInPresentation, mentionInWorkbook, type MentionToPlace } from "./mention-place.ts";
-import { mentionable, type MentionableOptions } from "./mentionable.ts";
+import { mentionInDocument, mentionInPresentation, mentionInWorkbook } from "./mention-place.ts";
+import type { MentionToPlace } from "./mention-place.ts";
+import { mentionable } from "./mentionable.ts";
+import type { MentionableOptions } from "./mentionable.ts";
 import type { UnitKind } from "./session.ts";
-import { openWorkbook, previewOf as sheetPreview, type Workbook } from "./sheets.ts";
+import { openWorkbook, previewOf as sheetPreview } from "./sheets.ts";
+import type { Workbook } from "./sheets.ts";
 import { presentations } from "./slide.tools.ts";
 
 /*

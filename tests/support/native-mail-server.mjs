@@ -422,7 +422,7 @@ function buildRfc5322FromPayload(input) {
     if (!/^[A-Za-z][A-Za-z0-9-]{0,63}$/.test(k)) continue;
     extra.push(
       `${k}: ${String(v)
-        .replace(/[\r\n\u0000]/g, " ")
+        .replace(/[\r\n\0]/g, " ")
         .trim()}`,
     );
   }
@@ -440,7 +440,7 @@ function buildRfc5322FromPayload(input) {
     `From: ${fromHeader}`,
     `To: ${toList.join(", ")}`,
     ...(input.cc?.length ? [`Cc: ${input.cc.join(", ")}`] : []),
-    `Subject: ${String(input.subject ?? "").replace(/[\r\n\u0000]/g, " ")}`,
+    `Subject: ${String(input.subject ?? "").replace(/[\r\n\0]/g, " ")}`,
     `Date: ${dateStr}`,
     `Message-ID: <${bareId(input.messageId || `${randomUUID()}@openworkspace.test`)}>`,
     ...(input.inReplyTo ? [`In-Reply-To: <${bareId(input.inReplyTo)}>`] : []),
@@ -530,7 +530,7 @@ function buildRfc5322FromPayload(input) {
   );
 }
 
-function resolveThreadId(mailboxId, inReplyTo, references, subject) {
+function resolveThreadId(mailboxId, inReplyTo, references, _subject) {
   const refs = new Set([...(inReplyTo ?? []), ...(references ?? [])].map(bareId).filter(Boolean));
   if (refs.size) {
     const match = state.messages.find(

@@ -19,14 +19,12 @@ import {
 import { routes } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import { chatPlatformCapabilities } from "@open-workspace/core/chat-platform-installations";
-import {
-  platformAgentRunTask,
-  platformTaskCapabilities as taskOps,
-  type PlatformTaskView,
-} from "@open-workspace/core/chat-platform-runs";
+import { platformAgentRunTask, platformTaskCapabilities as taskOps } from "@open-workspace/core/chat-platform-runs";
+import type { PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /**
  * Google Chat, with the real Copilot and the model stand-in of tests/support:

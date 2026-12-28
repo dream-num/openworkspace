@@ -62,7 +62,7 @@ export function teamsCard(
         ...(agent?.image ? [{ type: "Image", url: agent.image, altText: agent.name, size: "Small" }] : []),
         ...(headerName ? [run(headerName)] : []),
         run(text),
-        ...links.map((link) => run(link.text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " "), link.url)),
+        ...links.map((link) => run(link.text.replace(/(?:[^\x20-\x7e\u0080-\uffff]|[\u2028\u2029])+/g, " "), link.url)),
       ],
     },
   };

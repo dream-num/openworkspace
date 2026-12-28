@@ -1,7 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { CallSnapshot } from "../platform/core/src/call";
 import { call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
-import { made, watchCapture, type Recorded, type Signaled } from "./support/meet-capture";
+import { made, watchCapture } from "./support/meet-capture";
+import type { Recorded, Signaled } from "./support/meet-capture";
 
 // Chromium's fake devices for the calls below: launch options apply to the whole file, never to one group.
 test.use({

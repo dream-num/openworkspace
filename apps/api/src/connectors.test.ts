@@ -2,14 +2,11 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import type {
   RunEvent,
   RunSourceSelection,
@@ -19,7 +16,8 @@ import type {
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { configureMinutes } from "./minutes.testing.ts";
 import { wav } from "./testing-voice-recording.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Connections for people and agents through the server as it is put together (X8; AGF-021 to AGF-029; decision 0055):

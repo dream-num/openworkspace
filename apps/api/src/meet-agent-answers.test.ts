@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import type { JoinAnswer } from "@open-workspace/core/call";
@@ -11,12 +12,15 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { callVoiceStandIn } from "./call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "./rtc-media.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * MA6: Grounded, cited, audience-safe Q&A during a meeting (docs/requirements-agent-host.md: AGH-150 to AGH-154,
@@ -264,7 +268,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       files: [spec.id],
     });
     const ada = await ws.join("ada", meeting.code);
-    const bob = await ws.join("bob", meeting.code);
+    await ws.join("bob", meeting.code);
     const carol = await ws.join("carol", meeting.code);
     const call = ada.call;
 

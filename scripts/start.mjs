@@ -33,6 +33,7 @@ const MEDIA_PORT_END = 3049;
 const CALL_VOICE_PORT_START = 3070;
 const CALL_VOICE_PORT_END = 3089;
 const COMPANION_READY_TIMEOUT_MS = 15_000;
+// oxlint-disable-next-line no-control-regex -- The terminal emits ESC at the start of ANSI control sequences.
 const ANSI_PATTERN = /\x1b\[[0-9;]*[A-Za-z]/g;
 
 /** Removes ANSI escape codes from terminal output so log lines match reliably. */

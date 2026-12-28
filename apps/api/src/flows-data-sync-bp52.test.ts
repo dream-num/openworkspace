@@ -1,35 +1,42 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer as createHttpServer, type Server as HttpServer } from "node:http";
+import { createServer as createHttpServer } from "node:http";
+import type { Server as HttpServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   createTimeService,
   epochMilliseconds,
   fixedClock,
   flowDslVersion,
-  type DataConnectionView,
-  type DataNodeAdminView,
-  type DataNodeGrantView,
-  type DataSyncStepSummary,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-  type UsableDataNode,
+} from "@open-workspace/automation-server/flows";
+import type {
+  DataConnectionView,
+  DataNodeAdminView,
+  DataNodeGrantView,
+  DataSyncStepSummary,
+  FlowDocument,
+  FlowRunView,
+  FlowView,
+  UsableDataNode,
 } from "@open-workspace/automation-server/flows";
 import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import pg from "pg";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP52 — Data Sync in Flows: Three-Layer Connections, Published Nodes & Safeguards (Issue #1195,

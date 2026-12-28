@@ -7,8 +7,10 @@ import { scheduleProjectId } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import type { ProjectSchedule, ProjectSchedules } from "@open-workspace/server-core/projects";
-import { reminderResource, type AccessLevel } from "./definitions.ts";
-import { inviteesOf, type CalendarRecord, type CalendarRepository, type EventRecord } from "./repository.ts";
+import { reminderResource } from "./definitions.ts";
+import type { AccessLevel } from "./definitions.ts";
+import { inviteesOf } from "./repository.ts";
+import type { CalendarRecord, CalendarRepository, EventRecord } from "./repository.ts";
 import { texts } from "./texts.ts";
 
 /*

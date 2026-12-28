@@ -1,6 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { filePartOperations } from "@open-workspace/core/file-parts";
-import { CatalogError, contentRevision } from "@open-workspace/core/files";
+import { contentRevision } from "@open-workspace/core/files";
 import {
   ANGLE_LIMIT,
   checkedTransform,
@@ -12,20 +12,22 @@ import {
   shrunk,
   turned,
   turnedSize,
-  type ImageFrame,
 } from "@open-workspace/media-contracts/image";
+import type { ImageFrame } from "@open-workspace/media-contracts/image";
 import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { DOCUMENTS, IMAGE_RESULT, PARTS_IN_USE } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { MODELS } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { imageAsks } from "./asks.ts";
 import { changeCapabilities, mediaFeatures, mediaUses } from "./changes.ts";
 import { mediaEvents } from "./events.ts";
-import { imageFiles, stateOf, type ImageFiles, type State } from "./files.ts";
+import { imageFiles, stateOf } from "./files.ts";
+import type { ImageFiles, State } from "./files.ts";
 import { pictureCapabilities, renderImageResult } from "./pictures.ts";
 import { pictureRenderer } from "./renderer.ts";
 import { frameSchema, idInput, shared, stateSchema } from "./schemas.ts";

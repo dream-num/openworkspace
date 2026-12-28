@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { API } from "@open-workspace/core/api";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigLayer, ConfigValue } from "@open-workspace/core/configuration";
-import { DEFAULT_WORKSPACE, type ExecutionContext } from "@open-workspace/core/context";
+import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
@@ -21,18 +23,14 @@ import {
   brandKeys,
   brandLinkText,
   brandLinks,
-  brandRamp,
   brandShapes,
   brandSounds,
   checkBrandColor,
   isBrandKey,
   ratioText,
   signInImages,
-  type BrandField,
-  type BrandImageExtension,
-  type BrandLink,
-  type BrandRamp,
 } from "@open-workspace/server-core/config/brand";
+import type { BrandField, BrandImageExtension, BrandLink, BrandRamp } from "@open-workspace/server-core/config/brand";
 import type { ConfigReader, ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ServerContext } from "@open-workspace/server-core/module";

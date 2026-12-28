@@ -23,8 +23,8 @@ import {
   starterCompany,
   starterTeamScenario,
   starterTeamSize,
-  type StarterPackLocalizedText,
 } from "./starter-packs.ts";
+import type { StarterPackLocalizedText } from "./starter-packs.ts";
 
 const BUILTIN_APPROVAL_SLUGS = new Set(approvalStarterTemplates.map((template) => template.slug));
 const APPROVAL_SLUG_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;

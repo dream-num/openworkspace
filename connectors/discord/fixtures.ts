@@ -1,9 +1,12 @@
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { PlatformDelivery } from "@open-workspace/core/chat-platform";
 import type { OpenOutsideSocket } from "@open-workspace/server-core/kept-connections";
-import { acceptWebSocket, type WebSocketConnection } from "@open-workspace/server-core/websocket";
-import { sealDelivery, type DeliveryScope } from "./receive.ts";
+import { acceptWebSocket } from "@open-workspace/server-core/websocket";
+import type { WebSocketConnection } from "@open-workspace/server-core/websocket";
+import { sealDelivery } from "./receive.ts";
+import type { DeliveryScope } from "./receive.ts";
 
 /*
  * Test data and a stand-in for Discord's Gateway. Its frames are those of docs.discord.com's "Gateway" and "Gateway

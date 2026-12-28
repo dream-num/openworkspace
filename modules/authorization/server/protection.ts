@@ -12,11 +12,13 @@ import {
   PROTECTED_REFUSED,
   protectionCapabilities,
   protectionEvent,
-  type BrowserView,
-  type ContentUse,
-  type ProtectedPlace,
-  type ProtectedRefusal,
-  type ProtectionSetting,
+} from "@open-workspace/core/protection";
+import type {
+  BrowserView,
+  ContentUse,
+  ProtectedPlace,
+  ProtectedRefusal,
+  ProtectionSetting,
 } from "@open-workspace/core/protection";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
@@ -71,7 +73,7 @@ interface Lack {
 }
 
 export function protectionOf(options: ProtectionOptions) {
-  const { repository, service } = options;
+  const { repository } = options;
   const now = options.now ?? Date.now;
   const resolvers = new Map<string, ResourceResolver>();
 

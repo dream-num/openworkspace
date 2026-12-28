@@ -1,12 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { reviewReferenceIds } from "@open-workspace/copilot-contracts";
-import {
-  administrationLeftOut,
-  type Availability,
-  type CapabilityDefinition,
-  type JsonSchema,
-} from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { NotificationText } from "@open-workspace/core/notification";
 import {
@@ -31,39 +28,45 @@ import {
   directSecretaryEditViewSchema,
   promptInjectionFlagStatuses,
   promptInjectionFlagViewSchema,
-  type PendingChangeComputedFacts,
-  type PendingChangeDecisionLabel,
-  type PendingChangePriority,
-  type PendingChangeProvenance,
-  type PendingChangeShownSnapshot,
-  type PendingChangeStatus,
-  type PendingChangeView,
-  type PromptInjectionFlagView,
+} from "@open-workspace/core/pending-changes";
+import type {
+  PendingChangeComputedFacts,
+  PendingChangeDecisionLabel,
+  PendingChangeProvenance,
+  PendingChangeShownSnapshot,
+  PendingChangeStatus,
+  PendingChangeView,
 } from "@open-workspace/core/pending-changes";
 import { formatInputNumber, formatters } from "@open-workspace/intl/format";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
-import { productLocalization, type LocalizationResolver } from "@open-workspace/server-core/localization";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import {
   directSecretaryEditViewFromRecord,
   pendingChangeViewFromRecord,
   promptInjectionFlagViewFromRecord,
-  type PendingChangeRecord,
-  type PendingChangesPort,
-  type PendingChangesRepository,
-  type PendingChangeWorktreePort,
-  type PromptInjectionFlagRecord,
+} from "@open-workspace/server-core/pending-changes";
+import type {
+  PendingChangeRecord,
+  PendingChangesPort,
+  PendingChangesRepository,
+  PendingChangeWorktreePort,
+  PromptInjectionFlagRecord,
 } from "@open-workspace/server-core/pending-changes";
 import { scanPromptInjection } from "@open-workspace/server-core/prompt-injection";
-import { contentDigest, type Requests } from "@open-workspace/server-core/requests";
+import { contentDigest } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
-import { reviewReferences, type ReferenceInput, type ReviewReferenceReader } from "./review-references.ts";
+import { reviewReferences } from "./review-references.ts";
+import type { ReferenceInput, ReviewReferenceReader } from "./review-references.ts";
 import { copilotMessages } from "./run-messages.ts";
 
 /*
@@ -1626,6 +1629,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
             remove: referenceId,
           },
           if: { required: ["remove"] },
+          // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
           then: { maxProperties: 1 },
           else: { required: ["id", "projectId", "documentBinding", "sourceBinding"] },
         },
@@ -1973,9 +1977,11 @@ export function createPendingChangesService(options: PendingChangesServiceOption
           const worktrees = options.worktrees?.();
           if (!worktrees)
             throw new WorkspaceError("not_configured", "Office worktrees are not configured on this server.");
-          const merged = await worktrees.mergeWorktree(context, record.worktreeId, {
-            ...(input.expectedRevision !== undefined ? { expectedRevision: input.expectedRevision } : {}),
-          });
+          const merged = await worktrees.mergeWorktree(
+            context,
+            record.worktreeId,
+            input.expectedRevision !== undefined ? { expectedRevision: input.expectedRevision } : {},
+          );
           if (merged.status === "conflict") {
             const conflicted: PendingChangeRecord = {
               ...record,

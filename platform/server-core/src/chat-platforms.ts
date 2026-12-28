@@ -168,7 +168,7 @@ export function holdChatSocket(
       }
     },
   });
-  function enqueue(next: () => Promise<void>, size: number) {
+  function enqueue(processEvent: () => Promise<void>, size: number) {
     if (closed) return;
     // Bound the backlog while the receiver is committing a delivery. Unacknowledged frames can be retried.
     // Include an allowance for the queued promise even when a frame has an empty payload.
@@ -177,7 +177,7 @@ export function holdChatSocket(
     if (queued > 4 * 1024 * 1024) return end("dropped");
     chain = chain
       .then(async () => {
-        if (!closed) await next();
+        if (!closed) await processEvent();
         queued -= size;
       })
       .catch(() => end("dropped"));

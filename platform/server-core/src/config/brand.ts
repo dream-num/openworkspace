@@ -227,7 +227,7 @@ function brandLink(entry: string): BrandLink {
     );
   if ([...label].length > BRAND_LINK_LABEL)
     throw new WorkspaceError("invalid_input", `A navigation link's label has at most ${BRAND_LINK_LABEL} characters.`);
-  if (/[\u0000-\u001f\u007f]/.test(label))
+  if (/[^\x20-\x7e\u0080-\uffff]/.test(label))
     throw new WorkspaceError("invalid_input", "A navigation link's label is one line of text.");
   if (href.startsWith("#/")) {
     if (/\s/.test(href))

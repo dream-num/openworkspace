@@ -5,10 +5,13 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/p
 import { basename, dirname, extname, join, relative, sep } from "node:path";
 import { promisify } from "node:util";
 import { accountRoutes } from "@open-workspace/core/accounts";
-import { CONTENT_KIND, routes, type Session as ApiSession } from "@open-workspace/core/api";
+import { CONTENT_KIND, routes } from "@open-workspace/core/api";
+import type { Session as ApiSession } from "@open-workspace/core/api";
 import { CAPABILITY_ID } from "@open-workspace/core/capability";
-import { hintFor, type ErrorBody, type ErrorCode } from "@open-workspace/core/errors";
-import { setupCapabilities, setupRoutes, type SetupView } from "@open-workspace/core/setup";
+import { hintFor } from "@open-workspace/core/errors";
+import type { ErrorBody, ErrorCode } from "@open-workspace/core/errors";
+import { setupCapabilities, setupRoutes } from "@open-workspace/core/setup";
+import type { SetupView } from "@open-workspace/core/setup";
 
 function cliVersion(): string {
   for (const rel of ["../package.json", "../../../package.json"]) {

@@ -1,23 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  toWebAnnotationTarget,
-  type PinnedAnchor,
-  type WebAnnotationSpecificResource,
-} from "@open-workspace/core/anchors";
+import { toWebAnnotationTarget } from "@open-workspace/core/anchors";
+import type { PinnedAnchor, WebAnnotationSpecificResource } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isPassageAnchor, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
-import {
-  MAIL_HTML_MIME_PART,
-  MAIL_PLAIN_MIME_PART,
-  type Mailbox,
-  type MailMessage,
-} from "@open-workspace/mail-contracts";
+import { MAIL_HTML_MIME_PART, MAIL_PLAIN_MIME_PART } from "@open-workspace/mail-contracts";
+import type { Mailbox, MailMessage } from "@open-workspace/mail-contracts";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { productPassages } from "@open-workspace/server-core/knowledge-query";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { mailMessageRevision, resolveMailPartAnchor, type MailAnchorReader } from "./anchors.ts";
+import { mailMessageRevision, resolveMailPartAnchor } from "./anchors.ts";
+import type { MailAnchorReader } from "./anchors.ts";
 import { mailKnowledge } from "./knowledge.ts";
 import { memoryMail } from "./memory.ts";
 

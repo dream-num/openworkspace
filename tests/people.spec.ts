@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { PeopleSearchResult } from "../platform/core/src/people";
 import { call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
 import { filterUsers } from "./support/admin";

@@ -1,17 +1,17 @@
-import {
-  allowed,
-  refused,
-  type ConversationPermissions,
-  type ExternalPolicy,
-  type FileSharingPolicy,
-  type HistoryPolicy,
-  type HistoryToggleRole,
-  type NotificationReason,
-  type NotifyLevel,
-  type ThirdPartyAppsPolicy,
+import { allowed, refused } from "@open-workspace/chat-contracts";
+import type {
+  ConversationPermissions,
+  ExternalPolicy,
+  FileSharingPolicy,
+  HistoryPolicy,
+  HistoryToggleRole,
+  NotificationReason,
+  NotifyLevel,
+  ThirdPartyAppsPolicy,
 } from "@open-workspace/chat-contracts";
 import type { Availability } from "@open-workspace/core/capability";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { StoredConversation, StoredMember } from "./repository.ts";
 
 /*

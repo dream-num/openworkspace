@@ -17,9 +17,8 @@ import {
   mentionRemovedEvent,
   mentionRemovedSchema,
   pendingMentionSchema,
-  type MentionRef,
-  type PendingMention,
 } from "./mention.ts";
+import type { MentionRef, PendingMention } from "./mention.ts";
 import { NOTIFICATION_INBOX } from "./notification.ts";
 
 const bob: MentionRef = {

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   ancestorIdsOf,
   DEFAULT_DEPARTMENT_DEPTH_LIMIT,
@@ -9,10 +8,11 @@ import {
   formatDepartmentPath,
   mapScimDepartmentPath,
   normalizeDepartmentName,
-  type Department,
 } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, isStarterTeamMember, type Member } from "@open-workspace/core/organization";
+import { administers, isStarterTeamMember } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -24,7 +24,8 @@ import { syncDynamicGroups, transitiveGroupIdsAffectingLocks } from "./dynamic-g
 import type { MemberNews } from "./index.ts";
 import type { OrganizationRepository } from "./repository.ts";
 import { requireGroupHandover, retireGroupRoles } from "./responsibilities.ts";
-import { consumesSeat, type SeatManagement } from "./seats.ts";
+import { consumesSeat } from "./seats.ts";
+import type { SeatManagement } from "./seats.ts";
 
 /*
  * Organization-side implementation of the `SCIM_DIRECTORY` port (BP31).

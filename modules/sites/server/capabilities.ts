@@ -1,52 +1,41 @@
 import { createHash, randomUUID } from "node:crypto";
-import { roles, type Role, type Subject } from "@open-workspace/core/access";
+import { roles } from "@open-workspace/core/access";
+import type { Role, Subject } from "@open-workspace/core/access";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ConfirmedAct } from "@open-workspace/core/request";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import {
-  confirmedActOf,
-  holdToConfirmed,
-  type Capability,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { confirmedActOf, holdToConfirmed } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { policyRefusal } from "@open-workspace/server-core/refusals";
-import {
-  defaultTheme,
-  isPage,
-  proposalKinds,
-  SITE_KIND,
-  sitesAddresses,
-  type BindingState,
-  type DataBinding,
-  type ProposalKind,
-  type SiteAnalyticsReport,
-  type SiteAnnouncementBanner,
-  type SiteFile,
-  type SiteFileInput,
-  type SiteProject,
-  type SiteProposal,
-  type SitePublicationReview,
+import { defaultTheme, isPage, proposalKinds, SITE_KIND, sitesAddresses } from "@open-workspace/sites-contracts";
+import type {
+  BindingState,
+  DataBinding,
+  ProposalKind,
+  SiteAnalyticsReport,
+  SiteAnnouncementBanner,
+  SiteFile,
+  SiteFileInput,
+  SiteProject,
+  SiteProposal,
+  SitePublicationReview,
 } from "@open-workspace/sites-contracts";
-import { siteRef, type SiteAccessService } from "./access.ts";
+import { siteRef } from "./access.ts";
+import type { SiteAccessService } from "./access.ts";
 import { bindingStateSchema, newBindingInput } from "./binding.capabilities.ts";
-import { checkedBindingTarget, type BindingInput, type Bindings } from "./bindings.ts";
-import {
-  checkedNavigation,
-  personOf,
-  releaseOf,
-  versionSummary,
-  viaOf,
-  type DraftChange,
-  type Drafts,
-  type Limits,
-} from "./drafts.ts";
+import { checkedBindingTarget } from "./bindings.ts";
+import type { BindingInput, Bindings } from "./bindings.ts";
+import { checkedNavigation, personOf, releaseOf, versionSummary, viaOf } from "./drafts.ts";
+import type { DraftChange, Drafts, Limits } from "./drafts.ts";
 import { declaredCells, pageParts, searchPageParts, selectedPart } from "./page-parts.ts";
-import type { SitesRepository, StoredProject, StoredProposal, StoredVersion } from "./repository.ts";
-import { templateFiles, templateIds, type TemplateId } from "./templates.ts";
+import type { SitesRepository, StoredProposal, StoredVersion } from "./repository.ts";
+import { templateFiles, templateIds } from "./templates.ts";
+import type { TemplateId } from "./templates.ts";
 
 /*
  * What people and programs do with Sites (docs/design/sites.md, section 2), each described once and served by every

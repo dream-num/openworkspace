@@ -3,9 +3,8 @@ import {
   encodeCompactStanceKey,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
+import type { PlatformStanceAction, PlatformStanceProposalPrompt } from "@open-workspace/core/chat-platform";
 
 /*
  * BP90 — Discord ActionRow (`type: 1`) + Button (`type: 2`) 4-stance builder & interaction parser (Z.17 E.15).

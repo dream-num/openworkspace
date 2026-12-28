@@ -6,16 +6,21 @@ import {
   connectionEvents,
   connectionOperations,
   connectionSteps,
-  type ApprovalView,
-  type ConnectionOperation,
-  type ConnectionProof,
-  type ConnectionView,
-  type UsableConnection,
+} from "@open-workspace/automation-contracts/connections";
+import type {
+  ApprovalView,
+  ConnectionOperation,
+  ConnectionProof,
+  ConnectionView,
+  UsableConnection,
 } from "@open-workspace/automation-contracts/connections";
 import type { UsableOperation } from "@open-workspace/automation-contracts/connectors";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import { captureInboundTraceHeaders, createChildTraceparent } from "@open-workspace/core/trace-propagation";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
@@ -24,18 +29,19 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { checkAddress, newSecret, verify, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
-import {
-  recordCrossSystemSpan,
-  resolveOutboundTrace,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import { checkAddress, newSecret, verify } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { recordCrossSystemSpan, resolveOutboundTrace } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { Ajv } from "ajv";
-import { A2A_HEADER, errorOf, getTask, hasEnded, NotA2a, readAnswer, sendMessage, type AgentAnswer } from "./a2a.ts";
+import { A2A_HEADER, errorOf, getTask, hasEnded, NotA2a, readAnswer, sendMessage } from "./a2a.ts";
+import type { AgentAnswer } from "./a2a.ts";
 import { dataKinds, notAllowed } from "./kinds.ts";
 import type { OutsideHealthService, ProbeConnectionResult } from "./outside-health.ts";
-import { answerBody, createOutside, refusalOf, type OutsideTransport, type ProofSecrets } from "./outside.ts";
+import { answerBody, createOutside, refusalOf } from "./outside.ts";
+import type { OutsideTransport, ProofSecrets } from "./outside.ts";
 import type { Approval, AutomationRepository, CallbackWait, Connection, DocumentRun } from "./repository.ts";
 import type { EngineStep, EngineStepInput, EngineStepResult, EngineWait } from "./runner.ts";
 import { texts } from "./texts.ts";

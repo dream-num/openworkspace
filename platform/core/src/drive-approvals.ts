@@ -1,3 +1,4 @@
+import type { ApprovalClassification } from "./approvals.ts";
 import type { EventDefinition } from "./event.ts";
 import { FILE_RESOURCE_TYPE } from "./files.ts";
 
@@ -97,7 +98,7 @@ export interface FileApprovalStepView {
 
 /** One file approval request with its steps and bound version metadata. */
 export interface FileApprovalView {
-  classification?: import("./approvals.ts").ApprovalClassification;
+  classification?: ApprovalClassification;
   requesterDepartmentId?: string;
   id: string;
   workspace: string;

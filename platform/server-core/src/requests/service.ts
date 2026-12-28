@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type Resolution } from "@open-workspace/core/errors";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { Resolution } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import {
   actCanonical,
@@ -17,29 +19,31 @@ import {
   REQUEST_LIFE_DAYS,
   requestPage,
   shownOf,
-  type Act,
-  type ConfirmedAct,
-  type PlannedAct,
-  type RequestApprovalVote,
-  type RequestDecider,
-  type RequestKind,
-  type RequestRef,
-  type RequestRoute,
-  type RequestState,
-  type WorkspaceRequest,
+} from "@open-workspace/core/request";
+import type {
+  Act,
+  ConfirmedAct,
+  PlannedAct,
+  RequestApprovalVote,
+  RequestDecider,
+  RequestKind,
+  RequestRef,
+  RequestRoute,
+  RequestState,
+  WorkspaceRequest,
 } from "@open-workspace/core/request";
 import type { ResourceUse } from "@open-workspace/core/resource";
-import { ownConversation, type GrantContext } from "../agent-grants.ts";
+import { ownConversation } from "../agent-grants.ts";
+import type { GrantContext } from "../agent-grants.ts";
 import type { AgentDecision } from "../agents.ts";
 import type { Events } from "../events/bus.ts";
 import { token } from "../module.ts";
-import {
-  organizationTaskReviewReason,
-  type FlowTaskReviewers,
-  type OrganizationTaskReview,
-} from "../service-accounts.ts";
-import { waitingForRequest, type Tasks } from "../tasks/queue.ts";
-import { decidersNow, type RequestRecord, type RequestRepository } from "./repository.ts";
+import { organizationTaskReviewReason } from "../service-accounts.ts";
+import type { FlowTaskReviewers, OrganizationTaskReview } from "../service-accounts.ts";
+import { waitingForRequest } from "../tasks/queue.ts";
+import type { Tasks } from "../tasks/queue.ts";
+import { decidersNow } from "./repository.ts";
+import type { RequestRecord, RequestRepository } from "./repository.ts";
 
 /*
  * The one request service (AP3; AGP-030 to AGP-034; decision 0069, items 4 to 6). Whatever must be asked of someone

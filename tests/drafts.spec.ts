@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, make, PAGE, prepareAccounts, remove, visit } from "./support/accounts";
-import { securityKey, useSecurityKey } from "./support/authenticator";
+import { securityKey, attachSecurityKey } from "./support/authenticator";
 import { madeSheet, saved, startEmpty, tool } from "./support/workspace";
 
 /*
@@ -218,7 +219,7 @@ test("EAT-09: a conflict between two tabs of the Finance sheet, in an approved b
   const made: string[] = [];
   try {
     // Ada's browser has her security key, for the one WebAuthn check that ties her to the browser's key.
-    await useSecurityKey(ada.context(), securityKey());
+    await attachSecurityKey(ada.context(), securityKey());
     const drive = await call<{ id: string }>(hedy, "drive.drive.create", { name: `Finance ${Date.now()}` });
     made.push(drive.id);
     const members = await call<{ userId: string; name: string }[]>(hedy, "organization.member.list");

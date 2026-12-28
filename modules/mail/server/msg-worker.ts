@@ -1,7 +1,8 @@
 import { parentPort, workerData } from "node:worker_threads";
 import type { FieldsData, default as MsgReaderClass } from "@kenjiuno/msgreader";
 import type { CFolder } from "@kenjiuno/msgreader/lib/Reader.js";
-import { bodyOfCompressedRtf, decoderOf, RtfError, type RtfBody } from "./rtf.ts";
+import { bodyOfCompressedRtf, decoderOf, RtfError } from "./rtf.ts";
+import type { RtfBody } from "./rtf.ts";
 import { textOfHtml } from "./text.ts";
 
 /*
@@ -128,7 +129,7 @@ export async function readMsgBytes(bytes: Uint8Array): Promise<MsgAnswer> {
       const found = reader.getAttachment(entry);
       const inner = entry.innerMsgContent === true;
       const name = inner
-        ? `${(entry.innerMsgContentFields?.subject || entry.name || "message").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").slice(0, 100)}.msg`
+        ? `${(entry.innerMsgContentFields?.subject || entry.name || "message").replace(/(?:[^\x20-\uffff]|[\\/:*?"<>|])+/g, "_").slice(0, 100)}.msg`
         : entry.fileName || entry.name || "attachment";
       const type = inner
         ? "application/vnd.ms-outlook"

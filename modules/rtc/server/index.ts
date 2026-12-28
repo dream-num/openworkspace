@@ -1,5 +1,6 @@
 import { CALL_DEFAULTS, CALL_RESOURCE, defaultCallPolicy, hosts, LOBBY_RESOURCE } from "@open-workspace/core/call";
-import { CALL_AGENT_DEFAULTS, type CallLiveMessage } from "@open-workspace/core/call-agent";
+import { CALL_AGENT_DEFAULTS } from "@open-workspace/core/call-agent";
+import type { CallLiveMessage } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -7,37 +8,37 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { AGENT_DELEGATIONS } from "@open-workspace/server-core/agent-delegations";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Placement } from "@open-workspace/server-core/authorization";
 import { BUS } from "@open-workspace/server-core/bus";
 import { CALL_AGENTS, CALL_VOICE_SESSIONS } from "@open-workspace/server-core/call-agents";
 import { CALL_EXITS } from "@open-workspace/server-core/call-exits";
-import {
-  JOIN_GRANT_USES,
-  MEETING_CAPTURE,
-  RTC_PERMISSIONS,
-  type CallAuthority,
-} from "@open-workspace/server-core/call-permissions";
+import { JOIN_GRANT_USES, MEETING_CAPTURE, RTC_PERMISSIONS } from "@open-workspace/server-core/call-permissions";
+import type { CallAuthority } from "@open-workspace/server-core/call-permissions";
 import { CALL_PRESENTATIONS } from "@open-workspace/server-core/call-presentations";
-import { CALL_ATTENDANCE, CALLS, type Calls, type StartCall } from "@open-workspace/server-core/calls";
+import { CALL_ATTENDANCE, CALLS } from "@open-workspace/server-core/calls";
+import type { Calls, StartCall } from "@open-workspace/server-core/calls";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { KEPT_CONNECTIONS } from "@open-workspace/server-core/kept-connections";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { TIME } from "@open-workspace/server-core/time";
 import { createCallAgents } from "./agent.ts";
 import { createAttendance } from "./attendance.ts";
 import { callAudience } from "./audience.ts";
-import { createCallService, participantView } from "./call-service.ts";
+import { createCallService } from "./call-service.ts";
 import { rtcCapabilities } from "./capabilities.ts";
 import { createCaptions } from "./captions.ts";
 import { rtcEvents } from "./events.ts";
 import { createHearing } from "./hearing.ts";
 import { RTC_MEDIA_NODES } from "./media-cluster.ts";
-import { createCallMedia, type CallMedia } from "./media.ts";
+import { createCallMedia } from "./media.ts";
+import type { CallMedia } from "./media.ts";
 import { createRtcPermissions } from "./permissions.ts";
 import { phoneCapabilities } from "./phone-capabilities.ts";
 import { nativePhone } from "./phone-engine.ts";
@@ -51,7 +52,8 @@ import { serveSignaling } from "./signaling.ts";
 import { rtcStatus, statusCapabilities } from "./status.ts";
 import { iceServersFor } from "./turn.ts";
 import { createVoiceSessions } from "./voice-session.ts";
-import { createCallVoice, type CallVoice } from "./voice.ts";
+import { createCallVoice } from "./voice.ts";
+import type { CallVoice } from "./voice.ts";
 
 /** How often the calls that have media are reconciled with their rows, in milliseconds: the lease of section 9.1. */
 const MEDIA_SWEEP_MS = 5000;

@@ -1,10 +1,12 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { openBlobStores } from "../../connectors/storage/index.ts";
 import { removeTestDirectory } from "../../platform/database/src/testing/directory.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";

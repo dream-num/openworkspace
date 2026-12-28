@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { colors, expectContrast } from "./support/contrast";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { resetPreferences, setLanguage } from "./support/localization";

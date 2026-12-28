@@ -1,5 +1,6 @@
 import type { JsonSchema } from "./capability.ts";
-import { taskStates, type TaskState } from "./task.ts";
+import { taskStates } from "./task.ts";
+import type { TaskState } from "./task.ts";
 
 /** Headers as received by the HTTP server. Names are case-insensitive and repeated values may be arrays. */
 export interface PlatformDelivery {

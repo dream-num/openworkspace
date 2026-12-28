@@ -1,5 +1,6 @@
 import type { Mention } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page, type Request, type WebSocket } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page, Request, WebSocket } from "@playwright/test";
 import { LIVE_ROUTE, readLiveClientMessage } from "../platform/core/src/live.ts";
 import { createTimeService, instant } from "../platform/intl/src/time.ts";
 import {
@@ -1406,7 +1407,8 @@ test("CAT-13 and CAT-14: unread replies of two threads stay apart, and the launc
   await expect(remaining).toHaveCount(0);
 });
 
-test("CHAT-031: the drawer and Home mark a direct conversation or one Home thread read in place", async ({}, info) => {
+test("CHAT-031: the drawer and Home mark a direct conversation or one Home thread read in place", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const { id: conversation } = await call<Conversation>(ada, "chat.conversation.create", {
     kind: "direct",
@@ -1484,7 +1486,8 @@ test("CHAT-031: the drawer and Home mark a direct conversation or one Home threa
   await expect(grace).toHaveURL(/#\/chat$/);
 });
 
-test("CHAT-155: private direct controls hide, block, unblock and delete only my history", async ({}, info) => {
+test("CHAT-155: private direct controls hide, block, unblock and delete only my history", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const { id: conversation } = await call<Conversation>(ada, "chat.conversation.create", {
     kind: "direct",
@@ -2492,7 +2495,8 @@ test("Chat schedules a space meeting only with the members the organizer chooses
   await expect(composer).toHaveValue("Keep this draft in Chat");
 });
 
-test("RTC-014: Chat call options stage a real Meet link and render an illustrated invitation", async ({}, info) => {
+test("RTC-014: Chat call options stage a real Meet link and render an illustrated invitation", async () => {
+  const info = test.info();
   const [, ada, grace] = accounts;
   const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "direct", people: [ids.grace] });
   await openConversation(ada, room.id);
@@ -2605,7 +2609,8 @@ test("CAT-43: joining a Meet invitation opens a new tab and keeps the group conv
   }
 });
 
-test("RTC-008, RTC-014: a silent huddle is joinable from Chat navigation, header and card", async ({}, info) => {
+test("RTC-008, RTC-014: a silent huddle is joinable from Chat navigation, header and card", async () => {
+  const info = test.info();
   test.setTimeout(120_000);
   const [, ada, grace] = accounts;
   const restore = await offerCapabilities(ada, "copilot.run.start");
@@ -2712,7 +2717,8 @@ test("RTC-014: a call started from a direct message shows one card to both, and 
   await grace.setViewportSize({ width: 1440, height: 900 });
 });
 
-test("RTC-014, RTC-063, RTC-064: Chat keeps one call across picture-in-picture, the conversation, the dock and Meet", async ({}, info) => {
+test("RTC-014, RTC-063, RTC-064: Chat keeps one call across picture-in-picture, the conversation, the dock and Meet", async () => {
+  const info = test.info();
   test.setTimeout(120_000);
   const [, ada, grace] = accounts;
   const restore = await offerCapabilities(ada, "copilot.run.start");

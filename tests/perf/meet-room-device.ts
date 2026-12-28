@@ -1,10 +1,12 @@
 import type { SignalingMethod, SignalingPayloads } from "@open-workspace/core/call-signaling";
-import { Device, type types } from "mediasoup-client";
+import { Device } from "mediasoup-client";
+import type { types } from "mediasoup-client";
 import { cameraProfile, priorityProfile } from "../../modules/meet/client/call/camera-layers.ts";
 import { watchCameraUplink } from "../../modules/meet/client/call/camera-uplink.ts";
 import { videoConstraints } from "../../modules/meet/client/call/devices.ts";
 import { bufferScreen, galleryPlayback } from "../../modules/meet/client/call/gallery.ts";
-import { candidatesFor, selectedOffer, type RouteProfile } from "./meet-network-path.ts";
+import { candidatesFor, selectedOffer } from "./meet-network-path.ts";
+import type { RouteProfile } from "./meet-network-path.ts";
 import { hasVideoCounters } from "./meet-video-sample.ts";
 
 declare function signal<M extends SignalingMethod>(
@@ -69,8 +71,8 @@ async function connect(
   const transport = direction === "send" ? device.createSendTransport(options) : device.createRecvTransport(options);
   issuedCandidates.set(transport, options.iceCandidates);
   owned.push(transport);
-  transport.on("connect", ({ dtlsParameters }, done, failed) => {
-    signal(person, "transport.connect", { transport: transport.id, dtlsParameters }).then(done, failed);
+  transport.on("connect", ({ dtlsParameters }, connected, failed) => {
+    signal(person, "transport.connect", { transport: transport.id, dtlsParameters }).then(connected).catch(failed);
   });
   return { transport, port: options.iceCandidates[0].port };
 }
@@ -147,12 +149,14 @@ export async function publish(
   }
   const { transport, port } = await connect(person, capabilities, "send", route);
   if (hd) sendTransports.set(person, transport);
-  transport.on("produce", ({ kind, rtpParameters, appData }, done, failed) => {
+  transport.on("produce", ({ kind, rtpParameters, appData }, connected, failed) => {
     signal(person, "producer.create", {
       transport: transport.id,
       source: kind === "audio" ? "microphone" : screen || appData.screen ? "screen" : "camera",
       rtpParameters,
-    }).then(({ producer }) => done({ id: producer }), failed);
+    })
+      .then(({ producer }) => connected({ id: producer }))
+      .catch(failed);
   });
   const producer = await transport.produce({
     track: stream.getAudioTracks()[0],

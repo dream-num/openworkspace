@@ -1,10 +1,5 @@
-import {
-  actionsOf,
-  callAllows,
-  JOIN_GRANT_AUDIENCE,
-  type CallAction,
-  type JoinGrantClaims,
-} from "@open-workspace/core/call";
+import { actionsOf, callAllows, JOIN_GRANT_AUDIENCE } from "@open-workspace/core/call";
+import type { CallAction, JoinGrantClaims } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CallAuthority, CallMembership, RtcPermissions } from "@open-workspace/server-core/call-permissions";

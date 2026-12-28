@@ -19,7 +19,7 @@ export function encodeWord(value: string): string {
 
 /** Formats a mailbox address with an optional RFC 5322 display name for From/Reply-To headers. */
 export function formatAddress(address: string, name?: string): string {
-  const cleanName = name?.replace(/[\r\n\u0000]/g, " ").trim();
+  const cleanName = name?.replace(/[\r\n\0]/g, " ").trim();
   if (!cleanName) return address;
   // eslint-disable-next-line no-control-regex
   if (!/^[\x20-\x7e]*$/.test(cleanName)) return `${encodeWord(cleanName)} <${address}>`;
@@ -75,7 +75,7 @@ export function writeMessage(
       if (!/^[A-Za-z][A-Za-z0-9-]{0,63}$/.test(name)) continue;
       if (RESERVED_MIME_HEADERS.has(name.toLowerCase())) continue;
       const cleanValue = String(value)
-        .replace(/[\r\n\u0000]/g, " ")
+        .replace(/[\r\n\0]/g, " ")
         .trim();
       if (!cleanValue) continue;
       extraHeaders.push(`${name}: ${encodeWord(cleanValue)}`);

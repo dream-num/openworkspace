@@ -1,21 +1,22 @@
 import { randomUUID } from "node:crypto";
-import { anchorQuoteOf, isPinnedAnchor, type PinnedAnchor } from "@open-workspace/core/anchors";
+import { anchorQuoteOf, isPinnedAnchor } from "@open-workspace/core/anchors";
+import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { normalizeAnchorQuote, type PassageAnchor, type PassageAnchorQuote } from "@open-workspace/core/knowledge";
-import {
-  classifyRecommendationAdoption,
-  DECISION_EVENTS,
-  type DecisionScope,
-  type EvidenceAssertion,
-  type EvidenceExplanation,
-  type EvidenceItem,
-  type EvidenceKind,
-  type EvidenceProvenance,
-  type GradedOutcomeState,
-  type OutcomeStepState,
-  type ProvenanceActivity,
-  type StanceKind,
+import { normalizeAnchorQuote } from "@open-workspace/core/knowledge";
+import type { PassageAnchor, PassageAnchorQuote } from "@open-workspace/core/knowledge";
+import { classifyRecommendationAdoption, DECISION_EVENTS } from "@open-workspace/core/project-records";
+import type {
+  DecisionScope,
+  EvidenceAssertion,
+  EvidenceExplanation,
+  EvidenceItem,
+  EvidenceKind,
+  EvidenceProvenance,
+  GradedOutcomeState,
+  OutcomeStepState,
+  ProvenanceActivity,
+  StanceKind,
 } from "@open-workspace/core/project-records";
 import type { ExternalRecordReference, ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "@open-workspace/server-core/authorization";
@@ -28,11 +29,11 @@ import type {
   DecisionRightsPort,
   SetDecisionStanceInput,
 } from "@open-workspace/server-core/projects";
-import {
-  materializeEvidenceItem,
-  type DecisionEvidenceRepository,
-  type StoredDecisionEvidence,
-  type StoredRecommendationLabel,
+import { materializeEvidenceItem } from "./evidence-repository.ts";
+import type {
+  DecisionEvidenceRepository,
+  StoredDecisionEvidence,
+  StoredRecommendationLabel,
 } from "./evidence-repository.ts";
 import type { ProjectRecordsRepository, StoredDecision, StoredDecisionOptionVersion } from "./repository.ts";
 
@@ -1507,8 +1508,8 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       summary: input.summary !== undefined ? input.summary.trim() : existing.summary,
       basis: nextBasis?.length ? nextBasis : undefined,
       metadata: {
-        ...(existing.metadata ?? {}),
-        ...(input.metadata ?? {}),
+        ...existing.metadata,
+        ...input.metadata,
         priorEvidenceId: existing.id,
       },
     };
@@ -1618,7 +1619,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         assertion: nextAssertion,
       },
       metadata: {
-        ...(existing.metadata ?? {}),
+        ...existing.metadata,
         priorEvidenceId: existing.id,
         ...(note ? { reviewNote: note } : {}),
       },
@@ -1735,7 +1736,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         generatedAtTime: recordedAtIso,
       },
       metadata: {
-        ...(existing.metadata ?? {}),
+        ...existing.metadata,
         withdrawn: true,
         withdrawnBy: context.actor.id,
         withdrawnAt: recordedAtIso,
@@ -2193,7 +2194,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       decisionId: string,
       filter?: DecisionEvidenceListFilter,
     ): Promise<EvidenceItem[]> {
-      const detailed = await listEvidenceDetailed(context, { ...(filter ?? {}), decisionId });
+      const detailed = await listEvidenceDetailed(context, { ...filter, decisionId });
       return detailed.items;
     },
 
@@ -2328,7 +2329,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
               generatedAtTime: recordedAtIso,
             },
             metadata: {
-              ...(priorActive.metadata ?? {}),
+              ...priorActive.metadata,
               withdrawn: true,
               replacedByStanceId: nextId,
               priorEvidenceId: priorActive.id,
@@ -2419,7 +2420,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         provenance: input.provenance,
         summary: input.summary,
         metadata: {
-          ...(input.metadata ?? {}),
+          ...input.metadata,
           ...(input.externalRecord ? { externalRecord: input.externalRecord } : {}),
         },
       });

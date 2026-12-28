@@ -2,16 +2,14 @@ import { promisify } from "node:util";
 import { gzip } from "node:zlib";
 import { MAX_AVAILABILITY_IDS, routes } from "@open-workspace/core/api";
 import { CAPABILITY_ID } from "@open-workspace/core/capability";
-import {
-  errorForChannel,
-  isWorkspaceError,
-  WorkspaceError,
-  type ErrorBody,
-  type ErrorCode,
-} from "@open-workspace/core/errors";
-import { agentRequest, agentTools, type createResultStore } from "@open-workspace/server-core/agent-access";
-import { contextFor, Picture, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { WHOLE_FILE, type ServerContext } from "@open-workspace/server-core/module";
+import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody, ErrorCode } from "@open-workspace/core/errors";
+import { agentRequest, agentTools } from "@open-workspace/server-core/agent-access";
+import type { createResultStore } from "@open-workspace/server-core/agent-access";
+import { contextFor, Picture } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { WHOLE_FILE } from "@open-workspace/server-core/module";
+import type { ServerContext } from "@open-workspace/server-core/module";
 import { withInboundOtelGenAi } from "@open-workspace/server-core/outside-health-telemetry";
 import type { AuthenticateTaskBearer } from "@open-workspace/server-core/task-credentials";
 import { withInboundTrace } from "@open-workspace/server-core/trace-propagation";

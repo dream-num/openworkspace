@@ -8,6 +8,7 @@ import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
+import type { TLSSocket } from "node:tls";
 import { workspaceAccess, workspaceLink } from "@open-workspace/server-core/address";
 import { readConfig } from "@open-workspace/server-core/config";
 import { initializeLanHttps, renewLanHttps } from "@open-workspace/server-core/tls/lan";
@@ -107,7 +108,7 @@ test(
         const request = get(
           { host: ip, port: binding.port, path: "/", agent: false, ca, signal: AbortSignal.timeout(3000) },
           (response) => {
-            const tls = response.socket as import("node:tls").TLSSocket;
+            const tls = response.socket as TLSSocket;
             const identity = tls.getPeerCertificate().fingerprint256;
             response
               .resume()

@@ -2,13 +2,15 @@ import { fork } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { writeFile } from "node:fs/promises";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { turnOnWithDefaults } from "../../support/features.ts";
 import { freshServer, makeAdministrator, WITH_AI } from "../../support/first-run.ts";
 import { createHomeserver } from "../../support/matrix-homeserver.mjs";
 
 const test = base.extend<{ site: Awaited<ReturnType<typeof freshServer>> }>({
-  site: async ({}, use) => {
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument for fixtures with no dependencies.
+  site: async ({}, provide) => {
     const key = randomUUID();
     const matrix = createHomeserver({ jwtKey: key, jwtIssuer: "open-workspace", jwtAudience: "open-workspace-chat" });
     const port = await matrix.listen(0);
@@ -18,7 +20,7 @@ const test = base.extend<{ site: Awaited<ReturnType<typeof freshServer>> }>({
         WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
       });
       try {
-        await use(site);
+        await provide(site);
       } finally {
         await site.stop();
       }

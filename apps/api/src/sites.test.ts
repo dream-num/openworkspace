@@ -3,12 +3,15 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { embedHtmlAiDisclosure } from "@open-workspace/core/ai-disclosure";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { defaultAgentPolicy, type AgentPolicy } from "@open-workspace/server-core/agents";
+import { defaultAgentPolicy } from "@open-workspace/server-core/agents";
+import type { AgentPolicy } from "@open-workspace/server-core/agents";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import type { Token } from "@open-workspace/server-core/module";
-import { SITES_REPOSITORY, type SitesRepository } from "@open-workspace/sites-server/repository";
+import { SITES_REPOSITORY } from "@open-workspace/sites-server/repository";
+import type { SitesRepository } from "@open-workspace/sites-server/repository";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Sites without binding (S1; docs/design/sites.md): a Site is made, its draft changes from a version over HTTP and MCP,

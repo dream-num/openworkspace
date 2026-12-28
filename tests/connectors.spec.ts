@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { CLIENT_ID, CLIENT_SECRET, startMcpService } from "./support/mcp-service.mjs";
 import { startOutsideService } from "./support/outside-service";
 import { SERVER, startEmpty } from "./support/workspace";
@@ -442,7 +443,6 @@ test.describe("Connections for people and agents", () => {
 
   test("AGT-17, AGT-20, AGT-21: an administrator adds and allows a server; a person connects with their own account; a new tool waits in Admin; people may add their own", async ({
     page,
-    request,
   }) => {
     const service = await startMcpService();
     try {

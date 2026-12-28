@@ -1,5 +1,6 @@
 import { CONVERSATION } from "@open-workspace/chat-contracts";
-import { AUDIENCE_DEFAULTS, type Audience } from "@open-workspace/core/audience";
+import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
+import type { Audience } from "@open-workspace/core/audience";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { StoredConversation } from "./repository.ts";

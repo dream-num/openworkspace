@@ -7,7 +7,8 @@ import { startRunner } from "@open-workspace/automation-server/runner";
 import { defaultSpaceSettings } from "@open-workspace/chat-contracts";
 import type { StoredConversation } from "@open-workspace/chat-server/repository";
 import { contactBook } from "@open-workspace/contacts-server/repository";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { WorkspaceFile } from "@open-workspace/core/files";
@@ -18,7 +19,8 @@ import type { TaskRecord } from "@open-workspace/server-core/tasks/repository";
 import pg from "pg";
 import { workspaceMigrations } from "../schema/index.ts";
 import type { Migration } from "../schema/migration.ts";
-import { startTestPostgres, type TestPostgres } from "../testing/postgres.ts";
+import { startTestPostgres } from "../testing/postgres.ts";
+import type { TestPostgres } from "../testing/postgres.ts";
 import { postgresAccess } from "./access.ts";
 import { postgresAccounts } from "./accounts.ts";
 import { postgresAutomation } from "./automation.ts";
@@ -26,15 +28,8 @@ import { postgresChat } from "./chat.ts";
 import { postgresCluster } from "./cluster.ts";
 import { postgresConfig } from "./config.ts";
 import { postgresContacts } from "./contacts.ts";
-import {
-  compareReleases,
-  openPostgres,
-  repositoryOf,
-  withTransactionReads,
-  type PostgresDatabase,
-  type PostgresOptions,
-  type Queryable,
-} from "./database.ts";
+import { compareReleases, openPostgres, repositoryOf, withTransactionReads } from "./database.ts";
+import type { PostgresDatabase, PostgresOptions, Queryable } from "./database.ts";
 import { postgresFiles } from "./files.ts";
 import { postgresKnowledge } from "./knowledge.ts";
 import { postgresModels } from "./models.ts";
@@ -1263,7 +1258,7 @@ test(
     opened.push(other);
     const delivered: string[] = [];
     const workspace = "default";
-    const context: import("@open-workspace/core/context").ExecutionContext = {
+    const context: ExecutionContext = {
       workspace,
       actor: { id: "ada", kind: "person", name: "Ada" },
       requestId: "ordered",

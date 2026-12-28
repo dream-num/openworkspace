@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { api as accountsApi, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { offerCapabilities, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
@@ -31,9 +32,11 @@ const checkIf = (name: string, when: string, yes: object[], labels = ["Over 1,00
     do: [
       {
         [`${name}Condition`]: {
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
           switch: [{ [`${name}Yes`]: { when, then: `${name}Yes` } }, { [`${name}No`]: { then: `${name}No` } }],
         },
       },
+      // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
       { [`${name}Yes`]: { do: yes, then: "exit", metadata: { label: labels[0] } } },
       { [`${name}No`]: { do: [], metadata: { label: labels[1] } } },
     ],

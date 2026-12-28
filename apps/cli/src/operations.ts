@@ -3,7 +3,8 @@ import { join, resolve } from "node:path";
 import { s3Client, s3BlobStores, objectAreas as managedAreas, openBlobStores } from "@open-workspace/connector-storage";
 import type { DatabaseKind } from "@open-workspace/database/open";
 import { backUp, restore } from "@open-workspace/database/operations";
-import { readConfig, type Config } from "@open-workspace/server-core/config";
+import { readConfig } from "@open-workspace/server-core/config";
+import type { Config } from "@open-workspace/server-core/config";
 import { secretKey } from "@open-workspace/server-core/config/secrets";
 import { verifySet } from "@open-workspace/server-core/operations/backup";
 import {
@@ -12,7 +13,8 @@ import {
   journalTarget,
   readJournalExport,
 } from "@open-workspace/server-core/operations/journal";
-import { CliError, exitCodes, type Terminal } from "./cli.ts";
+import { CliError, exitCodes } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 
 /*
  * The commands the customer's IT runs on the server's machine (EN3; ENT-041, ENT-043, ENT-044, decision 0045):

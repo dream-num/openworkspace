@@ -6,13 +6,17 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { exitCodes, main, type Terminal } from "./cli.ts";
-import { readUpgradeState, UPGRADE_STATE_FILE, type SafeUpgradeResult } from "./upgrade.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { exitCodes, main } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
+import { readUpgradeState, UPGRADE_STATE_FILE } from "./upgrade.ts";
+import type { SafeUpgradeResult } from "./upgrade.ts";
 
 /*
  * Safe single-machine upgrade with verified pre-upgrade checkpoints, state manifests,

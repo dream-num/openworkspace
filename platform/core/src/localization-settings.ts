@@ -1,16 +1,14 @@
 import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
-import { configLayers, type EffectiveSetting } from "./configuration.ts";
+import { configLayers } from "./configuration.ts";
+import type { EffectiveSetting } from "./configuration.ts";
 import type { EventDefinition } from "./event.ts";
-import {
-  localeTagSchema,
-  localizationContextSchema,
-  resolutionTraceSchema,
-  timeZoneSchema,
-  type LocaleTag,
-  type LocalizationContext,
-  type LocalizationPreferences,
-  type ResolutionTrace,
-  type TimeZoneId,
+import { localeTagSchema, localizationContextSchema, resolutionTraceSchema, timeZoneSchema } from "./localization.ts";
+import type {
+  LocaleTag,
+  LocalizationContext,
+  LocalizationPreferences,
+  ResolutionTrace,
+  TimeZoneId,
 } from "./localization.ts";
 
 export const localizationSettingKeys = {

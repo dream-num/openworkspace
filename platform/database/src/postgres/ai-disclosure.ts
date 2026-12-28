@@ -8,12 +8,15 @@ import {
   aiDisclosureUserPrefsValues,
   aiTextMarkFromRow,
   aiTextMarkValues,
-  type AiDisclosurePolicyRow,
-  type AiDisclosureRecordRow,
-  type AiDisclosureUserPrefsRow,
-  type AiTextMarkRow,
 } from "../schema/ai-disclosure.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  AiDisclosurePolicyRow,
+  AiDisclosureRecordRow,
+  AiDisclosureUserPrefsRow,
+  AiTextMarkRow,
+} from "../schema/ai-disclosure.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(", ");
 

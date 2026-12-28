@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import { officeKinds } from "../modules/office/client/kinds";
 import { documentRoute, withReturn } from "../platform/core/src/navigation";

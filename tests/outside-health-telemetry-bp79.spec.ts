@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { startOutsideService } from "./support/outside-service";
 import { SERVER, startEmpty } from "./support/workspace";
 

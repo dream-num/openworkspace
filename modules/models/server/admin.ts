@@ -1,41 +1,32 @@
 import { randomBytes } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import type { ConfirmedAct } from "@open-workspace/core/request";
-import { holdToConfirmed, type Capability } from "@open-workspace/server-core/capabilities";
+import { holdToConfirmed } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  isReasoningEffort,
-  modelAllowances,
-  modelKinds,
-  reasoningEfforts,
-  type ModelKind,
-  type ReasoningEffort,
-} from "@open-workspace/server-core/models";
+import { isReasoningEffort, modelAllowances, modelKinds, reasoningEfforts } from "@open-workspace/server-core/models";
+import type { ModelKind, ReasoningEffort } from "@open-workspace/server-core/models";
 import type { Calls, DeclaredUse } from "./calls.ts";
 import { entryOf, liveBindingProblem, serves } from "./catalog.ts";
-import { modelNetwork, type ModelNetwork } from "./network.ts";
+import { modelNetwork } from "./network.ts";
+import type { ModelNetwork } from "./network.ts";
 import { presetOf, presets } from "./presets.ts";
-import {
-  failureOf,
-  providerFor as sdkProvider,
-  type Endpoint,
-  type FoundModel,
-  type Provider,
-} from "./providers/index.ts";
-import {
-  modelCapabilities,
-  modelMeters,
-  type ModelMeter,
-  type ConnectionLimits,
-  type ModelConnection,
-  type ModelEntry,
-  type ModelRef,
-  type ModelsRepository,
-  type UseSetting,
+import { failureOf, providerFor as sdkProvider } from "./providers/index.ts";
+import type { Endpoint, FoundModel, Provider } from "./providers/index.ts";
+import { modelCapabilities, modelMeters } from "./repository.ts";
+import type {
+  ModelMeter,
+  ConnectionLimits,
+  ModelConnection,
+  ModelEntry,
+  ModelRef,
+  ModelsRepository,
+  UseSetting,
 } from "./repository.ts";
 
 /*
@@ -327,7 +318,7 @@ const administering = (context: ExecutionContext) => {
     throw forbidden("Only the organization's administrators manage its AI models.");
 };
 const ADDRESS = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
-const MODEL_ID = /^[^\s\x00-\x1f\x7f?#\\]+$/;
+const MODEL_ID = /^(?:(?![\s?#\\])[\x20-\x7e\u0080-\uffff])+$/;
 
 // Earlier versions persisted arbitrary provider error text. Only reconstruct public diagnostics from known forms.
 function publicFailure(message: string, connectionName: string | undefined): string {

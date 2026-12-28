@@ -21,7 +21,7 @@ import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
 import type { AppearanceTouchUp, GuestLinkMode, MeetingAutoCapture } from "@open-workspace/core/call-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { LocaleTag } from "@open-workspace/core/localization";
-import type { EventTime } from "@open-workspace/intl/recurrence";
+import type { EventTime, EventSeries } from "@open-workspace/intl/recurrence";
 import { createTimeService, epochMilliseconds, icalendarDstPolicy } from "@open-workspace/intl/time";
 import { token } from "@open-workspace/server-core/module";
 
@@ -65,7 +65,7 @@ export interface MeetingRecord {
   workspace: string;
   calendarSchedule?: {
     event: string;
-    series?: import("@open-workspace/intl/recurrence").EventSeries;
+    series?: EventSeries;
     cancelled?: boolean;
   };
   /** The code in its link, `abc-defg-hij`: unique across the deployment. */

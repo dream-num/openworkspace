@@ -1,4 +1,5 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import type { StoredSettingState } from "../../platform/core/src/configuration";
 import type { LocalizationPreferencesView } from "../../platform/core/src/localization-settings";
 import { SERVER } from "./workspace";

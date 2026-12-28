@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign, type JsonWebKey } from "node:crypto";
-import { createServer, type Server } from "node:http";
+import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
+import type { JsonWebKey } from "node:crypto";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { flowDslVersion } from "@open-workspace/automation-server/flows";
 import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
-import { teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
-import { accountsServerOn, bearer, type Headers } from "./testing.ts";
+import { teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDrive } from "@open-workspace/core/team-drives";
+import { accountsServerOn } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What is built, accepted and finished (EN1): the scenarios of the first enterprise release that the server answers,

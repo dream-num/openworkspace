@@ -9,7 +9,8 @@ import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { automaticOfficeLicense } from "./automatic-license.ts";
-import { officeLicense, officeLicenseSetting, type LicensePair } from "./managed-license.ts";
+import { officeLicense, officeLicenseSetting } from "./managed-license.ts";
+import type { LicensePair } from "./managed-license.ts";
 
 const start = 1_800_000_000;
 const pair = { license: "test-license", licenseKey: "test-license-key" };

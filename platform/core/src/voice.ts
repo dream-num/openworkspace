@@ -1,6 +1,7 @@
 import { API } from "./api.ts";
 import type { JsonSchema } from "./capability.ts";
-import { errorCodes, type ErrorCode } from "./errors.ts";
+import { errorCodes } from "./errors.ts";
+import type { ErrorCode } from "./errors.ts";
 
 /*
  * Voice input (V1; docs/design/voice-input.md, decision 0025): the protocol on which a client streams what a person
@@ -362,7 +363,7 @@ const startsUnspaced =
 
 function transcriptGap(left: string, right: string, language?: string): string {
   if (!left || !right || /\s$/.test(left) || /^\s/.test(right)) return "";
-  if (endsUnspaced.test(left) || startsUnspaced.test(right) || /^[.,;:!?)\]}]/.test(right) || /[(\[{]$/.test(left))
+  if (endsUnspaced.test(left) || startsUnspaced.test(right) || /^[.,;:!?)\]}]/.test(right) || /[([{]$/.test(left))
     return "";
   if (unspaced(language) && !(/[\p{Script=Latin}0-9]$/u.test(left) && /^[\p{Script=Latin}0-9]/u.test(right))) return "";
   return " ";

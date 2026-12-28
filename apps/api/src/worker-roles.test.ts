@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -184,7 +185,7 @@ for (const database of ["sqlite", "postgres"] as const) {
 
       await stop(secondWorker);
     } finally {
-      for (const child of [...processes]) await stop(child, "SIGKILL");
+      for (const child of Array.from(processes)) await stop(child, "SIGKILL");
       sqlite?.close();
       await client?.end();
       await postgres?.stop();

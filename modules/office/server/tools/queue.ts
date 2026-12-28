@@ -4,24 +4,22 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE, fileRef } from "@open-workspace/core/files";
 import { officeJobCapabilities } from "@open-workspace/core/office-jobs";
-import {
-  inQueuedOwnConversation,
-  isInOwnConversation,
-  type Capability,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
+import { inQueuedOwnConversation, isInOwnConversation } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import {
   observeDocumentSave,
   previousDocumentSave,
   recordDocumentSave,
-  type DocumentSave,
 } from "@open-workspace/server-core/document-review";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import type { DocumentSave } from "@open-workspace/server-core/document-review";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import { fingerprintOf } from "@open-workspace/server-core/idempotency";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { Collaboration } from "../collaboration.ts";
 import { checkCreationInput } from "./define.ts";
-import { privateDiagnostics, resumeTool, type Checkpoint } from "./recovery.ts";
+import { privateDiagnostics, resumeTool } from "./recovery.ts";
+import type { Checkpoint } from "./recovery.ts";
 import { protectedEdit, requireFileKind, visibleFile } from "./session.ts";
 
 interface Invocation {

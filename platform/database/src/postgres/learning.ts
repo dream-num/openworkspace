@@ -22,19 +22,22 @@ import {
   learningRolloutValues,
   learningSampleFromRow,
   learningSampleValues,
-  type LearningCaptureRow,
-  type LearningContributorRow,
-  type LearningDatasetRow,
-  type LearningErasureRow,
-  type LearningEvaluationRow,
-  type LearningExportRow,
-  type LearningOptOutRow,
-  type LearningPolicyRow,
-  type LearningReleaseRow,
-  type LearningRolloutRow,
-  type LearningSampleRow,
 } from "../schema/learning.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  LearningCaptureRow,
+  LearningContributorRow,
+  LearningDatasetRow,
+  LearningErasureRow,
+  LearningEvaluationRow,
+  LearningExportRow,
+  LearningOptOutRow,
+  LearningPolicyRow,
+  LearningReleaseRow,
+  LearningRolloutRow,
+  LearningSampleRow,
+} from "../schema/learning.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(", ");
 

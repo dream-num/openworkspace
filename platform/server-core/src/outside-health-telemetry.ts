@@ -3,13 +3,15 @@ import {
   DEFAULT_FAILURE_THRESHOLD,
   DEFAULT_OPEN_DURATION_MS,
   extractOtelGenAiTelemetry,
-  type BreakerState,
-  type CredentialIssueKind,
-  type OutsideAgentChannel,
-  type OutsideAgentTelemetryRecord,
-  type OutsideBreakerHeldRun,
-  type OutsideConnectionHealth,
-  type OutsideContact,
+} from "@open-workspace/core/outside-health-telemetry";
+import type {
+  BreakerState,
+  CredentialIssueKind,
+  OutsideAgentChannel,
+  OutsideAgentTelemetryRecord,
+  OutsideBreakerHeldRun,
+  OutsideConnectionHealth,
+  OutsideContact,
 } from "@open-workspace/core/outside-health-telemetry";
 import { token } from "./module.ts";
 

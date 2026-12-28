@@ -2,16 +2,14 @@ import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
-import {
-  CLIENT_ASSERTION_TYPE,
-  serviceAccountCapabilities as ops,
-  type ServiceAccount,
-  type ServiceAccountIssue,
-} from "@open-workspace/core/service-account";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { CLIENT_ASSERTION_TYPE, serviceAccountCapabilities as ops } from "@open-workspace/core/service-account";
+import type { ServiceAccount, ServiceAccountIssue } from "@open-workspace/core/service-account";
 import { teamDriveOperations } from "@open-workspace/core/team-drives";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, bearer, kindGrant, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, bearer, kindGrant, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /** Reading the organization's brand and active interface pack are Admin's non-administrative tools for every caller including service accounts (U4, U8). */
 const everyone = new Set(["admin_brand_get", "admin_brand_color_check", "admin_interface_get"]);

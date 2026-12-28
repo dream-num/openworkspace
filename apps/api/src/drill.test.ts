@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { text } from "node:stream/consumers";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { objectAreas as managedAreas, openBlobStores } from "@open-workspace/connector-storage";
 import { routes } from "@open-workspace/core/api";
@@ -15,7 +16,8 @@ import { backUp, restore } from "@open-workspace/database/operations";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { Config } from "@open-workspace/server-core/config";
 import { verifySet } from "@open-workspace/server-core/operations/backup";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The drill of a cluster's backup (N7, NFR-04, AT-24; docs/guides/operations.md, "Backing up a cluster"): a cluster

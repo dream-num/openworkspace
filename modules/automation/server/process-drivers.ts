@@ -3,7 +3,8 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { externalRecordSchema, type ExternalRecordReference } from "@open-workspace/core/resource";
+import { externalRecordSchema } from "@open-workspace/core/resource";
+import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import {
   AUTOMATION_DRIVER_CAPABILITIES,
   declaredProcessDriverSchema,
@@ -15,12 +16,14 @@ import {
   parseTraceparent,
   sanitizeCorrelationId,
   TRACE_REFS_DRIVERS_EVENTS,
-  type DeclaredProcessDriver,
-  type DriverKind,
-  type DriverRetryPolicy,
-  type DriverTargetKind,
-  type HandoverPointSpec,
-  type HandoverState,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  DeclaredProcessDriver,
+  DriverKind,
+  DriverRetryPolicy,
+  DriverTargetKind,
+  HandoverPointSpec,
+  HandoverState,
 } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -31,8 +34,8 @@ import {
   memoryCrossSystemTraces,
   recordCrossSystemSpan,
   resolveOutboundTrace,
-  type CrossSystemTracesRepository,
 } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { canAccessConnectionLive, hasConnectionsAdminPrivilege } from "./knowledge-outside-record-anchor.ts";
 import type { AutomationRepository } from "./repository.ts";
 

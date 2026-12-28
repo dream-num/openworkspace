@@ -7,19 +7,16 @@ import {
   W3C_MEDIA_FRAGS_CONFORMS_TO,
 } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  isPassageAnchor,
-  isPassageAnchorQuote,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type KnowledgePassage,
-  type KnowledgeSearchInput,
-  type KnowledgeSearchPage,
-} from "@open-workspace/core/knowledge";
+import { isPassageAnchor, isPassageAnchorQuote, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage, KnowledgeSearchInput, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/authorization";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization } from "@open-workspace/server-core/authorization";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 import { configureSpeech, finishedRecording } from "./transcription.testing.ts";
 
 /*

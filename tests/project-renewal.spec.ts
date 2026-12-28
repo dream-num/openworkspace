@@ -231,12 +231,10 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
     await katherineMsg.getByRole("button", { name: "More options" }).click();
     await expect(katherineMsg.getByTestId("chat-use-as-evidence")).toHaveCount(0);
     await expect(katherineMsg.getByTestId("chat-make-decision")).toHaveCount(0);
-    await test
-      .info()
-      .attach("round2-observer", {
-        body: await katherine.screenshot({ animations: "disabled" }),
-        contentType: "image/png",
-      });
+    await test.info().attach("round2-observer", {
+      body: await katherine.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
 
     const advisorRes = await call<{ created: GoalAdvisorFinding[]; findings: GoalAdvisorFinding[] }>(
       ada,

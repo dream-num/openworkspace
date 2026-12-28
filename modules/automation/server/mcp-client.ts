@@ -6,8 +6,10 @@ import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
 import { outsideRecords } from "./outside-records.ts";
-import { send, Unreachable, type OutsideRequest, type OutsideTransport } from "./outside.ts";
-import { createSearchGuard, quotaError, type SearchGuard } from "./search-guard.ts";
+import { send, Unreachable } from "./outside.ts";
+import type { OutsideRequest, OutsideTransport } from "./outside.ts";
+import { createSearchGuard, quotaError } from "./search-guard.ts";
+import type { SearchGuard } from "./search-guard.ts";
 
 /*
  * The workspace as the client of an outside MCP server (X8; AGF-022). The MCP SDK's client speaks the protocol and its
@@ -212,7 +214,7 @@ export function createMcpClient(options: McpClientOptions) {
       },
     };
     const mergedHeaders: Record<string, string> = {
-      ...(extraHeaders ?? {}),
+      ...extraHeaders,
       ...(presented ? { [presented.header]: presented.value } : {}),
     };
     const hasHeaders = Object.keys(mergedHeaders).length > 0;

@@ -1,6 +1,7 @@
 import type { CoverUnit } from "./api.ts";
 import type { JsonSchema } from "./capability.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Workspace resource links and per-reader cards (LK0; CHAT-129, CHAT-130, CHAT-134 to CHAT-137).
@@ -204,7 +205,7 @@ function compilePattern(declaration: ResourceLinkDeclaration, pattern: string): 
 
 function parseSafeWorkspaceUrl(rawUrl: string, publicOriginOrUrl: string): URL | undefined {
   const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed.length > 2048 || /[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (!trimmed || trimmed.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) return undefined;
   let base: URL;
   try {
     base = new URL(publicOriginOrUrl);

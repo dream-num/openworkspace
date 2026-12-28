@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { cell, saved, madeSheet, openProduct, startEmpty, openDriveDocument, tool } from "./support/workspace";
 

@@ -1,29 +1,33 @@
-import { higher, ORGANIZATION_ROLE_SUBJECT, type Role, type Subject } from "@open-workspace/core/access";
+import { higher, ORGANIZATION_ROLE_SUBJECT } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import {
   accessReviewCapabilities,
   AUTHORIZATION_REVIEW_RESOURCE,
   formatByPersonReviewCsv,
   formatBySubjectReviewCsv,
-  type AccessReviewAdminRoleEntry,
-  type AccessReviewByPersonResult,
-  type AccessReviewBySubjectResult,
-  type AccessReviewExportResult,
-  type DepartmentAssignment,
-  type AccessReviewResource,
-  type AccessReviewGrant,
-  type AccessReviewDecision,
-  type AccessReviewResourceEntry,
-  type AccessReviewSource,
-  type AccessReviewSubjectGrant,
-  type AccessReviewSubjectKind,
-  type AccessReviewSubjectPerson,
+} from "@open-workspace/core/access-review";
+import type {
+  AccessReviewAdminRoleEntry,
+  AccessReviewByPersonResult,
+  AccessReviewBySubjectResult,
+  AccessReviewExportResult,
+  DepartmentAssignment,
+  AccessReviewResource,
+  AccessReviewGrant,
+  AccessReviewDecision,
+  AccessReviewResourceEntry,
+  AccessReviewSource,
+  AccessReviewSubjectGrant,
+  AccessReviewSubjectKind,
+  AccessReviewSubjectPerson,
 } from "@open-workspace/core/access-review";
 import { SUPER_ADMIN_ROLE_ID } from "@open-workspace/core/admin-roles";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
 import type { PartKind } from "@open-workspace/core/parts";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -32,8 +36,10 @@ import type { ModuleManifest } from "@open-workspace/server-core/module";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { appRolesForCoreRole, normalizeResourceRoleMappings } from "@open-workspace/server-core/resource-roles";
-import { sameSubject, type AccessRepository, type GrantRow } from "./repository.ts";
-import { isRemovalMarker, type ReviewDecisions, type ReviewReads } from "./service.ts";
+import { sameSubject } from "./repository.ts";
+import type { AccessRepository, GrantRow } from "./repository.ts";
+import { isRemovalMarker } from "./service.ts";
+import type { ReviewDecisions, ReviewReads } from "./service.ts";
 
 /*
  * Cross-app Access Review service (BP57 Step D; Part A.3.4, A.3.5; ROL-BP-AT-06):

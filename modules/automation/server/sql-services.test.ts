@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { test } from "node:test";
-import { sqlServiceKinds, type SqlServiceKind } from "@open-workspace/automation-contracts/data-sync";
+import { sqlServiceKinds } from "@open-workspace/automation-contracts/data-sync";
+import type { SqlServiceKind } from "@open-workspace/automation-contracts/data-sync";
 import {
   compileParameterizedSql,
   executeDatabaseQuery,

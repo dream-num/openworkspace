@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { createLiveRouter, localCandidates, type LocalBinding } from "./live-router.ts";
+import { createLiveRouter, localCandidates } from "./live-router.ts";
+import type { LocalBinding } from "./live-router.ts";
 
 const path = process.env.WORKSPACE_TEST_LIVE_ROUTER;
 const native = process.env.WORKSPACE_TEST_LIVE_NATIVE;

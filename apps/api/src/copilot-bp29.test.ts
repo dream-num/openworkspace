@@ -1,18 +1,20 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import {
-  OUTSIDE_CONNECTIONS_PORT,
-  type OutsideConnectionsService,
-} from "@open-workspace/server-core/outside-connections";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { OUTSIDE_CONNECTIONS_PORT } from "@open-workspace/server-core/outside-connections";
+import type { OutsideConnectionsService } from "@open-workspace/server-core/outside-connections";
 import { copilotScenario as onBothDatabases } from "./copilot-testing.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP29: Copilot and workspace connectors (COP-BP-001 to COP-BP-009, COP-BP-AT-01 to COP-BP-AT-09).

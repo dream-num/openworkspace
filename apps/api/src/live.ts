@@ -2,25 +2,18 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { API } from "@open-workspace/core/api";
-import {
-  LIVE_LIMITS,
-  LIVE_PING_SECONDS,
-  LIVE_PROTOCOL,
-  LIVE_ROUTE,
-  type LiveServerMessage,
-} from "@open-workspace/core/live";
+import { LIVE_LIMITS, LIVE_PING_SECONDS, LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { LiveServerMessage } from "@open-workspace/core/live";
 import { workspaceAccess } from "@open-workspace/server-core/address";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  createLiveHub,
-  type LiveConnection,
-  type LiveHub,
-  type LivePeer,
-} from "@open-workspace/server-core/events/live";
+import { createLiveHub } from "@open-workspace/server-core/events/live";
+import type { LiveConnection, LiveHub, LivePeer } from "@open-workspace/server-core/events/live";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-workspace/server-core/websocket";
-import { remoteLiveChecks, startLiveAuthority, type LiveAuthority } from "./live-authority.ts";
+import { acceptWebSocket, closeCodes } from "@open-workspace/server-core/websocket";
+import type { WebSocketConnection } from "@open-workspace/server-core/websocket";
+import { remoteLiveChecks, startLiveAuthority } from "./live-authority.ts";
+import type { LiveAuthority } from "./live-authority.ts";
 
 /*
  * The live channel's endpoint (K2; platform/core/src/live.ts): GET /workspace-api/live, upgraded to a WebSocket on
@@ -210,10 +203,10 @@ export async function serveLive(
       rechecking = true;
       hub
         .recheck()
-        .catch((error: unknown) => app.log.error(error))
         .finally(() => {
           rechecking = false;
-        });
+        })
+        .catch((error: unknown) => app.log.error(error));
     },
     credentialPages > 1 ? 125 : RECHECK_MS,
   );

@@ -13,7 +13,8 @@ import {
   productSnapshot,
 } from "@open-workspace/server-core/knowledge-query";
 import { isPage, PUBLISHED_SITE, SITE_KIND, sitesAddresses } from "@open-workspace/sites-contracts";
-import { siteRef, type SiteAccessService } from "./access.ts";
+import { siteRef } from "./access.ts";
+import type { SiteAccessService } from "./access.ts";
 import type { Drafts } from "./drafts.ts";
 import type { SitesRepository } from "./repository.ts";
 

@@ -1,5 +1,6 @@
 import { setImmediate as yieldTurn } from "node:timers/promises";
-import { DISPATCH_PAGE, type Events } from "./events/bus.ts";
+import { DISPATCH_PAGE } from "./events/bus.ts";
+import type { Events } from "./events/bus.ts";
 import type { IdempotencyRepository } from "./idempotency.ts";
 import type { Tasks } from "./tasks/queue.ts";
 

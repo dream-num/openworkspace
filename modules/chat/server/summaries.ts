@@ -7,11 +7,8 @@ import {
   digestDeliveries,
   digestFrequencies,
   digestItemKinds,
-  type ChatMessage,
-  type DigestItem,
-  type DigestView,
-  type SpaceDigest,
 } from "@open-workspace/chat-contracts";
+import type { ChatMessage, DigestItem, DigestView, SpaceDigest } from "@open-workspace/chat-contracts";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -32,7 +29,6 @@ import type {
   ChatRepository,
   DigestSettings,
   StoredConversation,
-  StoredDigest,
   StoredMessage,
   StoredSpaceAgent,
 } from "./repository.ts";

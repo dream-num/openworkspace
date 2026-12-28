@@ -110,7 +110,7 @@ export function scrubFeedbackMetadataText(raw: string, maxLength = 200): string 
     .replace(JWT_PATTERN, "[redacted-jwt]")
     .replace(EMAIL_PATTERN, "[redacted-email]")
     .replace(TOKEN_PARAM_PATTERN, "[redacted]")
-    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/[^\x20-\x7e\u0080-\uffff]/g, "")
     .trim()
     .slice(0, maxLength);
 }

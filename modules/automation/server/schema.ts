@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
-import { flowDslVersion, type FlowDocument } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import type { JsonSchema } from "@open-workspace/core/capability";
-import { Ajv, type ValidateFunction } from "ajv";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
 import addFormats from "ajv-formats";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";

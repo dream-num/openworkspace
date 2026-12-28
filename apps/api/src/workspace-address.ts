@@ -1,5 +1,6 @@
 import type { WorkspaceAddressSettings } from "@open-workspace/core/api";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { operationsEvents } from "@open-workspace/core/operations";
 import { addressAdministration } from "@open-workspace/server-core/address";

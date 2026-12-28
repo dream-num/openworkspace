@@ -1,20 +1,19 @@
 import type { RunSourceCitation } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { knowledgeGraphCapabilities, type OntologyDescription } from "@open-workspace/core/knowledge";
+import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
+import type { OntologyDescription } from "@open-workspace/core/knowledge";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
-import {
-  PROJECT_CAPABILITIES,
-  PROJECT_RESOURCE_TYPE,
-  type GoalBinding,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
+import type { GoalBinding, ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService, instant } from "@open-workspace/intl/time";
 import { words } from "@open-workspace/server-core/agent-access";
-import { fingerprintOf, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { fingerprintOf } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { excerptStart, materialLimit, sourceQuotes } from "./project-excerpts.ts";
 import { projectVocabulary } from "./project-judgment.ts";
-import { reviewSource, type ReviewReferenceReader } from "./review-references.ts";
+import { reviewSource } from "./review-references.ts";
+import type { ReviewReferenceReader } from "./review-references.ts";
 import { copilotMessages } from "./run-messages.ts";
 import type { SelectedRunSources } from "./selected-sources.ts";
 

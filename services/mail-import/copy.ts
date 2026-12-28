@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { ImportSourceError, withImportIdentities } from "@open-workspace/mail-server/import-identities";
 import { withExportArchive } from "./export-archive.ts";
-import { deliverArchive, verifiedDestination, type Progress } from "./verified-export.ts";
+import { deliverArchive, verifiedDestination } from "./verified-export.ts";
+import type { Progress } from "./verified-export.ts";
 
 type Source = {
   server: { host: string; port: number; security: "tls" | "starttls" | "none" };

@@ -10,38 +10,37 @@ import {
   EMERGENCY_STOP_ROUTE,
   RUNBOOK_REVISION_FAILURE_RATIO,
   RUNBOOK_REVISION_MIN_FAILURES,
-  type CorrelateSignalsResult,
-  type EmergencyStopState,
-  type Incident,
-  type IncidentActionRecord,
-  type IncidentDiagnosisResult,
-  type IncidentEvidenceItem,
-  type IncidentRemediationResult,
-  type IncidentSeverity,
-  type IncidentSignalInput,
-  type IncidentState,
-  type IncidentTimelineEntry,
-  type OpsRunbookSkillId,
-  type PatrolCheckResult,
-  type PatrolPrediction,
-  type PatrolRun,
-  type RemediationStepProposal,
-  type RunbookEffectivenessStat,
-  type SettingExplanation,
-  type SettingExplanationLayer,
+} from "@open-workspace/core/aiops";
+import type {
+  CorrelateSignalsResult,
+  EmergencyStopState,
+  Incident,
+  IncidentActionRecord,
+  IncidentDiagnosisResult,
+  IncidentEvidenceItem,
+  IncidentRemediationResult,
+  IncidentSeverity,
+  IncidentSignalInput,
+  IncidentState,
+  IncidentTimelineEntry,
+  PatrolCheckResult,
+  PatrolPrediction,
+  PatrolRun,
+  RemediationStepProposal,
+  RunbookEffectivenessStat,
+  SettingExplanation,
+  SettingExplanationLayer,
 } from "@open-workspace/core/aiops";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ConfigLayer, ConfigValue } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
 import { formatters } from "@open-workspace/intl/format";
-import {
-  grantedAdminPrivilege,
-  isUnrestrictedOrgAdmin,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type {
   AiopsAutomationHealthPort,
@@ -51,19 +50,19 @@ import type {
   AiopsSignalIngestionPort,
   EmergencyStopPort,
 } from "@open-workspace/server-core/aiops";
-import { noteAudit, recordedFirst, Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
-import {
-  askedInPerson,
-  verifiedConfirmationOf,
-  type Capability,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { noteAudit, recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import { askedInPerson, verifiedConfirmationOf } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigContext, ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { fingerprintOf } from "@open-workspace/server-core/idempotency";
-import { productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { isModelConfigured, type ModelService } from "@open-workspace/server-core/models";
+import { isModelConfigured } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { MonitoringHealthProvider, MonitoringHealthSnapshot } from "@open-workspace/server-core/monitoring";
 import type { Notifications } from "@open-workspace/server-core/notifications";
@@ -73,7 +72,8 @@ import { classifySignal, higherSeverity, runbookRegistry } from "./aiops-runbook
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { displayCheck, displayPrediction } from "./patrol-text.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Part O AIOps Service (BP63):
@@ -888,7 +888,7 @@ export function aiopsService(options: AiopsServiceOptions): {
     extra?: Pick<Capability, "alwaysRequireConfirmation">,
   ): Capability => ({
     definition,
-    ...(extra ?? {}),
+    ...extra,
     run: run as Capability["run"],
   });
 

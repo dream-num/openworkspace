@@ -3,14 +3,8 @@ import type { ServiceDisplay } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { DescribedRelation, DescribedType, OntologyDescription } from "@open-workspace/core/knowledge";
-import {
-  coreRelations,
-  coreTypes,
-  type FactDeclaration,
-  type FactEnd,
-  type OntologyRelation,
-  type OntologyType,
-} from "@open-workspace/core/ontology";
+import { coreRelations, coreTypes } from "@open-workspace/core/ontology";
+import type { FactDeclaration, FactEnd, OntologyRelation, OntologyType } from "@open-workspace/core/ontology";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { readerTranslations } from "@open-workspace/server-core/localization";
 import type { ModuleManifest } from "@open-workspace/server-core/module";

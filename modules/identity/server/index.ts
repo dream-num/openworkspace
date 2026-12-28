@@ -1,48 +1,54 @@
 import { personInPerson, startingLists } from "@open-workspace/core/agent-delegation";
-import { isFeedbackChannel, type FeedbackChannel } from "@open-workspace/core/ai-feedback";
+import { isFeedbackChannel } from "@open-workspace/core/ai-feedback";
+import type { FeedbackChannel } from "@open-workspace/core/ai-feedback";
 import { chatPlatformEvents, platformLinkEvents } from "@open-workspace/core/chat-platform-installations";
 import { chatTargetEvents } from "@open-workspace/core/chat-platform-targets";
 import { translateSettings } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR, DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { organizationGrantRevoked } from "@open-workspace/core/developer";
 import type { WorkspaceSummary } from "@open-workspace/core/organization";
-import { serviceAccountEvents } from "@open-workspace/core/service-account";
-import { SERVICE_ACCOUNT_RESOURCE } from "@open-workspace/core/service-account";
-import { personalOnboardingChanged, platformSteps, type SetupStepDeclaration } from "@open-workspace/core/setup";
+import { serviceAccountEvents, SERVICE_ACCOUNT_RESOURCE } from "@open-workspace/core/service-account";
+import { personalOnboardingChanged, platformSteps } from "@open-workspace/core/setup";
+import type { SetupStepDeclaration } from "@open-workspace/core/setup";
 import { workspaceAccess, workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
-import { ADMIN_PRIVILEGES, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import {
   AGENT_DELEGATIONS,
   DELEGATION_POLICY,
   HOST_ACTS,
   hostActs,
 } from "@open-workspace/server-core/agent-delegations";
-import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
+import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
+import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import { AI_FEEDBACK_PORT } from "@open-workspace/server-core/ai-feedback";
-import { AUDIT_LOG, type AuditRepository } from "@open-workspace/server-core/audit";
-import {
-  CAPABILITIES,
-  contextFor,
-  type Capability,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
+import { AUDIT_LOG } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
-import { CHAT_PRIVATE_INBOX } from "@open-workspace/server-core/chat-targets";
-import { CHAT_FORWARD_DISPATCH, CHAT_TARGETS, type ChatTargets } from "@open-workspace/server-core/chat-targets";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { CHAT_PRIVATE_INBOX, CHAT_FORWARD_DISPATCH, CHAT_TARGETS } from "@open-workspace/server-core/chat-targets";
+import type { ChatTargets } from "@open-workspace/server-core/chat-targets";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { HANDOVERS } from "@open-workspace/server-core/handovers";
 import { KEPT_CONNECTIONS, OUTSIDE_SOCKET, openPublicSocket } from "@open-workspace/server-core/kept-connections";
-import { LOCALIZATION, type LocalizationService } from "@open-workspace/server-core/localization";
+import { LOCALIZATION } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import { OUTSIDE_TRANSPORT } from "@open-workspace/server-core/outside-transport";
 import { REQUESTS } from "@open-workspace/server-core/requests";
-import { SERVICE_ACCOUNTS, type ServiceAccounts } from "@open-workspace/server-core/service-accounts";
+import { SERVICE_ACCOUNTS } from "@open-workspace/server-core/service-accounts";
+import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { SETUP_PROBES } from "@open-workspace/server-core/setup";
 import { principalSetup } from "@open-workspace/server-core/setup-session";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
+import type { FastifyReply } from "fastify";
 import { installationCapabilities } from "./chat-platform-installations.ts";
 import { servePlatformLinkPage } from "./chat-platform-link-routes.ts";
-import { CHAT_PRIVATE_SEND, linkCapabilities, type SendPrivate } from "./chat-platform-links.ts";
+import { CHAT_PRIVATE_SEND, linkCapabilities } from "./chat-platform-links.ts";
+import type { SendPrivate } from "./chat-platform-links.ts";
 import {
   CHAT_PLATFORM_REPOSITORY,
   chatDeliveryRetention,
@@ -63,15 +69,8 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { accountCapabilities, accountEvents, OWN_ACCOUNTS } from "@open-workspace/core/accounts";
-import {
-  routes,
-  SIGN_IN_ERROR,
-  type Principal,
-  type Session,
-  type SignInError,
-  type User,
-} from "@open-workspace/core/api";
-import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import { routes, SIGN_IN_ERROR } from "@open-workspace/core/api";
+import type { Principal, Session, SignInError, User } from "@open-workspace/core/api";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { browserEvents } from "@open-workspace/core/protection";
 import { scimEvents } from "@open-workspace/core/scim";
@@ -79,38 +78,42 @@ import { sessionEvents } from "@open-workspace/core/session-control";
 import { signInServiceEvents } from "@open-workspace/core/sign-in-service";
 import { ssoProviderEvents } from "@open-workspace/core/sso";
 import { INSIDE_AGENT_FEED } from "@open-workspace/server-core/agent-feed";
-import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/authorization";
-import { BROWSER_KEYS, principalBrowser, type BrowserKeys } from "@open-workspace/server-core/browsers";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization } from "@open-workspace/server-core/authorization";
+import { BROWSER_KEYS, principalBrowser } from "@open-workspace/server-core/browsers";
+import type { BrowserKeys } from "@open-workspace/server-core/browsers";
 import type { Config } from "@open-workspace/server-core/config";
-import { secretKey, SECRETS, type SecretStore } from "@open-workspace/server-core/config/secrets";
-import { CONFIGURATION, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { secretKey, SECRETS } from "@open-workspace/server-core/config/secrets";
+import type { SecretStore } from "@open-workspace/server-core/config/secrets";
+import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { cookie, readCookie } from "@open-workspace/server-core/cookies";
-import { IDENTITY, LOCAL_USER, type Identity } from "@open-workspace/server-core/identity";
-import { ACCOUNT_ADDRESSES, chosen, MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
-import { MENTIONABLE, type Mentionable } from "@open-workspace/server-core/mentionable";
-import {
-  SettingError,
-  type RunningModule,
-  type ServerContext,
-  type ServerModule,
-  type Services,
-} from "@open-workspace/server-core/module";
-import { OUTBOUND_MAIL, type OutboundMail } from "@open-workspace/server-core/outbound-mail";
-import { ACCOUNT_PROVISIONING, SCIM_DIRECTORY, type ScimDirectory } from "@open-workspace/server-core/scim";
+import { IDENTITY, LOCAL_USER } from "@open-workspace/server-core/identity";
+import type { Identity } from "@open-workspace/server-core/identity";
+import { ACCOUNT_ADDRESSES, chosen, MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
+import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
+import type { Mentionable } from "@open-workspace/server-core/mentionable";
+import { SettingError } from "@open-workspace/server-core/module";
+import type { RunningModule, ServerContext, ServerModule, Services } from "@open-workspace/server-core/module";
+import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
+import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
+import { ACCOUNT_PROVISIONING, SCIM_DIRECTORY } from "@open-workspace/server-core/scim";
+import type { ScimDirectory } from "@open-workspace/server-core/scim";
 import { POSTURE_SIGNALS } from "@open-workspace/server-core/security-posture";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
-import {
-  MENTION_TASK_RECORD,
-  TASK_BEARER,
-  TASK_CREDENTIALS,
-  type AuthenticateTaskBearer,
-  type ReadMentionTask,
-  type TaskCredentials,
+import { MENTION_TASK_RECORD, TASK_BEARER, TASK_CREDENTIALS } from "@open-workspace/server-core/task-credentials";
+import type {
+  AuthenticateTaskBearer,
+  ReadMentionTask,
+  TaskCredentials,
 } from "@open-workspace/server-core/task-credentials";
-import { principalTransport, type TransportRequest } from "@open-workspace/server-core/transport";
+import { principalTransport } from "@open-workspace/server-core/transport";
+import type { TransportRequest } from "@open-workspace/server-core/transport";
 import { activationService } from "./activation.ts";
 import { agentAccounts } from "./agents.ts";
-import { APPS_REPOSITORY, type AppsRepository } from "./apps-repository.ts";
+import { APPS_REPOSITORY } from "./apps-repository.ts";
+import type { AppsRepository } from "./apps-repository.ts";
 import { appCapabilities, appSettings, appsServer } from "./apps.ts";
 import { checkLogoutToken, LogoutTokenError, seenTokens } from "./back-channel.ts";
 import { browserSettings, browsersServer } from "./browsers.ts";
@@ -136,18 +139,14 @@ import { ownAccounts, ownAccountSettings } from "./own-accounts.ts";
 import { passwordPolicySettings } from "./password-policy.ts";
 import { profileAndOnboardingService, profileSettings } from "./profile-onboarding.ts";
 import type { SignInProvider } from "./provider.ts";
-import {
-  ACCOUNTS_REPOSITORY,
-  type AccountsRepository,
-  type ExternalIdentity,
-  type SessionHolder,
-  type SignInWay,
-} from "./repository.ts";
+import { ACCOUNTS_REPOSITORY } from "./repository.ts";
+import type { AccountsRepository, ExternalIdentity, SessionHolder, SignInWay } from "./repository.ts";
 import { createAccountProvisioning, scimService, scimSettings } from "./scim.ts";
 import { serviceAccountSettings } from "./service-accounts.ts";
 import { serveSessionControlFixture } from "./session-control-fixture.ts";
 import { SEEN_EVERY, sessionControl, sessionLifetimes, sessionSettings } from "./session-control.ts";
-import { isSecurityKey, requirementSettings, signInRequirements, type OwedAnswer } from "./sign-in-requirements.ts";
+import { isSecurityKey, requirementSettings, signInRequirements } from "./sign-in-requirements.ts";
+import type { OwedAnswer } from "./sign-in-requirements.ts";
 import { orgSsoService } from "./sso-providers.ts";
 import { createTransportPolicy, transportCapabilityList, transportSettings } from "./transport.ts";
 import { endTrustsWhenOff, trustCapabilities, trustEvents, trustSettings } from "./trust.ts";
@@ -1755,11 +1754,9 @@ export function accounts(
           // and stays where it works (ADP-003).
           const out = await repository.signedOutAt(workspace.id, holder.user.id).catch(() => Number.POSITIVE_INFINITY);
           if (out !== undefined && (holder.signedInAt ?? 0) <= out) {
-            return reply
-              .code(403)
-              .send({
-                message: `An administrator of ${workspace.name} signed you out of it. Sign in again to work there.`,
-              });
+            return reply.code(403).send({
+              message: `An administrator of ${workspace.name} signed you out of it. Sign in again to work there.`,
+            });
           }
           try {
             await requireEncrypted(workspace.id, request.raw);
@@ -1774,8 +1771,7 @@ export function accounts(
       );
 
       const answer =
-        (accept: boolean) =>
-        async (request: { raw: IncomingMessage; params: { id: string } }, reply: import("fastify").FastifyReply) => {
+        (accept: boolean) => async (request: { raw: IncomingMessage; params: { id: string } }, reply: FastifyReply) => {
           const holder = await holderOf(request.raw);
           if (!holder) return reply.code(401).send({ message: "Sign in to use the workspace." });
           try {
@@ -1905,12 +1901,10 @@ export function accounts(
                   console.warn(
                     `A back-channel logout could not be checked: ${error instanceof Error ? error.message : String(error)}`,
                   );
-                  return reply
-                    .code(400)
-                    .send({
-                      error: "invalid_request",
-                      error_description: "The logout token could not be checked now.",
-                    });
+                  return reply.code(400).send({
+                    error: "invalid_request",
+                    error_description: "The logout token could not be checked now.",
+                  });
                 }
                 return reply.code(400).send({ error: "invalid_request", error_description: error.message });
               }

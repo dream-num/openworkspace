@@ -1,8 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
 import { openAdminPage } from "./support/admin";
-import { startRelyingParty, type RelyingParty } from "./support/relying-party";
+import { startRelyingParty } from "./support/relying-party";
+import type { RelyingParty } from "./support/relying-party";
 
 /*
  * The workspace as a sign-in service for other tools (K8, ACC-009), on the server with accounts that

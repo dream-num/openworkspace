@@ -10,22 +10,27 @@ import {
   isAppAudience,
   isEmbedOrigin,
   issueEmbedSession,
-  type AppEmbedRequest,
-  type AppEmbedSession,
-  type EmbedContent,
-  type EmbedGrant,
-  type EmbedRequest,
-  type EmbedSessionView,
-  type EmbedWrite,
+} from "@open-workspace/core/embedding";
+import type {
+  AppEmbedRequest,
+  AppEmbedSession,
+  EmbedContent,
+  EmbedGrant,
+  EmbedRequest,
+  EmbedSessionView,
+  EmbedWrite,
 } from "@open-workspace/core/embedding";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { CatalogError, contentRevision } from "@open-workspace/core/files";
-import { type Collaboration, unitTypes } from "@open-workspace/office-server/collaboration";
+import { unitTypes } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
 import { statusOf } from "@open-workspace/protocol-http";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { EmbedRepository } from "@open-workspace/server-core/embedding";
-import { fingerprintOf, type IdempotencyRepository } from "@open-workspace/server-core/idempotency";
+import { fingerprintOf } from "@open-workspace/server-core/idempotency";
+import type { IdempotencyRepository } from "@open-workspace/server-core/idempotency";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { WHOLE_FILE } from "@open-workspace/server-core/module";
 import type { FastifyInstance, FastifyRequest } from "fastify";

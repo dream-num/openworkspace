@@ -761,6 +761,7 @@ function extractDocParagraphs(snapshot: unknown): { paragraphs: string[]; tables
   const paragraphs = cleaned
     ? cleaned
         .split("\r")
+        // oxlint-disable-next-line no-control-regex -- These four document markers delimit ranges in the editor stream.
         .map((line) => line.replace(/[\u001a\u001b\u001c\u001d]/g, "").trim())
         .filter((line) => line.length > 0)
     : [];

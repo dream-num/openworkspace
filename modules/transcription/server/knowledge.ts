@@ -5,7 +5,8 @@ import type {
   TranscriptSegment,
 } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { normalizeAnchorQuote, type PassageAnchor, type PassageAnchorQuote } from "@open-workspace/core/knowledge";
+import { normalizeAnchorQuote } from "@open-workspace/core/knowledge";
+import type { PassageAnchor, PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { MeetingTranscriptSource } from "@open-workspace/server-core/call-permissions";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";

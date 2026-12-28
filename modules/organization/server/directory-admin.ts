@@ -1,13 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  departmentSettingKeys,
-  directoryVisibilities,
-  PROFILE_FIELD_MAX,
-  type DirectoryVisibility,
-} from "@open-workspace/core/departments";
+import { departmentSettingKeys, directoryVisibilities, PROFILE_FIELD_MAX } from "@open-workspace/core/departments";
+import type { DirectoryVisibility } from "@open-workspace/core/departments";
 import {
   DEFAULT_DIRECTORY_EDITABLE_FIELDS,
   DEFAULT_DIRECTORY_VISIBLE_FIELDS,
@@ -22,15 +19,17 @@ import {
   externalDirectorySharingModes,
   MAX_DIRECTORY_ATTRIBUTES,
   MAX_DIRECTORY_ATTRIBUTE_VALUE_LENGTH,
-  type DirectoryAdminSettings,
-  type DirectoryAttributeDefinition,
-  type DirectoryAttributeType,
-  type DirectoryAttributeValue,
-  type DirectoryAttributeVisibility,
-  type DirectoryProfileField,
-  type DirectorySelfEditableField,
-  type DirectorySharingMode,
-  type ExternalDirectorySharingMode,
+} from "@open-workspace/core/directory-admin";
+import type {
+  DirectoryAdminSettings,
+  DirectoryAttributeDefinition,
+  DirectoryAttributeType,
+  DirectoryAttributeValue,
+  DirectoryAttributeVisibility,
+  DirectoryProfileField,
+  DirectorySelfEditableField,
+  DirectorySharingMode,
+  ExternalDirectorySharingMode,
 } from "@open-workspace/core/directory-admin";
 import { RESERVED_CUSTOM_ATTRIBUTE_KEYS } from "@open-workspace/core/dynamic-groups";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -820,7 +819,7 @@ export function createDirectoryAdmin(options: {
 
           let nextCustom: Record<string, DirectoryAttributeValue> | undefined;
           if (input.customAttributes !== undefined) {
-            nextCustom = { ...(member.customAttributes ?? {}) };
+            nextCustom = { ...member.customAttributes };
             for (const [rawKey, rawVal] of Object.entries(input.customAttributes)) {
               const attrKey = rawKey.trim().toLowerCase();
               const def = defsByKey.get(attrKey);

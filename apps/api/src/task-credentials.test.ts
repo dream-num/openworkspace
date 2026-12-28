@@ -5,24 +5,30 @@ import { once } from "node:events";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { routes, TASK_REFERENCE_TOKEN_TYPE, TASK_TOKEN_EXCHANGE } from "@open-workspace/core/api";
-import { authorizationDetailType, type AuthorizationDetail } from "@open-workspace/core/grant";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail } from "@open-workspace/core/grant";
 import type { MentionTask } from "@open-workspace/core/mention-task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, contextFor, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { IDENTITY, type Identity } from "@open-workspace/server-core/identity";
+import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { IDENTITY } from "@open-workspace/server-core/identity";
+import type { Identity } from "@open-workspace/server-core/identity";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import {
   mentionGrantDetails,
-  type MentionCredentialRecord,
   MENTION_TASK_RECORD,
   TASK_BEARER,
   TASK_CREDENTIALS,
-  type AuthenticateTaskBearer,
-  type TaskCredentials,
+} from "@open-workspace/server-core/task-credentials";
+import type {
+  MentionCredentialRecord,
+  AuthenticateTaskBearer,
+  TaskCredentials,
 } from "@open-workspace/server-core/task-credentials";
 import { createLogger } from "./logs.ts";
 import { installed } from "./modules.ts";
@@ -110,13 +116,11 @@ for (const engine of ["sqlite", "postgres"] as const)
         registry = services.get(CAPABILITIES);
         identity = services.get(IDENTITY);
         // Stream B owns Chat's thread declarations. Supply their two acts and a thread visible to Ada here.
-        services
-          .get(AUTHORIZATION)
-          .register({
-            type: "chat.thread",
-            resolve: async (_workspace, ids) =>
-              new Map(ids.filter((id) => id === "thread").map((id) => [id, { owner: "ada", parents: [] }])),
-          });
+        services.get(AUTHORIZATION).register({
+          type: "chat.thread",
+          resolve: async (_workspace, ids) =>
+            new Map(ids.filter((id) => id === "thread").map((id) => [id, { owner: "ada", parents: [] }])),
+        });
         return {
           capabilities: [
             {

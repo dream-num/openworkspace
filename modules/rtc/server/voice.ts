@@ -1,19 +1,17 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
-import { CALL_RESOURCE, callOver, type ListeningState, type ParticipantView } from "@open-workspace/core/call";
-import {
-  CALL_AGENT_DEFAULTS,
-  type AgentBlock,
-  type AgentState,
-  type CallAgentFloor,
-  type CallAgentStage,
-  type Caption,
-} from "@open-workspace/core/call-agent";
-import { VOICE_PCM, opusPacketMs, type CallVoiceNode, type VoiceFormat } from "@open-workspace/core/call-voice-service";
+import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
+import type { ListeningState, ParticipantView } from "@open-workspace/core/call";
+import { CALL_AGENT_DEFAULTS } from "@open-workspace/core/call-agent";
+import type { AgentBlock, AgentState, CallAgentFloor, CallAgentStage, Caption } from "@open-workspace/core/call-agent";
+import { VOICE_PCM, opusPacketMs } from "@open-workspace/core/call-voice-service";
+import type { CallVoiceNode, VoiceFormat } from "@open-workspace/core/call-voice-service";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { exitAddressAllowed, loopbackAddress, type MediaSrtpParameters } from "@open-workspace/core/media-service";
-import { withAppointment, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
+import type { MediaSrtpParameters } from "@open-workspace/core/media-service";
+import { withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { Bus } from "@open-workspace/server-core/bus";
 import type {
   CallCaptionTranslator,
@@ -25,10 +23,12 @@ import type {
   Spoken,
 } from "@open-workspace/server-core/call-agents";
 import type { CallExits, CallTrack } from "@open-workspace/server-core/call-exits";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { callView, listeningViews, participantView } from "./call-service.ts";
-import { CallVoiceError, callVoiceClient, type CallVoiceClient, type VoiceStream } from "./call-voice-client.ts";
+import { CallVoiceError, callVoiceClient } from "./call-voice-client.ts";
+import type { CallVoiceClient, VoiceStream } from "./call-voice-client.ts";
 import type { Captions } from "./captions.ts";
 import type { Hearing } from "./hearing.ts";
 import type { CallMedia } from "./media.ts";
@@ -975,7 +975,7 @@ export function createCallVoice(options: CallVoiceOptions) {
     }
 
     async function closeAllTracks(conn: Connection, reason: string) {
-      for (const track of [...conn.tracks.values()]) await closeTrack(conn, track, reason);
+      for (const track of Array.from(conn.tracks.values())) await closeTrack(conn, track, reason);
       if (speakingHumans.size === 0) clearBargeTimer();
     }
 
@@ -984,7 +984,7 @@ export function createCallVoice(options: CallVoiceOptions) {
       const current = await exits.tracks(workspace, call);
       if (!current || current.over || current.mediaEpoch !== conn.epoch) return false;
       const wanted = new Map((await microphones(workspace, call, current.tracks)).map((track) => [track.id, track]));
-      for (const track of [...conn.tracks.values()])
+      for (const track of Array.from(conn.tracks.values()))
         if (!wanted.has(track.source)) await closeTrack(conn, track, "unpublished");
       for (const [id, source] of wanted) {
         const known = conn.tracks.get(id);

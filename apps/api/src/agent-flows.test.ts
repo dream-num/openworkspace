@@ -2,19 +2,17 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-} from "@open-workspace/automation-server/flows";
+import { flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import { noteRepeat, repeatKey } from "@open-workspace/copilot-server/flows";
 import type { ActivityTask } from "@open-workspace/core/agent-activity";
 import { routes } from "@open-workspace/core/api";
 import { copilotScenario } from "./copilot-testing.ts";
-import { accountsServer, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The Workspace Agent and flows (WA4) through the server as it is put together, over HTTP and MCP, on SQLite and
@@ -669,7 +667,9 @@ copilotScenario(
         {
           review: {
             do: [
+              // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
               { decide: { switch: [{ inRange: { when, then: "check" } }, { remainder: { then: "skip" } }] } },
+              // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
               { check: { do: [{ requestReview: { set: { review: true } } }], then: "exit" } },
               { skip: { do: [{ skipReview: { set: { review: false } } }] } },
             ],
@@ -811,7 +811,7 @@ copilotScenario(
   "WAT-16: Ada posts the same numbers to a space three Fridays running; her agent proposes a flow that does it, and nothing runs until she turns it on",
   async (context, db) => {
     const server = await workspace(context, db);
-    const { ok, tool, until, ada, database } = server;
+    const { ok, until, ada, database } = server;
     const numbers = await server.space("numbers-room", "Weekly numbers", ["ada"]);
     const text = "Signups this week: 120";
     // What the agent saw on the two weeks before: the same post, on the same weekday as today, at the same time.

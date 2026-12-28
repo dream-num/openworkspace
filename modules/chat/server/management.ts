@@ -1,15 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import {
-  CONVERSATION,
-  MESSAGE,
-  chatAuthorSchema,
-  type ChatMessage,
-  type FlagView,
-  type InactiveMemberView,
-  type Mention,
-  type PinView,
-} from "@open-workspace/chat-contracts";
-import { CHAT_SPACE_SUMMARIES_USE } from "@open-workspace/chat-contracts";
+import { CONVERSATION, MESSAGE, chatAuthorSchema, CHAT_SPACE_SUMMARIES_USE } from "@open-workspace/chat-contracts";
+import type { ChatMessage, FlagView, InactiveMemberView, Mention, PinView } from "@open-workspace/chat-contracts";
 import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
 import type { Availability, CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -18,9 +9,11 @@ import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event"
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import { administers } from "@open-workspace/core/organization";
-import { requestSchema, type RequestAdvice } from "@open-workspace/core/request";
+import { requestSchema } from "@open-workspace/core/request";
+import type { RequestAdvice } from "@open-workspace/core/request";
 import { noteAudit } from "@open-workspace/server-core/audit";
-import { askFirst, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { askFirst } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
@@ -43,8 +36,7 @@ import type { Chat } from "./service.ts";
 import type { ChatSettings } from "./settings.ts";
 import type { SpaceAgents } from "./space-agent.ts";
 import { agentReader } from "./space-reader.ts";
-import { chatMessages } from "./summary-messages.ts";
-import { chatTextsFor } from "./summary-messages.ts";
+import { chatMessages, chatTextsFor } from "./summary-messages.ts";
 
 /*
  * Managing the group in a space (CA3; requirements-agent-host, AGH-220 to AGH-227; HAT-79 to HAT-83):

@@ -9,9 +9,8 @@ import {
   logConsole,
   mask,
   observeRequests,
-  type LogLevel,
-  type RequestEnd,
 } from "./logs.ts";
+import type { LogLevel, RequestEnd } from "./logs.ts";
 
 /*
  * The server's log (N7): its lines as JSON and as text, their levels, the request id every line written while a

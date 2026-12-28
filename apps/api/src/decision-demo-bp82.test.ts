@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { routes, type Session } from "@open-workspace/core/api";
+import { routes } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
 import type { ProcessStandardsExportResult } from "@open-workspace/core/process-standards";
-import { PRODUCT_FEEDBACK_CAPABILITIES, type ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { PRODUCT_FEEDBACK_CAPABILITIES } from "@open-workspace/core/product-feedback";
+import type { ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const VALID_PNG_DATA_URL = `data:image/png;base64,${Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,

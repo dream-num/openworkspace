@@ -1,8 +1,10 @@
-import { dashboards, pageLanguage, type SiteFileInput, type SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { dashboards, pageLanguage } from "@open-workspace/sites-contracts";
+import type { SiteFileInput, SiteNavigationItem } from "@open-workspace/sites-contracts";
 import { dashboardHome } from "./dashboard-starter.ts";
 import { portfolioHome, studioHome, teamHome } from "./home-starters.ts";
 import { isShowcase, showcaseHome, showcases } from "./showcase.ts";
-import { starterWords, type SiteWords } from "./starter-catalog.ts";
+import { starterWords } from "./starter-catalog.ts";
+import type { SiteWords } from "./starter-catalog.ts";
 
 const simpleIds = ["blank", "event", "club", "project", "team", "help-center"] as const;
 export const templateIds = [...simpleIds, ...dashboards, "studio", "folio", "hub", ...showcases] as const;

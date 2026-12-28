@@ -14,22 +14,23 @@ import {
   isInFlightGrade,
   OUTCOMES_STAGES_EVENTS,
   outsideGradedOutcomeSchema,
-  type AttributedBusinessOutcomeLabel,
-  type GradedOutcomeState,
-  type GradedOutcomeSummary,
-  type OutsideGradedOutcomeRecord,
 } from "@open-workspace/core/outcomes-stages";
-import { externalRecordSchema, type ExternalRecordReference } from "@open-workspace/core/resource";
+import type {
+  AttributedBusinessOutcomeLabel,
+  GradedOutcomeState,
+  GradedOutcomeSummary,
+  OutsideGradedOutcomeRecord,
+} from "@open-workspace/core/outcomes-stages";
+import { externalRecordSchema } from "@open-workspace/core/resource";
+import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  memoryCrossSystemOutcomes,
-  type CrossSystemOutcomesRepository,
-  type OutcomeLabelsPort,
-} from "@open-workspace/server-core/outcomes-stages";
-import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { memoryCrossSystemOutcomes } from "@open-workspace/server-core/outcomes-stages";
+import type { CrossSystemOutcomesRepository, OutcomeLabelsPort } from "@open-workspace/server-core/outcomes-stages";
+import { getMinimumGroupSize } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { AutomationRepository } from "./repository.ts";
 import { departmentSubtreeIds, evaluateDepartmentPrivacy } from "./stage-metrics.ts";

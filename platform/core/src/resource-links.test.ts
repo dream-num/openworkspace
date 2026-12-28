@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  extractResourceLinks,
-  matchResourceLink,
-  sanitizeResolvedCard,
-  type ResolvedCard,
-  type ResourceLinkDeclaration,
-} from "./resource-links.ts";
+import { extractResourceLinks, matchResourceLink, sanitizeResolvedCard } from "./resource-links.ts";
+import type { ResolvedCard, ResourceLinkDeclaration } from "./resource-links.ts";
 
 const declarations: ResourceLinkDeclaration[] = [
   {

@@ -23,6 +23,8 @@ import type {
   MailServerAddress,
   RetainedMailAccess,
   SendOutcome,
+  MailPolicyValues,
+  GroupMailOptions,
 } from "@open-workspace/mail-contracts";
 import { token } from "@open-workspace/server-core/module";
 
@@ -421,8 +423,8 @@ export async function verifyAppPasswordHash(secret: string, phc: string): Promis
   return timingSafeEqual(Buffer.from(actual), expected);
 }
 
-export type MailGroupRoute = import("@open-workspace/mail-contracts").MailPolicyValues &
-  import("@open-workspace/mail-contracts").GroupMailOptions & {
+export type MailGroupRoute = MailPolicyValues &
+  GroupMailOptions & {
     workspace: string;
     groupId: string;
     address: string;

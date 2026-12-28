@@ -8,11 +8,13 @@ import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import { principalBrowser } from "@open-workspace/server-core/browsers";
 import { contextFor } from "@open-workspace/server-core/capabilities";
-import { callNode, serveLiveChecks, type NodeIdentity } from "@open-workspace/server-core/cluster/control";
+import { callNode, serveLiveChecks } from "@open-workspace/server-core/cluster/control";
+import type { NodeIdentity } from "@open-workspace/server-core/cluster/control";
 import { MAX_IDENTITY_AGE_MS } from "@open-workspace/server-core/events/live";
 import { checkingLiveCredentials } from "@open-workspace/server-core/identity";
 import { principalSetup } from "@open-workspace/server-core/setup-session";
-import { principalTransport, type WithTransport } from "@open-workspace/server-core/transport";
+import { principalTransport } from "@open-workspace/server-core/transport";
+import type { WithTransport } from "@open-workspace/server-core/transport";
 
 /** The composition root supplies a dedicated pair of mutually authenticated Live nodes. */
 export type LiveAuthority =

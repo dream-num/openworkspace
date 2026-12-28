@@ -1,9 +1,12 @@
-import { MEDIA_RPC, mediaRpcMethods, mediaServiceRoutes, type MediaNode } from "@open-workspace/core/media-service";
+import { MEDIA_RPC, mediaRpcMethods, mediaServiceRoutes } from "@open-workspace/core/media-service";
+import type { MediaNode } from "@open-workspace/core/media-service";
 import type { Cluster } from "@open-workspace/server-core/cluster";
-import { callNode, startAgent, type NodeIdentity } from "@open-workspace/server-core/cluster/control";
+import { callNode, startAgent } from "@open-workspace/server-core/cluster/control";
+import type { NodeIdentity } from "@open-workspace/server-core/cluster/control";
 import { token } from "@open-workspace/server-core/module";
 import { cascadeClient, pairId, pairOf } from "./media-cascade.ts";
-import { mediaServiceClient, MediaServiceError, type MediaServiceClient } from "./media-client.ts";
+import { mediaServiceClient, MediaServiceError } from "./media-client.ts";
+import type { MediaServiceClient } from "./media-client.ts";
 
 interface MediaTarget {
   id: string;

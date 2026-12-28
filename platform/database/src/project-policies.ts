@@ -6,9 +6,11 @@ import type {
   StoredPolicyUserView,
   StoredWorkspacePolicy,
 } from "@open-workspace/projects-server/policy-repository";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP84-Lite: Policies in Force Lite (DEC-BP-080 to 083, DEC-BP-AT-26 to 29; reserved migrations 820–821).

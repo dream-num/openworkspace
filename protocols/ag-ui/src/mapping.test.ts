@@ -10,8 +10,8 @@ import {
   parseInterrupt,
   toAgUi,
   toAgUiFeedbackEvent,
-  type MappingState,
 } from "./mapping.ts";
+import type { MappingState } from "./mapping.ts";
 
 /* The mapping against AG-UI's own schemas, of the version this adapter states (STD-02). */
 

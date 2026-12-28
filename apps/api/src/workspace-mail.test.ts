@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import type { MailSenderView, NoticeView, NotificationPage } from "@open-workspace/core/notification";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { OUTBOUND_MAIL, type OutboundMail } from "@open-workspace/server-core/outbound-mail";
+import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
+import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import { installed } from "./modules.ts";
-import { captureSmtp, mailText, type ReceivedMail } from "./testing-smtp.ts";
-import { accountsServer, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { captureSmtp, mailText } from "./testing-smtp.ts";
+import type { ReceivedMail } from "./testing-smtp.ts";
+import { accountsServer, kindGrant, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The workspace's own mail and administrators' notices through the server as it is put together (K3),

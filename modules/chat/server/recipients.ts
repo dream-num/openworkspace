@@ -1,19 +1,23 @@
-import { chatConversationAvatarUrl, type ChatPerson } from "@open-workspace/chat-contracts";
+import { chatConversationAvatarUrl } from "@open-workspace/chat-contracts";
+import type { ChatPerson } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { peopleCapabilities, type DirectoryEntry, type PeopleSearchResult } from "@open-workspace/core/people";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryEntry, PeopleSearchResult } from "@open-workspace/core/people";
 import {
   offersMe,
   RECIPIENT_SEARCH_LIMIT,
   recipientSection,
   recipientSections,
   targetName,
-  type ChatTarget,
-  type Recipient,
-  type RecipientKind,
-  type RecipientRefusal,
-  type RecipientSearchInput,
-  type RecipientSearchResult,
+} from "@open-workspace/core/recipient";
+import type {
+  ChatTarget,
+  Recipient,
+  RecipientKind,
+  RecipientRefusal,
+  RecipientSearchInput,
+  RecipientSearchResult,
 } from "@open-workspace/core/recipient";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ChatTargets, ChatTargetUse } from "@open-workspace/server-core/chat-targets";

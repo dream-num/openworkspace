@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { AppliedStarterPack } from "../platform/core/src/starter-packs";
 import {
   api,

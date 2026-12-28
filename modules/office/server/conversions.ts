@@ -1,19 +1,20 @@
 import { buffer } from "node:stream/consumers";
 import { setTimeout as wait } from "node:timers/promises";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { errorCodes, type ErrorCode, WorkspaceError } from "@open-workspace/core/errors";
+import { errorCodes, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { TaskView } from "@open-workspace/core/task";
 import { token } from "@open-workspace/server-core/module";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import {
-  ExchangeServiceError,
-  type ExchangeTask,
-  type ExchangeTaskError,
-  type ExportInput,
-  type ExportTaskResult,
-  type ImportInput,
-  type ImportTaskResult,
-  type IUniverExchangeService,
+import { ExchangeServiceError } from "@univerjs-pro/collaboration-exchange-service";
+import type {
+  ExchangeTask,
+  ExchangeTaskError,
+  ExportInput,
+  ExportTaskResult,
+  ImportInput,
+  ImportTaskResult,
+  IUniverExchangeService,
 } from "@univerjs-pro/collaboration-exchange-service";
 import type { IUniverFileService } from "@univerjs-pro/collaboration-file-service";
 import type { CollabContext } from "@univerjs-pro/collaboration-service";

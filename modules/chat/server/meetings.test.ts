@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { MESSAGE } from "@open-workspace/chat-contracts";
-import { AUDIENCE_DEFAULTS, type AudienceVerdict } from "@open-workspace/core/audience";
+import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
+import type { AudienceVerdict } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
@@ -11,7 +12,8 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import { chatAudience } from "./audience.ts";
-import { spaceMeetings, MEETING_REMINDER_TASK, MEETING_START_TASK, type MeetingTask } from "./meetings.ts";
+import { spaceMeetings, MEETING_REMINDER_TASK, MEETING_START_TASK } from "./meetings.ts";
+import type { MeetingTask } from "./meetings.ts";
 import { memoryChat } from "./memory.ts";
 import { matrixProvider } from "./providers/matrix.ts";
 import { createChat } from "./service.ts";

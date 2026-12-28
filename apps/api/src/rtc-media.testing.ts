@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { TestContext } from "node:test";
-import { kindOfSource, type TrackSource } from "@open-workspace/core/call";
+import { kindOfSource } from "@open-workspace/core/call";
+import type { TrackSource } from "@open-workspace/core/call";
 import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
-import {
-  SIGNALING_PROTOCOL,
-  SIGNALING_ROUTE,
-  SIGNALING_VERSION,
-  type SignalingChange,
-  type SignalingClosed,
-  type SignalingError,
-  type SignalingEvent,
-  type SignalingMethod,
-  type SignalingPayloads,
-  type SignalingResponse,
-  type SignalingServerMessage,
+import { SIGNALING_PROTOCOL, SIGNALING_ROUTE, SIGNALING_VERSION } from "@open-workspace/core/call-signaling";
+import type {
+  SignalingChange,
+  SignalingClosed,
+  SignalingError,
+  SignalingEvent,
+  SignalingMethod,
+  SignalingPayloads,
+  SignalingResponse,
+  SignalingServerMessage,
 } from "@open-workspace/core/call-signaling";
 import {
   DEFAULT_EXIT_ADDRESSES,
@@ -25,15 +25,17 @@ import {
   loopbackAddress,
   mediaRpcSigningText,
   mediaRpcStatus,
-  type MediaEvent,
-  type MediaExitTarget,
-  type MediaNodeNetwork,
-  type MediaRpcErrorBody,
-  type MediaRpcErrorCode,
-  type MediaRpcMethod,
-  type MediaRtpCapabilities,
-  type MediaRtpCodec,
-  type MediaRtpParameters,
+} from "@open-workspace/core/media-service";
+import type {
+  MediaEvent,
+  MediaExitTarget,
+  MediaNodeNetwork,
+  MediaRpcErrorBody,
+  MediaRpcErrorCode,
+  MediaRpcMethod,
+  MediaRtpCapabilities,
+  MediaRtpCodec,
+  MediaRtpParameters,
 } from "@open-workspace/core/media-service";
 
 /*
@@ -166,7 +168,7 @@ export async function mediaStandIn(
   function drop(room: Room, entry: Entry): number {
     if (!room.objects.delete(entry.handle)) return 0;
     let count = 1;
-    for (const other of [...room.objects.values()])
+    for (const other of Array.from(room.objects.values()))
       if (other.transport === entry.handle || other.producer === entry.handle) count += drop(room, other);
     return count;
   }
@@ -458,7 +460,7 @@ export async function mediaStandIn(
     "endpoint.close": (request) => {
       const room = roomOf(request);
       let closed = 0;
-      for (const entry of [...room.objects.values()])
+      for (const entry of Array.from(room.objects.values()))
         if (entry.endpointId === request.endpointId) closed += drop(room, entry);
       room.leases.delete(String(request.endpointId));
       room.agents.delete(String(request.endpointId));
@@ -742,7 +744,7 @@ export async function mediaStandIn(
     expire() {
       let ended = 0;
       for (const room of rooms.values())
-        for (const [endpointId, until] of [...room.leases]) {
+        for (const [endpointId, until] of Array.from(room.leases)) {
           if (until > Date.now()) continue;
           room.leases.delete(endpointId);
           ended++;

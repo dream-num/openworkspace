@@ -1,4 +1,5 @@
-import { involved, type TodoListRecord, type TodoRecord, type TodoRepository } from "./repository.ts";
+import { involved } from "./repository.ts";
+import type { TodoListRecord, TodoRecord, TodoRepository } from "./repository.ts";
 
 /* Lists and to-dos in memory: the repository's second implementation, for tests. */
 export function memoryTodos(): TodoRepository {

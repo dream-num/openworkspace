@@ -1,13 +1,11 @@
-import { agentDelegationSchema, type DelegatedAct } from "./agent-delegation.ts";
-import { AGENT_NAME_MAX, agentFaceSchema, type AgentFace, type AgentOwnerBadge } from "./agent-face.ts";
+import { agentDelegationSchema } from "./agent-delegation.ts";
+import type { DelegatedAct } from "./agent-delegation.ts";
+import { AGENT_NAME_MAX, agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace, AgentOwnerBadge } from "./agent-face.ts";
 import type { CapabilityAct, CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import {
-  activitySkillRefSchema,
-  ROLE_INSTRUCTIONS_LIMIT,
-  roleSkillSummarySchema,
-  type ActivitySkillRef,
-} from "./skills.ts";
+import { activitySkillRefSchema, ROLE_INSTRUCTIONS_LIMIT, roleSkillSummarySchema } from "./skills.ts";
+import type { ActivitySkillRef } from "./skills.ts";
 
 /*
  * The space agent (CA1; requirements-agent-host, AGH-200 to AGH-204; docs/design/agent-host.md, section 10): an agent

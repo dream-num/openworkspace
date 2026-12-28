@@ -4,7 +4,8 @@ import { generateKeyPairSync } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { actConditionProblems } from "@open-workspace/core/capability";
 import type { ConfigValue } from "@open-workspace/core/configuration";
@@ -13,6 +14,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { isGrantAct, isGrantResourceKind } from "@open-workspace/core/grant";
 import { memoryAudit } from "@open-workspace/server-core/audit";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
+import type { MailCredentials } from "./accounts.ts";
 import { createAccounts } from "./accounts.ts";
 import { mailCapabilities } from "./capabilities.ts";
 import { memoryMail } from "./memory.ts";
@@ -1737,7 +1739,7 @@ test("BP40: Microsoft Graph rejects cross-origin @odata.nextLink without sending
       { status: 200, headers: { "content-type": "application/json" } },
     );
   };
-  const creds: import("./accounts.ts").MailCredentials = {
+  const creds: MailCredentials = {
     endpoints: async () => ({
       googleAuthorize: "https://accounts.google.com/o/oauth2/v2/auth",
       googleToken: "https://oauth2.googleapis.com/token",

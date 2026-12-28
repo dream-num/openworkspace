@@ -4,8 +4,8 @@ import {
   hasDriveDocuments,
   inlineDocument,
   matchesPassage,
-  type ResolvedContext,
 } from "@open-workspace/copilot-contracts";
+import type { ResolvedContext } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 

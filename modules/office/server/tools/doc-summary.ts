@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { getBodySlice, JSONX, type IDocumentData } from "@univerjs/core";
+import { getBodySlice, JSONX } from "@univerjs/core";
+import type { IDocumentData } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
-import { DocError, openDocument, textOf } from "./docs.ts";
+import type { openDocument } from "./docs.ts";
+import { DocError, textOf } from "./docs.ts";
 
 const anchorProperty = "OpenWorkspaceSummaryParagraph";
 const digestProperty = "OpenWorkspaceSummaryFingerprint";
@@ -54,7 +56,7 @@ export function summarySource(doc: IDocumentData) {
 
 /** Both SDK mutations go into one revision-checked Office changeset, including when the document is already open. */
 export async function writeSummary(api: FUniver, doc: Document, text: string, beforeParagraph?: string) {
-  if (!text.trim() || /[\u0000-\u001f\u007f\u2028\u2029\ud800-\udfff]/u.test(text))
+  if (!text.trim() || /(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029\ud800-\udfff])/u.test(text))
     throw new DocError("The summary must be one paragraph of plain text.");
   const snapshot = doc.save();
   const existing = summaryParagraph(snapshot);

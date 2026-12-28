@@ -6,7 +6,8 @@ import { join } from "node:path";
 import type { WorkspaceAddressSettings as AddressSettings, WorkspaceAddressStatus } from "@open-workspace/core/api";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Config } from "./config.ts";
-import { isAllowedOrigin, parseTrustedProxies, requestTransport, type TransportRequest } from "./transport.ts";
+import { isAllowedOrigin, parseTrustedProxies, requestTransport } from "./transport.ts";
+import type { TransportRequest } from "./transport.ts";
 
 export interface WorkspaceAddress {
   source: WorkspaceAddressStatus["source"];

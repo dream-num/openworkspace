@@ -31,6 +31,15 @@
 // POST /control/deliver puts a message into a mailbox: {provider, to, from, subject, text, file?}. Gmail accepts receivedAt in milliseconds.
 import { createHash, createVerify, randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+
+// Only complete SOH-terminated fields belong to the SASL payload.
+function oauthFields(text) {
+  const fields = text.split("\u0001").slice(0, -1);
+  const name = fields[0]?.startsWith("user=") ? fields[0].slice(5) : undefined;
+  const bearer = fields.find((field) => field.startsWith("auth=Bearer "));
+  return { name, token: bearer?.slice("auth=Bearer ".length) };
+}
+
 import { createServer as createTcp } from "node:net";
 
 const CLIENT_ID = process.env.CLIENT_ID ?? "stand-in-client";
@@ -739,14 +748,12 @@ async function graphApi(request, response, path, url) {
       });
     }
     return json(response, 200, {
-      value: found
-        .slice(skip, skip + top)
-        .map((message) => ({
-          ...shown(message),
-          ...(url.searchParams.get("$expand")?.includes("attachments")
-            ? { attachments: message.attachments.map(({ contentBytes: _bytes, ...file }) => file) }
-            : {}),
-        })),
+      value: found.slice(skip, skip + top).map((message) => ({
+        ...shown(message),
+        ...(url.searchParams.get("$expand")?.includes("attachments")
+          ? { attachments: message.attachments.map(({ contentBytes: _bytes, ...file }) => file) }
+          : {}),
+      })),
       ...(url.searchParams.get("$count") ? { "@odata.count": found.length } : {}),
     });
   }
@@ -993,7 +1000,7 @@ const http = createServer(async (request, response) => {
 });
 
 // --- IMAP -----------------------------------------------------------------------------------------------------------
-const quote = (value) => `"${String(value).replace(/[\\"]/g, "\\$&")}"`;
+
 /** Reads the arguments of a command line: atoms, quoted strings, literals already taken in, parenthesized lists. */
 function args(text, literals) {
   const found = [];
@@ -1132,8 +1139,8 @@ const imapServer = createTcp((socket) => {
     const name =
       mechanism === "OAUTHBEARER"
         ? /^n,a=([^,]*),/.exec(text)?.[1]?.replace(/=2C/g, ",").replace(/=3D/g, "=")
-        : /^user=([^\u0001]*)\u0001/.exec(text)?.[1];
-    const token = /auth=Bearer ([^\u0001]+)\u0001/.exec(text)?.[1];
+        : oauthFields(text).name;
+    const token = oauthFields(text).token;
     if (name && token && imapToken(token, name)) {
       user = name.toLowerCase();
       authenticating = undefined;
@@ -1376,8 +1383,7 @@ const smtpServer = createTcp((socket) => {
           }
           if (rest[0]?.toUpperCase() === "XOAUTH2") {
             const text = Buffer.from(rest[1] ?? "", "base64").toString("utf8");
-            const name = /^user=([^\u0001]*)\u0001/.exec(text)?.[1];
-            const token = /auth=Bearer ([^\u0001]+)\u0001/.exec(text)?.[1];
+            const { name, token } = oauthFields(text);
             if (name && token && imapToken(token, name)) {
               user = name.toLowerCase();
               write("235 2.7.0 Accepted");

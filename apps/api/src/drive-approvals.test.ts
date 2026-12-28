@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
 import { routes } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type {
@@ -14,12 +16,15 @@ import type {
 } from "@open-workspace/core/drive-approvals";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
-import { DRIVE_APPROVALS_PORT, type DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
+import { COLLABORATION } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
+import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
+import type { DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP55 Step 1 — Drive File Approvals (Part B.1, C.5, Part F) end-to-end tests across BOTH SQLite and PostgreSQL,

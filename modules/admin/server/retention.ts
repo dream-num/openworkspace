@@ -1,13 +1,12 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import {
-  RETENTION_RESOURCE,
-  retentionCapabilities as definitions,
-  type LegalHoldState,
-  type RetentionAction,
-  type RetentionApp,
-  type RetentionCheckInput,
+import { RETENTION_RESOURCE, retentionCapabilities as definitions } from "@open-workspace/core/retention";
+import type {
+  LegalHoldState,
+  RetentionAction,
+  RetentionApp,
+  RetentionCheckInput,
 } from "@open-workspace/core/retention";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";

@@ -1,15 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Readable } from "node:stream";
-import {
-  checkFlowCreate,
-  checkFlowUpdate,
-  flowEvents,
-  flowOperations,
-  legacyFlowOperations,
-  type FlowCallFilter,
-  type FlowDocument,
-  type FlowRunState,
-} from "@open-workspace/automation-contracts";
+import { checkFlowCreate, checkFlowUpdate, flowEvents, flowOperations } from "@open-workspace/automation-contracts";
+import type { FlowCallFilter, FlowDocument, FlowRunState } from "@open-workspace/automation-contracts";
 import { connectionEvents } from "@open-workspace/automation-contracts/connections";
 import { connectorEvents, PEOPLE_ADD_SERVERS, SIGNED_IN_ROUTE } from "@open-workspace/automation-contracts/connectors";
 import {
@@ -33,8 +25,10 @@ import { judgmentEvents } from "@open-workspace/automation-contracts/judgment";
 import { tableEvents } from "@open-workspace/automation-contracts/tables";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigValue } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigValue } from "@open-workspace/core/configuration";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
 import { workspaceOrigin } from "@open-workspace/server-core/address";
@@ -45,7 +39,8 @@ import { AIOPS_AUTOMATION_HEALTH_PORT, AIOPS_SIGNAL_INGESTION_PORT } from "@open
 import { APPROVAL_FLOW_PORT } from "@open-workspace/server-core/approvals";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES, contextFor, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, contextFor } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { ORGANIZATION_GOALS, CHAT_ANNOUNCEMENTS, CHAT_POSTS } from "@open-workspace/server-core/chat-posts";
 import { SHARED_COOLDOWNS } from "@open-workspace/server-core/cluster/repository";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
@@ -54,7 +49,8 @@ import type { ServerConfigDefinition } from "@open-workspace/server-core/config/
 import { PRIVATE_DATA_SETTING } from "@open-workspace/server-core/data-policy";
 import { DATA_NODES_PORT, FILE_FRESHNESS_PORT, FILE_LABELS } from "@open-workspace/server-core/data-sync";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { FORWARD_RULE_FLOWS } from "@open-workspace/server-core/forward-rule-flows";
 import { HANDOVERS } from "@open-workspace/server-core/handovers";
 import { IDENTITY } from "@open-workspace/server-core/identity";
@@ -64,7 +60,8 @@ import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
 import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
 import {
@@ -86,7 +83,8 @@ import {
 } from "@open-workspace/server-core/service-accounts";
 import { SKILLS } from "@open-workspace/server-core/skills";
 import { MENTION_TASK_RECORD, TASK_CREDENTIALS } from "@open-workspace/server-core/task-credentials";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import { CROSS_SYSTEM_TRACES_REPOSITORY, memoryCrossSystemTraces } from "@open-workspace/server-core/trace-propagation";
 import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-workspace/server-core/transport";
@@ -96,11 +94,15 @@ import { automationFeatures, automationModelUses, startAi } from "./ai.ts";
 import { APPROVAL_FLOW_STEP, createApprovalFlowEngine } from "./approval-flows.ts";
 import { calendarOffsets } from "./calendar-offsets.ts";
 import { chatMessageStarter } from "./chat-starter.ts";
-import { CALLBACK_BODY_LIMIT, CALLBACK_ROUTE, startConnections, type Connections } from "./connections.ts";
+import { CALLBACK_BODY_LIMIT, CALLBACK_ROUTE, startConnections } from "./connections.ts";
+import type { Connections } from "./connections.ts";
 import { connectorLanding } from "./connector-return.ts";
-import { startConnectors, type Connectors } from "./connectors.ts";
-import { startDataSync, type DataSyncService } from "./data-sync.ts";
-import { documentCapabilities, flowCapabilities, FLOW_KIND, type DocumentFlows, type Settings } from "./documents.ts";
+import { startConnectors } from "./connectors.ts";
+import type { Connectors } from "./connectors.ts";
+import { startDataSync } from "./data-sync.ts";
+import type { DataSyncService } from "./data-sync.ts";
+import { documentCapabilities, flowCapabilities, FLOW_KIND } from "./documents.ts";
+import type { DocumentFlows, Settings } from "./documents.ts";
 import { startDrafts } from "./draft.ts";
 import { startDurable } from "./durable.ts";
 import { startEngine } from "./engine.ts";
@@ -109,7 +111,8 @@ import featuresTranslations from "./features.translations.ts";
 import { forwardingFlows } from "./forward-rule-flows.ts";
 import { createGradedOutcomesService, gradedOutcomesEvents } from "./graded-outcomes.ts";
 import { flowHandover } from "./handover.ts";
-import { resolveWebhookClientIp, startIncomingWebhooks, type IncomingWebhooks } from "./incoming-webhooks.ts";
+import { resolveWebhookClientIp, startIncomingWebhooks } from "./incoming-webhooks.ts";
+import type { IncomingWebhooks } from "./incoming-webhooks.ts";
 import { startJudgments } from "./judgment.ts";
 import { createOutsideRecordPassageSource, OUTSIDE_RECORD_ANCHOR_RESOURCE } from "./knowledge-outside-record-anchor.ts";
 import { startMentionDispatch } from "./mention-dispatch.ts";
@@ -118,11 +121,14 @@ import { mentionableConnectors } from "./mentionable.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { createOutsideAgentTelemetryService } from "./outside-agent-telemetry.ts";
-import { createOutsideHealthService, outsideHealthEvents, type OutsideHealthService } from "./outside-health.ts";
+import { createOutsideHealthService, outsideHealthEvents } from "./outside-health.ts";
+import type { OutsideHealthService } from "./outside-health.ts";
 import type { OutsideTransport } from "./outside.ts";
 import { createProcessDriversService, processDriverEvents } from "./process-drivers.ts";
-import { AUTOMATION_REPOSITORY, type AutomationRepository, type Flow, type Starter, type Step } from "./repository.ts";
-import { EXECUTE, matchesFilter, startRunner, type EngineStep } from "./runner.ts";
+import { AUTOMATION_REPOSITORY } from "./repository.ts";
+import type { AutomationRepository, Flow, Starter, Step } from "./repository.ts";
+import { EXECUTE, matchesFilter, startRunner } from "./runner.ts";
+import type { EngineStep } from "./runner.ts";
 import { startSchedules } from "./schedule.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { createStageMetricsService, stageMetricsEvents } from "./stage-metrics.ts";
@@ -592,7 +598,7 @@ export function automationCapabilities(
               );
             if (flow.enabled && current.activeRevision !== flow.createdAt)
               throw new WorkspaceError("conflict", "The active flow changed. Reload it before switching it on.");
-            const { paused, failing, ...rest } = current;
+            const { paused: _paused, failing: _failing, ...rest } = current;
             await store.putDocumentFlow({ ...(flow.enabled ? rest : current), enabled: flow.enabled });
             await events.publish(
               context,
@@ -1163,9 +1169,9 @@ export const automationModule = (transport?: OutsideTransport): ServerModule => 
     }
     // The steps the engine runs itself: X6's through connections, BP52's data sync steps, and F3's approval, added once it is made below.
     const steps: Record<string, EngineStep> = {
-      ...(connections?.steps ?? {}),
-      ...(connectors?.steps ?? {}),
-      ...(dataSync?.steps ?? {}),
+      ...connections?.steps,
+      ...connectors?.steps,
+      ...dataSync?.steps,
     };
     const waitDays = (workspace: string) => value<number>("automation.waitDays", workspace);
     const chatStarter = chatMessageStarter(registry, services.find(MEMBERSHIPS));

@@ -1,6 +1,8 @@
 import type { PlatformScheduleRepository } from "@open-workspace/identity-server/chat-platform-schedules-repository";
-import { scheduleOf, scheduleParameters, scheduleStatements, type ScheduleRow } from "../chat-platform-schedules.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import { scheduleOf, scheduleParameters, scheduleStatements } from "../chat-platform-schedules.ts";
+import type { ScheduleRow } from "../chat-platform-schedules.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresPlatformSchedules(database: PostgresDatabase): PlatformScheduleRepository {
   const sql = scheduleStatements((index) => "$" + index);

@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";

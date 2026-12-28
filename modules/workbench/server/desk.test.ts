@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  deskBackdrops,
-  MAX_DESK_PICTURE_BYTES,
-  MAX_DESK_WIDGETS,
-  widgetSizes,
-  type Desk,
-  type WidgetDeclaration,
-} from "@open-workspace/core/desk";
+import { deskBackdrops, MAX_DESK_PICTURE_BYTES, MAX_DESK_WIDGETS, widgetSizes } from "@open-workspace/core/desk";
+import type { Desk, WidgetDeclaration } from "@open-workspace/core/desk";
 import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { UploadPlace } from "@open-workspace/core/file-sending";
 import type { WorkspaceFile } from "@open-workspace/core/files";

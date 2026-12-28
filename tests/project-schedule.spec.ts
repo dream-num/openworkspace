@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { addDays, calendarDays } from "../platform/intl/src/time";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 

@@ -5,8 +5,8 @@ import {
   expectedStatusesOf,
   insertDataExport,
   insertDataExportValues,
-  type DataExportRow,
 } from "../schema/data-export.ts";
+import type { DataExportRow } from "../schema/data-export.ts";
 import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteDataExports(database: SqliteDatabase): DataExportRepository {

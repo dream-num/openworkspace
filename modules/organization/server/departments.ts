@@ -20,28 +20,33 @@ import {
   normalizeDepartmentName,
   parseDepartmentPath,
   PROFILE_FIELD_MAX,
-  type CsvDepartmentImportResult,
-  type Department,
-  type DepartmentHead,
-  type DepartmentMember,
-  type DirectoryVisibility,
-  type MemberDepartments,
-  type MemberProfileFields,
-  type OrgChartDepartmentRef,
-  type OrgChartPerson,
-  type OrgChartView,
-  type ScimEnterpriseUserInput,
+} from "@open-workspace/core/departments";
+import type {
+  CsvDepartmentImportResult,
+  Department,
+  DepartmentHead,
+  DepartmentMember,
+  DirectoryVisibility,
+  MemberDepartments,
+  MemberProfileFields,
+  OrgChartDepartmentRef,
+  OrgChartPerson,
+  OrgChartView,
+  ScimEnterpriseUserInput,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { scimSettingKeys } from "@open-workspace/core/scim";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
-import { isScimProvisioning, type AccountProvisioning } from "@open-workspace/server-core/scim";
+import { isScimProvisioning } from "@open-workspace/server-core/scim";
+import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import {
   activeAdminScopesFor,
   coveredDepartmentIds,
@@ -60,8 +65,8 @@ import {
   departmentSubtreeGroupId,
   syncDepartmentGroups,
   syncLinkedChatSpaces,
-  type SyncedDepartmentGroup,
 } from "./department-sync.ts";
+import type { SyncedDepartmentGroup } from "./department-sync.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import { checkAllOrgRoleSod } from "./org-roles.ts";

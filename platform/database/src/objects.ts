@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import type { S3Client } from "@aws-sdk/client-s3";
 import { LocalFileBlobStore } from "@univerjs-pro/collaboration-file-blob-local";
 import { S3FileBlobStore } from "@univerjs-pro/collaboration-file-blob-s3";
-import { FileError, type IFileBlobStore } from "@univerjs-pro/collaboration-file-service";
+import { FileError } from "@univerjs-pro/collaboration-file-service";
+import type { IFileBlobStore } from "@univerjs-pro/collaboration-file-service";
 
 /*
  * The object store the deployment keeps bytes in (WORKSPACE_STORAGE=s3, N1), as the Univer Server SDK's own S3

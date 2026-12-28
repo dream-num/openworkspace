@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -9,7 +10,7 @@ import { downloadSnapshot, menu, saved } from "./support/workspace";
  * GEN-004). The model is the stand-in, told what to answer.
  */
 
-async function setUp(page: import("@playwright/test").Page) {
+async function setUp(page: Page) {
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   await page.setViewportSize({ width: 1440, height: 900 });

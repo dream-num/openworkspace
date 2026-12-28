@@ -12,16 +12,18 @@ import {
   sanitizeCorrelationId,
   TRACE_REFS_DRIVERS_EVENTS,
   TRACEPARENT_HEADER,
-  type CrossSystemTraceSpan,
-  type DeclaredProcessDriver,
-  type DriverKind,
-  type DriverTargetKind,
-  type HandoverState,
-  type OutboundTraceContext,
-  type StoredExternalRecordReference,
-  type TraceSpanChannel,
-  type TraceSpanDirection,
-  type TraceSpanStatus,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  CrossSystemTraceSpan,
+  DeclaredProcessDriver,
+  DriverKind,
+  DriverTargetKind,
+  HandoverState,
+  OutboundTraceContext,
+  StoredExternalRecordReference,
+  TraceSpanChannel,
+  TraceSpanDirection,
+  TraceSpanStatus,
 } from "@open-workspace/core/trace-propagation";
 import type { Events } from "./events/bus.ts";
 import { token } from "./module.ts";
@@ -265,7 +267,7 @@ export async function recordCrossSystemSpan(
   const durationMs = input.durationMs ?? Math.max(0, endedAt - input.startedAt);
   const metadata =
     context.actor.kind !== "system" && input.metadata?.actorId === undefined
-      ? { ...(input.metadata ?? {}), actorId: context.actor.id }
+      ? { ...input.metadata, actorId: context.actor.id }
       : input.metadata;
   const span: CrossSystemTraceSpan = {
     id: randomUUID(),

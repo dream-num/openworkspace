@@ -61,7 +61,7 @@ export const isOfficeMentionId = (value: unknown, most = MOST_ID): value is stri
   typeof value === "string" &&
   value.length > 0 &&
   value.length <= most &&
-  !/[\u0000-\u001f\u007f]/.test(value) &&
+  !/[^\x20-\x7e\u0080-\uffff]/.test(value) &&
   !/\p{Surrogate}/u.test(value);
 
 /** The person a field's instruction names; `undefined` when it is not a mention's instruction. */
@@ -103,7 +103,7 @@ export const OFFICE_MENTION_STYLE = { cl: { rgb: "#0b57d0" }, bg: { rgb: "#e9eef
 
 /** Whether a name can be written in a field: not empty, and without control characters or line separators. */
 export const writableMentionName = (name: string) =>
-  Boolean(name.trim()) && !/[\u0000-\u001f\u007f\u2028\u2029]/.test(name);
+  Boolean(name.trim()) && !/(?:[^\x20-\x7e\u0080-\uffff]|[\u2028\u2029])/.test(name);
 
 /** The kind of place a mention is in: a document's text, a cell's text, the text of a shape, wherever the shape is, or a comment. */
 export type OfficeMentionPlace = "text" | "cell" | "shape" | "comment";

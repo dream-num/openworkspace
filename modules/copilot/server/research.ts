@@ -3,17 +3,14 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  MAX_RESEARCH_QUERY,
-  type ResearchCitation,
-  type ResearchReportView,
-  type ResearchSection,
-} from "@open-workspace/core/outside-connections";
+import { MAX_RESEARCH_QUERY } from "@open-workspace/core/outside-connections";
+import type { ResearchCitation, ResearchReportView, ResearchSection } from "@open-workspace/core/outside-connections";
 import { formatMoney, formatters } from "@open-workspace/intl/format";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import type { ModelService } from "@open-workspace/server-core/models";

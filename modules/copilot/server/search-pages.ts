@@ -2,9 +2,7 @@ import { scanOutsideContent } from "@open-workspace/server-core/prompt-injection
 import { exactField, incompleteEvidence } from "./search-evidence.ts";
 
 /** An exact page lookup needs a publisher and a subject from the user, independent of the model's query. */
-export function pageIntent(
-  prompt: string,
-):
+export function pageIntent(prompt: string):
   | {
       publisher: string;
       title: string;

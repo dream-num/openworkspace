@@ -13,35 +13,38 @@ import {
   ORGANIZATION_ROLE_SUBJECT,
   rank,
   settingOf,
-  type AccessExplanation,
-  type AccessSetting,
-  type Action,
-  type FileCapabilities,
-  type Role,
-  type SettingInEffect,
-  type Subject,
+} from "@open-workspace/core/access";
+import type {
+  AccessExplanation,
+  AccessSetting,
+  Action,
+  FileCapabilities,
+  Role,
+  SettingInEffect,
+  Subject,
 } from "@open-workspace/core/access";
 import { capabilityActTargets, selectCapabilityActs } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
 import { administers } from "@open-workspace/core/organization";
-import {
-  PART_ROLE,
-  partReaches,
-  type Part,
-  type PartAnswer,
-  type PartChanged,
-  type PartDecision,
-  type PartExplanation,
-  type PartGrant,
-  type PartKind,
-  type PartLine,
+import { PART_ROLE, partReaches } from "@open-workspace/core/parts";
+import type {
+  Part,
+  PartAnswer,
+  PartChanged,
+  PartDecision,
+  PartExplanation,
+  PartGrant,
+  PartKind,
+  PartLine,
 } from "@open-workspace/core/parts";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentLimit, AgentLimits } from "@open-workspace/server-core/agents";
-import type { ReviewCatalog, ReviewPublications } from "@open-workspace/server-core/authorization";
 import type {
+  ReviewCatalog,
+  ReviewPublications,
   AccessList,
   Authorization,
   Placement,
@@ -50,7 +53,9 @@ import type {
   SearchTokenResolver,
   SubjectProvider,
 } from "@open-workspace/server-core/authorization";
-import { sameSubject, subjectKey, type AccessRepository, type GrantRow, type SettingRow } from "./repository.ts";
+import type { AgentResources } from "@open-workspace/server-core/capabilities";
+import { sameSubject, subjectKey } from "./repository.ts";
+import type { AccessRepository, GrantRow, SettingRow } from "./repository.ts";
 
 /*
  * The decision (docs/design/permissions.md, section 6), for every module that registers a type of resource:
@@ -190,12 +195,7 @@ function searchSubject(workspace: string, subject: Subject) {
 }
 
 /** These handlers check access during execution. Ask for the same file or organization at admission. */
-export const initialAgentTargets: import("@open-workspace/server-core/capabilities").AgentResources["targets"] = (
-  definition,
-  type,
-  input,
-  context,
-) => {
+export const initialAgentTargets: AgentResources["targets"] = (definition, type, input, context) => {
   if (type === "organization.organization" && definition.id === "organization.organization.get") {
     const resource = { workspace: context.workspace, type, id: context.workspace };
     return { targets: [resource], uses: [{ resource, action: "read" }] };
@@ -1465,6 +1465,7 @@ export function createAuthorization(
         try {
           return decide(ungranted);
         } catch (error) {
+          // oxlint-disable-next-line promise/no-return-wrap -- Each reader settles independently. Throwing here would reject the entire batch.
           return Promise.reject<boolean>(error);
         }
       });

@@ -8,15 +8,10 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { SharedFileAccess, SharedFileAnswers } from "@open-workspace/server-core/knowledge";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "../chat-space-agent.testing.ts";
 import { installed } from "../server.ts";
-import { accountsServer, type Headers } from "../testing.ts";
-import {
-  createEvalScope,
-  scoreSpace,
-  type EvalDatabase,
-  type SpaceEvaluation,
-  type SpaceRawMetrics,
-  type SpaceThreadRecord,
-} from "./scoring.ts";
+import { accountsServer } from "../testing.ts";
+import type { Headers } from "../testing.ts";
+import { createEvalScope, scoreSpace } from "./scoring.ts";
+import type { EvalDatabase, SpaceEvaluation, SpaceRawMetrics, SpaceThreadRecord } from "./scoring.ts";
 
 /*
  * AX7 Scripted Space Evaluation Harness (AGH-040, AGH-041, AGH-042; HAT-22).
@@ -211,7 +206,7 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     const grace = await server.person("grace", "member", "default", ttl);
     const bob = await server.person("bob", "member", "default", ttl);
     const mei = await server.person("mei", "member", "default", ttl);
-    const lee = await server.person("lee", "member", "default", ttl);
+    await server.person("lee", "member", "default", ttl);
     const gus = await server.person("gus", "guest", "default", ttl);
     const mochi = "agent-ada";
     await database.accounts.putAgentAccount({

@@ -1,11 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
-import {
-  flowEvents,
-  type FlowDocument,
-  type FlowRunError,
-  type FlowStepWait,
-  type FlowTask,
-  type FlowTasks,
+import { flowEvents } from "@open-workspace/automation-contracts";
+import type {
+  FlowDocument,
+  FlowRunError,
+  FlowStepWait,
+  FlowTask,
+  FlowTasks,
 } from "@open-workspace/automation-contracts";
 import { calendarOffsetOf } from "@open-workspace/automation-contracts/calendar";
 import {
@@ -14,13 +14,8 @@ import {
   needsPersonalActivation,
   ownMentionSource,
 } from "@open-workspace/automation-contracts/chat";
-import {
-  dslError,
-  durableEvents,
-  durationParts,
-  type FlowCaughtError,
-  type FlowStepAwait,
-} from "@open-workspace/automation-contracts/durable";
+import { dslError, durableEvents, durationParts } from "@open-workspace/automation-contracts/durable";
+import type { FlowCaughtError, FlowStepAwait } from "@open-workspace/automation-contracts/durable";
 import {
   evaluate,
   expressionBody,
@@ -28,51 +23,51 @@ import {
   isExpression,
   parse,
   resolve,
-  type Scope,
 } from "@open-workspace/automation-contracts/expression";
+import type { Scope } from "@open-workspace/automation-contracts/expression";
 import { startsOnAgent } from "@open-workspace/automation-contracts/judgment";
 import {
   isOfficeSource,
   isSheetRangeEvent,
   matchesSheet,
   sheetWatch,
-  type SheetChange,
 } from "@open-workspace/automation-contracts/sheet-ranges";
+import type { SheetChange } from "@open-workspace/automation-contracts/sheet-ranges";
 import { startsOnTable } from "@open-workspace/automation-contracts/tables";
 import { taskPointer } from "@open-workspace/automation-contracts/tree";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import { chatPlatformEvents, ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { isFolderItemEvent } from "@open-workspace/core/files";
-import { organizationGoalAddressed, type OrganizationGoalReceipt } from "@open-workspace/core/mention";
+import { organizationGoalAddressed } from "@open-workspace/core/mention";
+import type { OrganizationGoalReceipt } from "@open-workspace/core/mention";
 import type { StageTimeClass } from "@open-workspace/core/outcomes-stages";
-import { requestPage, type RequestRef } from "@open-workspace/core/request";
+import { requestPage } from "@open-workspace/core/request";
+import type { RequestRef } from "@open-workspace/core/request";
 import {
   AUTOMATION_EXTERNAL_REF_CAPABILITIES,
   TRACE_REFS_DRIVERS_EVENTS,
+  parseTraceparent,
 } from "@open-workspace/core/trace-propagation";
-import { parseTraceparent } from "@open-workspace/core/trace-propagation";
-import { addDays, createTimeService, dateOf, instant, type ITimeService } from "@open-workspace/intl/time";
+import { addDays, createTimeService, dateOf, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import {
-  askFirst,
-  askedInPerson,
-  fingerprintOf,
-  type CapabilityRegistry,
-} from "@open-workspace/server-core/capabilities";
+import { askFirst, askedInPerson, fingerprintOf } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { organizationTaskReviewReason } from "@open-workspace/server-core/service-accounts";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
-import {
-  recordCrossSystemSpan,
-  resolveOutboundTrace,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
-import { goalRunId, startsOnGoal, type AddressedGoals } from "./addressed-goals.ts";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { recordCrossSystemSpan, resolveOutboundTrace } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
+import { goalRunId, startsOnGoal } from "./addressed-goals.ts";
+import type { AddressedGoals } from "./addressed-goals.ts";
 import { businessScopeValid, currentRisk } from "./business-constraints.ts";
 import { currentDeadline } from "./calendar-offsets.ts";
 import { readableReaction } from "./chat-starter.ts";
@@ -1205,6 +1200,7 @@ export function startRunner(options: RunnerOptions) {
                 startedAt: now(),
                 durationMs: 0,
                 path: caseName,
+                // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                 output: { case: caseName, then: value.then },
               });
               return value.then === "continue"

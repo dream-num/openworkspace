@@ -5,7 +5,8 @@
  * as it is and answer with the entry to store, or throw a `CatalogError` that says what is wrong.
  */
 import type { FileCapabilities, Role } from "./access.ts";
-import { fileAiDisclosureSummarySchema, type FileAiDisclosureSummary } from "./ai-disclosure.ts";
+import { fileAiDisclosureSummarySchema } from "./ai-disclosure.ts";
+import type { FileAiDisclosureSummary } from "./ai-disclosure.ts";
 import type { FileLabelSummary } from "./document-management.ts";
 import type { FileLockSummary } from "./drive-approvals.ts";
 import type { EventDefinition } from "./event.ts";

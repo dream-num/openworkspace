@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { freshServer, makeAdministrator, openAgentSetup, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
@@ -122,30 +123,24 @@ test("SUT-05: the administrator introduces, renames and confirms their agent in 
     await expect(intro.locator(".cp-notice-card")).toContainText("Acorn");
     await expect(intro.locator(".cp-answer").first()).toContainText(greeting);
     const desktopWidth = Math.round((await intro.boundingBox())!.width);
-    await test
-      .info()
-      .attach("first-run-identity-wide", {
-        body: await page.locator(".setup-step").screenshot(),
-        contentType: "image/png",
-      });
+    await test.info().attach("first-run-identity-wide", {
+      body: await page.locator(".setup-step").screenshot(),
+      contentType: "image/png",
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(face).toHaveAttribute("data-still", "true");
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
     const phoneWidth = Math.round((await intro.boundingBox())!.width);
     expect(desktopWidth).toBeGreaterThan(phoneWidth);
-    await test
-      .info()
-      .attach("identity-measurements", {
-        body: JSON.stringify({ desktopWidth, phoneWidth }),
-        contentType: "application/json",
-      });
-    await test
-      .info()
-      .attach("first-run-identity-confirmation", {
-        body: await page.locator(".setup-step").screenshot(),
-        contentType: "image/png",
-      });
+    await test.info().attach("identity-measurements", {
+      body: JSON.stringify({ desktopWidth, phoneWidth }),
+      contentType: "application/json",
+    });
+    await test.info().attach("first-run-identity-confirmation", {
+      body: await page.locator(".setup-step").screenshot(),
+      contentType: "image/png",
+    });
     await confirm.click();
     await expect(page.getByText("I'm Acorn. I'll take it one step at a time.")).toBeVisible();
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Acorn");

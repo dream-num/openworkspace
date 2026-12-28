@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { adminRoleCapabilities } from "@open-workspace/core/admin-roles";
 import type {
   AttentionDaySummary,
@@ -12,8 +13,10 @@ import type {
   AttentionP0CapAlertView,
 } from "@open-workspace/core/attention";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 interface WakePreview {
   wakeMinutes: number;
@@ -838,11 +841,7 @@ dualDb(
 
     // Finding 8: Concurrent double-act on a real executable due-task Attention item succeeds ONCE (200) and rejects the loser (409)!
     const today = new Date().toISOString().slice(0, 10);
-    const task = await ok<{ id: string }>(
-      "todos.item.create",
-      { title: "Concurrent completion guard", due: today },
-      ada,
-    );
+    await ok<{ id: string }>("todos.item.create", { title: "Concurrent completion guard", due: today }, ada);
     const inbox = await ok<{ items: AttentionItemView[] }>(
       "notifications.attention.list",
       { status: "todo", kind: "todos.task.due" },

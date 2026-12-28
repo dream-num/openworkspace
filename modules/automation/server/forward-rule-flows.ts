@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { flowDslVersion, type FlowDocument } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
 import { chatFlowSend } from "@open-workspace/core/recipient";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";

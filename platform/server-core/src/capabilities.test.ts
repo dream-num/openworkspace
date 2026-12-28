@@ -4,7 +4,8 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { CatalogError } from "@open-workspace/core/files";
-import { chatTaskStates, mentionTaskSchema, type MentionTask } from "@open-workspace/core/mention-task";
+import { chatTaskStates, mentionTaskSchema } from "@open-workspace/core/mention-task";
+import type { MentionTask } from "@open-workspace/core/mention-task";
 import type { AgentPolicy } from "./agents.ts";
 import { memoryAudit, noteAudit } from "./audit.ts";
 import {
@@ -21,9 +22,10 @@ import {
   itemCovers,
   Picture,
   withinPlan,
-  type Capability,
 } from "./capabilities.ts";
-import { memoryIdempotency, type IdempotencyRepository } from "./idempotency.ts";
+import type { Capability } from "./capabilities.ts";
+import { memoryIdempotency } from "./idempotency.ts";
+import type { IdempotencyRepository } from "./idempotency.ts";
 import { memoryRequests } from "./requests/memory.ts";
 import { createRequests } from "./requests/service.ts";
 import { memoryTasks } from "./tasks/memory.ts";
@@ -938,9 +940,12 @@ function confirming(policy?: AgentPolicy, idempotency: IdempotencyRepository = m
     idempotency,
     now: () => clock,
     defer: (_id, input, context) =>
-      tasks.enqueue("notes.task.run", input, context, {
-        ...(context.idempotencyKey ? { idempotencyKey: context.idempotencyKey } : {}),
-      }),
+      tasks.enqueue(
+        "notes.task.run",
+        input,
+        context,
+        context.idempotencyKey ? { idempotencyKey: context.idempotencyKey } : {},
+      ),
   });
   if (policy) registry.registerAgentPolicy(policy);
   tasks.registerAgentCheck(registry.recheckTask);
@@ -2252,12 +2257,15 @@ test("a queued service can use its original resource but cannot acquire a later 
     },
     "http",
   );
-  const use = (id: string) => [
+  const noteResources = (id: string) => [
     { resource: { workspace: service.workspace, type: "test.fixture", id }, action: "edit" },
   ];
   registry.register([
-    note({ resources: (input) => use(String(input.text)) }),
-    note({ definition: definition({ id: "notes.task.apply", execution: "task" }), resources: () => use("original") }),
+    note({ resources: (input) => noteResources(String(input.text)) }),
+    note({
+      definition: definition({ id: "notes.task.apply", execution: "task" }),
+      resources: () => noteResources("original"),
+    }),
   ]);
   tasks.define({
     kind: "notes.task.apply",

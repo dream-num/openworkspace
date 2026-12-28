@@ -1,16 +1,18 @@
+import type { AgentPersona } from "@open-workspace/core/agent-face";
 import { agentPersonas } from "@open-workspace/core/agent-face";
 import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  knowledgeAnswerUse,
-  type KnowledgeAnswer,
-  type KnowledgePassage,
-  type KnowledgeSearchInput,
-  type KnowledgeSearchPage,
+import { knowledgeAnswerUse } from "@open-workspace/core/knowledge";
+import type {
+  KnowledgeAnswer,
+  KnowledgePassage,
+  KnowledgeSearchInput,
+  KnowledgeSearchPage,
 } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { readableNow, type AudienceReader, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { AudienceReader, Audiences } from "@open-workspace/server-core/audiences";
 import type { AudienceAnswers, AudienceChecked } from "@open-workspace/server-core/knowledge";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { instructions, named, output, PASSAGES } from "./answer.ts";
@@ -244,7 +246,7 @@ export function audienceAnswers(
     input: Parameters<NonNullable<AudienceAnswers["answerBetween"]>>[0],
     reader: ExecutionContext,
     partner: ExecutionContext,
-    options?: { signal?: AbortSignal; persona?: import("@open-workspace/core/agent-face").AgentPersona },
+    options?: { signal?: AbortSignal; persona?: AgentPersona },
   ): Promise<KnowledgeAnswer & { withheld: boolean }> {
     if (partner.workspace !== reader.workspace)
       throw new WorkspaceError("invalid_input", "Both participants must belong to this organization.");

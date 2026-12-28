@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Socket } from "node:net";
@@ -6,16 +5,18 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
-import { routes, type ModuleStatus } from "@open-workspace/core/api";
-import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import { routes } from "@open-workspace/core/api";
+import type { ModuleStatus } from "@open-workspace/core/api";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { partNamesInText } from "@open-workspace/core/file-parts";
+import type { SourcePassage } from "@open-workspace/core/knowledge";
 import { UNIVER_LICENSE as BUNDLED_BROWSER_LICENSE } from "@open-workspace/core/license";
 import { workspaceAccess } from "@open-workspace/server-core/address";
-import { agentCall } from "@open-workspace/server-core/agents";
-import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
+import { agentCall, AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import {
   AI_DISCLOSURE_PORT,
   inspectAiProvenance,
@@ -35,7 +36,8 @@ import { EMOJI_CATALOG } from "@open-workspace/server-core/emoji";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { OFFICE_UPLOAD_PASSAGES, PASSAGE_SOURCES, PDF_PASSAGES } from "@open-workspace/server-core/knowledge";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { SettingError, turnedOffReason, WHOLE_FILE, type ServerModule } from "@open-workspace/server-core/module";
+import { SettingError, turnedOffReason, WHOLE_FILE } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { APPROVAL_BASE_RECORD_LOCKS, BASE_RECORD_LOCKS } from "@open-workspace/server-core/office-tables";
 import { OUTSIDE_TRANSPORT } from "@open-workspace/server-core/outside-transport";
@@ -67,7 +69,8 @@ import {
   importBuffer,
 } from "@univerjs-pro/exchange-node";
 import { UniverInstanceType } from "@univerjs/core";
-import { CommentUpdateEventType, type UnitAction, type UniverType } from "@univerjs/protocol";
+import { CommentUpdateEventType } from "@univerjs/protocol";
+import type { UnitAction, UniverType } from "@univerjs/protocol";
 import { additionalExports } from "./additional-exports.ts";
 import { automaticOfficeLicense } from "./automatic-license.ts";
 import { assignmentEvents } from "./base-assignments.ts";
@@ -102,8 +105,8 @@ import {
   managedOfficeLicense,
   officeLicense,
   officeLicenseSetting,
-  type LicensePair,
 } from "./managed-license.ts";
+import type { LicensePair } from "./managed-license.ts";
 import { partRecorder } from "./parts.ts";
 import { importPdfForFile, inlinePdfStreamsToParts } from "./pdf-import.ts";
 import { peopleOf } from "./people.ts";
@@ -473,15 +476,13 @@ export const exchange: ServerModule = {
       }
       const principal = await identify(context.incomingMessage);
       if (!principal || !principal.workspace) {
-        context.response
-          .writeHead(principal ? 403 : 401, { "Content-Type": "application/json" })
-          .end(
-            JSON.stringify({
-              message: principal
-                ? "You are not a member of an organization in this workspace yet."
-                : "Sign in to use the workspace.",
-            }),
-          );
+        context.response.writeHead(principal ? 403 : 401, { "Content-Type": "application/json" }).end(
+          JSON.stringify({
+            message: principal
+              ? "You are not a member of an organization in this workspace yet."
+              : "Sign in to use the workspace.",
+          }),
+        );
         return;
       }
       // Where the organization turned this service off, nobody joins its documents (EXT-11).
@@ -743,7 +744,7 @@ export const exchange: ServerModule = {
           type: UniverInstanceType.UNIVER_PDF,
           fileName: "source.pdf",
         });
-        const passages: import("@open-workspace/core/knowledge").SourcePassage[] = [];
+        const passages: SourcePassage[] = [];
         return { passages, ...indexPdf(pdf, addPassage(passages, "und")) };
       },
     });
@@ -977,9 +978,9 @@ export const exchange: ServerModule = {
                 "A picture of a document was left for the next start.",
               ),
           })
-            .then((done) => {
-              if (done.moved || done.failed)
-                app.log.info(done, "Pictures of documents were moved onto their files' parts.");
+            .then((summary) => {
+              if (summary.moved || summary.failed)
+                app.log.info(summary, "Pictures of documents were moved onto their files' parts.");
             })
             .catch((error: unknown) =>
               app.log.warn(
@@ -1396,8 +1397,8 @@ export const exchange: ServerModule = {
             how === "delete" ? "office.part.revoke" : "office.part.grant",
             shown(async (context, request) =>
               protectedParts!.changeCollaborators(context, how, {
-                ...((request.query as Record<string, unknown>) ?? {}),
-                ...((request.body as Record<string, unknown>) ?? {}),
+                ...(request.query as Record<string, unknown>),
+                ...(request.body as Record<string, unknown>),
               }),
             ),
           ) as never,

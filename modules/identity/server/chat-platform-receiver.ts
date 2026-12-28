@@ -23,13 +23,10 @@ import { keptKey, readCredentials } from "./chat-platform-credentials.ts";
 import { resolvePlatformMentionLink } from "./chat-platform-grants.ts";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
 import { publishedKeys } from "./chat-platform-keys.ts";
-import { privateLinkRequest, type PrivateRequest, type SendPrivate } from "./chat-platform-links.ts";
-import {
-  knownInstallation,
-  usesSocket,
-  type ChatPlatformRepository,
-  type StoredInstallation,
-} from "./chat-platform-repository.ts";
+import { privateLinkRequest } from "./chat-platform-links.ts";
+import type { PrivateRequest, SendPrivate } from "./chat-platform-links.ts";
+import { knownInstallation, usesSocket } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, StoredInstallation } from "./chat-platform-repository.ts";
 
 // Same limit as the automation callback (modules/automation/server/connections.ts).
 const bodyLimit = 1024 * 1024;
@@ -555,14 +552,10 @@ export function serveChatPlatformEvents(
     const ip = clientIpAddress(request.raw, trustedProxy);
     const limit = rateLimiter.check(`chat-events:ip:${ip}`, CHAT_PLATFORM_EVENTS_IP_LIMIT);
     if (!limit.allowed) {
-      reply
-        .code(429)
-        .header("Cache-Control", "no-store")
-        .header("Retry-After", String(limit.retryAfterSeconds))
-        .send({
-          code: "rate_limited",
-          message: "Too many chat platform event deliveries from this network address. Try again later.",
-        });
+      reply.code(429).header("Cache-Control", "no-store").header("Retry-After", String(limit.retryAfterSeconds)).send({
+        code: "rate_limited",
+        message: "Too many chat platform event deliveries from this network address. Try again later.",
+      });
       return false;
     }
     return true;

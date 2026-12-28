@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 interface Reply {
   state: string;

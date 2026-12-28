@@ -8,7 +8,8 @@ import { openPostgres } from "./postgres/database.ts";
 import { workspaceMigrations, workspaceTables } from "./schema/index.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 
 /*
  * Forward-migration and idempotency verification on both SQLite and PostgreSQL (BP45; STB-002, STB-AT-01).

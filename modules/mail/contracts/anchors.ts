@@ -1,9 +1,5 @@
-import {
-  normalizeAnchorQuote,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type PassageAnchor,
-  type PassageAnchorQuote,
-} from "@open-workspace/core/knowledge";
+import { normalizeAnchorQuote, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import type { PassageAnchor, PassageAnchorQuote } from "@open-workspace/core/knowledge";
 
 /*
  * Mail paragraph anchors (BP87; Z.17 E.8, E.9): bounded, linear-time plain-text and HTML-part paragraph

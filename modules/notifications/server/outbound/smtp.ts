@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { connect as connectPlain, type Socket } from "node:net";
-import { connect as connectTls, type TLSSocket } from "node:tls";
+import { connect as connectPlain } from "node:net";
+import type { Socket } from "node:net";
+import { connect as connectTls } from "node:tls";
+import type { TLSSocket } from "node:tls";
 
 /*
  * Handing a message to an SMTP relay (RFC 5321; submission, RFC 6409; AUTH PLAIN and LOGIN, RFC 4954; STARTTLS,

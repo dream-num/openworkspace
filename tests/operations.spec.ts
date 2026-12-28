@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import type { RestoreReport } from "../platform/core/src/operations";
 import { openAdminPage } from "./support/admin";
 import { preferences, resetPreferences, setLanguage } from "./support/localization";

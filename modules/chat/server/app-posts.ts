@@ -3,15 +3,11 @@ import { CONVERSATION } from "@open-workspace/chat-contracts";
 import type { AnswerKept } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
-import {
-  outsideAudience,
-  type ChatPostReach,
-  type ChatPosts,
-  type ChatPostTarget,
-  type ChatTaskState,
-} from "@open-workspace/server-core/chat-posts";
+import { outsideAudience } from "@open-workspace/server-core/chat-posts";
+import type { ChatPostReach, ChatPosts, ChatPostTarget, ChatTaskState } from "@open-workspace/server-core/chat-posts";
 import type { MentionableConnector } from "@open-workspace/server-core/mentionable";
 import type { ChatProvider, ProviderEvent, ProviderMessage } from "./provider.ts";
 import type { ChatRepository, StoredConversation, StoredMessage } from "./repository.ts";

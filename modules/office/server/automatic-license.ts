@@ -1,8 +1,10 @@
 import type { Bus } from "@open-workspace/server-core/bus";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
-import { productManifest, readFreeLicense, requestFreeLicense, type FreeLicense } from "./derivative-license.ts";
-import { officeLicenseSetting, type LicensePair } from "./managed-license.ts";
+import { productManifest, readFreeLicense, requestFreeLicense } from "./derivative-license.ts";
+import type { FreeLicense } from "./derivative-license.ts";
+import { officeLicenseSetting } from "./managed-license.ts";
+import type { LicensePair } from "./managed-license.ts";
 
 // Keep the installation identity and grant together, separate from the administrator's upload and its revision.
 const installation = { installation: "office-automatic" };

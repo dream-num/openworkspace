@@ -1,4 +1,5 @@
 import type { ContentKind } from "@open-workspace/core/api";
+import type { ApprovalClassification } from "@open-workspace/core/approvals";
 import type { LabelDefinition, LabelFieldValue } from "@open-workspace/core/document-management";
 import type { DriveOrganizePlan } from "@open-workspace/core/drive-ai";
 import type {
@@ -203,7 +204,7 @@ export interface StoredFileLock {
 
 /** One file approval request stored in the database (BP55 Step 1). */
 export interface StoredFileApproval {
-  classification?: import("@open-workspace/core/approvals").ApprovalClassification;
+  classification?: ApprovalClassification;
   requesterDepartmentId?: string;
   id: string;
   fileId: string;

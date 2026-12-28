@@ -4,12 +4,15 @@ import {
   EXPORT_IMPORT_MAX_CONTACTS_PER_FILE,
   EXPORT_IMPORT_MAX_SINGLE_FILE_BYTES,
   EXPORT_IMPORT_MAX_VCARD_BYTES,
-  type ExportImportCounts,
-  type ExportImportDetectedSource,
-  type ExportImportItem,
-  type ExportImportSource,
 } from "@open-workspace/core/export-import";
-import { createTimeService, type ITimeService } from "@open-workspace/intl/time";
+import type {
+  ExportImportCounts,
+  ExportImportDetectedSource,
+  ExportImportItem,
+  ExportImportSource,
+} from "@open-workspace/core/export-import";
+import { createTimeService } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { looksLikeContactsTable, parseContactsTable, parseCsvRows } from "./contacts-table.ts";
 import { parseIcsEvents } from "./ics.ts";
 import { readXlsxRows } from "./xlsx.ts";

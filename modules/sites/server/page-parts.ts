@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { CELL_ADDRESS, CELL_INPUT_TYPES, cellReference } from "@open-workspace/sites-contracts";
-import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { parse } from "parse5";
+import type { DefaultTreeAdapterMap } from "parse5";
 
 const tags = new Set(
   "main header footer nav article section aside h1 h2 h3 h4 h5 h6 p li figure figcaption img table form details summary blockquote pre a button ul ol div span strong em td th tr caption label input textarea select video hr".split(

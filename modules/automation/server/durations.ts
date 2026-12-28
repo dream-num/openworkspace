@@ -1,14 +1,7 @@
 import type { DurationParts } from "@open-workspace/automation-contracts/durable";
 import type { DstPolicy, TimeZoneId } from "@open-workspace/core/localization";
-import {
-  addDays,
-  atTime,
-  dateOf,
-  epochMilliseconds,
-  instant,
-  timeOf,
-  type ITimeService,
-} from "@open-workspace/intl/time";
+import { addDays, atTime, dateOf, epochMilliseconds, instant, timeOf } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 
 /*
  * Lengths of time in durable runs (F3; GLB-032). A natural day is not 24 hours where the clocks change, so the days of

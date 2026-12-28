@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { aiopsCapabilities, type CorrelateSignalsResult } from "@open-workspace/core/aiops";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { aiopsCapabilities } from "@open-workspace/core/aiops";
+import type { CorrelateSignalsResult } from "@open-workspace/core/aiops";
 import type { AttentionItemView } from "@open-workspace/core/attention";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import { MINIMUM_GROUP_SIZE_SETTING_KEY } from "@open-workspace/core/privacy";
 import type { AiReleaseRecord, ReleaseReplayRecord, ReleaseRolloutRecord } from "@open-workspace/core/process-ops";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Wave 3 Cross-Package Seam Tests (Batch 46 — BP59 + BP62 + BP63 + BP64):

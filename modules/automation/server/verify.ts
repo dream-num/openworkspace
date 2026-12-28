@@ -1,19 +1,9 @@
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowFinding,
-  type FlowTask,
-  type FlowTasks,
-} from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowFinding, FlowTask, FlowTasks } from "@open-workspace/automation-contracts";
 import { personalMentionEvent } from "@open-workspace/automation-contracts/chat";
 import { durationParts, longestMs } from "@open-workspace/automation-contracts/durable";
-import {
-  expressionBody,
-  isExpression,
-  parse,
-  references,
-  type Node,
-} from "@open-workspace/automation-contracts/expression";
+import { expressionBody, isExpression, parse, references } from "@open-workspace/automation-contracts/expression";
+import type { Node } from "@open-workspace/automation-contracts/expression";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
 import {
   AGENT_STARTER_KEY,
@@ -33,18 +23,18 @@ import {
   stepCount,
   variablesAt,
   walk,
-  type FlowNode,
-  type FunctionShape,
-  type Variable,
 } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode, FunctionShape, Variable } from "@open-workspace/automation-contracts/tree";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
-import { CAPABILITY_ID, type CatalogEntry } from "@open-workspace/core/capability";
+import { CAPABILITY_ID } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { ITimeService } from "@open-workspace/intl/time";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { Ajv, type ValidateFunction } from "ajv";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
 import { businessScopeValid } from "./business-constraints.ts";
 import { scheduleFindings } from "./schedule.ts";
 import { workflowSchemaError } from "./schema.ts";

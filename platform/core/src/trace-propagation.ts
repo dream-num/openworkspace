@@ -1,12 +1,8 @@
 import type { JsonSchema } from "./capability.ts";
-import {
-  FAILURE_CLASSES,
-  STAGE_TIME_CLASSES,
-  type FailureClass,
-  type ProcessStageTimingRecord,
-  type StageTimeClass,
-} from "./outcomes-stages.ts";
-import { externalRecordSchema, type ExternalRecordReference } from "./resource.ts";
+import { FAILURE_CLASSES, STAGE_TIME_CLASSES } from "./outcomes-stages.ts";
+import type { FailureClass, ProcessStageTimingRecord, StageTimeClass } from "./outcomes-stages.ts";
+import { externalRecordSchema } from "./resource.ts";
+import type { ExternalRecordReference } from "./resource.ts";
 
 /*
  * Shared contracts and pure W3C Trace Context propagation helpers for BP78:
@@ -34,7 +30,7 @@ const ZERO_SPAN_ID = "0000000000000000";
 const TRACE_ID_RE = /^[0-9a-f]{32}$/;
 const SPAN_ID_RE = /^[0-9a-f]{16}$/;
 const TRACEPARENT_V00_RE = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
-const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 const CORRELATION_ID_RE = /^[A-Za-z0-9._:/@-]{1,200}$/;
 
 export interface ParsedTraceparent {

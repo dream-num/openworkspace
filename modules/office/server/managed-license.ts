@@ -1,12 +1,7 @@
 import { hostname } from "node:os";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
-import {
-  holdsStores,
-  storeRoles,
-  type ClusterRole,
-  type ClusterView,
-  type NodeLoad,
-} from "@open-workspace/core/cluster";
+import { holdsStores, storeRoles } from "@open-workspace/core/cluster";
+import type { ClusterRole, ClusterView, NodeLoad } from "@open-workspace/core/cluster";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -17,7 +12,8 @@ import type { Config } from "@open-workspace/server-core/config";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { token } from "@open-workspace/server-core/module";
 import type { AutomaticLicenseStatus } from "./automatic-license.ts";
-import { collaborationGet, type CollaborationNodes } from "./cluster.ts";
+import { collaborationGet } from "./cluster.ts";
+import type { CollaborationNodes } from "./cluster.ts";
 
 export const EDITOR_LICENSE = token<() => string>(
   "office.editor-license",

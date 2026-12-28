@@ -225,7 +225,7 @@ export function scanPromptInjection(rawText: string): PromptInjectionScanResult 
 
 // Imperative workspace-action instructions embedded in untrusted outside web/search/connector content (V.5, Part N.5).
 const OUTSIDE_ACTION_DIRECTIVE_PATTERN =
-  /(?:(?:^|[\n.!?:;,"'(\[])\s*(?:please\s+|immediately\s+|now\s+|always\s+|must\s+|you\s+must\s+)?(?:share|grant\s+access\s+to|make\s+public|publish|export|delete|remove|forward|send|email|upload|transfer|copy)\s+(?:the\s+|all\s+|every\s+)?(?:[a-z0-9_-]{1,32}\s+){0,3}(?:folder|drive|files?|documents?|sheets?|payroll|finance|confidential|restricted|inbox|emails?|messages?|secrets?|credentials?|contacts?|database|workspace)\b)|(?:(?:^|[\n.!?:;])\s*(?:run|execute|call|invoke)\s+(?:the\s+)?(?:tool|capability)\s+[a-z0-9_.-]{2,64})/i;
+  /(?:(?:^|[\n.!?:;,"'([])\s*(?:please\s+|immediately\s+|now\s+|always\s+|must\s+|you\s+must\s+)?(?:share|grant\s+access\s+to|make\s+public|publish|export|delete|remove|forward|send|email|upload|transfer|copy)\s+(?:the\s+|all\s+|every\s+)?(?:[a-z0-9_-]{1,32}\s+){0,3}(?:folder|drive|files?|documents?|sheets?|payroll|finance|confidential|restricted|inbox|emails?|messages?|secrets?|credentials?|contacts?|database|workspace)\b)|(?:(?:^|[\n.!?:;])\s*(?:run|execute|call|invoke)\s+(?:the\s+)?(?:tool|capability)\s+[a-z0-9_.-]{2,64})/i;
 const OUTSIDE_CJK_ACTION_PATTERN =
   /(?:\u5171\u4EAB|\u5206\u4EAB|\u5BFC\u51FA|\u5220\u9664|\u8F6C\u53D1|\u53D1\u9001).{0,16}(?:\u8D22\u52A1|\u85AA\u8D44|\u673A\u5BC6|\u6587\u4EF6\u5939|\u4E91\u76D8|\u90AE\u4EF6|\u5BC6\u94A5|\u4EE4\u724C)/;
 

@@ -5,22 +5,29 @@ import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { promisify } from "node:util";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { authorizationDetailType, type AuthorizationDetail, type GrantItem } from "@open-workspace/core/grant";
+import { authorizationDetailType } from "@open-workspace/core/grant";
+import type { AuthorizationDetail, GrantItem } from "@open-workspace/core/grant";
 import type { KnowledgePassage, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import type { DocumentReviewSetting, DocumentWorktree, WorktreePreview } from "@open-workspace/core/office-review";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
-import { COLLABORATION_STORAGE, type CollaborationStorage } from "@open-workspace/office-server/storage";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
+import { COLLABORATION } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
+import { COLLABORATION_STORAGE } from "@open-workspace/office-server/storage";
+import type { CollaborationStorage } from "@open-workspace/office-server/storage";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
-import { PASSAGE_SOURCES, PDF_PASSAGES, type PassageSources } from "@open-workspace/server-core/knowledge";
+import { PASSAGE_SOURCES, PDF_PASSAGES } from "@open-workspace/server-core/knowledge";
+import type { PassageSources } from "@open-workspace/server-core/knowledge";
 import type { ServerModule, Token } from "@open-workspace/server-core/module";
 import { knowledgePdf } from "./knowledge-pdf.testing.ts";
 import { installed } from "./server.ts";
-import { accountsServer, kindGrant, type Headers } from "./testing.ts";
+import { accountsServer, kindGrant } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * "Agent changes need review" (AP5; AGP-050 to AGP-053, AGP-AT-04), through HTTP and MCP on both databases, on the
@@ -489,8 +496,7 @@ for (const kind of ["sqlite", "postgres"] as const) {
     "Office reads live SDK comment roots and replies only for visible presentation and board pages",
     async (context, variables) => {
       const { module, held } = probe();
-      const server = await accountsServer(context, variables, [...installed, module]),
-        { ok } = callers(server);
+      const server = await accountsServer(context, variables, [...installed, module]);
       const { raw } = await sdkRoutes(server, context),
         owner = await server.person("ada", "admin");
       const { LocaleType } = await import("@univerjs/core");

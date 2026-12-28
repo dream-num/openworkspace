@@ -12,16 +12,14 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import { token } from "@open-workspace/server-core/module";
 import type { PlatformGrantRepository } from "./chat-platform-grants-repository.ts";
 import { revokePlatformLinkGrants } from "./chat-platform-grants.ts";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
-import {
-  platformLinkLifetime,
-  type ChatPlatformRepository,
-  type StoredInstallation,
-} from "./chat-platform-repository.ts";
+import { platformLinkLifetime } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, StoredInstallation } from "./chat-platform-repository.ts";
 import english from "./messages.ts";
 import { texts } from "./texts.ts";
 

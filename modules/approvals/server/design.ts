@@ -6,11 +6,13 @@ import {
   MAX_APPROVAL_CHAIN_DEPTH,
   normalizeSpecialCases,
   validateApprovalFormStructure,
-  type ApprovalChainNode,
-  type ApprovalConditionExpr,
-  type ApprovalDesign,
-  type ApprovalDesignIssue,
-  type ApprovalDesignReview,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalConditionExpr,
+  ApprovalDesign,
+  ApprovalDesignIssue,
+  ApprovalDesignReview,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -106,8 +108,11 @@ const schema = {
         value: {},
       },
       allOf: [
+        // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
         { if: { properties: { kind: { const: "leaf" } } }, then: { required: ["field", "op", "value"] } },
+        // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
         { if: { properties: { kind: { const: "not" } } }, then: { required: ["condition"] } },
+        // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
         { if: { properties: { kind: { enum: ["or", "and"] } } }, then: { required: ["conditions"] } },
       ],
     },
@@ -155,8 +160,11 @@ const schema = {
             },
           },
           allOf: [
+            // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
             { if: { properties: { kind: { const: "users" } } }, then: { required: ["userIds"] } },
+            // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
             { if: { properties: { kind: { const: "department_heads" } } }, then: { required: ["departmentIds"] } },
+            // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
             { if: { properties: { kind: { const: "manager_chain" } } }, then: { required: ["stopRule"] } },
           ],
         },
@@ -172,6 +180,7 @@ const schema = {
         defaultSteps: path,
       },
       if: { properties: { kind: { const: "step" } } },
+      // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
       then: { required: ["target", "mode", "label"] },
       else: { required: ["branches", "defaultSteps"] },
     },

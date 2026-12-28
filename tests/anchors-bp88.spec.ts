@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { configureSpeech, finishedRecording } from "../apps/api/src/transcription.testing.ts";
 import { calendarEventHref, taskAnchorHref } from "../modules/calendar/client/knowledge-navigation.ts";
 import { transcriptSegmentHref } from "../modules/meet/client/knowledge-navigation.ts";

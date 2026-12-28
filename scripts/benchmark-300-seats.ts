@@ -5,9 +5,8 @@ import {
   DEFAULT_BENCHMARK_OPTIONS,
   formatBenchmarkMarkdown,
   run300SeatBenchmark,
-  type BenchmarkEngine,
-  type BenchmarkResult,
 } from "../apps/api/src/benchmark-300-seats.ts";
+import type { BenchmarkEngine, BenchmarkResult } from "../apps/api/src/benchmark-300-seats.ts";
 
 /*
  * CLI runner for the BP46 300-seat single-machine benchmark (`pnpm bench:300`).

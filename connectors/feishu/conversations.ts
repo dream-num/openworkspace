@@ -6,7 +6,8 @@ import type {
   PlatformConversation,
   PlatformConversations,
 } from "@open-workspace/core/chat-platform-targets";
-import { feishuHosts, type FeishuPlatform } from "./hosts.ts";
+import { feishuHosts } from "./hosts.ts";
+import type { FeishuPlatform } from "./hosts.ts";
 import { feishuSupport } from "./index.ts";
 import { feishuPrivateRevision } from "./receive.ts";
 import { answered, sendRefusals } from "./requests.ts";

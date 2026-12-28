@@ -12,6 +12,9 @@ import type {
   RunTime,
   RunView,
   WorkSource,
+  NoticeStep,
+  DailyReportView,
+  HighlightSource,
 } from "@open-workspace/copilot-contracts";
 import type { PlainDate } from "@open-workspace/core/localization";
 import type {
@@ -24,6 +27,8 @@ import type { PlaceMemoryCategory, PlaceMemoryEntry, PlaceMemoryKind } from "@op
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentSkillRole, SkillScope, SkillState, SkillText, UsedSkill } from "@open-workspace/core/skills";
 import { token } from "@open-workspace/server-core/module";
+import type { PriorRead } from "./lookup.ts";
+import type { Followup } from "./mail-followups.ts";
 import type { SelectedRunSources } from "./selected-sources.ts";
 
 /*
@@ -83,7 +88,7 @@ export interface StoredRun {
   error?: string;
   /** Private step metadata is never exposed in the public run view. */
   steps: (RunStep & {
-    readReference?: import("./lookup.ts").PriorRead;
+    readReference?: PriorRead;
     calendarRange?: { from: string; to: string; timeZone: string };
     pendingRequest?: string;
     addressReviews?: { groupId: string; addressHash: string; version: string; reviewHash?: string }[];
@@ -207,7 +212,7 @@ export interface StoredNotice {
     hiddenUntil?: number;
     outputs?: Partial<Record<string, { revision: string; id: string }>>;
   };
-  followup?: import("./mail-followups.ts").Followup;
+  followup?: Followup;
   attendeeNotes?: {
     id: string;
     call: string;
@@ -234,13 +239,13 @@ export interface StoredWork {
       deliveredAt?: number;
       daysOpen?: number;
       followUp?: boolean;
-      plan?: { basis: string; steps: import("@open-workspace/copilot-contracts").NoticeStep[] };
+      plan?: { basis: string; steps: NoticeStep[] };
       reasons: { kind: string; key: string; count: number }[];
     }[];
   };
-  dailyReport?: import("@open-workspace/copilot-contracts").DailyReportView;
+  dailyReport?: DailyReportView;
   chatHighlights?: {
-    since: Partial<Record<import("@open-workspace/copilot-contracts").HighlightSource, number>>;
+    since: Partial<Record<HighlightSource, number>>;
     minutes: number;
     version: number;
   };

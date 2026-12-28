@@ -1,11 +1,5 @@
-import {
-  BuildTextUtils,
-  CustomDecorationType,
-  JSONX,
-  type IDocumentBody,
-  type IDocumentData,
-  type IMutationInfo,
-} from "@univerjs/core";
+import { BuildTextUtils, CustomDecorationType, JSONX } from "@univerjs/core";
+import type { IDocumentBody, IDocumentData, IMutationInfo } from "@univerjs/core";
 import { RichTextEditingMutation } from "@univerjs/docs";
 
 interface CommentRange {

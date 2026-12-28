@@ -6,14 +6,11 @@ import {
   plainDateSchema,
   plainTimeSchema,
   timeZoneSchema,
-  type Instant,
-  type LocalDateTime,
-  type PlainDate,
-  type PlainTime,
-  type TimeZoneId,
 } from "@open-workspace/core/localization";
+import type { Instant, LocalDateTime, PlainDate, PlainTime, TimeZoneId } from "@open-workspace/core/localization";
 import { mentionCreatedEvent, mentionRemovedEvent } from "@open-workspace/core/mention";
-import { scheduleChangeSchema, type ScheduleChange } from "@open-workspace/core/projects";
+import { scheduleChangeSchema } from "@open-workspace/core/projects";
+import type { ScheduleChange } from "@open-workspace/core/projects";
 import { todoListSubjectSchema } from "@open-workspace/core/space-todos";
 import type { TodoAgentWork, TodoCreator, TodoState, TaskRule } from "./repository.ts";
 

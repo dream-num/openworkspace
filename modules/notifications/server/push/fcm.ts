@@ -1,15 +1,6 @@
 import { createHash, createPrivateKey, sign } from "node:crypto";
-import {
-  byStatus,
-  dataOf,
-  isResult,
-  request,
-  tokenCache,
-  unconfigured,
-  type PushMessage,
-  type PushProvider,
-  type PushResult,
-} from "./provider.ts";
+import { byStatus, dataOf, isResult, request, tokenCache, unconfigured } from "./provider.ts";
+import type { PushProvider, PushResult } from "./provider.ts";
 
 /*
  * Google's messaging (FCM), by its HTTP v1 API: an access token from the project's service account (a JWT signed with

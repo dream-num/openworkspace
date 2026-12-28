@@ -5,15 +5,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { TODO, todoEvents } from "./definitions.ts";
-import {
-  primaryList,
-  PRIMARY_TITLE,
-  type TodoCreator,
-  type TodoListRecord,
-  type TodoRecord,
-  type TodoRepository,
-  type TodoStore,
-} from "./repository.ts";
+import { primaryList, PRIMARY_TITLE } from "./repository.ts";
+import type { TodoCreator, TodoListRecord, TodoRecord, TodoRepository, TodoStore } from "./repository.ts";
 
 export function meetingTodos(options: {
   repository: TodoRepository;

@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { expandAdmin, openAdminPage, openSettingChoices } from "./support/admin";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER } from "./support/workspace";

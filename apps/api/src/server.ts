@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
-import { Agent as HttpAgent, type IncomingMessage } from "node:http";
+import { Agent as HttpAgent } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
 import type { Socket } from "node:net";
 import { join } from "node:path";
@@ -20,21 +21,28 @@ import { openBlobStores, s3BlobStores, s3Client, storageSkills } from "@open-wor
 import { CONTACTS_REPOSITORY } from "@open-workspace/contacts-server/repository";
 import { AI_FEEDBACK_REPOSITORY } from "@open-workspace/copilot-server/feedback-repository";
 import { COPILOT_REPOSITORY } from "@open-workspace/copilot-server/repository";
-import { accountProfileSettings, type AvatarStyle } from "@open-workspace/core/accounts";
-import { API, routes, type Principal, type ServerStatus, type Session } from "@open-workspace/core/api";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { accountProfileSettings } from "@open-workspace/core/accounts";
+import type { AvatarStyle } from "@open-workspace/core/accounts";
+import { API, routes } from "@open-workspace/core/api";
+import type { Principal, ServerStatus, Session } from "@open-workspace/core/api";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { clusterEvents, holdsStores } from "@open-workspace/core/cluster";
-import { DEFAULT_WORKSPACE, SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { DATA_EXPORT_RESOURCE, dataExportEvents, type DataExportScope } from "@open-workspace/core/data-export";
+import { DEFAULT_WORKSPACE, SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { DATA_EXPORT_RESOURCE, dataExportEvents } from "@open-workspace/core/data-export";
+import type { DataExportScope } from "@open-workspace/core/data-export";
 import { ancestorIdsOf } from "@open-workspace/core/departments";
 import { developerCapabilities } from "@open-workspace/core/developer";
 import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { operationsEvents } from "@open-workspace/core/operations";
-import { administers, consumesSeat, type Member } from "@open-workspace/core/organization";
+import { administers, consumesSeat } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { DAY_MS, REQUEST_LIFE_DAYS, REQUEST_LIFE_SETTING, requestEvents } from "@open-workspace/core/request";
 import { taskEvents } from "@open-workspace/core/task";
 import { transportSettingKeys } from "@open-workspace/core/transport";
-import { databaseKinds, openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
+import { databaseKinds, openWorkspaceDatabase } from "@open-workspace/database/open";
+import type { DatabaseKind } from "@open-workspace/database/open";
 import { FILES_REPOSITORY } from "@open-workspace/drive-server/repository";
 import { FORMS_REPOSITORY } from "@open-workspace/forms-server/repository";
 import { accountModules, createAccountProvisioning, localAgents } from "@open-workspace/identity-server";
@@ -98,12 +106,14 @@ import {
 } from "@open-workspace/server-core/aiops";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { BUS, createMemoryBus, type Bus } from "@open-workspace/server-core/bus";
+import { BUS, createMemoryBus } from "@open-workspace/server-core/bus";
+import type { Bus } from "@open-workspace/server-core/bus";
 import { createCache, createNotices, noticeTopics, readSettingNotice } from "@open-workspace/server-core/bus/notices";
 import { createRedisBus } from "@open-workspace/server-core/bus/redis";
 import { CALL_VOICE_SESSIONS } from "@open-workspace/server-core/call-agents";
 import { JOIN_GRANT_USES } from "@open-workspace/server-core/call-permissions";
-import { CAPABILITIES, contextFor, createRegistry, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CHAT_PLATFORMS, chatPlatforms } from "@open-workspace/server-core/chat-platforms";
 import { createClusterService, sharedStores } from "@open-workspace/server-core/cluster";
 import { clusterCapabilities } from "@open-workspace/server-core/cluster/capabilities";
@@ -125,11 +135,8 @@ import {
 } from "@open-workspace/server-core/config/platform";
 import { CONFIG_REPOSITORY } from "@open-workspace/server-core/config/repository";
 import { SECRETS, sealedSecrets, sealer, secretKey } from "@open-workspace/server-core/config/secrets";
-import {
-  CONFIGURATION,
-  createConfiguration,
-  type ConfigurationService,
-} from "@open-workspace/server-core/config/service";
+import { CONFIGURATION, createConfiguration } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import {
   DATA_EXPORT_AREA,
   DATA_EXPORT_REPOSITORY,
@@ -138,7 +145,8 @@ import {
   purgeExpiredExports,
 } from "@open-workspace/server-core/data-export";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
-import { createEvents, EVENTS, type Events } from "@open-workspace/server-core/events";
+import { createEvents, EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { purgeExpiredEvents } from "@open-workspace/server-core/events/repository";
 import { EVIDENCE_EXTRACTION_REPOSITORY } from "@open-workspace/server-core/evidence-extraction";
 import {
@@ -155,25 +163,29 @@ import {
 } from "@open-workspace/server-core/feature-suites";
 import { GLOSSARY_REPOSITORY } from "@open-workspace/server-core/glossaries";
 import { Bindings, startModules } from "@open-workspace/server-core/host";
-import { IDENTITY, LOCAL_USER, localIdentity, type Identity } from "@open-workspace/server-core/identity";
+import { IDENTITY, LOCAL_USER, localIdentity } from "@open-workspace/server-core/identity";
+import type { Identity } from "@open-workspace/server-core/identity";
 import {
   guardOutsideSocket,
   KEPT_CONNECTIONS,
   keptConnections,
   OUTSIDE_SOCKET,
   openPublicSocket,
-  type OpenOutsideSocket,
 } from "@open-workspace/server-core/kept-connections";
+import type { OpenOutsideSocket } from "@open-workspace/server-core/kept-connections";
 import { LANGUAGE_PACK_REPOSITORY } from "@open-workspace/server-core/language-packs";
 import { LEARNING_GOVERNANCE, LEARNING_S3_UPLOADER } from "@open-workspace/server-core/learning";
-import { LOCALIZATION, productLocalization, type LocalizationResolver } from "@open-workspace/server-core/localization";
+import { LOCALIZATION, productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationResolver } from "@open-workspace/server-core/localization";
 import { manifestProblems } from "@open-workspace/server-core/manifest";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS } from "@open-workspace/server-core/models";
-import { createContext, SERVICE_LABELS, SettingError, type ServerModule } from "@open-workspace/server-core/module";
+import { createContext, SERVICE_LABELS, SettingError } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
 import { NOTIFICATION_PAUSES } from "@open-workspace/server-core/notifications";
-import { createJournal, journalKey, journalTarget, type Journal } from "@open-workspace/server-core/operations/journal";
+import { createJournal, journalKey, journalTarget } from "@open-workspace/server-core/operations/journal";
+import type { Journal } from "@open-workspace/server-core/operations/journal";
 import {
   createHold,
   heldIdentity,
@@ -182,12 +194,14 @@ import {
 } from "@open-workspace/server-core/operations/restore";
 import { CROSS_SYSTEM_OUTCOMES_REPOSITORY } from "@open-workspace/server-core/outcomes-stages";
 import { OUTSIDE_HEALTH_TELEMETRY_REPOSITORY } from "@open-workspace/server-core/outside-health-telemetry";
-import { OUTSIDE_TRANSPORT, type GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
+import { OUTSIDE_TRANSPORT } from "@open-workspace/server-core/outside-transport";
+import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { PENDING_CHANGES_REPOSITORY } from "@open-workspace/server-core/pending-changes";
 import { PROCESS_STANDARDS_REPOSITORY } from "@open-workspace/server-core/process-standards";
 import { PRODUCT_FEEDBACK_REPOSITORY } from "@open-workspace/server-core/product-feedback";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
-import { createRequests, REQUESTS, type Requests } from "@open-workspace/server-core/requests";
+import { createRequests, REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import { requestCapabilities, requestResourceResolver } from "@open-workspace/server-core/requests/capabilities";
 import { createResourceLinks, RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
 import { createRetentionService, RETENTION_PORT, RETENTION_REPOSITORY } from "@open-workspace/server-core/retention";
@@ -207,23 +221,22 @@ import {
 import { createSubscriptions, subscriptionSettings } from "@open-workspace/server-core/subscriptions";
 import { subscriptionCapabilities } from "@open-workspace/server-core/subscriptions/capabilities";
 import { checkAddress, guardedLookup, sendPublic } from "@open-workspace/server-core/subscriptions/webhooks";
-import {
-  MENTION_TASK_RECORD,
-  TASK_BEARER,
-  type AuthenticateTaskBearer,
-} from "@open-workspace/server-core/task-credentials";
+import { MENTION_TASK_RECORD, TASK_BEARER } from "@open-workspace/server-core/task-credentials";
+import type { AuthenticateTaskBearer } from "@open-workspace/server-core/task-credentials";
 import { createTasks, TASKS } from "@open-workspace/server-core/tasks";
 import { taskCapabilities } from "@open-workspace/server-core/tasks/capabilities";
 import { announceEndings } from "@open-workspace/server-core/tasks/events";
 import { publicHttps, publicOriginForStartup } from "@open-workspace/server-core/tls/public";
 import { CROSS_SYSTEM_TRACES_REPOSITORY } from "@open-workspace/server-core/trace-propagation";
 import { parseTrustedProxies, requestTransport } from "@open-workspace/server-core/transport";
-import { startWorker, type Worker } from "@open-workspace/server-core/worker";
+import { startWorker } from "@open-workspace/server-core/worker";
+import type { Worker } from "@open-workspace/server-core/worker";
 import { SITES_REPOSITORY } from "@open-workspace/sites-server/repository";
 import { TODO_REPOSITORY } from "@open-workspace/todos-server/repository";
 import { TRANSCRIPTS } from "@open-workspace/transcription-server/repository";
 import { TRANSLATION_REPOSITORY } from "@open-workspace/translation-server/repository";
-import fastify, { LogController, type FastifyBaseLogger } from "fastify";
+import fastify, { LogController } from "fastify";
+import type { FastifyBaseLogger } from "fastify";
 import { admitCapabilities } from "./admission.ts";
 import { platformTaskPages } from "./chat-platform-task-page.ts";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
@@ -231,17 +244,10 @@ import { serveEmbedding } from "./embedding.ts";
 import { enableCapability } from "./enable.ts";
 import { installationSignIn, servesInstallation } from "./installation.ts";
 import { installedInterfaces } from "./interfaces.ts";
-import { serveLive, type AttachLive } from "./live.ts";
-import {
-  errorFields,
-  fastifyLogger,
-  observeRequests,
-  REQUEST_ID,
-  ROUTE,
-  silent,
-  type Logger,
-  type Routed,
-} from "./logs.ts";
+import { serveLive } from "./live.ts";
+import type { AttachLive } from "./live.ts";
+import { errorFields, fastifyLogger, observeRequests, REQUEST_ID, ROUTE, silent } from "./logs.ts";
+import type { Logger, Routed } from "./logs.ts";
 import {
   collaborationChanges,
   collaborationRooms,
@@ -1185,7 +1191,7 @@ export async function compose(
           input.prefix.startsWith("/") ||
           input.prefix.includes("..") ||
           input.prefix.includes("\\") ||
-          /[\u0000-\u001f\u007f]/.test(input.prefix)
+          /[^\x20-\x7e\u0080-\uffff]/.test(input.prefix)
         ) {
           throw new WorkspaceError("invalid_input", "Invalid S3 export prefix.");
         }

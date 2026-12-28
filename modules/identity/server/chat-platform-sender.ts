@@ -9,27 +9,22 @@ import type {
   PlatformMention,
   PlatformRequest,
   PlatformResponse,
-  PlatformSent,
 } from "@open-workspace/core/chat-platform";
 import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
 import { platformSendTask } from "@open-workspace/core/chat-platform-runs";
-import type { PlatformConversations } from "@open-workspace/core/chat-platform-targets";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
 import { ATTEMPT_TIMEOUT, OUTSIDE_QUEUE } from "@open-workspace/server-core/subscriptions";
-import { backoff, RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { backoff, RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { forgetCredential, readCredentials, sendable, sendingMark } from "./chat-platform-credentials.ts";
 import { requireLiveReply } from "./chat-platform-deliveries.ts";
 import type { ChatPlatformServices } from "./chat-platform-installations.ts";
-import {
-  enabledState,
-  knownInstallation,
-  usesSocket,
-  type ChatPlatformRepository,
-  type StoredInstallation,
-} from "./chat-platform-repository.ts";
+import { enabledState, knownInstallation, usesSocket } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, StoredInstallation } from "./chat-platform-repository.ts";
 
 const identifyTask = "identity.platform.identify";
 export const revokedNotice = "identity.platform.revoked";

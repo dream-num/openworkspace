@@ -1,18 +1,13 @@
 import { hkdfSync } from "node:crypto";
 import { join } from "node:path";
-import {
-  accessSettingKeys,
-  DEPARTMENT_SUBJECT,
-  ORGANIZATION_ROLE_SUBJECT,
-  roles,
-  type AccessSetting,
-  type Role,
-  type Subject,
-} from "@open-workspace/core/access";
+import { accessSettingKeys, DEPARTMENT_SUBJECT, ORGANIZATION_ROLE_SUBJECT, roles } from "@open-workspace/core/access";
+import type { AccessSetting, Role, Subject } from "@open-workspace/core/access";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
-import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
 import { PART_CHANGED, partChanges } from "@open-workspace/core/parts";
 import { PROJECT_CAPABILITIES, GOAL_INITIATION_POLICY_RESOURCE_TYPE } from "@open-workspace/core/projects";
@@ -26,12 +21,14 @@ import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { BROWSER_KEYS } from "@open-workspace/server-core/browsers";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
 import { secretKey } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
 import { PROJECT_INITIATION_POLICY_PORT } from "@open-workspace/server-core/projects";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
@@ -51,7 +48,8 @@ import { createProjectInitiationPolicyService, goalPolicyEvents } from "./goal-p
 import { protectionOf } from "./protection.ts";
 import { ACCESS_REPOSITORY } from "./repository.ts";
 import { createAccessReview } from "./review.ts";
-import { createAuthorization, initialAgentTargets, type AccessPolicy } from "./service.ts";
+import { createAuthorization, initialAgentTargets } from "./service.ts";
+import type { AccessPolicy } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
 
 /*

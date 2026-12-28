@@ -12,27 +12,31 @@ import {
   namesAgent,
   personInPerson,
   RULING_ORDER,
-  type AgentDelegation,
-  type DelegationEnd,
-  type DelegationLists,
-  type DelegationPlaceType,
-  type DelegationRole,
+} from "@open-workspace/core/agent-delegation";
+import type {
+  AgentDelegation,
+  DelegationEnd,
+  DelegationLists,
+  DelegationPlaceType,
+  DelegationRole,
 } from "@open-workspace/core/agent-delegation";
 import { CALL_AGENT_DEFAULTS } from "@open-workspace/core/call-agent";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event";
-import { grantEnd, type GrantDuration } from "@open-workspace/core/grant";
+import { grantEnd } from "@open-workspace/core/grant";
+import type { GrantDuration } from "@open-workspace/core/grant";
 import { administers } from "@open-workspace/core/organization";
 import { MANAGED_DEFAULTS } from "@open-workspace/core/space-agent";
-import {
-  delegationRuling,
-  type AgentDelegations,
-  type Appointing,
-  type DelegationPlaceRules,
-  type DelegationPolicy,
-  type HostActs,
-  type NewDelegation,
+import { delegationRuling } from "@open-workspace/server-core/agent-delegations";
+import type {
+  AgentDelegations,
+  Appointing,
+  DelegationPlaceRules,
+  DelegationPolicy,
+  HostActs,
+  NewDelegation,
 } from "@open-workspace/server-core/agent-delegations";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AppointmentRules } from "@open-workspace/server-core/capabilities";

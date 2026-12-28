@@ -1,7 +1,10 @@
-import { isPinnedAnchor, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
+import { isPinnedAnchor, pinnedAnchorSchema } from "./anchors.ts";
+import type { PinnedAnchor } from "./anchors.ts";
 import type { JsonSchema } from "./capability.ts";
-import { isPassageAnchorQuote, passageAnchorQuoteSchema, type PassageAnchorQuote } from "./knowledge.ts";
-import { externalRecordSchema, resourceRefSchema, type ExternalRecordReference, type ResourceRef } from "./resource.ts";
+import { isPassageAnchorQuote, passageAnchorQuoteSchema } from "./knowledge.ts";
+import type { PassageAnchorQuote } from "./knowledge.ts";
+import { externalRecordSchema, resourceRefSchema } from "./resource.ts";
+import type { ExternalRecordReference, ResourceRef } from "./resource.ts";
 
 /*
  * Shared Decision, Evidence, Option Version, Stance, Provenance, Policy, and Outcome contracts

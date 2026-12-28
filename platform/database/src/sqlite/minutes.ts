@@ -3,7 +3,8 @@ import type {
   MeetingSummaryRepository,
   MeetingSummaryStore,
 } from "@open-workspace/minutes-server/repository";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteMeetingSummaries(database: SqliteDatabase): MeetingSummaryRepository {
   const read = (sql: string, ...values: (string | number)[]) => {

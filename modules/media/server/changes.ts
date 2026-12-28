@@ -2,7 +2,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { MAX_PROMPT, MAX_TEXT } from "@open-workspace/media-contracts/asks";
 import type { ImageArea } from "@open-workspace/media-contracts/draw";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { translateFeatures, type ModelUseDeclaration } from "@open-workspace/server-core/models";
+import { translateFeatures } from "@open-workspace/server-core/models";
+import type { ModelUseDeclaration } from "@open-workspace/server-core/models";
 import type { Ask, AskedState, ImageAsks } from "./asks.ts";
 import featuresTranslations from "./features.translations.ts";
 import { areaSchema, idInput, shared, stateSchema } from "./schemas.ts";
@@ -61,7 +62,7 @@ export const mediaFeatures = translateFeatures(
 /** What a person wrote, on one line, without the characters that print nothing. */
 const line = (value: string | undefined) =>
   (value ?? "")
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]/gu, " ")
+    .replace(/(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 

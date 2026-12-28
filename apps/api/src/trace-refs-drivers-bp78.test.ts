@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { passageAnchorHref, toWebAnnotationTarget } from "@open-workspace/core/anchors";
-import { API, type Session } from "@open-workspace/core/api";
+import { API } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import { isPassageAnchor } from "@open-workspace/core/knowledge";
 import {
@@ -16,13 +19,16 @@ import {
   parseTraceparent,
   TRACE_REFS_DRIVERS_EVENTS,
   TRACEPARENT_HEADER,
-  type DeclaredProcessDriver,
-  type TraceSummaryEntry,
-  type UnifiedTraceTimeline,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  DeclaredProcessDriver,
+  TraceSummaryEntry,
+  UnifiedTraceTimeline,
 } from "@open-workspace/core/trace-propagation";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP78 — Distributed Trace Propagation (Y.1), Payload-Free ExternalRecordReference & Final
@@ -802,8 +808,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const dave = await harness.person("dave", "member", "default"); // consulted on decision (cannot declare/report driver)
     const autoAdmin = await harness.person("eve", "member", "default"); // delegated automation admin (NO incident/decision bypass!)
     const bobId = await getUserId(bob);
-    const carolId = await getUserId(carol);
-    const daveId = await getUserId(dave);
+    await getUserId(carol);
+    await getUserId(dave);
     const autoAdminId = await getUserId(autoAdmin);
 
     const delegatedAutoRole = await okHttp<{ id: string }>(

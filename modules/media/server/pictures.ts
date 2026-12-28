@@ -1,24 +1,23 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { fileEntrySchema, type WorkspaceFile } from "@open-workspace/core/files";
-import {
-  IMAGE_KIND,
-  identity,
-  partDocument,
-  type ImageSize,
-  type SourceType,
-} from "@open-workspace/media-contracts/image";
+import { fileEntrySchema } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { IMAGE_KIND, identity, partDocument } from "@open-workspace/media-contracts/image";
+import type { ImageSize, SourceType } from "@open-workspace/media-contracts/image";
 import { sniffed } from "@open-workspace/media-contracts/pictures";
 import { originKept } from "@open-workspace/media-contracts/provenance";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { mediaEvents } from "./events.ts";
-import { headerOf, retriedId, stateOf, type ImageFiles, type State } from "./files.ts";
-import { MAX_SENT_BYTES, pictureRefused, RENDERER_MISSING, type PictureRenderer } from "./renderer.ts";
+import { headerOf, retriedId, stateOf } from "./files.ts";
+import type { ImageFiles, State } from "./files.ts";
+import { MAX_SENT_BYTES, pictureRefused, RENDERER_MISSING } from "./renderer.ts";
+import type { PictureRenderer } from "./renderer.ts";
 import { idInput, shared, stateSchema } from "./schemas.ts";
 import { texts } from "./texts.ts";
 

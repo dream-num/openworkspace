@@ -1,13 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { namesAgent, type AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { namesAgent } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
-import {
-  callAgentCapabilities,
-  type CallAnswerStatus,
-  type CallAnswerView,
-  type CallOpenQuestion,
-  type CallSourceCitation,
-} from "@open-workspace/core/call-agent";
+import { callAgentCapabilities } from "@open-workspace/core/call-agent";
+import type { CallAnswerView, CallOpenQuestion, CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -15,7 +11,8 @@ import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { addressedTask } from "@open-workspace/core/wake-name";
 import { appointmentMark, carryAppointment, withAppointment } from "@open-workspace/server-core/agent-delegations";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type {
   CallAgentAnswers,
   CallAgents,
@@ -24,7 +21,8 @@ import type {
 } from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";

@@ -1,18 +1,14 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import {
-  accountRoutes,
-  passwordReport,
-  type PasskeyCreation,
-  type PasswordPolicy,
-  type PasswordReportRow,
-  type SignInOwed,
-} from "@open-workspace/core/accounts";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountRoutes, passwordReport } from "@open-workspace/core/accounts";
+import type { PasskeyCreation, PasswordPolicy, PasswordReportRow, SignInOwed } from "@open-workspace/core/accounts";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { nameFirstAdministrator } from "./first-administrator.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The organization's password policy and its report (BP18; ADP-020, ADP-021), through HTTP and MCP, on SQLite and on

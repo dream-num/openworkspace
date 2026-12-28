@@ -1,8 +1,9 @@
-import type { IChartSnapshot } from "@univerjs-pro/engine-chart";
-import type { IChartSourceHeaderTitle } from "@univerjs-pro/engine-chart";
-import { CellValueType, type ICellData, type IRange, type IWorkbookData } from "@univerjs/core";
+import type { IChartSnapshot, IChartSourceHeaderTitle } from "@univerjs-pro/engine-chart";
+import { CellValueType } from "@univerjs/core";
+import type { ICellData, IRange, IWorkbookData } from "@univerjs/core";
 import { savedResource, visibleSheets } from "./knowledge-comments.ts";
-import { quoteForText, type AddPassage } from "./knowledge.ts";
+import { quoteForText } from "./knowledge.ts";
+import type { AddPassage } from "./knowledge.ts";
 import { parsedReference, savedDefinedNames } from "./tools/ranges.ts";
 import { columnName } from "./tools/sheets.ts";
 

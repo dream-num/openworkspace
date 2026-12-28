@@ -6,13 +6,10 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { rtcModule } from "@open-workspace/rtc-server";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import {
-  ARTIFACT_PERMISSIONS,
-  RTC_PERMISSIONS,
-  type ArtifactJobGrant,
-  type ArtifactPermissions,
-} from "@open-workspace/server-core/call-permissions";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { ARTIFACT_PERMISSIONS, RTC_PERMISSIONS } from "@open-workspace/server-core/call-permissions";
+import type { ArtifactJobGrant, ArtifactPermissions } from "@open-workspace/server-core/call-permissions";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
 import { accountsServer } from "./testing.ts";
 
@@ -210,7 +207,8 @@ for (const engine of ["sqlite", "postgres"] as const)
       resourceRevision: 2,
     });
     const delegated = { ...worker, requestId: "extra-data" };
-    await operations.job(delegated, { ...recording, ...{ personalNote: "private text" } }, grant.action);
+    const annotated = { ...recording, personalNote: "private text" };
+    await operations.job(delegated, annotated, grant.action);
     const [clean] = await app.database.work.audit.list({ workspace, limit: 1, actor: worker.actor.id });
     assert.deepEqual(clean.operation?.resource, recording);
     const external = { ...recording, source: { connection: "external", id: "different" } };

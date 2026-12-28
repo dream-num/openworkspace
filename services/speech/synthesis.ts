@@ -1,4 +1,5 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import sherpa from "sherpa-onnx-node";

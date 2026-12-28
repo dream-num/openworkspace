@@ -1,13 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Ajv } from "ajv";
-import {
-  applyCaption,
-  callLiveMessageSchema,
-  captionSchema,
-  type Caption,
-  type SpokenInterpretation,
-} from "./call-agent.ts";
+import { applyCaption, callLiveMessageSchema, captionSchema } from "./call-agent.ts";
+import type { Caption, SpokenInterpretation } from "./call-agent.ts";
 import {
   callTranslationCapabilities,
   callTranslationEvents,

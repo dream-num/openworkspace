@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Caption, LiveTranscriptSource } from "@open-workspace/core/call-agent";
 import type { TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { writeOggOpus } from "@open-workspace/core/ogg-opus";
 import { LIVE_INTERPRETATION_USE, LIVE_VOICE_USE } from "@open-workspace/server-core/call-agents";
@@ -304,7 +305,7 @@ export function liveRecognition(
           end(heard.track);
         }
       }
-      for (const track of [...speaking.keys()]) end(track);
+      for (const track of Array.from(speaking.keys())) end(track);
       await Promise.all(pending);
     },
   };

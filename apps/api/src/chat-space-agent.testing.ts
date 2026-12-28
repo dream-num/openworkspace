@@ -4,22 +4,18 @@ import { fileURLToPath } from "node:url";
 import { standInRuns } from "@open-workspace/chat-server/space-agent-testing";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { KnowledgeAnswer, KnowledgePassage } from "@open-workspace/core/knowledge";
-import {
-  AGENT_DELEGATIONS,
-  carryAppointment,
-  withAppointment,
-  type AgentDelegations,
-} from "@open-workspace/server-core/agent-delegations";
+import { AGENT_DELEGATIONS, carryAppointment, withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import {
-  SHARED_FILE_ANSWERS,
-  type SharedFileAccess,
-  type SharedFileAnswers,
-} from "@open-workspace/server-core/knowledge";
-import { MODELS, type ModelService } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { SPACE_AGENT_RUNS, type SpaceAgentWake } from "@open-workspace/server-core/space-agents";
+import { SHARED_FILE_ANSWERS } from "@open-workspace/server-core/knowledge";
+import type { SharedFileAccess, SharedFileAnswers } from "@open-workspace/server-core/knowledge";
+import { MODELS } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { SPACE_AGENT_RUNS } from "@open-workspace/server-core/space-agents";
+import type { SpaceAgentWake } from "@open-workspace/server-core/space-agents";
 
 /*
  * What the space agent's scenarios need beside the server (CA1): the Matrix stand-in as the organization's homeserver,
@@ -100,11 +96,9 @@ export function spaceAgentFixture(
       // The models module's stand-in, for the space agent's summaries (CA5), where the test runs without the models module.
       if (options.models) services.provide(MODELS, options.models);
       if (options.agentsChangeFiles)
-        services
-          .find(AUTHORIZATION)
-          ?.registerAgentLimits?.({
-            limit: async () => ({ access: "change", rule: "copilot.agentAppDrive", level: "default" }),
-          });
+        services.find(AUTHORIZATION)?.registerAgentLimits?.({
+          limit: async () => ({ access: "change", rule: "copilot.agentAppDrive", level: "default" }),
+        });
       services.provide(SPACE_AGENT_RUNS, runs.port);
       runs.state.act = async (context, wake) => {
         const text = state.answers?.(wake);

@@ -1,30 +1,26 @@
 import type { DelegationEnd } from "@open-workspace/core/agent-delegation";
-import {
-  agentFaceSchema,
-  agentOwnerBadgeSchema,
-  type AgentFace,
-  type AgentOwnerBadge,
-} from "@open-workspace/core/agent-face";
+import { agentFaceSchema, agentOwnerBadgeSchema } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { organizationGoalAddressed } from "@open-workspace/core/mention";
-import {
-  answerKeptReasons,
-  chatTaskStates,
-  type AnswerKept,
-  type ChatTaskState,
-} from "@open-workspace/core/mention-task";
+import { answerKeptReasons, chatTaskStates } from "@open-workspace/core/mention-task";
+import type { AnswerKept, ChatTaskState } from "@open-workspace/core/mention-task";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { directoryMemberStates, type DirectoryMemberState } from "@open-workspace/core/people";
+import { directoryMemberStates } from "@open-workspace/core/people";
+import type { DirectoryMemberState } from "@open-workspace/core/people";
 import type { ResolvedCard, ResolvedCardKind } from "@open-workspace/core/resource-links";
 import type { SpaceAgentDuty, SpaceAgentMode } from "@open-workspace/core/space-agent";
-import { CHAT_SPACE_ASYNC_USE, type ChatPollView, type ChatSurveyView } from "@open-workspace/core/space-async";
+import { CHAT_SPACE_ASYNC_USE } from "@open-workspace/core/space-async";
+import type { ChatPollView, ChatSurveyView } from "@open-workspace/core/space-async";
 import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
-import { CHAT_SPACE_TODOS_USE, type SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
+import { CHAT_SPACE_TODOS_USE } from "@open-workspace/core/space-todos";
+import type { SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
 import { forwardRuleChanged, forwardRuleMessage } from "./forward-rules.ts";
 import type { ChatPost } from "./post.ts";
-import { snippet, type Mention } from "./text.ts";
+import { snippet } from "./text.ts";
+import type { Mention } from "./text.ts";
 
 /*
  * Chat's contract between its server and its page, and what programs read in its capabilities' schemas (M1;
@@ -379,7 +375,7 @@ export function extractFirstOutsideUrl(text: string, publicOrigin?: string): str
   }
   candidates.sort((a, b) => a.index - b.index);
   for (const candidate of candidates) {
-    if (candidate.url.length > 2048 || /[\u0000-\u001f\u007f]/.test(candidate.url)) continue;
+    if (candidate.url.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(candidate.url)) continue;
     try {
       const parsed = new URL(candidate.url);
       if (parsed.protocol !== "https:" || parsed.username || parsed.password) continue;

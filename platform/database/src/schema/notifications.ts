@@ -1,5 +1,5 @@
-import type { NotificationSource } from "@open-workspace/core/notification";
 import type {
+  NotificationSource,
   CommentNotificationLevel,
   EditNotificationLevel,
   NoticeAudience,

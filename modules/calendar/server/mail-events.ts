@@ -3,7 +3,8 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { instantSchema, timeZoneSchema, type TimeZoneId } from "@open-workspace/core/localization";
+import { timeZoneSchema } from "@open-workspace/core/localization";
+import type { TimeZoneId } from "@open-workspace/core/localization";
 import { importICalendar } from "@open-workspace/intl/icalendar";
 import type { EventSeries, EventTime } from "@open-workspace/intl/recurrence";
 import {
@@ -17,17 +18,19 @@ import {
   parseLocalDateTime,
   parsePlainDate,
   plainDate,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { CalendarAccess } from "./access.ts";
 import { primaryId } from "./access.ts";
 import { calendarEvents } from "./definitions.ts";
 import type { CalendarRepository, EventMailSource, EventRecord, MailEventCategory } from "./repository.ts";
 import { seriesBounds } from "./service.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Events automatically from Mail (BP34; CAL-BP-005).
@@ -467,11 +470,11 @@ function extractPlainTextReservation(
 
   // 1. Flight pattern: Flight <code/number> + Departure: YYYY-MM-DD HH:MM / Arrival: YYYY-MM-DD HH:MM
   const depMatch = combined.match(
-    /departure[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+    /departure[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
   );
   if (depMatch && /\bflight\b/i.test(combined)) {
     const arrMatch = combined.match(
-      /arrival[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+      /arrival[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
     );
     const when = parseDateTimeToEventTime(depMatch[1], arrMatch?.[1], fallbackZone);
     if (when) {
@@ -501,18 +504,18 @@ function extractPlainTextReservation(
   }
 
   // 2. Hotel pattern: Check-in: YYYY-MM-DD & Check-out: YYYY-MM-DD
-  const checkinMatch = combined.match(/check-?in[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2})/i);
+  const checkinMatch = combined.match(/check-?in[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2})/i);
   if (checkinMatch) {
-    const checkoutMatch = combined.match(/check-?out[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2})/i);
+    const checkoutMatch = combined.match(/check-?out[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2})/i);
     const when = parseDateTimeToEventTime(checkinMatch[1], checkoutMatch?.[1], fallbackZone);
     if (when) {
-      const hotelMatch = combined.match(/(?:(?:hotel|property)[ \t]*[:\-]|stay at)[ \t]*([^\n\r,]{2,80})/i);
+      const hotelMatch = combined.match(/(?:(?:hotel|property)[ \t]*[:-]|stay at)[ \t]*([^\n\r,]{2,80})/i);
       const rawTitle = hotelMatch ? `Stay at ${hotelMatch[1].trim()}` : safeSubject.trim() || "Hotel reservation";
       const sourceTitle = truncateText(rawTitle, MAX_TITLE_CHARS) ?? "Hotel reservation";
       const title = hotelMatch
         ? t("calendar.import.stay", { hotel: hotelMatch[1].trim() })
         : safeSubject.trim() || t("calendar.import.booking");
-      const locMatch = combined.match(/address[ \t]*[:\-][ \t]*([^\n\r]{2,120})/i);
+      const locMatch = combined.match(/address[ \t]*[:-][ \t]*([^\n\r]{2,120})/i);
       const location = truncateText(locMatch?.[1], MAX_LOCATION_CHARS);
       const description = conf
         ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
@@ -533,15 +536,15 @@ function extractPlainTextReservation(
   // 3. Generic reservation / event confirmation: Reservation / Ticket + Date/Start: YYYY-MM-DD HH:MM
   if (/\b(?:reservation|booking confirmation|ticket|itinerary)\b/i.test(combined)) {
     const startMatch = combined.match(
-      /(?:date|when|start|time)[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+      /(?:date|when|start|time)[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
     );
     if (startMatch) {
       const endMatch = combined.match(
-        /(?:end|until)[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+        /(?:end|until)[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
       );
       const when = parseDateTimeToEventTime(startMatch[1], endMatch?.[1], fallbackZone);
       if (when) {
-        const locMatch = combined.match(/(?:location|venue|at)[ \t]*[:\-][ \t]*([^\n\r]{2,120})/i);
+        const locMatch = combined.match(/(?:location|venue|at)[ \t]*[:-][ \t]*([^\n\r]{2,120})/i);
         const sourceTitle = truncateText(safeSubject, MAX_TITLE_CHARS);
         const title = sourceTitle ?? t("calendar.import.reservation");
         const location = truncateText(locMatch?.[1], MAX_LOCATION_CHARS);

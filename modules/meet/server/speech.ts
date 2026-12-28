@@ -1,27 +1,26 @@
 import { randomUUID } from "node:crypto";
-import { personInPerson, type AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { personInPerson } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { formatMeetingAnnouncement } from "@open-workspace/core/ai-disclosure";
 import { CALL_RESOURCE } from "@open-workspace/core/call";
-import {
-  callAgentCapabilities,
-  isAttendeeSpeechAllowed,
-  type CallAnswerStatus,
-  type CallSourceCitation,
-} from "@open-workspace/core/call-agent";
+import { callAgentCapabilities, isAttendeeSpeechAllowed } from "@open-workspace/core/call-agent";
+import type { CallAnswerStatus, CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { appointmentMark, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import {
   LIVE_VOICE_FALLBACK,
   LIVE_VOICE_USE,
   liveQuestionOf,
   spokenPrefixOf,
-  type CallAgents,
 } from "@open-workspace/server-core/call-agents";
+import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { messageLocalization } from "@open-workspace/server-core/localization";
 import type { ModelService } from "@open-workspace/server-core/models";

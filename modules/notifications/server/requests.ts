@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { definitionSubmission } from "@open-workspace/core/knowledge";
 import type { NotificationRequest } from "@open-workspace/core/notification";
 import {
   capPriorityForProvenance,
   computeRequestFacts,
   evaluateDetailReviewGate,
-  type PendingChangeProvenance,
 } from "@open-workspace/core/pending-changes";
+import type { PendingChangeProvenance } from "@open-workspace/core/pending-changes";
 import { appliesOnApproval, REQUEST_RESOURCE, requestPage } from "@open-workspace/core/request";
-import { inPlaceReview, type RequestNews } from "@open-workspace/server-core/requests";
+import { inPlaceReview } from "@open-workspace/server-core/requests";
+import type { RequestNews } from "@open-workspace/server-core/requests";
 
 /*
  * Requests told to people (AP3; AGP-033): whoever may decide a request is told when it is made and when it passes

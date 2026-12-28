@@ -2,20 +2,22 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { toolName } from "@open-workspace/core/capability";
-import {
-  TARGET_AUDIENCE_SUBJECT,
-  type ExpandedGroupMember,
-  type GroupDetail,
-  type GroupJoinRequest,
-  type GroupPost,
-  type GroupTopic,
-  type TargetAudience,
+import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
+import type {
+  ExpandedGroupMember,
+  GroupDetail,
+  GroupJoinRequest,
+  GroupPost,
+  GroupTopic,
+  TargetAudience,
 } from "@open-workspace/core/groups";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const MAIL_SECRET = "bp25-groups-mail-secret";
 const MAIL_STAND_IN = fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url));

@@ -14,12 +14,10 @@ import { routes } from "@open-workspace/core/api";
 import { chatPlatformCapabilities as ops } from "@open-workspace/core/chat-platform-installations";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { AGENT_RUNS } from "@open-workspace/server-core/agent-runs";
-import {
-  KEPT_CONNECTIONS,
-  type KeptConnections,
-  type OutsideSocketEvents,
-} from "@open-workspace/server-core/kept-connections";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { KEPT_CONNECTIONS } from "@open-workspace/server-core/kept-connections";
+import type { KeptConnections, OutsideSocketEvents } from "@open-workspace/server-core/kept-connections";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
 import { withoutProviders } from "./task-stand-in.testing.ts";
 import { accountsServer } from "./testing.ts";
@@ -244,15 +242,13 @@ for (const engine of ["sqlite", "postgres"] as const)
       assert.equal(confirm.status, 204);
     }
     const dm = { ...slack.event, user: "other", type: "message", channel: "D12", channel_type: "im", text: "hello" };
-    sockets
-      .get("slack")!
-      .message(
-        JSON.stringify({
-          type: "events_api",
-          envelope_id: "E2",
-          payload: { ...slack, api_app_id: "A1", event_id: "new", event: dm },
-        }),
-      );
+    sockets.get("slack")!.message(
+      JSON.stringify({
+        type: "events_api",
+        envelope_id: "E2",
+        payload: { ...slack, api_app_id: "A1", event_id: "new", event: dm },
+      }),
+    );
     await t.waitFor(() =>
       assert.ok(replies.some((row) => row.channel === "D12" && !row.user && row.text?.includes("#/platform-link/"))),
     );

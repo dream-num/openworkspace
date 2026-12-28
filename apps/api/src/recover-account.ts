@@ -1,9 +1,11 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
+import { openWorkspaceDatabase } from "@open-workspace/database/open";
+import type { DatabaseKind } from "@open-workspace/database/open";
 import { machineRecoveryLink } from "@open-workspace/identity-server/own-accounts";
 import { workspaceOrigin } from "@open-workspace/server-core/address";
-import { readConfig, type Config } from "@open-workspace/server-core/config";
+import { readConfig } from "@open-workspace/server-core/config";
+import type { Config } from "@open-workspace/server-core/config";
 import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
 
 /*

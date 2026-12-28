@@ -1,8 +1,12 @@
-import { actions, roles, type AccessExplanation, type Role } from "./access.ts";
+import { actions, roles } from "./access.ts";
+import type { AccessExplanation, Role } from "./access.ts";
 import { escapeCsvCell } from "./admin-reports.ts";
-import { adminRoleScopeKinds, type AdminRoleScopeKind } from "./admin-roles.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
-import { adminScopeTargetSchema, type AdminScopeTarget } from "./departments.ts";
+import { adminRoleScopeKinds } from "./admin-roles.ts";
+import type { AdminRoleScopeKind } from "./admin-roles.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
+import { adminScopeTargetSchema } from "./departments.ts";
+import type { AdminScopeTarget } from "./departments.ts";
 
 export interface DepartmentAssignment {
   primaryDepartmentId: string | null;

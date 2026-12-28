@@ -5,18 +5,12 @@ import {
   ENCRYPTED_CONNECTION_REQUIRED,
   transportCapabilities,
   transportSettingKeys,
-  type TransportPosture,
 } from "@open-workspace/core/transport";
+import type { TransportPosture } from "@open-workspace/core/transport";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import {
-  parseTrustedProxies,
-  principalTransport,
-  requestTransport,
-  type RequestTransport,
-  type TransportRequest,
-  type WithTransport,
-} from "@open-workspace/server-core/transport";
+import { parseTrustedProxies, principalTransport, requestTransport } from "@open-workspace/server-core/transport";
+import type { RequestTransport, TransportRequest, WithTransport } from "@open-workspace/server-core/transport";
 
 /*
  * Encrypted connections policy (BP18; ADP-030): refuses sign-ins and API calls that did not arrive over TLS when an

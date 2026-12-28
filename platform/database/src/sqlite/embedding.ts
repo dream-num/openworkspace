@@ -1,6 +1,8 @@
 import type { EmbedRepository } from "@open-workspace/server-core/embedding";
-import { fromEmbedRow, type EmbedRow } from "../schema/embedding.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { fromEmbedRow } from "../schema/embedding.ts";
+import type { EmbedRow } from "../schema/embedding.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteEmbedding(database: SqliteDatabase): EmbedRepository {
   return repositoryOf<EmbedRepository>(database, {

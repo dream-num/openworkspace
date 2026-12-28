@@ -1,4 +1,5 @@
-import { decidersNow, type RequestRecord, type RequestRepository } from "./repository.ts";
+import { decidersNow } from "./repository.ts";
+import type { RequestRecord, RequestRepository } from "./repository.ts";
 
 /* Requests kept in memory: the repository's second implementation, for tests and for a server without a database. */
 export function memoryRequests(): RequestRepository {

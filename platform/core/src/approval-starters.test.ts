@@ -8,7 +8,8 @@ import {
   starterSummary,
   starterText,
 } from "./approval-starters.ts";
-import { approvalStarterTemplates, type ApprovalChainNode } from "./approvals.ts";
+import { approvalStarterTemplates } from "./approvals.ts";
+import type { ApprovalChainNode } from "./approvals.ts";
 import { interfaceLanguages } from "./localization.ts";
 import { STARTER_PACKS } from "./starter-packs.ts";
 

@@ -5,12 +5,14 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision, fileRef, isTrashed } from "@open-workspace/core/files";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { PassageSources } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { BoundedRateLimiter } from "@open-workspace/server-core/transport";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
 import type { FilesRepository, PublicFileLink } from "./repository.ts";
 

@@ -9,11 +9,13 @@ import {
   encodeVoiceFrame,
   readVoiceStreamMessage,
   voiceStreamSigned,
-  type CallVoiceErrorCode,
-  type CallVoiceRpc,
-  type CallVoiceRpcMethod,
-  type VoiceFrame,
-  type VoiceStreamMessage,
+} from "@open-workspace/core/call-voice-service";
+import type {
+  CallVoiceErrorCode,
+  CallVoiceRpc,
+  CallVoiceRpcMethod,
+  VoiceFrame,
+  VoiceStreamMessage,
 } from "@open-workspace/core/call-voice-service";
 
 /*

@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createPolicyCache } from "@open-workspace/authorization-server";
-import { isTrashed, trashedIds, type WorkspaceFile } from "@open-workspace/core/files";
-import {
-  formatBenchmarkMarkdown,
-  run300SeatBenchmark,
-  type BenchmarkEngine,
-  type BenchmarkOperation,
-} from "./benchmark-300-seats.ts";
+import { isTrashed, trashedIds } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { formatBenchmarkMarkdown, run300SeatBenchmark } from "./benchmark-300-seats.ts";
+import type { BenchmarkEngine, BenchmarkOperation } from "./benchmark-300-seats.ts";
 import { accountsServer } from "./testing.ts";
 
 /*

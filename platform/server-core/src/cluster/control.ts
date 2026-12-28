@@ -1,8 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { type Agent as HttpsAgent, request as httpsRequest, createServer, type Server } from "node:https";
+import { request as httpsRequest, createServer } from "node:https";
+import type { Agent as HttpsAgent, Server } from "node:https";
 import { availableParallelism, freemem, loadavg, totalmem } from "node:os";
-import { checkServerIdentity, type PeerCertificate, type TLSSocket } from "node:tls";
-import { HEARTBEAT_MS, type ClusterRole, type NodeLoad, type NodeState } from "@open-workspace/core/cluster";
+import { checkServerIdentity } from "node:tls";
+import type { PeerCertificate, TLSSocket } from "node:tls";
+import { HEARTBEAT_MS } from "@open-workspace/core/cluster";
+import type { ClusterRole, NodeLoad, NodeState } from "@open-workspace/core/cluster";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Cluster } from "./service.ts";
 

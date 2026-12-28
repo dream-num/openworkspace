@@ -8,24 +8,22 @@ import { interactionEvents } from "@open-workspace/core/call-interaction";
 import { callManagementEvents } from "@open-workspace/core/call-management";
 import { PRESENTATION_DEFAULTS, presentationEvents } from "@open-workspace/core/call-presentation";
 import { callTranslationEvents } from "@open-workspace/core/call-translation";
-import { translateSettings, type ConfigScope } from "@open-workspace/core/configuration";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigScope } from "@open-workspace/core/configuration";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
-import {
-  AGENT_DELEGATIONS,
-  DELEGATION_POLICY,
-  HOST_ACTS,
-  type AgentDelegations,
-  type HostActs,
-} from "@open-workspace/server-core/agent-delegations";
+import { AGENT_DELEGATIONS, DELEGATION_POLICY, HOST_ACTS } from "@open-workspace/server-core/agent-delegations";
+import type { AgentDelegations, HostActs } from "@open-workspace/server-core/agent-delegations";
 import { INSIDE_AGENT_FEED } from "@open-workspace/server-core/agent-feed";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Placement } from "@open-workspace/server-core/authorization";
 import { BUS } from "@open-workspace/server-core/bus";
 import {
   ATTENDEE_NOTES_DELIVERY,
@@ -36,8 +34,8 @@ import {
   CALL_MEETING_INFO,
   CALL_OPEN_QUESTIONS,
   CALL_VOICE_SESSIONS,
-  type CallVoiceSessions,
 } from "@open-workspace/server-core/call-agents";
+import type { CallVoiceSessions } from "@open-workspace/server-core/call-agents";
 import { LIVE_INTERPRETATION_USE, LIVE_VOICE_USE } from "@open-workspace/server-core/call-agents";
 import { MEETING_MINUTES_SOURCE, MEETING_TODOS } from "@open-workspace/server-core/call-permissions";
 import { CALL_PRESENTATIONS, PRESENTATION_COLLAB } from "@open-workspace/server-core/call-presentations";
@@ -58,7 +56,8 @@ import { EVENTS } from "@open-workspace/server-core/events";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { MEETING_SERIES_MEMORY_POLICY } from "@open-workspace/server-core/place-memory";
@@ -87,15 +86,11 @@ import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { meetPlaceMemoryPolicy } from "./place-memory.ts";
 import { createPresentationService } from "./presentation.ts";
-import {
-  MEET_REPOSITORY,
-  linkedScheduleTime,
-  meetingAccess,
-  type MeetingAccess,
-  type MeetingRecord,
-} from "./repository.ts";
+import { MEET_REPOSITORY, linkedScheduleTime, meetingAccess } from "./repository.ts";
+import type { MeetingAccess, MeetingRecord } from "./repository.ts";
 import { meetResourceLinkResolver, meetResourceLinks } from "./resource-links.ts";
-import { createMeetService, MEETING_ORIGIN, newCode, type MeetingView } from "./service.ts";
+import { createMeetService, MEETING_ORIGIN, newCode } from "./service.ts";
+import type { MeetingView } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { MEET_AGENT_SPEECH_USE, speechCapabilities } from "./speech.ts";
 import {
@@ -776,12 +771,10 @@ export const meet: ServerModule = {
     });
     for (const rules of service.rules) calls.origin(rules);
     // Where recording is installed, a meeting's recording goes to its organizer and its invitees as Google Meet's does (R5).
-    services
-      .find(CALL_SCHEDULES)
-      ?.register({
-        type: MEETING_ORIGIN,
-        schedule: (workspace, origin, at) => service.schedule(workspace, origin.id, at),
-      });
+    services.find(CALL_SCHEDULES)?.register({
+      type: MEETING_ORIGIN,
+      schedule: (workspace, origin, at) => service.schedule(workspace, origin.id, at),
+    });
     // Meet's meetings are held on calls: where the organization turned calls off, what joins one says so (RAT-01).
     const available = calls.available?.bind(calls);
     // The agent that hosts a meeting (MA1). The delegations and host-acts registry may start after Meet: they are bound

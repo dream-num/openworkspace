@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import { MEDIA_RPC, mediaServiceRoutes, type MediaRpc, type MediaRpcMethod } from "@open-workspace/core/media-service";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { MEDIA_RPC, mediaServiceRoutes } from "@open-workspace/core/media-service";
+import type { MediaRpc, MediaRpcMethod } from "@open-workspace/core/media-service";
 import { createMediaService, MediaRpcError } from "./registry.ts";
 import { serveMedia, signMediaRpc } from "./server.ts";
 import { fakeEngine } from "./testing.ts";

@@ -38,7 +38,7 @@ const MAX_BASE64_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16;
 
 const stripControls = (value: string) =>
   value
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]/gu, " ")
+    .replace(/(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 

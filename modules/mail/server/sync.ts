@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isSelfHostedProvider, type MailConnectKind, type MailProvider } from "@open-workspace/mail-contracts";
+import { isSelfHostedProvider } from "@open-workspace/mail-contracts";
+import type { MailConnectKind, MailProvider } from "@open-workspace/mail-contracts";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { MailAccounts } from "./accounts.ts";
 import type { MailRepository, MailSyncTarget } from "./repository.ts";
-import { hostAllowed, type MailSettings } from "./settings.ts";
+import { hostAllowed } from "./settings.ts";
+import type { MailSettings } from "./settings.ts";
 
 interface Dependencies {
   repository: MailRepository;

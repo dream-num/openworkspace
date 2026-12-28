@@ -16,8 +16,8 @@ import {
   fileSpaceOperations,
   partNamesInText,
   UNKNOWN_PART_TYPE,
-  type FilePart,
 } from "./file-parts.ts";
+import type { FilePart } from "./file-parts.ts";
 
 const sha256 = createHash("sha256").update("a part").digest("hex");
 

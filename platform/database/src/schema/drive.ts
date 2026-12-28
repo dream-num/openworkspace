@@ -1,12 +1,11 @@
 import type { DriveOrganizePlan } from "@open-workspace/core/drive-ai";
-import {
-  defaultTeamDriveSettings,
-  normalizeTeamDriveGovernance,
-  type DrivePublishStatus,
-  type DrivePublishSubmission,
-  type TeamDrive,
-  type TeamDriveMember,
-  type TeamDriveRole,
+import { defaultTeamDriveSettings, normalizeTeamDriveGovernance } from "@open-workspace/core/team-drives";
+import type {
+  DrivePublishStatus,
+  DrivePublishSubmission,
+  TeamDrive,
+  TeamDriveMember,
+  TeamDriveRole,
 } from "@open-workspace/core/team-drives";
 import type { StoredOrganizePlan, StoredTeamDrive } from "@open-workspace/drive-server/repository";
 import type { Migration } from "./migration.ts";

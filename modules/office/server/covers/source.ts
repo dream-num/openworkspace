@@ -2,6 +2,7 @@ import { coverTargetFor } from "@open-workspace/core/api";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CoverSource } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import type * as ExchangeNodeModule from "@univerjs-pro/exchange-node";
 import { UniverInstanceType } from "@univerjs/core";
 import { officeFormatFor } from "../office-format.ts";
 import type { CoverClient, RenderedCover } from "./client.ts";
@@ -17,7 +18,7 @@ import type { CoverClient, RenderedCover } from "./client.ts";
 
 const MAX_UPLOAD_COVER_BYTES = 50 * 1024 * 1024;
 
-type ExchangeNodeModule = typeof import("@univerjs-pro/exchange-node");
+type ExchangeNodeModule = typeof ExchangeNodeModule;
 let exchangePromise: Promise<ExchangeNodeModule> | undefined;
 
 async function loadExchangeNode(license?: { license?: string; licenseKey?: string }): Promise<ExchangeNodeModule> {

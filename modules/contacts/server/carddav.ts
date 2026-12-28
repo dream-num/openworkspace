@@ -8,7 +8,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { checkedDetails } from "./model.ts";
-import { contactBook, type ContactsRepository } from "./repository.ts";
+import { contactBook } from "./repository.ts";
+import type { ContactsRepository } from "./repository.ts";
 import { readVCards, writeVCard } from "./vcard.ts";
 
 /*
@@ -30,7 +31,7 @@ import { readVCards, writeVCard } from "./vcard.ts";
 const CARDDAV_BASE = "/workspace-api/carddav";
 const MAX_BODY_BYTES = 262_144;
 const MAX_MULTIGET_HREFS = 500;
-const FORBIDDEN_UID_CHARS = /[\\/"\u0000-\u001F\u007F]/;
+const FORBIDDEN_UID_CHARS = /(?:[^\x20-\x7e\u0080-\uffff]|[\\/"])/;
 
 const escapeXml = (value: string) =>
   value

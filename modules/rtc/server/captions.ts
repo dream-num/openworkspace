@@ -1,6 +1,7 @@
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import { callOver } from "@open-workspace/core/call";
-import { CAPTION_LIMITS, captionsSince, type Caption, type CaptionTranslation } from "@open-workspace/core/call-agent";
+import { CAPTION_LIMITS, captionsSince } from "@open-workspace/core/call-agent";
+import type { Caption, CaptionTranslation } from "@open-workspace/core/call-agent";
 import type { CallTranslationPreference } from "@open-workspace/core/call-translation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -46,7 +47,7 @@ export interface CaptionsOptions {
 export function createCaptions({ repository, bus, admit, heard, wake, now = Date.now, log }: CaptionsOptions) {
   const listeners = new Set<(message: CaptionsMessage) => void>();
   const tell = (message: CaptionsMessage) => {
-    for (const listener of [...listeners]) listener(message);
+    for (const listener of Array.from(listeners)) listener(message);
   };
   const stop = bus?.subscribe(CAPTIONS_CHANNEL, (text) => {
     let message: CaptionsMessage;

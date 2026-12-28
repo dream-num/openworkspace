@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { ALICE, BOB, inbound, nativeMailServer, until } from "./testing-mail-native.ts";
 

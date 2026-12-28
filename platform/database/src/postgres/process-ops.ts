@@ -20,18 +20,21 @@ import {
   releaseRolloutValues,
   trainedAssetFromRow,
   trainedAssetValues,
-  type AiReleaseRow,
-  type CallTraceRow,
-  type LearningConsentAckRow,
-  type LearningProposalRow,
-  type ModelTaskRow,
-  type ProcessCatalogRow,
-  type ProcessInstanceRow,
-  type ReleaseReplayRow,
-  type ReleaseRolloutRow,
-  type TrainedAssetRow,
 } from "../schema/process-ops.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import type {
+  AiReleaseRow,
+  CallTraceRow,
+  LearningConsentAckRow,
+  LearningProposalRow,
+  ModelTaskRow,
+  ProcessCatalogRow,
+  ProcessInstanceRow,
+  ReleaseReplayRow,
+  ReleaseRolloutRow,
+  TrainedAssetRow,
+} from "../schema/process-ops.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(", ");
 

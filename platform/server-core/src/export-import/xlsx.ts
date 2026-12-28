@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { EXPORT_IMPORT_MAX_CONTACTS_PER_FILE } from "@open-workspace/core/export-import";
-import { readArchiveSafely, type ExtractedZipEntry } from "./zip.ts";
+import { readArchiveSafely } from "./zip.ts";
+import type { ExtractedZipEntry } from "./zip.ts";
 
 /*
  * Pure-TypeScript, XXE-proof OOXML (.xlsx) reader for contact imports and saved workbook values.

@@ -1,6 +1,8 @@
-import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import { translateSettings } from "@open-workspace/core/configuration";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { PlainDate } from "@open-workspace/core/localization";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
 import { PERSONAL_TASK_RULES, PERSONAL_TODO_AGENT } from "@open-workspace/server-core/agent-runs";
@@ -16,7 +18,8 @@ import { PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
 import { LEARNING_CAPTURE } from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
 import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
@@ -29,8 +32,8 @@ import { TODO, todoEvents } from "./definitions.ts";
 import { todoKnowledge } from "./knowledge.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
-import { primaryList, PRIMARY_TITLE } from "./repository.ts";
-import { TODO_REPOSITORY } from "./repository.ts";
+import type { TodoRecord } from "./repository.ts";
+import { primaryList, PRIMARY_TITLE, TODO_REPOSITORY } from "./repository.ts";
 import { DEFAULT_REMINDER_MINUTES, todoService } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { personalTaskRules, taskRuleSettings } from "./task-rules.ts";
@@ -367,8 +370,8 @@ export const todos: ServerModule = {
         const nowMs = epochMilliseconds(time.now());
         const listId = primaryList(input.assigneeId);
         const todoId = `approval:${input.approvalId}:${input.assigneeId}`;
-        let previous: import("./repository.ts").TodoRecord | undefined;
-        let saved: import("./repository.ts").TodoRecord | undefined;
+        let previous: TodoRecord | undefined;
+        let saved: TodoRecord | undefined;
         await todoRepo.atomically(async (store) => {
           const existingList = await store.list(context.workspace, listId);
           if (!existingList) {
@@ -386,7 +389,7 @@ export const todos: ServerModule = {
           const existing = await store.todo(context.workspace, todoId);
           previous = existing;
           const dueDate = input.dueAt ? new Date(input.dueAt).toISOString().slice(0, 10) : undefined;
-          const next: import("./repository.ts").TodoRecord = {
+          const next: TodoRecord = {
             id: todoId,
             workspace: context.workspace,
             list: listId,
@@ -394,7 +397,7 @@ export const todos: ServerModule = {
             title: input.title.slice(0, 200),
             ...(input.notes ? { notes: input.notes.slice(0, 2000) } : {}),
             state: "open",
-            ...(dueDate ? { due: { date: dueDate as import("@open-workspace/core/localization").PlainDate } } : {}),
+            ...(dueDate ? { due: { date: dueDate as PlainDate } } : {}),
             busy: false,
             starred: false,
             position: existing?.position ?? nowMs,

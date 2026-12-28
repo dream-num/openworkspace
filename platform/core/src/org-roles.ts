@@ -1,6 +1,8 @@
-import { Ajv, type ValidateFunction } from "ajv";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
 import { ORGANIZATION_ROLE_SUBJECT } from "./access.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*

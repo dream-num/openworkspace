@@ -14,7 +14,8 @@ import { accountsServer, kindGrant } from "../../apps/api/src/testing.ts";
 import { addMailTest, startMailTest, waitForNativeMailTest } from "../../apps/server/mail.testing.mjs";
 import { nativeClient } from "../../modules/mail/server/providers/native.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
-import { connectedListeners, qualifyConnectedImap, type NativeInboxMessage } from "./connected-imap-native.ts";
+import { connectedListeners, qualifyConnectedImap } from "./connected-imap-native.ts";
+import type { NativeInboxMessage } from "./connected-imap-native.ts";
 import { deferredMail } from "./deferred-mail.ts";
 
 const alice = "alice@openworkspace.test",

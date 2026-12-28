@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { createConnection, createServer as createNetServer, type AddressInfo, type Socket } from "node:net";
+import { createConnection, createServer as createNetServer } from "node:net";
+import type { AddressInfo, Socket } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { TestContext } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { nativeClient } from "@open-workspace/mail-server";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 export const ALICE = "alice@openworkspace.test";
 export const BOB = "bob@openworkspace.test";

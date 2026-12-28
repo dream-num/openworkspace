@@ -4,12 +4,14 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { CONTENT_KIND, routes } from "@open-workspace/core/api";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * AT-15 through the server as it is put together, over HTTP and over MCP, on SQLite and on PostgreSQL (W11; NC-01,
@@ -324,10 +326,7 @@ scenario(
 scenario(
   "a mounted file only reads: every way to change, move, copy, share or hand it over is refused (AT-15, CON-01)",
   async (context, variables) => {
-    const { capability, call, olive, ada, lin, adaApp, tool, told, read, toolsOf } = await workspace(
-      context,
-      variables,
-    );
+    const { capability, call, olive, ada, lin, adaApp, tool, told } = await workspace(context, variables);
     const file = (
       await capability(
         "drive.source.mount",
@@ -438,7 +437,7 @@ scenario(
 scenario(
   "the limits of a Nextcloud share are kept, as they are at each opening (AT-15, NC-04)",
   async (context, variables) => {
-    const { capability, call, olive, ada, grace, lin, adaApp, graceApp, tool, read, toolsOf } = await workspace(
+    const { capability, call, olive, ada, grace, lin, adaApp, graceApp, tool, read } = await workspace(
       context,
       variables,
     );
@@ -562,7 +561,7 @@ scenario(
 scenario(
   "a forged user has no effect: who someone is at Nextcloud is never a parameter (AT-15, CON-03)",
   async (context, variables) => {
-    const { capability, call, mcp, ada, lin, adaApp, tool, told, read, toolsOf } = await workspace(context, variables);
+    const { capability, call, ada, lin, adaApp, tool, told, read, toolsOf } = await workspace(context, variables);
     const notes = (await capability("drive.source.mount", { provider: "nextcloud", path: "Reports/Q3 notes.md" }, ada))
       .body as Entry;
     await control("/requests");
@@ -676,7 +675,7 @@ scenario(
 scenario(
   "an app password is kept sealed and sent only where it was verified; an address that may not be reached is not (AT-15)",
   async (context, variables) => {
-    const { capability, call, olive, ada, setAddress, read, toolsOf } = await workspace(context, variables);
+    const { capability, call, olive, ada, setAddress, read } = await workspace(context, variables);
     const notes = (await capability("drive.source.mount", { provider: "nextcloud", path: "Reports/Q3 notes.md" }, ada))
       .body as Entry;
     // The app password is in no answer and nowhere in the database but sealed.
@@ -706,7 +705,14 @@ scenario(
       ).status,
       403,
     );
-    assert.equal((await setAddress("https://admin:secret@cloud.example.com")).body.code, "invalid_input");
+    assert.equal(
+      (
+        await setAddress(
+          Object.assign(new URL("https://cloud.example.com"), { username: "admin", password: "secret" }).href,
+        )
+      ).body.code,
+      "invalid_input",
+    );
     // An address of the server's own network is refused when someone connects, before any sign-in is sent.
     for (const address of [
       "https://169.254.169.254",

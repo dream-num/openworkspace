@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { FIRST_DAY_FILES, type FirstDayFiles } from "@open-workspace/server-core/documents";
+import { FIRST_DAY_FILES } from "@open-workspace/server-core/documents";
+import type { FirstDayFiles } from "@open-workspace/server-core/documents";
 import type { Token } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";

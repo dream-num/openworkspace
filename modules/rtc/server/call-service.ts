@@ -7,30 +7,28 @@ import {
   clientKinds,
   defaultCallPolicy,
   hosts,
-  type AdmissionDecision,
-  type CallPolicy,
-  type CallSnapshot,
-  type CallView,
-  type EndpointView,
-  type InvitationView,
-  type JoinAnswer,
-  type ListeningState,
-  type ParticipantRole,
-  type ParticipantView,
+} from "@open-workspace/core/call";
+import type {
+  AdmissionDecision,
+  CallPolicy,
+  CallSnapshot,
+  CallView,
+  EndpointView,
+  InvitationView,
+  JoinAnswer,
+  ListeningState,
+  ParticipantRole,
+  ParticipantView,
 } from "@open-workspace/core/call";
 import type { JoinCall, RaisedHand } from "@open-workspace/core/call-invitations";
 import type { CallPresentation } from "@open-workspace/core/call-presentation";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
 import type { CallAuthority } from "@open-workspace/server-core/call-permissions";
-import {
-  meetingGuestPrefix,
-  type CallOriginRules,
-  type CallRestrictionNotice,
-  type Calls,
-  type StartCall,
-} from "@open-workspace/server-core/calls";
+import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
+import type { CallOriginRules, CallRestrictionNotice, Calls, StartCall } from "@open-workspace/server-core/calls";
 import type { Events } from "@open-workspace/server-core/events";
 import type { MemberDisplayInfo, Memberships } from "@open-workspace/server-core/memberships";
 import { putTimedEndpoint } from "./attendance.ts";

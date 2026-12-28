@@ -7,30 +7,32 @@ import {
   agentViewSchema,
   activityStepSchema,
   refused,
-  type ActivitySource,
-  type ActivitySourceKind,
-  type ActivityStep,
-  type ActivityTask,
-  type AgentItemView,
-  type AgentList,
-  type AgentRef,
-  type AgentRuleView,
-  type AgentView,
 } from "@open-workspace/core/agent-activity";
-import {
-  delegationPlaces,
-  type AgentDelegation,
-  type DelegationPlaceType,
-} from "@open-workspace/core/agent-delegation";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
+import type {
+  ActivitySource,
+  ActivitySourceKind,
+  ActivityStep,
+  ActivityTask,
+  AgentItemView,
+  AgentList,
+  AgentRef,
+  AgentRuleView,
+  AgentView,
+} from "@open-workspace/core/agent-activity";
+import { delegationPlaces } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation, DelegationPlaceType } from "@open-workspace/core/agent-delegation";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { resolutions, WorkspaceError, type ErrorCode, type Resolution } from "@open-workspace/core/errors";
+import { resolutions, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode, Resolution } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
-import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentWorkNote, InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
-import { defaultAgentPolicy, type AgentAccount } from "@open-workspace/server-core/agents";
-import { noteAudit, type AuditRecord, type AuditRepository } from "@open-workspace/server-core/audit";
+import { defaultAgentPolicy } from "@open-workspace/server-core/agents";
+import type { AgentAccount } from "@open-workspace/server-core/agents";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ConfigReader } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";

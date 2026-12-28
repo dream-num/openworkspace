@@ -8,11 +8,12 @@ import {
   sign,
   timingSafeEqual,
   verify,
-  type KeyObject,
 } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { promisify } from "node:util";
-import { routes, type User } from "@open-workspace/core/api";
+import { routes } from "@open-workspace/core/api";
+import type { User } from "@open-workspace/core/api";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
@@ -26,11 +27,8 @@ import {
   signingKeyCapabilities,
   ssoAppCapabilities,
   ssoClaims,
-  type SigningKey,
-  type SsoApp,
-  type SsoAppIssue,
-  type SsoClaim,
 } from "@open-workspace/core/sign-in-service";
+import type { SigningKey, SsoApp, SsoAppIssue, SsoClaim } from "@open-workspace/core/sign-in-service";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";

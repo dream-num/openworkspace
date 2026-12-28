@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowDslVersion, type FlowDocument, type FlowTask } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowTask } from "@open-workspace/automation-contracts";
 import { aiSteps, aiUses, declaredOutput } from "@open-workspace/automation-contracts/ai";
 import { exportAs, slotOf, variablesAt } from "@open-workspace/automation-contracts/tree";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";

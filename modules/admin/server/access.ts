@@ -1,13 +1,10 @@
 import type { AccessExplanation } from "@open-workspace/core/access";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  explainedActions,
-  type AccessReason,
-  type ExplainedAction,
-  type PersonAccessExplanation,
-} from "@open-workspace/core/operations";
+import { explainedActions } from "@open-workspace/core/operations";
+import type { AccessReason, ExplainedAction, PersonAccessExplanation } from "@open-workspace/core/operations";
 import { administers } from "@open-workspace/core/organization";
 import type { AccessReasons } from "@open-workspace/server-core/access-reasons";
 import type { AuditRepository } from "@open-workspace/server-core/audit";

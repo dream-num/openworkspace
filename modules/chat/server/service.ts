@@ -6,10 +6,6 @@ import {
   sharedRoles,
   TODO_REMINDER_MESSAGE_PREFIX,
   VIDEO_MESSAGE_SECONDS,
-  type ChatPost,
-  type MessageClip,
-  type ReceiptListInput,
-  type ReceiptPage,
   CHAT_COLLAGE_MAX_MEMBERS,
   CHAT_SECTION_MAX_COUNT,
   CHAT_SECTION_MAX_NAME,
@@ -29,69 +25,80 @@ import {
   MESSAGE,
   quoteOf,
   validateEphemeralTimers,
-  type MessageQuote,
-  type AnswerKept,
-  type AgentAnswerState,
-  type BridgeRecallWarning,
-  type ChatApprovalCard,
-  type ChatAuthor,
-  type ChatConnector,
-  type ChatInvitationView,
-  type ChatSectionView,
-  type ConversationAgent,
-  type ChatMessage,
-  type ChatNotification,
-  type ChatPerson,
-  type CommonConversations,
-  type ConversationKind,
-  type ConversationRole,
-  type ConversationView,
-  type EphemeralConversationView,
-  type FileCard,
-  type HistoryGrant,
-  type MeetingCard,
-  type Mention,
-  type MessageEditDeletePolicy,
-  type MessageTakeBackMode,
-  type Notice,
-  type NotifyLevel,
-  type OutsideLinkPreview,
-  type Permission,
-  type RecalledText,
-  type RemovalKind,
-  type RemoveMessageResult,
-  type RetentionSweepResult,
-  type SharedRole,
-  type SpaceSettings,
-  type StarredMessageView,
-  type TakeBackPolicy,
-  type ThreadListInput,
-  type ThreadState,
-  type TodoReminderCard,
+} from "@open-workspace/chat-contracts";
+import type {
+  ChatPost,
+  MessageClip,
+  ReceiptListInput,
+  ReceiptPage,
+  MessageQuote,
+  AnswerKept,
+  AgentAnswerState,
+  BridgeRecallWarning,
+  ChatApprovalCard,
+  ChatAuthor,
+  ChatConnector,
+  ChatInvitationView,
+  ChatSectionView,
+  ConversationAgent,
+  ChatMessage,
+  ChatNotification,
+  ChatPerson,
+  CommonConversations,
+  ConversationKind,
+  ConversationRole,
+  ConversationView,
+  EphemeralConversationView,
+  FileCard,
+  HistoryGrant,
+  MeetingCard,
+  Mention,
+  MessageEditDeletePolicy,
+  MessageTakeBackMode,
+  Notice,
+  NotifyLevel,
+  OutsideLinkPreview,
+  Permission,
+  RecalledText,
+  RemovalKind,
+  RemoveMessageResult,
+  RetentionSweepResult,
+  SharedRole,
+  SpaceSettings,
+  StarredMessageView,
+  TakeBackPolicy,
+  ThreadListInput,
+  ThreadState,
+  TodoReminderCard,
+  ChatSecretary,
 } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT, snippet } from "@open-workspace/chat-contracts/text";
-import { atLeast, type Role } from "@open-workspace/core/access";
-import { firstFace, type AgentFace, type AgentOwnerBadge } from "@open-workspace/core/agent-face";
+import { atLeast } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
+import { firstFace } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, domainOf, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers, domainOf } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { DirectoryMemberState } from "@open-workspace/core/people";
 import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/resource-links";
 import type { ChatPollView, ChatSurveyView } from "@open-workspace/core/space-async";
-import {
-  grantedAdminPrivilege,
-  stripAdminPrivilege,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { grantedAdminPrivilege, stripAdminPrivilege } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import { confirmedActOf, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Bus } from "@open-workspace/server-core/bus";
+import { confirmedActOf } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ChatPostTarget } from "@open-workspace/server-core/chat-posts";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { InboxForward } from "@open-workspace/server-core/inbox-forward";
 import type { MemberDisplayInfo, Memberships } from "@open-workspace/server-core/memberships";
@@ -104,7 +111,8 @@ import type { SpaceTodos } from "@open-workspace/server-core/space-todos";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { StorageQuotaPort } from "@open-workspace/server-core/storage-quota";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
-import { createConversationAvatarStore, type ConversationAvatarStore } from "./avatar.ts";
+import { createConversationAvatarStore } from "./avatar.ts";
+import type { ConversationAvatarStore } from "./avatar.ts";
 import { classifyMessageContent, resolveFileMeta } from "./classification.ts";
 import { createEmojiService } from "./emoji.ts";
 import { originalForwardReceipts } from "./forward-origins.ts";
@@ -121,35 +129,28 @@ import {
   personWriting,
   referenceNames as directoryNames,
 } from "./mentions.ts";
-import {
-  MAX_LIVE_MEMBERS,
-  project,
-  rolesBefore,
-  systemContext,
-  type ProjectionDeps,
-  type Removal,
-} from "./projection.ts";
-import {
-  mentionedPeople,
-  readProviderRooms,
-  type ChatProvider,
-  type ProviderEvent,
-  type ProviderMember,
-  type ProviderMessage,
-  type ProviderVoice,
-  type RedactionDecision,
+import { MAX_LIVE_MEMBERS, project, rolesBefore, systemContext } from "./projection.ts";
+import type { ProjectionDeps, Removal } from "./projection.ts";
+import { mentionedPeople, readProviderRooms } from "./provider.ts";
+import type {
+  ChatProvider,
+  ProviderEvent,
+  ProviderMember,
+  ProviderMessage,
+  ProviderVoice,
+  RedactionDecision,
 } from "./provider.ts";
-import {
-  scopedWrite,
-  type PreparedPost,
-  type AnswerFeedback,
-  type ChatRepository,
-  type StoredChatInvitation,
-  type StoredConversation,
-  type StoredMember,
-  type StoredMessage,
-  type StoredPoll,
-  type StoredSurvey,
+import { scopedWrite } from "./repository.ts";
+import type {
+  PreparedPost,
+  AnswerFeedback,
+  ChatRepository,
+  StoredChatInvitation,
+  StoredConversation,
+  StoredMember,
+  StoredMessage,
+  StoredPoll,
+  StoredSurvey,
 } from "./repository.ts";
 import {
   cardKindFromFileKind,
@@ -159,20 +160,14 @@ import {
   normalizeMessageLinks,
   resolveResourceCards,
 } from "./resource-cards.ts";
-import {
-  admitsGuests,
-  directKey,
-  permissionsOf,
-  policyFor,
-  selfKey,
-  type GuestRules,
-  type PolicyRules,
-} from "./rules.ts";
+import { admitsGuests, directKey, permissionsOf, policyFor, selfKey } from "./rules.ts";
+import type { GuestRules, PolicyRules } from "./rules.ts";
 import { publishedPost } from "./secretary-post.ts";
 import type { ChatSettings } from "./settings.ts";
 import { spaceReaderDelegation } from "./space-reader.ts";
 import { chatTextsFor } from "./summary-messages.ts";
-import { readRecording, recordingName, type Recording, type RecordingInput } from "./voice.ts";
+import { readRecording, recordingName } from "./voice.ts";
+import type { Recording, RecordingInput } from "./voice.ts";
 
 /*
  * The Chat service: one implementation for the page and for programs (AGENTS.md). Every call names who is asking in
@@ -184,14 +179,11 @@ import { readRecording, recordingName, type Recording, type RecordingInput } fro
 
 export interface ChatDeps {
   secretary?: {
-    identity(
-      context: ExecutionContext,
-      conversation: StoredConversation,
-    ): Promise<import("@open-workspace/chat-contracts").ChatSecretary | undefined>;
+    identity(context: ExecutionContext, conversation: StoredConversation): Promise<ChatSecretary | undefined>;
     start(context: ExecutionContext, message: ChatMessage): Promise<void>;
   };
   batchReads?: boolean;
-  bus?: import("@open-workspace/server-core/bus").Bus;
+  bus?: Bus;
   emojiBlobs?: BlobStorage;
   /** How long the organization holds a mention before its person is told, in seconds; absent or 0, mentions alert at once (MN1). */
   mentionDelay?(workspace: string): Promise<number>;
@@ -992,9 +984,7 @@ export function createChat(deps: ChatDeps) {
       guestRules(context.workspace),
       callsFor(context),
       settings.voice(context.workspace),
-      conversation.kind === "space"
-        ? ((await deps.spaceAgents?.availability(context)) ?? (false as const))
-        : (false as const),
+      conversation.kind === "space" ? (deps.spaceAgents?.availability(context) ?? (false as const)) : (false as const),
       knownExternal !== undefined
         ? Promise.resolve(knownExternal)
         : needsExternalCheck
@@ -2205,7 +2195,7 @@ export function createChat(deps: ChatDeps) {
       repository.members(workspace, conversation.id),
     ]);
     const candidates: { user: string; grant: HistoryGrant }[] = [];
-    for (const user of [...new Set(people)]) {
+    for (const user of new Set(people)) {
       const theirs = roles.get(user);
       if (!theirs)
         throw new WorkspaceError(
@@ -6203,7 +6193,7 @@ export function createChat(deps: ChatDeps) {
 
     /** Waits for the transcripts being made: what closing the server, and a test, asks. */
     async settled() {
-      while (transcribing.size) await Promise.allSettled([...transcribing]);
+      while (transcribing.size) await Promise.allSettled(transcribing);
     },
 
     async edit(
@@ -7578,7 +7568,7 @@ export function createChat(deps: ChatDeps) {
       );
       const cards = await cardsFor(context, input.files);
       const out = [];
-      for (const file of [...new Set(input.files)]) {
+      for (const file of new Set(input.files)) {
         const cannot: ChatPerson[] = [];
         for (const member of members) {
           if (!roles.has(member.user) || !documents) continue;

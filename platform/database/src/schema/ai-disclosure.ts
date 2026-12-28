@@ -1,13 +1,13 @@
-import {
-  normalizeStyles,
-  type AiContentKind,
-  type AiDisclosurePolicy,
-  type AiDisclosureRecord,
-  type AiDisclosureStyleConfig,
-  type AiDisclosureUserPreferences,
-  type AiProvenanceStandard,
-  type AiSourceOrigin,
-  type AiTextMark,
+import { normalizeStyles } from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosurePolicy,
+  AiDisclosureRecord,
+  AiDisclosureStyleConfig,
+  AiDisclosureUserPreferences,
+  AiProvenanceStandard,
+  AiSourceOrigin,
+  AiTextMark,
 } from "@open-workspace/core/ai-disclosure";
 import type { Migration } from "./migration.ts";
 

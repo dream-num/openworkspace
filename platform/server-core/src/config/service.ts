@@ -11,7 +11,8 @@ import type {
 import { configScopes } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { noticeTopics, settingNotice, type Notices } from "../bus/notices.ts";
+import { noticeTopics, settingNotice } from "../bus/notices.ts";
+import type { Notices } from "../bus/notices.ts";
 import { token } from "../module.ts";
 import type { DeploymentValues } from "./loader.ts";
 import type {
@@ -21,8 +22,10 @@ import type {
   StoredExceptionOrder,
   StoredSetting,
 } from "./repository.ts";
-import { isSecretReference, type SecretStore } from "./secrets.ts";
-import { check, narrowable, within, type ServerConfigDefinition } from "./values.ts";
+import { isSecretReference } from "./secrets.ts";
+import type { SecretStore } from "./secrets.ts";
+import { check, narrowable, within } from "./values.ts";
+import type { ServerConfigDefinition } from "./values.ts";
 
 /*
  * The configuration service (CFG-01 to CFG-07; BP51 Step B, decision 0074). Each setting is resolved on its own,

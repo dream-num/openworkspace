@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readConfig } from "@open-workspace/server-core/config";
-import { PageElementTypeEnum, resolveSlideElementTextDocument, type ISlideData } from "@univerjs-pro/slides";
+import { PageElementTypeEnum, resolveSlideElementTextDocument } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
 import { UniverInstanceType } from "@univerjs/core";
 import { withUniver } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";

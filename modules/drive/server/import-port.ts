@@ -9,7 +9,8 @@ import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { FilesAccess } from "./access.ts";
 import { newBlobKey } from "./blobs.ts";
 import type { Announce } from "./documents.ts";
-import { assertSharedDrivePlacementLimits, type SharedDriveLimits } from "./limits.ts";
+import { assertSharedDrivePlacementLimits } from "./limits.ts";
+import type { SharedDriveLimits } from "./limits.ts";
 import type { PutNewFile } from "./projects.ts";
 import type { FilesRepository } from "./repository.ts";
 import type { DriveQuotaCheck } from "./storage-quota.ts";
@@ -58,7 +59,7 @@ function targetCallerFor(workspace: string, targetUserId: string, actorContext: 
 function cleanSegmentName(segment: string): string {
   return (
     segment
-      .replaceAll(/[\u0000-\u001f\u007f]/g, "")
+      .replaceAll(/[^\x20-\x7e\u0080-\uffff]/g, "")
       .trim()
       .slice(0, 200) || "Untitled"
   );

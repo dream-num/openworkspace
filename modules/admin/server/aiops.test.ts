@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  aiopsCapabilities,
-  aiopsEvents,
-  type EmergencyStopState,
-  type Incident,
-  type IncidentDiagnosisResult,
-  type IncidentRemediationResult,
-  type PatrolRun,
-  type RunbookEffectivenessStat,
-  type SettingExplanation,
+import { aiopsCapabilities, aiopsEvents } from "@open-workspace/core/aiops";
+import type {
+  EmergencyStopState,
+  Incident,
+  IncidentDiagnosisResult,
+  IncidentRemediationResult,
+  PatrolRun,
+  RunbookEffectivenessStat,
+  SettingExplanation,
 } from "@open-workspace/core/aiops";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { CREDENTIAL_ISSUE_KINDS } from "@open-workspace/core/outside-health-telemetry";
 import type { AiopsRepository } from "@open-workspace/server-core/aiops";
-import { Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
+import { Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { memoryConfig, memoryConfiguration } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";

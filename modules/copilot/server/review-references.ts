@@ -3,13 +3,10 @@ import type { ReviewReferenceChoice, ReviewReferencesView } from "@open-workspac
 import { anchorQuoteOf, passageAnchorHref } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  PROJECT_CAPABILITIES,
-  type GoalBinding,
-  type ProjectIdentitySnapshot,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
-import { readForConfirmation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { GoalBinding, ProjectIdentitySnapshot, ProjectRecord } from "@open-workspace/core/projects";
+import { readForConfirmation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type {
   PendingChangeRecord,
   PendingChangesRepository,

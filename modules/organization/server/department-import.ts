@@ -15,17 +15,20 @@ import {
   parseDepartmentPath,
   PROFILE_FIELD_MAX,
   rewriteSubtreePath,
-  type CsvDepartmentImportResult,
-  type CsvImportDepartmentChange,
-  type CsvImportIssue,
-  type CsvImportMemberChange,
-  type Department,
-  type DepartmentPath,
-  type MemberProfileFields,
-  type ScimEnterpriseUserInput,
+} from "@open-workspace/core/departments";
+import type {
+  CsvDepartmentImportResult,
+  CsvImportDepartmentChange,
+  CsvImportIssue,
+  CsvImportMemberChange,
+  Department,
+  DepartmentPath,
+  MemberProfileFields,
+  ScimEnterpriseUserInput,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -42,7 +45,8 @@ import { departmentRoster, displayPathsMap, syncDepartmentGroups, syncLinkedChat
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import type { OrganizationRepository } from "./repository.ts";
-import { texts, type Text } from "./texts.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * CSV dry-run department & member import (DEP-026, DAT-12) and SCIM 2.0 enterprise user mapping (DEP-027, DAT-12).

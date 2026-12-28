@@ -4,7 +4,8 @@ import { once } from "node:events";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import { openWorkspaceDatabase } from "../open.ts";
@@ -46,14 +47,14 @@ async function repositories(context: TestContext) {
 transactionRules("sqlite", repositories);
 
 /** Run a statement while a different process holds the writer. The child releases even if a broken client waits forever. */
-async function withOtherWriter(directory: string, holdMs: number, use: () => Promise<void>) {
+async function withOtherWriter(directory: string, holdMs: number, whileLocked: () => Promise<void>) {
   const child = fork(new URL("../testing/hold-sqlite-writer.ts", import.meta.url), [directory], { execArgv: [] });
   const end = once(child, "exit");
   try {
     const [locked] = await Promise.race([once(child, "message"), end]);
     assert.equal(locked, "locked", "the other process acquired the SQLite writer");
     child.send(holdMs);
-    await use();
+    await whileLocked();
   } finally {
     child.kill();
     await end;

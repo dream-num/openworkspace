@@ -25,47 +25,41 @@ import {
   organizeSkippedSchema,
   pdfCitationSchema,
   pdfFileMetaSchema,
-  type DriveOrganizeAction,
-  type DriveOrganizeApplyInput,
-  type DriveOrganizeApplyResult,
-  type DriveOrganizeNewFolder,
-  type DriveOrganizePlan,
-  type DriveOrganizePreviewInput,
-  type DriveOrganizeSkipped,
-  type PdfAskInput,
-  type PdfAskResult,
-  type PdfCitation,
-  type PdfReadResult,
-  type PdfSpokenInput,
-  type PdfSpokenResult,
+} from "@open-workspace/core/drive-ai";
+import type {
+  DriveOrganizeAction,
+  DriveOrganizeApplyInput,
+  DriveOrganizeApplyResult,
+  DriveOrganizeNewFolder,
+  DriveOrganizePlan,
+  DriveOrganizePreviewInput,
+  DriveOrganizeSkipped,
+  PdfAskInput,
+  PdfAskResult,
+  PdfCitation,
+  PdfReadResult,
+  PdfSpokenInput,
+  PdfSpokenResult,
 } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { EXPORT_IMPORT_MAX_ARCHIVE_BYTES } from "@open-workspace/core/export-import";
-import {
-  ancestry,
-  fileRef,
-  fileEntrySchema,
-  isTrashed,
-  type FileView,
-  type WorkspaceFile,
-} from "@open-workspace/core/files";
+import { ancestry, fileRef, fileEntrySchema, isTrashed } from "@open-workspace/core/files";
+import type { FileView, WorkspaceFile } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { UploadPassages } from "@open-workspace/server-core/knowledge";
 import { excerpts } from "@open-workspace/server-core/models";
 import type { ModelFeatureDeclaration, ModelService, ModelUseDeclaration } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import { readArchive } from "./archive.ts";
 import { blobOf } from "./blobs.ts";
 import type { Announce } from "./documents.ts";
 import { revisionOf } from "./knowledge.ts";
-import {
-  extractPdfPagesFromBytes,
-  extractPdfPagesFromSnapshot,
-  type ExtractedPdf,
-  type PdfPassagesReader,
-} from "./pdf.ts";
+import { extractPdfPagesFromBytes, extractPdfPagesFromSnapshot } from "./pdf.ts";
+import type { ExtractedPdf, PdfPassagesReader } from "./pdf.ts";
 import type { FilesRepository, OwnedFile } from "./repository.ts";
 import { isMounted } from "./sources.ts";
 

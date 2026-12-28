@@ -2,20 +2,21 @@ import { randomUUID } from "node:crypto";
 import { findSearchPreset } from "@open-workspace/automation-contracts/connectors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
-import {
-  MAX_CODE_FILES,
-  type CodeContextResult,
-  type CodeFileMatch,
-  type CrmContextResult,
-  type OutboundWorkspaceContentMode,
-  type OutsideConnectionCategory,
-  type OutsideConnectionCitation,
-  type OutsideConnectionSummary,
-  type OutsideSearchItem,
-  type OutsideSearchResult,
+import { MAX_CODE_FILES } from "@open-workspace/core/outside-connections";
+import type {
+  CodeContextResult,
+  CodeFileMatch,
+  CrmContextResult,
+  OutboundWorkspaceContentMode,
+  OutsideConnectionCategory,
+  OutsideConnectionCitation,
+  OutsideConnectionSummary,
+  OutsideSearchItem,
+  OutsideSearchResult,
 } from "@open-workspace/core/outside-connections";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
 import type {
   OutsideCodeLookupRequest,
@@ -26,18 +27,18 @@ import type {
   OutsideSearchRequest,
 } from "@open-workspace/server-core/outside-connections";
 import { scanOutsideContent } from "@open-workspace/server-core/prompt-injection";
-import { checkAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { checkAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import {
-  prepareOutboundTraceSync,
-  recordCrossSystemSpan,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import { prepareOutboundTraceSync, recordCrossSystemSpan } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import type { Presented } from "./mcp-client.ts";
 import { enforceOutboundDlp } from "./outbound-dlp.ts";
-import { failedResponse, OutsideTimeout, send, type OutsideTransport } from "./outside.ts";
+import { failedResponse, OutsideTimeout, send } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 import type { AutomationRepository, Connector, ConnectorLink } from "./repository.ts";
-import { quotaError, type SearchGuard } from "./search-guard.ts";
+import { quotaError } from "./search-guard.ts";
+import type { SearchGuard } from "./search-guard.ts";
 
 /*
  * Unified Outside Connections Port implementation (Requirement V.1–V.6; decisions 0055, 0080).
@@ -413,7 +414,7 @@ export function createOutsideConnectionsPort(deps: OutsideConnectionsPortDeps) {
       Accept: "application/json",
       ...outboundAgentHeaders(context),
       ...outboundTrace.headers,
-      ...(init.headers ?? {}),
+      ...init.headers,
     };
     if (shown) {
       const authHeader = init.authHeaderOverride?.trim() || shown.header;

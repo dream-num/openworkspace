@@ -1,5 +1,7 @@
-import { toolName, type CapabilityDefinition, type CatalogEntry } from "@open-workspace/core/capability";
-import { errorForChannel, WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
+import { toolName } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, CatalogEntry } from "@open-workspace/core/capability";
+import { errorForChannel, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
 import { Picture } from "@open-workspace/server-core/capabilities";
 
 /*

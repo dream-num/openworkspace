@@ -1,33 +1,34 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import { routes } from "@open-workspace/core/api";
 import { fileRef } from "@open-workspace/core/files";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
-import { COLLABORATION_STORAGE, type CollaborationStorage } from "@open-workspace/office-server/storage";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { COLLABORATION } from "@open-workspace/office-server/collaboration";
+import type { Collaboration } from "@open-workspace/office-server/collaboration";
+import { COLLABORATION_STORAGE } from "@open-workspace/office-server/storage";
+import type { CollaborationStorage } from "@open-workspace/office-server/storage";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { createZipArchive } from "@open-workspace/server-core/data-export";
 import type { Caller } from "@open-workspace/server-core/documents";
 import { readArchiveSafely } from "@open-workspace/server-core/export-import/zip";
-import {
-  OFFICE_UPLOAD_PASSAGES,
-  PASSAGE_SOURCES,
-  type CanonicalPassages,
-  type OfficeUploadPassages,
-  type PassageSources,
-} from "@open-workspace/server-core/knowledge";
-import { MODELS, type ModelService } from "@open-workspace/server-core/models";
+import { OFFICE_UPLOAD_PASSAGES, PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
+import type { CanonicalPassages, OfficeUploadPassages, PassageSources } from "@open-workspace/server-core/knowledge";
+import { MODELS } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { ShapeTypeEnum } from "@univerjs-pro/engine-shape";
 import { ExchangeFormat, exportToBuffer, importBuffer } from "@univerjs-pro/exchange-node";
 import { getSlidesEmptySnapshot, PageElementTypeEnum } from "@univerjs-pro/slides";
 import { LocaleType, UniverInstanceType } from "@univerjs/core";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const caller: Caller = {
   workspace: "default",

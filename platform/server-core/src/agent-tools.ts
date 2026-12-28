@@ -1,10 +1,13 @@
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { Ajv } from "ajv";
 import type { createResultStore } from "./agent-results.ts";
-import { Picture, type CapabilityRegistry } from "./capabilities.ts";
-import { contextRecords, pageBudget, READ_CONTEXT, readPage, skillRecords, type ContextPage } from "./context-pages.ts";
+import { Picture } from "./capabilities.ts";
+import type { CapabilityRegistry } from "./capabilities.ts";
+import { contextRecords, pageBudget, READ_CONTEXT, readPage, skillRecords } from "./context-pages.ts";
+import type { ContextPage } from "./context-pages.ts";
 import { textCost } from "./model-context.ts";
 import { CONVERSATION_TOOLS, FIND_TOOLS, rankTools } from "./tool-search.ts";
 

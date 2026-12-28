@@ -27,42 +27,40 @@ import {
   REACTION_LOWER_THRESHOLD,
   resolveAttentionLevel,
   safeAttentionHref,
-  type AttentionAction,
-  type AttentionAppCount,
-  type AttentionBusyReason,
-  type AttentionDaySummary,
-  type AttentionDecidedVia,
-  type AttentionEffect,
-  type AttentionEvidence,
-  type AttentionHistoryEntry,
-  type AttentionItemView,
-  type AttentionKindAdjustment,
-  type AttentionKindDeclaration,
-  type AttentionKindOverride,
-  type AttentionLevel,
-  type AttentionMetricsGroup,
-  type AttentionMetricsResponse,
-  type AttentionMetricsValues,
-  type AttentionNextCardResponse,
-  type AttentionResumeWindow,
-  type AttentionP0CapAlertView,
-  type AttentionPreferencesView,
-  type AttentionQuietSuggestion,
-  type AttentionSecondLevelLink,
-  type AttentionState,
-  type NotificationAttentionInput,
 } from "@open-workspace/core/attention";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import type {
+  AttentionAction,
+  AttentionAppCount,
+  AttentionDaySummary,
+  AttentionDecidedVia,
+  AttentionEffect,
+  AttentionEvidence,
+  AttentionHistoryEntry,
+  AttentionItemView,
+  AttentionKindAdjustment,
+  AttentionKindDeclaration,
+  AttentionLevel,
+  AttentionMetricsGroup,
+  AttentionMetricsResponse,
+  AttentionMetricsValues,
+  AttentionNextCardResponse,
+  AttentionResumeWindow,
+  AttentionP0CapAlertView,
+  AttentionPreferencesView,
+  AttentionQuietSuggestion,
+  AttentionSecondLevelLink,
+  AttentionState,
+  NotificationAttentionInput,
+} from "@open-workspace/core/attention";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { NotificationRequest, NotificationView } from "@open-workspace/core/notification";
 import { administers } from "@open-workspace/core/organization";
-import {
-  pendingChangeComputedFactsSchema,
-  pendingChangeProvenanceSchema,
-  type PendingChangeComputedFacts,
-  type PendingChangeProvenance,
-} from "@open-workspace/core/pending-changes";
+import { pendingChangeComputedFactsSchema, pendingChangeProvenanceSchema } from "@open-workspace/core/pending-changes";
+import type { PendingChangeComputedFacts, PendingChangeProvenance } from "@open-workspace/core/pending-changes";
 import { calendarDays } from "@open-workspace/intl/time";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
@@ -72,13 +70,11 @@ import type {
   CalendarOooPort,
 } from "@open-workspace/server-core/approvals";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import {
-  moduleMessages,
-  productLocalization,
-  type LocalizationService,
-} from "@open-workspace/server-core/localization";
+import { moduleMessages, productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { AttentionGuardrailSummary, NotificationPauses } from "@open-workspace/server-core/notifications";
 import {
@@ -86,22 +82,23 @@ import {
   getMinimumGroupSize,
   smallGroupMessage,
   suppressSmallGroup,
-  type MinimumGroupSizeService,
 } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { Tasks } from "@open-workspace/server-core/tasks";
-import { wordsForAnother, type KeptWords } from "./attention-words.ts";
+import { wordsForAnother } from "./attention-words.ts";
+import type { KeptWords } from "./attention-words.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type {
   NotificationsRepository,
-  StoredAttentionHistory,
   StoredAttentionItem,
   StoredAttentionMetricEvent,
   StoredAttentionPreferences,
   StoredNotification,
   StoredP0CapAlert,
 } from "./repository.ts";
-import { MAIL_DELIVERY, type PreparedNotificationAttention, type WordedRequest } from "./service.ts";
+import { MAIL_DELIVERY } from "./service.ts";
+import type { PreparedNotificationAttention, WordedRequest } from "./service.ts";
 
 /*
  * Part K (K.1–K.9) Unified Attention Engine:
@@ -1886,7 +1883,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       };
       try {
         if (willExecuteChosen && chosen && registry?.definitions().some((d) => d.id === chosen.capability)) {
-          const capInput: Record<string, unknown> = { ...(chosen.input ?? {}) };
+          const capInput: Record<string, unknown> = { ...chosen.input };
           if (chosen.capability === "copilot.pendingchange.confirm" && capInput.fromCard === undefined) {
             capInput.fromCard = input.via === "card";
           }

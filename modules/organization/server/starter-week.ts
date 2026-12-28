@@ -1,5 +1,6 @@
 import type { StarterTeamScenario } from "@open-workspace/core/starter-packs";
-import { addDays, createTimeService, instant, weekDayOf, type PlainDate } from "@open-workspace/intl/time";
+import { addDays, createTimeService, instant, weekDayOf } from "@open-workspace/intl/time";
+import type { PlainDate } from "@open-workspace/intl/time";
 
 type Timed = { title: string; people: number[]; color?: string };
 

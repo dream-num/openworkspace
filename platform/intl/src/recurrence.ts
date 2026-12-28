@@ -25,9 +25,8 @@ import {
   plainDate,
   plainTime,
   weekDayOf,
-  type ITimeService,
-  type ZonedInstant,
 } from "./time.ts";
+import type { ITimeService, ZonedInstant } from "./time.ts";
 
 /*
  * What repeats, by its local intent (GLB-031, GLB-032). "Every week at 9 in New York" is a local time, a zone and

@@ -4,15 +4,17 @@ import {
   embedHtmlAiDisclosure,
   inspectHtmlAiDisclosure,
   withoutHtmlAiBanner,
-  type FileAiDisclosureSummary,
 } from "@open-workspace/core/ai-disclosure";
+import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
 import { API } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { isWorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import { acceptedLanguages } from "@open-workspace/intl/negotiate";
 import { workspaceAccess } from "@open-workspace/server-core/address";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
-import { contextFor, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { contextFor } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-workspace/server-core/transport";
@@ -25,11 +27,8 @@ import {
   originPaths,
   RESERVED_FOLDER,
   sitesAddresses,
-  type BindingWatch,
-  type SiteFile,
-  type SiteInfo,
-  type SiteLanguages,
 } from "@open-workspace/sites-contracts";
+import type { BindingWatch, SiteFile, SiteInfo, SiteLanguages } from "@open-workspace/sites-contracts";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { SiteAccessService } from "./access.ts";
 import type { SiteAssets } from "./assets.ts";
@@ -194,15 +193,11 @@ export function serveOrigin({
     const ip = clientIpAddress(request.raw, isTrustedProxy);
     const result = publicFrameRateLimiter.check(`${bucket}:ip:${ip}`, PUBLIC_FRAME_IP_LIMIT_PER_MINUTE, Date.now());
     if (!result.allowed) {
-      reply
-        .header("Cache-Control", "no-store")
-        .header("Retry-After", String(result.retryAfterSeconds))
-        .code(429)
-        .send({
-          code: "rate_limited",
-          message: "Too many public Site requests from your network address. Please wait a minute and try again.",
-          retryAfter: result.retryAfterSeconds,
-        });
+      reply.header("Cache-Control", "no-store").header("Retry-After", String(result.retryAfterSeconds)).code(429).send({
+        code: "rate_limited",
+        message: "Too many public Site requests from your network address. Please wait a minute and try again.",
+        retryAfter: result.retryAfterSeconds,
+      });
       return false;
     }
     return true;
@@ -639,13 +634,11 @@ export function serveOrigin({
       const who = contextFor(request.principal!, "page", request.id);
       const at = await origin();
       const unavailable = () =>
-        reply
-          .code(503)
-          .send({
-            code: "not_configured",
-            message:
-              "Sites are not served yet: the deployment sets the origin they are served from, WORKSPACE_SITES_ORIGIN, apart from the workspace's own.",
-          });
+        reply.code(503).send({
+          code: "not_configured",
+          message:
+            "Sites are not served yet: the deployment sets the origin they are served from, WORKSPACE_SITES_ORIGIN, apart from the workspace's own.",
+        });
       if (
         !at &&
         (!request.body.allowStarter || !request.body.version || (request.body.page && request.body.page !== HOME_PAGE))
@@ -726,16 +719,14 @@ export function serveOrigin({
               language?.tag ?? who.localization?.uiLocale ?? acceptedLanguages(request.headers["accept-language"])[0],
             )
           : undefined;
-        return reply
-          .header("Cache-Control", "no-store")
-          .send({
-            url: `${at}${originPaths.frame(ticket, opened)}`,
-            origin: at,
-            expiresAt,
-            aiNotice,
-            info,
-            address: project.address,
-          });
+        return reply.header("Cache-Control", "no-store").send({
+          url: `${at}${originPaths.frame(ticket, opened)}`,
+          origin: at,
+          expiresAt,
+          aiNotice,
+          info,
+          address: project.address,
+        });
       } catch (error) {
         if (!isWorkspaceError(error)) throw error;
         return reply.code(statusOf[error.code]).send({ code: error.code, message: error.message });
@@ -1022,12 +1013,10 @@ export function serveOrigin({
       const { action } = request.body;
       try {
         if (ticket.r && (await repository.project(who.workspace, ticket.s))?.release !== ticket.r) {
-          return reply
-            .code(409)
-            .send({
-              code: "conflict",
-              message: "This Site was published again since this page was opened. Reload the page.",
-            });
+          return reply.code(409).send({
+            code: "conflict",
+            message: "This Site was published again since this page was opened. Reload the page.",
+          });
         }
         const shown = { site: ticket.s, ...(ticket.r ? {} : { version: ticket.v }) };
         if (action === "binding.check") {

@@ -6,9 +6,8 @@ import {
   capPriorityForProvenance,
   pendingChangeComputedFactsSchema,
   pendingChangeProvenanceSchema,
-  type PendingChangeComputedFacts,
-  type PendingChangeProvenance,
 } from "./pending-changes.ts";
+import type { PendingChangeComputedFacts, PendingChangeProvenance } from "./pending-changes.ts";
 
 /*
  * Part K (K.1–K.9) — Unified Attention contracts: the Bell, the bottom-right single Card,
@@ -496,7 +495,7 @@ export function safeAttentionHref(raw: string | undefined): string | undefined {
   if (typeof raw !== "string") return undefined;
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
-  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (/[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) return undefined;
   if (trimmed.startsWith("#")) return trimmed;
   if (trimmed.startsWith("/")) {
     if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) return undefined;

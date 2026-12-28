@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { openWorkspaceDatabase } from "@open-workspace/database/open";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { memoryMail } from "@open-workspace/mail-server/memory";
-import { hashAppPassword, type MailRepository, verifyAppPasswordHash } from "@open-workspace/mail-server/repository";
+import { hashAppPassword, verifyAppPasswordHash } from "@open-workspace/mail-server/repository";
+import type { MailRepository } from "@open-workspace/mail-server/repository";
 import { accountsServer } from "./testing.ts";
 
 /*

@@ -1,23 +1,27 @@
 import { randomUUID } from "node:crypto";
-import { atLeast, type Action, type Role } from "@open-workspace/core/access";
-import { mayRecord, type ArtifactAction } from "@open-workspace/core/call";
+import { atLeast } from "@open-workspace/core/access";
+import type { Action, Role } from "@open-workspace/core/access";
+import { mayRecord } from "@open-workspace/core/call";
+import type { ArtifactAction } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import {
-  artifactTypes,
-  type ArtifactAuthority,
-  type ArtifactJobAuthority,
-  type ArtifactPermissions,
-  type ArtifactPlacement,
-  type ArtifactType,
-  type RtcPermissions,
+import { artifactTypes } from "@open-workspace/server-core/call-permissions";
+import type {
+  ArtifactAuthority,
+  ArtifactJobAuthority,
+  ArtifactPermissions,
+  ArtifactPlacement,
+  ArtifactType,
+  RtcPermissions,
 } from "@open-workspace/server-core/call-permissions";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 
 const recording = "recording.recording",

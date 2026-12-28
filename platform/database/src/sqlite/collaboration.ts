@@ -12,7 +12,8 @@ import { SQLiteHistoryDatabaseAdapter } from "@univerjs-pro/collaboration-histor
 import { SQLiteWorktreeDatabaseAdapter } from "@univerjs-pro/collaboration-worktree-database-sqlite";
 import Database from "libsql";
 import { commentLayout } from "../comment-schema.ts";
-import { univerFileBlobs, type CollaborationObjects } from "../objects.ts";
+import { univerFileBlobs } from "../objects.ts";
+import type { CollaborationObjects } from "../objects.ts";
 
 /**
  * The Univer Server SDK's storage beside the workspace's SQLite database: its own file, `collaboration.sqlite`,

@@ -8,12 +8,10 @@ import {
   protectedPlaceRow,
   settingRow,
   subjectColumns,
-  type GrantDbRow,
-  type PartDbRow,
-  type ProtectedPlaceDbRow,
-  type SettingDbRow,
 } from "../schema/access.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import type { GrantDbRow, PartDbRow, ProtectedPlaceDbRow, SettingDbRow } from "../schema/access.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteAccess(database: SqliteDatabase): AccessRepository {
   const sql = (text: string) => database.prepare(text);

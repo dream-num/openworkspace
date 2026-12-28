@@ -2,23 +2,25 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, beforeEach, test, type TestContext } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   createTimeService,
   epochMilliseconds,
   fixedClock,
   flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
 } from "@open-workspace/automation-server/flows";
+import type { FlowDocument, FlowRunView, FlowView } from "@open-workspace/automation-server/flows";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
 import { installed } from "./modules.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 interface FlowExportView {
   id: string;
@@ -103,11 +105,14 @@ function branchNode(name: string, inner: Record<string, unknown>[] = []): Record
         {
           [`${name}Condition`]: {
             switch: [
+              // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
               { [`${name}Yes`]: { when: "${ true }", then: `${name}Yes` } },
+              // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
               { [`${name}No`]: { then: `${name}No` } },
             ],
           },
         },
+        // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
         { [`${name}Yes`]: { do: inner, then: "exit", metadata: { label: "Yes" } } },
         { [`${name}No`]: { do: [], metadata: { label: "Otherwise" } } },
       ],

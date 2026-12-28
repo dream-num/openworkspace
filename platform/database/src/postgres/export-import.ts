@@ -9,9 +9,8 @@ import {
   insertExportImportItemValues,
   insertExportImportJob,
   insertExportImportJobValues,
-  type ExportImportItemRow,
-  type ExportImportJobRow,
 } from "../schema/export-import.ts";
+import type { ExportImportItemRow, ExportImportJobRow } from "../schema/export-import.ts";
 import type { PostgresDatabase } from "./database.ts";
 
 const numbered = (text: string) => {

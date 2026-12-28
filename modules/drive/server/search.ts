@@ -8,23 +8,22 @@ import {
   matchesFileQuery,
   nameWordsOf,
   parseFileQuery,
-  type FileLocation,
-  type FileQuery,
 } from "@open-workspace/core/file-query";
-import { fileEntrySchema, trashedIds, type FileView } from "@open-workspace/core/files";
-import { FALLBACK_LANGUAGE, type LocaleTag } from "@open-workspace/core/localization";
+import type { FileLocation, FileQuery } from "@open-workspace/core/file-query";
+import { fileEntrySchema, trashedIds } from "@open-workspace/core/files";
+import type { FileView } from "@open-workspace/core/files";
+import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
+import type { LocaleTag } from "@open-workspace/core/localization";
 import { canonicalize } from "@open-workspace/intl/negotiate";
-import { pageOf, sortContext, type CursorValue } from "@open-workspace/intl/paging";
-import {
-  contentLanguage,
-  indexText,
-  searchQuery,
-  type AliasProvider,
-  type IndexedText,
-} from "@open-workspace/intl/search";
-import { byCodeUnit, text as runtimeText, type ITextService } from "@open-workspace/intl/text";
+import { pageOf, sortContext } from "@open-workspace/intl/paging";
+import type { CursorValue } from "@open-workspace/intl/paging";
+import { contentLanguage, indexText, searchQuery } from "@open-workspace/intl/search";
+import type { AliasProvider, IndexedText } from "@open-workspace/intl/search";
+import { byCodeUnit, text as runtimeText } from "@open-workspace/intl/text";
+import type { ITextService } from "@open-workspace/intl/text";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
-import { fileLabelSummarySchema, labelFieldFilterSchema, matchesLabelFilter, type LabelFieldFilter } from "./labels.ts";
+import { fileLabelSummarySchema, labelFieldFilterSchema, matchesLabelFilter } from "./labels.ts";
+import type { LabelFieldFilter } from "./labels.ts";
 
 /*
  * Finding and ordering files for a program, page by page (G5; GLB-047, GLB-048, GLB-012; GAT-25, GAT-26).

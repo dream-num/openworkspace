@@ -6,26 +6,26 @@ import {
   delegationRules,
   namesAgent,
   roleActRuling,
-  type AgentDelegation,
-  type AppointmentBinding,
-  type DelegationEnd,
 } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation, AppointmentBinding, DelegationEnd } from "@open-workspace/core/agent-delegation";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { grantEnd, type GrantDuration } from "@open-workspace/core/grant";
+import { grantEnd } from "@open-workspace/core/grant";
+import type { GrantDuration } from "@open-workspace/core/grant";
 import type { PlainDate } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
 import { MANAGED_DEFAULTS } from "@open-workspace/core/space-agent";
 import { CHAT_SPACE_TODOS_USE, extractDeterministicCommitment } from "@open-workspace/core/space-todos";
-import {
-  appointmentMark,
-  type AgentDelegations,
-  type DelegationPlaceRules,
-  type HostAct,
-  type HostActs,
+import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
+import type {
+  AgentDelegations,
+  DelegationPlaceRules,
+  HostAct,
+  HostActs,
 } from "@open-workspace/server-core/agent-delegations";
-import { agentLabel, type AgentAccount, type AgentAccounts } from "@open-workspace/server-core/agents";
+import { agentLabel } from "@open-workspace/server-core/agents";
+import type { AgentAccount, AgentAccounts } from "@open-workspace/server-core/agents";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { SpaceAgentRuns, SpaceAgentWake } from "@open-workspace/server-core/space-agents";
 
@@ -371,7 +371,7 @@ export function standInModels() {
           : said.includes("digest")
             ? {
                 items: ((given.messages ?? []) as { number: number; from: string; text: string }[]).map((message) => ({
-                  kind: /decid/i.test(message.text) ? "decision" : /\?$/.test(message.text) ? "question" : "action",
+                  kind: /decid/i.test(message.text) ? "decision" : message.text.endsWith("?") ? "question" : "action",
                   text: `${message.from}: ${message.text}`,
                   messages: [message.number],
                 })),

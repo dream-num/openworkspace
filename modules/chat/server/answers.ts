@@ -1,12 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import {
-  CONVERSATION,
-  MESSAGE,
-  chatRoute,
-  type ChatMessage,
-  type FaqEntry,
-  type Mention,
-} from "@open-workspace/chat-contracts";
+import { CONVERSATION, MESSAGE, chatRoute } from "@open-workspace/chat-contracts";
+import type { ChatMessage, FaqEntry, Mention } from "@open-workspace/chat-contracts";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
@@ -18,7 +12,8 @@ import type { ResourceRef } from "@open-workspace/core/resource";
 import { asksToArrangeMeeting } from "@open-workspace/core/space-meeting";
 import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { SharedFileAccess, SharedFileAnswers } from "@open-workspace/server-core/knowledge";
 import type { Notifications } from "@open-workspace/server-core/notifications";
@@ -35,7 +30,8 @@ import type {
   StoredMessage,
   StoredSpaceAgent,
 } from "./repository.ts";
-import { answerState, type Chat } from "./service.ts";
+import { answerState } from "./service.ts";
+import type { Chat } from "./service.ts";
 import type { SpaceAgents } from "./space-agent.ts";
 import { agentReader } from "./space-reader.ts";
 import { asksToConclude } from "./summaries.ts";

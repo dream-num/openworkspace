@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
-import { appAudience, embedRoutes, type AppEmbedSession } from "@open-workspace/core/embedding";
+import { appAudience, embedRoutes } from "@open-workspace/core/embedding";
+import type { AppEmbedSession } from "@open-workspace/core/embedding";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, bearer, type Headers } from "./testing.ts";
+import { accountsServer, bearer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The embedded editor for apps (K5, MOD-02): a native app signed in for a person (K1) creates a short-lived session

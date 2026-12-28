@@ -5,23 +5,24 @@ import {
   flowEvents,
   flowFunctionName,
   flowOperations,
-  type AdminFlow,
-  type FlowDocument,
-  type FlowExportView,
-  type FlowFinding,
-  type FlowFunction,
-  type FlowCallFilter,
-  type FlowImportResult,
-  type FlowRevisionEntry,
-  type FlowRunStep,
-  type FlowRunSummary,
-  type FlowRunView,
-  type FlowView,
+} from "@open-workspace/automation-contracts";
+import type {
+  AdminFlow,
+  FlowDocument,
+  FlowExportView,
+  FlowFinding,
+  FlowFunction,
+  FlowCallFilter,
+  FlowImportResult,
+  FlowRevisionEntry,
+  FlowRunStep,
+  FlowRunSummary,
+  FlowRunView,
+  FlowView,
 } from "@open-workspace/automation-contracts";
 import { isAiStep } from "@open-workspace/automation-contracts/ai";
 import { onCalendarOffset } from "@open-workspace/automation-contracts/calendar";
-import { isReactionEvent } from "@open-workspace/automation-contracts/chat";
-import { needsPersonalActivation } from "@open-workspace/automation-contracts/chat";
+import { isReactionEvent, needsPersonalActivation } from "@open-workspace/automation-contracts/chat";
 import {
   DATA_NODE_READ_STEP,
   DATA_NODE_WRITE_STEP,
@@ -32,21 +33,26 @@ import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/in
 import { agentStarterOf, AGENT_STEP, startsOnAgent } from "@open-workspace/automation-contracts/judgment";
 import { sheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
 import { readFlow, requiresOrganizationReview, stepCount, walk } from "@open-workspace/automation-contracts/tree";
-import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
+import { contentRevision } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import { TRACE_REFS_DRIVERS_EVENTS } from "@open-workspace/core/trace-propagation";
-import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { startsOnGoal, type AddressedGoals } from "./addressed-goals.ts";
+import { startsOnGoal } from "./addressed-goals.ts";
+import type { AddressedGoals } from "./addressed-goals.ts";
 import { findFlowNodeUpgrades, inspectSyncNowFlow } from "./data-sync.ts";
 import { isReportDelivery } from "./draft.ts";
 import { offeredFunction, offeredStarter } from "./flow-catalog.ts";
@@ -54,13 +60,15 @@ import { folderSubscriptions, watchedFolder } from "./folder-items.ts";
 import type { Judgments } from "./judgment.ts";
 import type { AutomationRepository, DocumentFlow, DocumentRun, RunActor } from "./repository.ts";
 import type { startRunner } from "./runner.ts";
-import { scheduleOf, scheduleView, type startSchedules } from "./schedule.ts";
+import { scheduleOf, scheduleView } from "./schedule.ts";
+import type { startSchedules } from "./schedule.ts";
 import { inputValidators, workflowSchemaError } from "./schema.ts";
 import { sheetSubscriptions } from "./sheet-ranges.ts";
 import type { Tables } from "./tables.ts";
 import type { TaskOwners } from "./task-owners.ts";
 import { texts } from "./texts.ts";
-import { branchConditions, verifyFlow, type Limits, type VerifyOptions } from "./verify.ts";
+import { branchConditions, verifyFlow } from "./verify.ts";
+import type { Limits, VerifyOptions } from "./verify.ts";
 
 /*
  * Flows kept as files (F1; FLW-001 to FLW-042). A flow is a Drive file of kind `flow` whose content is its Open
@@ -72,9 +80,7 @@ import { branchConditions, verifyFlow, type Limits, type VerifyOptions } from ".
 export const FLOW_KIND = "flow";
 
 export interface Settings {
-  limits(
-    workspace: string,
-  ): Promise<
+  limits(workspace: string): Promise<
     Limits & {
       activeScheduledActionsPerPerson?: number;
       runsPerDay: number;

@@ -2,23 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  fileEntrySchema,
-  isContainer,
-  isTrashed,
-  planCreate,
-  type FileSource,
-  type WorkspaceFile,
-} from "@open-workspace/core/files";
-import {
-  PROVIDER_ID,
-  type DriveProvider,
-  type DriveSources,
-  type OpenedSource,
-  type SourceEntry,
-} from "@open-workspace/drive-contracts";
+import { fileEntrySchema, isContainer, isTrashed, planCreate } from "@open-workspace/core/files";
+import type { FileSource, WorkspaceFile } from "@open-workspace/core/files";
+import { PROVIDER_ID } from "@open-workspace/drive-contracts";
+import type { DriveProvider, DriveSources, OpenedSource, SourceEntry } from "@open-workspace/drive-contracts";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Caller } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller } from "@open-workspace/server-core/documents";
 import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
 import type { FilesRepository, OwnedFile } from "./repository.ts";

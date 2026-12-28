@@ -7,13 +7,11 @@ import {
   actDecisions,
   faceMoods,
   faceStates,
-  type AgentChange,
-  type AgentFace,
-  type FaceMood,
-  type FaceState,
 } from "@open-workspace/copilot-contracts";
+import type { AgentChange, AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-contracts";
 import { agentOwnerBadgeSchema } from "@open-workspace/core/agent-face";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { Capability } from "@open-workspace/server-core/capabilities";

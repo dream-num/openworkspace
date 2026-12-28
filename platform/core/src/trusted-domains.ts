@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -36,7 +37,7 @@ export interface TrustedDomainsView {
 }
 
 const DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])$/;
-const FORBIDDEN_ADDRESS_CHARS = /[\s<>,;"\u0000-\u001f\u007f]/;
+const FORBIDDEN_ADDRESS_CHARS = /(?:[^\x20-\x7e\u0080-\uffff]|[\s<>,;"])/;
 
 /** Normalizes and validates an external domain name, returning undefined when invalid. */
 export function normalizeTrustedDomain(input: string): string | undefined {

@@ -1,9 +1,12 @@
-import { isFeatureSuiteId, type FeatureSuiteOverride } from "@open-workspace/core/feature-suites";
+import { isFeatureSuiteId } from "@open-workspace/core/feature-suites";
+import type { FeatureSuiteOverride } from "@open-workspace/core/feature-suites";
 import type { FeatureSuitesRepository } from "@open-workspace/server-core/feature-suites";
 import { primaryBatch } from "./postgres/credential-reads.ts";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP93: Workspace Feature Suites (migration 801).

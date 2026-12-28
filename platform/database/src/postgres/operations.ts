@@ -1,13 +1,8 @@
 import type { RestoreRepository } from "@open-workspace/server-core/operations/restore";
-import {
-  invalidations,
-  pauseSubscriptions,
-  restoreOf,
-  restoreValues,
-  type OperationsStore,
-  type RestoreRow,
-} from "../schema/operations.ts";
-import { repositoryOf, type PostgresDatabase } from "./database.ts";
+import { invalidations, pauseSubscriptions, restoreOf, restoreValues } from "../schema/operations.ts";
+import type { OperationsStore, RestoreRow } from "../schema/operations.ts";
+import { repositoryOf } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 
 export function postgresRestores(database: PostgresDatabase): RestoreRepository {
   return repositoryOf<RestoreRepository>(

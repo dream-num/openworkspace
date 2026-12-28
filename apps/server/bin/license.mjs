@@ -6,7 +6,7 @@ import { inflateRawSync } from "node:zlib";
 const MAX_ARCHIVE_BYTES = 256 * 1024;
 const MAX_ENTRIES = 32;
 const MAX_ENTRY_BYTES = 64 * 1024;
-const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 
 function isZip(bytes) {
   return (

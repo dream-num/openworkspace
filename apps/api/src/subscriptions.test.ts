@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
-import { flowDslVersion, type FlowFunction } from "@open-workspace/automation-server/flows";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { flowDslVersion } from "@open-workspace/automation-server/flows";
+import type { FlowFunction } from "@open-workspace/automation-server/flows";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
@@ -14,13 +17,18 @@ import type {
 } from "@open-workspace/core/subscription";
 import type { TaskView } from "@open-workspace/core/task";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { verify } from "@open-workspace/server-core/subscriptions/webhooks";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./server.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Outside subscriptions through the server as it is put together (X1): an app signed in for a person subscribes over
@@ -341,7 +349,7 @@ test("an address away for a while is tried again with the same id, and the curso
 });
 
 test("a task asked for with a callback, over HTTP and over MCP, has its end delivered there once, signed; one cancelled says so (AGT-06)", async (context) => {
-  const { person, app, ok, capability, confirmedOk, confirmedTool } = await workspace(context);
+  const { person, app, ok, confirmedOk, confirmedTool } = await workspace(context);
   const hook = await receiver(context);
   const ada = await person("ada", "member");
   const sync = await app("Ada's sync", ada);
@@ -465,7 +473,7 @@ for (const engine of ["sqlite", "postgres"] as const)
         },
       };
       const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-      const { call, capability, person, app, mcp } = await accountsServer(
+      const { capability, person, app, mcp } = await accountsServer(
         context,
         {
           WORKSPACE_TESTING: "1",

@@ -1,13 +1,8 @@
 import type { BrowsersRepository } from "@open-workspace/identity-server/browsers-repository";
-import {
-  approvalRow,
-  authenticatorRow,
-  browserKeyRow,
-  type ApprovalDbRow,
-  type AuthenticatorDbRow,
-  type BrowserKeyDbRow,
-} from "../schema/accounts.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { approvalRow, authenticatorRow, browserKeyRow } from "../schema/accounts.ts";
+import type { ApprovalDbRow, AuthenticatorDbRow, BrowserKeyDbRow } from "../schema/accounts.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 /* Approved browsers (EN2): the identity module's keys, authenticators, approvals and once-only values, in SQLite. */
 export function sqliteBrowsers(database: SqliteDatabase): BrowsersRepository {

@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { readSkillFlows, writeSkillFlows } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceFile } from "@open-workspace/core/files";
-import { interfaceLanguages, type LocalizationContext } from "@open-workspace/core/localization";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { LocalizationContext } from "@open-workspace/core/localization";
 import {
   BUILTIN_ROLE_SKILLS,
   readSkillMarkdown,

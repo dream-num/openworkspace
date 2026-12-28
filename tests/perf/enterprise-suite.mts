@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import {
-  flowDslVersion,
-  type FlowDocument,
-  type FlowRunView,
-  type FlowView,
-} from "../../modules/automation/contracts/index.ts";
+import { flowDslVersion } from "../../modules/automation/contracts/index.ts";
+import type { FlowDocument, FlowRunView, FlowView } from "../../modules/automation/contracts/index.ts";
 
 export type Call = <T>(i: number, operation: string, input: object) => Promise<T>;
 export const activities = [

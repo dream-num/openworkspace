@@ -1,9 +1,11 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
 
 /*
@@ -164,12 +166,10 @@ for (const viewport of [
       });
       expect(Math.abs(layout.offset)).toBeLessThanOrEqual(1);
       expect(layout.overflow).toBe(0);
-      await test
-        .info()
-        .attach(`space-meeting-confirmed-${viewport.width}`, {
-          body: await poll.screenshot(),
-          contentType: "image/png",
-        });
+      await test.info().attach(`space-meeting-confirmed-${viewport.width}`, {
+        body: await poll.screenshot(),
+        contentType: "image/png",
+      });
 
       // Fetch the scheduled meeting so we know its exact start instant, then advance the clock to trigger reminder + start card.
       const listed = await call<{
@@ -226,12 +226,10 @@ for (const viewport of [
       );
       await expect(bobThread.getByRole("group", { name: /Minutes · Q4 launch sync/ })).toBeVisible();
       await expect(bobThread.getByText(/You can view|Can view/)).toBeVisible();
-      await test
-        .info()
-        .attach(`space-meeting-card-and-minutes-${viewport.width}`, {
-          body: await bob.screenshot(),
-          contentType: "image/png",
-        });
+      await test.info().attach(`space-meeting-card-and-minutes-${viewport.width}`, {
+        body: await bob.screenshot(),
+        contentType: "image/png",
+      });
     } finally {
       await bob.close();
       await grace.close();

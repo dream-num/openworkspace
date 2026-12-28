@@ -34,7 +34,7 @@ function glossaryMatcher(terms: readonly Term[]) {
         start++;
         continue;
       }
-      const before = [...source.slice(Math.max(0, start - 2), start)].at(-1) ?? "";
+      const before = source.slice(Math.max(0, start - 2), start).at(-1) ?? "";
       const first = String.fromCodePoint(source.codePointAt(start)!);
       if (insideWord(before, first)) {
         start += first.length;
@@ -43,7 +43,7 @@ function glossaryMatcher(terms: readonly Term[]) {
       const found = candidates.find(({ source: term }) => {
         if (!source.startsWith(term, start)) return false;
         const end = start + term.length;
-        return !insideWord([...term].at(-1)!, [...source.slice(end, end + 2)][0] ?? "");
+        return !insideWord([...term].at(-1)!, source.slice(end, end + 2)[0] ?? "");
       });
       if (!found) {
         start += first.length;

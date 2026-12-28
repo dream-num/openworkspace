@@ -7,20 +7,16 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  clusterRoutes,
-  parseJoinToken,
-  type ClusterView,
-  type NodeView,
-  type TokenView,
-} from "@open-workspace/core/cluster";
+import { clusterRoutes, parseJoinToken } from "@open-workspace/core/cluster";
+import type { ClusterView, NodeView, TokenView } from "@open-workspace/core/cluster";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
 import { makeJoinRequest } from "@open-workspace/server-core/cluster/join";
 import { readNodeFile } from "@open-workspace/server-core/cluster/node-file";
 import { joinCluster, runCluster } from "./cluster-cli.ts";
 import { version } from "./server.ts";
-import { accountsServer, clusterBus, suitePostgres, type Headers } from "./testing.ts";
+import { accountsServer, clusterBus, suitePostgres } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The cluster through the composed server on both databases (N2): Admin's capabilities over HTTP and MCP, joining

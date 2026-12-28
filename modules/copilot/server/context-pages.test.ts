@@ -6,9 +6,10 @@ import {
   readPage,
   READ_CONTEXT,
   skillRecords,
-  type ContextSources,
 } from "@open-workspace/server-core/agent-access";
-import { textCost, type Message } from "@open-workspace/server-core/models";
+import type { ContextSources } from "@open-workspace/server-core/agent-access";
+import { textCost } from "@open-workspace/server-core/models";
+import type { Message } from "@open-workspace/server-core/models";
 import { fitConversation, pageResults, savedSlideChange, slideOverview } from "./context-pages.ts";
 import { filenameQuery, requiresAdminAudit } from "./tool-discovery.ts";
 

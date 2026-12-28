@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { test, type TestContext } from "node:test";
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
 import type {
   AlertEvaluationResult,
   AppAdoptionReport,
@@ -12,10 +14,12 @@ import type {
 import { SAML_SIGN_IN_FAILED_AUDIT } from "@open-workspace/core/sso";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
-import { AUDIT_LOG, type AuditRecord, type AuditRepository } from "@open-workspace/server-core/audit";
+import { AUDIT_LOG } from "@open-workspace/server-core/audit";
+import type { AuditRecord, AuditRepository } from "@open-workspace/server-core/audit";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP16: Admin reporting (organization trend summary, app adoption, member/admin activity),

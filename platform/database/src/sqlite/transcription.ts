@@ -4,7 +4,8 @@ import type {
   TranscriptRepository,
   TranscriptStore,
 } from "@open-workspace/transcription-server/repository";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteTranscripts(database: SqliteDatabase): TranscriptRepository {
   const read = (sql: string, ...values: (string | number)[]) => {

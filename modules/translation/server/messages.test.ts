@@ -8,7 +8,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService, TranslateInput } from "@open-workspace/server-core/models";
 import { automaticSettings, automaticTranslations } from "./automatic.ts";
 import { detectLanguage } from "./detect.ts";
-import { messageTranslator, type Languages } from "./messages.ts";
+import { messageTranslator } from "./messages.ts";
+import type { Languages } from "./messages.ts";
 import { placeMentions, protectedPieces } from "./protect.ts";
 import { memoryTranslations } from "./repository.ts";
 

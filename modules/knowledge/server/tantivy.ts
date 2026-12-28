@@ -2,12 +2,8 @@ import { createHash } from "node:crypto";
 import { hostname } from "node:os";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { LocalSearchStatus } from "@open-workspace/core/knowledge";
-import {
-  isSearchCorruption,
-  type SearchBatch,
-  type SearchDocument,
-  type SearchEngine,
-} from "@open-workspace/engine-search";
+import { isSearchCorruption } from "@open-workspace/engine-search";
+import type { SearchBatch, SearchDocument, SearchEngine } from "@open-workspace/engine-search";
 import type { Authorization, CallerSearchTokens } from "@open-workspace/server-core/authorization";
 import { hydrate, placeKey, projection } from "./ranker.ts";
 import type { IndexCandidate, IndexQuery, KnowledgeRepository, SearchCheckpoint } from "./repository.ts";
@@ -47,17 +43,17 @@ export function tantivy(
     if (timer || running) return;
     timer = setTimeout(() => {
       timer = undefined;
-      const next = pending.values().next().value!;
-      pending.delete(next);
-      const retry = retrying.delete(next);
-      running = sync(next, stop.signal, retry)
+      const revision = pending.values().next().value!;
+      pending.delete(revision);
+      const retry = retrying.delete(revision);
+      running = sync(revision, stop.signal, retry)
         .catch(() => {
-          observed.set(next, fallback);
+          observed.set(revision, fallback);
           // A brief file lock can interrupt the last page with no later write to wake it.
           // Re-read the durable cursor once, then leave persistent failures to the poll.
           if (!retry && !stop.signal.aborted) {
-            retrying.add(next);
-            pending.add(next);
+            retrying.add(revision);
+            pending.add(revision);
           }
         })
         .finally(() => {

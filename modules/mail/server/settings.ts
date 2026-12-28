@@ -10,12 +10,14 @@ import {
   mailGatewayEndpointKeys,
   mailImapServersKey,
   mailSpamActions,
-  type MailConnectKind,
-  type MailMode,
-  type MailServerAddress,
-  type MailServerPreset,
-  type MailServiceDirectory,
-  type MailSpamAction,
+} from "@open-workspace/mail-contracts";
+import type {
+  MailConnectKind,
+  MailMode,
+  MailServerAddress,
+  MailServerPreset,
+  MailServiceDirectory,
+  MailSpamAction,
 } from "@open-workspace/mail-contracts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition as ConfigDefinition } from "@open-workspace/server-core/config/values";

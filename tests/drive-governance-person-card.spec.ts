@@ -1,5 +1,6 @@
 import { deflateSync } from "node:zlib";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 import { openAccountSettings } from "./support/workspace";

@@ -1,10 +1,8 @@
-import { platformMentionReply, type DelegatedPlatformMention } from "@open-workspace/core/chat-platform-grants";
+import { platformMentionReply } from "@open-workspace/core/chat-platform-grants";
+import type { DelegatedPlatformMention } from "@open-workspace/core/chat-platform-grants";
 import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
-import {
-  platformAgentRunTask,
-  platformAgentRunTaskSchema,
-  type PlatformAgentRunTask,
-} from "@open-workspace/core/chat-platform-runs";
+import { platformAgentRunTask, platformAgentRunTaskSchema } from "@open-workspace/core/chat-platform-runs";
+import type { PlatformAgentRunTask } from "@open-workspace/core/chat-platform-runs";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { workspacePage } from "@open-workspace/server-core/address";

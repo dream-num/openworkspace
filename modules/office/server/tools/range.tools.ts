@@ -1,9 +1,11 @@
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { command, forFiles, id, kinds, present, query } from "./define.ts";
 import type { ToolKit } from "./kit.ts";
-import { appendRecord, listRanges, nameRange, readRange, removeName, tryRecord, type RangeTarget } from "./ranges.ts";
+import { appendRecord, listRanges, nameRange, readRange, removeName, tryRecord } from "./ranges.ts";
+import type { RangeTarget } from "./ranges.ts";
 import type { UnitKind } from "./session.ts";
-import { openWorkbook, previewOf, type Workbook } from "./sheets.ts";
+import { openWorkbook, previewOf } from "./sheets.ts";
+import type { Workbook } from "./sheets.ts";
 
 /*
  * The tools for the parts of a spreadsheet that keep their place through edits (ranges.ts): what a workbook offers to

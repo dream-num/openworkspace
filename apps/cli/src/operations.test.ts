@@ -3,12 +3,14 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { RestoreReport } from "@open-workspace/core/operations";
 import { openWorkspaceDatabase } from "@open-workspace/database/open";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { createJournal, directoryTarget, journalKey } from "@open-workspace/server-core/operations/journal";
-import { exitCodes, main, type Terminal } from "./cli.ts";
+import { exitCodes, main } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 
 /*
  * `ows backup`, `backup verify` and `restore` as the customer's IT runs them on the server's machine (EN3;

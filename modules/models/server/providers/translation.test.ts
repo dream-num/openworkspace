@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import type { Provider } from "./index.ts";
 import { deepLTarget, translateBatches, translateWith } from "./translation.ts";
@@ -102,7 +103,7 @@ test("empty decoded XML is a provider failure", async () => {
   );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   try {
-    const port = (server.address() as import("node:net").AddressInfo).port;
+    const port = (server.address() as AddressInfo).port;
     const endpoint = { address: "http://127.0.0.1:" + port, family: "deepl" as const };
     const { providerFor } = await import("./index.ts");
     await assert.rejects(

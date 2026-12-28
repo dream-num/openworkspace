@@ -1,13 +1,10 @@
-import { request as httpRequest, type IncomingHttpHeaders, type IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
+import type { IncomingHttpHeaders, IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  addressForm,
-  guardedLookup,
-  refusedAddress,
-  type AddressRules,
-} from "@open-workspace/server-core/subscriptions/webhooks";
+import { addressForm, guardedLookup, refusedAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 
 /*
  * The requests the workspace makes to a Nextcloud server (W11). The address is one an organization's administrator

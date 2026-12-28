@@ -1,19 +1,17 @@
 import { industryApprovalSummaries, savedStarterText, starterSummary } from "./approval-starters.ts";
-import {
-  approvalStarterTemplates,
-  defaultSpecialCases,
-  type ApprovalChainSpec,
-  type ApprovalFormSchema,
-  type ApprovalSpecialCasesConfig,
-} from "./approvals.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { approvalStarterTemplates, defaultSpecialCases } from "./approvals.ts";
+import type { ApprovalChainSpec, ApprovalFormSchema, ApprovalSpecialCasesConfig } from "./approvals.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 import { interfaceLanguages } from "./localization.ts";
 import { northstarSamples } from "./northstar-samples.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
-import { industryCase, type StarterPackReview } from "./starter-pack-cases.ts";
+import { industryCase } from "./starter-pack-cases.ts";
+import type { StarterPackReview } from "./starter-pack-cases.ts";
 import { starterPackFields } from "./starter-pack-fields.ts";
-import { packLanguage, starterLanguage, starterPackTag, type StarterPackLanguage } from "./starter-pack-text.ts";
+import { packLanguage, starterLanguage, starterPackTag } from "./starter-pack-text.ts";
+import type { StarterPackLanguage } from "./starter-pack-text.ts";
 
 export {
   starterCompany,

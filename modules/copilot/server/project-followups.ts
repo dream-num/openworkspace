@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { projectAlertKinds, type AgentNotice, type ProjectAlert } from "@open-workspace/copilot-contracts";
+import { projectAlertKinds } from "@open-workspace/copilot-contracts";
+import type { AgentNotice, ProjectAlert } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import {
-  PROJECT_CAPABILITIES,
-  roleCanCollectEvidence,
-  type ProjectRecord,
-  type ProjectSuggestion,
-} from "@open-workspace/core/projects";
-import { addDays, type ITimeService } from "@open-workspace/intl/time";
-import { fingerprintOf, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { PROJECT_CAPABILITIES, roleCanCollectEvidence } from "@open-workspace/core/projects";
+import type { ProjectRecord, ProjectSuggestion } from "@open-workspace/core/projects";
+import { addDays } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
+import { fingerprintOf } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { AiFeedbackStore } from "./feedback-repository.ts";
 import { dayOf, workingToday } from "./hours.ts";
 import { plannedSteps, planningFacts, planningRequest } from "./notice-planning.ts";
-import { plannedOverlaps, reviewDays, type Overlaps } from "./project-agenda.ts";
+import { plannedOverlaps, reviewDays } from "./project-agenda.ts";
+import type { Overlaps } from "./project-agenda.ts";
 import type { CopilotRepository, StoredWork } from "./repository.ts";
 import type { Routine } from "./work.ts";
 

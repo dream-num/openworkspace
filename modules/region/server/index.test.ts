@@ -18,12 +18,12 @@ import {
   regionOperations as ops,
   regionSettings,
   tellPolicyChanges,
-  type MigrationView,
-  type RegionView,
 } from "./index.ts";
+import type { MigrationView, RegionView } from "./index.ts";
 import { memoryRegions } from "./memory.ts";
 import { createMoves, MOVE_TASK, OLD_COPIES_TASK } from "./moves.ts";
-import { createOperations, type OperationsReport } from "./operations.ts";
+import { createOperations } from "./operations.ts";
+import type { OperationsReport } from "./operations.ts";
 import { createResidency, hostOf, RESIDENCY_CHECK } from "./policy.ts";
 import type { MigrationFinding, RegionRepository } from "./repository.ts";
 import type { RegionMove, RegionTransport } from "./transport.ts";

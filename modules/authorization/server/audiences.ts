@@ -1,11 +1,11 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import {
-  AUDIENCE_DEFAULTS,
-  type Audience,
-  type AudiencePlaceType,
-  type AudiencePrincipal,
-  type AudienceReason,
-  type AudienceVerdict,
+import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
+import type {
+  Audience,
+  AudiencePlaceType,
+  AudiencePrincipal,
+  AudienceReason,
+  AudienceVerdict,
 } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { departmentEvents } from "@open-workspace/core/departments";

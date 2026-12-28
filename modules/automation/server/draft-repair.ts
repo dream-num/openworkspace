@@ -1,4 +1,5 @@
-import { aiSteps, type FlowPlanStep } from "@open-workspace/automation-contracts/ai";
+import { aiSteps } from "@open-workspace/automation-contracts/ai";
+import type { FlowPlanStep } from "@open-workspace/automation-contracts/ai";
 import { expressionBody, isExpression, parse, pathOf, valueOf } from "@open-workspace/automation-contracts/expression";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import { suppliedMaterial } from "./starter-words.zh-CN.ts";

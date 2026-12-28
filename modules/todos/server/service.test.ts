@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { spaceTodoListId } from "@open-workspace/core/space-todos";
 import { deriveContext } from "@open-workspace/intl/context";
@@ -8,6 +9,7 @@ import { createTimeService, fixedClock, instant } from "@open-workspace/intl/tim
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
+import type { Notifications } from "@open-workspace/server-core/notifications";
 import { memoryTodos } from "./memory.ts";
 import { todoService } from "./service.ts";
 
@@ -149,7 +151,7 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
     repository,
     events,
     time,
-    notifications: notifications as unknown as import("@open-workspace/server-core/notifications").Notifications,
+    notifications: notifications as unknown as Notifications,
   });
 
   await repository.putTodo({
@@ -251,7 +253,7 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
         return { told: input.recipients };
       },
       async resolveDecision() {},
-    } as unknown as import("@open-workspace/server-core/notifications").Notifications,
+    } as unknown as Notifications,
   });
   for (const owner of ["ada", "lin"])
     for (const [position, [title, date, process]] of (
@@ -371,7 +373,7 @@ test("a changed or reopened deadline gets one new card and deleting a parent or 
     repository: memoryTodos(),
     events: { publish: async () => undefined } as unknown as Events,
     time: createTimeService({ clock: fixedClock(instant(Date.UTC(2026, 10, 24, 10))) }),
-    notifications: notifications as unknown as import("@open-workspace/server-core/notifications").Notifications,
+    notifications: notifications as unknown as Notifications,
   });
   const run = async (id: string, input: Record<string, unknown>) => {
     const action = service.capabilities.find((entry) => entry.definition.id === "todos." + id);

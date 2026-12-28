@@ -1,16 +1,9 @@
 import { load } from "sqlite-vec";
 import { searchStore } from "../knowledge-search.ts";
-import {
-  knowledgeRepository,
-  rankedPassages,
-  resourceRevision,
-  sqliteMatch,
-  usableVector,
-  type Argument,
-  type IndexSql,
-  type Row,
-} from "../knowledge.ts";
-import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
+import { knowledgeRepository, rankedPassages, resourceRevision, sqliteMatch, usableVector } from "../knowledge.ts";
+import type { Argument, IndexSql, Row } from "../knowledge.ts";
+import { repositoryOf, withTransactionReads } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteKnowledge(database: SqliteDatabase) {
   // SQLite binds positional placeholders in appearance order; the shared queries can reuse a numbered PostgreSQL parameter.

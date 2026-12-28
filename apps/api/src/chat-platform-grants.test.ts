@@ -11,11 +11,14 @@ import {
 import type { AuthorizationDetail, GrantItem } from "@open-workspace/core/grant";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import { installed } from "./modules.ts";
-import { accountsServer, almostNothing, type Headers } from "./testing.ts";
+import { accountsServer, almostNothing } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: AGP-AT-03 and AGP-AT-09 bind two speakers' consent and replies to their signed deliveries`, async (t) => {
@@ -279,7 +282,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         assert.ok((await replies()).includes(own.value.task));
         const task = await api.database.work.tasks.get(own.value.task);
         assert.equal(task?.grantId, events.find((e) => e.account === "grace")!.delegation.grant);
-        const { request } = task?.input as { request: { body: string } };
+        const { request } = task!.input as { request: { body: string } };
         assert.deepEqual(JSON.parse(request.body), {
           conversation: mention.event.channel,
           thread: mention.event.ts,

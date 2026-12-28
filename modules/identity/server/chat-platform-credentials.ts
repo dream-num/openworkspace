@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import type { ChatPlatformConnector, PlatformCredentials } from "@open-workspace/core/chat-platform";
 import type { InstallationCredential } from "@open-workspace/core/chat-platform-installations";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
-import { usesSocket, type StoredInstallation } from "./chat-platform-repository.ts";
+import { usesSocket } from "./chat-platform-repository.ts";
+import type { StoredInstallation } from "./chat-platform-repository.ts";
 
 type Declared = Pick<ChatPlatformConnector, "credentials" | "sendsWith">;
 

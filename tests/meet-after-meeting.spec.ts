@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { TestContext } from "node:test";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { homeserver, MATRIX_KEY } from "../apps/api/src/chat-matrix.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";

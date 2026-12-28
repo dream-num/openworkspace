@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EffectiveSetting, ServiceDisplay } from "./configuration.ts";
 import type { ExecutionContext } from "./context.ts";
 import type { ResourceRef } from "./resource.ts";
@@ -275,7 +276,7 @@ export function isPassageAnchor(value: unknown): value is PassageAnchor {
         isNonNegInt(value.endMs) &&
         value.endMs >= value.startMs &&
         typeof value.href === "string" &&
-        /^#\/meet\/minutes\//.test(value.href) &&
+        value.href.startsWith("#/meet/minutes/") &&
         isOptionalQuote(value.quote)
       );
     case "mailPart":

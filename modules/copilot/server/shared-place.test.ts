@@ -12,7 +12,8 @@ import type { AgentHooks, AgentProvider, AgentTask, AgentTool } from "./agent.ts
 import type { Contexts } from "./context.ts";
 import { memoryCopilot } from "./memory.ts";
 import type { Profiles } from "./profile.ts";
-import { createRuns, type RunsOptions } from "./runs.ts";
+import { createRuns } from "./runs.ts";
+import type { RunsOptions } from "./runs.ts";
 import {
   offeredInTurn,
   SHARED_PROMPT,
@@ -20,9 +21,8 @@ import {
   sharedPrompt,
   sharedRules,
   sharedSources,
-  type SharedRun,
-  type SharedTurn,
 } from "./shared-place.ts";
+import type { SharedRun, SharedTurn } from "./shared-place.ts";
 
 /*
  * A run whose answer others hear or read (AX2; AGH-010 to AGH-013; HAT-08), with a provider of the test's own that

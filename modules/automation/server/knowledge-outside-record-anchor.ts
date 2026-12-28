@@ -1,4 +1,5 @@
-import { resolvePinnedAnchor, type AnchorResolutionResult, type PinnedAnchor } from "@open-workspace/core/anchors";
+import { resolvePinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { PassageAnchor, SourcePassage } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
@@ -6,8 +7,8 @@ import {
   AUTOMATION_EXTERNAL_REF_CAPABILITIES,
   formatExternalStatusAsOf,
   TRACE_REFS_DRIVERS_EVENTS,
-  type StoredExternalRecordReference,
 } from "@open-workspace/core/trace-propagation";
+import type { StoredExternalRecordReference } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";

@@ -1,4 +1,5 @@
-import { matchesNotification, type NotificationBucket } from "@open-workspace/core/notification";
+import { matchesNotification } from "@open-workspace/core/notification";
+import type { NotificationBucket } from "@open-workspace/core/notification";
 import type {
   NotificationsRepository,
   StoredAttentionHistory,

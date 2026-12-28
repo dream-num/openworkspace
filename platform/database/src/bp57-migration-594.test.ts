@@ -7,7 +7,8 @@ import { openPostgres } from "./postgres/database.ts";
 import { workspaceMigrations } from "./schema/index.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 
 /*
  * Dual-DB upgrade test for BP57 migrations 590–594:

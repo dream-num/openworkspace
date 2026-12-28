@@ -3,12 +3,8 @@ import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { EXPORT_IMPORT_MAX_ICS_BYTES, EXPORT_IMPORT_MAX_ICS_EVENTS } from "@open-workspace/core/export-import";
 import type { Instant, LocalDateTime, PlainDate } from "@open-workspace/core/localization";
 import type { CalendarComponent, CalendarProperty } from "@open-workspace/intl/icalendar";
-import {
-  parseRecurrence,
-  type EventSeries,
-  type EventTime,
-  type SeriesOverride,
-} from "@open-workspace/intl/recurrence";
+import { parseRecurrence } from "@open-workspace/intl/recurrence";
+import type { EventSeries, EventTime, SeriesOverride } from "@open-workspace/intl/recurrence";
 import {
   addDays,
   epochMilliseconds,
@@ -20,8 +16,8 @@ import {
   parseLocalDateTime,
   parsePlainDate,
   plainDate,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 
 /*
  * Linear-time, bounded RFC 5545 iCalendar (.ics) parser (BP53).

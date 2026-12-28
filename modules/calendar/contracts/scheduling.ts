@@ -1,12 +1,6 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
-import {
-  instantSchema,
-  plainDateSchema,
-  timeZoneSchema,
-  type Instant,
-  type PlainDate,
-  type TimeZoneId,
-} from "@open-workspace/core/localization";
+import { instantSchema, plainDateSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { Instant, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 
 /** An unsaved event on the caller's primary calendar. The organizer is always the caller. */
 export interface SchedulingInput {

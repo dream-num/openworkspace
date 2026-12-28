@@ -315,7 +315,7 @@ export function memoryAutomation(): AutomationRepository {
     async removeConnection(workspace, id) {
       if (state.connections.get(id)?.workspace !== workspace) return;
       state.connections.delete(id);
-      for (const approval of [...state.approvals.values()])
+      for (const approval of Array.from(state.approvals.values()))
         if (approval.workspace === workspace && approval.connection === id) state.approvals.delete(approval.id);
     },
     async approvals(workspace, filter = {}) {

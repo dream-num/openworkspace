@@ -3,7 +3,8 @@ import { request } from "node:http";
 import { test } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { createLogger } from "./logs.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * What the people who run a workspace watch (N7; docs/guides/operations.md, "Metrics" and "Logs"), through the server

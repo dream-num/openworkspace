@@ -1,6 +1,7 @@
 import type { ChatPlatformConnector } from "@open-workspace/core/chat-platform";
 import { openFeishu } from "./encryption.ts";
-import { feishuHosts, type FeishuPlatform } from "./hosts.ts";
+import { feishuHosts } from "./hosts.ts";
+import type { FeishuPlatform } from "./hosts.ts";
 import { feishuManifest } from "./manifest.ts";
 import { feishuDeliveryId, feishuPrivateMessage, feishuTenant, readFeishu } from "./receive.ts";
 import { feishuAuthorized, feishuIdentified, feishuRequests, feishuSent } from "./requests.ts";

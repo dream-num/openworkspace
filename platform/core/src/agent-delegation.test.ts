@@ -12,9 +12,8 @@ import {
   offerProblems,
   roleActRuling,
   startingLists,
-  type AgentDelegation,
-  type DelegatedAct,
 } from "./agent-delegation.ts";
+import type { AgentDelegation, DelegatedAct } from "./agent-delegation.ts";
 
 const hosting: AgentDelegation = {
   id: "d1",

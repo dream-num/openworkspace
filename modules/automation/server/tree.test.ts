@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowDslVersion, type FlowDocument } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import {
   addPath,
   checkIfTask,
@@ -22,8 +23,8 @@ import {
   withListFilter,
   setPathCondition,
   unfinishedCondition,
-  type FunctionShape,
 } from "@open-workspace/automation-contracts/tree";
+import type { FunctionShape } from "@open-workspace/automation-contracts/tree";
 
 /* The flowchart's reading of a definition and its edits by insertion (contracts/tree.ts; FLW-011, FLW-012). */
 
@@ -130,7 +131,9 @@ test("a draft with a missing comparison remains editable, preserving case names 
     {
       review: {
         do: [
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
           { decide: { switch: [{ high: { then: "approve" } }, { normal: { then: "record" } }] } },
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
           { approve: { do: [], then: "exit" } },
           { record: { do: [] } },
         ],

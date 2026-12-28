@@ -139,12 +139,10 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await admin.getByRole("button", { name: "New category" }).click();
     await admin.getByLabel("Category name").fill(name);
     await admin.getByRole("checkbox", { name: "Event registration", exact: true }).check();
-    await test
-      .info()
-      .attach("assign-starters", {
-        contentType: "image/png",
-        body: await admin.screenshot({ animations: "disabled" }),
-      });
+    await test.info().attach("assign-starters", {
+      contentType: "image/png",
+      body: await admin.screenshot({ animations: "disabled" }),
+    });
     await admin.getByRole("button", { name: "Create category" }).click();
     await expect(admin.getByText("Template category saved.")).toBeVisible();
     const type = member.getByRole("group", { name: "Template category" });
@@ -175,12 +173,10 @@ test("built-ins keep their defaults and only populated categories appear to memb
     const covers = band.locator(".ph-template-preview img");
     await expect(covers).toHaveCount(20);
     await covers.evaluateAll((images) => Promise.all(images.map((image) => (image as HTMLImageElement).decode())));
-    await test
-      .info()
-      .attach("forms-categories-zh", {
-        contentType: "image/png",
-        body: await band.screenshot({ animations: "disabled" }),
-      });
+    await test.info().attach("forms-categories-zh", {
+      contentType: "image/png",
+      body: await band.screenshot({ animations: "disabled" }),
+    });
     await setAccountLanguage(member, "en-US");
     await gallery("#/forms");
     await type.getByRole("button", { name: "Team events · Organization", exact: true }).click();
