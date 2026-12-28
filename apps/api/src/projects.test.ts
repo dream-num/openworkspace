@@ -759,4 +759,68 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const archived = await read<ProjectRecord>(caps.goalArchive, { projectId });
     assert.equal((await api.capability(caps.goalRemove, change(archived), owner)).status, 409);
   });
+
+  test(`${engine}: a project's dates leave their maker free, and its tasks say who does them`, async (context) => {
+    const api = await accountsServerOn(context, engine);
+    const owner = await api.person("ada", "owner");
+    const editor = await api.person("bob", "member");
+    const assistant = await api.app("Project assistant", owner);
+    async function http<T>(id: string, input: object, who: Headers = owner): Promise<T> {
+      const response = await api.capability(id, input, who);
+      assert.equal(response.status, 200, `${id}: ${JSON.stringify(response.body)}`);
+      return response.body as T;
+    }
+    async function tool<T>(id: string, input: object): Promise<T> {
+      const { body } = await api.mcp(
+        "tools/call",
+        { name: id.replaceAll(".", "_"), arguments: input },
+        assistant.headers,
+      );
+      assert.ok(body.result && !body.result.isError, `${id}: ${JSON.stringify(body)}`);
+      return JSON.parse(body.result.content[0].text) as T;
+    }
+    const participants = [{ userId: "bob", role: "contributor" }];
+    const project = await http<ProjectRecord>(caps.goalCreate, { title: "April launch", participants });
+    const calendar = project.scheduleId!;
+    const now = Date.now();
+    const time = {
+      kind: "instant",
+      start: new Date(now - 600_000).toISOString(),
+      end: new Date(now + 1_800_000).toISOString(),
+    };
+    // Working hours are not looked at here: only whether the person is taken for being in a meeting.
+    const meeting = async (who = owner) =>
+      (await http<{ busyReason?: string }>("notifications.attention.nextcard", {}, who)).busyReason === "meeting";
+    const team = await http<{ id: string }>("calendar.calendar.create", { name: "Launches", kind: "team" });
+    for (const shared of [calendar, team.id])
+      await http("calendar.event.create", { calendar: shared, title: "Launch window", time });
+    assert.equal(await meeting(), false);
+    const review = await http<{ id: string; version: number }>("calendar.event.create", {
+      calendar,
+      title: "Review",
+      time,
+      attendees: ["bob"],
+    });
+    assert.deepEqual([await meeting(), await meeting(editor)], [true, true]);
+    await http("calendar.event.delete", { event: review.id, expectedVersion: review.version });
+    assert.deepEqual([await meeting(), await meeting(editor)], [false, false]);
+    await http("calendar.event.create", { title: "Interview", time });
+    assert.equal(await meeting(), true);
+
+    const { id } = await http<{ id: string }>("todos.item.create", {
+      title: "Publish",
+      list: calendar,
+      projectAssignee: "bob",
+    });
+    for (const run of [http, tool]) {
+      const read = await run<ProjectRecord>(caps.goalGet, { projectId: project.id });
+      const task = read.bindings.find((binding) => binding.resource.id === id);
+      assert.deepEqual([task?.taskSchedule?.assignee?.id, task?.taskSchedule?.state], ["bob", "open"]);
+      const [listed] = (await run<ProjectList>(caps.goalList, { scope: "mine" })).goals;
+      assert.deepEqual(
+        listed.bindings.filter((binding) => binding.resource.id === id).map((binding) => binding.taskSchedule),
+        [undefined],
+      );
+    }
+  });
 }

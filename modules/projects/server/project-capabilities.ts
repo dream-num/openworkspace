@@ -727,7 +727,7 @@ export function createProjectCapabilities(options: {
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
         description:
-          "Reads a Project including its participants, bound resources, open advisor findings count, active watches count, and archive snapshot.",
+          "Reads a Project including its participants, bound resources, who does each readable task and when it is due, open advisor findings count, active watches count, and archive snapshot.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -744,7 +744,7 @@ export function createProjectCapabilities(options: {
               minLength: 1,
               maxLength: 128,
               description:
-                "Include readable task and event schedules in this IANA time zone, and group conversation participants without message previews.",
+                "Give task times in this IANA time zone instead of the caller's own, and include readable event schedules and group conversation participants without message previews.",
             },
           },
         },

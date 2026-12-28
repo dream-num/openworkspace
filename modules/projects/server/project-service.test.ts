@@ -918,8 +918,19 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.equal(watches.length, 1);
     assert.equal(watches[0]?.status, "triggered");
 
-    const findingsAfterWatch = await h.advisorService.listFindings(ctx("ada"), goal.id);
-    assert.ok(findingsAfterWatch.some((f) => f.kind === "watch_triggered"));
+    const reminder = async (localization = productLocalization) =>
+      (await h.advisorService.listFindings({ ...ctx("ada"), localization }, goal.id)).find(
+        (finding) => finding.kind === "watch_triggered",
+      );
+    assert.equal((await reminder())?.title, "Project follow-up due");
+    const zh = { ...productLocalization, uiLocale: "zh-CN" };
+    assert.equal((await reminder(zh))?.title, "项目跟进到期");
+    // One that was stored in the language of whoever set it is told in the reader's too.
+    const [kept] = (await h.goalsRepository.listFindings("ws-1", goal.id)).filter(
+      (finding) => finding.kind === "watch_triggered",
+    );
+    await h.goalsRepository.insertFinding({ ...kept, title: "Seguimiento pendiente", summary: "Revisa." });
+    assert.equal((await reminder())?.title, "Project follow-up due");
 
     // Archive goal -> freezes snapshot and clears active identity.
     const archived = await h.goalsService.archiveGoal(ctx("bob"), goal.id, "Closing Q4 quote goal.");
