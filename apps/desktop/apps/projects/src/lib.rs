@@ -602,7 +602,9 @@ mod tests {
                 }
                 let code = std::fs::read_to_string(&path).unwrap();
                 let calls = code.split("label(\"").skip(1);
-                ids.extend(calls.filter_map(|call| Some(call.split_once('"')?.0.to_owned())));
+                let calls = calls.filter_map(|call| Some(call.split_once('"')?.0.to_owned()));
+                // A whole id is some other view's label, and is looked for with the rest of the texts.
+                ids.extend(calls.filter(|id| !id.starts_with("projects.")));
             }
         }
         for id in ids {

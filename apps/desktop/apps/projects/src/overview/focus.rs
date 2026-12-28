@@ -122,7 +122,7 @@ impl Overview {
         let task = left.first().copied().filter(|_| request.is_none());
         let next = request.map(|(one, is_mine)| of_request(one, is_mine, cx));
         let next = next.or_else(|| Some(of_task(task?, &me, cx)));
-        let label = |icon: &str, words: &str| {
+        let marked = |icon: &str, words: &str| {
             row()
                 .gap(px(8.))
                 .text_size(px(13.))
@@ -156,7 +156,7 @@ impl Overview {
                 };
                 column()
                     .gap(px(10.))
-                    .child(label("checklist", "projects.summary.action"))
+                    .child(marked("checklist", "projects.summary.action"))
                     .child(title(cx.text(words)))
             }
             Some(next) => {
@@ -177,7 +177,7 @@ impl Overview {
                 let head = row()
                     .justify_between()
                     .gap(px(8.))
-                    .child(label(next.icon, next.label))
+                    .child(marked(next.icon, next.label))
                     .child(status);
                 let notes = next.notes.map(|notes| {
                     div()
