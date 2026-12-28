@@ -37,8 +37,14 @@ interface LegacySource {
   effectiveFrom?: string;
 }
 
+/** A policy starts on the same calendar day everywhere. */
+function plainDate(day: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(day));
+}
+
 function SourceLink({ id }: { id: string | null }) {
   const t = useT();
+  const locale = useLocale();
   const [source, setSource] = useState<LegacySource>();
   useEffect(() => {
     if (!id) {
@@ -70,7 +76,9 @@ function SourceLink({ id }: { id: string | null }) {
       }}
     >
       <span>{t("projects.policies.versionBadge", { version: source.versionNumber })}</span>
-      {source.effectiveFrom && <> · {t("projects.policies.effectiveFromLabel", { date: source.effectiveFrom })}</>}
+      {source.effectiveFrom && (
+        <> · {t("projects.policies.effectiveFromLabel", { date: plainDate(source.effectiveFrom, locale) })}</>
+      )}
       <p>
         <UserText>{source.summary}</UserText>
       </p>

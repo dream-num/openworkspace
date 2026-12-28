@@ -122,6 +122,7 @@ test("BP84-Lite E2E: legacy sources retain department scoping and effective date
     await visit(sales, "#/projects/policies?policy=" + travelV2Draft.id);
     const source = sales.getByRole("dialog", { name: "Travel Policy" });
     await expect(source).toContainText("$250/night");
+    await expect(source).toContainText("Apr 1, 2026");
     await source.press("Escape");
     await expect(sales).toHaveURL(/#\/shared-drives$/);
     await visit(sales, "#/projects/policies?policy=" + engDraft.id);
