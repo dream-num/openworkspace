@@ -20,7 +20,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     fields::problem,
     parts::{
-        Ask, Waits, Worded, button, card, column, failed, field, glyph, heading, icon_button,
+        Ask, Waits, Worded, bare, button, card, column, failed, field, glyph, heading, icon_button,
         input, main_head, quiet, row, small_button, symbol, toast, toast_problem, waiting_rows,
     },
     pick::choice_field,
@@ -131,10 +131,7 @@ impl Editor {
         };
         // One that templates use stays, and so does the last one.
         let stays = known.enabled && (count > 0 || !self.others);
-        let ink = cx.paint().primary;
-        let merge = button("merge")
-            .ghost()
-            .text_color(ink)
+        let merge = bare(button("merge"), cx)
             .icon(glyph("cell_merge"))
             .label(cx.text("approvals.catalog.merge"))
             .disabled(self.answer.busy || !self.others)
@@ -142,9 +139,7 @@ impl Editor {
                 cx.listener(|this, _, window, cx| this.instead(Categories::merge, window, cx)),
             )
             .named(format!("merge {}", known.name));
-        let switch = button("switch")
-            .ghost()
-            .text_color(ink)
+        let switch = bare(button("switch"), cx)
             .label(cx.text(word))
             .disabled(self.answer.busy || stays)
             .on_click(

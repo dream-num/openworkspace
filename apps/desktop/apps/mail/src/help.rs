@@ -18,7 +18,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, MEDIUM, Named, Paints, Route, When, Words,
-    parts::{Worded, chip, column, glyph, icon_button, quiet, row, small_button, toast},
+    parts::{Worded, bare, chip, column, glyph, icon_button, quiet, row, small_button, toast},
     pieces::star,
     workspace::open,
 };
@@ -423,9 +423,7 @@ impl Help {
                             this.write(opened.clone(), window, cx);
                         }))
                         .named(format!("open-reply {}", at + 1));
-                    let save = small_button(("save-reply", at))
-                        .ghost()
-                        .text_color(paint.primary)
+                    let save = bare(small_button(("save-reply", at)), cx)
                         .disabled(!sends || self.saved.contains(&at))
                         .worded(cx.text("mail.ai.reply.saveDraft"))
                         .on_click(cx.listener(move |this, _, window, cx| {

@@ -10,7 +10,7 @@ use gpui::{
 };
 use gpui_component::{
     Disableable, Sizable,
-    button::{Button, ButtonVariants},
+    button::Button,
     input::{InputEvent, TextareaState},
     scroll::ScrollableElement,
     spinner::Spinner,
@@ -20,7 +20,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
-    parts::{Worded, area, column, held, icon_mark, quiet, raised, row, small_button},
+    parts::{Worded, area, bare, column, held, icon_mark, quiet, raised, row, small_button},
     pieces::star,
 };
 use std::{collections::BTreeSet, ops::Range};
@@ -353,9 +353,7 @@ impl Composer {
     ) -> Vec<Button> {
         type Do = fn(&mut Composer, &mut Window, &mut Context<Composer>);
         let act = |name: &'static str, text: &str, off: bool, act: Do| {
-            small_button(name)
-                .ghost()
-                .text_color(cx.paint().primary)
+            bare(small_button(name), cx)
                 .disabled(off)
                 .worded(cx.text(text))
                 .on_click(cx.listener(move |this, _, window, cx| act(this, window, cx)))

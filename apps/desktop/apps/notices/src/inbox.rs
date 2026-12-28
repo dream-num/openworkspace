@@ -22,8 +22,8 @@ use ows_api::notifications::{AttentionDigest, AttentionDigestInput, attention_li
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        Worded, column, empty, failed, glyph, heading, icon_button, main_head, menu_words, quiet,
-        resting, row, small_button, symbol, toast, toast_note, toast_problem, waiting_rows,
+        Worded, bare, column, empty, failed, glyph, heading, icon_button, main_head, menu_words,
+        quiet, resting, row, small_button, symbol, toast, toast_note, toast_problem, waiting_rows,
     },
     pick::small_choice_button,
 };
@@ -411,9 +411,7 @@ impl Inbox {
             .children(only)
             .when(state != "dismissed", |head| {
                 head.child(
-                    small_button("read-all")
-                        .ghost()
-                        .text_color(cx.paint().primary)
+                    bare(small_button("read-all"), cx)
                         .worded(read)
                         .disabled(unread == 0)
                         .named("read-all")
