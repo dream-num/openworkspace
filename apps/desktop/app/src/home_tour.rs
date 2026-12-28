@@ -134,10 +134,11 @@ fn on_a_new_computer() {
         tour.wait("begin");
         tour.shot("2-sync-folder");
         tour.click("setup back");
-        // The agent is set up in its app, and what was offered does not come back.
-        tour.click("setup agent");
+        // What was offered does not come back. The person of the demo met their agent before, so its line has no button.
+        tour.click("setup done");
         tour.wait("online");
-        tour.wait("agent-head");
+        tour.update(|window, cx| ows_ui::open(Route::of(["agent", "profile"]), window, cx));
+        tour.wait("persona");
         // The system asks once they are done here, and not before.
         assert_eq!(system.board().allowed, Some(Allowed::Yes));
         tour.shot("3-agent");
@@ -269,6 +270,68 @@ fn to_another_organization_and_back() {
     assert!(tour.sees(&format!("account organization {second}")));
     tour.shot("3-back");
     drop(home);
+}
+
+/// The client that came back says so before anything else opens.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn it_comes_back() {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let folder = std::env::temp_dir().join(format!("ows-came-back-{}", std::process::id()));
+    let reports = folder.join("reports");
+    let address = ows_client::Address::parse(&address).unwrap().unencrypted();
+    let session = ows_client::testing::session(address, &cookie);
+    for (language, look, name) in [
+        (Language::Chinese, "clear:light", "came-back-zh"),
+        (Language::English, "slack:dark", "came-back-en"),
+    ] {
+        std::fs::create_dir_all(&reports).unwrap();
+        let text = "Open Workspace 0.2.0 on macos (aarch64)\nThread main\npanicked at apps/todos/src/list.rs:120:9:\nindex out of bounds: the len is 3 but the index is 3\n\n".to_owned();
+        let calls = (0..40).map(|call| format!("{call:>4}: open-workspace+{:#x}\n", 4096 * call));
+        std::fs::write(reports.join("1-1.txt"), text + &calls.collect::<String>()).unwrap();
+        let left = ows_computer::reports::left(&folder);
+        assert!(left.is_some());
+        let store = Store::in_memory();
+        store.choose("computerOffered", &true);
+        let services = Services {
+            client: Client::default(),
+            vault: Arc::new(Memory(Mutex::new(Some(session.clone())))),
+            language,
+            device: "Mac".into(),
+        };
+        let build = |window: &mut Window, cx: &mut App| {
+            crate::texts();
+            ows_shell::init();
+            ows_shell::keys(cx);
+            crate::begin(cx);
+            cx.new(|cx| Front::new(services, store, Some(left), window, cx))
+        };
+        let (build, system) = with_system(Allowed::Yes, build);
+        let mut tour = Tour::open(name, look, language, (1180., 760.), build);
+        tour.wait("ended go-on");
+        assert!(!tour.sees("online"));
+        tour.shot("1-first");
+        tour.click("ended read");
+        tour.wait("ended copy");
+        tour.shot("2-read");
+        if language == Language::English {
+            tour.click("ended send");
+            tour.wait("report send");
+            tour.shot("3-sends");
+            tour.click("report drop");
+        } else {
+            tour.click("ended go-on");
+            tour.wait("online");
+            tour.pass(Duration::from_secs(1));
+            assert!(!tour.sees("report send"), "it was asked already");
+            tour.shot("3-goes-on");
+        }
+        tour.wait("online");
+        assert_eq!(ows_computer::reports::left(&folder), None);
+        drop(system);
+    }
 }
 
 #[test]

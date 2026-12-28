@@ -10,6 +10,7 @@ use std::{
     fs,
     panic::{self, PanicHookInfo},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -32,14 +33,49 @@ impl Report {
     }
 }
 
-/// Watches over this run: whatever makes it end leaves a report in `folder`.
-pub fn watch(folder: &Path) {
+/// Something failed in this run, and the client wrote it down itself.
+pub(crate) static WRITTEN: AtomicBool = AtomicBool::new(false);
+
+/// What the standard library says of a failure that no part of the program can take: it ends the program right after.
+const LAST: [&str; 2] = [
+    "panic in a function that cannot unwind",
+    "panic in a destructor during cleanup",
+];
+
+/// Watches over this run: whatever makes it end leaves a report in `folder`, and `ends` is what happens last. A failure
+/// that a part of the program takes ends nothing. What is answered is kept for as long as the program runs, by the
+/// thread that runs it.
+#[must_use]
+pub fn watch(folder: &Path, ends: fn()) -> Watch {
     let folder = folder.join(FOLDER);
     let before = panic::take_hook();
     panic::set_hook(Box::new(move |info| {
-        let _ = keep(&folder, &describe(info, &calls()));
+        if keep(&folder, &describe(info, &calls())).is_ok() {
+            WRITTEN.store(true, Ordering::Relaxed);
+        }
         before(info);
+        if info
+            .payload()
+            .downcast_ref::<&str>()
+            .is_some_and(|said| LAST.contains(said))
+        {
+            ends();
+        }
     }));
+    Watch { ends }
+}
+
+pub struct Watch {
+    ends: fn(),
+}
+
+impl Drop for Watch {
+    /// The failure went through the whole program, and nothing took it.
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            (self.ends)();
+        }
+    }
 }
 
 /// The client ends as it should. What went wrong in this run did not end it, so nobody is asked about it.
@@ -258,7 +294,38 @@ mod tests {
             assert!(report.text.lines().any(own), "{}", report.text);
             return;
         }
-        watch(Path::new(&std::env::var_os("OWS_FAIL_IN").unwrap()));
+        let _watch = watch(Path::new(&std::env::var_os("OWS_FAIL_IN").unwrap()), || {});
         panic!("the reason");
+    }
+
+    /// What happens last happens for a failure that ends the program, however it does, and for no other.
+    #[test]
+    fn only_what_ends_the_program_is_its_end() {
+        extern "C" fn taken_by_no_one() {
+            panic!("the reason");
+        }
+        let Some(how) = std::env::var_os("OWS_FAIL_HOW") else {
+            let folder = Folder::new("ends");
+            for (how, ends) in [("taken", 0), ("through", 7), ("abort", 7)] {
+                let ended = std::process::Command::new(std::env::current_exe().unwrap())
+                    .args([
+                        "--exact",
+                        "reports::tests::only_what_ends_the_program_is_its_end",
+                    ])
+                    .env("OWS_FAIL_HOW", how)
+                    .env("OWS_FAIL_IN", &folder.0)
+                    .output()
+                    .unwrap();
+                assert_eq!(ended.status.code(), Some(ends), "{how}: {ended:?}");
+            }
+            return;
+        };
+        let folder = std::env::var_os("OWS_FAIL_IN").unwrap();
+        let _watch = watch(Path::new(&folder), || std::process::exit(7));
+        match how.to_str() {
+            Some("taken") => drop(panic::catch_unwind(|| panic!("the reason"))),
+            Some("through") => panic!("the reason"),
+            _ => taken_by_no_one(),
+        }
     }
 }

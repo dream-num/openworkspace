@@ -7,6 +7,7 @@ mod arriving;
 mod begin;
 mod first_run;
 mod home;
+mod tray;
 
 use arriving::Arriving;
 use begin::begin;
@@ -18,9 +19,9 @@ use gpui::{
     WindowBounds, WindowOptions, actions, point, px, size,
 };
 use gpui_component::{Root, TitleBar};
-use home::Home;
+use home::Front;
 use ows_client::{Address, Client, Keychain, Store};
-use ows_computer::{Installed, once, reports, start_up, update};
+use ows_computer::{Installed, again, once, reports, start_up, update};
 use ows_shell::{Appearance, keeps_running};
 use ows_ui::{
     Language, Look,
@@ -57,6 +58,8 @@ struct Start {
     version: bool,
     /// Ends once the window has been drawn: the workflow's proof that the client starts on a system.
     once: bool,
+    /// It takes the place of one that ended unexpectedly.
+    again: bool,
 }
 
 impl Start {
@@ -71,6 +74,7 @@ impl Start {
                 "--forget-folders" => start.forget = true,
                 "--version" => start.version = true,
                 "--once" => start.once = true,
+                again::AGAIN => start.again = true,
                 start_up::BACKGROUND => start.background = true,
                 _ => start.link = Arriving::words(argument).or(start.link),
             }
@@ -115,6 +119,10 @@ fn main() {
     if let Some(address) = &start.update {
         std::process::exit(take_update(address, &folder));
     }
+    if start.again {
+        again::came_back();
+        once::wait(&folder);
+    }
     // One client runs for a person. A second start hands its link to it, and brings it to the front.
     let first = match once::start(&folder, start.link.as_deref().unwrap_or_default()) {
         Ok(once::Start::Handed) if !start.once => return,
@@ -126,7 +134,14 @@ fn main() {
         let _ = start_up::register(&installed);
     }
     let left = reports::left(&folder);
-    reports::watch(&folder);
+    // A library that ended the client wrote nothing down.
+    let ended = (start.again || left.is_some()).then_some(left);
+    if !start.once {
+        again::prepare();
+    }
+    // The workflow's proof ends where it fails.
+    let ends = if start.once { || {} } else { again::come_back };
+    let _watch = reports::watch(&folder, ends);
     let application = gpui_platform::application().with_assets(Assets);
     let (links, mut arriving) = mpsc::unbounded();
     let from_system = links.clone();
@@ -221,7 +236,7 @@ fn main() {
             let kept = store.clone();
             let choices = store.clone();
             on_close(window, cx, move |window, cx| {
-                let stays = keeps_running(&choices) && !once;
+                let stays = keeps_running(&choices, cx) && !once;
                 if stays {
                     put_away(window, cx);
                     return false;
@@ -229,12 +244,9 @@ fn main() {
                 // A page with changes saves them first, and the window goes after that.
                 ows_web::may_close(window, cx, |window, _| window.remove_window())
             });
-            let home = cx.new(|cx| Home::new(services, store, window, cx));
+            let home = cx.new(|cx| Front::new(services, store, ended, window, cx));
             // Links wait in the channel until there is a window to ask in.
             let view = home.downgrade();
-            if let Some(report) = left {
-                home.update(cx, |home, cx| home.ask_about(report, window, cx));
-            }
             window
                 .spawn(cx, async move |cx| {
                     while asks.next().await.is_some() {
@@ -247,6 +259,7 @@ fn main() {
             if background && !cfg!(target_os = "macos") {
                 window.minimize_window();
             }
+            tray::begin(background, cx);
             window
                 .spawn(cx, async move |cx| {
                     while let Some(link) = arriving.next().await {
@@ -347,9 +360,23 @@ fn put_away(window: &Window, cx: &App) {
         return take_from_screen(window);
     }
     if cfg!(target_os = "macos") {
-        cx.hide();
-    } else {
-        window.minimize_window();
+        return cx.hide();
+    }
+    #[cfg(windows)]
+    if tray::is_there(cx)
+        && let Some(handle) = handle(window)
+    {
+        return ows_computer::tray::show_window(handle, false);
+    }
+    window.minimize_window();
+}
+/// What Windows calls the window.
+#[cfg(windows)]
+fn handle(window: &Window) -> Option<isize> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match HasWindowHandle::window_handle(window).ok()?.as_raw() {
+        RawWindowHandle::Win32(handle) => Some(handle.hwnd.get()),
+        _ => None,
     }
 }
 /// `show` brings it back.
@@ -370,7 +397,13 @@ fn take_from_screen(window: &Window) {
 fn show(cx: &mut App) {
     cx.activate(true);
     if let Some(window) = own_window(cx) {
-        let _ = window.update(cx, |_, window, _| window.activate_window());
+        let _ = window.update(cx, |_, window, _| {
+            #[cfg(windows)]
+            if let Some(handle) = handle(window) {
+                ows_computer::tray::show_window(handle, true);
+            }
+            window.activate_window();
+        });
     }
 }
 
@@ -570,7 +603,11 @@ mod tests {
         ows_ui::texts::check(
             include_str!("../texts/en.json"),
             include_str!("../texts/zh-CN.json"),
-            &[include_str!("first_run.rs"), include_str!("home.rs")],
+            &[
+                include_str!("first_run.rs"),
+                include_str!("home.rs"),
+                include_str!("tray.rs"),
+            ],
             &[
                 "address.",
                 "browser.",
@@ -580,6 +617,7 @@ mod tests {
                 "link.",
                 "plain.",
                 "searching",
+                "tray.",
                 "window.",
                 "working",
             ],

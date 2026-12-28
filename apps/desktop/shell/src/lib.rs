@@ -8,6 +8,7 @@ mod account;
 pub mod announce;
 mod computer;
 mod feedback;
+pub mod fell;
 mod first;
 mod help;
 mod notices;
@@ -58,6 +59,7 @@ mod tests {
                 include_str!("announce.rs"),
                 include_str!("computer.rs"),
                 include_str!("feedback.rs"),
+                include_str!("fell.rs"),
                 include_str!("feedback/shot.rs"),
                 include_str!("first.rs"),
                 include_str!("help.rs"),

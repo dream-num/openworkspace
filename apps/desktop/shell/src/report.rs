@@ -1,7 +1,7 @@
 //! After the client ended unexpectedly, the next start shows what it wrote down and asks what becomes of it (decision
 //! 0139, item 10). The person reads all of it first, and nothing leaves the computer unless they say so.
 
-use gpui::{ClipboardItem, Context, Entity, Render, Window, div, prelude::*, px};
+use gpui::{App, ClipboardItem, Context, Entity, Render, Window, div, prelude::*, px};
 use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::identity::{DesktopReport, DesktopReportInput};
 use ows_computer::reports::Report;
@@ -23,7 +23,7 @@ struct Ask {
 }
 
 /// Shows the report of the last run.
-pub fn ask(report: Report, window: &mut Window, cx: &mut gpui::App) {
+pub fn ask(report: Report, window: &mut Window, cx: &mut App) {
     let view: Entity<Ask> = cx.new(|_| Ask {
         report,
         sending: false,
@@ -83,28 +83,29 @@ fn issue(report: &str) -> String {
     address.into()
 }
 
+/// All of a report, as it was written.
+pub(crate) fn written(report: &Report, height: f32, cx: &App) -> impl IntoElement + use<> {
+    let lines: Vec<_> = report.text.lines().map(str::to_owned).collect();
+    div()
+        .id("report")
+        .h(px(height))
+        .p(px(12.))
+        .rounded(px(8.))
+        .bg(cx.paint().surface_container)
+        .font_family(MONO)
+        .text_size(px(11.))
+        .line_height(px(16.))
+        .overflow_y_scrollbar()
+        .children(lines.into_iter().map(|line| div().child(line)))
+}
+
 impl Render for Ask {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
         let connected = Workspace::try_of(cx).is_some();
-        let text = self.report.text.clone();
-        let lines = text.lines().map(|line| div().child(line.to_owned()));
         column()
             .gap(px(14.))
             .child(cx.text("shell.report.lead"))
-            .child(
-                div()
-                    .id("report")
-                    .h(px(240.))
-                    .p(px(12.))
-                    .rounded(px(8.))
-                    .bg(paint.surface_container)
-                    .font_family(MONO)
-                    .text_size(px(11.))
-                    .line_height(px(16.))
-                    .overflow_y_scrollbar()
-                    .children(lines),
-            )
+            .child(written(&self.report, 240., cx))
             .child(quiet(cx.text("shell.report.public"), cx))
             .child(
                 row()

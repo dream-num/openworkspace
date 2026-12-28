@@ -39,6 +39,17 @@ pub struct First {
     key: String,
 }
 
+/// Waits until the client before this one has ended, which it is about to do.
+pub fn wait(folder: &Path) {
+    let Ok(lock) = File::options().write(true).open(folder.join(LOCK)) else {
+        return;
+    };
+    let until = Instant::now() + PATIENCE;
+    while matches!(lock.try_lock(), Err(TryLockError::WouldBlock)) && Instant::now() < until {
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
 /// Starts as the one client of `folder`, or hands `words` to the one that runs. An error is a computer that lets
 /// neither happen: the client then runs as if it were alone.
 pub fn start(folder: &Path, words: &str) -> io::Result<Start> {

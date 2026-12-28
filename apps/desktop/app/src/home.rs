@@ -8,8 +8,12 @@ use crate::{
 use gpui::{AnyView, Context, Entity, Render, Subscription, Window, div, prelude::*};
 use gpui_component::WindowExt;
 use ows_client::{Address, Api, Link, Store};
-use ows_computer::reports::Report;
-use ows_shell::{Begin, Ended, Setup, Shell, arrived, report};
+use ows_computer::{again, reports::Report};
+use ows_shell::{
+    Begin, Ended, Setup, Shell, arrived,
+    fell::{Fell, Onward},
+    report,
+};
 use ows_sync::link::DocumentLink;
 use ows_ui::{
     Paints, Route, Words, Workspace,
@@ -21,6 +25,89 @@ use std::time::Duration;
 
 /// How long the start waits for the workspace before it asks about the last run without one.
 const PATIENCE: Duration = Duration::from_secs(5);
+
+/// What stands in the window: the client, or what it says first where the last run ended unexpectedly.
+pub struct Front {
+    services: Services,
+    store: Store,
+    shown: Shown,
+    /// What came from outside before the client stood here.
+    waiting: Vec<Arriving>,
+}
+
+enum Shown {
+    Fell(Entity<Fell>),
+    Home(Entity<Home>),
+}
+
+impl Front {
+    pub fn new(
+        services: Services,
+        store: Store,
+        ended: Option<Option<Report>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let shown = match ended {
+            Some(report) => {
+                let fell = cx.new(|_| Fell::new(report));
+                cx.subscribe_in(&fell, window, |this, _, onward: &Onward, window, cx| {
+                    this.go_on(onward.0.clone(), window, cx);
+                })
+                .detach();
+                Shown::Fell(fell)
+            }
+            None => {
+                again::goes_on();
+                let (services, store) = (services.clone(), store.clone());
+                Shown::Home(cx.new(|cx| Home::new(services, store, window, cx)))
+            }
+        };
+        Self {
+            services,
+            store,
+            shown,
+            waiting: vec![],
+        }
+    }
+
+    fn go_on(&mut self, report: Option<Report>, window: &mut Window, cx: &mut Context<Self>) {
+        again::goes_on();
+        let (services, store) = (self.services.clone(), self.store.clone());
+        let home = cx.new(|cx| Home::new(services, store, window, cx));
+        let waiting = std::mem::take(&mut self.waiting);
+        home.update(cx, |home, cx| {
+            if let Some(report) = report {
+                home.ask_about(report, window, cx);
+            }
+            for what in waiting {
+                home.arrive(what, window, cx);
+            }
+        });
+        self.shown = Shown::Home(home);
+        cx.notify();
+    }
+
+    pub fn arrive(&mut self, what: Arriving, window: &mut Window, cx: &mut Context<Self>) {
+        match &self.shown {
+            Shown::Home(home) => home.update(cx, |home, cx| home.arrive(what, window, cx)),
+            Shown::Fell(_) => {
+                self.waiting.push(what);
+                cx.activate(true);
+            }
+        }
+    }
+}
+
+impl Render for Front {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let shown: AnyView = match &self.shown {
+            Shown::Fell(fell) => fell.clone().into(),
+            Shown::Home(home) => home.clone().into(),
+        };
+        div().size_full().child(shown)
+    }
+}
 
 pub struct Home {
     services: Services,
@@ -222,7 +309,7 @@ impl Home {
         };
         if *Workspace::of(cx).api.address() == address {
             if document.kind == "file" {
-                return ows_sync_folder::open_file(&document.file, window, cx);
+                return ows_drive::computer::open_file(&document.file, window, cx);
             }
             return self.go(&format!("#/file/{}", document.file), window, cx);
         }

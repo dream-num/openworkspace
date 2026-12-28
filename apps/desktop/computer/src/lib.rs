@@ -2,6 +2,7 @@
 //! report when it ends unexpectedly and comes back, takes updates, brings the command line with it, shows the system's
 //! notifications, and has a sign among the system's own. The rules are in `apps/desktop/DESIGN.md`, "On the computer".
 
+pub mod again;
 pub mod command_line;
 pub mod installed;
 pub mod notify;
