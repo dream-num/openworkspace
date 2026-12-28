@@ -57,6 +57,7 @@ pub fn entry() -> Entry {
 - **Look at the page before drawing a function**: what no button, link or menu of the newest page leads to is not carried over.
 - **Over the list on the left** the one filled button is `side_main(id, cx)`, which stands out on every palette's color. A row's own menu is `on_row(id, group, …)`: it is seen under the pointer and with the keyboard's focus. A search in the head of the content is `pieces::finder`.
 - **A button of no variant is the outlined one**, `.primary()` the one action of a place, `.danger()` what destroys. Never `.outline()`: the components mix its colors too dark. A field that cannot be written in is `field.off(…, cx)`, not `.disabled(…)`.
+- **A list that scrolls inside something that scrolls** ends in `.overflow_y_scrollbar()`, not in `.overflow_y_scroll()`. On macOS the scroller around it, a page or the body of a dialog, takes the wheel first and leaves it only to another of its kind: the list would stand still. A ground, a border and round corners go on something around the list, or they scroll with it.
 - **A line that may be longer than its room** is `ows_ui::cut::cut(text)` in something `.truncate()` or `.min_w_0()`: the framework alone ends Chinese in the middle of a letter. A date is asked for with `pick::date_field` in a `pick::Day`.
 - **What is dragged** (`on_drag`) is laid out at its least width, where `cut` shows nothing: it has plain text.
 - **What an agent prepares** goes into what the person writes, or into a review they confirm. No card of its own sends it.

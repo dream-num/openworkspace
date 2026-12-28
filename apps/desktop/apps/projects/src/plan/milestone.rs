@@ -8,6 +8,7 @@ use gpui_component::{
     Disableable, WindowExt,
     date_picker::DatePickerState,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Milestone, Plan};
@@ -211,10 +212,9 @@ impl Mark {
         Some(
             field(format!("{of} \u{b7} {}", self.of.task_ids.len()), find, cx).child(
                 column()
-                    .id("tasks of the milestone")
                     .mt(px(4.))
                     .max_h(px(220.))
-                    .overflow_y_scroll()
+                    .overflow_y_scrollbar()
                     .gap(px(8.))
                     .children(lines)
                     .children(rest),

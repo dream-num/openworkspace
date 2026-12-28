@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, BoxShadow, Context, Div, Entity, IntoElement, MouseButton, MouseDownEvent,
     Pixels, Render, SharedString, Subscription, Window, div, prelude::*, px, relative,
 };
-use gpui_component::{WindowExt, button::ButtonVariants};
+use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_ui::{
     MEDIUM, Named, Paints, Route, When, Words,
@@ -381,10 +381,9 @@ fn list(day: Date, all: Vec<Item>, opens: Opens, window: &mut Window, cx: &mut A
         });
         let lines = lines.collect::<Vec<_>>();
         column()
-            .id("all of the day")
             .gap(px(6.))
             .max_h(px(480.))
-            .overflow_y_scroll()
+            .overflow_y_scrollbar()
             .children(lines)
             .into_any_element()
     };

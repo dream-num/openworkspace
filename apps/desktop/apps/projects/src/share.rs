@@ -5,7 +5,7 @@ use gpui::{
     AnyElement, App, AppContext, ClipboardItem, Context, Div, Entity, FontWeight, IntoElement,
     Render, SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::{
     Value,
     projects::{self as api, project_get::Project, project_share_list::Grant},
@@ -612,17 +612,19 @@ impl Render for Share {
             .child(quiet(cx.text("projects.workspace.shareLead"), cx))
             .children(manages.then(|| self.draw_give(cx)))
             .child(
-                column()
-                    .id("who has access")
-                    .max_h(px((inner - AROUND).clamp(240., 620.)))
-                    .overflow_y_scroll()
-                    .gap(px(16.))
-                    // Where more follows than fits, the line says that the list goes on below it.
+                // Where more follows than fits, the line says that the list goes on below it.
+                div()
                     .border_b_1()
                     .border_color(cx.paint().divider_soft)
-                    .child(team)
-                    .children(groups)
-                    .child(shared),
+                    .child(
+                        column()
+                            .max_h(px((inner - AROUND).clamp(240., 620.)))
+                            .overflow_y_scrollbar()
+                            .gap(px(16.))
+                            .child(team)
+                            .children(groups)
+                            .child(shared),
+                    ),
             )
     }
 }

@@ -12,6 +12,7 @@ use gpui_component::{
     Disableable, WindowExt,
     button::{Button, ButtonVariants},
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_ui::{
     Named, Paints,
@@ -330,13 +331,7 @@ impl Render for Fields {
         column()
             .gap(px(10.))
             .text_size(px(13.))
-            .child(
-                column()
-                    .id("fields-list")
-                    .max_h(most)
-                    .overflow_y_scroll()
-                    .children(lines),
-            )
+            .child(column().max_h(most).overflow_y_scrollbar().children(lines))
             .children(failed)
             .named("fields-list")
     }

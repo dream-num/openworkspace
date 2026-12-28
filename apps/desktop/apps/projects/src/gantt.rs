@@ -7,14 +7,13 @@ mod head;
 
 use gpui::{
     Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Pixels, Point, Render,
-    ScrollEvent, ScrollHandle, SharedString, Subscription, Task, Window, div, point, prelude::*,
-    px,
+    ScrollHandle, SharedString, Subscription, Task, Window, div, point, prelude::*, px,
 };
 use jiff::{ToSpan, civil::Date};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{column, measured},
+    parts::{column, measured, wheeled},
 };
 
 use crate::{
@@ -365,15 +364,6 @@ impl Render for Gantt {
             },
             cx,
         );
-        let scroll = self.scroll.clone();
-        // The names go along with the lines beside them.
-        let along = cx.listener(move |_, event: &ScrollEvent, window, cx| {
-            let by = event.delta.pixel_delta(window.line_height()).y;
-            let at = scroll.offset();
-            let most = scroll.max_offset().y;
-            scroll.set_offset(point(at.x, (at.y + by).max(-most).min(px(0.))));
-            cx.notify();
-        });
         // It is a stop of the keyboard of its own, and the arrows move it, as they do on the page.
         let step = cx.listener(|this, event: &KeyDownEvent, _, cx| {
             let room = this.scroll.bounds().size;
@@ -470,7 +460,6 @@ impl Render for Gantt {
                     .border_r_1()
                     .border_color(paint.outline_variant)
                     .overflow_hidden()
-                    .on_scroll(along)
                     .children(lines),
             )
             .child(self.draw_corner(cx).w(px(names)))
@@ -502,7 +491,8 @@ impl Render for Gantt {
             .gap(px(12.))
             .child(self.draw_tools(&goal, &axis, cx))
             .children(failed)
-            .child(chart)
+            // The names go along with the lines beside them.
+            .child(wheeled("timeline-wheel", &self.scroll, chart))
             .children(nothing)
             .child(self.draw_key(&goal, cx))
             .children(self.draw_hint(cx))

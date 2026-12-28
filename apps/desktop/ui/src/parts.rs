@@ -20,6 +20,7 @@ use gpui::{
     IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size, Stateful,
     StatefulInteractiveElement, Styled, Window, div, img, prelude::*, px,
 };
+use gpui_base::{ScrollBounce, ScrollbarHandle};
 use gpui_component::{
     ActiveTheme, Disableable, Icon, Selectable, Sizable, WindowExt,
     button::{Button, ButtonCustomVariant, ButtonVariants},
@@ -98,6 +99,18 @@ impl<E: ParentElement> Named for E {
             .size_full(),
         )
     }
+}
+
+/// A place that scrolls by a handle of its own, where the page around it scrolls as well. It has the wheel until it is at
+/// its end, as on the page. Without this, the page's scroller takes the wheel for itself on macOS and the place stands
+/// still.
+pub fn wheeled(
+    id: impl Into<ElementId>,
+    handle: &(impl ScrollbarHandle + Clone),
+    place: impl IntoElement,
+) -> impl IntoElement {
+    // What lies over the place, as a line of names, would not stretch with it.
+    ScrollBounce::new(id, handle, place).enabled(false)
 }
 
 /// Tells a view how much room a place has, each time that is drawn. It lies over the whole place, which is `.relative()`.

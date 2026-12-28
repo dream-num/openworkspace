@@ -18,6 +18,7 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::projects::{self as api, project_get::Project, project_list::Suggestion};
 use ows_ui::{
@@ -415,19 +416,18 @@ impl Graph {
                 .child(format!("{} / {pages}", page + 1))
                 .child(turn("graph-after", "projects.graph.next", after, cx))
         });
+        let list = column().p(px(8.)).children(lines);
         column()
             .relative()
             .size_full()
             .bg(paint.surface)
-            .child(
-                column()
-                    .id("connections")
-                    .p(px(8.))
-                    .when(!is_narrow, |list| {
-                        list.flex_1().min_h_0().overflow_y_scroll()
-                    })
-                    .children(lines),
-            )
+            .child(match is_narrow {
+                true => list.into_any_element(),
+                false => {
+                    let list = list.flex_1().min_h_0().overflow_y_scrollbar();
+                    list.into_any_element()
+                }
+            })
             .children(turn)
             .named("connections")
             .into_any_element()
@@ -525,11 +525,10 @@ impl Render for Graph {
             let evidence = self.chosen(&shown).filter(|_| !is_narrow).cloned();
             let evidence = evidence.map(|group| {
                 div()
-                    .id("evidence-side")
                     .flex_none()
                     .w(px((self.room * 0.29).max(300.)))
                     .h_full()
-                    .overflow_y_scroll()
+                    .overflow_y_scrollbar()
                     .p(px(18.))
                     .border_l_1()
                     .border_color(paint.outline_variant)

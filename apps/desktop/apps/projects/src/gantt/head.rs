@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Context, CursorStyle, Div, Entity, Hsla, IntoElement, MouseButton,
     MouseDownEvent, PathBuilder, SharedString, Window, canvas, div, point, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use jiff::civil::{Date, Weekday};
 use ows_api::projects::project_get::{Milestone, Project};
 use ows_ui::{
@@ -549,9 +549,8 @@ fn list_day(goal: &Entity<Goal>, day: Date, all: Vec<Item>, window: &mut Window,
                 });
                 let lines = lines.collect::<Vec<_>>();
                 column()
-                    .id("all of the day")
                     .max_h(px(400.))
-                    .overflow_y_scroll()
+                    .overflow_y_scrollbar()
                     .children(lines)
                     .into_any_element()
             },

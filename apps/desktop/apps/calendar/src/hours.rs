@@ -16,7 +16,7 @@ use gpui_component::scroll::ScrollableElement;
 use jiff::{Timestamp, civil::Date};
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
-    parts::{column, row, symbol},
+    parts::{column, row, symbol, wheeled},
     when::offset,
 };
 use std::cell::Cell;
@@ -74,7 +74,9 @@ impl Calendar {
                     .min_h_0()
                     .border_t_1()
                     .border_color(paint.outline_variant)
-                    .child(
+                    .child(wheeled(
+                        "hours-wheel",
+                        &handle,
                         div()
                             .id("hours")
                             .size_full()
@@ -87,7 +89,7 @@ impl Calendar {
                                     .child(self.draw_gutter(cx))
                                     .child(self.draw_days(ghost.as_ref(), cx)),
                             ),
-                    )
+                    ))
                     .vertical_scrollbar(&handle),
             )
             .into_any_element()
@@ -342,7 +344,9 @@ impl Calendar {
                     .relative()
                     .flex_1()
                     .min_w_0()
-                    .child(
+                    .child(wheeled(
+                        "long-wheel",
+                        &self.long,
                         div()
                             .id("long")
                             .max_h(px(MOST as f32 * BAR))
@@ -366,7 +370,7 @@ impl Calendar {
                                     .children(parts)
                                     .named("long"),
                             ),
-                    )
+                    ))
                     .children(more),
             )
     }

@@ -11,6 +11,7 @@ use gpui_component::{
     Disableable, WindowExt,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState, TextareaState},
+    scroll::ScrollableElement,
 };
 use jiff::civil::Time;
 use ows_api::{
@@ -494,9 +495,8 @@ impl Form {
                 .named(format!("learn from {}", goal.title))
         });
         let list = column()
-            .id("past")
             .max_h(px(144.))
-            .overflow_y_scroll()
+            .overflow_y_scrollbar()
             .children(lines.collect::<Vec<_>>());
         let learns = self.learns.as_ref();
         let learns = learns.and_then(|id| self.past.iter().find(|goal| goal.id == *id));
@@ -660,9 +660,8 @@ impl Render for Form {
         ];
         let room = window.viewport_size().height - px(300.);
         let form = column()
-            .id("project-form")
             .max_h(room.max(px(280.)))
-            .overflow_y_scroll()
+            .overflow_y_scrollbar()
             .pr(px(6.))
             .gap(px(16.))
             .child(title)

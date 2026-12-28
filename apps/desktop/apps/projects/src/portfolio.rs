@@ -964,7 +964,7 @@ impl Render for Choose {
         let list = column()
             .id("choices")
             .max_h(px(240.))
-            .overflow_y_scroll()
+            .overflow_y_scrollbar()
             .gap(px(8.))
             .children(lines)
             .children(none);
