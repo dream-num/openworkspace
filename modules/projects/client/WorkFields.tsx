@@ -149,7 +149,7 @@ function FieldType({
       >
         {createElement(Icon, { size: 18 })}
         {w.label(kind)}
-        {!existing && <ChevronDown size={17} />}
+        {!existing && <ChevronDown size={18} />}
       </button>
       {expanded && (
         <div
@@ -178,7 +178,7 @@ function FieldType({
           }}
         >
           <label>
-            <Search size={17} />
+            <Search size={18} />
             <input
               type="search"
               ref={focusOnMount}
@@ -209,7 +209,7 @@ function FieldType({
                       >
                         {createElement(Symbol, { size: 17 })}
                         <span>{w.label(id)}</span>
-                        {kind === id && <Check size={15} />}
+                        {kind === id && <Check size={16} />}
                       </button>
                     );
                   })}

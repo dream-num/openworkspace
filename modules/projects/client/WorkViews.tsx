@@ -195,7 +195,7 @@ function Filters({ w, count, sorting, close }: { w: Work; count: Count; sorting?
           </>
         )}
         <button type="button" aria-label={t("workspace.close")} onClick={close}>
-          <X size={17} />
+          <X size={18} />
         </button>
       </div>
       <div className="pw-stack pw-criteria-body">
@@ -483,7 +483,7 @@ export function WorkTools({
             aria-expanded={searching}
             onClick={() => (searching ? closeSearch() : showSearch(true))}
           >
-            <Search size={17} />
+            <Search size={18} />
           </button>
           <Popover
             className="pw-filter-surface"

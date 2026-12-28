@@ -216,7 +216,7 @@ export function WorkViewTabs({ w }: { w: Work }) {
       <>
         <Icon size={16} />
         <bdi>{name}</bdi>
-        {entry && !shared && <Lock size={13} />}
+        {entry && !shared && <Lock size={14} />}
         {pending && <span className="pw-dot" data-tone="blue" />}
       </>
     );
@@ -246,7 +246,7 @@ export function WorkViewTabs({ w }: { w: Work }) {
         trigger={
           <>
             {content}
-            <ChevronDown size={15} />
+            <ChevronDown size={16} />
           </>
         }
       >

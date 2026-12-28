@@ -1121,3 +1121,36 @@ test("filtered creation inherits a cycle, locates a hidden task and clears only 
   expect(row.values).toContainEqual({ fieldId: "sprint", values: [addDays(today, -2)] });
   expect(project.plan.work.views[0].filters).toHaveLength(1);
 });
+
+test("moving a cycle leaves unfinished tasks in hidden board columns alone", async ({ projects, request, page }) => {
+  const { path, projectId, ids, today } = await launchView(projects, request);
+  const project = await tool(request, "projects_project_get", { projectId });
+  const work = project.plan.work;
+  work.views.find((view: { id: string }) => view.id === "lanes").hidden = ["review"];
+  await tool(request, "projects_project_update", { projectId, expectedVersion: project.version, work });
+  await page.goto(path + "lanes");
+  await expect(page.locator(".pw-card")).toHaveCount(4);
+  await page.locator(".pw-tools").getByRole("button", { name: "View options" }).click();
+  const options = page.locator(".pw-options");
+  await options.getByRole("combobox", { name: "Cycle", exact: true }).selectOption("sprint");
+  const move = options.getByRole("button", { name: /Move unfinished tasks/ });
+  await expect(move).toContainText("4");
+  await move.click();
+  await expect
+    .poll(
+      async () =>
+        (
+          await tool(request, "projects_work_query", {
+            projectIds: [projectId],
+            filters: [{ field: "sprint", value: "@current" }],
+            fields: ["sprint"],
+          })
+        ).items,
+    )
+    .toEqual([
+      expect.objectContaining({
+        taskId: ids[2],
+        fieldValues: expect.arrayContaining([{ fieldId: "sprint", values: [addDays(today, -2)] }]),
+      }),
+    ]);
+});

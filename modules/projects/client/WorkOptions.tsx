@@ -110,10 +110,10 @@ export function ViewOptions({
     >
       <div className="pw-popup pw-options psect-dialog">
         <div className="pw-criteria-head">
-          <SlidersHorizontal size={17} />
+          <SlidersHorizontal size={18} />
           <strong>{label("viewOptions")}</strong>
           <button type="button" onClick={() => show(false)} aria-label={t("workspace.close")}>
-            <X size={17} />
+            <X size={18} />
           </button>
         </div>
         {view.layout === "list" && (

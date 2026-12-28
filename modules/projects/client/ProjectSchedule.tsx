@@ -55,7 +55,7 @@ import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from ".
 import { useWork } from "./use-work";
 import type { Work } from "./use-work";
 import { useWorkRows } from "./use-work-rows";
-import { Complete, QuickTask, Rename, SelectItem, WorkBoard } from "./WorkBoard";
+import { Complete, groups, QuickTask, Rename, SelectItem, WorkBoard } from "./WorkBoard";
 import { Cell, TaskContext, TaskProperties } from "./WorkCells";
 import { ColumnHeaders, FreezeHandle, useColumnLayout } from "./WorkColumns";
 import { columnsOf, FieldsDialog } from "./WorkFields";
@@ -1076,7 +1076,7 @@ function ScheduleList({
                                 fold(next);
                               }}
                             >
-                              <ChevronDown size={15} />
+                              <ChevronDown size={16} />
                             </button>
                           )}
                         </span>
@@ -1084,9 +1084,9 @@ function ScheduleList({
                       {item.kind === "task" ? (
                         <Complete w={w} item={item} />
                       ) : hasRoom(item) ? (
-                        <Video size={17} />
+                        <Video size={18} />
                       ) : (
-                        <CalendarDays size={17} />
+                        <CalendarDays size={18} />
                       )}
                       {editing ? (
                         <Rename
@@ -1330,7 +1330,14 @@ export function ProjectSchedule({
   const sliced = (view === "list" || view === "board") && w.view.sliceBy;
   const inSlice = (item: ProjectItem) =>
     !sliced || w.slice === undefined || (w.model.values(item, sliced)[0] ?? "") === w.slice;
-  const items = sliced && w.slice !== undefined ? matched.filter(inSlice) : matched;
+  // Use the same ungrouped fallback as the board for counts, bulk actions and creation feedback.
+  const visibleGroups = (items: ProjectItem[]) => {
+    if (!w.group || !w.view.hidden.length || (view !== "list" && view !== "board")) return items;
+    const visible = new Set(groups(w, items).flatMap((column) => column.items));
+    return items.filter((item) => visible.has(item));
+  };
+  const visible = visibleGroups(matched);
+  const items = sliced && w.slice !== undefined ? visible.filter(inSlice) : visible;
   const heading = displayDate(calendarDays(displayTimeZone()).start(timeline.center || month.today), locale, {
     year: "numeric",
     month: "long",
@@ -1421,10 +1428,12 @@ export function ProjectSchedule({
       <WorkTools
         w={w}
         items={items}
-        count={(draft) => candidates.filter((item) => inSlice(item) && w.model.matches(item, draft)).length}
+        count={(draft) =>
+          visibleGroups(candidates.filter((item) => inSlice(item) && w.model.matches(item, draft))).length
+        }
         openTask={setAdjusting}
       />
-      {sliced && <Slices w={w} items={matched} />}
+      {sliced && <Slices w={w} items={visible} />}
       {w.view.aggregate && view === "list" && !w.group && <Summary w={w} items={items} />}
       {planning && (
         <>

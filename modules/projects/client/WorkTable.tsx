@@ -150,14 +150,14 @@ function ColumnCommands({
   const rest = w.view.sorts.filter((s) => s.field !== field);
   return (
     <>
-      <Action icon={<Table size={17} />} disabled={!select} run={() => select?.(field)}>
+      <Action icon={<Table size={18} />} disabled={!select} run={() => select?.(field)}>
         {label("selectColumn")}
       </Action>
       <Menu.Separator className="ow-ui-menu-sep" />
       {[false, true].map((desc) => (
         <Action
           key={String(desc)}
-          icon={desc ? <ArrowDown size={17} /> : <ArrowUp size={17} />}
+          icon={desc ? <ArrowDown size={18} /> : <ArrowUp size={18} />}
           checked={sort?.desc === desc}
           run={() => update({ sorts: sort?.desc === desc ? rest : [{ field, desc }, ...rest] })}
         >
@@ -165,21 +165,21 @@ function ColumnCommands({
         </Action>
       ))}
       {w.model.filterable.some(([id]) => id === field) && (
-        <Action icon={<ListFilter size={17} />} run={() => w.showFilters(field)}>
+        <Action icon={<ListFilter size={18} />} run={() => w.showFilters(field)}>
           {label("filterTool")}
         </Action>
       )}
       {grouped && (
         <>
           <Action
-            icon={<ListTree size={17} />}
+            icon={<ListTree size={18} />}
             checked={w.group === field}
             run={() => update({ group: w.group === field ? "" : field, hidden: [] })}
           >
             {label("group")}
           </Action>
           <Action
-            icon={<Columns3 size={17} />}
+            icon={<Columns3 size={18} />}
             checked={w.view.sliceBy === field}
             run={() => update({ sliceBy: w.view.sliceBy === field ? undefined : field })}
           >
@@ -189,13 +189,13 @@ function ColumnCommands({
       )}
       <Menu.Separator className="ow-ui-menu-sep" />
       {w.canEdit && w.model.fields.has(field) && (
-        <Action icon={<Pencil size={17} />} run={edit}>
+        <Action icon={<Pencil size={18} />} run={edit}>
           {label("edit")}
         </Action>
       )}
       {index + 1 !== frozen && (
         <Action
-          icon={<SquareSplitHorizontal size={17} />}
+          icon={<SquareSplitHorizontal size={18} />}
           run={() => update({ columns: freezeThrough(columns, index + 1) })}
         >
           {label("pin")}
@@ -203,12 +203,12 @@ function ColumnCommands({
       )}
       {index >= limit && <div className="pw-menu-note">{label("freezeLimited")}</div>}
       {frozen > 0 && (
-        <Action icon={<SquareSplitHorizontal size={17} />} run={() => update({ columns: freezeThrough(columns, 0) })}>
+        <Action icon={<SquareSplitHorizontal size={18} />} run={() => update({ columns: freezeThrough(columns, 0) })}>
           {label("unpinColumn")}
         </Action>
       )}
       <Action
-        icon={<EyeOff size={17} />}
+        icon={<EyeOff size={18} />}
         disabled={columns.length < 2}
         run={() => update({ columns: columns.filter((c) => c.field !== field) })}
       >
@@ -269,33 +269,33 @@ export function TableMenu({
     const active = w.view.filters.find((f) => f.field === field && f.op === "is" && f.value === values[0]);
     return (
       <>
-        <Action icon={<ExternalLink size={17} />} run={() => open(item)} shortcut="↵">
+        <Action icon={<ExternalLink size={18} />} run={() => open(item)} shortcut="↵">
           {t("projects.summary.openTask")}
         </Action>
         {w.canEdit && item.editable && item.status === "open" && (
-          <Action icon={<Pencil size={17} />} run={() => rename(item.id)} shortcut="F2">
+          <Action icon={<Pencil size={18} />} run={() => rename(item.id)} shortcut="F2">
             {label("edit")}
           </Action>
         )}
         {w.canEdit && w.goal.scheduleId && (
-          <Action icon={<Plus size={17} />} run={() => add(item.id)}>
+          <Action icon={<Plus size={18} />} run={() => add(item.id)}>
             {label("addChild")}
           </Action>
         )}
         <Menu.Separator className="ow-ui-menu-sep" />
         {col !== undefined && (
-          <Action icon={<Copy size={17} />} run={() => copy(range.copyText(row, col))}>
+          <Action icon={<Copy size={18} />} run={() => copy(range.copyText(row, col))}>
             {label("copy")}
           </Action>
         )}
-        <Action icon={<Link size={17} />} run={() => copy(taskUrl(w.goal.id, item.id))}>
+        <Action icon={<Link size={18} />} run={() => copy(taskUrl(w.goal.id, item.id))}>
           {label("link")}
         </Action>
         {filterable && field && (
           <>
             <Menu.Separator className="ow-ui-menu-sep" />
             <Action
-              icon={<ListFilter size={17} />}
+              icon={<ListFilter size={18} />}
               checked={!!active}
               run={() =>
                 w.update({

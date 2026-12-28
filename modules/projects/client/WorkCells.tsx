@@ -536,7 +536,7 @@ export function TaskProperties({
                     setEditing(true);
                   }}
                 >
-                  <Pencil size={15} />
+                  <Pencil size={16} />
                   {label("edit")}
                 </button>
               )}

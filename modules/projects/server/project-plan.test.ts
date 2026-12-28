@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { workRelations } from "@open-workspace/core/projects";
 import type { ProjectPlan } from "@open-workspace/core/projects";
-import { matchesProjectVersion, preparePlan, projectPlanFor } from "./project-plan.ts";
+import { matchesProjectVersion, preparePlan, projectPlanFor, projectPlanWhere } from "./project-plan.ts";
 import type { StoredGoalBinding } from "./project-repository.ts";
 
 function task(id: string): StoredGoalBinding {
@@ -233,7 +233,21 @@ test("only readable project relationships contribute to lookups and rollups, and
     dependencies: [],
     work: {
       stages: [],
-      views: [],
+      views: [
+        {
+          id: "tree",
+          name: "Parents",
+          layout: "board",
+          group: "parentTask",
+          query: "",
+          scope: "",
+          any: false,
+          filters: [],
+          sorts: [],
+          columns: [],
+          hidden: ["b", "private"],
+        },
+      ],
       fields: [
         { id: "points", name: "Points", kind: "number", options: [] },
         { id: "links", name: "Links", kind: "relation", options: [] },
@@ -260,11 +274,19 @@ test("only readable project relationships contribute to lookups and rollups, and
   const stored = preparePlan(plan, all);
   const view = projectPlanFor(stored, visible);
   assert.equal(JSON.stringify(view).includes("private"), false);
+  assert.deepEqual(view.work!.views[0].hidden, ["b"]);
+  view.work!.views[0].hidden = [];
   const projected = workRelations(view.work!);
   assert.deepEqual(projected.values("a", "estimate"), []);
   assert.deepEqual(projected.values("a", "sum"), ["5"]);
   view.work!.rows[0].priority = "high";
   const merged = preparePlan(view, visible, stored);
+  assert.deepEqual(merged.work!.views[0].hidden, ["private"]);
+  const many = Array.from({ length: 100 }, (_, index) => "parent-" + index);
+  view.work!.views[0].hidden = many;
+  assert.throws(() => preparePlan(view, [...visible, ...many.map(task)], stored));
+  view.work!.views[0].hidden = [];
+  assert.deepEqual(projectPlanWhere(merged, (id) => id !== "private").work!.views[0].hidden, []);
   const complete = workRelations(merged.work!);
   assert.deepEqual(complete.values("a", "sum"), ["35"]);
   assert.deepEqual(complete.values("a", "estimate"), ["30"]);
@@ -311,4 +333,63 @@ test("a project hierarchy has no cycles and calculations cannot be stored or cha
   work.rows[1].values = [];
   work.fields[1].sourceField = "total";
   assert.throws(() => preparePlan(plan, visible));
+});
+
+test("new task columns leave earlier custom fields, saved views and rules editable", () => {
+  const ids = ["parentTask", "children", "completedAt", "custom:parentTask"];
+  const stored: ProjectPlan = {
+    milestones: [],
+    dependencies: [],
+    work: {
+      stages: [],
+      fields: ids.map((id) => ({ id, name: id, kind: "text", options: [] })),
+      rows: ["a", "other"].map((taskId) => ({
+        taskId,
+        values: ids.map((fieldId) => ({ fieldId, values: [fieldId] })),
+      })),
+      views: [
+        {
+          id: "team",
+          name: "Team",
+          layout: "list",
+          group: "",
+          query: "",
+          scope: "",
+          any: false,
+          hidden: [],
+          columns: ids.map((field) => ({ field })),
+          filters: [{ field: "children", op: "is", value: "children" }],
+          sorts: [{ field: "completedAt", desc: false }],
+        },
+      ],
+      gates: [{ stage: "qa", required: ["parentTask"] }],
+    },
+  };
+  const visible = [task("a")];
+  const view = projectPlanFor(stored, visible);
+  const keys = ["custom:parentTask:2", "custom:children", "custom:completedAt", "custom:parentTask"];
+  assert.deepEqual(
+    view.work!.fields.map((f) => f.id),
+    keys,
+  );
+  assert.deepEqual(
+    view.work!.views[0].columns.map((c) => c.field),
+    keys,
+  );
+  assert.equal(view.work!.views[0].filters[0].field, keys[1]);
+  assert.equal(view.work!.views[0].sorts[0].field, keys[2]);
+  assert.deepEqual(view.work!.gates?.[0].required, [keys[0]]);
+  view.work!.rows[0].priority = "high";
+  const saved = preparePlan(view, visible, stored);
+  for (const row of saved.work!.rows) {
+    assert.deepEqual(
+      row.values.map((c) => c.fieldId),
+      keys,
+    );
+    assert.deepEqual(
+      row.values.flatMap((c) => c.values),
+      ids,
+    );
+  }
+  assert.deepEqual(projectPlanFor(saved, visible).work, view.work);
 });

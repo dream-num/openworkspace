@@ -257,7 +257,7 @@ export function ColumnHeaders({
           aria-label={w.label("columnMenu") + " · " + w.model.names.get(field)}
           onClick={(e) => menu.launch(e, { field })}
         >
-          <ChevronDown size={15} />
+          <ChevronDown size={16} />
         </button>
         <span
           className="pw-resize"

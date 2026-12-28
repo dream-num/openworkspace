@@ -8,7 +8,7 @@ import {
   isWorkNumber,
   workColumns,
 } from "@open-workspace/core/projects";
-import type { ProjectWork, WorkField, WorkRow } from "@open-workspace/core/projects";
+import type { ProjectWork, WorkField, WorkRow, WorkView } from "@open-workspace/core/projects";
 import { isPlainDate } from "@open-workspace/intl/time";
 
 function check(ok: unknown): asserts ok {
@@ -45,7 +45,58 @@ function validate(field: WorkField, values: string[]) {
     check(values.every((id) => field.options.some((option) => option.id === id)));
 }
 
-export function visibleWork(work: ProjectWork, keep: (id: string) => boolean, file: (id: string) => boolean) {
+// Before the hierarchy columns existed, callers could use these IDs for custom fields.
+// Derive aliases from the full field list so every reader sees the same IDs.
+function fieldAliases(fields: WorkField[]) {
+  const used = new Set(fields.map((f) => f.id));
+  const aliases = new Map<string, string>();
+  for (const reserved of ["parentTask", "children", "completedAt"]) {
+    if (!used.has(reserved)) continue;
+    let id = "custom:" + reserved;
+    for (let n = 2; used.has(id); n++) id = "custom:" + reserved + ":" + n;
+    aliases.set(reserved, id);
+  }
+  return aliases;
+}
+
+export function resolveViewFields(views: WorkView[], fields: WorkField[]) {
+  const aliases = fieldAliases(fields);
+  if (!aliases.size) return views;
+  const key = (id: string) => aliases.get(id) ?? id;
+  const rename = <T extends { field: string }>(item: T) => ({ ...item, field: key(item.field) });
+  return views.map((view) => ({
+    ...view,
+    group: key(view.group),
+    columns: view.columns.map(rename),
+    sorts: view.sorts.map(rename),
+    filters: view.filters.map(rename),
+  }));
+}
+
+export function resolveWorkFields(work: ProjectWork) {
+  const aliases = fieldAliases(work.fields);
+  if (!aliases.size) return work;
+  const key = (id: string) => aliases.get(id) ?? id;
+  return {
+    ...work,
+    fields: work.fields.map((field) => ({ ...field, id: key(field.id) })),
+    rows: work.rows.map((row) => ({
+      ...row,
+      values: row.values.map((cell) => ({ ...cell, fieldId: key(cell.fieldId) })),
+    })),
+    views: resolveViewFields(work.views, work.fields),
+    ...(work.gates && {
+      gates: work.gates.map((gate) => ({
+        ...gate,
+        ...(gate.required && { required: gate.required.map(key) }),
+        ...(gate.field && { field: key(gate.field) }),
+      })),
+    }),
+  };
+}
+
+export function visibleWork(stored: ProjectWork, keep: (id: string) => boolean, file: (id: string) => boolean) {
+  const work = resolveWorkFields(stored);
   const access = new Map(
     work.fields.map((field) => [field.id, field.kind === "file" ? file : field.kind === "relation" ? keep : undefined]),
   );
@@ -93,6 +144,11 @@ export function prepareWork(
   previous?: ProjectWork,
   members?: Set<string>,
 ) {
+  if (previous) {
+    const normalized = resolveWorkFields(previous);
+    if (normalized !== previous) work = resolveWorkFields(work);
+    previous = normalized;
+  }
   named(work.stages);
   named(work.fields);
   named(work.views);
@@ -225,5 +281,15 @@ export function prepareWork(
       validate(field, cell.values);
     }
   }
-  return { ...work, rows };
+  const storedViews = new Map(previous?.views.map((view) => [view.id, view]));
+  const views = work.views.map((view) => {
+    const stored = storedViews.get(view.id);
+    if (view.group !== "parentTask" || stored?.group !== "parentTask") return view;
+    const unavailable = stored.hidden.filter((id) => id && !tasks.has(id));
+    if (!unavailable.length) return view;
+    const hidden = [...view.hidden, ...unavailable];
+    check(hidden.length <= 100);
+    return { ...view, hidden };
+  });
+  return { ...work, views, rows };
 }

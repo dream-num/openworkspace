@@ -79,6 +79,7 @@ import type {
   StoredGoalParticipant,
   SuggestionCursor,
 } from "./project-repository.ts";
+import { resolveViewFields, resolveWorkFields } from "./project-work.ts";
 import type { ProjectRecordsRepository } from "./repository.ts";
 
 /*
@@ -1729,10 +1730,13 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     assertNonGuestMember(context);
     if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Personal settings require a member.");
     const user = context.actor.id;
-    if (scope !== "home") await requireGoalAccess(context, scope, "read");
+    const project = scope === "home" ? undefined : await requireGoalAccess(context, scope, "read");
     if (!update) {
       const saved = await goalsRepository.personal(context.workspace, user, scope);
-      return { version: saved?.version ?? 0, value: saved ? (JSON.parse(saved.payload) as ProjectPreferences) : {} };
+      const value: ProjectPreferences = saved ? JSON.parse(saved.payload) : {};
+      const fields = project?.goal.plan?.work?.fields;
+      if (fields && value.views) value.views = resolveViewFields(value.views, fields);
+      return { version: saved?.version ?? 0, value };
     }
     const { version, value } = update;
     if (value.pinnedTabs && (scope === "home" || new Set(value.pinnedTabs).size !== value.pinnedTabs.length)) {
@@ -1930,7 +1934,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         if (teamId) for (const member of await teamMembers(context, goal.id, teamId)) members.add(member);
       }
       plan = preparePlan(patch, visible, goal.plan, members);
-      if (JSON.stringify(plan.work?.gates ?? []) !== JSON.stringify(goal.plan?.work?.gates ?? [])) {
+      const previousGates = goal.plan?.work && resolveWorkFields(goal.plan.work).gates;
+      if (JSON.stringify(plan.work?.gates ?? []) !== JSON.stringify(previousGates ?? [])) {
         await requireGoalAccess(context, input.projectId, "manage");
         for (const gate of plan.work?.gates ?? []) {
           if (
