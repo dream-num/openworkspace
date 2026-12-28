@@ -48,6 +48,14 @@ pub fn color_of(how: State, cx: &App) -> Hsla {
 pub(super) fn short(day: Date, cx: &App) -> String {
     short_day(start_of(day, &zone(cx)), cx)
 }
+/// `Dec 30 – Jan 2`. What begins and ends on one day names it once.
+fn between(start: SharedString, end: SharedString, cx: &App) -> SharedString {
+    if start == end {
+        return start;
+    }
+    let range = [("start", start.into()), ("end", end.into())];
+    cx.text_with("projects.plan.inRange", &range)
+}
 /// `Dec 30 – Jan 2`, or the day a task is due by, with the hours where it has some.
 fn when(item: &Item, cx: &App) -> SharedString {
     let say = |at: i64| match item.all_day {
@@ -58,8 +66,7 @@ fn when(item: &Item, cx: &App) -> SharedString {
         (None, _) => cx.text("projects.plan.unscheduled"),
         (Some(start), Some(end)) => {
             let last = end - i64::from(item.all_day);
-            let range = [("start", say(start).into()), ("end", say(last).into())];
-            cx.text_with("projects.plan.inRange", &range)
+            between(say(start), say(last), cx)
         }
         (Some(start), None) => cx.text_with("projects.plan.due", &[("date", say(start).into())]),
     }
@@ -439,8 +446,7 @@ impl Gantt {
             (None, None, _) => cx.text("projects.plan.unscheduled"),
             (None, Some(start), Some(end)) => {
                 let (start, end) = (short_day(start, cx), short_day(end - 1, cx));
-                let range = [("start", start.into()), ("end", end.into())];
-                cx.text_with("projects.plan.inRange", &range)
+                between(start.into(), end.into(), cx)
             }
             (None, Some(start), None) => short_day(start, cx).into(),
         };

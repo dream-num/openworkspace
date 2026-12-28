@@ -564,15 +564,15 @@ function Gantt({
               const state = stateOf(item);
               const format = item.allDay ? date : detailed;
               const title = item.title || t(`projects.panel.kind.${item.kind}`);
+              // What begins and ends on one day names it once.
+              const between = (start: string, end: string) =>
+                start === end ? start : t("projects.plan.inRange", { start, end });
               const when =
                 item.start === undefined
                   ? t("projects.plan.unscheduled")
                   : item.end
-                    ? t("projects.plan.inRange", {
-                        start: format(item.start!),
-                        end: format(item.end - Number(!!item.allDay)),
-                      })
-                    : t("projects.plan.due", { date: format(item.start!) });
+                    ? between(format(item.start), format(item.end - Number(!!item.allDay)))
+                    : t("projects.plan.due", { date: format(item.start) });
               const hint =
                 state === "late"
                   ? t(item.overdue ? "projects.summary.overdue" : "projects.plan.afterDue") + " · " + when
@@ -625,7 +625,7 @@ function Gantt({
                           {warning
                             ? t(schedule.conflicts.has(item.id) ? "projects.plan.overlap" : "projects.plan.blocked")
                             : item.end
-                              ? t("projects.plan.inRange", { start: date(item.start!), end: date(item.end - 1) })
+                              ? between(date(item.start!), date(item.end - 1))
                               : item.start === undefined
                                 ? when
                                 : date(item.start)}
