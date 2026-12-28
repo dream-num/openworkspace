@@ -7,7 +7,7 @@ use crate::{
     draw::{FIELD, INSET, OVER, ROUND, holds, marker, offered_in, rests, seeks},
     model::expression::{Reference, body, is_expression},
 };
-use gpui::{App, Context, Div, Role, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Div, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use ows_ui::{
     Named, Paints, Words,
@@ -331,15 +331,22 @@ impl Editor {
         cx: &mut Context<Self>,
     ) -> (Div, bool) {
         let open = self.manual.contains_key(name);
-        let key = name.to_owned();
-        let line =
-            fold(name.to_owned(), label, open, cx).on_click(cx.listener(move |this, _, _, cx| {
-                if this.manual.remove(&key).is_none() {
-                    this.manual.insert(key.clone(), String::new());
-                }
-                cx.notify();
-            }));
+        let line = self.unfolding(fold(name.to_owned(), label, open, cx), name, cx);
         (row().child(line.named(name.to_owned())), open)
+    }
+    pub(super) fn unfolding(
+        &self,
+        line: Stateful<Div>,
+        name: &str,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let key = name.to_owned();
+        line.on_click(cx.listener(move |this, _, _, cx| {
+            if this.manual.remove(&key).is_none() {
+                this.manual.insert(key.clone(), String::new());
+            }
+            cx.notify();
+        }))
     }
 }
 
@@ -349,7 +356,17 @@ pub fn fold(
     label: SharedString,
     open: bool,
     cx: &App,
-) -> gpui::Stateful<Div> {
+) -> Stateful<Div> {
+    folds(name, label, open, 11., cx).font_weight(ows_ui::MEDIUM)
+}
+/// The same in letters of another size, as light as the text around it.
+pub fn folds(
+    name: impl Into<SharedString>,
+    label: SharedString,
+    open: bool,
+    letters: f32,
+    cx: &App,
+) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(name.into())
@@ -358,13 +375,12 @@ pub fn fold(
         .aria_label(label.clone())
         .relative()
         .py(px(4.))
-        .text_size(px(11.))
+        .text_size(px(letters))
         .line_height(px(16.))
-        .font_weight(ows_ui::MEDIUM)
         .text_color(paint.primary)
         .rounded(px(4.))
         .pressed(paint.focus_ring)
         .gap(px(3.))
-        .child(marker(open, 11.).ml(px(-3.)))
+        .child(marker(open, letters).ml(px(-3.)))
         .child(label)
 }

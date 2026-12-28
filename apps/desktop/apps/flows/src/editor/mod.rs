@@ -6,6 +6,7 @@ mod call;
 mod checks;
 mod condition;
 mod data;
+mod ends;
 mod event;
 mod faces;
 mod fields;
@@ -167,6 +168,8 @@ pub struct Editor {
     people: HashMap<String, person::Chosen>,
     /// Choices of the form that the definition does not keep, such as an address typed by hand.
     manual: HashMap<String, String>,
+    /// Who was found to approve the paths of the chosen step.
+    looked: HashMap<String, ends::Looked>,
     message: Option<message::Draft>,
     /// Hears of the accounts while they are looked after over the flow.
     accounts: Option<Subscription>,
@@ -243,6 +246,7 @@ impl Editor {
             facts: HashMap::new(),
             people: HashMap::new(),
             manual: HashMap::new(),
+            looked: HashMap::new(),
             message: None,
             accounts: None,
             time: None,
@@ -586,6 +590,7 @@ impl Editor {
         self.facts
             .retain(|_, fact| !matches!(fact, Loaded::Failed(_)));
         self.manual.clear();
+        self.looked.clear();
         (self.time, self.until) = (None, None);
         self.show(Side::Step, window, cx);
         self.draw(cx);

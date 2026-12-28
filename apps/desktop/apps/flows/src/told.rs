@@ -6,6 +6,7 @@ use crate::{
     chart::Face,
     editor::{AGENT, Fact},
     model::{
+        ends::PREVIEW,
         expression::is_expression,
         inputs,
         schedule::Start,
@@ -115,6 +116,7 @@ pub trait Told: Sized + 'static {
                 let input = task["with"].as_object().unwrap_or(&none).clone();
                 match action.as_str() {
                     ASK => self.asks(&input, cx).0,
+                    _ if function == PREVIEW => cx.text("flows.paths.check").into(),
                     _ => self.given(&action, function, &input, cx),
                 }
             }

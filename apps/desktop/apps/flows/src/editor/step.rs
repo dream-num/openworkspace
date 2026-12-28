@@ -91,9 +91,14 @@ impl Editor {
             let form = self.starter_panel(window, cx);
             panel.child(head).child(form.mt(px(8.)))
         } else if let Some(node) = self.node().cloned() {
+            let ends = self.ends_form(&node, cx);
+            let title = match ends {
+                Some(_) => cx.text("flows.step.checkIf"),
+                None => words::node_title(&node, cx),
+            };
             panel
-                .child(self.step_head(&node, cx))
-                .child(self.step_form(&node, window, cx))
+                .child(self.step_head(&node, title, cx))
+                .child(ends.unwrap_or_else(|| self.step_form(&node, window, cx)))
         } else {
             panel.child(quiet(cx.text("flows.panel.choose"), cx))
         };
@@ -102,8 +107,8 @@ impl Editor {
     }
 
     /// What the step is, and what can be done with it: to stand elsewhere, one place on, or no longer.
-    fn step_head(&mut self, node: &Node, cx: &mut Context<Self>) -> Div {
-        let head = heading(words::node_icon(node), words::node_title(node, cx), cx);
+    fn step_head(&mut self, node: &Node, title: SharedString, cx: &mut Context<Self>) -> Div {
+        let head = heading(words::node_mark(node), title, cx);
         let head = column().w_full().gap(px(8.)).child(head);
         if !self.is_editable() {
             return head;
