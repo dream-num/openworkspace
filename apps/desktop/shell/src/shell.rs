@@ -132,39 +132,53 @@ fn chosen_start(answer: &serde_json::Value) -> Option<String> {
 }
 
 impl Begin {
-    /// Asks the workspace, and takes what was kept from the last time where it cannot be reached.
-    pub fn read(api: &Api, store: &Store) -> Result<Self, CallError> {
+    /// Asks the workspace, and takes what was kept from the last time where it cannot be reached. `lost` says that it
+    /// is known to be out of reach. From then on nothing more is asked: each question would wait until its own
+    /// connection is given up, which takes seconds.
+    pub fn read(api: &Api, store: &Store, lost: bool) -> Result<Self, CallError> {
         let address = api.address().to_string();
-        let kept = |name: &str, answer: Result<serde_json::Value, CallError>| match answer {
-            Ok(value) => {
-                store.keep(&address, name, &value);
-                Ok(value)
+        let lost = Cell::new(lost);
+        let kept = |name: &str, ask: &dyn Fn() -> Result<serde_json::Value, CallError>| {
+            let last = || store.answer(&address, name).ok_or(CallError::Offline);
+            if lost.get() {
+                return last();
             }
-            Err(CallError::Offline) => store.answer(&address, name).ok_or(CallError::Offline),
-            Err(error) => Err(error),
+            match ask() {
+                Ok(value) => {
+                    store.keep(&address, name, &value);
+                    Ok(value)
+                }
+                Err(error) if error.is_out_of_reach() => {
+                    lost.set(true);
+                    last()
+                }
+                Err(error) => Err(error),
+            }
         };
         fn read<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T, CallError> {
             serde_json::from_value(value).map_err(|error| CallError::Unreadable(error.to_string()))
         }
         let call = |id: &str| api.call_value(id, &serde_json::json!({}));
-        let here: Session = read(kept("session", api.get("/workspace-api/session"))?)?;
+        let here: Session = read(kept("session", &|| api.get("/workspace-api/session"))?)?;
         // A refusal says no more than that the app is not for the person.
         let offers = asking()
             .into_iter()
             .map(|one| {
-                let answer = kept(one.capability, call(one.capability));
+                let answer = kept(one.capability, &|| call(one.capability));
                 (one.app, answer.map(one.read).unwrap_or_default())
             })
             .collect();
         let preferences: PreferencesGetOutput =
-            read(kept("preferences", call(PreferencesGet::ID))?)?;
+            read(kept("preferences", &|| call(PreferencesGet::ID))?)?;
         let me = here.principal;
         let role = me.workspace.as_ref().map(|here| here.role.as_str());
+        let modules = read(kept("modules", &|| call(ModuleList::ID))?)?;
+        let may_be_given = !me.administers() && role != Some("guest") && !lost.get();
         Ok(Self {
-            delegated: !me.administers() && role != Some("guest") && is_delegated(api),
+            delegated: may_be_given && is_delegated(api),
             me,
             portraits: here.default_avatar_style.as_deref() != Some("initials"),
-            modules: read(kept("modules", call(ModuleList::ID))?)?,
+            modules,
             // Without it the client says everything in its own words.
             wording: wording::read(api, store, &preferences.context.catalog_revision)
                 .ok()
@@ -177,8 +191,8 @@ impl Begin {
                     .enabled_suites
                     .is_some_and(|on| on.iter().any(|suite| suite == LEARNS)),
             },
-            brand: kept("brand", call(brand::READ)).ok(),
-            start: kept("startpage", call("workspace.startpage.get"))
+            brand: kept("brand", &|| call(brand::READ)).ok(),
+            start: kept("startpage", &|| call("workspace.startpage.get"))
                 .ok()
                 .and_then(|answer| chosen_start(&answer)),
         })
@@ -1336,5 +1350,52 @@ impl Appearance {
     pub fn apply(&self, cx: &mut App) {
         let system = Look::of_system(cx.window_appearance()).dark;
         Look::new(&self.palette, self.dark.unwrap_or(system)).apply(cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ows_api::localization::PreferencesGetOutput;
+    use ows_client::{Address, Client};
+    use serde_json::json;
+    use std::{
+        net::TcpListener,
+        sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        },
+    };
+
+    #[test]
+    fn a_start_without_an_answer_asks_once_and_shows_what_was_kept() {
+        // Something that takes each connection and says nothing.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = Address::parse(&listener.local_addr().unwrap().to_string()).unwrap();
+        let tried = Arc::new(AtomicUsize::new(0));
+        let counts = tried.clone();
+        std::thread::spawn(move || {
+            for connection in listener.incoming() {
+                counts.fetch_add(1, Ordering::SeqCst);
+                drop(connection);
+            }
+        });
+        let address = address.unencrypted();
+        let api = Api::with_cookie(&Client::default(), address, "ow_session=token", "en-US");
+        let store = Store::in_memory();
+        let read = |lost| Begin::read(&api, &store, lost).map(|begin| begin.me.user.name);
+        assert_eq!(read(false), Err(CallError::Offline));
+
+        let account = api.address().to_string();
+        let grace = json!({ "principal": { "user": { "id": "g", "name": "Grace Hopper" } } });
+        store.keep(&account, "session", &grace);
+        store.keep(&account, "preferences", &PreferencesGetOutput::default());
+        store.keep(&account, "modules", &json!([]));
+        tried.store(0, Ordering::SeqCst);
+        assert_eq!(read(false).unwrap(), "Grace Hopper");
+        assert_eq!(tried.load(Ordering::SeqCst), 1);
+        // Known beforehand, it is not asked at all.
+        assert_eq!(read(true).unwrap(), "Grace Hopper");
+        assert_eq!(tried.load(Ordering::SeqCst), 1);
     }
 }

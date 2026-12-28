@@ -67,6 +67,8 @@ pub struct Connected {
     pub session: Option<Session>,
     /// What the person has to know about it.
     pub notice: Option<&'static str>,
+    /// Nothing answered when the session of the last start was tried just now.
+    pub lost: bool,
 }
 impl EventEmitter<Connected> for FirstRun {}
 
@@ -250,8 +252,15 @@ impl FirstRun {
                             };
                             this.fail(problem, cx);
                         } else {
-                            let notice = stands.is_err().then_some("connected.offline");
-                            this.connected(session.address().clone(), Some(session), notice, cx);
+                            // Whether anything was kept to show is known once the workspace is read.
+                            let lost = stands.is_err();
+                            this.connected(
+                                session.address().clone(),
+                                Some(session),
+                                None,
+                                lost,
+                                cx,
+                            );
                         }
                         this.resumed(cx);
                     },
@@ -315,7 +324,7 @@ impl FirstRun {
             move |services| services.client.find(&asked),
             move |this, found, cx| match found {
                 Ok((address, found)) if found.sign_in => this.ask(address, cx),
-                Ok((address, _)) => this.connected(address, None, None, cx),
+                Ok((address, _)) => this.connected(address, None, None, false, cx),
                 Err(failure) => this.fail(problem_of(failure, &address), cx),
             },
             cx,
@@ -398,6 +407,7 @@ impl FirstRun {
                     address,
                     Some(session),
                     (!kept).then_some("connected.unkept"),
+                    false,
                     cx,
                 ),
                 Err(failure) => this.fail(problem_of(failure, &address), cx),
@@ -411,12 +421,14 @@ impl FirstRun {
         address: Address,
         session: Option<Session>,
         notice: Option<&'static str>,
+        lost: bool,
         cx: &mut Context<Self>,
     ) {
-        let connected = Connected {
+        let mut connected = Connected {
             address,
             session,
             notice,
+            lost,
         };
         // Nobody stays signed in at a workspace this computer has left.
         if let Some(left) = self.before.take().and_then(|before| before.session) {
@@ -425,6 +437,7 @@ impl FirstRun {
                 .detach();
         }
         cx.emit(connected.clone());
+        connected.lost = false;
         self.go(Step::Connected(Box::new(connected)), cx);
     }
 

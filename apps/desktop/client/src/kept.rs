@@ -81,7 +81,7 @@ impl Kept {
                 self.found();
                 self.heard(id, name, text);
             }
-            Err(error) if out_of_reach(error) => {
+            Err(error) if error.is_out_of_reach() => {
                 self.0.lost.store(self.now() + LOST_MS, Relaxed);
                 if let Some(last) = self.last(id, name) {
                     (self.0.old)();
@@ -154,7 +154,9 @@ impl Kept {
                 }
                 Ok((kind, bytes))
             }
-            Err(error) if out_of_reach(&error) => last().ok_or(error).inspect(|_| (self.0.old)()),
+            Err(error) if error.is_out_of_reach() => {
+                last().ok_or(error).inspect(|_| (self.0.old)())
+            }
             Err(error) => {
                 self.0.store.drop_answer(&self.0.account, &name);
                 Err(error)
@@ -168,18 +170,6 @@ pub(crate) struct Bytes {
     pub kind: String,
     pub bytes: Vec<u8>,
     pub may: bool,
-}
-
-/// Whether nothing of the workspace answered: no connection, or a proxy that found nobody behind it. The workspace
-/// itself always says a code.
-fn out_of_reach(error: &CallError) -> bool {
-    match error {
-        CallError::Offline => true,
-        CallError::Refused(refused) => {
-            (502..=504).contains(&refused.status) && refused.code.is_empty()
-        }
-        _ => false,
-    }
 }
 
 /// The name of an answer by what was asked, for a caller that has none for it.

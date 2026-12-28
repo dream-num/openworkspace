@@ -180,15 +180,12 @@ impl Home {
             connected.session.as_ref(),
             cx.language().tag(),
         );
-        // Without a network the bar says so itself.
-        let notice = connected
-            .notice
-            .filter(|notice| *notice != "connected.offline");
+        let (notice, lost) = (connected.notice, connected.lost);
         let store = self.store.clone();
         let (asked, kept) = (api.clone(), store.clone());
         // The apps come first: some have the workspace asked whether they are for the person.
         let entries = apps::all();
-        let begun = work::aside(move || Begin::read(&asked, &kept));
+        let begun = work::aside(move || Begin::read(&asked, &kept, lost));
         cx.spawn_in(window, async move |this, cx| {
             let Ok(begun) = begun.await else { return };
             let _ = this.update_in(cx, |this, window, cx| match begun {

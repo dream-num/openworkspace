@@ -60,6 +60,17 @@ impl CallError {
             _ => false,
         }
     }
+    /// Whether nothing of the workspace answered: no connection, or a proxy that found nobody behind it. The workspace
+    /// itself always says a code.
+    pub fn is_out_of_reach(&self) -> bool {
+        match self {
+            Self::Offline => true,
+            Self::Refused(refused) => {
+                (502..=504).contains(&refused.status) && refused.code.is_empty()
+            }
+            _ => false,
+        }
+    }
 }
 
 impl fmt::Display for CallError {

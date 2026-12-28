@@ -431,6 +431,7 @@ fn pictures() {
                     address: https.clone(),
                     session: Some(session.clone()),
                     notice: Some("connected.offline"),
+                    lost: false,
                 })),
                 None,
             )

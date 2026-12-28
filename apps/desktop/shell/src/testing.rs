@@ -100,7 +100,7 @@ pub fn shell_at(
         dark: Some(mode == "dark"),
     };
     kept.keep(&store);
-    let mut begin = Begin::read(&api, &store).expect("the workspace answers");
+    let mut begin = Begin::read(&api, &store, false).expect("the workspace answers");
     // The tour says which language it is in, whatever the person chose.
     begin.forget_language();
     move |window: &mut Window, cx: &mut App| {
